@@ -220,18 +220,33 @@ html[data-theme="xanga"] body .xanga-shell {
   box-shadow: 8px 8px 0px var(--accent-navy);
 }
 
-/* Xanga layout widths. The main column gets the same content width as
-   light/dark mode (.container 1200px minus its 2rem side padding = 1136px)
-   plus the inner box's own padding + border (2 x 22px); the sidebar and its
-   rail are added OUTSIDE that, so turning the sidebar on never squeezes the
-   content below what the modern themes show (until the viewport runs out). */
-.xanga-shell {
-  --xanga-main-max: 1180px;
+/* Xanga layout widths, derived from the light/dark page box so the header
+   (logo, nav, theme toggle) sits in exactly the same place across modes
+   when the sidebar is collapsed:
+   - Light/dark: header + content share a centered box, .container 1200px
+     minus 2rem padding per side = 1136px, with a 2rem minimum gutter.
+   - Xanga, sidebar collapsed: the shell's OUTER edges are that same box;
+     the frame, padding, gap and rail fit inside it.
+   - Xanga, sidebar open: the sidebar's width is added outside that box.
+   Tokens live on :root so the header can line up with the shell. */
+:root {
+  --site-content-w: 1136px;
+  --site-gutter: 2rem;
   --xanga-sidebar-w: 300px;
   --xanga-rail-w: 22px;
-  --xanga-gap: 16px;
+  /* Gap between the main column and the sidebar tray: kept tight so the
+     rail reads as attached to the content. */
+  --xanga-gap: 6px;
   --xanga-shell-pad: 16px;
+  --xanga-shell-border: 2px;
   --xanga-tray-border: 2px;
+  --xanga-shell-max-collapsed: var(--site-content-w);
+  --xanga-shell-max-expanded: calc(var(--site-content-w) + var(--xanga-sidebar-w));
+  /* Everything inside the collapsed shell that isn't the main column. */
+  --xanga-chrome: calc(2 * var(--xanga-shell-border) + 2 * var(--xanga-shell-pad) + var(--xanga-gap) + var(--xanga-rail-w) + 2 * var(--xanga-tray-border));
+  --xanga-main-max: calc(var(--site-content-w) - var(--xanga-chrome));
+}
+.xanga-shell {
   width: 100%;
   padding: 20px var(--xanga-shell-pad);
 }
@@ -240,22 +255,36 @@ html[data-theme="xanga"] body .xanga-shell {
 }
 @media (min-width: 1024px) {
   .xanga-shell {
-    max-width: calc(var(--xanga-main-max) + var(--xanga-gap) + var(--xanga-rail-w) + var(--xanga-sidebar-w) + 2 * var(--xanga-tray-border) + 2 * var(--xanga-shell-pad) + 4px);
+    /* Same minimum side gutter as the light/dark page box. */
+    width: calc(100% - 2 * var(--site-gutter));
+    max-width: var(--xanga-shell-max-expanded);
   }
   .xanga-shell[data-sidebar="collapsed"] {
-    max-width: calc(var(--xanga-main-max) + var(--xanga-gap) + var(--xanga-rail-w) + 2 * var(--xanga-tray-border) + 2 * var(--xanga-shell-pad) + 4px);
+    max-width: var(--xanga-shell-max-collapsed);
   }
   .xanga-shell .xanga-sidebar {
     width: var(--xanga-sidebar-w);
   }
 }
-/* Header: in Xanga the layout runs wider than the modern 1200px container,
-   so let the header span the full width - logo hugs the left corner and the
-   theme toggle hugs the right corner. */
-html[data-theme="xanga"] body header .container {
-  max-width: none;
-  padding-left: 12px;
-  padding-right: 12px;
+
+/* Header in Xanga (desktop): logo + nav pinned to the shell's LEFT edge and
+   the theme toggle to its RIGHT edge, so they move with the shell when the
+   sidebar opens - and, with the sidebar collapsed, land exactly where they
+   are in light/dark. The shell is centered, so each edge sits
+   (100% - shell width) / 2 in from the window, never less than the gutter.
+   Below 1024px the header keeps the normal light/dark .container layout. */
+@media (min-width: 1024px) {
+  html[data-theme="xanga"] body header[data-xanga-sidebar] .container {
+    max-width: none;
+  }
+  html[data-theme="xanga"] body header[data-xanga-sidebar="expanded"] .container {
+    padding-left: max(var(--site-gutter), calc((100% - var(--xanga-shell-max-expanded)) / 2));
+    padding-right: max(var(--site-gutter), calc((100% - var(--xanga-shell-max-expanded)) / 2));
+  }
+  html[data-theme="xanga"] body header[data-xanga-sidebar="collapsed"] .container {
+    padding-left: max(var(--site-gutter), calc((100% - var(--xanga-shell-max-collapsed)) / 2));
+    padding-right: max(var(--site-gutter), calc((100% - var(--xanga-shell-max-collapsed)) / 2));
+  }
 }
 
 /* Sidebar tray (desktop): the rail and the applet panel live in ONE
@@ -340,6 +369,12 @@ html[data-theme="xanga"] body .xanga-main-content > div:not(.stars-bg):not(.nebu
   border: 2px solid var(--border-navy);
   padding: 16px;
   margin: 0;
+}
+
+/* The page box fills the main column (PageShell caps it at max-w-6xl and
+   centers it, which left a dead strip between the content and the tray). */
+html[data-theme="xanga"] body .xanga-main-content > .container > div {
+  max-width: none;
 }
 
 html[data-theme="xanga"] body .xanga-main-content > .container {
