@@ -17,11 +17,7 @@ export default async function Blog() {
     <PageShell>
       <PageHeader
         title="BLOG"
-        description={
-          <p className="leading-loose text-lg">
-            Frameworks, insights, and practical approaches to software engineering, data governance, and technical leadership.
-          </p>
-        }
+        description="Long-form writing on data products, data governance, technical writing, and engineering leadership. Posts are synced from Medium; each one here is a summary that links to the full article."
       />
 
       {posts.length === 0 ? (
