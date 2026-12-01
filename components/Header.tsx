@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useTheme, type Theme } from './ThemeProvider'
@@ -150,22 +150,53 @@ function ThemeMenu({ theme, setTheme }: { theme: Theme; setTheme: (t: Theme) => 
   )
 }
 
-// Public navigation items (always visible)
-const publicNavItems = [
-  { href: '/', label: 'Home' },
-  { href: '/about', label: 'About' },
-  { href: '/blog', label: 'Blog' },
-  { href: '/contact', label: 'Contact' },
+type NavItem = { href: string; label: string }
+type NavSection = {
+  id: string
+  /** Shown as a divider label in the mobile menu (desktop uses a bar). */
+  label?: string
+  /** VIP sections show a lock + "VIP" hover badge (VIP + Beta program). */
+  vip?: boolean
+  items: NavItem[]
+}
+
+// Header menu, grouped into sections on the bar:
+// core pages | open reference pages | VIP + Beta pages.
+const navSections: NavSection[] = [
+  {
+    id: 'main',
+    items: [
+      { href: '/', label: 'Home' },
+      { href: '/about', label: 'About' },
+      { href: '/blog', label: 'Blog' },
+      { href: '/contact', label: 'Contact' },
+    ],
+  },
+  {
+    id: 'explore',
+    label: 'Explore',
+    items: [
+      { href: '/hub', label: 'Hub' },
+      { href: '/links', label: 'Links' },
+      { href: '/certifications', label: 'Learning' },
+    ],
+  },
+  {
+    id: 'vip',
+    label: 'VIP',
+    vip: true,
+    items: [
+      { href: '/v2me', label: 'V2ME' },
+      { href: '/projects', label: 'Projects' },
+    ],
+  },
 ]
 
-// VIP navigation items (require Cloudflare login)
-const vipNavItems = [
-  { href: '/hub', label: 'Hub' },
-  { href: '/links', label: 'Links' },
-  { href: '/v2me', label: 'V2ME' },
-  { href: '/certifications', label: 'Learning' },
-  { href: '/projects', label: 'Projects' },
-]
+const VIP_TITLE = 'VIP + Beta content'
+
+function isActivePath(pathname: string | null, href: string) {
+  return pathname === href || (href !== '/' && Boolean(pathname?.startsWith(href)))
+}
 
 // Lock icon component for VIP items
 function LockIcon({ className }: { className?: string }) {
@@ -204,7 +235,7 @@ function DesktopNavLink({
       className={`group relative flex items-center gap-1.5 pb-1 rounded transition-colors focus:outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
         isActive ? 'text-accent font-semibold' : 'text-text-secondary hover:text-accent-orange'
       }`}
-      title={vip ? 'VIP Content - Login Required' : undefined}
+      title={vip ? VIP_TITLE : undefined}
     >
       {vip && <LockIcon className="opacity-60 group-hover:opacity-100 transition-opacity" />}
       <span>{label}</span>
@@ -275,38 +306,21 @@ export function Header() {
             <Link href="/" className="text-xl font-bold text-accent hover:text-accent-orange transition-colors font-mono tracking-wider">
               THOMASLBOHN.COM
             </Link>
-            <div className="hidden md:flex items-center space-x-6">
-              {/* Public navigation items */}
-              {publicNavItems.map((item) => {
-                const isActive = pathname === item.href || 
-                  (item.href !== '/' && pathname?.startsWith(item.href))
-                return (
-                  <DesktopNavLink
-                    key={item.href}
-                    href={item.href}
-                    label={item.label}
-                    isActive={isActive}
-                  />
-                )
-              })}
-              
-              {/* Visual separator */}
-              <div className="h-4 w-px bg-border" aria-hidden="true" />
-              
-              {/* VIP navigation items */}
-              {vipNavItems.map((item) => {
-                const isActive = pathname === item.href || 
-                  (item.href !== '/' && pathname?.startsWith(item.href))
-                return (
-                  <DesktopNavLink
-                    key={item.href}
-                    href={item.href}
-                    label={item.label}
-                    isActive={isActive}
-                    vip
-                  />
-                )
-              })}
+            <div className="hidden lg:flex items-center space-x-5 xl:space-x-6">
+              {navSections.map((section, index) => (
+                <Fragment key={section.id}>
+                  {index > 0 && <div className="h-4 w-px bg-border" aria-hidden="true" />}
+                  {section.items.map((item) => (
+                    <DesktopNavLink
+                      key={item.href}
+                      href={item.href}
+                      label={item.label}
+                      isActive={isActivePath(pathname, item.href)}
+                      vip={section.vip}
+                    />
+                  ))}
+                </Fragment>
+              ))}
             </div>
           </div>
           <div className="flex items-center gap-1">
@@ -318,7 +332,7 @@ export function Header() {
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-nav"
               aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
-              className="md:hidden relative w-9 h-9 flex items-center justify-center rounded-sm text-text-primary hover:bg-bg-secondary transition-colors focus:outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="lg:hidden relative w-9 h-9 flex items-center justify-center rounded-sm text-text-primary hover:bg-bg-secondary transition-colors focus:outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               <HamburgerIcon open={mobileMenuOpen} />
             </button>
@@ -328,85 +342,43 @@ export function Header() {
         {/* Mobile menu - smoothly expands/collapses via the grid-rows trick (no JS height measuring needed) */}
         <div
           id="mobile-nav"
-          className={`md:hidden grid overflow-hidden transition-[grid-template-rows] duration-300 ease-in-out ${
+          className={`lg:hidden grid overflow-hidden transition-[grid-template-rows] duration-300 ease-in-out ${
             mobileMenuOpen ? 'grid-rows-[1fr] mt-4' : 'grid-rows-[0fr]'
           }`}
         >
           <div className="min-h-0 overflow-hidden">
             <div className="flex flex-col gap-3 pb-2">
-              {/* Public navigation items */}
-              <div className="flex flex-wrap justify-center gap-2">
-                {publicNavItems.map((item) => {
-                  const isActive = pathname === item.href || 
-                    (item.href !== '/' && pathname?.startsWith(item.href))
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      className={`px-4 py-1.5 rounded text-sm transition-colors flex-1 min-w-[70px] text-center focus:outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                        isActive
-                          ? 'bg-accent text-on-accent'
-                          : 'bg-bg-secondary text-text-secondary hover:bg-accent-orange hover:text-on-accent-orange'
-                      }`}
-                    >
-                      {item.label}
-                    </Link>
-                  )
-                })}
-              </div>
-              
-              {/* Visual separator */}
-              <div className="flex items-center gap-2">
-                <div className="flex-1 h-px bg-border" aria-hidden="true" />
-                <span className="text-xs text-text-secondary/60 px-2">VIP</span>
-                <div className="flex-1 h-px bg-border" aria-hidden="true" />
-              </div>
-              
-              {/* VIP navigation items - Row 1: Hub, Links, V2ME */}
-              <div className="flex justify-center gap-2">
-                {vipNavItems.slice(0, 3).map((item) => {
-                  const isActive = pathname === item.href || 
-                    (item.href !== '/' && pathname?.startsWith(item.href))
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      className={`group relative px-3 py-1.5 rounded text-sm transition-colors flex items-center justify-center gap-1.5 flex-1 min-w-[70px] focus:outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                        isActive
-                          ? 'bg-accent text-on-accent'
-                          : 'bg-bg-secondary text-text-secondary hover:bg-accent-orange hover:text-on-accent-orange'
-                      }`}
-                      title="VIP Content - Login Required"
-                    >
-                      <LockIcon className={isActive ? 'opacity-100' : 'opacity-60'} />
-                      <span>{item.label}</span>
-                    </Link>
-                  )
-                })}
-              </div>
-              
-              {/* VIP navigation items - Row 2: Learning, Projects */}
-              <div className="flex justify-center gap-2">
-                {vipNavItems.slice(3).map((item) => {
-                  const isActive = pathname === item.href || 
-                    (item.href !== '/' && pathname?.startsWith(item.href))
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      className={`group relative px-3 py-1.5 rounded text-sm transition-colors flex items-center justify-center gap-1.5 flex-1 min-w-[70px] focus:outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                        isActive
-                          ? 'bg-accent text-on-accent'
-                          : 'bg-bg-secondary text-text-secondary hover:bg-accent-orange hover:text-on-accent-orange'
-                      }`}
-                      title="VIP Content - Login Required"
-                    >
-                      <LockIcon className={isActive ? 'opacity-100' : 'opacity-60'} />
-                      <span>{item.label}</span>
-                    </Link>
-                  )
-                })}
-              </div>
+              {navSections.map((section, index) => (
+                <Fragment key={section.id}>
+                  {index > 0 && (
+                    <div className="flex items-center gap-2">
+                      <div className="flex-1 h-px bg-border" aria-hidden="true" />
+                      <span className="text-xs text-text-secondary/60 px-2">{section.label}</span>
+                      <div className="flex-1 h-px bg-border" aria-hidden="true" />
+                    </div>
+                  )}
+                  <div className="flex flex-wrap justify-center gap-2">
+                    {section.items.map((item) => {
+                      const isActive = isActivePath(pathname, item.href)
+                      return (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          className={`px-3 py-1.5 rounded text-sm transition-colors flex items-center justify-center gap-1.5 flex-1 min-w-[70px] focus:outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                          isActive
+                            ? 'bg-accent text-on-accent'
+                            : 'bg-bg-secondary text-text-secondary hover:bg-accent-orange hover:text-on-accent-orange'
+                        }`}
+                          title={section.vip ? VIP_TITLE : undefined}
+                        >
+                          {section.vip && <LockIcon className={isActive ? 'opacity-100' : 'opacity-60'} />}
+                          <span>{item.label}</span>
+                        </Link>
+                      )
+                    })}
+                  </div>
+                </Fragment>
+              ))}
             </div>
           </div>
         </div>
