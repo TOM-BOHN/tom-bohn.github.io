@@ -9,6 +9,9 @@ export const metadata: Metadata = {
 }
 
 const REPO_URL = 'https://github.com/TOM-BOHN/tom-bohn.github.io'
+/** Shared width for the page's two calls to action (Request VIP Access and
+ *  Contact Me), which sit close together, so they read as a matched pair. */
+const ABOUT_CTA_CLASS = 'w-full justify-center sm:w-60'
 const SUBHEAD_CLASS = 'text-lg font-semibold text-text-primary font-mono mb-3'
 
 function StackItem({ label, children }: { label: string; children: React.ReactNode }) {
@@ -478,7 +481,7 @@ export default function About() {
                     see. Include the Google or GitHub email you&apos;ll sign in with, and I&apos;ll add it to the
                     permitted list.
                   </p>
-                  <a href="mailto:hello@thomaslbohn.com?subject=VIP%20%2B%20Beta%20access" className="gradient-btn">
+                  <a href="mailto:hello@thomaslbohn.com?subject=VIP%20%2B%20Beta%20access" className={`gradient-btn ${ABOUT_CTA_CLASS}`}>
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
                     </svg>
@@ -504,7 +507,7 @@ export default function About() {
               </p>
               <a
                 href="/contact"
-                className="gradient-btn"
+                className={`gradient-btn ${ABOUT_CTA_CLASS}`}
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
