@@ -160,8 +160,10 @@ export default function About() {
           </div>
 
           {/* Everything after About Me runs full page width - the photo column
-              only sits beside the opening bio, so there's no empty strip under it. */}
-          <div className="prose prose-lg max-w-none">
+              only sits beside the opening bio, so there's no empty strip under it.
+              mb-16 keeps Get in Touch (and its button glow) clear of the footer;
+              the global .container rule zeroes PageShell's vertical padding. */}
+          <div className="prose prose-lg max-w-none mb-16">
             <ScrollReveal>
             <section id="highlights" className="mb-10 scroll-mt-[calc(var(--site-header-h,69px)+4.5rem)]">
               <h3 className={SUBHEAD_CLASS}>Personal highlights</h3>
@@ -448,11 +450,33 @@ export default function About() {
                   </p>
                 </div>
 
+                <div id="vip-access" className="scroll-mt-[calc(var(--site-header-h,69px)+4.5rem)]">
+                  <h3 className={SUBHEAD_CLASS}>How access works</h3>
+                  <p className="mb-4">
+                    VIP pages are moving behind <strong className="text-text-primary">Cloudflare Access</strong>,
+                    with Cloudflare sitting in front of the site to check who&apos;s asking before a VIP page loads.
+                    Once it&apos;s switched on:
+                  </p>
+                  <ul className="space-y-2">
+                    <StackItem label="Sign in">
+                      opening V2ME or Projects sends you to a Cloudflare sign-in page instead of the page itself
+                    </StackItem>
+                    <StackItem label="Verify">
+                      you confirm your identity with your Google or GitHub account
+                    </StackItem>
+                    <StackItem label="Allow list">
+                      if that account&apos;s email is on the permitted list, you&apos;re let through; otherwise
+                      access is denied
+                    </StackItem>
+                  </ul>
+                </div>
+
                 <div id="vip-get-added" className="scroll-mt-[calc(var(--site-header-h,69px)+4.5rem)]">
                   <h3 className={SUBHEAD_CLASS}>How to get added</h3>
                   <p className="mb-6">
                     Send me a short email with who you are, how we know each other, and what you&apos;d like to
-                    see. I&apos;ll follow up to add you.
+                    see. Include the Google or GitHub email you&apos;ll sign in with, and I&apos;ll add it to the
+                    permitted list.
                   </p>
                   <a href="mailto:hello@thomaslbohn.com?subject=VIP%20%2B%20Beta%20access" className="gradient-btn">
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
