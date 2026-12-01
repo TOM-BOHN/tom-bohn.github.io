@@ -225,13 +225,20 @@ html[data-theme="xanga"] body .xanga-shell {
    plus the inner box's own padding + border (2 x 22px); the sidebar and its
    rail are added OUTSIDE that, so turning the sidebar on never squeezes the
    content below what the modern themes show (until the viewport runs out). */
-.xanga-shell {
+/* Width tokens live on the root so the header can line up with the shell. */
+:root {
   --xanga-main-max: 1180px;
   --xanga-sidebar-w: 300px;
   --xanga-rail-w: 22px;
   --xanga-gap: 16px;
   --xanga-shell-pad: 16px;
   --xanga-tray-border: 2px;
+  /* Outer width of the shell (incl. its 2px borders) with the sidebar
+     open vs. collapsed down to just the rail. */
+  --xanga-shell-max-expanded: calc(var(--xanga-main-max) + var(--xanga-gap) + var(--xanga-rail-w) + var(--xanga-sidebar-w) + 2 * var(--xanga-tray-border) + 2 * var(--xanga-shell-pad) + 4px);
+  --xanga-shell-max-collapsed: calc(var(--xanga-main-max) + var(--xanga-gap) + var(--xanga-rail-w) + 2 * var(--xanga-tray-border) + 2 * var(--xanga-shell-pad) + 4px);
+}
+.xanga-shell {
   width: 100%;
   padding: 20px var(--xanga-shell-pad);
 }
@@ -240,22 +247,33 @@ html[data-theme="xanga"] body .xanga-shell {
 }
 @media (min-width: 1024px) {
   .xanga-shell {
-    max-width: calc(var(--xanga-main-max) + var(--xanga-gap) + var(--xanga-rail-w) + var(--xanga-sidebar-w) + 2 * var(--xanga-tray-border) + 2 * var(--xanga-shell-pad) + 4px);
+    max-width: var(--xanga-shell-max-expanded);
   }
   .xanga-shell[data-sidebar="collapsed"] {
-    max-width: calc(var(--xanga-main-max) + var(--xanga-gap) + var(--xanga-rail-w) + 2 * var(--xanga-tray-border) + 2 * var(--xanga-shell-pad) + 4px);
+    max-width: var(--xanga-shell-max-collapsed);
   }
   .xanga-shell .xanga-sidebar {
     width: var(--xanga-sidebar-w);
   }
 }
-/* Header: in Xanga the layout runs wider than the modern 1200px container,
-   so let the header span the full width - logo hugs the left corner and the
-   theme toggle hugs the right corner. */
+
+/* Header in Xanga: full width. The logo + nav stay pinned to the far left
+   of the page; the theme toggle is pinned to the right edge of the centered
+   shell, so it moves with the shell when the sidebar opens or collapses.
+   The shell is centered, so its right edge sits (100% - shell width) / 2 in
+   from the right; the header's right padding matches that (min 12px). */
 html[data-theme="xanga"] body header .container {
   max-width: none;
   padding-left: 12px;
   padding-right: 12px;
+}
+@media (min-width: 1024px) {
+  html[data-theme="xanga"] body header[data-xanga-sidebar="expanded"] .container {
+    padding-right: max(12px, calc((100% - var(--xanga-shell-max-expanded)) / 2));
+  }
+  html[data-theme="xanga"] body header[data-xanga-sidebar="collapsed"] .container {
+    padding-right: max(12px, calc((100% - var(--xanga-shell-max-collapsed)) / 2));
+  }
 }
 
 /* Sidebar tray (desktop): the rail and the applet panel live in ONE

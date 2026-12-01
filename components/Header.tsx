@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useTheme, type Theme } from './ThemeProvider'
+import { useXangaLayoutOptional } from '@/components/xanga/XangaLayoutContext'
 
 function ThemeIcon({ theme }: { theme: Theme }) {
   if (theme === 'light') {
@@ -243,7 +244,17 @@ function HamburgerIcon({ open }: { open: boolean }) {
 export function Header() {
   const pathname = usePathname()
   const { theme, setTheme } = useTheme()
+  const xangaLayout = useXangaLayoutOptional()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  // In Xanga mode the theme toggle lines up with the right edge of the
+  // centered content shell, whose width depends on the sidebar (see
+  // globals.css). Undefined outside Xanga, so the attribute isn't rendered.
+  const xangaSidebar =
+    theme === 'xanga' && xangaLayout
+      ? xangaLayout.sidebarSide === 'hide'
+        ? 'collapsed'
+        : 'expanded'
+      : undefined
 
   // Close the mobile menu whenever the route changes (e.g. after tapping a link).
   // Adjusting state during render avoids an extra effect-driven re-render.
@@ -254,7 +265,10 @@ export function Header() {
   }
 
   return (
-    <header className="border-b border-border bg-bg-primary/90 sticky top-0 z-50 backdrop-blur-xs">
+    <header
+      className="border-b border-border bg-bg-primary/90 sticky top-0 z-50 backdrop-blur-xs"
+      data-xanga-sidebar={xangaSidebar}
+    >
       <div className="container mx-auto px-4 py-4">
         <nav className="flex items-center justify-between">
           <div className="flex items-center space-x-6">
