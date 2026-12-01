@@ -69,9 +69,15 @@ export const metadata: Metadata = {
 // without a server-rendering runtime (not used here). All other directives
 // are scoped to the exact external origins this app actually calls (see the
 // Xanga sidebar applets under components/xanga/applets/).
+//
+// 'unsafe-eval' is added in development only: React's dev build uses eval()
+// to reconstruct callstacks and logs a console error without it. Production
+// React never calls eval(), so the exported site keeps the stricter policy.
+const isDev = process.env.NODE_ENV === 'development'
+
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://itunes.apple.com",
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''} https://itunes.apple.com`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: https://images.credly.com",
   "font-src 'self' data:",
