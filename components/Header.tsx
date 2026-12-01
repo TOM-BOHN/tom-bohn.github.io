@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useTheme, type Theme } from './ThemeProvider'
-import { useXangaLayoutOptional } from '@/components/xanga/XangaLayoutContext'
 
 function ThemeIcon({ theme }: { theme: Theme }) {
   if (theme === 'light') {
@@ -223,29 +222,6 @@ function DesktopNavLink({
   )
 }
 
-// Distinct from the hamburger icon on purpose: this represents "bring the
-// sidebar panel back", not "open a menu". The highlighted panel + chevron
-// point toward whichever side (left/right) the sidebar will reappear on.
-function RestoreSidebarIcon({ side }: { side: 'left' | 'right' }) {
-  const panelX = side === 'left' ? 3 : 15
-  const chevronPath = side === 'left' ? 'M8.5 9l-2.5 3 2.5 3' : 'M15.5 9l2.5 3-2.5 3'
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width="18"
-      height="18"
-      aria-hidden="true"
-      className="block"
-      fill="none"
-      stroke="currentColor"
-    >
-      <rect x="3" y="4" width="18" height="16" rx="2" strokeWidth="1.6" />
-      <rect x={panelX} y="5" width="6" height="14" rx="1" fill="currentColor" stroke="none" opacity="0.35" />
-      <path d={chevronPath} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  )
-}
-
 function HamburgerIcon({ open }: { open: boolean }) {
   return (
     <svg
@@ -267,11 +243,7 @@ function HamburgerIcon({ open }: { open: boolean }) {
 export function Header() {
   const pathname = usePathname()
   const { theme, setTheme } = useTheme()
-  const layout = useXangaLayoutOptional()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-
-  const isXanga = theme === 'xanga'
-  const showCollapsedIcon = isXanga && layout !== null && layout.sidebarSide === 'hide'
 
   // Close the mobile menu whenever the route changes (e.g. after tapping a link).
   // Adjusting state during render avoids an extra effect-driven re-render.
@@ -324,20 +296,6 @@ export function Header() {
             </div>
           </div>
           <div className="flex items-center gap-1">
-            {showCollapsedIcon && layout && (
-              <button
-                onClick={() => layout.restoreSidebar()}
-                className="relative group w-9 h-9 flex items-center justify-center rounded-sm border border-accent/40 bg-accent/10 text-accent transition-colors hover:bg-accent hover:text-on-accent focus:outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                aria-label={`Restore ${layout.lastVisibleSide} sidebar`}
-                title="Restore sidebar"
-              >
-                <RestoreSidebarIcon side={layout.lastVisibleSide} />
-                <span className="sr-only">Restore {layout.lastVisibleSide} sidebar</span>
-                <span className="pointer-events-none absolute -bottom-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-sm border border-border bg-bg-primary px-2 py-1 text-[11px] text-text-primary opacity-0 shadow-xs transition-opacity group-hover:opacity-100 z-10">
-                  Restore sidebar
-                </span>
-              </button>
-            )}
             <ThemeMenu theme={theme} setTheme={setTheme} />
             {/* Hamburger toggle for mobile navigation */}
             <button

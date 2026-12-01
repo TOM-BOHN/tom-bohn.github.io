@@ -40,10 +40,10 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
             <h1 className="text-2xl font-semibold text-text-primary font-mono">
               {'// BLOG'}
             </h1>
-            <div className="flex items-center gap-3">
+            <div className="page-header-actions flex items-center gap-3">
               <Link
                 href="/blog/"
-                className="px-4 py-2 bg-bg-secondary border border-border rounded-lg hover:bg-accent hover:text-on-accent hover:border-accent transition-colors text-sm font-semibold"
+                className="inline-flex h-8 items-center gap-2 px-3 bg-btn-secondary text-btn-secondary-text border border-btn-secondary-border rounded-sm hover:bg-btn-secondary-hover hover:text-btn-secondary-hover-text hover:border-btn-secondary-hover transition-colors text-sm font-semibold"
               >
                 ← Back to Blog
               </Link>
@@ -53,7 +53,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
                   href={post.mediumUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-btn-primary text-btn-primary-text rounded-lg hover:bg-btn-primary-hover transition-colors text-sm font-semibold"
+                  className="inline-flex h-8 items-center gap-2 px-3 bg-btn-primary text-btn-primary-text rounded-sm hover:bg-btn-primary-hover transition-colors text-sm font-semibold"
                 >
                   <FaMedium className="w-4 h-4" />
                   Read on Medium

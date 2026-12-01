@@ -2,6 +2,7 @@
 
 import Image from 'next/image'
 import { useState, useRef, useEffect } from 'react'
+import { useCollapsibleHeight } from '@/lib/useCollapsibleHeight'
 import type { BadgeImage, CertificationGroupData } from '@/lib/hub'
 
 export type { BadgeImage, CertificationGroupData }
@@ -58,7 +59,7 @@ export function CertificationGroup({ group, isExpanded: controlledExpanded, onTo
   const [internalExpanded, setInternalExpanded] = useState(false)
   const isExpanded = controlledExpanded !== undefined ? controlledExpanded : internalExpanded
   const contentRef = useRef<HTMLDivElement>(null)
-  const [height, setHeight] = useState<number | 'auto'>('auto')
+  const height = useCollapsibleHeight(contentRef, isExpanded, 'auto')
 
   const handleToggle = () => {
     if (onToggle) {
@@ -68,17 +69,11 @@ export function CertificationGroup({ group, isExpanded: controlledExpanded, onTo
     }
   }
 
-  useEffect(() => {
-    if (contentRef.current) {
-      setHeight(isExpanded ? contentRef.current.scrollHeight : 0)
-    }
-  }, [isExpanded, group.badgeImages, group.description])
-
   return (
-    <div className="border-2 border-border rounded-lg bg-bg-primary mb-6 overflow-hidden">
+    <div className="border border-border/60 rounded-lg bg-bg-primary mb-3 last:mb-0 overflow-hidden">
       <button
         onClick={handleToggle}
-        className="w-full px-6 py-4 flex items-start gap-3 hover:bg-bg-secondary transition-colors text-left"
+        className="w-full px-4 py-3 flex items-start gap-3 hover:bg-bg-secondary transition-colors text-left"
       >
         <div className="flex items-center h-7 pt-1">
           {isExpanded ? (
@@ -153,7 +148,7 @@ export function CertificationGroup({ group, isExpanded: controlledExpanded, onTo
         className="overflow-hidden transition-all duration-300 ease-in-out"
         style={{ maxHeight: typeof height === 'number' ? `${height}px` : 'none' }}
       >
-        <div ref={contentRef} className="pr-6 pb-6 pl-[56px]">
+        <div ref={contentRef} className="pr-4 pb-4 pl-[48px]">
           {group.description && (
             <p className="text-text-secondary mb-4">{group.description}</p>
           )}

@@ -7,7 +7,7 @@ interface LearnMoreSectionProps {
 
 export function LearnMoreSection({ isExpanded, onToggle }: LearnMoreSectionProps) {
   return (
-    <div className="border border-border rounded-lg bg-bg-secondary mb-6 overflow-hidden">
+    <div className="border border-border rounded-lg bg-bg-secondary mb-4 overflow-hidden">
       <button
         onClick={onToggle}
         className="w-full px-4 py-2 flex items-center justify-between hover:bg-bg-primary transition-colors text-left"
@@ -18,7 +18,7 @@ export function LearnMoreSection({ isExpanded, onToggle }: LearnMoreSectionProps
         </span>
       </button>
       {isExpanded && (
-        <div className="px-4 pb-4 pt-2 border-t border-border">
+        <div className="px-4 pb-4 pt-2 border-t border-border/60">
           <div className="space-y-3 text-sm text-text-secondary">
             <p>
               <strong className="text-text-primary">V2MOM</strong> stands for{' '}
