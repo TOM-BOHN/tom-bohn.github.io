@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
+import { FaMedium } from 'react-icons/fa'
 import mediumHomepage from '@/data/medium-homepage.json'
 import { RoleTypewriter } from '@/components/RoleTypewriter'
 import { PageShell } from '@/components/PageShell'
@@ -93,10 +94,10 @@ export default function Home() {
           
           <div className="grid md:grid-cols-2 gap-8">
             {/* Medium Card */}
-            <div className="glass-card shine-effect rounded-xl p-8">
+            <div className="glass-card rounded-xl p-8">
               <div className="flex items-center gap-4 mb-4">
-                <div className="w-14 h-14 bg-linear-to-br from-btn-primary to-btn-primary-hover rounded-xl flex items-center justify-center text-btn-primary-text font-bold text-xl icon-bounce shadow-lg">
-                  M
+                <div className="w-14 h-14 bg-linear-to-br from-btn-primary to-btn-primary-hover rounded-xl flex items-center justify-center icon-bounce shadow-lg">
+                  <FaMedium className="w-8 h-8 text-btn-primary-text" aria-hidden="true" />
                 </div>
                 <h3 className="text-3xl font-bold text-text-primary">Medium</h3>
               </div>
@@ -141,7 +142,7 @@ export default function Home() {
             </div>
 
             {/* GitHub Card */}
-            <div className="glass-card shine-effect rounded-xl p-8">
+            <div className="glass-card rounded-xl p-8">
               <div className="flex items-center gap-4 mb-4">
                 <div className="w-14 h-14 bg-linear-to-br from-gray-700 to-gray-900 rounded-xl flex items-center justify-center icon-bounce shadow-lg">
                   <svg className="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24">
