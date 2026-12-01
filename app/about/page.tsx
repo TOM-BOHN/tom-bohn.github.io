@@ -22,98 +22,89 @@ function StackItem({ label, children }: { label: string; children: React.ReactNo
   )
 }
 
-const JUMP_SECTIONS = [
-  { href: '#about-me', label: 'About Me' },
-  { href: '#highlights', label: 'Highlights' },
-  { href: '#what-drives-me', label: 'What Drives Me' },
-  { href: '#expertise', label: 'Expertise' },
-]
+type OutlineItem = { href: string; label: string; children?: { href: string; label: string }[] }
 
-const JUMP_SITE = [
-  { href: '#site-stack', label: 'Stack' },
-  { href: '#site-ai-workflow', label: 'AI workflow' },
-  { href: '#site-cicd', label: 'CI/CD' },
-  { href: '#site-integrations', label: 'Integrations' },
-  { href: '#site-history', label: 'History' },
+/** Page outline: four top-level headings, each with its subsections. */
+const OUTLINE: OutlineItem[] = [
+  {
+    href: '#about-me',
+    label: 'About Me',
+    children: [
+      { href: '#highlights', label: 'Highlights' },
+      { href: '#what-drives-me', label: 'What Drives Me' },
+      { href: '#expertise', label: 'Expertise' },
+    ],
+  },
+  {
+    href: '#about-this-page',
+    label: 'About This Page',
+    children: [
+      { href: '#site-stack', label: 'Stack' },
+      { href: '#site-ai-workflow', label: 'AI workflow' },
+      { href: '#site-cicd', label: 'CI/CD' },
+      { href: '#site-integrations', label: 'Integrations' },
+      { href: '#site-history', label: 'History' },
+    ],
+  },
+  {
+    href: '#vip-beta',
+    label: 'VIP + Beta Program',
+    children: [
+      { href: '#vip-whats-in-it', label: "What's in it" },
+      { href: '#vip-what-i-do', label: 'What I do' },
+      { href: '#vip-get-added', label: 'How to get added' },
+    ],
+  },
+  { href: '#get-in-touch', label: 'Get in Touch' },
 ]
 
 const JUMP_LINK_CLASS = 'text-link hover:text-link-hover font-semibold'
 
-/** Short "on this page" menu; the About This Page subsections get their own links. */
+/** "On this page" row across the top: the four top-level headings only. */
 function AboutJumpMenu() {
   return (
     <nav
       aria-label="On this page"
-      className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-mono"
+      className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-mono"
     >
       <span className="text-text-secondary uppercase tracking-wider text-xs">On this page</span>
-      {JUMP_SECTIONS.map((item) => (
+      {OUTLINE.map((item) => (
         <a key={item.href} href={item.href} className={JUMP_LINK_CLASS}>
           {item.label}
         </a>
       ))}
-      <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <a href="#about-this-page" className={JUMP_LINK_CLASS}>
-          About This Page
-        </a>
-        <span className="text-text-secondary" aria-hidden="true">
-          (
-        </span>
-        {JUMP_SITE.map((item, i) => (
-          <span key={item.href} className="inline-flex items-center gap-2">
-            <a href={item.href} className={JUMP_LINK_CLASS}>
-              {item.label}
-            </a>
-            {i < JUMP_SITE.length - 1 && (
-              <span className="text-text-secondary" aria-hidden="true">·</span>
-            )}
-          </span>
-        ))}
-        <span className="text-text-secondary" aria-hidden="true">
-          )
-        </span>
-      </span>
     </nav>
   )
 }
 
-const TOC_LINK_CLASS = 'block text-link hover:text-link-hover font-semibold'
-
 /**
- * Desktop table of contents under the profile photo. It rides along with the
- * sticky photo while About Me scrolls; mobile uses AboutJumpMenu instead.
+ * Desktop table of contents under the profile photo: the full outline, with
+ * each heading's subsections nested. It rides along with the sticky photo
+ * while About Me scrolls.
  */
 function AboutSidebarToc() {
   return (
-    <nav aria-label="On this page" className="w-64 md:w-80 font-mono text-sm">
-      <p className="text-text-secondary uppercase tracking-wider text-xs mb-3">On this page</p>
+    <nav aria-label="Page outline" className="w-64 md:w-80 font-mono text-sm">
+      <p className="text-text-secondary uppercase tracking-wider text-xs mb-3">Page outline</p>
       <ul className="space-y-2 border-l-2 border-accent-orange/40 pl-4">
-        {JUMP_SECTIONS.filter((item) => item.href !== '#about-me').map((item) => (
+        {OUTLINE.map((item) => (
           <li key={item.href}>
-            <a href={item.href} className={TOC_LINK_CLASS}>
+            <a href={item.href} className="block text-link hover:text-link-hover font-semibold">
               {item.label}
             </a>
+            {item.children && (
+              <ul className="mt-1 space-y-0.5 pl-4">
+                {item.children.map((child) => (
+                  <li key={child.href}>
+                    <a href={child.href} className="block text-link hover:text-link-hover">
+                      {child.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
           </li>
         ))}
-        <li>
-          <a href="#about-this-page" className={TOC_LINK_CLASS}>
-            About This Page
-          </a>
-          <ul className="mt-2 space-y-1.5 pl-4">
-            {JUMP_SITE.map((item) => (
-              <li key={item.href}>
-                <a href={item.href} className="block text-link hover:text-link-hover">
-                  {item.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </li>
-        <li>
-          <a href="#get-in-touch" className={TOC_LINK_CLASS}>
-            Get in Touch
-          </a>
-        </li>
       </ul>
     </nav>
   )
@@ -132,15 +123,13 @@ export default function About() {
                 Thomas Bohn
               </span>
             </h1>
-            <div className="md:hidden">
-              <AboutJumpMenu />
-            </div>
+            <AboutJumpMenu />
           </div>
 
           {/* Two column layout - Picture beside the About Me bio */}
           <div className="grid md:grid-cols-[auto_1fr] gap-6 md:gap-8 mb-6">
             {/* Left column - Profile picture */}
-            <div className="flex flex-col items-center md:items-start gap-8 md:self-start md:sticky md:top-24 fade-in-up fade-in-up-delay-1">
+            <div className="flex flex-col items-center md:items-start gap-6 md:self-start md:sticky md:top-24 fade-in-up fade-in-up-delay-1">
               <div className="w-64 md:w-80 float-animation">
                 <div className="relative h-80 md:h-96 glow-orange">
                   <div
@@ -234,10 +223,7 @@ export default function About() {
           <div className="prose prose-lg max-w-none">
             <ScrollReveal>
             <section id="highlights" className="mb-10 scroll-mt-24">
-              <h2 className="text-2xl font-semibold mb-6 text-text-primary font-mono flex items-center gap-3">
-                <span className="text-accent-orange">{'⟩'}</span>
-                {'PERSONAL HIGHLIGHTS'}
-              </h2>
+              <h3 className={SUBHEAD_CLASS}>Personal highlights</h3>
               <div className="text-text-secondary leading-loose space-y-4">
                 <p className="flex items-start gap-2">
                   <span className="text-accent mt-1">🎓</span>
@@ -273,10 +259,7 @@ export default function About() {
 
             <ScrollReveal>
             <section id="what-drives-me" className="mb-10 scroll-mt-24">
-              <h2 className="text-2xl font-semibold mb-6 text-text-primary font-mono flex items-center gap-3">
-                <span className="text-accent-orange">{'⟩'}</span>
-                {'WHAT DRIVES ME'}
-              </h2>
+              <h3 className={SUBHEAD_CLASS}>What drives me</h3>
               <div className="text-text-secondary leading-loose space-y-4">
                 <p className="flex items-start gap-2">
                   <span className="text-accent mt-1">🧩</span>
@@ -312,10 +295,7 @@ export default function About() {
 
             <ScrollReveal>
             <section id="expertise" className="mb-10 scroll-mt-24">
-              <h2 className="text-2xl font-semibold mb-6 text-text-primary font-mono flex items-center gap-3">
-                <span className="text-accent-orange">{'⟩'}</span>
-                {'TECHNICAL EXPERTISE'}
-              </h2>
+              <h3 className={SUBHEAD_CLASS}>Technical expertise</h3>
               <div className="text-text-secondary space-y-4">
                 <p className="flex items-start gap-2">
                   <span className="text-accent mt-1">🤖</span>
@@ -487,6 +467,58 @@ export default function About() {
                       everyone, dark mode as the default, and this expanded write-up
                     </StackItem>
                   </ul>
+                </div>
+              </div>
+            </section>
+            </ScrollReveal>
+
+            <hr className="gradient-divider" />
+
+            <ScrollReveal>
+            <section id="vip-beta" className="mb-10 scroll-mt-24">
+              <h2 className="text-2xl font-semibold mb-6 text-text-primary font-mono flex items-center gap-3">
+                <span className="text-accent-orange">{'⟩'}</span>
+                {'VIP + BETA PROGRAM'}
+              </h2>
+              <div className="text-text-secondary leading-loose space-y-8">
+                <p>
+                  New pages start in a small VIP + Beta group before they open to everyone, so I can try ideas
+                  with a few people and shape them with their feedback.
+                </p>
+
+                <div id="vip-whats-in-it" className="scroll-mt-24">
+                  <h3 className={SUBHEAD_CLASS}>What&apos;s in it</h3>
+                  <ul className="space-y-2">
+                    <StackItem label="V2ME">
+                      an interactive planner for my yearly V2MOM (Vision, Values, Methods, Obstacles, Measures)
+                    </StackItem>
+                    <StackItem label="Projects">
+                      my work organized by theme, with the deliverables, artifacts, and phases behind each one
+                    </StackItem>
+                  </ul>
+                </div>
+
+                <div id="vip-what-i-do" className="scroll-mt-24">
+                  <h3 className={SUBHEAD_CLASS}>What I do</h3>
+                  <p>
+                    I share pages while they&apos;re still taking shape, ask what&apos;s useful and what&apos;s
+                    missing, and keep iterating until a page is ready to open to everyone. The Hub, Links, and
+                    Learning pages went through the program this way before opening in December 2026.
+                  </p>
+                </div>
+
+                <div id="vip-get-added" className="scroll-mt-24">
+                  <h3 className={SUBHEAD_CLASS}>How to get added</h3>
+                  <p className="mb-6">
+                    Send me a short email with who you are, how we know each other, and what you&apos;d like to
+                    see. I&apos;ll follow up to add you.
+                  </p>
+                  <a href="mailto:hello@thomaslbohn.com?subject=VIP%20%2B%20Beta%20access" className="gradient-btn">
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+                    </svg>
+                    Request VIP Access
+                  </a>
                 </div>
               </div>
             </section>
