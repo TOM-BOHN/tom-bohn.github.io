@@ -261,11 +261,11 @@ html[data-theme="xanga"] body .xanga-shell {
   }
 }
 
-/* Header in Xanga: full width. The logo + nav stay pinned to the far left
-   of the page; the theme toggle is pinned to the right edge of the centered
-   shell, so it moves with the shell when the sidebar opens or collapses.
-   The shell is centered, so its right edge sits (100% - shell width) / 2 in
-   from the right; the header's right padding matches that (min 12px). */
+/* Header in Xanga: full width, with the logo + nav pinned to the LEFT edge
+   of the centered content shell and the theme toggle pinned to its RIGHT
+   edge, so both move with the shell when the sidebar opens or collapses.
+   The shell is centered, so each edge sits (100% - shell width) / 2 in from
+   the window; the header's side padding matches that (min 12px). */
 html[data-theme="xanga"] body header .container {
   max-width: none;
   padding-left: 12px;
@@ -273,9 +273,11 @@ html[data-theme="xanga"] body header .container {
 }
 @media (min-width: 1024px) {
   html[data-theme="xanga"] body header[data-xanga-sidebar="expanded"] .container {
+    padding-left: max(12px, calc((100% - var(--xanga-shell-max-expanded)) / 2));
     padding-right: max(12px, calc((100% - var(--xanga-shell-max-expanded)) / 2));
   }
   html[data-theme="xanga"] body header[data-xanga-sidebar="collapsed"] .container {
+    padding-left: max(12px, calc((100% - var(--xanga-shell-max-collapsed)) / 2));
     padding-right: max(12px, calc((100% - var(--xanga-shell-max-collapsed)) / 2));
   }
 }
