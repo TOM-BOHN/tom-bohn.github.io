@@ -1067,32 +1067,6 @@ html[data-theme="xanga"] body ::-webkit-scrollbar-thumb:hover {
   }
 }
 
-/* Shine Effect on Cards */
-.shine-effect {
-  position: relative;
-  overflow: hidden;
-}
-
-.shine-effect::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 50%;
-  height: 100%;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(255, 255, 255, 0.1),
-    transparent
-  );
-  transition: left 0.5s ease;
-}
-
-.shine-effect:hover::before {
-  left: 100%;
-}
-
 /* Feature Icon Bounce */
 .icon-bounce:hover {
   animation: iconBounce 0.4s ease;

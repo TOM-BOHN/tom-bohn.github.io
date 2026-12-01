@@ -32,7 +32,7 @@ export default function Contact() {
           <div className="space-y-6">
             {/* Email Section */}
             <ScrollReveal>
-            <div className="glass-card shine-effect rounded-xl p-6">
+            <div className="glass-card rounded-xl p-6">
               <div className="flex items-center gap-4 mb-4">
                 <div className="w-12 h-12 bg-linear-to-br from-btn-primary to-btn-primary-hover rounded-xl flex items-center justify-center icon-bounce shadow-lg">
                   <FaEnvelope className="w-6 h-6 text-btn-primary-text" />
@@ -69,7 +69,7 @@ export default function Contact() {
 
           {/* LinkedIn Section */}
           <ScrollReveal delayMs={100}>
-          <div className="glass-card shine-effect rounded-xl p-6">
+          <div className="glass-card rounded-xl p-6">
             <div className="flex items-center gap-4 mb-4">
               {/* Shares the same primary tokens as the Email badge above (rather
                   than a fixed brand-orange) so the two contact channels read as
@@ -99,7 +99,7 @@ export default function Contact() {
 
           {/* Hub Section */}
           <ScrollReveal delayMs={200}>
-          <div className="glass-card shine-effect rounded-xl p-6">
+          <div className="glass-card rounded-xl p-6">
             <div className="flex items-center gap-4 mb-4">
               <div className="w-12 h-12 bg-linear-to-br from-btn-primary to-btn-primary-hover rounded-xl flex items-center justify-center icon-bounce shadow-lg">
                 <FaLayerGroup className="w-6 h-6 text-btn-primary-text" />
