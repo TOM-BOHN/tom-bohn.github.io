@@ -645,13 +645,13 @@
       "notes": "Coursework spanned machine learning, deep learning, NLP, generative AI, data mining, and autonomous systems."
     },
     {
-      "id": "trailhead-50-modules",
-      "title": "Complete 50 Trailhead Modules",
-      "description": "Keep Salesforce skills current on Trailhead, with a focus on AI and automation.",
+      "id": "trailhead-1000-badges",
+      "title": "Reach 1,000 Trailhead Badges",
+      "description": "Complete 50 more Trailhead modules to cross 1,000 badges, with a focus on AI and automation.",
       "completed": false,
       "progress": 75,
       "targetDate": "2026-Q4",
-      "notes": "Builds on All Star Ranger rank and 900+ Trailhead badges."
+      "notes": "Progress tracks the final 50 modules; builds on All Star Ranger rank."
     }
   ]
 }
