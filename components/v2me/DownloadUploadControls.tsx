@@ -15,7 +15,7 @@ export function DownloadUploadControls({
     <div className="flex items-center gap-2">
       <button
         onClick={onDownload}
-        className="flex items-center gap-2 px-3 py-1.5 text-sm bg-bg-secondary hover:bg-bg-primary border border-border rounded-sm transition-colors text-text-primary"
+        className="flex h-8 items-center gap-2 px-3 text-sm font-semibold bg-btn-secondary text-btn-secondary-text border border-btn-secondary-border hover:bg-btn-secondary-hover hover:text-btn-secondary-hover-text hover:border-btn-secondary-hover rounded-sm transition-colors"
         title="Download V2Me as JSON"
       >
         <FaDownload className="w-3.5 h-3.5" />
@@ -23,7 +23,7 @@ export function DownloadUploadControls({
       </button>
       <button
         onClick={onUpload}
-        className="flex items-center gap-2 px-3 py-1.5 text-sm bg-bg-secondary hover:bg-bg-primary border border-border rounded-sm transition-colors text-text-primary"
+        className="flex h-8 items-center gap-2 px-3 text-sm font-semibold bg-btn-secondary text-btn-secondary-text border border-btn-secondary-border hover:bg-btn-secondary-hover hover:text-btn-secondary-hover-text hover:border-btn-secondary-hover rounded-sm transition-colors"
         title="Upload V2Me JSON file"
       >
         <FaUpload className="w-3.5 h-3.5" />

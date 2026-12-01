@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
+import { useCollapsibleHeight } from '@/lib/useCollapsibleHeight'
 import type { LearningGoal } from '@/lib/hub'
 
 export type { LearningGoal }
@@ -16,7 +17,7 @@ function LearningGoalItem({ goal, onToggle, isExpanded: controlledExpanded, onTo
   const [internalExpanded, setInternalExpanded] = useState(false)
   const isExpanded = controlledExpanded !== undefined ? controlledExpanded : internalExpanded
   const goalContentRef = useRef<HTMLDivElement>(null)
-  const [goalHeight, setGoalHeight] = useState<number | 'auto'>('auto')
+  const goalHeight = useCollapsibleHeight(goalContentRef, isExpanded, 'auto')
 
   const handleToggleExpanded = () => {
     if (onToggleExpanded) {
@@ -26,18 +27,12 @@ function LearningGoalItem({ goal, onToggle, isExpanded: controlledExpanded, onTo
     }
   }
 
-  useEffect(() => {
-    if (goalContentRef.current) {
-      setGoalHeight(isExpanded ? goalContentRef.current.scrollHeight : 0)
-    }
-  }, [isExpanded, goal.description, goal.notes])
-
   return (
     <div
-      className={`border-2 rounded-lg overflow-hidden transition-all ${
+      className={`border rounded-lg overflow-hidden transition-all ${
         goal.completed
-          ? 'border-accent bg-bg-secondary opacity-75'
-          : 'border-border bg-bg-primary'
+          ? 'border-accent/60 bg-bg-secondary opacity-75'
+          : 'border-border/60 bg-bg-primary'
       }`}
     >
       <div className="flex items-start gap-3 p-4">
@@ -150,8 +145,8 @@ export function LearningGoals({ goals, onToggle, expandedGoals, onToggleExpanded
   const progressPercentage = totalCount > 0 ? (completedCount / totalCount) * 100 : 0
 
   return (
-    <div className="border-2 border-border rounded-lg p-6 bg-bg-primary">
-      <div className="mb-6">
+    <div className="border border-border/60 rounded-lg p-4 bg-bg-primary">
+      <div className="mb-4">
         <div className="flex items-center justify-between mb-2">
           <h3 className="text-xl font-semibold text-accent">Progress</h3>
           <span className="text-text-secondary">
@@ -166,7 +161,7 @@ export function LearningGoals({ goals, onToggle, expandedGoals, onToggleExpanded
         </div>
       </div>
 
-      <div className="space-y-4">
+      <div className="space-y-3">
         {localGoals.map((goal) => (
           <LearningGoalItem
             key={goal.id}

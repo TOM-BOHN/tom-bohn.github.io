@@ -46,6 +46,7 @@ export function LinksPageWrapper({ sections }: LinksPageWrapperProps) {
     <PageShell>
       <PageHeader
         title="LINKS"
+        spacing="compact"
         actions={<LinksHeader onExpandAll={expandAll} onCollapseAll={collapseAll} />}
         description={
           <>

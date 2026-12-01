@@ -1,6 +1,8 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
+import { ExpandCollapseControls } from '@/components/ExpandCollapseControls'
+import { useCollapsibleHeight } from '@/lib/useCollapsibleHeight'
 import ReactMarkdown from 'react-markdown'
 import { FaEdit } from 'react-icons/fa'
 import type { V2MeVision } from '@/lib/v2me'
@@ -37,7 +39,7 @@ export function VisionSection({
   const [editTitle, setEditTitle] = useState(vision.title)
   const [editDescription, setEditDescription] = useState(vision.description)
   const contentRef = useRef<HTMLDivElement>(null)
-  const [height, setHeight] = useState(0)
+  const height = useCollapsibleHeight(contentRef, isExpanded, 0)
   const prevExpandToken = useRef(expandItemsToken)
   const prevCollapseToken = useRef(collapseItemsToken)
 
@@ -51,12 +53,6 @@ export function VisionSection({
     setEditTitle(vision.title)
     setEditDescription(vision.description)
   }
-
-  useEffect(() => {
-    if (contentRef.current) {
-      setHeight(isExpanded ? contentRef.current.scrollHeight : 0)
-    }
-  }, [isExpanded, isEditing, editTitle, editDescription, vision, isItemExpanded])
 
   useEffect(() => {
     if (expandItemsToken !== undefined && expandItemsToken !== prevExpandToken.current) {
@@ -85,7 +81,7 @@ export function VisionSection({
 
   return (
     <div className="border border-border rounded-lg bg-bg-secondary overflow-hidden">
-      <div className="flex items-center gap-2 px-5 py-3">
+      <div className="flex items-center gap-2 px-4 py-3">
         <button
           onClick={onToggle}
           className="flex items-center gap-3 hover:bg-bg-primary transition-colors text-left flex-1"
@@ -104,39 +100,18 @@ export function VisionSection({
           <span className="text-xs text-text-secondary ml-auto">Defines what you want to do or achieve</span>
         </button>
         {isExpanded && (
-          <div className="flex items-center gap-1 border border-border rounded-lg bg-bg-primary p-1">
-            <button
-              onClick={() => setIsItemExpanded(true)}
-              className="relative group p-1.5 text-accent hover:bg-bg-secondary rounded-sm transition-colors"
-              aria-label="Expand item"
-              title="Expand item"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-              </svg>
-              <span className="pointer-events-none absolute -bottom-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-sm border border-border bg-bg-primary px-2 py-1 text-xs text-text-primary opacity-0 shadow-xs transition-opacity group-hover:opacity-100 z-10">
-                Expand
-              </span>
-            </button>
-            <button
-              onClick={() => setIsItemExpanded(false)}
-              className="relative group p-1.5 text-accent hover:bg-bg-secondary rounded-sm transition-colors"
-              aria-label="Collapse item"
-              title="Collapse item"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 15l7-7 7 7" />
-              </svg>
-              <span className="pointer-events-none absolute -bottom-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-sm border border-border bg-bg-primary px-2 py-1 text-xs text-text-primary opacity-0 shadow-xs transition-opacity group-hover:opacity-100 z-10">
-                Collapse
-              </span>
-            </button>
-          </div>
+          <ExpandCollapseControls
+            variant="subtle"
+            onExpandAll={() => setIsItemExpanded(true)}
+            onCollapseAll={() => setIsItemExpanded(false)}
+            expandLabel="Expand item"
+            collapseLabel="Collapse item"
+          />
         )}
       </div>
       <div className={`transition-all duration-300 ease-in-out ${isExpanded ? 'overflow-visible' : 'overflow-hidden'}`} style={{ maxHeight: isExpanded ? '9999px' : `${height}px` }}>
-        <div ref={contentRef} className="px-5 pb-5 pt-2">
-          <div className="border border-border rounded-sm bg-bg-primary p-3 overflow-visible">
+        <div ref={contentRef} className="px-4 pb-4 pt-1">
+          <div className="border border-border/60 rounded-sm bg-bg-primary p-3 overflow-visible">
             <div className="flex items-start gap-2">
               <div suppressHydrationWarning>
                 <DragHandle />

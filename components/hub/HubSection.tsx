@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
+import { useCollapsibleHeight } from '@/lib/useCollapsibleHeight'
 import { HubLink } from '@/lib/hub'
 import { 
   FaGithub, 
@@ -99,19 +100,13 @@ export function HubSection({
   onToggle,
 }: HubSectionProps) {
   const contentRef = useRef<HTMLDivElement>(null)
-  const [height, setHeight] = useState(0)
-
-  useEffect(() => {
-    if (contentRef.current) {
-      setHeight(isExpanded ? contentRef.current.scrollHeight : 0)
-    }
-  }, [isExpanded, links])
+  const height = useCollapsibleHeight(contentRef, isExpanded, 0)
 
   return (
-    <div className="border-2 border-border rounded-lg bg-bg-secondary mb-4 overflow-hidden">
+    <div className="border-2 border-border rounded-lg bg-bg-secondary mb-5 overflow-hidden">
       <button
         onClick={onToggle}
-        className="w-full px-6 py-4 flex items-center gap-3 hover:bg-bg-primary transition-colors text-left"
+        className="w-full px-4 py-3 flex items-center gap-3 hover:bg-bg-primary transition-colors text-left"
         aria-label={isExpanded ? 'Collapse section' : 'Expand section'}
       >
         {isExpanded ? (
@@ -149,8 +144,8 @@ export function HubSection({
         className="overflow-hidden transition-all duration-300 ease-in-out"
         style={{ maxHeight: `${height}px` }}
       >
-        <div ref={contentRef} className="px-6 pb-6">
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 pt-4">
+        <div ref={contentRef} className="px-4 pb-4">
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
             {links.map((link) => {
               const brand = getBrandIcon(link.id, link.title)
               return (
@@ -159,10 +154,10 @@ export function HubSection({
                   href={link.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="block border-2 border-border rounded-lg p-6 hover:border-accent hover:shadow-lg transition-all bg-bg-primary text-center group"
+                  className="block border border-border/60 rounded-lg p-4 hover:border-accent hover:shadow-lg transition-all bg-bg-primary text-center group"
                 >
                   <div 
-                    className={`w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform ${
+                    className={`w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform ${
                       !brand.bgColor ? 'bg-accent' : ''
                     }`}
                     style={{

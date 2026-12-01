@@ -40,7 +40,7 @@ export function PageHeader({
           <span className="text-accent-orange">{'⟩'}</span>
           {title}
         </h1>
-        {actions}
+        {actions && <div className="page-header-actions">{actions}</div>}
       </div>
       {description && (
         <div className="text-text-secondary leading-relaxed">{description}</div>

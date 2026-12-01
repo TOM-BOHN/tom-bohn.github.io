@@ -1,6 +1,8 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
+import { ExpandCollapseControls } from '@/components/ExpandCollapseControls'
+import { useCollapsibleHeight } from '@/lib/useCollapsibleHeight'
 import { CertificationGroup } from './CertificationGroup'
 import { LearningGoals } from './LearningGoals'
 import { Education } from './Education'
@@ -31,26 +33,10 @@ export function LearningSection({
   const [expandedGoals, setExpandedGoals] = useState<Set<string>>(new Set())
   const accomplishedContentRef = useRef<HTMLDivElement>(null)
   const planningContentRef = useRef<HTMLDivElement>(null)
-  const [accomplishedHeight, setAccomplishedHeight] = useState<number | 'auto'>('auto')
-  const [planningHeight, setPlanningHeight] = useState<number | 'auto'>('auto')
+  const accomplishedHeight = useCollapsibleHeight(accomplishedContentRef, isAccomplishedExpanded, 'auto')
+  const planningHeight = useCollapsibleHeight(planningContentRef, isPlanningExpanded, 'auto')
   const prevExpandToken = useRef(expandToken)
   const prevCollapseToken = useRef(collapseToken)
-
-  useEffect(() => {
-    if (accomplishedContentRef.current) {
-      setAccomplishedHeight(
-        isAccomplishedExpanded ? accomplishedContentRef.current.scrollHeight : 0
-      )
-    }
-  }, [isAccomplishedExpanded, accomplished])
-
-  useEffect(() => {
-    if (planningContentRef.current) {
-      setPlanningHeight(
-        isPlanningExpanded ? planningContentRef.current.scrollHeight : 0
-      )
-    }
-  }, [isPlanningExpanded, planning])
 
   useEffect(() => {
     if (expandToken !== prevExpandToken.current) {
@@ -113,7 +99,7 @@ export function LearningSection({
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5">
       {education && education.length > 0 && (
         <Education
           education={education}
@@ -123,7 +109,7 @@ export function LearningSection({
       )}
 
       <div className="border-2 border-border rounded-lg bg-bg-secondary overflow-hidden">
-        <div className="px-6 py-4 flex items-center justify-between gap-4">
+        <div className="px-4 py-3 flex items-center justify-between gap-4">
           <button
             type="button"
             onClick={() => setIsAccomplishedExpanded(!isAccomplishedExpanded)}
@@ -143,32 +129,13 @@ export function LearningSection({
             <h3 className="text-2xl font-bold text-accent">What I&apos;ve Accomplished</h3>
           </button>
           {isAccomplishedExpanded && accomplished.length > 0 && (
-            <div className="flex items-center gap-1 border border-border rounded-lg bg-bg-primary p-1">
-              <button
-                type="button"
-                onClick={expandAllGroups}
-                className="relative group p-1.5 text-accent hover:bg-bg-secondary rounded-sm transition-colors"
-                aria-label="Expand all certification groups"
-                title="Expand all certification groups"
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                </svg>
-                <span className="sr-only">Expand all</span>
-              </button>
-              <button
-                type="button"
-                onClick={collapseAllGroups}
-                className="relative group p-1.5 text-accent hover:bg-bg-secondary rounded-sm transition-colors"
-                aria-label="Collapse all certification groups"
-                title="Collapse all certification groups"
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 15l7-7 7 7" />
-                </svg>
-                <span className="sr-only">Collapse all</span>
-              </button>
-            </div>
+            <ExpandCollapseControls
+              variant="subtle"
+              onExpandAll={expandAllGroups}
+              onCollapseAll={collapseAllGroups}
+              expandLabel="Expand all certification groups"
+              collapseLabel="Collapse all certification groups"
+            />
           )}
         </div>
         <div
@@ -179,7 +146,7 @@ export function LearningSection({
               typeof accomplishedHeight === 'number' ? `${accomplishedHeight}px` : 'none',
           }}
         >
-          <div ref={accomplishedContentRef} className="px-6 pb-6">
+          <div ref={accomplishedContentRef} className="px-4 pb-4">
             {accomplished.length > 0 ? (
               <div>
                 {accomplished.map((group) => (
@@ -199,7 +166,7 @@ export function LearningSection({
       </div>
 
       <div className="border-2 border-border rounded-lg bg-bg-secondary overflow-hidden">
-        <div className="px-6 py-4 flex items-center justify-between gap-4">
+        <div className="px-4 py-3 flex items-center justify-between gap-4">
           <button
             type="button"
             onClick={() => setIsPlanningExpanded(!isPlanningExpanded)}
@@ -219,32 +186,13 @@ export function LearningSection({
             <h3 className="text-2xl font-bold text-accent">What I&apos;m Planning This Year</h3>
           </button>
           {isPlanningExpanded && planning.length > 0 && (
-            <div className="flex items-center gap-1 border border-border rounded-lg bg-bg-primary p-1">
-              <button
-                type="button"
-                onClick={expandAllGoals}
-                className="relative group p-1.5 text-accent hover:bg-bg-secondary rounded-sm transition-colors"
-                aria-label="Expand all learning goals"
-                title="Expand all learning goals"
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                </svg>
-                <span className="sr-only">Expand all</span>
-              </button>
-              <button
-                type="button"
-                onClick={collapseAllGoals}
-                className="relative group p-1.5 text-accent hover:bg-bg-secondary rounded-sm transition-colors"
-                aria-label="Collapse all learning goals"
-                title="Collapse all learning goals"
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 15l7-7 7 7" />
-                </svg>
-                <span className="sr-only">Collapse all</span>
-              </button>
-            </div>
+            <ExpandCollapseControls
+              variant="subtle"
+              onExpandAll={expandAllGoals}
+              onCollapseAll={collapseAllGoals}
+              expandLabel="Expand all learning goals"
+              collapseLabel="Collapse all learning goals"
+            />
           )}
         </div>
         <div
@@ -254,7 +202,7 @@ export function LearningSection({
             maxHeight: typeof planningHeight === 'number' ? `${planningHeight}px` : 'none',
           }}
         >
-          <div ref={planningContentRef} className="px-6 pb-6">
+          <div ref={planningContentRef} className="px-4 pb-4">
             {planning.length > 0 ? (
               <LearningGoals
                 goals={planning}

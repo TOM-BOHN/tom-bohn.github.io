@@ -2,6 +2,8 @@
 
 import Image from 'next/image'
 import { useState, useRef, useEffect } from 'react'
+import { ExpandCollapseControls } from '@/components/ExpandCollapseControls'
+import { useCollapsibleHeight } from '@/lib/useCollapsibleHeight'
 import type { EducationEntry } from '@/lib/hub'
 
 interface EducationProps {
@@ -22,20 +24,14 @@ function EducationCard({
   onToggle: () => void
 }) {
   const contentRef = useRef<HTMLDivElement>(null)
-  const [height, setHeight] = useState<number | 'auto'>('auto')
-
-  useEffect(() => {
-    if (contentRef.current) {
-      setHeight(isExpanded ? contentRef.current.scrollHeight : 0)
-    }
-  }, [isExpanded, entry])
+  const height = useCollapsibleHeight(contentRef, isExpanded, 'auto')
 
   return (
-    <div className="border-2 border-border rounded-lg bg-bg-primary mb-6 overflow-hidden">
+    <div className="border border-border/60 rounded-lg bg-bg-primary mb-3 last:mb-0 overflow-hidden">
       <button
         type="button"
         onClick={onToggle}
-        className="w-full px-6 py-4 flex items-start gap-3 hover:bg-bg-secondary transition-colors text-left"
+        className="w-full px-4 py-3 flex items-start gap-3 hover:bg-bg-secondary transition-colors text-left"
         aria-expanded={isExpanded}
       >
         <div className="flex items-center h-7 pt-1">
@@ -79,7 +75,7 @@ function EducationCard({
             <h4 className="text-xl font-semibold text-text-primary mb-1">{entry.institution}</h4>
             <p className="text-text-secondary mb-2">{entry.degree}</p>
             <p className="text-text-secondary text-sm">
-              {entry.startDate} - {entry.endDate}
+              {entry.startDate} – {entry.endDate}
             </p>
           </div>
         </div>
@@ -88,14 +84,38 @@ function EducationCard({
         className="overflow-hidden transition-all duration-300 ease-in-out"
         style={{ maxHeight: typeof height === 'number' ? `${height}px` : 'none' }}
       >
-        <div ref={contentRef} className="pr-6 pb-6 pl-[56px]">
+        <div ref={contentRef} className="pr-4 pb-4 pl-[48px] space-y-3">
+          {entry.specializations && entry.specializations.length > 0 && (
+            <div>
+              <p className="text-text-secondary text-sm font-medium mb-1">Specializations:</p>
+              <p className="text-text-secondary text-sm">{entry.specializations.join(', ')}</p>
+            </div>
+          )}
+          {entry.certificates && entry.certificates.length > 0 && (
+            <div>
+              <p className="text-text-secondary text-sm font-medium mb-1">Graduate Certificates:</p>
+              <ul className="space-y-0.5">
+                {entry.certificates.map((cert) => (
+                  <li key={cert.title} className="text-text-secondary text-sm">
+                    <span className="text-text-primary font-medium">{cert.title}</span>
+                    {' — Completed '}
+                    {cert.completed}
+                    {cert.credits ? ` (${cert.credits} credits)` : ''}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {entry.activities && entry.activities.length > 0 && (
+            <div>
+              <p className="text-text-secondary text-sm font-medium mb-1">Activities and societies:</p>
+              <p className="text-text-secondary text-sm">{entry.activities.join(', ')}</p>
+            </div>
+          )}
           {entry.courses && entry.courses.length > 0 && (
             <div>
               <p className="text-text-secondary text-sm font-medium mb-1">University Courses:</p>
-              <p className="text-text-secondary text-sm">
-                {entry.courses.join(', ')}
-                {entry.courses.length > 8 && '...see more'}
-              </p>
+              <p className="text-text-secondary text-sm">{entry.courses.join(', ')}</p>
             </div>
           )}
         </div>
@@ -115,7 +135,7 @@ export function Education({
   const isExpanded = controlledExpanded !== undefined ? controlledExpanded : internalExpanded
   const [expandedEntries, setExpandedEntries] = useState<Set<string>>(new Set())
   const contentRef = useRef<HTMLDivElement>(null)
-  const [height, setHeight] = useState<number | 'auto'>('auto')
+  const height = useCollapsibleHeight(contentRef, isExpanded, 'auto')
   const prevExpandToken = useRef(expandToken)
   const prevCollapseToken = useRef(collapseToken)
 
@@ -128,14 +148,11 @@ export function Education({
   }
 
   useEffect(() => {
-    if (contentRef.current) {
-      setHeight(isExpanded ? contentRef.current.scrollHeight : 0)
-    }
-  }, [isExpanded, education])
-
-  useEffect(() => {
     if (expandToken !== prevExpandToken.current) {
       prevExpandToken.current = expandToken
+      // Page-level "expand all" opens the Education section itself too, not
+      // just its entries - same as the Accomplished/Planning sections.
+      setInternalExpanded(true)
       setExpandedEntries(new Set(education.map((e) => e.id)))
     }
   }, [expandToken, education])
@@ -143,6 +160,7 @@ export function Education({
   useEffect(() => {
     if (collapseToken !== prevCollapseToken.current) {
       prevCollapseToken.current = collapseToken
+      setInternalExpanded(false)
       setExpandedEntries(new Set())
     }
   }, [collapseToken])
@@ -161,7 +179,7 @@ export function Education({
 
   return (
     <div className="border-2 border-border rounded-lg bg-bg-secondary overflow-hidden">
-      <div className="px-6 py-4 flex items-center justify-between gap-4">
+      <div className="px-4 py-3 flex items-center justify-between gap-4">
         <button
           type="button"
           onClick={handleToggle}
@@ -181,32 +199,13 @@ export function Education({
           <h3 className="text-2xl font-bold text-accent">Education</h3>
         </button>
         {isExpanded && education.length > 0 && (
-          <div className="flex items-center gap-1 border border-border rounded-lg bg-bg-primary p-1">
-            <button
-              type="button"
-              onClick={expandAllEntries}
-              className="relative group p-1.5 text-accent hover:bg-bg-secondary rounded-sm transition-colors"
-              aria-label="Expand all education entries"
-              title="Expand all education entries"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-              </svg>
-              <span className="sr-only">Expand all</span>
-            </button>
-            <button
-              type="button"
-              onClick={collapseAllEntries}
-              className="relative group p-1.5 text-accent hover:bg-bg-secondary rounded-sm transition-colors"
-              aria-label="Collapse all education entries"
-              title="Collapse all education entries"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 15l7-7 7 7" />
-              </svg>
-              <span className="sr-only">Collapse all</span>
-            </button>
-          </div>
+          <ExpandCollapseControls
+            variant="subtle"
+            onExpandAll={expandAllEntries}
+            onCollapseAll={collapseAllEntries}
+            expandLabel="Expand all education entries"
+            collapseLabel="Collapse all education entries"
+          />
         )}
       </div>
       <div
@@ -214,7 +213,7 @@ export function Education({
         className="overflow-hidden transition-all duration-300 ease-in-out"
         style={{ maxHeight: typeof height === 'number' ? `${height}px` : 'none' }}
       >
-        <div ref={contentRef} className="px-6 pb-6">
+        <div ref={contentRef} className="px-4 pb-4">
           {education.length > 0 ? (
             <div>
               {education.map((entry) => (
