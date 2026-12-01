@@ -39,6 +39,7 @@ export function ProjectsPageWrapper({ themes }: ProjectsPageWrapperProps) {
     <PageShell>
       <PageHeader
         title="PROJECTS"
+        spacing="compact"
         actions={
           <LearningHeader onExpandAll={expandAll} onCollapseAll={collapseAll} />
         }

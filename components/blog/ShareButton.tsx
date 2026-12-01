@@ -34,7 +34,7 @@ export function ShareButton({ title }: { title: string }) {
     <button
       type="button"
       onClick={handleShare}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-bg-secondary border border-border rounded-lg hover:bg-accent hover:text-on-accent hover:border-accent transition-colors text-sm font-semibold"
+      className="inline-flex h-8 items-center gap-2 px-3 bg-btn-secondary text-btn-secondary-text border border-btn-secondary-border rounded-sm hover:bg-btn-secondary-hover hover:text-btn-secondary-hover-text hover:border-btn-secondary-hover transition-colors text-sm font-semibold"
       title="Share this post"
       aria-label="Share this post"
     >

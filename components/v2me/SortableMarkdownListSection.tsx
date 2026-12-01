@@ -1,6 +1,8 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
+import { ExpandCollapseControls } from '@/components/ExpandCollapseControls'
+import { useCollapsibleHeight } from '@/lib/useCollapsibleHeight'
 import {
   DndContext,
   closestCenter,
@@ -128,7 +130,7 @@ function SortableItem<T extends SortableMarkdownListItem>({
   }
 
   return (
-    <div ref={setNodeRef} style={style} className="border border-border rounded-sm bg-bg-primary p-3 overflow-visible">
+    <div ref={setNodeRef} style={style} className="border border-border/60 rounded-sm bg-bg-primary p-3 overflow-visible">
       <div className="flex items-start gap-2">
         <div {...attributes} {...listeners} suppressHydrationWarning>
           <DragHandle />
@@ -273,7 +275,7 @@ export function SortableMarkdownListSection<T extends SortableMarkdownListItem>(
   const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set())
   const [editingItems, setEditingItems] = useState<Set<string>>(new Set())
   const contentRef = useRef<HTMLDivElement>(null)
-  const [height, setHeight] = useState(0)
+  const height = useCollapsibleHeight(contentRef, isExpanded, 0)
   const prevExpandToken = useRef(expandItemsToken)
   const prevCollapseToken = useRef(collapseItemsToken)
 
@@ -290,12 +292,6 @@ export function SortableMarkdownListSection<T extends SortableMarkdownListItem>(
     setSyncedItems(items)
     setLocalItems(items)
   }
-
-  useEffect(() => {
-    if (contentRef.current) {
-      setHeight(isExpanded ? contentRef.current.scrollHeight : 0)
-    }
-  }, [isExpanded, localItems])
 
   useEffect(() => {
     if (expandItemsToken !== undefined && expandItemsToken !== prevExpandToken.current) {
@@ -378,7 +374,7 @@ export function SortableMarkdownListSection<T extends SortableMarkdownListItem>(
 
   return (
     <div className="border border-border rounded-lg bg-bg-secondary overflow-hidden">
-      <div className="flex items-center gap-2 px-5 py-3">
+      <div className="flex items-center gap-2 px-4 py-3">
         <button
           onClick={onToggle}
           className="flex items-center gap-3 hover:bg-bg-primary transition-colors text-left flex-1"
@@ -402,41 +398,20 @@ export function SortableMarkdownListSection<T extends SortableMarkdownListItem>(
           )}
         </button>
         {isExpanded && localItems.length > 0 && (
-          <div className="flex items-center gap-1 border border-border rounded-lg bg-bg-primary p-1">
-            <button
-              onClick={() => setExpandedItems(new Set(localItems.map((item) => item.id)))}
-              className="relative group p-1.5 text-accent hover:bg-bg-secondary rounded-sm transition-colors"
-              aria-label="Expand all items"
-              title="Expand all items"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-              </svg>
-              <span className="pointer-events-none absolute -bottom-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-sm border border-border bg-bg-primary px-2 py-1 text-xs text-text-primary opacity-0 shadow-xs transition-opacity group-hover:opacity-100 z-10">
-                Expand all
-              </span>
-            </button>
-            <button
-              onClick={() => setExpandedItems(new Set())}
-              className="relative group p-1.5 text-accent hover:bg-bg-secondary rounded-sm transition-colors"
-              aria-label="Collapse all items"
-              title="Collapse all items"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 15l7-7 7 7" />
-              </svg>
-              <span className="pointer-events-none absolute -bottom-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-sm border border-border bg-bg-primary px-2 py-1 text-xs text-text-primary opacity-0 shadow-xs transition-opacity group-hover:opacity-100 z-10">
-                Collapse all
-              </span>
-            </button>
-          </div>
+          <ExpandCollapseControls
+            variant="subtle"
+            onExpandAll={() => setExpandedItems(new Set(localItems.map((item) => item.id)))}
+            onCollapseAll={() => setExpandedItems(new Set())}
+            expandLabel="Expand all items"
+            collapseLabel="Collapse all items"
+          />
         )}
       </div>
       <div
         className={`transition-all duration-300 ease-in-out ${isExpanded ? 'overflow-visible' : 'overflow-hidden'}`}
         style={{ maxHeight: isExpanded ? '9999px' : `${height}px` }}
       >
-        <div ref={contentRef} className="px-5 pb-5 pt-2">
+        <div ref={contentRef} className="px-4 pb-4 pt-1">
           <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
             <SortableContext items={localItems.map((item) => item.id)} strategy={verticalListSortingStrategy}>
               <div className="space-y-2">

@@ -1,5 +1,5 @@
 {
-  "AI & Writing": [
+  "AI": [
     {
       "id": "chatgpt",
       "title": "ChatGPT",
@@ -13,11 +13,31 @@
       "description": "AI writing login"
     },
     {
-      "id": "perplexity",
-      "title": "Perplexity",
-      "url": "https://www.perplexity.ai",
-      "description": "Research search"
+      "id": "claude-code",
+      "title": "Claude Code",
+      "url": "https://www.anthropic.com/claude-code",
+      "description": "AI coding agent"
     },
+    {
+      "id": "codex",
+      "title": "Codex",
+      "url": "https://chatgpt.com/codex",
+      "description": "OpenAI coding agent"
+    },
+    {
+      "id": "gemini",
+      "title": "Gemini",
+      "url": "https://gemini.google.com",
+      "description": "AI assistant"
+    },
+    {
+      "id": "cursor",
+      "title": "Cursor",
+      "url": "https://cursor.com",
+      "description": "AI code editor download"
+    }
+  ],
+  "Writing": [
     {
       "id": "grammarly",
       "title": "Grammarly",
@@ -29,15 +49,15 @@
       "title": "Substack",
       "url": "https://substack.com/@ThomasLBohn?utm_campaign=profile&utm_medium=profile-page",
       "description": "Writing and publishing platform"
+    },
+    {
+      "id": "medium",
+      "title": "Medium",
+      "url": "https://medium.com/@ThomasLBohn",
+      "description": "Articles and blog publishing"
     }
   ],
   "Development Apps": [
-    {
-      "id": "cursor",
-      "title": "Cursor",
-      "url": "https://cursor.com",
-      "description": "AI code editor download"
-    },
     {
       "id": "github",
       "title": "GitHub",
@@ -55,32 +75,6 @@
       "title": "Docker Desktop",
       "url": "https://www.docker.com/products/docker-desktop/",
       "description": "Download"
-    }
-  ],
-  "Cloud & Security": [
-    {
-      "id": "crowdstrike-falcon",
-      "title": "CrowdStrike Falcon",
-      "url": "https://falcon.crowdstrike.com",
-      "description": "Login portal"
-    },
-    {
-      "id": "aws-console",
-      "title": "AWS Console",
-      "url": "https://console.aws.amazon.com/",
-      "description": "Login console"
-    },
-    {
-      "id": "cloudflare-dashboard",
-      "title": "Cloudflare Dashboard",
-      "url": "https://dash.cloudflare.com/login",
-      "description": "Login"
-    },
-    {
-      "id": "snyk",
-      "title": "Snyk",
-      "url": "https://app.snyk.io/login",
-      "description": "Security scan login"
     }
   ],
   "Docs & Packages": [
@@ -101,6 +95,12 @@
       "title": "PyPI",
       "url": "https://pypi.org/",
       "description": "Python packages"
+    },
+    {
+      "id": "npm",
+      "title": "npm",
+      "url": "https://www.npmjs.com/",
+      "description": "JavaScript packages"
     },
     {
       "id": "uv",
@@ -127,6 +127,36 @@
       "title": "SQL",
       "url": "https://www.w3schools.com/sql/",
       "description": "Structured Query Language reference"
+    },
+    {
+      "id": "typescript",
+      "title": "TypeScript",
+      "url": "https://www.typescriptlang.org/docs/",
+      "description": "Typed JavaScript documentation"
+    },
+    {
+      "id": "javascript",
+      "title": "JavaScript",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript",
+      "description": "MDN JavaScript reference"
+    },
+    {
+      "id": "nodejs",
+      "title": "Node.js",
+      "url": "https://nodejs.org/en/docs",
+      "description": "JavaScript runtime documentation"
+    },
+    {
+      "id": "java",
+      "title": "Java",
+      "url": "https://docs.oracle.com/en/java/",
+      "description": "Java language and platform documentation"
+    },
+    {
+      "id": "cpp",
+      "title": "C++",
+      "url": "https://en.cppreference.com/",
+      "description": "C++ language and standard library reference"
     },
     {
       "id": "bash",
@@ -245,10 +275,22 @@
       "description": "Amazon Web Services documentation"
     },
     {
+      "id": "aws-console",
+      "title": "AWS Console",
+      "url": "https://console.aws.amazon.com/",
+      "description": "Login console"
+    },
+    {
       "id": "aws-sagemaker",
       "title": "Amazon SageMaker",
       "url": "https://docs.aws.amazon.com/sagemaker/",
       "description": "Machine learning platform documentation"
+    },
+    {
+      "id": "cloudflare-dashboard",
+      "title": "Cloudflare Dashboard",
+      "url": "https://dash.cloudflare.com/login",
+      "description": "Login"
     }
   ],
   "Data Visualization & BI": [
@@ -257,6 +299,42 @@
       "title": "Tableau",
       "url": "https://help.tableau.com/current/api/rest_api/en-us/REST/rest_api.htm",
       "description": "Business intelligence and data visualization platform"
+    },
+    {
+      "id": "crm-analytics",
+      "title": "Salesforce CRM Analytics",
+      "url": "https://www.tableau.com/products/crm-analytics",
+      "description": "Salesforce-native analytics (formerly Tableau CRM)"
+    },
+    {
+      "id": "qlikview",
+      "title": "QlikView",
+      "url": "https://www.qlik.com/us/products/qlikview",
+      "description": "Qlik's guided analytics and dashboard platform"
+    },
+    {
+      "id": "microstrategy",
+      "title": "MicroStrategy",
+      "url": "https://www.microstrategy.com/",
+      "description": "Enterprise BI platform (now Strategy)"
+    },
+    {
+      "id": "matplotlib",
+      "title": "Matplotlib",
+      "url": "https://matplotlib.org/stable/",
+      "description": "Python plotting library"
+    },
+    {
+      "id": "seaborn",
+      "title": "Seaborn",
+      "url": "https://seaborn.pydata.org/",
+      "description": "Statistical data visualization for Python"
+    },
+    {
+      "id": "altair",
+      "title": "Vega-Altair",
+      "url": "https://altair-viz.github.io/",
+      "description": "Declarative Python charts built on Vega-Lite"
     }
   ],
   "Development & DevOps": [
@@ -277,6 +355,18 @@
       "title": "Selenium",
       "url": "https://www.selenium.dev/documentation/",
       "description": "Web browser automation framework"
+    },
+    {
+      "id": "playwright",
+      "title": "Playwright",
+      "url": "https://playwright.dev/docs/intro",
+      "description": "Browser automation for testing and viewing local sites"
+    },
+    {
+      "id": "terraform",
+      "title": "Terraform",
+      "url": "https://developer.hashicorp.com/terraform/docs",
+      "description": "Infrastructure as code by HashiCorp"
     }
   ],
   "Development Environment": [
@@ -303,6 +393,18 @@
       "title": "Google Sheets",
       "url": "https://developers.google.com/sheets/api",
       "description": "Spreadsheet application and API"
+    },
+    {
+      "id": "pandoc",
+      "title": "Pandoc",
+      "url": "https://pandoc.org/MANUAL.html",
+      "description": "Universal document converter"
+    },
+    {
+      "id": "latex",
+      "title": "LaTeX",
+      "url": "https://www.latex-project.org/help/documentation/",
+      "description": "Document typesetting system"
     }
   ],
   "Work Management": [

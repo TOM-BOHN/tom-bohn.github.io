@@ -57,6 +57,17 @@ export interface EducationEntry {
   activities?: string[]
   courses?: string[]
   skills?: string[]
+  /** Areas of focus within the degree (shown as a comma-separated list). */
+  specializations?: string[]
+  /** Graduate certificates earned alongside the degree. */
+  certificates?: EducationCertificate[]
+}
+
+export interface EducationCertificate {
+  title: string
+  /** Completion year, e.g. "2026". */
+  completed: string
+  credits?: number
 }
 
 export interface LearningData {

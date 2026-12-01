@@ -5,43 +5,65 @@ interface ExpandCollapseControlsProps {
   onCollapseAll: () => void
   expandLabel?: string
   collapseLabel?: string
+  /**
+   * `solid` (page headers) uses the secondary button tokens, so it matches
+   * neighbouring secondary buttons like Download/Upload. `subtle` (section
+   * headers, which repeat down the page) is an outline with accent chevrons.
+   */
+  variant?: 'solid' | 'subtle'
 }
 
+function ChevronIcon({ direction }: { direction: 'down' | 'up' }) {
+  return (
+    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={2.25}
+        d={direction === 'down' ? 'M19 9l-7 7-7-7' : 'M5 15l7-7 7 7'}
+      />
+    </svg>
+  )
+}
+
+const VARIANT_CLASSES = {
+  solid:
+    'bg-btn-secondary text-btn-secondary-text border-btn-secondary-border hover:bg-btn-secondary-hover hover:text-btn-secondary-hover-text hover:border-btn-secondary-hover',
+  subtle: 'border-border/60 text-accent hover:bg-bg-secondary',
+} as const
+
+/**
+ * Segmented "expand all / collapse all" button pair. Sized to sit next to the
+ * site's other small secondary buttons (h-8, rounded-sm).
+ */
 export function ExpandCollapseControls({
   onExpandAll,
   onCollapseAll,
   expandLabel = 'Expand all',
   collapseLabel = 'Collapse all',
+  variant = 'solid',
 }: ExpandCollapseControlsProps) {
+  const base = `inline-flex h-8 w-8 items-center justify-center border transition-colors focus:outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${VARIANT_CLASSES[variant]}`
+
   return (
-    <div className="flex items-center gap-1 border border-border rounded-lg bg-bg-primary p-1">
+    <div role="group" aria-label="Expand or collapse" className="inline-flex shrink-0">
       <button
+        type="button"
         onClick={onExpandAll}
-        className="relative group p-1.5 text-accent hover:bg-bg-secondary rounded-sm transition-colors"
+        className={`${base} rounded-l-sm rounded-r-none`}
         aria-label={expandLabel}
         title={expandLabel}
       >
-        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-        </svg>
-        <span className="sr-only">{expandLabel}</span>
-        <span className="pointer-events-none absolute -bottom-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-sm border border-border bg-bg-primary px-2 py-1 text-xs text-text-primary opacity-0 shadow-xs transition-opacity group-hover:opacity-100 z-10">
-          {expandLabel}
-        </span>
+        <ChevronIcon direction="down" />
       </button>
       <button
+        type="button"
         onClick={onCollapseAll}
-        className="relative group p-1.5 text-accent hover:bg-bg-secondary rounded-sm transition-colors"
+        className={`${base} -ml-px rounded-r-sm rounded-l-none`}
         aria-label={collapseLabel}
         title={collapseLabel}
       >
-        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 15l7-7 7 7" />
-        </svg>
-        <span className="sr-only">{collapseLabel}</span>
-        <span className="pointer-events-none absolute -bottom-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-sm border border-border bg-bg-primary px-2 py-1 text-xs text-text-primary opacity-0 shadow-xs transition-opacity group-hover:opacity-100 z-10">
-          {collapseLabel}
-        </span>
+        <ChevronIcon direction="up" />
       </button>
     </div>
   )

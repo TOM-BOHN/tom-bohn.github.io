@@ -2,7 +2,6 @@
 
 import type { ComponentType } from 'react'
 import { ProfileApplet } from './ProfileApplet'
-import { SidebarLayoutApplet } from './SidebarLayoutApplet'
 import { MusicPlayerApplet } from './MusicPlayerApplet'
 import { ChicagoWeatherApplet } from './ChicagoWeatherApplet'
 import { NowListeningApplet } from './NowListeningApplet'
@@ -18,7 +17,6 @@ export type XangaAppletDefinition = {
 
 export const XANGA_APPLETS: XangaAppletDefinition[] = [
   { id: 'profile', title: 'Profile', Component: ProfileApplet, enabled: true },
-  { id: 'layout', title: 'Layout', Component: SidebarLayoutApplet, enabled: true },
   { id: 'music', title: 'Vibe Tunes', Component: MusicPlayerApplet, enabled: true },
   { id: 'weather', title: 'Weather', Component: ChicagoWeatherApplet, enabled: true },
   { id: 'now-listening', title: "Now Listening", Component: NowListeningApplet, enabled: true },

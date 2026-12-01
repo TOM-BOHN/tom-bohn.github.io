@@ -3,21 +3,62 @@
     {
       "id": "cu-boulder",
       "institution": "University of Colorado Boulder",
-      "degree": "Master of Science - MS, Data Science",
+      "degree": "Master of Science - MS, Computer Science",
       "startDate": "2023",
       "endDate": "2026",
       "logo": "/education/msds_boulder.png",
+      "specializations": [
+        "Data Mining",
+        "Machine Learning",
+        "Statistical Modeling",
+        "Natural Language Processing (NLP)",
+        "Deep Learning",
+        "Generative AI",
+        "Autonomous Systems",
+        "Network Systems",
+        "Data Structures & Algorithms",
+        "Databases",
+        "Data Visualization",
+        "Computing Ethics"
+      ],
+      "certificates": [
+        {
+          "title": "Graduate Certificate in Artificial Intelligence (AI)",
+          "completed": "2026",
+          "credits": 12
+        },
+        {
+          "title": "Graduate Certificate in Data Science",
+          "completed": "2026",
+          "credits": 12
+        }
+      ],
       "skills": ["Data Analysis", "Python (Programming Language)"]
     },
     {
       "id": "northwestern",
       "institution": "Northwestern University",
       "degree": "Bachelor of Science - BS, Industrial Engineering and Management Sciences, Economics",
-      "startDate": "Sep 2005",
-      "endDate": "Jun 2009",
+      "startDate": "2005",
+      "endDate": "2009",
       "logo": "/education/iems_northwestern.jpg",
       "activities": ["Institute of Industrial Engineers (IIE)", "Engineers for a Sustainable World (ESW)", "Willard Residential College", "Prospective Student Coordinator", "McCormick Peer Advisor"],
-      "courses": ["Probability", "Statistics", "Quality Improvement", "Reliability Engineering", "Deterministic and Stochastic Optimization and Modeling", "Macro and Micro Economic Theory", "Econometrics", "Database"],
+      "courses": [
+        "Probability",
+        "Statistics",
+        "Quality Improvement",
+        "Reliability Engineering",
+        "Deterministic and Stochastic Optimization and Modeling",
+        "Macro and Micro Economic Theory",
+        "Econometrics",
+        "Database Management",
+        "Supply Chain Analysis",
+        "Organizational Behavior",
+        "Finance",
+        "Money and Banking",
+        "Industrial Organization",
+        "Game Theory"
+      ],
       "skills": ["Data Analysis", "Statistics"]
     }
   ],

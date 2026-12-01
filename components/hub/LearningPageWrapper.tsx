@@ -33,6 +33,7 @@ export function LearningPageWrapper({
           />
         }
         description="My journey of continuous learning and professional development"
+        spacing="compact"
       />
 
       <ScrollReveal>

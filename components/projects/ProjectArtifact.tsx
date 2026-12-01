@@ -25,7 +25,7 @@ const typeColors: Record<ProjectArtifactType['type'], string> = {
 
 export function ProjectArtifact({ artifact }: ProjectArtifactProps) {
   const content = (
-    <div className="border-2 border-border rounded-lg p-4 hover:border-accent hover:shadow-lg transition-all bg-bg-primary h-full flex flex-col">
+    <div className="border border-border/60 rounded-lg p-3 hover:border-accent hover:shadow-lg transition-all bg-bg-primary h-full flex flex-col">
       <div className="flex items-start justify-between gap-2 mb-2">
         <h4 className="text-lg font-semibold text-text-primary flex-1">
           {artifact.title}
@@ -41,7 +41,7 @@ export function ProjectArtifact({ artifact }: ProjectArtifactProps) {
           {artifact.description}
         </p>
       )}
-      <div className="flex items-center justify-between mt-auto pt-2 border-t border-border">
+      <div className="flex items-center justify-between mt-auto pt-2 border-t border-border/60">
         {artifact.date && (
           <span className="text-text-secondary text-xs">
             {new Date(artifact.date).toLocaleDateString('en-US', {
