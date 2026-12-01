@@ -1,7 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import { FaLinkedin, FaEnvelope, FaCopy, FaCheck, FaLock } from 'react-icons/fa'
+import Link from 'next/link'
+import { FaLinkedin, FaEnvelope, FaCopy, FaCheck, FaLayerGroup } from 'react-icons/fa'
 import { PageShell } from '@/components/PageShell'
 import { PageHeader } from '@/components/PageHeader'
 import { ScrollReveal } from '@/components/ScrollReveal'
@@ -25,13 +26,13 @@ export default function Contact() {
     <PageShell>
       <PageHeader
         title="CONTACT"
-        description="Open to conversations about product, data, and AI work, from new opportunities to technical challenges and collaborations. Reach me by email or on LinkedIn below."
+        description="Open to conversations about product, data, and AI work, from new opportunities to technical challenges and collaborations. Reach me by email or on LinkedIn, or find every profile on the Hub."
       />
 
           <div className="space-y-6">
             {/* Email Section */}
             <ScrollReveal>
-            <div className="glass-card shine-effect rounded-xl p-6">
+            <div className="glass-card rounded-xl p-6">
               <div className="flex items-center gap-4 mb-4">
                 <div className="w-12 h-12 bg-linear-to-br from-btn-primary to-btn-primary-hover rounded-xl flex items-center justify-center icon-bounce shadow-lg">
                   <FaEnvelope className="w-6 h-6 text-btn-primary-text" />
@@ -68,7 +69,7 @@ export default function Contact() {
 
           {/* LinkedIn Section */}
           <ScrollReveal delayMs={100}>
-          <div className="glass-card shine-effect rounded-xl p-6">
+          <div className="glass-card rounded-xl p-6">
             <div className="flex items-center gap-4 mb-4">
               {/* Shares the same primary tokens as the Email badge above (rather
                   than a fixed brand-orange) so the two contact channels read as
@@ -96,26 +97,29 @@ export default function Contact() {
           </div>
           </ScrollReveal>
 
-          {/* Other Section */}
+          {/* Hub Section */}
           <ScrollReveal delayMs={200}>
-          <div className="glass-card rounded-xl p-6 border-l-4 border-l-accent-orange">
-            <h2 className="text-2xl font-semibold mb-4 text-text-primary">More Ways to Connect</h2>
-            <p className="text-text-secondary mb-4">
-              Check out my{' '}
-              <a href="/hub" className="inline-flex items-center gap-1.5 text-link hover:text-link-hover font-semibold">
-                <FaLock className="w-3.5 h-3.5 opacity-70" />
-                Hub page
-              </a>
-              {' '}for all the places you can find me online, including GitHub, Medium, Credly, and more.
-            </p>
-            <div className="mt-4 p-4 bg-accent-orange/10 border border-accent-orange/20 rounded-lg">
-              <p className="text-sm text-text-secondary">
-                <span className="font-semibold text-accent-orange">Note:</span> The Hub is currently in{' '}
-                <span className="font-semibold">beta testing</span> and{' '}
-                <span className="font-semibold">locked</span>, but{' '}
-                <span className="font-semibold text-accent-orange">coming soon</span>!
-              </p>
+          <div className="glass-card rounded-xl p-6">
+            <div className="flex items-center gap-4 mb-4">
+              <div className="w-12 h-12 bg-linear-to-br from-btn-primary to-btn-primary-hover rounded-xl flex items-center justify-center icon-bounce shadow-lg">
+                <FaLayerGroup className="w-6 h-6 text-btn-primary-text" />
+              </div>
+              <h2 className="text-2xl font-semibold text-text-primary">Hub</h2>
             </div>
+            <p className="text-text-secondary mb-4">
+              Every place to find me online on one page: credentials on Credly and Accredible, writing on
+              Medium and Substack, plus LinkedIn, GitHub, and Trailhead.
+            </p>
+            <Link
+              href="/hub"
+              className="inline-flex items-center gap-2 text-link hover:text-link-hover font-semibold group"
+            >
+              <FaLayerGroup className="w-4 h-4" />
+              Open the Hub
+              <svg className="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
+              </svg>
+            </Link>
           </div>
           </ScrollReveal>
           </div>

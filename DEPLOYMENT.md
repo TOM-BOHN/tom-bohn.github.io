@@ -96,6 +96,13 @@ npm run build
 - Cloudflare's CNAME flattening allows apex domains to use CNAME records
 - If you want to use Cloudflare's CDN/proxy features, consider using a subdomain instead
 
+### Cloudflare Access and VIP pages
+
+- Cloudflare Access (Zero Trust) only gates requests that go **through Cloudflare's proxy** (orange cloud). With the recommended "DNS only" setup above, requests go straight to GitHub Pages (`server: GitHub.com`), so **no Access policy applies to any path**.
+- The "VIP + Beta" pages (`/v2me`, `/projects`) are therefore labeled in the UI but publicly reachable. Their data is also in this public repo (`data/v2me.json`, `data/projects.json`).
+- To truly restrict them you'd need to proxy the domain (or a subdomain) through Cloudflare with an Access application for those paths, and keep their data out of the public repo. That's a separate decision from the static site code.
+- If you have Access applications for `/hub`, `/links`, or `/certifications`, you can delete them: those pages are intentionally open.
+
 ## HTTPS Configuration
 
 ### Automatic HTTPS
