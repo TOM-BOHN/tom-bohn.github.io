@@ -86,16 +86,23 @@ function SortableItem<T extends SortableMarkdownListItem>({
   const [editTitle, setEditTitle] = useState(item.title)
   const [editDescription, setEditDescription] = useState(item.description)
 
-  useEffect(() => {
+  // Keep the edit fields in sync when the item changes from outside, and
+  // enter edit mode when the parent asks to (adjusted during render, not in
+  // an effect, to avoid an extra render pass).
+  const [syncedTitle, setSyncedTitle] = useState(item.title)
+  const [syncedDescription, setSyncedDescription] = useState(item.description)
+  if (item.title !== syncedTitle || item.description !== syncedDescription) {
+    setSyncedTitle(item.title)
+    setSyncedDescription(item.description)
     setEditTitle(item.title)
     setEditDescription(item.description)
-  }, [item.title, item.description])
+  }
 
-  useEffect(() => {
-    if (initialEditMode) {
-      setIsEditing(true)
-    }
-  }, [initialEditMode])
+  const [prevInitialEditMode, setPrevInitialEditMode] = useState(initialEditMode)
+  if (initialEditMode !== prevInitialEditMode) {
+    setPrevInitialEditMode(initialEditMode)
+    if (initialEditMode) setIsEditing(true)
+  }
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -277,9 +284,12 @@ export function SortableMarkdownListSection<T extends SortableMarkdownListItem>(
     })
   )
 
-  useEffect(() => {
+  // Reset the local (drag-reordered) list whenever the parent passes new items.
+  const [syncedItems, setSyncedItems] = useState(items)
+  if (items !== syncedItems) {
+    setSyncedItems(items)
     setLocalItems(items)
-  }, [items])
+  }
 
   useEffect(() => {
     if (contentRef.current) {
