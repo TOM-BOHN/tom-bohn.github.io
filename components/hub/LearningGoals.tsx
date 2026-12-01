@@ -83,7 +83,7 @@ function LearningGoalItem({ goal, onToggle, isExpanded: controlledExpanded, onTo
             </h4>
             {goal.targetDate && (
               <p className="text-text-secondary text-xs">
-                Target: {goal.targetDate}
+                {goal.completed ? 'Completed' : 'Target'}: {goal.targetDate}
               </p>
             )}
             {!goal.completed && typeof goal.progress === 'number' && (

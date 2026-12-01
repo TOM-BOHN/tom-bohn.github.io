@@ -613,20 +613,36 @@
   ],
   "planning": [
     {
-      "id": "ms-computer-science",
-      "title": "Complete MS in Computer Science",
-      "description": "Finish the Master of Science in Computer Science at the University of Colorado Boulder, started in 2023.",
+      "id": "graduate-certificate-data-science",
+      "title": "Earn the Graduate Certificate in Data Science",
+      "description": "Complete CU Boulder's 12-credit graduate certificate in data science alongside the MS.",
       "completed": true,
-      "targetDate": "2026",
-      "notes": "Coursework spanned machine learning, deep learning, NLP, generative AI, data mining, and autonomous systems."
+      "targetDate": "2026-Q1",
+      "notes": "The first of two graduate certificates earned during the degree."
+    },
+    {
+      "id": "agentblazer-legend-2026",
+      "title": "Re-earn Agentblazer Legend Status",
+      "description": "Reach Legend, the top tier of Salesforce's Agentblazer program for building with Agentforce, for the 2026 season.",
+      "completed": true,
+      "targetDate": "2026-Q1",
+      "notes": "Second year at Legend, after earning it in 2025."
     },
     {
       "id": "graduate-certificate-ai",
       "title": "Earn the Graduate Certificate in Artificial Intelligence",
       "description": "Complete CU Boulder's 12-credit graduate certificate in AI alongside the MS.",
       "completed": true,
-      "targetDate": "2026",
-      "notes": "Pairs with the Graduate Certificate in Data Science, also completed in 2026."
+      "targetDate": "2026-Q3",
+      "notes": "The second graduate certificate, following Data Science in 2026-Q1."
+    },
+    {
+      "id": "ms-computer-science",
+      "title": "Complete MS in Computer Science",
+      "description": "Finish the Master of Science in Computer Science at the University of Colorado Boulder, started in 2023.",
+      "completed": true,
+      "targetDate": "2026-Q3",
+      "notes": "Coursework spanned machine learning, deep learning, NLP, generative AI, data mining, and autonomous systems."
     },
     {
       "id": "trailhead-50-modules",
@@ -634,8 +650,8 @@
       "description": "Keep Salesforce skills current on Trailhead, with a focus on AI and automation.",
       "completed": false,
       "progress": 75,
-      "targetDate": "2026",
-      "notes": "Builds on All Star Ranger rank, 900+ badges, and Agentblazer Legend status."
+      "targetDate": "2026-Q4",
+      "notes": "Builds on All Star Ranger rank and 900+ Trailhead badges."
     }
   ]
 }
