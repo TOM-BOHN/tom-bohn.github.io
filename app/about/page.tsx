@@ -8,6 +8,75 @@ export const metadata: Metadata = {
   title: 'About',
 }
 
+const REPO_URL = 'https://github.com/TOM-BOHN/tom-bohn.github.io'
+const SUBHEAD_CLASS = 'text-lg font-semibold text-text-primary font-mono mb-3'
+
+function StackItem({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <li className="flex items-start gap-2">
+      <span className="text-accent-orange" aria-hidden="true">→</span>
+      <span>
+        <strong className="text-text-primary">{label}:</strong> {children}
+      </span>
+    </li>
+  )
+}
+
+const JUMP_SECTIONS = [
+  { href: '#about-me', label: 'About Me' },
+  { href: '#highlights', label: 'Highlights' },
+  { href: '#what-drives-me', label: 'What Drives Me' },
+  { href: '#expertise', label: 'Expertise' },
+]
+
+const JUMP_SITE = [
+  { href: '#site-stack', label: 'Stack' },
+  { href: '#site-ai-workflow', label: 'AI workflow' },
+  { href: '#site-cicd', label: 'CI/CD' },
+  { href: '#site-integrations', label: 'Integrations' },
+  { href: '#site-history', label: 'History' },
+]
+
+const JUMP_LINK_CLASS = 'text-link hover:text-link-hover font-semibold'
+
+/** Short "on this page" menu; the About This Page subsections get their own links. */
+function AboutJumpMenu() {
+  return (
+    <nav
+      aria-label="On this page"
+      className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-mono"
+    >
+      <span className="text-text-secondary uppercase tracking-wider text-xs">On this page</span>
+      {JUMP_SECTIONS.map((item) => (
+        <a key={item.href} href={item.href} className={JUMP_LINK_CLASS}>
+          {item.label}
+        </a>
+      ))}
+      <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <a href="#about-this-page" className={JUMP_LINK_CLASS}>
+          About This Page
+        </a>
+        <span className="text-text-secondary" aria-hidden="true">
+          (
+        </span>
+        {JUMP_SITE.map((item, i) => (
+          <span key={item.href} className="inline-flex items-center gap-2">
+            <a href={item.href} className={JUMP_LINK_CLASS}>
+              {item.label}
+            </a>
+            {i < JUMP_SITE.length - 1 && (
+              <span className="text-text-secondary" aria-hidden="true">·</span>
+            )}
+          </span>
+        ))}
+        <span className="text-text-secondary" aria-hidden="true">
+          )
+        </span>
+      </span>
+    </nav>
+  )
+}
+
 export default function About() {
   return (
     <PageShell>
@@ -21,6 +90,7 @@ export default function About() {
                 Thomas Bohn
               </span>
             </h1>
+            <AboutJumpMenu />
           </div>
 
           {/* Two column layout - Picture and Bio */}
@@ -55,7 +125,7 @@ export default function About() {
             {/* Right column - About content */}
             <div className="prose prose-lg max-w-none">
               <ScrollReveal>
-              <section className="mb-10">
+              <section id="about-me" className="mb-10 scroll-mt-24">
                 <h2 className="text-2xl font-semibold mb-6 text-text-primary font-mono flex items-center gap-3">
                   <span className="text-accent-orange">{'⟩'}</span>
                   {'ABOUT ME'}
@@ -111,7 +181,7 @@ export default function About() {
             </ScrollReveal>
 
             <ScrollReveal>
-            <section className="mb-10">
+            <section id="highlights" className="mb-10 scroll-mt-24">
               <h2 className="text-2xl font-semibold mb-6 text-text-primary font-mono flex items-center gap-3">
                 <span className="text-accent-orange">{'⟩'}</span>
                 {'PERSONAL HIGHLIGHTS'}
@@ -150,7 +220,7 @@ export default function About() {
             </ScrollReveal>
 
             <ScrollReveal>
-            <section className="mb-10">
+            <section id="what-drives-me" className="mb-10 scroll-mt-24">
               <h2 className="text-2xl font-semibold mb-6 text-text-primary font-mono flex items-center gap-3">
                 <span className="text-accent-orange">{'⟩'}</span>
                 {'WHAT DRIVES ME'}
@@ -189,7 +259,7 @@ export default function About() {
             </ScrollReveal>
 
             <ScrollReveal>
-            <section className="mb-10">
+            <section id="expertise" className="mb-10 scroll-mt-24">
               <h2 className="text-2xl font-semibold mb-6 text-text-primary font-mono flex items-center gap-3">
                 <span className="text-accent-orange">{'⟩'}</span>
                 {'TECHNICAL EXPERTISE'}
@@ -243,32 +313,20 @@ export default function About() {
             </section>
             </ScrollReveal>
 
+            <hr className="gradient-divider" />
+
             <ScrollReveal>
-            <section className="mb-10">
+            <section id="about-this-page" className="mb-10 scroll-mt-24">
               <h2 className="text-2xl font-semibold mb-6 text-text-primary font-mono flex items-center gap-3">
                 <span className="text-accent-orange">{'⟩'}</span>
                 {'ABOUT THIS PAGE'}
               </h2>
-              <div className="text-text-secondary leading-loose space-y-5">
+              <div className="text-text-secondary leading-loose space-y-8">
                 <p>
-                  Everything you see here I designed myself and implemented with the help of{' '}
-                  <strong className="text-text-primary">Cursor AI agents</strong>. The website is built with{' '}
-                  <strong className="text-text-primary">React</strong> and <strong className="text-text-primary">Next.js</strong>, 
-                  using <strong className="text-text-primary">TypeScript</strong> for type safety and{' '}
-                  <strong className="text-text-primary">Tailwind CSS</strong> as the design system. 
-                  The pages are statically generated by Next.js and deployed as a static site.
-                </p>
-                <p>
-                  Blog content is written in Markdown and processed with{' '}
-                  <strong className="text-text-primary">remark</strong> for rendering. 
-                  Icons are provided by <strong className="text-text-primary">react-icons</strong>, 
-                  and the site uses a custom design system built on top of Tailwind CSS with a focus on 
-                  accessibility and responsive design.
-                </p>
-                <p>
-                  If you are curious, you can explore the code for this website on my{' '}
+                  This site is two things at once: my bio, and a working sample of how I build software.
+                  I design it myself, build it with AI coding agents, and keep the full source public on{' '}
                   <a
-                    href="https://github.com/TOM-BOHN/tom-bohn.github.io"
+                    href={REPO_URL}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-link hover:text-link-hover underline font-semibold"
@@ -276,12 +334,116 @@ export default function About() {
                     GitHub
                   </a>.
                 </p>
+
+                <div id="site-stack" className="scroll-mt-24">
+                  <h3 className={SUBHEAD_CLASS}>The stack</h3>
+                  <ul className="space-y-2">
+                    <StackItem label="Framework">
+                      Next.js 16 (App Router) and React 19, statically exported and served from GitHub Pages
+                    </StackItem>
+                    <StackItem label="Language">
+                      TypeScript 6 across components, data loaders, and build scripts
+                    </StackItem>
+                    <StackItem label="Design">
+                      Tailwind CSS 4 with a token-based design system and three themes: light, dark, and Xanga
+                    </StackItem>
+                    <StackItem label="Content">
+                      Markdown blog posts (gray-matter and remark) and JSON data files for the Hub, Links,
+                      Learning, Projects, and V2ME pages
+                    </StackItem>
+                    <StackItem label="UI libraries">
+                      react-icons for brand logos, dnd-kit for drag-and-drop lists on V2ME, and sanitize-html
+                      for safe rendering
+                    </StackItem>
+                  </ul>
+                </div>
+
+                <div id="site-ai-workflow" className="scroll-mt-24">
+                  <h3 className={SUBHEAD_CLASS}>Built with AI agents</h3>
+                  <p>
+                    Changes start as a conversation with <strong className="text-text-primary">Claude Code</strong> or{' '}
+                    <strong className="text-text-primary">Cursor</strong>. The agents follow the repo&apos;s{' '}
+                    <code className="text-text-primary">AGENTS.md</code> and project rules, make the change on a
+                    branch, run the build, and check the result in a real browser at desktop and mobile sizes
+                    (using <strong className="text-text-primary">Playwright</strong> and a built-in preview) before
+                    opening a pull request. I review every change before it ships.
+                  </p>
+                </div>
+
+                <div id="site-cicd" className="scroll-mt-24">
+                  <h3 className={SUBHEAD_CLASS}>CI/CD and staying current</h3>
+                  <ul className="space-y-2">
+                    <StackItem label="Pull requests">
+                      every change lands on a <code className="text-text-primary">sandbox</code> branch through a pull
+                      request, with GitHub CodeQL scanning each one
+                    </StackItem>
+                    <StackItem label="Promotion">
+                      merging to <code className="text-text-primary">sandbox</code> runs a GitHub Actions workflow that
+                      builds the site and opens a sandbox → main pull request for review
+                    </StackItem>
+                    <StackItem label="Deploy">
+                      merging to <code className="text-text-primary">main</code> builds and deploys to GitHub Pages
+                    </StackItem>
+                    <StackItem label="Dependabot">
+                      checks npm packages weekly and GitHub Actions monthly, opening grouped upgrade pull requests; an
+                      upgrade that breaks gets a tracking issue and a dedicated fix instead of being ignored
+                    </StackItem>
+                  </ul>
+                </div>
+
+                <div id="site-integrations" className="scroll-mt-24">
+                  <h3 className={SUBHEAD_CLASS}>Integrations</h3>
+                  <ul className="space-y-2">
+                    <StackItem label="Medium">
+                      a sync script turns my Medium posts into Markdown and features recent articles on the home page
+                    </StackItem>
+                    <StackItem label="Credentials">
+                      badge pipelines for Credly, Accredible, and Trailhead collect the images and metadata on the
+                      Learning page
+                    </StackItem>
+                    <StackItem label="Xanga sidebar">
+                      live weather from Open-Meteo, a SoundCloud player, recent podcast episodes from RSS feeds, and a
+                      retro hit counter
+                    </StackItem>
+                    <StackItem label="Images">
+                      Puppeteer renders the social preview image and sharp generates the favicon set
+                    </StackItem>
+                    <StackItem label="Domain">
+                      Cloudflare DNS for thomaslbohn.com, with a Content Security Policy that limits scripts and
+                      connections to the services above
+                    </StackItem>
+                  </ul>
+                </div>
+
+                <div id="site-history" className="scroll-mt-24">
+                  <h3 className={SUBHEAD_CLASS}>History</h3>
+                  <ul className="space-y-2">
+                    <StackItem label="January 2026">
+                      launched as a Next.js 16 site on GitHub Pages with a custom domain. Xanga mode, the Hub,
+                      Learning, and Projects were in the first build; Cursor agents added the Xanga sidebar applets and
+                      VIP navigation that first week, and the V2ME planner followed on January 20
+                    </StackItem>
+                    <StackItem label="July 2026">
+                      the sandbox → main promotion workflow and Dependabot turned releases and upgrades into reviewed
+                      pull requests
+                    </StackItem>
+                    <StackItem label="November 2026">
+                      moved to Tailwind CSS 4 and TypeScript 6 as part of keeping the stack current
+                    </StackItem>
+                    <StackItem label="December 2026">
+                      Claude Code joined the workflow: a reworked Xanga layout, Hub, Links, and Learning opened to
+                      everyone, dark mode as the default, and this expanded write-up
+                    </StackItem>
+                  </ul>
+                </div>
               </div>
             </section>
             </ScrollReveal>
 
+            <hr className="gradient-divider" />
+
             <ScrollReveal>
-            <section>
+            <section id="get-in-touch" className="scroll-mt-24">
               <h2 className="text-2xl font-semibold mb-4 text-text-primary font-mono flex items-center gap-3">
                 <span className="text-accent-orange">{'⟩'}</span>
                 {'GET IN TOUCH'}

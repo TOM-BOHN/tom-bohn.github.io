@@ -283,6 +283,36 @@ export default function Home() {
               </a>
             </div>
 
+            {/* Behind the site: points to the About page's "About This Page" write-up */}
+            <div className="glass-card rounded-xl p-8 border-l-4 border-l-accent-orange md:col-span-2">
+              <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
+                <div>
+                  <div className="flex items-center gap-4 mb-4">
+                    <div className="w-14 h-14 bg-linear-to-br from-accent-orange/30 to-accent/30 rounded-xl flex items-center justify-center icon-bounce">
+                      <svg className="w-7 h-7 text-accent-orange" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                      </svg>
+                    </div>
+                    <h3 className="text-xl font-bold text-text-primary">Behind This Site</h3>
+                  </div>
+                  <p className="text-text-secondary leading-relaxed">
+                    This site is a bio and a working sample of how I build. Read how it&apos;s made with Next.js and
+                    AI agents like Claude Code and Cursor, how CI/CD and Dependabot keep it current, the
+                    integrations behind it, and how it has grown since January 2026.
+                  </p>
+                </div>
+                <Link
+                  href="/about#about-this-page"
+                  className="inline-flex h-10 items-center gap-2 self-start rounded-sm border border-btn-secondary-border bg-btn-secondary px-4 text-sm font-semibold text-btn-secondary-text transition-colors hover:border-btn-secondary-hover hover:bg-btn-secondary-hover hover:text-btn-secondary-hover-text md:self-center"
+                >
+                  Read About This Page
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                  </svg>
+                </Link>
+              </div>
+            </div>
+
             {/* Theme modes: intro to Xanga mode + a switcher that also points at the header toggle */}
             <ThemeModeCard />
           </div>
