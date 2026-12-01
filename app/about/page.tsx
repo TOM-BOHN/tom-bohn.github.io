@@ -77,6 +77,48 @@ function AboutJumpMenu() {
   )
 }
 
+const TOC_LINK_CLASS = 'block text-link hover:text-link-hover font-semibold'
+
+/**
+ * Desktop table of contents under the profile photo. It rides along with the
+ * sticky photo while About Me scrolls; mobile uses AboutJumpMenu instead.
+ */
+function AboutSidebarToc() {
+  return (
+    <nav aria-label="On this page" className="w-64 md:w-80 font-mono text-sm">
+      <p className="text-text-secondary uppercase tracking-wider text-xs mb-3">On this page</p>
+      <ul className="space-y-2 border-l-2 border-accent-orange/40 pl-4">
+        {JUMP_SECTIONS.filter((item) => item.href !== '#about-me').map((item) => (
+          <li key={item.href}>
+            <a href={item.href} className={TOC_LINK_CLASS}>
+              {item.label}
+            </a>
+          </li>
+        ))}
+        <li>
+          <a href="#about-this-page" className={TOC_LINK_CLASS}>
+            About This Page
+          </a>
+          <ul className="mt-2 space-y-1.5 pl-4">
+            {JUMP_SITE.map((item) => (
+              <li key={item.href}>
+                <a href={item.href} className="block text-link hover:text-link-hover">
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </li>
+        <li>
+          <a href="#get-in-touch" className={TOC_LINK_CLASS}>
+            Get in Touch
+          </a>
+        </li>
+      </ul>
+    </nav>
+  )
+}
+
 export default function About() {
   return (
     <PageShell>
@@ -90,13 +132,15 @@ export default function About() {
                 Thomas Bohn
               </span>
             </h1>
-            <AboutJumpMenu />
+            <div className="md:hidden">
+              <AboutJumpMenu />
+            </div>
           </div>
 
           {/* Two column layout - Picture beside the About Me bio */}
           <div className="grid md:grid-cols-[auto_1fr] gap-6 md:gap-8 mb-6">
             {/* Left column - Profile picture */}
-            <div className="flex justify-center md:justify-start md:self-start md:sticky md:top-24 fade-in-up fade-in-up-delay-1">
+            <div className="flex flex-col items-center md:items-start gap-8 md:self-start md:sticky md:top-24 fade-in-up fade-in-up-delay-1">
               <div className="w-64 md:w-80 float-animation">
                 <div className="relative h-80 md:h-96 glow-orange">
                   <div
@@ -119,6 +163,9 @@ export default function About() {
                 </div>
                 {/* Bottom border accent with gradient */}
                 <div className="h-1.5 bg-linear-to-r from-accent-orange-hover via-accent-orange to-accent rounded-b-lg" />
+              </div>
+              <div className="hidden md:block">
+                <AboutSidebarToc />
               </div>
             </div>
 
