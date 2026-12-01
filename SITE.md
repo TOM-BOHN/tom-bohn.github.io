@@ -4,20 +4,22 @@ Orientation for humans (and agents) reading this repository and the live site at
 
 ## Live pages
 
-| Path | Purpose | Primary data / content |
-|------|---------|------------------------|
-| `/` | Home — intro + featured Medium articles | `data/medium-homepage.json` |
-| `/about` | Background and narrative | `app/about/page.tsx` |
-| `/blog` | Post index | `content/blog/*.md` via `lib/blog.ts` |
-| `/blog/[slug]` | Individual post | same |
-| `/contact` | Email / LinkedIn | `app/contact/page.tsx` |
-| `/hub` | Linktree-style presence | `data/hub/hub.json` |
-| `/links` | Tools & docs directory | `data/links.json` |
-| `/certifications` | Education, credentials, goals | `data/learning/learning.json` |
-| `/projects` | Theme → artifact portfolio | `data/projects.json` |
-| `/v2me` | Interactive V2MOM planner | `data/v2me.json` (+ in-browser edit/export) |
+| Path | Purpose | Nav section | Primary data / content |
+|------|---------|-------------|------------------------|
+| `/` | Home — intro + featured Medium articles | Main | `data/medium-homepage.json` |
+| `/about` | Background and narrative | Main | `app/about/page.tsx` |
+| `/blog` | Post index | Main | `content/blog/*.md` via `lib/blog.ts` |
+| `/blog/[slug]` | Individual post | Main | same |
+| `/contact` | Email / LinkedIn / Hub | Main | `app/contact/page.tsx` |
+| `/hub` | Linktree-style presence | Explore (open) | `data/hub/hub.json` |
+| `/links` | Tools & docs directory | Explore (open) | `data/links.json` |
+| `/certifications` | Education, credentials, goals | Explore (open) | `data/learning/learning.json` |
+| `/projects` | Theme → artifact portfolio | VIP + Beta | `data/projects.json` |
+| `/v2me` | Interactive V2MOM planner | VIP + Beta | `data/v2me.json` (+ in-browser edit/export) |
 
-Themes: light, dark, and Xanga (header tray). Preference is stored in `localStorage`.
+Themes: light, dark, and Xanga (header tray). New visitors start in **dark**; a choice made with the header toggle (or the home page "Try Xanga Mode" card) is stored in `localStorage` and applied before first paint by an inline script in `app/layout.tsx`.
+
+The header menu is grouped into the three nav sections above (`navSections` in `components/Header.tsx`). VIP + Beta pages get a lock icon and a "VIP" hover badge. That's a label, not access control: the domain is DNS-only on Cloudflare, so every page is served straight from GitHub Pages (see DEPLOYMENT.md → "Cloudflare Access and VIP pages").
 
 ## Doc map (start here)
 

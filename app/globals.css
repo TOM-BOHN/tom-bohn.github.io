@@ -621,6 +621,20 @@ html[data-theme="xanga"] body .xanga-shell .xanga-main-content [role="group"][ar
   border: 1px solid rgba(95, 162, 206, 0.35) !important;
 }
 
+/* Home theme card switcher: muted outline on the unselected modes (the
+   selected one keeps its primary fill). */
+html[data-theme="xanga"] body .xanga-shell .xanga-main-content button.theme-mode-option:not([class*="bg-btn-"]) {
+  border: 1px solid rgba(95, 162, 206, 0.35) !important;
+}
+
+/* About page sticky "On this page" bar: hairline bottom rule only (Xanga's
+   blanket border rule would otherwise box it in 2px orange). */
+html[data-theme="xanga"] body .xanga-shell .about-jump-bar {
+  border-width: 0 0 1px 0 !important;
+  border-color: rgba(95, 162, 206, 0.35) !important;
+  background-color: rgba(26, 26, 46, 0.94) !important;
+}
+
 /* Divider lines inside content blocks (e.g. the footer rule on a project
    card) match the hairline card borders instead of Xanga's 2px orange. */
 html[data-theme="xanga"] body .xanga-shell .xanga-main-content [class~="border-t"]:not([class*="rounded"]) {
@@ -1015,6 +1029,10 @@ html[data-theme="xanga"] body ::-webkit-scrollbar-thumb:hover {
   align-items: center;
   gap: 8px;
   padding: 14px 28px;
+  /* Fixed line height so a button's size doesn't depend on the text
+     block it sits in (e.g. one inside a leading-loose paragraph group was
+     6px taller than the same button outside it). */
+  line-height: 1.5rem;
   border-radius: 12px;
   border: none;
   background: linear-gradient(135deg, var(--btn-primary-from) 0%, var(--btn-primary-to) 100%);
@@ -1067,30 +1085,22 @@ html[data-theme="xanga"] body ::-webkit-scrollbar-thumb:hover {
   }
 }
 
-/* Shine Effect on Cards */
-.shine-effect {
-  position: relative;
-  overflow: hidden;
+/* Pulse on the header theme toggle, triggered from the home page's theme
+   card ("Show me" / first pick) so visitors learn where the toggle lives. */
+@keyframes theme-toggle-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(252, 125, 11, 0); }
+  30% { box-shadow: 0 0 0 4px rgba(252, 125, 11, 0.85); }
+  65% { box-shadow: 0 0 0 10px rgba(252, 125, 11, 0); }
 }
-
-.shine-effect::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 50%;
-  height: 100%;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(255, 255, 255, 0.1),
-    transparent
-  );
-  transition: left 0.5s ease;
+.theme-toggle-highlight {
+  animation: theme-toggle-pulse 0.8s ease-out 3;
+  border-radius: 0.375rem;
 }
-
-.shine-effect:hover::before {
-  left: 100%;
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle-highlight {
+    animation: none;
+    box-shadow: 0 0 0 3px rgba(252, 125, 11, 0.85);
+  }
 }
 
 /* Feature Icon Bounce */

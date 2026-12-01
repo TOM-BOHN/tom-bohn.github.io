@@ -32,7 +32,7 @@ export default async function Blog() {
           {posts.map((post, index) => (
             <ScrollReveal key={post.slug} delayMs={Math.min(index, 4) * 80}>
               <article
-                className="glass-card shine-effect rounded-xl p-6 hover:border-accent transition-all"
+                className="glass-card rounded-xl p-6 hover:border-accent transition-all"
               >
                 <div className="flex items-start justify-between gap-4 mb-2">
                   <Link href={`/blog/${post.slug}/`} className="flex-1">

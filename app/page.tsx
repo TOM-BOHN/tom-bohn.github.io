@@ -1,8 +1,11 @@
 import Image from 'next/image'
+import Link from 'next/link'
+import { FaMedium } from 'react-icons/fa'
 import mediumHomepage from '@/data/medium-homepage.json'
 import { RoleTypewriter } from '@/components/RoleTypewriter'
 import { PageShell } from '@/components/PageShell'
 import { ScrollReveal } from '@/components/ScrollReveal'
+import { ThemeModeCard } from '@/components/home/ThemeModeCard'
 
 export default function Home() {
   const featuredMediumArticles = Array.isArray(mediumHomepage.featuredArticles)
@@ -52,8 +55,10 @@ export default function Home() {
             </a>
             </div>
           
-            {/* Right column - Profile picture with floating animation */}
-          <div className="flex justify-center md:justify-end fade-in-up fade-in-up-delay-2">
+            {/* Right column - Profile picture with floating animation. Centered in
+                its column both ways so it lines up with the middle of the text
+                block (name → button) instead of hugging the top-right corner. */}
+          <div className="flex items-center justify-center fade-in-up fade-in-up-delay-2">
             <div className="w-64 md:w-80 float-animation">
               <div className="relative h-80 md:h-96 glow-orange">
                 <div
@@ -92,10 +97,10 @@ export default function Home() {
           
           <div className="grid md:grid-cols-2 gap-8">
             {/* Medium Card */}
-            <div className="glass-card shine-effect rounded-xl p-8">
+            <div className="glass-card rounded-xl p-8">
               <div className="flex items-center gap-4 mb-4">
-                <div className="w-14 h-14 bg-linear-to-br from-btn-primary to-btn-primary-hover rounded-xl flex items-center justify-center text-btn-primary-text font-bold text-xl icon-bounce shadow-lg">
-                  M
+                <div className="w-14 h-14 bg-linear-to-br from-btn-primary to-btn-primary-hover rounded-xl flex items-center justify-center icon-bounce shadow-lg">
+                  <FaMedium className="w-8 h-8 text-btn-primary-text" aria-hidden="true" />
                 </div>
                 <h3 className="text-3xl font-bold text-text-primary">Medium</h3>
               </div>
@@ -140,7 +145,7 @@ export default function Home() {
             </div>
 
             {/* GitHub Card */}
-            <div className="glass-card shine-effect rounded-xl p-8">
+            <div className="glass-card rounded-xl p-8">
               <div className="flex items-center gap-4 mb-4">
                 <div className="w-14 h-14 bg-linear-to-br from-gray-700 to-gray-900 rounded-xl flex items-center justify-center icon-bounce shadow-lg">
                   <svg className="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24">
@@ -215,31 +220,101 @@ export default function Home() {
             <span className="text-accent-orange">{'⟩'}</span>
             {'DIG DEEPER'}
           </h2>
-          <div className="glass-card rounded-xl p-8 border-l-4 border-l-accent-orange">
-            <div className="flex items-center gap-4 mb-4">
-              <div className="w-14 h-14 bg-linear-to-br from-accent-orange/30 to-accent/30 rounded-xl flex items-center justify-center icon-bounce">
-                <svg className="w-7 h-7 text-accent-orange" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                </svg>
+          <div className="grid md:grid-cols-2 gap-8">
+            {/* Now open: pages that graduated from the VIP + Beta program */}
+            <div className="glass-card rounded-xl p-8 border-l-4 border-l-accent flex flex-col">
+              <div className="flex items-center gap-4 mb-4">
+                <div className="w-14 h-14 bg-linear-to-br from-accent/30 to-accent-orange/30 rounded-xl flex items-center justify-center icon-bounce">
+                  <svg className="w-7 h-7 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 11V7a4 4 0 117.75-1.4M6 21h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm6-5v2" />
+                  </svg>
+                </div>
+                <h3 className="text-xl font-bold text-text-primary">Now Open: Hub, Links &amp; Learning</h3>
               </div>
-              <h3 className="text-xl font-bold text-text-primary">VIP + Beta Program</h3>
+              <p className="text-text-secondary mb-5 leading-relaxed">
+                Three pages from the VIP + Beta program are now open to everyone.
+              </p>
+              <ul className="space-y-3 text-text-secondary">
+                {[
+                  { href: '/hub', label: 'Hub', blurb: 'every profile and credential in one place' },
+                  { href: '/links', label: 'Links', blurb: 'the tools and docs I use, grouped by workflow' },
+                  { href: '/certifications', label: 'Learning', blurb: 'degrees, certifications, and 2026 goals' },
+                ].map((page) => (
+                  <li key={page.href} className="flex items-start gap-2">
+                    <span className="text-accent-orange mt-0.5">→</span>
+                    <span>
+                      <Link href={page.href} className="text-link hover:text-link-hover font-semibold">
+                        {page.label}
+                      </Link>
+                      {': '}
+                      {page.blurb}
+                    </span>
+                  </li>
+                ))}
+              </ul>
             </div>
-            <p className="text-text-secondary mb-4 leading-relaxed">
-              Locked tags and exclusive content are available to a limited set of people through the{' '}
-              <span className="font-semibold text-accent-orange">VIP + Beta program</span>.
-            </p>
-            <p className="text-text-secondary leading-relaxed mb-6">
-              Interested in early access? Reach out to request access.
-            </p>
-            <a 
-              href="mailto:hello@thomaslbohn.com" 
-              className="gradient-btn"
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
-              </svg>
-              Request VIP Access
-            </a>
+
+            {/* VIP + Beta: the pages still in limited release */}
+            <div className="glass-card rounded-xl p-8 border-l-4 border-l-accent-orange flex flex-col">
+              <div className="flex items-center gap-4 mb-4">
+                <div className="w-14 h-14 bg-linear-to-br from-accent-orange/30 to-accent/30 rounded-xl flex items-center justify-center icon-bounce">
+                  <svg className="w-7 h-7 text-accent-orange" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                  </svg>
+                </div>
+                <h3 className="text-xl font-bold text-text-primary">VIP + Beta Program</h3>
+              </div>
+              <p className="text-text-secondary mb-4 leading-relaxed">
+                <span className="font-semibold text-text-primary">V2ME</span> and{' '}
+                <span className="font-semibold text-text-primary">Projects</span> remain in the{' '}
+                <span className="font-semibold text-accent-orange">VIP + Beta program</span>, shared with a limited set of people.
+              </p>
+              <p className="text-text-secondary leading-relaxed mb-6">
+                Interested in early access? Reach out to request it.
+              </p>
+              <a
+                href="mailto:hello@thomaslbohn.com"
+                className="gradient-btn mt-auto self-start"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+                </svg>
+                Request VIP Access
+              </a>
+            </div>
+
+            {/* Behind the site: points to the About page's "About This Page" write-up */}
+            <div className="glass-card rounded-xl p-8 border-l-4 border-l-accent-orange md:col-span-2">
+              <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
+                <div>
+                  <div className="flex items-center gap-4 mb-4">
+                    <div className="w-14 h-14 bg-linear-to-br from-accent-orange/30 to-accent/30 rounded-xl flex items-center justify-center icon-bounce">
+                      <svg className="w-7 h-7 text-accent-orange" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                      </svg>
+                    </div>
+                    <h3 className="text-xl font-bold text-text-primary">Behind This Site</h3>
+                  </div>
+                  <p className="text-text-secondary leading-relaxed">
+                    This site is a bio and a working sample of how I build. Read how it&apos;s made with Next.js and
+                    AI agents like Claude Code and Cursor, how CI/CD and Dependabot keep it current, the
+                    integrations behind it, and how it has grown since January 2026.
+                  </p>
+                </div>
+                <Link
+                  href="/about#about-this-page"
+                  className="inline-flex h-10 items-center gap-2 self-start rounded-sm border border-btn-secondary-border bg-btn-secondary px-4 text-sm font-semibold text-btn-secondary-text transition-colors hover:border-btn-secondary-hover hover:bg-btn-secondary-hover hover:text-btn-secondary-hover-text md:self-center"
+                >
+                  Read About This Page
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                  </svg>
+                </Link>
+              </div>
+            </div>
+
+            {/* Theme modes: intro to Xanga mode + a switcher that also points at the header toggle */}
+            <ThemeModeCard />
           </div>
         </ScrollReveal>
     </PageShell>
