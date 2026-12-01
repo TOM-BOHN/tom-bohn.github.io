@@ -5,6 +5,7 @@ import mediumHomepage from '@/data/medium-homepage.json'
 import { RoleTypewriter } from '@/components/RoleTypewriter'
 import { PageShell } from '@/components/PageShell'
 import { ScrollReveal } from '@/components/ScrollReveal'
+import { ThemeModeCard } from '@/components/home/ThemeModeCard'
 
 export default function Home() {
   const featuredMediumArticles = Array.isArray(mediumHomepage.featuredArticles)
@@ -281,6 +282,9 @@ export default function Home() {
                 Request VIP Access
               </a>
             </div>
+
+            {/* Theme modes: intro to Xanga mode + a switcher that also points at the header toggle */}
+            <ThemeModeCard />
           </div>
         </ScrollReveal>
     </PageShell>

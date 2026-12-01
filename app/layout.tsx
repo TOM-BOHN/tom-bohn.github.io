@@ -94,8 +94,17 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-theme="dark" suppressHydrationWarning>
       <head>
+        {/* Apply a returning visitor's saved theme before first paint (new
+            visitors keep the data-theme="dark" default above), so there's no
+            flash of the wrong theme. Allowed by the CSP's 'unsafe-inline'. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark'||t==='xanga'){document.documentElement.setAttribute('data-theme',t)}}catch(e){}",
+          }}
+        />
         <meta httpEquiv="Content-Security-Policy" content={CONTENT_SECURITY_POLICY} />
         <meta name="referrer" content="strict-origin-when-cross-origin" />
       </head>

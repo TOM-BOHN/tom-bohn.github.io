@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation'
 import { useTheme, type Theme } from './ThemeProvider'
 import { useXangaLayoutOptional } from '@/components/xanga/XangaLayoutContext'
 
-function ThemeIcon({ theme }: { theme: Theme }) {
+export function ThemeIcon({ theme }: { theme: Theme }) {
   if (theme === 'light') {
     return (
       <svg
@@ -57,7 +57,7 @@ function ThemeIcon({ theme }: { theme: Theme }) {
   )
 }
 
-const THEME_OPTIONS: { value: Theme; label: string }[] = [
+export const THEME_OPTIONS: { value: Theme; label: string }[] = [
   { value: 'light', label: 'Light' },
   { value: 'dark', label: 'Dark' },
   { value: 'xanga', label: 'Xanga' },
@@ -105,6 +105,7 @@ function ThemeMenu({ theme, setTheme }: { theme: Theme; setTheme: (t: Theme) => 
         type="button"
         onClick={() => setOpen((isOpen) => !isOpen)}
         aria-haspopup="menu"
+        data-theme-toggle
         aria-expanded={open}
         aria-label={`Theme: ${themeLabel(theme)}. Open theme menu`}
         title={`Theme: ${themeLabel(theme)}`}
