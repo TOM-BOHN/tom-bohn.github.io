@@ -24,7 +24,7 @@ export function XangaShell({ children }: { children: React.ReactNode }) {
           added outside the main column's width. Mobile: the sidebar simply
           stacks below the content - no rail, and the collapsed state is
           ignored so the applets stay reachable. */}
-      <div className={`flex flex-col gap-6 lg:items-stretch lg:gap-4 ${side === 'left' ? 'lg:flex-row-reverse' : 'lg:flex-row'}`}>
+      <div className={`flex flex-col gap-6 lg:items-stretch lg:gap-[var(--xanga-gap)] ${side === 'left' ? 'lg:flex-row-reverse' : 'lg:flex-row'}`}>
         <div className="min-w-0 flex-1 xanga-main-content">{children}</div>
         <div
           className={`xanga-tray flex items-stretch ${side === 'left' ? 'lg:flex-row-reverse' : 'lg:flex-row'}`}
