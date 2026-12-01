@@ -43,7 +43,7 @@ export function ProjectsPageWrapper({ themes }: ProjectsPageWrapperProps) {
         actions={
           <LearningHeader onExpandAll={expandAll} onCollapseAll={collapseAll} />
         }
-        description="A collection of projects organized by theme, showcasing artifacts, deliverables, and project phases"
+        description="My work, organized by theme from data management to agentic workflows. Each theme gathers its deliverables, artifacts, examples, and phases, so you can see the finished work and how it came together."
       />
 
       <ScrollReveal>

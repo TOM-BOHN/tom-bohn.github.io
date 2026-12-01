@@ -161,7 +161,7 @@ export function V2MePageWrapper({ initialData }: V2MePageWrapperProps) {
             <V2MeHeader onExpandAll={expandAll} onCollapseAll={collapseAll} />
           </div>
         }
-        description="A personal version of the V2MOM framework for planning and strategy on a yearly basis. Vision, Values, Methods, Obstacles, and Measures."
+        description="My yearly plan, written with Salesforce's V2MOM framework: Vision, Values, Methods, Obstacles, and Measures. Edit any section in place, track progress on Methods and Measures, and download or upload the plan as JSON."
       />
 
       <input

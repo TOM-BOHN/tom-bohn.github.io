@@ -42,7 +42,7 @@ export function HubPageWrapper({ sections }: HubPageWrapperProps) {
         title="HUB"
         spacing="compact"
         actions={<HubHeader onExpandAll={expandAll} onCollapseAll={collapseAll} />}
-        description="A curated collection of my professional presence across platforms—from code repositories and technical writing to credentials and community engagement."
+        description="Where to find my work and credentials online, grouped into credential hubs, writing, social, development, and learning. Each card opens that profile directly."
       />
 
       <div>

@@ -48,12 +48,7 @@ export function LinksPageWrapper({ sections }: LinksPageWrapperProps) {
         title="LINKS"
         spacing="compact"
         actions={<LinksHeader onExpandAll={expandAll} onCollapseAll={collapseAll} />}
-        description={
-          <>
-            A living directory of the apps, services, and docs I use to build, write, and ship - organized by
-            workflow with quick jumps to logins, documentation, and downloads.
-          </>
-        }
+        description="The apps, services, and docs I use to build, write, and ship. They're grouped by workflow, from AI and writing to data and DevOps, and each tile opens a login, docs page, or download."
       />
 
       {sections.length === 0 ? (

@@ -43,6 +43,8 @@ export interface LearningGoal {
   title: string
   description?: string
   completed: boolean
+  /** Percent complete (0-100) for goals still in progress. */
+  progress?: number
   targetDate?: string
   notes?: string
 }
