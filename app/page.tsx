@@ -54,8 +54,10 @@ export default function Home() {
             </a>
             </div>
           
-            {/* Right column - Profile picture with floating animation */}
-          <div className="flex justify-center md:justify-end fade-in-up fade-in-up-delay-2">
+            {/* Right column - Profile picture with floating animation. Centered in
+                its column both ways so it lines up with the middle of the text
+                block (name → button) instead of hugging the top-right corner. */}
+          <div className="flex items-center justify-center fade-in-up fade-in-up-delay-2">
             <div className="w-64 md:w-80 float-animation">
               <div className="relative h-80 md:h-96 glow-orange">
                 <div
