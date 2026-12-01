@@ -278,6 +278,21 @@ export function Header() {
   const { theme, setTheme } = useTheme()
   const xangaLayout = useXangaLayoutOptional()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const headerRef = useRef<HTMLElement>(null)
+
+  // Publish the header's rendered height as --site-header-h so page-level
+  // sticky bars (e.g. the About page's "On this page" menu) can sit right
+  // under it. It varies by theme, breakpoint, and the open mobile menu.
+  useEffect(() => {
+    const el = headerRef.current
+    if (!el) return
+    const publish = () =>
+      document.documentElement.style.setProperty('--site-header-h', `${el.offsetHeight}px`)
+    publish()
+    const observer = new ResizeObserver(publish)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
   // In Xanga mode the theme toggle lines up with the right edge of the
   // centered content shell, whose width depends on the sidebar (see
   // globals.css). Undefined outside Xanga, so the attribute isn't rendered.
@@ -298,6 +313,7 @@ export function Header() {
 
   return (
     <header
+      ref={headerRef}
       className="border-b border-border bg-bg-primary/90 sticky top-0 z-50 backdrop-blur-xs"
       data-xanga-sidebar={xangaSidebar}
     >

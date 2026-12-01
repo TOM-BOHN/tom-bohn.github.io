@@ -627,6 +627,14 @@ html[data-theme="xanga"] body .xanga-shell .xanga-main-content button.theme-mode
   border: 1px solid rgba(95, 162, 206, 0.35) !important;
 }
 
+/* About page sticky "On this page" bar: hairline bottom rule only (Xanga's
+   blanket border rule would otherwise box it in 2px orange). */
+html[data-theme="xanga"] body .xanga-shell .about-jump-bar {
+  border-width: 0 0 1px 0 !important;
+  border-color: rgba(95, 162, 206, 0.35) !important;
+  background-color: rgba(26, 26, 46, 0.94) !important;
+}
+
 /* Divider lines inside content blocks (e.g. the footer rule on a project
    card) match the hairline card borders instead of Xanga's 2px orange. */
 html[data-theme="xanga"] body .xanga-shell .xanga-main-content [class~="border-t"]:not([class*="rounded"]) {

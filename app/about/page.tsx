@@ -22,52 +22,28 @@ function StackItem({ label, children }: { label: string; children: React.ReactNo
   )
 }
 
-type OutlineItem = { href: string; label: string; children?: { href: string; label: string }[] }
-
-/** Page outline: four top-level headings, each with its subsections. */
-const OUTLINE: OutlineItem[] = [
-  {
-    href: '#about-me',
-    label: 'About Me',
-    children: [
-      { href: '#highlights', label: 'Highlights' },
-      { href: '#what-drives-me', label: 'What Drives Me' },
-      { href: '#expertise', label: 'Expertise' },
-    ],
-  },
-  {
-    href: '#about-this-page',
-    label: 'About This Page',
-    children: [
-      { href: '#site-stack', label: 'Stack' },
-      { href: '#site-ai-workflow', label: 'AI workflow' },
-      { href: '#site-cicd', label: 'CI/CD' },
-      { href: '#site-integrations', label: 'Integrations' },
-      { href: '#site-history', label: 'History' },
-    ],
-  },
-  {
-    href: '#vip-beta',
-    label: 'VIP + Beta Program',
-    children: [
-      { href: '#vip-whats-in-it', label: "What's in it" },
-      { href: '#vip-what-i-do', label: 'What I do' },
-      { href: '#vip-get-added', label: 'How to get added' },
-    ],
-  },
+/** The page's four top-level headings, shown in the sticky "On this page" bar. */
+const OUTLINE = [
+  { href: '#about-me', label: 'About Me' },
+  { href: '#about-this-page', label: 'About This Page' },
+  { href: '#vip-beta', label: 'VIP + Beta Program' },
   { href: '#get-in-touch', label: 'Get in Touch' },
 ]
 
 const JUMP_LINK_CLASS = 'text-link hover:text-link-hover font-semibold'
 
-/** "On this page" row across the top: the four top-level headings only. */
+/**
+ * "On this page" bar: the four top-level headings. Sticky just under the site
+ * header (whose height Header publishes as --site-header-h), so it stays on
+ * screen for quick navigation while the title scrolls away.
+ */
 function AboutJumpMenu() {
   return (
     <nav
       aria-label="On this page"
-      className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-mono"
+      className="about-jump-bar sticky top-[var(--site-header-h,69px)] z-40 -mx-2 mb-10 flex items-center gap-x-5 gap-y-2 overflow-x-auto whitespace-nowrap border-b border-border/60 bg-bg-primary/90 px-2 py-3 text-sm font-mono backdrop-blur-xs md:flex-wrap md:overflow-visible md:whitespace-normal"
     >
-      <span className="text-text-secondary uppercase tracking-wider text-xs">On this page</span>
+      <span className="hidden sm:inline text-text-secondary uppercase tracking-wider text-xs">On this page</span>
       {OUTLINE.map((item) => (
         <a key={item.href} href={item.href} className={JUMP_LINK_CLASS}>
           {item.label}
@@ -77,44 +53,11 @@ function AboutJumpMenu() {
   )
 }
 
-/**
- * Desktop table of contents under the profile photo: the full outline, with
- * each heading's subsections nested. It rides along with the sticky photo
- * while About Me scrolls.
- */
-function AboutSidebarToc() {
-  return (
-    <nav aria-label="Page outline" className="w-64 md:w-80 font-mono text-sm">
-      <p className="text-text-secondary uppercase tracking-wider text-xs mb-3">Page outline</p>
-      <ul className="space-y-2 border-l-2 border-accent-orange/40 pl-4">
-        {OUTLINE.map((item) => (
-          <li key={item.href}>
-            <a href={item.href} className="block text-link hover:text-link-hover font-semibold">
-              {item.label}
-            </a>
-            {item.children && (
-              <ul className="mt-1 space-y-0.5 pl-4">
-                {item.children.map((child) => (
-                  <li key={child.href}>
-                    <a href={child.href} className="block text-link hover:text-link-hover">
-                      {child.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </li>
-        ))}
-      </ul>
-    </nav>
-  )
-}
-
 export default function About() {
   return (
     <PageShell>
           {/* Header section with role tag */}
-          <div className="mb-12 fade-in-up">
+          <div className="mb-6 fade-in-up">
             <p className="text-sm text-accent mb-4 font-mono typewriter-cursor">
               <RoleTypewriter />
             </p>
@@ -123,13 +66,14 @@ export default function About() {
                 Thomas Bohn
               </span>
             </h1>
-            <AboutJumpMenu />
           </div>
+
+          <AboutJumpMenu />
 
           {/* Two column layout - Picture beside the About Me bio */}
           <div className="grid md:grid-cols-[auto_1fr] gap-6 md:gap-8 mb-6">
             {/* Left column - Profile picture */}
-            <div className="flex flex-col items-center md:items-start gap-6 md:self-start md:sticky md:top-24 fade-in-up fade-in-up-delay-1">
+            <div className="flex justify-center md:justify-start md:self-start md:sticky md:top-[calc(var(--site-header-h,69px)+4.5rem)] fade-in-up fade-in-up-delay-1">
               <div className="w-64 md:w-80 float-animation">
                 <div className="relative h-80 md:h-96 glow-orange">
                   <div
@@ -153,15 +97,12 @@ export default function About() {
                 {/* Bottom border accent with gradient */}
                 <div className="h-1.5 bg-linear-to-r from-accent-orange-hover via-accent-orange to-accent rounded-b-lg" />
               </div>
-              <div className="hidden md:block">
-                <AboutSidebarToc />
-              </div>
             </div>
 
             {/* Right column - About content */}
             <div className="prose prose-lg max-w-none">
               <ScrollReveal>
-              <section id="about-me" className="mb-10 scroll-mt-24">
+              <section id="about-me" className="mb-10 scroll-mt-[calc(var(--site-header-h,69px)+4.5rem)]">
                 <h2 className="text-2xl font-semibold mb-6 text-text-primary font-mono flex items-center gap-3">
                   <span className="text-accent-orange">{'⟩'}</span>
                   {'ABOUT ME'}
@@ -222,7 +163,7 @@ export default function About() {
               only sits beside the opening bio, so there's no empty strip under it. */}
           <div className="prose prose-lg max-w-none">
             <ScrollReveal>
-            <section id="highlights" className="mb-10 scroll-mt-24">
+            <section id="highlights" className="mb-10 scroll-mt-[calc(var(--site-header-h,69px)+4.5rem)]">
               <h3 className={SUBHEAD_CLASS}>Personal highlights</h3>
               <div className="text-text-secondary leading-loose space-y-4">
                 <p className="flex items-start gap-2">
@@ -258,7 +199,7 @@ export default function About() {
             </ScrollReveal>
 
             <ScrollReveal>
-            <section id="what-drives-me" className="mb-10 scroll-mt-24">
+            <section id="what-drives-me" className="mb-10 scroll-mt-[calc(var(--site-header-h,69px)+4.5rem)]">
               <h3 className={SUBHEAD_CLASS}>What drives me</h3>
               <div className="text-text-secondary leading-loose space-y-4">
                 <p className="flex items-start gap-2">
@@ -294,7 +235,7 @@ export default function About() {
             </ScrollReveal>
 
             <ScrollReveal>
-            <section id="expertise" className="mb-10 scroll-mt-24">
+            <section id="expertise" className="mb-10 scroll-mt-[calc(var(--site-header-h,69px)+4.5rem)]">
               <h3 className={SUBHEAD_CLASS}>Technical expertise</h3>
               <div className="text-text-secondary space-y-4">
                 <p className="flex items-start gap-2">
@@ -348,7 +289,7 @@ export default function About() {
             <hr className="gradient-divider" />
 
             <ScrollReveal>
-            <section id="about-this-page" className="mb-10 scroll-mt-24">
+            <section id="about-this-page" className="mb-10 scroll-mt-[calc(var(--site-header-h,69px)+4.5rem)]">
               <h2 className="text-2xl font-semibold mb-6 text-text-primary font-mono flex items-center gap-3">
                 <span className="text-accent-orange">{'⟩'}</span>
                 {'ABOUT THIS PAGE'}
@@ -367,7 +308,7 @@ export default function About() {
                   </a>.
                 </p>
 
-                <div id="site-stack" className="scroll-mt-24">
+                <div id="site-stack" className="scroll-mt-[calc(var(--site-header-h,69px)+4.5rem)]">
                   <h3 className={SUBHEAD_CLASS}>The stack</h3>
                   <ul className="space-y-2">
                     <StackItem label="Framework">
@@ -390,7 +331,7 @@ export default function About() {
                   </ul>
                 </div>
 
-                <div id="site-ai-workflow" className="scroll-mt-24">
+                <div id="site-ai-workflow" className="scroll-mt-[calc(var(--site-header-h,69px)+4.5rem)]">
                   <h3 className={SUBHEAD_CLASS}>Built with AI agents</h3>
                   <p>
                     Changes start as a conversation with <strong className="text-text-primary">Claude Code</strong> or{' '}
@@ -402,7 +343,7 @@ export default function About() {
                   </p>
                 </div>
 
-                <div id="site-cicd" className="scroll-mt-24">
+                <div id="site-cicd" className="scroll-mt-[calc(var(--site-header-h,69px)+4.5rem)]">
                   <h3 className={SUBHEAD_CLASS}>CI/CD and staying current</h3>
                   <ul className="space-y-2">
                     <StackItem label="Pull requests">
@@ -423,7 +364,7 @@ export default function About() {
                   </ul>
                 </div>
 
-                <div id="site-integrations" className="scroll-mt-24">
+                <div id="site-integrations" className="scroll-mt-[calc(var(--site-header-h,69px)+4.5rem)]">
                   <h3 className={SUBHEAD_CLASS}>Integrations</h3>
                   <ul className="space-y-2">
                     <StackItem label="Medium">
@@ -447,7 +388,7 @@ export default function About() {
                   </ul>
                 </div>
 
-                <div id="site-history" className="scroll-mt-24">
+                <div id="site-history" className="scroll-mt-[calc(var(--site-header-h,69px)+4.5rem)]">
                   <h3 className={SUBHEAD_CLASS}>History</h3>
                   <ul className="space-y-2">
                     <StackItem label="January 2026">
@@ -475,7 +416,7 @@ export default function About() {
             <hr className="gradient-divider" />
 
             <ScrollReveal>
-            <section id="vip-beta" className="mb-10 scroll-mt-24">
+            <section id="vip-beta" className="mb-10 scroll-mt-[calc(var(--site-header-h,69px)+4.5rem)]">
               <h2 className="text-2xl font-semibold mb-6 text-text-primary font-mono flex items-center gap-3">
                 <span className="text-accent-orange">{'⟩'}</span>
                 {'VIP + BETA PROGRAM'}
@@ -486,7 +427,7 @@ export default function About() {
                   with a few people and shape them with their feedback.
                 </p>
 
-                <div id="vip-whats-in-it" className="scroll-mt-24">
+                <div id="vip-whats-in-it" className="scroll-mt-[calc(var(--site-header-h,69px)+4.5rem)]">
                   <h3 className={SUBHEAD_CLASS}>What&apos;s in it</h3>
                   <ul className="space-y-2">
                     <StackItem label="V2ME">
@@ -498,7 +439,7 @@ export default function About() {
                   </ul>
                 </div>
 
-                <div id="vip-what-i-do" className="scroll-mt-24">
+                <div id="vip-what-i-do" className="scroll-mt-[calc(var(--site-header-h,69px)+4.5rem)]">
                   <h3 className={SUBHEAD_CLASS}>What I do</h3>
                   <p>
                     I share pages while they&apos;re still taking shape, ask what&apos;s useful and what&apos;s
@@ -507,7 +448,7 @@ export default function About() {
                   </p>
                 </div>
 
-                <div id="vip-get-added" className="scroll-mt-24">
+                <div id="vip-get-added" className="scroll-mt-[calc(var(--site-header-h,69px)+4.5rem)]">
                   <h3 className={SUBHEAD_CLASS}>How to get added</h3>
                   <p className="mb-6">
                     Send me a short email with who you are, how we know each other, and what you&apos;d like to
@@ -527,7 +468,7 @@ export default function About() {
             <hr className="gradient-divider" />
 
             <ScrollReveal>
-            <section id="get-in-touch" className="scroll-mt-24">
+            <section id="get-in-touch" className="scroll-mt-[calc(var(--site-header-h,69px)+4.5rem)]">
               <h2 className="text-2xl font-semibold mb-4 text-text-primary font-mono flex items-center gap-3">
                 <span className="text-accent-orange">{'⟩'}</span>
                 {'GET IN TOUCH'}
