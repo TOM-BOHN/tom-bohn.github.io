@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { RoleTypewriter } from '@/components/RoleTypewriter'
 import { PageShell } from '@/components/PageShell'
 import { ScrollReveal } from '@/components/ScrollReveal'
+import { AboutJumpBar } from '@/components/about/AboutJumpBar'
 
 export const metadata: Metadata = {
   title: 'About',
@@ -33,29 +34,6 @@ const OUTLINE = [
   { href: '#get-in-touch', label: 'Get in Touch' },
 ]
 
-const JUMP_LINK_CLASS = 'text-link hover:text-link-hover font-semibold'
-
-/**
- * "On this page" bar: the four top-level headings. Sticky just under the site
- * header (whose height Header publishes as --site-header-h), so it stays on
- * screen for quick navigation while the title scrolls away.
- */
-function AboutJumpMenu() {
-  return (
-    <nav
-      aria-label="On this page"
-      className="about-jump-bar sticky top-[var(--site-header-h,69px)] z-40 -mx-2 mb-10 flex items-center gap-x-5 gap-y-2 overflow-x-auto whitespace-nowrap border-b border-border/60 bg-bg-primary/90 px-2 py-3 text-sm font-mono backdrop-blur-xs md:flex-wrap md:overflow-visible md:whitespace-normal"
-    >
-      <span className="hidden sm:inline text-text-secondary uppercase tracking-wider text-xs">On this page</span>
-      {OUTLINE.map((item) => (
-        <a key={item.href} href={item.href} className={JUMP_LINK_CLASS}>
-          {item.label}
-        </a>
-      ))}
-    </nav>
-  )
-}
-
 export default function About() {
   return (
     <PageShell>
@@ -71,7 +49,7 @@ export default function About() {
             </h1>
           </div>
 
-          <AboutJumpMenu />
+          <AboutJumpBar items={OUTLINE} />
 
           {/* Two column layout - Picture beside the About Me bio */}
           <div className="grid md:grid-cols-[auto_1fr] gap-6 md:gap-8 mb-6">
