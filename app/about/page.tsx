@@ -93,10 +93,10 @@ export default function About() {
             <AboutJumpMenu />
           </div>
 
-          {/* Two column layout - Picture and Bio */}
-          <div className="grid md:grid-cols-[auto_1fr] gap-6 md:gap-8 mb-16">
+          {/* Two column layout - Picture beside the About Me bio */}
+          <div className="grid md:grid-cols-[auto_1fr] gap-6 md:gap-8 mb-6">
             {/* Left column - Profile picture */}
-            <div className="flex justify-center md:justify-start fade-in-up fade-in-up-delay-1">
+            <div className="flex justify-center md:justify-start md:self-start md:sticky md:top-24 fade-in-up fade-in-up-delay-1">
               <div className="w-64 md:w-80 float-animation">
                 <div className="relative h-80 md:h-96 glow-orange">
                   <div
@@ -179,7 +179,12 @@ export default function About() {
               </div>
             </section>
             </ScrollReveal>
+            </div>
+          </div>
 
+          {/* Everything after About Me runs full page width - the photo column
+              only sits beside the opening bio, so there's no empty strip under it. */}
+          <div className="prose prose-lg max-w-none">
             <ScrollReveal>
             <section id="highlights" className="mb-10 scroll-mt-24">
               <h2 className="text-2xl font-semibold mb-6 text-text-primary font-mono flex items-center gap-3">
@@ -464,7 +469,6 @@ export default function About() {
               </a>
             </section>
             </ScrollReveal>
-            </div>
           </div>
     </PageShell>
   )
