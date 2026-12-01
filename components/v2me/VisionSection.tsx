@@ -41,10 +41,16 @@ export function VisionSection({
   const prevExpandToken = useRef(expandItemsToken)
   const prevCollapseToken = useRef(collapseItemsToken)
 
-  useEffect(() => {
+  // Keep the edit fields in sync when the vision changes from outside
+  // (adjusted during render rather than in an effect).
+  const [syncedTitle, setSyncedTitle] = useState(vision.title)
+  const [syncedDescription, setSyncedDescription] = useState(vision.description)
+  if (vision.title !== syncedTitle || vision.description !== syncedDescription) {
+    setSyncedTitle(vision.title)
+    setSyncedDescription(vision.description)
     setEditTitle(vision.title)
     setEditDescription(vision.description)
-  }, [vision.title, vision.description])
+  }
 
   useEffect(() => {
     if (contentRef.current) {

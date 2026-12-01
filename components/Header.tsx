@@ -274,9 +274,12 @@ export function Header() {
   const showCollapsedIcon = isXanga && layout !== null && layout.sidebarSide === 'hide'
 
   // Close the mobile menu whenever the route changes (e.g. after tapping a link).
-  useEffect(() => {
+  // Adjusting state during render avoids an extra effect-driven re-render.
+  const [menuPathname, setMenuPathname] = useState(pathname)
+  if (pathname !== menuPathname) {
+    setMenuPathname(pathname)
     setMobileMenuOpen(false)
-  }, [pathname])
+  }
 
   return (
     <header className="border-b border-border bg-bg-primary/90 sticky top-0 z-50 backdrop-blur-xs">

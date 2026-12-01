@@ -1,33 +1,32 @@
 'use client'
 
-import { useEffect, useState } from 'react'
 import { useTheme } from '@/components/ThemeProvider'
 import { XangaLayoutProvider, type SidebarSide, type VisibleSidebarSide } from '@/components/xanga/XangaLayoutContext'
+import { useLocalStorageChoice } from '@/lib/useLocalStorageChoice'
+
+const SIDEBAR_SIDES = ['left', 'right', 'hide'] as const satisfies readonly SidebarSide[]
+const VISIBLE_SIDES = ['left', 'right'] as const satisfies readonly VisibleSidebarSide[]
 
 export function XangaLayoutWrapper({ children }: { children: React.ReactNode }) {
   const { theme } = useTheme()
-  const [sidebarSide, setSidebarSide] = useState<SidebarSide>('right')
+  const [sidebarSide, setStoredSidebarSide] = useLocalStorageChoice<SidebarSide>(
+    'xangaSidebarSide',
+    SIDEBAR_SIDES,
+    'right'
+  )
   // Remembers which side the sidebar was last visible on, so "restore" can
   // put it back where the user left it instead of always defaulting to right.
-  const [lastVisibleSide, setLastVisibleSide] = useState<VisibleSidebarSide>('right')
+  const [lastVisibleSide, setLastVisibleSide] = useLocalStorageChoice<VisibleSidebarSide>(
+    'xangaSidebarLastVisibleSide',
+    VISIBLE_SIDES,
+    'right'
+  )
 
   const isXanga = theme === 'xanga'
 
-  useEffect(() => {
-    if (!isXanga) return
-    const saved = localStorage.getItem('xangaSidebarSide')
-    if (saved === 'left' || saved === 'right' || saved === 'hide') setSidebarSide(saved)
-    const savedLastVisible = localStorage.getItem('xangaSidebarLastVisibleSide')
-    if (savedLastVisible === 'left' || savedLastVisible === 'right') setLastVisibleSide(savedLastVisible)
-  }, [isXanga])
-
   const persistSetSidebarSide = (side: SidebarSide) => {
-    setSidebarSide(side)
-    localStorage.setItem('xangaSidebarSide', side)
-    if (side !== 'hide') {
-      setLastVisibleSide(side)
-      localStorage.setItem('xangaSidebarLastVisibleSide', side)
-    }
+    setStoredSidebarSide(side)
+    if (side !== 'hide') setLastVisibleSide(side)
   }
 
   const restoreSidebar = () => persistSetSidebarSide(lastVisibleSide)

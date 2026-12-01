@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion'
 
 interface ScrollRevealProps {
   children: React.ReactNode
@@ -15,26 +16,24 @@ interface ScrollRevealProps {
 // ever scrolled to it).
 export function ScrollReveal({ children, className = '', delayMs = 0 }: ScrollRevealProps) {
   const ref = useRef<HTMLDivElement>(null)
-  const [visible, setVisible] = useState(false)
+  const [intersected, setIntersected] = useState(false)
+  const prefersReducedMotion = usePrefersReducedMotion()
+  const visible = intersected || prefersReducedMotion
 
   useEffect(() => {
     const node = ref.current
-    if (!node) return
+    if (!node || prefersReducedMotion) return
 
-    const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-    if (typeof IntersectionObserver === 'undefined' || prefersReducedMotion) {
-      setVisible(true)
-      return
+    if (typeof IntersectionObserver === 'undefined') {
+      // No observer support: reveal on the next tick rather than never.
+      const timer = setTimeout(() => setIntersected(true), 0)
+      return () => clearTimeout(timer)
     }
 
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          setVisible(true)
+          setIntersected(true)
           observer.disconnect()
         }
       },
@@ -47,13 +46,13 @@ export function ScrollReveal({ children, className = '', delayMs = 0 }: ScrollRe
     // scroll or intersection event. Never let content stay permanently
     // hidden - reveal it unconditionally after a short delay if the user
     // hasn't scrolled to it yet.
-    const fallbackTimer = setTimeout(() => setVisible(true), 2500)
+    const fallbackTimer = setTimeout(() => setIntersected(true), 2500)
 
     return () => {
       observer.disconnect()
       clearTimeout(fallbackTimer)
     }
-  }, [])
+  }, [prefersReducedMotion])
 
   return (
     <div

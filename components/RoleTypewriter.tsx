@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion'
 
 // Cycles through prior roles before settling permanently on the final,
 // current role. The blinking cursor itself is rendered by the parent's
@@ -27,17 +28,8 @@ export function RoleTypewriter() {
   const [roleIndex, setRoleIndex] = useState(0)
   const [text, setText] = useState('')
   const [phase, setPhase] = useState<Phase>('typing')
-  const [reducedMotion, setReducedMotion] = useState(false)
-
   // Respect users who've asked for less motion - show the final role only.
-  useEffect(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return
-    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-    setReducedMotion(mediaQuery.matches)
-    const handleChange = (event: MediaQueryListEvent) => setReducedMotion(event.matches)
-    mediaQuery.addEventListener('change', handleChange)
-    return () => mediaQuery.removeEventListener('change', handleChange)
-  }, [])
+  const reducedMotion = usePrefersReducedMotion()
 
   useEffect(() => {
     if (reducedMotion) return
