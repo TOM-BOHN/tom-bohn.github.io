@@ -32,7 +32,7 @@ export function LearningPageWrapper({
             onCollapseAll={() => setCollapseToken((t) => t + 1)}
           />
         }
-        description="My journey of continuous learning and professional development"
+        description="My degrees, certifications, and this year's learning goals. Start with education, browse earned certifications by program, and track progress on the goals I'm working toward."
         spacing="compact"
       />
 

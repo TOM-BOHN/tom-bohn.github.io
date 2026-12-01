@@ -90,6 +90,28 @@ Edit `data/hub/hub.json`.
 Edit `data/v2me.json`, or use the on-page editor and JSON download/upload.  
 `vision` is an object `{ id, title, description }` (legacy string vision is migrated on load).
 
+### Page intros
+
+Every page that uses `PageHeader` (Hub, Links, Learning, Projects, V2ME, Blog, Contact) has a one- or two-sentence intro, passed as a plain string to `description`. Don't wrap it in your own `<p>` or size classes; `PageHeader` handles the styling so every intro looks the same. Home and About open with a name and bio instead and don't follow this pattern.
+
+**Template:** *what it is → how it's organized → what you can do.*
+
+1. **Sentence 1, what and scope:** start with a concrete noun phrase that says what the page holds, in first person where it's mine ("My degrees, certifications, and…", "The apps, services, and docs I use…"). Never open with "A collection of", "A curated…", or "My journey".
+2. **Sentence 2, how it's organized and what you can do:** name the real groupings the visitor is about to see (match the section headings, or give their range: "from AI and writing to data and DevOps"), then the main action (open a login, edit in place, download JSON, read the full article).
+
+**Rubric:** score each criterion 0–2. Ship at **11/12 or higher with no zeros**; otherwise rewrite and score again.
+
+| # | Criterion | 2 means… |
+|---|-----------|----------|
+| 1 | Purpose | The first clause says what the page is and whose it is. |
+| 2 | Accuracy | Every claim matches what's on the page (section names, actions, sources). Nothing promised that isn't there. |
+| 3 | Structure cue | It tells the reader how the page is organized, so the headings below feel expected. |
+| 4 | Specificity | Concrete nouns, not filler like "collection", "curated", "journey", "living", "various", "insights", "presence". |
+| 5 | Concision | 18–40 words, at most two sentences, scannable at a glance. |
+| 6 | Voice & mechanics | Follows the template, present tense, consistent first person, full sentences ending in a period, no dashes (use commas, colons, semicolons), and unfamiliar terms named (e.g. "Salesforce's V2MOM framework"). |
+
+When a page's content changes (new sections, new actions), re-check its intro against criteria 2 and 3.
+
 ## Scripts
 
 | Script | Purpose |

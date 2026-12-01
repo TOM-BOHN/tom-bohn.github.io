@@ -25,11 +25,7 @@ export default function Contact() {
     <PageShell>
       <PageHeader
         title="CONTACT"
-        description={
-          <p className="leading-loose text-lg">
-            I&apos;m always open to discussing new opportunities, technical challenges, or potential collaborations. Reach out through any of the channels below.
-          </p>
-        }
+        description="Open to conversations about product, data, and AI work, from new opportunities to technical challenges and collaborations. Reach me by email or on LinkedIn below."
       />
 
           <div className="space-y-6">

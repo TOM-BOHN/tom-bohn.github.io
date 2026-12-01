@@ -54,6 +54,7 @@ Current temporary ignores (each must stay linked to an open issue):
 - Dependabot / blocked upgrades: `.cursor/skills/dependabot-upgrade/SKILL.md` + `.cursor/rules/dependabot-upgrades.mdc`
 - Medium blog sync workflow: `.cursor/rules/medium-blog-sync.mdc` + `npm run sync:medium`
 - Badge pipelines: `npm run badges:credly` / `badges:accredible` / `badges:trailhead` (see `scripts/README.md`)
+- Page intro copy (`PageHeader` `description`): template + 12-point rubric in `CONTRIBUTING.md` → "Page intros"; ship at 11+/12
 - Human docs: `SITE.md` (site reader), `README.md`, `CONTRIBUTING.md`, `QUICKSTART.md`, `DEPLOYMENT.md`, `SECURITY.md`
 - Runtime: Node **20+** (`.nvmrc`, `engines`). TypeScript is currently **6.0**; TS **7** is deferred until `typescript-eslint` supports it ([#109](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/109)).
 
