@@ -86,6 +86,21 @@ function LearningGoalItem({ goal, onToggle, isExpanded: controlledExpanded, onTo
                 Target: {goal.targetDate}
               </p>
             )}
+            {!goal.completed && typeof goal.progress === 'number' && (
+              <div className="mt-2 flex items-center gap-2">
+                <div
+                  className="h-1.5 w-32 overflow-hidden rounded-full bg-bg-secondary"
+                  role="progressbar"
+                  aria-label={`${goal.title} progress`}
+                  aria-valuenow={goal.progress}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                >
+                  <div className="h-full bg-accent" style={{ width: `${Math.min(100, Math.max(0, goal.progress))}%` }} />
+                </div>
+                <span className="text-xs text-text-secondary">{goal.progress}% complete</span>
+              </div>
+            )}
           </div>
         </button>
         <div className="flex items-center h-6 pt-0.5">

@@ -613,36 +613,29 @@
   ],
   "planning": [
     {
-      "id": "goal-1",
-      "title": "Complete Advanced Salesforce Architect Certification",
-      "description": "Achieve the highest level of Salesforce architecture certification",
-      "completed": false,
-      "targetDate": "2025-Q2",
-      "notes": "Focus on integration patterns and enterprise architecture"
+      "id": "ms-computer-science",
+      "title": "Complete MS in Computer Science",
+      "description": "Finish the Master of Science in Computer Science at the University of Colorado Boulder, started in 2023.",
+      "completed": true,
+      "targetDate": "2026",
+      "notes": "Coursework spanned machine learning, deep learning, NLP, generative AI, data mining, and autonomous systems."
     },
     {
-      "id": "goal-2",
-      "title": "Earn 3 New CIMP Specializations",
-      "description": "Expand CIMP expertise with specialized certifications",
-      "completed": false,
-      "targetDate": "2025-Q3",
-      "notes": "Targeting data governance and compliance specializations"
+      "id": "graduate-certificate-ai",
+      "title": "Earn the Graduate Certificate in Artificial Intelligence",
+      "description": "Complete CU Boulder's 12-credit graduate certificate in AI alongside the MS.",
+      "completed": true,
+      "targetDate": "2026",
+      "notes": "Pairs with the Graduate Certificate in Data Science, also completed in 2026."
     },
     {
-      "id": "goal-3",
+      "id": "trailhead-50-modules",
       "title": "Complete 50 Trailhead Modules",
-      "description": "Continue learning on Trailhead platform",
+      "description": "Keep Salesforce skills current on Trailhead, with a focus on AI and automation.",
       "completed": false,
-      "targetDate": "2025-12-31",
-      "notes": "Focus on AI and automation modules"
-    },
-    {
-      "id": "goal-4",
-      "title": "Achieve Microsoft Azure Fundamentals",
-      "description": "Build cloud platform knowledge with Azure certification",
-      "completed": false,
-      "targetDate": "2025-Q4",
-      "notes": "Starting with fundamentals, then moving to specialized tracks"
+      "progress": 75,
+      "targetDate": "2026",
+      "notes": "Builds on All Star Ranger rank, 900+ badges, and Agentblazer Legend status."
     }
   ]
 }
