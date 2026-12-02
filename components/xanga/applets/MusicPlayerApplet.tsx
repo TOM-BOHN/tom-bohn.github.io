@@ -78,7 +78,7 @@ export function MusicPlayerApplet() {
           type="button"
           onClick={() => setIndex((current) => randomIndex(current ?? undefined))}
           disabled={index === null || TRACKS.length < 2}
-          className="vibe-tunes-control flex h-7 w-7 shrink-0 items-center justify-center border border-border text-xs text-text-secondary hover:text-accent-orange disabled:opacity-50"
+          className="vibe-tunes-control flex h-7 w-7 shrink-0 items-center justify-center border border-border text-xs text-text-secondary hover:text-(--accent-orange) disabled:opacity-50"
           aria-label="Shuffle to a random track"
           title="Shuffle"
         >
@@ -108,7 +108,7 @@ export function MusicPlayerApplet() {
       {track && (
         <p className="text-xs text-text-secondary">
           {track.artist} {'·'}{' '}
-          <a href={track.link} target="_blank" rel="noopener noreferrer" className="hover:text-accent-orange">
+          <a href={track.link} target="_blank" rel="noopener noreferrer" className="text-(--link) underline underline-offset-2 hover:text-(--link-hover)">
             open on SoundCloud
           </a>
         </p>
