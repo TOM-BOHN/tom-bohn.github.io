@@ -96,8 +96,20 @@ snapshot when there is none, or when the newest is over 180 days old.
 `--link-archives` writes the newest snapshot into the link's `archived:` field.
 
 **`archive/` is git-ignored on purpose.** It holds full copies of other
-people's pages, so it must not go into this public repo or `public/`. Back it up
-separately, for example to a private repository or cloud folder.
+people's pages, so it must not go into this public repo or `public/`. Instead,
+`archive/` is a clone of the **private** repo
+[`TOM-BOHN/tom-bohn-site-archive`](https://github.com/TOM-BOHN/tom-bohn-site-archive).
+After a capture run, commit and push there:
+
+```bash
+cd archive && git add -A && git commit -m "capture: <project> $(date +%F)" && git push
+```
+
+On a new machine, clone it into place from the site checkout's root:
+
+```bash
+git clone https://github.com/TOM-BOHN/tom-bohn-site-archive.git archive
+```
 
 YouTube: the script saves the title, channel, description and thumbnail. The
 transcript is captured only when YouTube's "Show transcript" panel opens in the

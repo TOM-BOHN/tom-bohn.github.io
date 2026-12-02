@@ -1,7 +1,9 @@
 # Proposal: move `archive/` into its own private repo
 
-Status: **on hold** until the capture quality is reviewed (see "Before we do this").
-Drafted 2026-12-02.
+Status: **done** 2026-12-02. `archive/` is a clone of the private repo
+[`TOM-BOHN/tom-bohn-site-archive`](https://github.com/TOM-BOHN/tom-bohn-site-archive)
+(217 files, about 105 MB at the first commit). The capture quality was reviewed
+and fixed first (see "Before we do this").
 
 ## Problem
 

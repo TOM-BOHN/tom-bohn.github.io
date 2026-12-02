@@ -30,8 +30,8 @@
  * git worktree.
  *
  * archive/ is git-ignored on purpose: these are full copies of third-party
- * pages kept for your own records, not for publishing. Back the folder up
- * (or push it to a private repo) if you want it off this machine.
+ * pages kept for your own records, not for publishing. It is a clone of the
+ * private repo TOM-BOHN/tom-bohn-site-archive; commit and push there.
  *
  * The script also checks the Internet Archive for a public snapshot of each
  * URL, requests one when none exists, and prints the snapshot URL so it can go
@@ -628,6 +628,25 @@ async function main() {
   fs.mkdirSync(ARCHIVE_DIR, { recursive: true })
   fs.writeFileSync(path.join(ARCHIVE_DIR, 'last-run.json'), JSON.stringify(summary, null, 2) + '\n')
   if (linkArchives) for (const project of projects) writeArchivedLinks(project)
+  archiveRepoHint()
+}
+
+/** Remind to commit new captures in the private archive repo. */
+function archiveRepoHint() {
+  const archiveRoot = path.dirname(ARCHIVE_DIR)
+  const { execFileSync } = require('child_process')
+  try {
+    const status = execFileSync('git', ['status', '--porcelain'], { cwd: archiveRoot, encoding: 'utf8' })
+    if (!status.trim()) return
+    // Only when archive/ is its own repo, not the site repo it sits in.
+    const top = execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd: archiveRoot, encoding: 'utf8' }).trim()
+    if (path.resolve(top) !== path.resolve(archiveRoot)) throw new Error('not its own repo')
+    console.log(`\nNew captures in ${archiveRoot}. Commit them to the private archive repo:`)
+    console.log(`  cd ${archiveRoot} && git add -A && git commit -m "capture: $(date +%F)" && git push`)
+  } catch {
+    console.log(`\n${archiveRoot} isn't a git clone. Clone the private archive repo into it:`)
+    console.log('  git clone https://github.com/TOM-BOHN/tom-bohn-site-archive.git archive')
+  }
 }
 
 /** Latest confirmed web.archive.org snapshot recorded for a source, if any. */

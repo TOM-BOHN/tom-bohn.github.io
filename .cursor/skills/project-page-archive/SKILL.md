@@ -26,13 +26,15 @@ Three layers per source:
 |---|---|---|
 | Original link | `links[].url` → page's **Sources** list ("Read original") | yes |
 | Internet Archive snapshot | `links[].archived` → "Archived <date>" button | yes |
-| Full private capture (text, HTML, PDF, screenshot, images) | `archive/sources/<project>/<source>/<date>/` | **no**: git-ignored |
+| Full private capture (text, HTML, PDF, screenshot, images) | `archive/sources/<project>/<source>/<date>/` | **no**: git-ignored here; `archive/` is a clone of the private repo `TOM-BOHN/tom-bohn-site-archive` |
 
 ## Hard rules
 
-1. **Never commit or publish `archive/`.** It holds full copies of
-   third-party pages. Check `git diff --cached --name-only | grep '^archive/'`
-   is empty before every commit.
+1. **Never commit `archive/` to this repo or publish it.** It holds full
+   copies of third-party pages. Check `git diff --cached --name-only | grep '^archive/'`
+   is empty before every commit. It's versioned separately in the **private**
+   repo `TOM-BOHN/tom-bohn-site-archive` (see Step 8); never make that repo
+   public or push captures anywhere else.
 2. **Don't copy third-party text or images into the repo or `public/`.**
    Summarize in your own words; quote at most a short phrase. Third-party
    images are **embedded from the publisher** via `figures:` with credit, never
@@ -212,8 +214,10 @@ Also check the Sources list (buttons aligned on the right) and the page at
   staged.
 - PR into `sandbox` summarizing sources added, figures embedded, and any
   gaps (missing transcript, failed snapshot, source contradictions).
-- Remind the user `archive/` lives only on their machine; suggest backing it
-  up (private repo or cloud folder) if they haven't.
+- Commit the new captures in the private archive repo, with the user's OK:
+  `cd archive && git add -A && git commit -m "capture: <slug> <date>" && git push`.
+  If `archive/` isn't a git clone yet on this machine, clone
+  `TOM-BOHN/tom-bohn-site-archive` into it first.
 
 ## Maintenance
 
