@@ -13,7 +13,7 @@ under its theme on `/projects/` (match `theme:` to a theme `id` in
 | `status` | `active`, `shipped`, `archived`, or `retired`. |
 | `role`, `start`, `end` | `start`/`end` as `YYYY-MM` or `YYYY-MM-DD`. Omit `end` while active. |
 | `stack` | List of tools/technologies. |
-| `links` | `[{ label, url, offline? }]`. Set `offline: true` once a link dies; the page keeps it but labels it, and points at the archive. |
+| `links` | `[{ label, url, offline?, archived? }]`. Set `offline: true` once a link dies; the page keeps it but labels it, and points at the archive. `archived` is an `https://` copy (e.g. a `web.archive.org` snapshot) shown as "archived copy" under the link. Prefer this for third-party articles you don't own: link and summarize them, don't copy their text or images into `public/`. |
 | `related` | `[{ label, href }]` to on-site pages (blog posts, other projects). |
 | `hero`, `heroAlt` | Optional. Defaults to the first archived image. |
 | `archive` | Sources to capture (see below). |

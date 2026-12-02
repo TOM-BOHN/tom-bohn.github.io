@@ -28,6 +28,8 @@ export interface ProjectLink {
   url: string
   /** Set when the original is gone; the page then labels the link as offline. */
   offline?: boolean
+  /** A durable copy (e.g. a web.archive.org snapshot) shown beside the link. */
+  archived?: string
 }
 
 export interface ArchivedAsset {
@@ -120,7 +122,14 @@ async function parseProject(fileName: string): Promise<ProjectPage | null> {
     end: data.end ? String(data.end) : undefined,
     stack: Array.isArray(data.stack) ? data.stack.map(String) : [],
     links: asList(data.links, (l) =>
-      l.url ? { label: String(l.label || l.url), url: String(l.url), offline: l.offline === true } : null
+      l.url
+        ? {
+            label: String(l.label || l.url),
+            url: String(l.url),
+            offline: l.offline === true,
+            ...(typeof l.archived === 'string' && /^https:\/\//.test(l.archived) ? { archived: l.archived } : {}),
+          }
+        : null
     ),
     related: asList(data.related, (r) =>
       r.href ? { label: String(r.label || r.href), href: String(r.href) } : null

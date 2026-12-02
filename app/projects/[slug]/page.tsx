@@ -192,21 +192,14 @@ export default async function ProjectDetailPage({ params }: { params: Params }) 
               <div className="glass-card rounded-xl p-5">
                 <h2 className="font-mono text-xs uppercase tracking-wider text-text-secondary mb-3">Links</h2>
                 <ul className="space-y-2 text-sm">
-                  {page.related.map((link) => (
-                    <li key={link.href}>
-                      <Link href={link.href} className="text-link hover:text-link-hover font-medium">
-                        {link.label}
-                      </Link>
-                    </li>
-                  ))}
-                  {page.links.map((link) =>
-                    link.offline ? (
-                      <li key={link.url} className="text-text-secondary">
-                        <span className="line-through">{link.label}</span>{' '}
-                        <span className="text-xs">(offline; see Archive)</span>
-                      </li>
-                    ) : (
-                      <li key={link.url}>
+                  {page.links.map((link) => (
+                    <li key={link.url}>
+                      {link.offline ? (
+                        <span className="text-text-secondary">
+                          <span className="line-through">{link.label}</span>{' '}
+                          <span className="text-xs">(offline{link.archived ? '' : '; see Archive'})</span>
+                        </span>
+                      ) : (
                         <a
                           href={link.url}
                           target="_blank"
@@ -215,9 +208,26 @@ export default async function ProjectDetailPage({ params }: { params: Params }) 
                         >
                           {link.label} <span aria-hidden="true">↗</span>
                         </a>
-                      </li>
-                    )
-                  )}
+                      )}
+                      {link.archived && (
+                        <a
+                          href={link.archived}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-0.5 block font-mono text-xs text-text-secondary hover:text-accent-orange transition-colors"
+                        >
+                          ⟩ archived copy<span className="sr-only"> of {link.label}</span>
+                        </a>
+                      )}
+                    </li>
+                  ))}
+                  {page.related.map((link) => (
+                    <li key={link.href}>
+                      <Link href={link.href} className="text-link hover:text-link-hover font-medium">
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
                 </ul>
               </div>
             )}
