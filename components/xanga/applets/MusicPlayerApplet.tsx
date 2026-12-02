@@ -1,38 +1,118 @@
 'use client'
 
-export function MusicPlayerApplet() {
-  // SoundCloud playlist embed (album)
-  const artistUrl = 'https://soundcloud.com/explosionsinthesky'
-  const albumUrl =
-    'https://soundcloud.com/explosionsinthesky/sets/the-earth-is-not-a-cold-dead-1'
+import { useEffect, useState } from 'react'
+import { FaShuffle } from 'react-icons/fa6'
+import musicData from '@/data/music.json'
 
-  // Use SoundCloud-provided embed src with compact settings
-  const embedUrl =
-    'https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/playlists/soundcloud%253Aplaylists%253A771565368&color=%23e1dfde&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false&visual=false'
+type MusicTrack = {
+  id: string
+  title: string
+  artist: string
+  /** Track URL handed to the SoundCloud widget (permalink or api.soundcloud.com/tracks/<id>). */
+  url: string
+  /** Public SoundCloud page for the "open on SoundCloud" link. */
+  link: string
+}
+
+const TRACKS: MusicTrack[] = musicData.tracks
+
+const PLAYER_HEIGHT = 120
+
+function embedSrc(trackUrl: string): string {
+  const params = new URLSearchParams({
+    url: trackUrl,
+    color: '#ff6b00',
+    auto_play: 'false',
+    hide_related: 'true',
+    show_comments: 'false',
+    show_user: 'true',
+    show_reposts: 'false',
+    show_teaser: 'false',
+    visual: 'false',
+  })
+  return `https://w.soundcloud.com/player/?${params.toString()}`
+}
+
+function randomIndex(exclude?: number): number {
+  if (TRACKS.length <= 1) return 0
+  let next = Math.floor(Math.random() * TRACKS.length)
+  if (next === exclude) next = (next + 1 + Math.floor(Math.random() * (TRACKS.length - 1))) % TRACKS.length
+  return next
+}
+
+export function MusicPlayerApplet() {
+  // The site is a static export, so the random pick has to happen on the
+  // client after hydration; until then a same-height placeholder holds space.
+  const [index, setIndex] = useState<number | null>(null)
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time client-only random pick
+    setIndex(randomIndex())
+  }, [])
+
+  if (TRACKS.length === 0) return null
+
+  const track = index === null ? null : TRACKS[index]
 
   return (
     <div className="space-y-2">
-      <p className="text-xs text-text-secondary">
-        <a href={artistUrl} target="_blank" rel="noopener noreferrer" className="hover:text-accent-orange">
-          Explosions In The Sky
-        </a>{' '}
-        {'·'}{' '}
-        <a href={albumUrl} target="_blank" rel="noopener noreferrer" className="hover:text-accent-orange">
-          <span className="italic">The Earth Is Not a Cold Dead Place</span>
-        </a>
-      </p>
-      <div className="border-2 border-border bg-black">
-        <iframe
-          style={{ borderRadius: 0 }}
-          src={embedUrl}
-          width="100%"
-          height="152"
-          allow="autoplay"
-          loading="lazy"
-          title="Vibe Tunes (SoundCloud album playlist)"
-        />
+      <div className="flex items-center gap-2">
+        <label htmlFor="vibe-tunes-track" className="sr-only">
+          Choose a track
+        </label>
+        <select
+          id="vibe-tunes-track"
+          value={index ?? ''}
+          disabled={index === null}
+          onChange={(e) => setIndex(Number(e.target.value))}
+          className="min-w-0 flex-1 truncate border-2 border-border bg-bg-primary px-1 py-0.5 text-xs text-text-primary"
+        >
+          {index === null && <option value="">Picking a track…</option>}
+          {TRACKS.map((t, i) => (
+            <option key={t.id} value={i}>
+              {t.title}
+            </option>
+          ))}
+        </select>
+        <button
+          type="button"
+          onClick={() => setIndex((current) => randomIndex(current ?? undefined))}
+          disabled={index === null || TRACKS.length < 2}
+          className="shrink-0 border-2 border-border p-1 text-xs text-text-secondary hover:text-accent-orange disabled:opacity-50"
+          aria-label="Shuffle to a random track"
+          title="Shuffle"
+        >
+          <FaShuffle aria-hidden="true" />
+        </button>
       </div>
+
+      <div className="border-2 border-border bg-black" style={{ height: PLAYER_HEIGHT + 4 }}>
+        {track && (
+          <iframe
+            // Remount per track so the widget loads the new URL cleanly.
+            key={track.id}
+            src={embedSrc(track.url)}
+            width="100%"
+            height={PLAYER_HEIGHT}
+            // encrypted-media is required: label-monetized SoundCloud tracks
+            // stream as DRM-encrypted HLS, and without this permission the
+            // widget can't play and falls back to opening soundcloud.com.
+            allow="autoplay; encrypted-media"
+            loading="lazy"
+            title={`${track.title} by ${track.artist} (SoundCloud player)`}
+            style={{ border: 0, display: 'block' }}
+          />
+        )}
+      </div>
+
+      {track && (
+        <p className="text-xs text-text-secondary">
+          {track.artist} {'·'}{' '}
+          <a href={track.link} target="_blank" rel="noopener noreferrer" className="hover:text-accent-orange">
+            open on SoundCloud
+          </a>
+        </p>
+      )}
     </div>
   )
 }
-
