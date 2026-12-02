@@ -41,6 +41,7 @@ export interface ProjectLink {
 export const FIGURE_HOSTS = [
   'res.cloudinary.com', // Trailhead
   'engineering.salesforce.com',
+  'www.salesforce.com', // Salesforce blog
   'prod-or-s3-cdssf-storage.s3.us-west-2.amazonaws.com', // Salesforce Help
 ] as const
 

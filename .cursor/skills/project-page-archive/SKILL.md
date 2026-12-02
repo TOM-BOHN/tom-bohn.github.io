@@ -54,6 +54,7 @@ Three layers per source:
 | `npm run projects:sources -- <slug>` | Private capture of every `links:` URL, using installed Chrome via `playwright-core`. Text-unchanged sources are skipped. |
 | `… -- <slug> --link-archives` | Also writes the newest Internet Archive snapshot into each link's `archived:` field (fills empty ones, upgrades older ones). |
 | `… -- --no-wayback` | Skip all Internet Archive calls (fast, offline-ish reruns). |
+| `… -- <slug> --force` | Re-capture even when the text is unchanged (after fixing the capture code). Same-day reruns replace that day's folder. |
 | `npm run projects:archive -- <slug>` | Copies `archive:` images (the user's own, or local files) into `public/images/projects/<slug>/` for the page's Archive gallery. |
 
 Script source: `scripts/projects/archive-sources.js`. It requests a fresh
@@ -112,10 +113,14 @@ for d in archive/sources/<slug>/*/; do t=$(ls -d "$d"20* | tail -1); \
 
 - A capture with only a few hundred characters, or headings from the site
   navigation instead of the article, means extraction missed the content.
-  Look at `screenshot.png`, then fix the extractor (`pickRoot`/`extractInPage`
+  Look at `screenshot.jpg`, then fix the extractor (`pickRoot`/`extractInPage`
   in the script) rather than hand-copying.
 - Salesforce Help text comes out as long run-on lines; that's expected (the
   PDF/screenshot keep the layout).
+- Spot-check one screenshot per site (downscale with `sips -Z 1400`): the
+  whole article should be there, without chat bubbles or banners on top. If
+  part is missing or covered, fix `prepareForCapture` in the script and rerun
+  with `--force`.
 - `wayback.url` with `/save/` or null means the snapshot request didn't land;
   rerun later.
 - Rerunning is safe and only adds history when a source changed.

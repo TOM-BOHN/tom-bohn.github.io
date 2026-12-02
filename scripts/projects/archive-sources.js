@@ -8,6 +8,7 @@
  *   npm run projects:sources -- --link-archives
  *       also writes each snapshot URL into the link's `archived:` field
  *       (only where the field is empty)
+ *   npm run projects:sources -- --force      # re-capture even if the text is unchanged
  *
  * For each `links:` entry in content/projects/<slug>.md this renders the page
  * in a real browser (your installed Chrome, via playwright-core) and writes:
@@ -15,11 +16,18 @@
  *   archive/sources/<project>/<source>/<YYYY-MM-DD>/
  *     text.md         readable text of the main content (shadow DOM included)
  *     page.html       rendered DOM
- *     page.pdf        print of the page
- *     screenshot.png  full-page screenshot
- *     images/         every content image at full size
+ *     page.pdf        desktop-width print of the whole page (one tall page)
+ *     screenshot.jpg  full-page screenshot (2x when the page is short enough)
+ *     images/         every content image, original file where the CDN allows
  *     meta.json       url, title, capture date, sha256s, image sources
  *   archive/sources/<project>/<source>/index.json   capture history
+ *
+ * Before the screenshot and PDF, inner scroll boxes are expanded (Salesforce
+ * Help scrolls its article inside a fixed-height box) and fixed/sticky
+ * overlays (headers, newsletter bars, chat bubbles) are hidden.
+ *
+ * Captures always go to the main checkout's archive/, also when run from a
+ * git worktree.
  *
  * archive/ is git-ignored on purpose: these are full copies of third-party
  * pages kept for your own records, not for publishing. Back the folder up
@@ -38,14 +46,26 @@ const crypto = require('crypto')
 const matter = require('gray-matter')
 
 const ROOT = path.join(__dirname, '..', '..')
+
+/** The main checkout, so captures made from a git worktree land in one place. */
+function mainCheckoutRoot() {
+  try {
+    const common = require('child_process')
+      .execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { cwd: ROOT, encoding: 'utf8' })
+      .trim()
+    if (path.basename(common) === '.git') return path.dirname(common)
+  } catch {}
+  return ROOT
+}
 const PROJECTS_DIR = path.join(ROOT, 'content', 'projects')
-const ARCHIVE_DIR = path.join(ROOT, 'archive', 'sources')
+const ARCHIVE_DIR = path.join(mainCheckoutRoot(), 'archive', 'sources')
 const CHROME_UA =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
 
 const args = process.argv.slice(2)
 const skipWayback = args.includes('--no-wayback')
 const linkArchives = args.includes('--link-archives')
+const force = args.includes('--force')
 const only = args.filter((a) => !a.startsWith('--'))
 
 // Request a fresh Internet Archive snapshot when the newest is older than this.
@@ -163,6 +183,155 @@ function extractInPage() {
   }
 }
 
+/** Theme/chrome assets that aren't part of the content. */
+const CHROME_IMAGE = /\/wp-content\/themes\/|\/dist\/images\//
+
+/**
+ * The CDN's original file for a resized/recompressed display URL, or null when
+ * the URL is already the original (or the CDN isn't known).
+ */
+function originalImageUrl(src) {
+  let u
+  try {
+    u = new URL(src)
+  } catch {
+    return null
+  }
+  if (u.hostname === 'res.cloudinary.com') {
+    // /<cloud>/[image/upload/]<transformations...>/<path> → /<cloud>/image/upload/<path>
+    const [, cloud, ...rest] = u.pathname.split('/')
+    if (rest[0] === 'image' && rest[1] === 'upload') rest.splice(0, 2)
+    const isTransform = (seg) => /^v\d+$/.test(seg) || /^[a-z]{1,3}_[^/]+$/.test(seg)
+    let n = 0
+    while (n < rest.length - 1 && isTransform(rest[n])) n++
+    if (!n) return null
+    return `https://res.cloudinary.com/${cloud}/image/upload/${rest.slice(n).join('/')}`
+  }
+  if (/\/wp-content\/uploads\//.test(u.pathname) && u.search) {
+    // WordPress/Jetpack resize parameters.
+    for (const k of ['w', 'h', 'resize', 'fit', 'crop', 'quality', 'ssl']) u.searchParams.delete(k)
+    const out = u.toString()
+    return out === src ? null : out
+  }
+  return null
+}
+
+/**
+ * Runs in the page before the screenshot/PDF: expand inner scroll boxes so
+ * their whole content is laid out in the document, and hide overlays.
+ * Returns the resulting document size in CSS pixels.
+ */
+function prepareForCapture() {
+  function deepAll(root, out = []) {
+    root.querySelectorAll('*').forEach((el) => {
+      out.push(el)
+      if (el.shadowRoot) deepAll(el.shadowRoot, out)
+    })
+    return out
+  }
+  const parentOf = (el) => el.parentElement || (el.getRootNode() && el.getRootNode().host) || null
+  const unclamp = (el) => {
+    // Marked so a second pass can re-apply this after the site's own resize
+    // handlers reset the height (Salesforce Help does).
+    el.setAttribute('data-archive-expanded', '')
+    el.style.setProperty('height', 'auto', 'important')
+    el.style.setProperty('max-height', 'none', 'important')
+    el.style.setProperty('overflow', 'visible', 'important')
+  }
+  const all = deepAll(document)
+  const viewH = window.innerHeight
+
+  // 1. Inner scroll boxes holding a lot of hidden content (e.g. Salesforce Help).
+  const scrollers = all.filter((el) => {
+    const s = getComputedStyle(el)
+    return /(auto|scroll)/.test(s.overflowY) && el.clientHeight > 150 && el.scrollHeight > el.clientHeight + 200
+  })
+  for (const el of scrollers) {
+    for (let n = el; n && n !== document.documentElement; n = parentOf(n)) unclamp(n)
+  }
+  all.filter((el) => el.hasAttribute('data-archive-expanded')).forEach(unclamp)
+  const expanded = scrollers.length || all.some((el) => el.hasAttribute('data-archive-expanded'))
+  for (const el of [document.documentElement, document.body]) {
+    el.style.setProperty('height', 'auto', 'important')
+    el.style.setProperty('overflow', 'visible', 'important')
+  }
+
+  // 2. Overlays: fixed elements (chat bubbles, cookie/newsletter bars, fixed
+  // headers) are hidden; sticky ones are pinned back into the flow.
+  for (const el of all) {
+    const pos = getComputedStyle(el).position
+    if (pos === 'fixed') el.style.setProperty('display', 'none', 'important')
+    else if (pos === 'sticky') el.style.setProperty('position', 'static', 'important')
+    // Footers pinned to the old page bottom (Salesforce Help) would now sit
+    // over the expanded content; put them back at the end of the flow.
+    else if (pos === 'absolute' && expanded && /footer/i.test(`${el.tagName} ${el.className}`)) {
+      el.style.setProperty('position', 'static', 'important')
+    }
+  }
+  for (const sel of ['#onetrust-banner-sdk', '#onetrust-consent-sdk', '.intercom-lightweight-app', '#intercom-container']) {
+    document.querySelectorAll(sel).forEach((el) => el.style.setProperty('display', 'none', 'important'))
+  }
+  // One tall PDF page: ignore the site's forced print page breaks.
+  // Shadow roots don't see document styles, so each one gets a copy.
+  const noBreaks =
+    '*{break-before:auto!important;break-after:auto!important;page-break-before:auto!important;page-break-after:auto!important}'
+  for (const root of [document.head, ...all.filter((el) => el.shadowRoot).map((el) => el.shadowRoot)]) {
+    if (root.querySelector(':scope > style[data-archive-no-breaks]')) continue
+    const style = document.createElement('style')
+    style.setAttribute('data-archive-no-breaks', '')
+    style.textContent = noBreaks
+    root.appendChild(style)
+  }
+  window.scrollTo(0, 0)
+  return {
+    height: Math.max(document.documentElement.scrollHeight, document.body.scrollHeight, viewH),
+    width: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth, window.innerWidth),
+  }
+}
+
+// PDFs over this size get their images downsampled (Chrome embeds full-size
+// originals, e.g. 3.5 MB diagrams on the Salesforce Engineering blog).
+const PDF_COMPRESS_OVER = 5 * 1024 * 1024
+// 144 dpi on a 1280px-wide page (13.3in) is ~1.5x screen resolution.
+const PDF_IMAGE_DPI = 144
+
+/**
+ * Shrink a large PDF in place with Ghostscript (if installed): images are
+ * downsampled to PDF_IMAGE_DPI and stored as JPEG; text stays vector. Keeps
+ * the original when Ghostscript is missing or doesn't save at least 20%.
+ * Returns { before, after } in bytes, or null when nothing was done.
+ */
+function compressPdf(file) {
+  const before = fs.statSync(file).size
+  if (before <= PDF_COMPRESS_OVER) return null
+  const out = `${file}.tmp`
+  const img = (kind) => [
+    `-dDownsample${kind}Images=true`,
+    `-d${kind}ImageDownsampleType=/Bicubic`,
+    `-d${kind}ImageResolution=${PDF_IMAGE_DPI}`,
+    `-d${kind}ImageDownsampleThreshold=1.0`,
+    `-dAutoFilter${kind}Images=false`,
+    `-d${kind}ImageFilter=/DCTEncode`,
+  ]
+  try {
+    require('child_process').execFileSync(
+      'gs',
+      ['-q', '-dNOPAUSE', '-dBATCH', '-dSAFER', '-sDEVICE=pdfwrite', '-dCompatibilityLevel=1.6',
+        '-dDetectDuplicateImages=true', '-dJPEGQ=82', ...img('Color'), ...img('Gray'), `-sOutputFile=${out}`, file],
+      { stdio: 'ignore', timeout: 120000 },
+    )
+    const after = fs.statSync(out).size
+    if (after < before * 0.8) {
+      fs.renameSync(out, file)
+      return { before, after }
+    }
+  } catch {
+    // Ghostscript not installed (brew install ghostscript) or it failed.
+  }
+  fs.rmSync(out, { force: true })
+  return null
+}
+
 async function expandYouTube(page) {
   // Best effort: expand the description, then open the transcript panel so
   // its text is captured. YouTube changes this markup often; failures here
@@ -243,7 +412,7 @@ async function capture(browser, project, source) {
     ? JSON.parse(fs.readFileSync(indexFile, 'utf8'))
     : { url: source.url, label: source.label, captures: [] }
 
-  const context = await browser.newContext({ userAgent: CHROME_UA, viewport: { width: 1280, height: 900 }, locale: 'en-US' })
+  const context = await browser.newContext({ userAgent: CHROME_UA, viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2, locale: 'en-US' })
   const page = await context.newPage()
   const isYouTube = /(^|\.)youtube\.com$/.test(new URL(source.url).hostname)
   console.log(`→ ${project}/${slug}`)
@@ -282,7 +451,7 @@ async function capture(browser, project, source) {
 
   const textHash = sha256(data.text)
   const last = index.captures[index.captures.length - 1]
-  if (last && last.textSha256 === textHash) {
+  if (!force && last && last.textSha256 === textHash) {
     console.log(`  unchanged since ${last.capturedAt}; skipped`)
     // Still keep the public snapshot fresh (and record a newer one if made).
     const wayback = await waybackSnapshot(source.url)
@@ -298,6 +467,8 @@ async function capture(browser, project, source) {
 
   const date = today()
   const dir = path.join(baseDir, date)
+  // A forced re-capture on the same day starts that day's folder fresh.
+  if (fs.existsSync(dir)) fs.rmSync(dir, { recursive: true, force: true })
   fs.mkdirSync(path.join(dir, 'images'), { recursive: true })
 
   const header = [
@@ -315,10 +486,27 @@ async function capture(browser, project, source) {
     .join('\n')
   fs.writeFileSync(path.join(dir, 'text.md'), `${header}\n\n${data.text}\n`)
   fs.writeFileSync(path.join(dir, 'page.html'), await page.content())
-  await page.screenshot({ path: path.join(dir, 'screenshot.png'), fullPage: true })
+  // Expand inner scroll boxes and hide overlays (after text extraction, which
+  // skips hidden elements).
+  // Full-page screenshots resize the window to the page height, which re-runs
+  // the site's resize handlers; do that resize ourselves, then re-apply.
+  let doc = await page.evaluate(prepareForCapture)
+  await page.setViewportSize({ width: 1280, height: Math.min(doc.height, 16000) })
+  await page.waitForTimeout(1500) // resize handlers + newly laid-out lazy images
+  doc = await page.evaluate(prepareForCapture)
+  // Chrome can't capture much beyond 16,384 device pixels in one shot, so
+  // tall pages drop to 1x.
+  const scale = doc.height * 2 <= 16000 ? 'device' : 'css'
+  await page.screenshot({ path: path.join(dir, 'screenshot.jpg'), fullPage: true, type: 'jpeg', quality: 82, scale })
   try {
     await page.emulateMedia({ media: 'screen' })
-    await page.pdf({ path: path.join(dir, 'page.pdf'), printBackground: true, format: 'Letter' })
+    // Desktop width, so sites keep their desktop layout. One tall page avoids
+    // lines cut at page breaks; PDF pages top out at 200in (19,200px).
+    // Sized to the page (some sites run a little wider than the window).
+    const height = Math.min(doc.height + 80, 19000)
+    await page.pdf({ path: path.join(dir, 'page.pdf'), printBackground: true, width: `${doc.width}px`, height: `${height}px` })
+    const shrunk = compressPdf(path.join(dir, 'page.pdf'))
+    if (shrunk) console.log(`  pdf compressed ${(shrunk.before / 1e6).toFixed(1)} → ${(shrunk.after / 1e6).toFixed(1)} MB`)
   } catch (err) {
     console.warn(`  pdf failed: ${err.message}`)
   }
@@ -326,23 +514,48 @@ async function capture(browser, project, source) {
   const images = []
   const seen = new Set()
   for (const img of data.images) {
-    if (seen.has(img.src)) continue
+    if (seen.has(img.src) || CHROME_IMAGE.test(img.src)) continue
     seen.add(img.src)
     try {
-      const res = await context.request.get(img.src, { timeout: 30000 })
+      // Prefer the CDN's original file; fall back to what the page showed.
+      const original = originalImageUrl(img.src)
+      let res = null
+      let fetched = img.src
+      if (original) {
+        try {
+          res = await context.request.get(original, { timeout: 30000 })
+          if (res.ok()) fetched = original
+          else res = null
+        } catch {
+          res = null
+        }
+      }
+      if (!res) res = await context.request.get(img.src, { timeout: 30000 })
       if (!res.ok()) throw new Error(`HTTP ${res.status()}`)
       const buf = await res.body()
       const type = (res.headers()['content-type'] || '').split(';')[0]
       const ext = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/gif': 'gif', 'image/webp': 'webp', 'image/svg+xml': 'svg' }[type] || 'bin'
       const name = `${sha256(buf).slice(0, 12)}.${ext}`
       fs.writeFileSync(path.join(dir, 'images', name), buf)
-      images.push({ file: `images/${name}`, src: img.src, alt: img.alt, width: img.w, height: img.h, bytes: buf.length })
+      images.push({
+        file: `images/${name}`,
+        src: img.src,
+        ...(fetched !== img.src ? { original: fetched } : {}),
+        alt: img.alt,
+        width: img.w,
+        height: img.h,
+        bytes: buf.length,
+      })
     } catch (err) {
       images.push({ src: img.src, alt: img.alt, error: err.message })
     }
   }
 
-  const wayback = await waybackSnapshot(source.url)
+  // Keep the snapshot already recorded today if this run didn't get one.
+  const sameDay = last && last.dir === date ? last : null
+  const fresh = await waybackSnapshot(source.url)
+  // A failed check (rate limit, network) keeps today's earlier snapshot.
+  const wayback = fresh?.url || !sameDay?.wayback?.url ? fresh : sameDay.wayback
   const meta = {
     url: source.url,
     finalUrl: page.url(),
@@ -357,7 +570,10 @@ async function capture(browser, project, source) {
     wayback,
   }
   fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify(meta, null, 2) + '\n')
-  index.captures.push({ capturedAt: date, dir: date, textSha256: textHash, textChars: data.text.length, images: images.length, wayback })
+  const entry = { capturedAt: date, dir: date, textSha256: textHash, textChars: data.text.length, images: images.length, wayback }
+  // A forced re-capture on the same day replaces that day's entry.
+  if (last && last.dir === date) index.captures[index.captures.length - 1] = entry
+  else index.captures.push(entry)
   fs.writeFileSync(indexFile, JSON.stringify(index, null, 2) + '\n')
   console.log(`  saved ${data.text.length} chars, ${images.filter((i) => i.file).length} images` + (wayback?.url ? `; wayback ${wayback.url}` : ''))
   await context.close()
@@ -434,4 +650,4 @@ if (require.main === module) {
   })
 }
 
-module.exports = { sourceSlug }
+module.exports = { sourceSlug, compressPdf }

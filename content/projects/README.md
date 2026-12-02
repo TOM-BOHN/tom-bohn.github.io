@@ -68,18 +68,27 @@ npm run projects:sources                          # every project page
 npm run projects:sources -- my-project            # one project
 npm run projects:sources -- --link-archives       # also fill each link's `archived:` field
 npm run projects:sources -- --no-wayback          # skip the Internet Archive
+npm run projects:sources -- my-project --force    # re-capture even if the text is unchanged
 ```
 
 For each link it renders the page in Chrome and writes
-`archive/sources/<project>/<source>/<date>/`:
+`archive/sources/<project>/<source>/<date>/` (always in the main checkout,
+also when run from a git worktree):
 
 | File | Contents |
 |------|----------|
 | `text.md` | Readable text of the main content (Shadow DOM included) |
 | `page.html` | Rendered DOM |
-| `page.pdf`, `screenshot.png` | The page as it looked |
-| `images/` | Every content image at full size |
+| `screenshot.jpg` | Full-page screenshot at 1280px wide, 2x when the page is under ~8,000px tall (older captures: `screenshot.png`) |
+| `page.pdf` | The page at desktop width on one tall page. Over 5 MB, its images are downsampled to 144 dpi with Ghostscript (`brew install ghostscript`); text stays searchable |
+| `images/` | Every content image, as the CDN's original file where possible (Cloudinary, WordPress); theme/chrome images skipped |
 | `meta.json` | URL, title, date, SHA-256s, image sources, snapshot URL |
+
+Before the screenshot and PDF, the script expands boxes that scroll on their
+own (Salesforce Help puts its article in one), hides fixed overlays (chat
+bubbles, cookie and newsletter bars), and puts sticky headers back in the flow.
+Some Trailhead PDFs still end with a short second page holding only the
+footer's language bar.
 
 `index.json` beside the dated folders is the capture history. A rerun only adds
 a capture when the text changed. It also asks the Internet Archive for a fresh
