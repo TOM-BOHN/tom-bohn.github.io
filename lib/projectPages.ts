@@ -3,6 +3,7 @@ import path from 'path'
 import matter from 'gray-matter'
 import { remark } from 'remark'
 import html from 'remark-html'
+import gfm from 'remark-gfm'
 import sanitizeHtml from 'sanitize-html'
 
 /**
@@ -88,7 +89,7 @@ function asList<T>(value: unknown, map: (item: Record<string, unknown>) => T | n
 }
 
 async function renderMarkdown(markdown: string): Promise<string> {
-  const processed = await remark().use(html).process(markdown)
+  const processed = await remark().use(gfm).use(html).process(markdown)
   return sanitizeHtml(processed.toString(), {
     allowedTags: sanitizeHtml.defaults.allowedTags.concat(['img', 'h2']),
     allowedAttributes: {

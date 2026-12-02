@@ -162,7 +162,7 @@ export default async function ProjectDetailPage({ params }: { params: Params }) 
             )}
           </div>
 
-          <aside className="lg:sticky lg:top-24 self-start space-y-6">
+          <aside className="lg:sticky lg:top-24 self-start space-y-6 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:pr-1">
             <dl className="glass-card rounded-xl p-5 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
               {facts.map((fact) => (
                 <div key={fact.label} className="contents">

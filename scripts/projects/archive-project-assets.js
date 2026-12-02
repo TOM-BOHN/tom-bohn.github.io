@@ -27,6 +27,7 @@
  * like. Commit the files: git is the long-term cache.
  *
  * Screenshots need Playwright, which is optional:
+ *   uses playwright-core with the installed Google Chrome; or
  *   npm i -D playwright && npx playwright install chromium
  * Without it, screenshot entries are skipped with a warning.
  */
@@ -78,13 +79,16 @@ let browserPromise
 async function getBrowser() {
   if (!browserPromise) {
     browserPromise = (async () => {
-      let playwright
+      // Prefer playwright-core driving the installed Chrome (a devDependency,
+      // no browser download); fall back to full Playwright if present.
       try {
-        playwright = require('playwright')
+        return await require('playwright-core').chromium.launch({ channel: 'chrome' })
+      } catch {}
+      try {
+        return await require('playwright').chromium.launch()
       } catch {
         return null
       }
-      return playwright.chromium.launch()
     })()
   }
   return browserPromise
@@ -93,7 +97,7 @@ async function getBrowser() {
 async function screenshot(url) {
   const browser = await getBrowser()
   if (!browser) {
-    throw new Error('Playwright not installed (npm i -D playwright && npx playwright install chromium)')
+    throw new Error('No browser for screenshots: install Google Chrome, or npm i -D playwright && npx playwright install chromium')
   }
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 })
   try {

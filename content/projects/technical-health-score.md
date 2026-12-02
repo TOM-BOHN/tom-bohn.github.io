@@ -1,13 +1,10 @@
 ---
 title: Technical Health Score
-summary: >-
-  An explainable 1–100 health score for every Salesforce implementation, built
-  from petabyte-scale platform telemetry. Customers who moved from Fair to
-  Excellent opened nearly 20x fewer support cases.
+summary: 'An explainable 0–100 health score for every Salesforce implementation, built from petabyte-scale platform telemetry. Customers who moved from Fair to Excellent opened nearly 20x fewer support cases.'
 theme: customer-success-score
 status: active
 role: Product and engineering lead; co-author of the engineering write-up
-start: '2023-10'
+start: 2023-10
 stack:
   - S3
   - Spark
@@ -18,9 +15,20 @@ stack:
   - Apache Airflow
 links:
   - label: 'Engineering Platform Trust: Cutting Customer Case Volume 20x (Salesforce Engineering, Mar 2026)'
-    url: https://engineering.salesforce.com/engineering-platform-trust-cutting-customer-case-volume-20x-with-petabyte-scale-health-signals/
-    archived: https://web.archive.org/web/20260811144204/https://engineering.salesforce.com/engineering-platform-trust-cutting-customer-case-volume-20x-with-petabyte-scale-health-signals/
+    url: 'https://engineering.salesforce.com/engineering-platform-trust-cutting-customer-case-volume-20x-with-petabyte-scale-health-signals/'
+    archived: 'https://web.archive.org/web/20260811144204/https://engineering.salesforce.com/engineering-platform-trust-cutting-customer-case-volume-20x-with-petabyte-scale-health-signals/'
+  - label: 'Trailhead: Dive Deeper and Improve Your Score (Technical Health calculation)'
+    url: 'https://trailhead.salesforce.com/content/learn/modules/customer-success-score/dive-deeper-and-improve-your-score'
+    archived: 'https://web.archive.org/web/20261202155754/https://trailhead.salesforce.com/content/learn/modules/customer-success-score/dive-deeper-and-improve-your-score'
+  - label: 'Salesforce Help: Customer Success Score: Signals'
+    url: 'https://help.salesforce.com/s/articleView?id=000396263&type=1'
+    archived: 'https://web.archive.org/web/20261202153541/https://help.salesforce.com/s/articleView?language=en_US&id=000396263&type=1'
+  - label: 'Salesforce Help: Customer Success Score: FAQs (Scale Center and THS)'
+    url: 'https://help.salesforce.com/s/articleView?id=000396262&type=1'
+    archived: 'https://web.archive.org/web/20261202153624/https://help.salesforce.com/s/articleView?language=en_US&id=000396262&type=1'
 related:
+  - label: Customer Success Score (project)
+    href: /projects/customer-success-score/
   - label: Measuring Value for Data Products
     href: /blog/measuring-value-for-data-products/
   - label: 'My Background: Ten Years at the Intersection of Product, Architecture, and Engineering'
@@ -34,7 +42,7 @@ archive:
 
 ## At a glance
 
-- **What:** a single 1–100 score for the technical health of a customer's
+- **What:** a single 0–100 score for the technical health of a customer's
   Salesforce implementation, with a path from the score down to each root cause.
 - **Who uses it:** customers on a Success Plan, and the Customer Success teams
   that work with them.
@@ -52,7 +60,8 @@ Depth (PAD)**.
 
 Customers don't buy THS directly. They receive it inside the Success Plan
 bundle, which is why measuring its value took a framework of its own (covered
-below).
+below). The [Customer Success Score](/projects/customer-success-score/) project
+covers the full score.
 
 ## The problem
 
@@ -74,7 +83,7 @@ To score them all on one scale, every signal maps to one of five pillars:
 4. **Customization**
 5. **Observability**
 
-Signals are normalized to a common 1–100 scale against the distribution of
+Signals are normalized to a common 0–100 scale against the distribution of
 peers of similar size and complexity, so a large, complex org isn't penalized
 for being large and complex.
 
@@ -107,6 +116,34 @@ transparent three-stage pipeline instead of a neural network:
 
 Every top-level score can be traced back to the individual signals and root
 causes behind it.
+
+## What customers see
+
+Inside the Customer Success Score, Technical Health carries 30% of the overall
+score (Product Adoption 50%, Customer Expertise 20%) and refreshes **weekly**,
+faster than the monthly adoption and expertise categories. It currently covers
+core platform clouds. Commerce Cloud, Marketing Cloud Engagement and
+Personalization, MuleSoft, and Tableau are scored without it.
+
+Each pillar uses the scoring model that suits its signals:
+
+| Pillar | How signals are scored |
+|---|---|
+| Security | Whether key security features are enabled |
+| Efficiency | Error metrics (such as days without errors) and average performance over the month |
+| Customization | Enablement and recency |
+| Observability | Enablement |
+| Operational Excellence | Enablement plus continuous configuration measures |
+
+Signals backed by Proactive Monitoring alerts start at 100 and lose points
+for threshold breaches (Exhaust, Critical, Warning) or for patterns that point
+to a problem before a threshold trips. Scores fall into the same bands as the
+rest of CSS: **Excellent** (60–100), **Good** (31–60), and **Fair** (0–30).
+
+From a low scale signal, such as concurrent Apex errors or row-lock errors, a
+customer can jump straight into **Scale Center** with a root-cause
+investigation already filled in for that signal. The score becomes the front
+door to the platform's diagnostic tools.
 
 ## Results
 
@@ -142,10 +179,15 @@ them, and the reliability of the scores themselves. The write-up is in
 
 ## Sources
 
+Each link in the sidebar has an archived copy.
+
 - *Engineering Platform Trust: Cutting Customer Case Volume 20x with
   Petabyte-Scale Health Signals*, Salesforce Engineering blog, March 2026, by
   Sanjeevani Bhardwaj, Ganesh Prasad, Sukumar Surya, and Thomas Bohn. The
   architecture and results above are summarized from it; its diagrams are in
-  the original article. An archived copy is linked in the sidebar.
+  the original article.
+- Trailhead, *Dive Deeper and Improve Your Score* (Technical Health
+  calculation), and Salesforce Help articles 000396263 (Signals) and 000396262
+  (FAQs: Scale Center and THS).
 - [Measuring Value for Data Products](/blog/measuring-value-for-data-products/)
 - [My Background](/blog/my-background-ten-years-at-the-intersection-of-product-architecture-and-engineering/)

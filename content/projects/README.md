@@ -48,10 +48,47 @@ refresh adds a new dated capture (if the bytes changed) and keeps the old one,
 so the folder becomes a timeline of how the source looked. The page's
 "Archive" gallery is built from it.
 
-Screenshots use Playwright, which is optional:
-
-```bash
-npm i -D playwright && npx playwright install chromium
-```
+Screenshots use `playwright-core` (already a devDependency) driving your
+installed Google Chrome. Without Chrome, `npm i -D playwright && npx playwright
+install chromium` also works.
 
 Keep images reasonably sized (under ~500 KB each); git is the long-term store.
+
+## Backing up the sources a page cites
+
+Images in `archive:` are published with the page. The external articles,
+docs and videos in `links:` usually aren't yours to republish, but they can
+still vanish or change. `npm run projects:sources` keeps a **private** full
+copy of each one and a **public** Internet Archive snapshot:
+
+```bash
+npm run projects:sources                          # every project page
+npm run projects:sources -- my-project            # one project
+npm run projects:sources -- --link-archives       # also fill each link's `archived:` field
+npm run projects:sources -- --no-wayback          # skip the Internet Archive
+```
+
+For each link it renders the page in Chrome and writes
+`archive/sources/<project>/<source>/<date>/`:
+
+| File | Contents |
+|------|----------|
+| `text.md` | Readable text of the main content (Shadow DOM included) |
+| `page.html` | Rendered DOM |
+| `page.pdf`, `screenshot.png` | The page as it looked |
+| `images/` | Every content image at full size |
+| `meta.json` | URL, title, date, SHA-256s, image sources, snapshot URL |
+
+`index.json` beside the dated folders is the capture history. A rerun only adds
+a capture when the text changed. It also asks the Internet Archive for a fresh
+snapshot when there is none, or when the newest is over 180 days old.
+`--link-archives` writes the newest snapshot into the link's `archived:` field.
+
+**`archive/` is git-ignored on purpose.** It holds full copies of other
+people's pages, so it must not go into this public repo or `public/`. Back it up
+separately, for example to a private repository or cloud folder.
+
+YouTube: the script saves the title, channel, description and thumbnail. The
+transcript is captured only when YouTube's "Show transcript" panel opens in the
+headless browser. Otherwise `text.md` notes the gap, and you can paste the
+transcript in by hand. The video file itself is never downloaded.
