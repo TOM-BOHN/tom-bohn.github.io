@@ -14,11 +14,11 @@ Personal site: Next.js 16 App Router, React 19, TypeScript, Tailwind CSS **4**, 
 | Area | Path | Notes |
 |------|------|--------|
 | Routes | `app/` | Home, about, blog, certifications, contact, hub, links, projects, v2me |
-| UI | `components/` | Feature folders (`hub/`, `links/`, `projects/`, `v2me/`, `xanga/`) + shared chrome |
+| UI | `components/` | Feature folders (`about/`, `blog/`, `home/`, `hub/`, `links/`, `projects/`, `v2me/`, `xanga/`) + shared chrome |
 | Shared chrome | `PageShell`, `PageHeader`, `ExpandCollapseControls` | Prefer these over copying stars/nebula + ⟩ TITLE blocks |
 | Data loaders | `lib/` | Thin JSON/Markdown loaders; shared `lib/json.ts` `readJsonFile` |
-| Site JSON | `data/` | Hub, learning, links, projects, v2me, badges, Medium homepage |
-| Blog posts | `content/blog/` | Markdown + frontmatter; sync via `npm run sync:medium` (images → `public/images/blog/<slug>/`) |
+| Site JSON | `data/` | Hub, learning, links, projects, v2me, music (Xanga Vibe Tunes), badges, Medium homepage |
+| Blog posts | `content/blog/` | `<slug>.md` + frontmatter; sync via `npm run sync:medium` (images → `public/images/blog/<slug>/`; `source: medium` posts are refreshed, `pinned:` keeps hand edits; see `scripts/blog/README.md`) |
 | Project pages | `content/projects/` | Child pages at `/projects/<slug>/`; archived images/screenshots in `public/images/projects/<slug>/` via `npm run projects:archive`; cited sources backed up privately to git-ignored `archive/sources/` via `npm run projects:sources` (never commit that folder here or publish it; `archive/` is a clone of the private repo `TOM-BOHN/tom-bohn-site-archive`; agents **must** commit and push new captures there after every capture run, without asking: see the skill's Step 3b) (see `content/projects/README.md`) |
 | Scripts | `scripts/` | Medium, icons/OG, badge pipelines; shared helpers in `scripts/_shared/` |
 | Static assets | `public/` | Icons, images, badges, education |
@@ -29,6 +29,8 @@ Personal site: Next.js 16 App Router, React 19, TypeScript, Tailwind CSS **4**, 
 - Hub → `data/hub/hub.json`
 - Links → `data/links.json`
 - Projects → `data/projects.json` (themes + artifacts); per-project case studies → `content/projects/<slug>.md` (`theme:` matches a theme id)
+- Xanga Vibe Tunes playlist → `data/music.json` (applets registered in `components/xanga/applets/registry.tsx`)
+- Homepage featured Medium articles → `data/medium-homepage.json` (written by `npm run sync:medium`; don't hardcode Medium URLs)
 - V2ME → `data/v2me.json` (`vision` is an **object** `{ id, title, description }`; legacy string vision is migrated on load)
 - There is no live `data/certifications.json` / `lib/certifications.ts` — removed as dead code
 
