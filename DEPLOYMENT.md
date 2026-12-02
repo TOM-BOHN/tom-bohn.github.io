@@ -26,8 +26,9 @@ If you need to deploy manually:
 # Build the site (Node 20+)
 npm run build
 
-# The static files will be in the out/ directory
-# You can commit and push these files to the gh-pages branch
+# The static files will be in the out/ directory.
+# Pages is set to deploy from GitHub Actions, so the normal path is still
+# sandbox → main promotion; use out/ for local preview (e.g. python3 -m http.server --directory out).
 ```
 
 ## Custom Domain Setup
@@ -99,7 +100,7 @@ npm run build
 ### Cloudflare Access and VIP pages
 
 - Cloudflare Access (Zero Trust) only gates requests that go **through Cloudflare's proxy** (orange cloud). With the recommended "DNS only" setup above, requests go straight to GitHub Pages (`server: GitHub.com`), so **no Access policy applies to any path**.
-- The "VIP + Beta" pages (`/v2me`, `/projects`) are therefore labeled in the UI but publicly reachable. Their data is also in this public repo (`data/v2me.json`, `data/projects.json`).
+- The "VIP + Beta" pages (`/v2me`, `/projects`, and the `/projects/<slug>/` case studies) are therefore labeled in the UI but publicly reachable. Their data is also in this public repo (`data/v2me.json`, `data/projects.json`, `content/projects/*.md`). Private source backups from `npm run projects:sources` stay in the git-ignored `archive/` folder and are never deployed.
 - To truly restrict them you'd need to proxy the domain (or a subdomain) through Cloudflare with an Access application for those paths, and keep their data out of the public repo. That's a separate decision from the static site code.
 - If you have Access applications for `/hub`, `/links`, or `/certifications`, you can delete them: those pages are intentionally open.
 

@@ -244,30 +244,31 @@ For UI changes, the script automatically captures:
 
 The standard script captures these pages:
 
-### Public Pages
+### Main and Explore pages
 
 | Page | URL | When to capture |
 |------|-----|-----------------|
 | Homepage | `/` | Always for any UI changes |
 | About | `/about` | Global layout, typography changes |
-| Blog | `/blog` | Card styles, listing changes |
-| Projects | `/projects` | Card styles, section changes |
+| Blog | `/blog` | Card styles, topic filter, listing changes |
 | Certifications | `/certifications` | Accordion, badge display changes |
 | Contact | `/contact` | Form styles, layout changes |
+| Hub | `/hub` | Linktree-style layout, section styling |
+| Links | `/links` | Links directory, section styling |
 
-### VIP Pages (included in standard script)
+### VIP + Beta pages (labeled in the nav, publicly reachable; included in standard script)
 
 | Page | URL | When to capture |
 |------|-----|-----------------|
-| Hub | `/hub` | Linktree-style layout, section styling |
-| Links | `/links` | Links directory, section styling |
+| Projects | `/projects` | Card styles, section changes |
 | V2ME | `/v2me` | V2ME framework components, progress bar |
 
 ### Additional pages (add to script if needed):
 
 | Page | URL | When to capture |
 |------|-----|-----------------|
-| Blog Post | `/blog/[slug]` | Blog content styling |
+| Blog Post | `/blog/[slug]` | Article layout, sidebar, synced content styling |
+| Project page | `/projects/[slug]` | Case-study layout, figures, archive gallery, Sources list |
 
 ---
 

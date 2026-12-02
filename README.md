@@ -20,14 +20,14 @@ Visit the site at [thomaslbohn.com](https://thomaslbohn.com)
 
 - **Home** — Introduction and featured Medium articles
 - **About** — Professional background and personal highlights
-- **Blog** — Markdown posts with Medium sync
+- **Blog** — Medium-synced article summaries (headings, lists, local images) with topic tags, a filterable index (`?topic=`), and a full-width article layout with a sticky sidebar
 - **Contact** — Email and LinkedIn
-- **Projects** — Theme-based portfolio with expand/collapse controls
+- **Projects** — Theme-based portfolio with expand/collapse controls, plus case-study pages at `/projects/<slug>/` with credited publisher figures, archived screenshots, and a Sources list
 - **Links** — Curated directory of tools and docs
 - **Certifications & Learning** — Credentials, education, and learning goals
 - **Hub** — Linktree-style online presence
 - **V2ME** — Interactive V2MOM-style planner (Vision, Values, Methods, Obstacles, Measures) with drag-and-drop, markdown editing, and JSON import/export
-- **Xanga Mode** — Nostalgic theme with sidebar applets and SoundCloud player
+- **Xanga Mode** — Nostalgic theme with sidebar applets: Vibe Tunes SoundCloud player (random track per visit from `data/music.json`), Now Listening, Xanga History, hit counter, and more
 
 ## Development
 
@@ -43,7 +43,9 @@ npm run lint     # ESLint (informational in promotion CI)
 Useful content scripts:
 
 ```bash
-npm run sync:medium       # Import missing Medium posts + refresh homepage featured links
+npm run sync:medium       # Import/refresh Medium posts (+ images) and homepage featured links
+npm run projects:archive  # Capture images/screenshots for project pages → public/images/projects/
+npm run projects:sources  # Private backups of cited sources → archive/sources/ (git-ignored)
 npm run generate:icons    # Regenerate PWA/favicon PNGs from public/icons/icon.svg
 npm run generate:og-image # Regenerate Open Graph image
 npm run badges:credly     # Credly badge pipeline
@@ -56,11 +58,13 @@ npm run badges:trailhead  # Trailhead metadata pipeline
 ```
 ├── app/                  # Next.js App Router pages
 ├── components/           # React components (hub, links, projects, v2me, xanga, shared chrome)
-├── content/blog/         # Markdown blog posts
-├── data/                 # JSON data (hub, learning, links, projects, v2me, badges, Medium homepage)
-├── lib/                  # Data loaders and shared helpers (json, blog, hub, …)
-├── scripts/              # Medium sync, icons/OG, Credly/Accredible/Trailhead badge pipelines
-├── public/               # Static assets (icons, images, badges, education)
+├── content/blog/         # Markdown blog posts (<slug>.md)
+├── content/projects/     # Project case-study pages (<slug>.md → /projects/<slug>/)
+├── data/                 # JSON data (hub, learning, links, projects, v2me, music, badges, Medium homepage)
+├── lib/                  # Data loaders and shared helpers (json, blog, projectPages, dates, …)
+├── scripts/              # Medium sync, project archiving, icons/OG, badge pipelines
+├── public/               # Static assets (icons, images incl. blog/ + projects/, badges, education)
+├── archive/              # Private source backups (git-ignored; never commit or publish)
 └── .github/              # Workflows + Dependabot config
 ```
 
@@ -89,12 +93,14 @@ The `CNAME` under `public/` is included in the static export for `thomaslbohn.co
 
 | Content | Location |
 |---------|----------|
-| Blog posts | `content/blog/` (`YYYY-MM-DD-title.md` + frontmatter) |
-| Medium sync | `npm run sync:medium` |
+| Blog posts | `content/blog/<slug>.md` + frontmatter (images in `public/images/blog/<slug>/`) |
+| Medium sync | `npm run sync:medium` (see `scripts/blog/README.md`) |
 | Links | `data/links.json` |
 | Hub | `data/hub/hub.json` |
 | Learning / certifications | `data/learning/learning.json` |
-| Projects | `data/projects.json` |
+| Projects | `data/projects.json` (themes + artifacts) |
+| Project pages | `content/projects/<slug>.md` (see `content/projects/README.md`) |
+| Xanga Vibe Tunes playlist | `data/music.json` |
 | V2ME | `data/v2me.json` (also editable in the UI) |
 | Badge pipelines | `data/badges/{credly,accredible,trailhead}/` + `scripts/*-badge/` |
 
