@@ -115,39 +115,8 @@
     {
       "id": "customer-success-score",
       "title": "Customer Success Score",
-      "description": "Development of a comprehensive scoring system to measure and predict customer success. Combines behavioral analytics, engagement metrics, and predictive modeling to provide actionable insights.",
-      "artifacts": [
-        {
-          "id": "css-1",
-          "title": "Scoring Algorithm",
-          "description": "Core algorithm for calculating customer success scores",
-          "type": "artifact",
-          "url": "#",
-          "date": "2024-09-01"
-        },
-        {
-          "id": "css-2",
-          "title": "Dashboard Design",
-          "description": "User interface and visualization design for score monitoring",
-          "type": "deliverable",
-          "url": "#",
-          "date": "2024-09-15"
-        },
-        {
-          "id": "css-3",
-          "title": "Validation Study",
-          "description": "Analysis of score accuracy and predictive power",
-          "type": "example",
-          "date": "2024-09-25"
-        },
-        {
-          "id": "css-4",
-          "title": "Integration Phase",
-          "description": "Integration with existing CRM and analytics platforms",
-          "type": "phase",
-          "date": "2024-10-10"
-        }
-      ]
+      "description": "Salesforce's 0–100 measure of customer success across product adoption, customer expertise, and technical health, delivered to Success Plan customers. I led the Technical Health and Product Adoption Depth components.",
+      "artifacts": []
     }
   ]
 }

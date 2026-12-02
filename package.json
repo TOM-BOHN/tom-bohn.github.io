@@ -17,7 +17,8 @@
     "projects:archive": "node scripts/projects/archive-project-assets.js",
     "badges:credly": "node scripts/credly-badge/process-manual-badges.js",
     "badges:accredible": "node scripts/accredible-badge/process-accredible-badges.js",
-    "badges:trailhead": "node scripts/trailhead-badge/process-trailhead-badges.js"
+    "badges:trailhead": "node scripts/trailhead-badge/process-trailhead-badges.js",
+    "projects:sources": "node scripts/projects/archive-sources.js"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
@@ -30,6 +31,7 @@
     "react-icons": "^5.7.0",
     "react-markdown": "^10.1.0",
     "remark": "^15.0.1",
+    "remark-gfm": "^4.0.1",
     "remark-html": "^16.0.1",
     "sanitize-html": "^2.18.2"
   },
@@ -42,6 +44,7 @@
     "@types/sanitize-html": "^2.16.2",
     "eslint": "^10.16.0",
     "eslint-config-next": "^16.4.6",
+    "playwright-core": "^1.65.2",
     "postcss": "^8.5.32",
     "puppeteer": "^25.19.0",
     "sharp": "^0.35.5",

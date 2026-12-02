@@ -13,9 +13,11 @@ under its theme on `/projects/` (match `theme:` to a theme `id` in
 | `status` | `active`, `shipped`, `archived`, or `retired`. |
 | `role`, `start`, `end` | `start`/`end` as `YYYY-MM` or `YYYY-MM-DD`. Omit `end` while active. |
 | `stack` | List of tools/technologies. |
-| `links` | `[{ label, url, offline? }]`. Set `offline: true` once a link dies; the page keeps it but labels it, and points at the archive. |
-| `related` | `[{ label, href }]` to on-site pages (blog posts, other projects). |
-| `hero`, `heroAlt` | Optional. Defaults to the first archived image. |
+| `links` | External sources, rendered as the page's **Sources** list with "Read original" and "Archived <date>" buttons: `[{ label, url, offline?, archived? }]`. The publisher (Trailhead, Salesforce Help, …) is shown from the URL, so labels should be plain titles. Set `offline: true` once a link dies; the page keeps it but labels it, and points at the archive. `archived` is an `https://` copy (e.g. a `web.archive.org` snapshot) shown as "archived copy" under the link. Prefer this for third-party articles you don't own: link and summarize them, don't copy their text or images into `public/`. |
+| `related` | `[{ label, href }]` to on-site pages (blog posts, other projects), shown in the sidebar under "On this site". |
+| `hero`, `heroAlt` | Optional local hero image. Defaults to the first archived image. |
+| `figures` | Images embedded from the publisher, credited: `[{ id, src, alt, caption?, credit, source }]`. `source` is the page the image comes from; if it matches a `links` URL, the "image missing" fallback links to that link's archived copy. Only hosts in `FIGURE_HOSTS` (`lib/projectPages.ts`, mirrored in the CSP in `app/layout.tsx`) are accepted. Place one in the body with `{{figure:id}}` on its own line. |
+| `heroFigure` | A figure `id` to use as the hero (credited under the image). |
 | `archive` | Sources to capture (see below). |
 | `draft` | `true` hides the page from the build. |
 
@@ -48,10 +50,57 @@ refresh adds a new dated capture (if the bytes changed) and keeps the old one,
 so the folder becomes a timeline of how the source looked. The page's
 "Archive" gallery is built from it.
 
-Screenshots use Playwright, which is optional:
-
-```bash
-npm i -D playwright && npx playwright install chromium
-```
+Screenshots use `playwright-core` (already a devDependency) driving your
+installed Google Chrome. Without Chrome, `npm i -D playwright && npx playwright
+install chromium` also works.
 
 Keep images reasonably sized (under ~500 KB each); git is the long-term store.
+
+## Backing up the sources a page cites
+
+Images in `archive:` are published with the page. The external articles,
+docs and videos in `links:` usually aren't yours to republish, but they can
+still vanish or change. `npm run projects:sources` keeps a **private** full
+copy of each one and a **public** Internet Archive snapshot:
+
+```bash
+npm run projects:sources                          # every project page
+npm run projects:sources -- my-project            # one project
+npm run projects:sources -- --link-archives       # also fill each link's `archived:` field
+npm run projects:sources -- --no-wayback          # skip the Internet Archive
+```
+
+For each link it renders the page in Chrome and writes
+`archive/sources/<project>/<source>/<date>/`:
+
+| File | Contents |
+|------|----------|
+| `text.md` | Readable text of the main content (Shadow DOM included) |
+| `page.html` | Rendered DOM |
+| `page.pdf`, `screenshot.png` | The page as it looked |
+| `images/` | Every content image at full size |
+| `meta.json` | URL, title, date, SHA-256s, image sources, snapshot URL |
+
+`index.json` beside the dated folders is the capture history. A rerun only adds
+a capture when the text changed. It also asks the Internet Archive for a fresh
+snapshot when there is none, or when the newest is over 180 days old.
+`--link-archives` writes the newest snapshot into the link's `archived:` field.
+
+**`archive/` is git-ignored on purpose.** It holds full copies of other
+people's pages, so it must not go into this public repo or `public/`. Back it up
+separately, for example to a private repository or cloud folder.
+
+YouTube: the script saves the title, channel, description and thumbnail. The
+transcript is captured only when YouTube's "Show transcript" panel opens in the
+headless browser. Otherwise `text.md` notes the gap, and you can paste the
+transcript in by hand. The video file itself is never downloaded.
+
+## Images: embed from the publisher, don't copy
+
+Prefer the publisher's own images for what a product *is* (Trailhead, help
+docs, engineering blogs) and keep the "how I built it" story in blog posts.
+Third-party images go in `figures:` and are **embedded from the publisher with
+credit**, not copied into `public/`. They're the publisher's work. If one
+disappears, the page shows a note linking the archived source, and the
+full-size file is still in your private `archive/sources/` capture. To allow a
+new publisher host, add it to `FIGURE_HOSTS` and the CSP `img-src`.
