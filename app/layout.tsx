@@ -79,7 +79,9 @@ const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''} https://itunes.apple.com`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: https://images.credly.com",
+  // Project pages embed publisher figures from these hosts (keep in sync with
+  // FIGURE_HOSTS in lib/projectPages.ts).
+  "img-src 'self' data: https://images.credly.com https://res.cloudinary.com https://engineering.salesforce.com https://prod-or-s3-cdssf-storage.s3.us-west-2.amazonaws.com",
   "font-src 'self' data:",
   "connect-src 'self' https://api.allorigins.win https://api.open-meteo.com",
   "frame-src https://w.soundcloud.com",
