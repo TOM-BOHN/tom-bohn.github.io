@@ -81,7 +81,7 @@ const CONTENT_SECURITY_POLICY = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: https://images.credly.com",
   "font-src 'self' data:",
-  "connect-src 'self' https://api.allorigins.win https://api.open-meteo.com",
+  "connect-src 'self' https://api.allorigins.win https://api.open-meteo.com https://abacus.jasoncameron.dev",
   "frame-src https://w.soundcloud.com",
   "object-src 'none'",
   "base-uri 'self'",

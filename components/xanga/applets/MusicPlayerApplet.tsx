@@ -65,7 +65,7 @@ export function MusicPlayerApplet() {
           value={index ?? ''}
           disabled={index === null}
           onChange={(e) => setIndex(Number(e.target.value))}
-          className="min-w-0 flex-1 truncate border-2 border-border bg-bg-primary px-1 py-0.5 text-xs text-text-primary"
+          className="vibe-tunes-control h-7 min-w-0 flex-1 truncate border border-border bg-bg-primary px-1.5 text-xs text-text-primary"
         >
           {index === null && <option value="">Picking a track…</option>}
           {TRACKS.map((t, i) => (
@@ -78,7 +78,7 @@ export function MusicPlayerApplet() {
           type="button"
           onClick={() => setIndex((current) => randomIndex(current ?? undefined))}
           disabled={index === null || TRACKS.length < 2}
-          className="shrink-0 border-2 border-border p-1 text-xs text-text-secondary hover:text-accent-orange disabled:opacity-50"
+          className="vibe-tunes-control flex h-7 w-7 shrink-0 items-center justify-center border border-border text-xs text-text-secondary hover:text-accent-orange disabled:opacity-50"
           aria-label="Shuffle to a random track"
           title="Shuffle"
         >
@@ -86,7 +86,7 @@ export function MusicPlayerApplet() {
         </button>
       </div>
 
-      <div className="border-2 border-border bg-black" style={{ height: PLAYER_HEIGHT + 4 }}>
+      <div className="border border-border bg-black" style={{ height: PLAYER_HEIGHT + 2 }}>
         {track && (
           <iframe
             // Remount per track so the widget loads the new URL cleanly.

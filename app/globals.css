@@ -314,6 +314,23 @@ html[data-theme="xanga"] body .xanga-shell .xanga-sidebar .xanga-applet:hover {
   border-color: rgba(95, 162, 206, 0.6) !important;
 }
 
+/* Vibe Tunes picker + shuffle: same height, and no heavier than the applet's
+   1px border (overrides the blanket 2px/8px Xanga select styling). */
+html[data-theme="xanga"] body .xanga-sidebar .vibe-tunes-control {
+  border-width: 1px !important;
+  height: 1.75rem !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+html[data-theme="xanga"] body .xanga-sidebar select.vibe-tunes-control {
+  padding-left: 0.375rem !important;
+  padding-right: 0.375rem !important;
+}
+html[data-theme="xanga"] body .xanga-sidebar button.vibe-tunes-control {
+  width: 1.75rem !important;
+  padding: 0 !important;
+}
+
 /* Rail = the tray's handle. A divider separates it from the panel, and a
    column of grip dots makes it read as something to grab. Opts out of the
    blanket ".xanga-shell button" restyle. */
