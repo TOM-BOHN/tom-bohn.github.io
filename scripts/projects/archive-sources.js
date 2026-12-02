@@ -428,13 +428,33 @@ async function capture(browser, project, source) {
       break
     } catch {}
   }
-  // Scroll to trigger lazy images.
+  // Scroll to trigger lazy images: the window, then any inner scroll box
+  // (Salesforce Help lazy-loads article images inside its own scroller).
   await page.evaluate(async () => {
+    const pause = () => new Promise((r) => setTimeout(r, 120))
     for (let y = 0; y < document.body.scrollHeight; y += 700) {
       window.scrollTo(0, y)
-      await new Promise((r) => setTimeout(r, 120))
+      await pause()
     }
     window.scrollTo(0, 0)
+    const deepAll = (root, out = []) => {
+      root.querySelectorAll('*').forEach((el) => {
+        out.push(el)
+        if (el.shadowRoot) deepAll(el.shadowRoot, out)
+      })
+      return out
+    }
+    const boxes = deepAll(document).filter((el) => {
+      const s = getComputedStyle(el)
+      return /(auto|scroll)/.test(s.overflowY) && el.clientHeight > 150 && el.scrollHeight > el.clientHeight + 200
+    })
+    for (const box of boxes) {
+      for (let y = 0; y < box.scrollHeight; y += 500) {
+        box.scrollTop = y
+        await pause()
+      }
+      box.scrollTop = 0
+    }
   })
   if (isYouTube) await expandYouTube(page)
   await page.waitForTimeout(1000)
