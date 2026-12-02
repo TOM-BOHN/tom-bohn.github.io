@@ -1,0 +1,218 @@
+---
+name: project-page-archive
+description: >-
+  Build or update a project page (/projects/<slug>/) from public sources:
+  gather links about a product or project, back each one up with
+  `npm run projects:sources` (private full-text capture + Internet Archive
+  snapshot), pick publisher figures, and write a product-first page with a
+  credited Sources list. Use when the user shares links about their work, asks
+  to archive/cache articles, docs, talks or videos, or asks to create or expand
+  a page under content/projects/.
+---
+
+# Project pages from archived public sources
+
+## Goal
+
+Each project page describes **what the product is** using public, definitive
+sources (official docs, Trailhead, engineering blogs, talks, podcasts). Every
+source stays reachable even if the original is deleted, changed, or goes dark.
+The user's own blog posts carry the "how I built it" story; the project page
+links to them.
+
+Three layers per source:
+
+| Layer | Where | Public? |
+|---|---|---|
+| Original link | `links[].url` → page's **Sources** list ("Read original") | yes |
+| Internet Archive snapshot | `links[].archived` → "Archived <date>" button | yes |
+| Full private capture (text, HTML, PDF, screenshot, images) | `archive/sources/<project>/<source>/<date>/` | **no**: git-ignored |
+
+## Hard rules
+
+1. **Never commit or publish `archive/`.** It holds full copies of
+   third-party pages. Check `git diff --cached --name-only | grep '^archive/'`
+   is empty before every commit.
+2. **Don't copy third-party text or images into the repo or `public/`.**
+   Summarize in your own words; quote at most a short phrase. Third-party
+   images are **embedded from the publisher** via `figures:` with credit, never
+   downloaded into `public/`. (The user's own Medium images in
+   `public/images/blog/` are fine to reuse elsewhere, but not as product
+   figures; see Step 5.)
+3. Only **public** sources. No internal wikis, login-only pages, or
+   anything the user hasn't said is public.
+4. YouTube: never download video or audio, and don't call YouTube's internal
+   APIs for transcripts. If the transcript panel didn't open, tell the user
+   and let them paste it into `text.md`.
+5. PRs target `sandbox`; `npm run build` must pass. Commit/push only when the
+   user asks.
+
+## Tools you have
+
+| Command | What it does |
+|---|---|
+| `npm run projects:sources -- <slug>` | Private capture of every `links:` URL, using installed Chrome via `playwright-core`. Text-unchanged sources are skipped. |
+| `… -- <slug> --link-archives` | Also writes the newest Internet Archive snapshot into each link's `archived:` field (fills empty ones, upgrades older ones). |
+| `… -- --no-wayback` | Skip all Internet Archive calls (fast, offline-ish reruns). |
+| `npm run projects:archive -- <slug>` | Copies `archive:` images (the user's own, or local files) into `public/images/projects/<slug>/` for the page's Archive gallery. |
+
+Script source: `scripts/projects/archive-sources.js`. It requests a fresh
+snapshot when none exists or the newest is older than 180 days. Field
+reference: `content/projects/README.md`. Page renderer:
+`app/projects/[slug]/page.tsx`, loader `lib/projectPages.ts`.
+
+## Workflow
+
+### 1. Gather sources
+
+- Start from what the user gave you. Ask for anything only they know (their
+  role, dates, which posts are theirs).
+- Look for more **definitive, public** sources: official docs and help
+  articles, Trailhead modules (link each unit, not just the module), the
+  publisher's engineering blog, conference talks, podcasts, vendor videos,
+  the user's own Medium posts (already on-site under `/blog/`).
+- Prefer the publisher over secondary coverage. Skip SEO rewrites and
+  paywalled copies.
+- Note authors and dates as you go; the page credits them.
+
+### 2. Create or open the page
+
+- Existing page: `content/projects/<slug>.md`. Read it first and **keep the
+  user's edits** (role, dates, wording they've changed).
+- New page: create `content/projects/<slug>.md` with `draft: true` until it's
+  ready. `theme:` must be a theme `id` in `data/projects.json`. If the
+  theme only has placeholder artifacts (`url: "#"`), say so; don't silently
+  delete them unless the user asked for that theme to be cleaned up.
+- Add each source to `links:` with a **plain title** as `label`. The page
+  shows the publisher (Trailhead, Salesforce Help, …) from the URL via
+  `PUBLISHERS` in the page component, so don't prefix labels with it. Add a
+  host to `PUBLISHERS` if it's new.
+
+```yaml
+links:
+  - label: Learn How We Calculate the Score
+    url: https://trailhead.salesforce.com/content/learn/modules/…
+related:            # on-site pages, shown in the sidebar
+  - label: Measuring Value for Data Products
+    href: /blog/measuring-value-for-data-products/
+```
+
+### 3. Archive
+
+```bash
+npm run projects:sources -- <slug> --link-archives
+```
+
+Then check every capture, cheaply:
+
+```bash
+for d in archive/sources/<slug>/*/; do t=$(ls -d "$d"20* | tail -1); \
+  echo "$t $(wc -c < "$t/text.md") chars | $(grep -E '^#{1,5} ' "$t/text.md" | head -6 | tr '\n' '|')"; done
+```
+
+- A capture with only a few hundred characters, or headings from the site
+  navigation instead of the article, means extraction missed the content.
+  Look at `screenshot.png`, then fix the extractor (`pickRoot`/`extractInPage`
+  in the script) rather than hand-copying.
+- Salesforce Help text comes out as long run-on lines; that's expected (the
+  PDF/screenshot keep the layout).
+- `wayback.url` with `/save/` or null means the snapshot request didn't land;
+  rerun later.
+- Rerunning is safe and only adds history when a source changed.
+
+### 4. Read the captures, token-efficiently
+
+- Read `text.md`, never `page.html`.
+- Skim headings first, then read only the sections you need:
+  `sed -n '/^---$/,$p' <capture>/text.md | grep -v '^!\[' | grep -v '^$'`.
+- Note facts with their source; flag **contradictions between sources** to
+  the user (e.g. one says 1–100, the docs say 0–100). Use the official docs'
+  version in the text.
+
+### 5. Pick figures from the publisher
+
+Project pages illustrate the product with the publisher's own images
+(dashboards, architecture diagrams), not the user's blog images.
+
+1. List candidates (skip logos, icons, SVGs, tiny images):
+   ```bash
+   jq -r '.images[] | select(.file) | select(.width >= 500) | "\(.width)x\(.height) \(.file) \(.src)"' \
+     archive/sources/<slug>/*/20*/meta.json
+   ```
+2. Look before choosing: downscale with `sips -s format jpeg -Z 520 <file>
+   --out <scratchpad>/NN.jpg` and Read the JPGs. Pick the 3–5 that best show
+   what the product is: hero first.
+3. The image host must be in `FIGURE_HOSTS` (`lib/projectPages.ts`) **and**
+   the CSP `img-src` (`app/layout.tsx`). Add new hosts to both, or the image
+   is silently dropped/blocked.
+4. Prefer a resized variant when the host supports it (WordPress: `?w=1400`);
+   multi-MB originals load slowly.
+5. Add them to frontmatter; use one as the hero; place the rest in the body:
+
+```yaml
+heroFigure: dashboard
+figures:
+  - id: dashboard
+    src: https://res.cloudinary.com/…/image.png
+    alt: Describe what the image shows, for screen readers
+    caption: One sentence on why it matters.
+    credit: Trailhead                 # shown as "Image: Trailhead"
+    source: https://trailhead.salesforce.com/…  # page it came from; should match a links[].url
+```
+
+In the body, put `{{figure:id}}` on its own line. If the image later
+disappears, the page shows "no longer available … See the archived source",
+linking to that source's `archived` snapshot. That only works when `source`
+matches a `links[].url`.
+
+### 6. Write the page (product-first)
+
+Suggested sections. Keep what applies:
+
+1. **At a glance**: what, who uses it, scale, headline outcome.
+2. **Where it fits**: the bigger product or program, other project pages.
+3. **The problem.**
+4. **How it works**: subsections; GFM tables are supported.
+5. **What customers see.**
+6. **Results**: numbers attributed to their source.
+7. **My role**: 2–4 sentences, linking the user's blog posts for the how.
+
+There's no "Sources" heading in the Markdown: the page renders the Sources
+list from `links:` automatically. Write in your own words. Check dates and
+numbers against the captures, not memory. Don't invent roles, dates or
+metrics. Ask.
+
+### 7. Verify
+
+```bash
+npm run lint && npx tsc --noEmit && npm run build
+```
+
+Preview with the `static-out` launch config (serves `out/` on :4173) and check
+the page:
+
+```js
+// all figures loaded? (run in the page)
+document.querySelectorAll('figure[data-figure] img').forEach(i => i.loading = 'eager');
+await new Promise(r => setTimeout(r, 4000));
+[...document.querySelectorAll('figure[data-figure] img')].map(i => `${i.naturalWidth > 0 ? 'ok' : 'FAIL'} ${new URL(i.src).hostname}`)
+```
+
+Also check the Sources list (buttons aligned on the right) and the page at
+375px (no horizontal overflow). Remove `draft: true` when it's ready.
+
+### 8. Ship
+
+- Stage everything except `.claude/` and confirm nothing under `archive/` is
+  staged.
+- PR into `sandbox` summarizing sources added, figures embedded, and any
+  gaps (missing transcript, failed snapshot, source contradictions).
+- Remind the user `archive/` lives only on their machine; suggest backing it
+  up (private repo or cloud folder) if they haven't.
+
+## Maintenance
+
+- Rerun `npm run projects:sources -- --link-archives` occasionally: it adds a
+  capture when a source changed and refreshes snapshots older than 180 days.
+- When an original dies, set `offline: true` on that link. The Sources list
+  keeps it as "Original offline" next to the archived copy.
