@@ -10,7 +10,7 @@ import { ObstaclesSection } from './ObstaclesSection'
 import { MeasuresSection } from './MeasuresSection'
 import { ProgressBar } from './ProgressBar'
 import { DownloadUploadControls } from './DownloadUploadControls'
-import { V2MeHeader } from './V2MeHeader'
+import { ExpandCollapseControls } from '@/components/ExpandCollapseControls'
 import { PageShell } from '@/components/PageShell'
 import { PageHeader } from '@/components/PageHeader'
 import { ScrollReveal } from '@/components/ScrollReveal'
@@ -158,7 +158,12 @@ export function V2MePageWrapper({ initialData }: V2MePageWrapperProps) {
         actions={
           <div className="flex items-center gap-2">
             <DownloadUploadControls onDownload={handleDownload} onUpload={handleUpload} />
-            <V2MeHeader onExpandAll={expandAll} onCollapseAll={collapseAll} />
+            <ExpandCollapseControls
+              onExpandAll={expandAll}
+              onCollapseAll={collapseAll}
+              expandLabel="Expand all sections"
+              collapseLabel="Collapse all sections"
+            />
           </div>
         }
         description="My yearly plan, written with Salesforce's V2MOM framework: Vision, Values, Methods, Obstacles, and Measures. Edit any section in place, track progress on Methods and Measures, and download or upload the plan as JSON."

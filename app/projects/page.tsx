@@ -4,6 +4,7 @@ import { getProjectPages } from '@/lib/projectPages'
 import { ProjectsPageWrapper } from '@/components/projects/ProjectsPageWrapper'
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/projects/' },
   title: 'Projects',
 }
 

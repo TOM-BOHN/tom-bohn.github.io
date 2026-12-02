@@ -16,6 +16,8 @@ Personal site: Next.js 16 App Router, React 19, TypeScript, Tailwind CSS **4**, 
 | Routes | `app/` | Home, about, blog, certifications, contact, hub, links, projects, v2me |
 | UI | `components/` | Feature folders (`about/`, `blog/`, `home/`, `hub/`, `links/`, `projects/`, `v2me/`, `xanga/`) + shared chrome |
 | Shared chrome | `PageShell`, `PageHeader`, `ExpandCollapseControls` | Prefer these over copying stars/nebula + ⟩ TITLE blocks |
+| UI primitives | `components/ui/` | `CollapsiblePanel` (accessible accordion), `SmartLink` (internal vs new-tab), `BrandAvatar` (+ `lib/brands.tsx` registry), `SectionHeading`, `EmptyState`, `icons.tsx`, `buttonStyles.ts` |
+| Site identity | `lib/site.ts` | `SITE` (email, profile URLs, description), `mailto()`, `VIP_MAILTO`, `pageMetadata()` for per-page canonical/OG |
 | Data loaders | `lib/` | Thin JSON/Markdown loaders; shared `lib/json.ts` `readJsonFile` |
 | Site JSON | `data/` | Hub, learning, links, projects, v2me, music (Xanga Vibe Tunes), badges, Medium homepage |
 | Blog posts | `content/blog/` | `<slug>.md` + frontmatter; sync via `npm run sync:medium` (images → `public/images/blog/<slug>/`; `source: medium` posts are refreshed, `pinned:` keeps hand edits; see `scripts/blog/README.md`) |
@@ -30,6 +32,7 @@ Personal site: Next.js 16 App Router, React 19, TypeScript, Tailwind CSS **4**, 
 - Links → `data/links.json`
 - Projects → `data/projects.json` (themes + artifacts); per-project case studies → `content/projects/<slug>.md` (`theme:` matches a theme id)
 - Xanga Vibe Tunes playlist → `data/music.json` (applets registered in `components/xanga/applets/registry.tsx`)
+- Homepage featured GitHub repos → `data/featured-repos.json`
 - Homepage featured Medium articles → `data/medium-homepage.json` (written by `npm run sync:medium`; don't hardcode Medium URLs)
 - V2ME → `data/v2me.json` (`vision` is an **object** `{ id, title, description }`; legacy string vision is migrated on load)
 - There is no live `data/certifications.json` / `lib/certifications.ts` — removed as dead code
@@ -66,6 +69,8 @@ Current temporary ignores (each must stay linked to an open issue):
 
 - Reuse `PageShell` + `PageHeader` for page chrome.
 - Reuse `ExpandCollapseControls` for expand/collapse button pairs.
+- Accordions: `CollapsiblePanel` + `useExpandedSet` (`lib/useExpandedSet.ts`); keep links and controls in its `actions` slot, never inside the toggle button.
+- New pages export `metadata = pageMetadata({ title, description, path })` so each gets its own canonical URL; don't hardcode the email or profile URLs (use `SITE`).
 - Format content dates with `formatContentDate` (`lib/dates.ts`); `new Date('YYYY-MM-DD').toLocaleDateString()` shows the previous day in US time zones.
 - Detail pages (blog post, project) pass `titleAsLabel` to `PageHeader` so their own title is the page's only `<h1>`.
 - Prefer types from `lib/*` over re-declaring the same interfaces in components.

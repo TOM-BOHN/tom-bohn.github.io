@@ -23,16 +23,22 @@
       "title": "Writing",
       "links": [
         {
+          "id": "blog",
+          "title": "Blog",
+          "url": "/blog/",
+          "description": "Summaries of my Medium articles, filterable by topic"
+        },
+        {
           "id": "medium",
           "title": "Medium",
           "url": "https://medium.com/@ThomasLBohn",
-          "description": "Articles and writing on software engineering, data science, and technology"
+          "description": "Full articles on data products, governance, and engineering leadership"
         },
         {
           "id": "substack",
           "title": "Substack",
           "url": "https://substack.com/@ThomasLBohn?utm_campaign=profile&utm_medium=profile-page",
-          "description": "Writing and publishing platform"
+          "description": "Newsletter posts and notes"
         }
       ]
     },
@@ -70,6 +76,12 @@
           "title": "Trailhead",
           "url": "https://www.salesforce.com/trailblazer/thomasbohn",
           "description": "Salesforce learning profile, badges, and certifications"
+        },
+        {
+          "id": "learning-page",
+          "title": "Learning",
+          "url": "/certifications/",
+          "description": "Degrees, certifications by program, and this year's goals"
         }
       ]
     }

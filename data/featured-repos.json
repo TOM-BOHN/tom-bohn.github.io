@@ -1,0 +1,19 @@
+{
+  "repos": [
+    {
+      "title": "Monet painting with GANs",
+      "url": "https://github.com/TOM-BOHN/MsDS-deep-learing-gan-monet-painting",
+      "description": "Generative adversarial network that restyles photos as Monet paintings"
+    },
+    {
+      "title": "Cancer detection with CNNs",
+      "url": "https://github.com/TOM-BOHN/MsDS-deep-learing-cnn-cancer-detection",
+      "description": "Convolutional network that flags metastatic tissue in pathology scans"
+    },
+    {
+      "title": "LLM classification fine-tuning",
+      "url": "https://github.com/TOM-BOHN/MsDS-deep-learning-llm-classification-finetuning",
+      "description": "Fine-tuning a language model to predict human preference between chatbot answers"
+    }
+  ]
+}

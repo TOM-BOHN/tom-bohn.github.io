@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import type { ProjectPageCard, ProjectTheme } from '@/lib/projects'
 import { ProjectsSection } from './ProjectsSection'
-import { LearningHeader } from '@/components/hub/LearningHeader'
+import { ExpandCollapseControls } from '@/components/ExpandCollapseControls'
 import { PageShell } from '@/components/PageShell'
 import { PageHeader } from '@/components/PageHeader'
 import { ScrollReveal } from '@/components/ScrollReveal'
@@ -42,7 +42,7 @@ export function ProjectsPageWrapper({ themes, pagesByTheme }: ProjectsPageWrappe
         title="PROJECTS"
         spacing="compact"
         actions={
-          <LearningHeader onExpandAll={expandAll} onCollapseAll={collapseAll} />
+          <ExpandCollapseControls onExpandAll={expandAll} onCollapseAll={collapseAll} />
         }
         description="My work, organized by theme from data management to agentic workflows. Each theme gathers its deliverables, artifacts, examples, and phases, so you can see the finished work and how it came together."
       />

@@ -6,6 +6,7 @@ import { FaMedium } from 'react-icons/fa'
 import type { BlogPost } from '@/lib/blog'
 import { formatContentDate } from '@/lib/dates'
 import { ScrollReveal } from '@/components/ScrollReveal'
+import { ArrowRightIcon } from '@/components/ui/icons'
 import { TagChip } from './TagChip'
 
 export type BlogCard = Pick<
@@ -112,9 +113,9 @@ export function BlogIndex({ posts }: { posts: BlogCard[] }) {
                         rel="noopener noreferrer"
                         className="shrink-0 p-2 -m-1 hover:bg-bg-primary rounded-sm transition-colors"
                         title="Read on Medium"
-                        aria-label={`Read “${post.title}” on Medium`}
+                        aria-label={`Read “${post.title}” on Medium (opens in a new tab)`}
                       >
-                        <FaMedium className="w-5 h-5 text-text-secondary hover:text-accent-orange transition-colors" />
+                        <FaMedium className="w-5 h-5 text-text-secondary hover:text-accent-orange transition-colors" aria-hidden="true" />
                       </a>
                     )}
                   </div>
@@ -122,11 +123,13 @@ export function BlogIndex({ posts }: { posts: BlogCard[] }) {
                   <p className="mt-3 text-text-secondary text-sm flex flex-wrap items-center gap-x-2 gap-y-1">
                     <time dateTime={post.date}>{formatContentDate(post.date)}</time>
                     <span aria-hidden="true">&middot;</span>
-                    <span>
-                      {post.fullReadingTimeMinutes
-                        ? `${post.fullReadingTimeMinutes} min read`
-                        : `${post.readingTimeMinutes} min read`}
-                    </span>
+                    <span>{post.readingTimeMinutes} min summary</span>
+                    {post.fullReadingTimeMinutes && (
+                      <>
+                        <span aria-hidden="true">&middot;</span>
+                        <span>{post.fullReadingTimeMinutes} min full article</span>
+                      </>
+                    )}
                   </p>
 
                   <p className="mt-3 text-text-secondary leading-relaxed line-clamp-3">{post.excerpt}</p>
@@ -149,15 +152,7 @@ export function BlogIndex({ posts }: { posts: BlogCard[] }) {
                     >
                       Read summary
                       <span className="sr-only">: {post.title}</span>
-                      <svg
-                        className="w-4 h-4 transition-transform group-hover:translate-x-1"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                        aria-hidden="true"
-                      >
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                      </svg>
+                      <ArrowRightIcon />
                     </Link>
                   </div>
                 </div>
