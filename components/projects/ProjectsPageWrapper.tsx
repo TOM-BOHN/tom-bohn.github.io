@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import type { ProjectTheme } from '@/lib/projects'
+import type { ProjectPageCard, ProjectTheme } from '@/lib/projects'
 import { ProjectsSection } from './ProjectsSection'
 import { LearningHeader } from '@/components/hub/LearningHeader'
 import { PageShell } from '@/components/PageShell'
@@ -10,9 +10,10 @@ import { ScrollReveal } from '@/components/ScrollReveal'
 
 interface ProjectsPageWrapperProps {
   themes: ProjectTheme[]
+  pagesByTheme: Record<string, ProjectPageCard[]>
 }
 
-export function ProjectsPageWrapper({ themes }: ProjectsPageWrapperProps) {
+export function ProjectsPageWrapper({ themes, pagesByTheme }: ProjectsPageWrapperProps) {
   const [expandedThemes, setExpandedThemes] = useState<Set<string>>(new Set())
 
   const toggleTheme = (id: string) => {
@@ -49,6 +50,7 @@ export function ProjectsPageWrapper({ themes }: ProjectsPageWrapperProps) {
       <ScrollReveal>
         <ProjectsSection
           themes={themes}
+          pagesByTheme={pagesByTheme}
           expandedThemes={expandedThemes}
           onToggleTheme={toggleTheme}
         />
