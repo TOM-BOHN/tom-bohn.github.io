@@ -80,7 +80,7 @@ export default async function BlogPostPage({ params }: { params: Params }) {
         }
       />
 
-      <article className="blog-article mx-auto max-w-3xl fade-in-up fade-in-up-delay-1">
+      <article className="blog-article fade-in-up fade-in-up-delay-1">
         <header className="mb-8">
           {post.tags.length > 0 && (
             <ul className="mb-4 flex flex-wrap gap-2" aria-label="Topics">
@@ -91,11 +91,11 @@ export default async function BlogPostPage({ params }: { params: Params }) {
               ))}
             </ul>
           )}
-          <h1 className="text-3xl sm:text-4xl font-bold leading-tight text-text-primary text-balance">
+          <h1 className="max-w-4xl text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight text-text-primary text-balance">
             {post.title}
           </h1>
           {post.subtitle && (
-            <p className="mt-3 text-lg sm:text-xl text-text-secondary font-medium text-balance">
+            <p className="mt-3 max-w-4xl text-lg sm:text-xl text-text-secondary font-medium text-balance">
               {post.subtitle}
             </p>
           )}
@@ -130,73 +130,81 @@ export default async function BlogPostPage({ params }: { params: Params }) {
           </div>
         </header>
 
-        {post.heroImage && (
-          <figure className="mb-8 overflow-hidden rounded-xl border border-border bg-bg-secondary">
-            {/* Static export: next/image optimization is off, so a plain img is equivalent. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={post.heroImage}
-              alt={post.heroAlt || ''}
-              className="mx-auto w-full h-auto max-h-112 object-contain"
-              fetchPriority="high"
+        {/* Body in a readable column; outline + post nav in a sticky rail (stacks below on mobile). */}
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_18rem] xl:gap-12">
+          <div className="min-w-0">
+            {post.heroImage && (
+              <figure className="mb-8 overflow-hidden rounded-xl border border-border bg-bg-secondary">
+                {/* Static export: next/image optimization is off, so a plain img is equivalent. */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={post.heroImage}
+                  alt={post.heroAlt || ''}
+                  className="mx-auto w-full h-auto max-h-120 object-contain"
+                  fetchPriority="high"
+                />
+              </figure>
+            )}
+
+            {post.dek && <p className="blog-dek mb-8">{post.dek}</p>}
+
+            <div
+              className="blog-content text-text-primary"
+              dangerouslySetInnerHTML={{ __html: post.content }}
             />
-          </figure>
-        )}
+          </div>
 
-        {post.dek && <p className="blog-dek mb-8">{post.dek}</p>}
-
-        <div
-          className="blog-content text-text-primary"
-          dangerouslySetInnerHTML={{ __html: post.content }}
-        />
-
-        {post.mediumUrl && (
-          <aside className="mt-10 glass-card rounded-xl p-6" aria-labelledby="continue-reading">
-            <h2 id="continue-reading" className="text-lg font-semibold text-text-primary mb-1">
-              Keep reading on Medium
-            </h2>
-            <p className="text-text-secondary text-sm mb-4">
-              {post.moreSections.length > 0
-                ? `The full article${post.fullReadingTimeMinutes ? ` (${post.fullReadingTimeMinutes} min)` : ''} continues with ${post.moreSections.length} more section${post.moreSections.length === 1 ? '' : 's'}:`
-                : 'The full article continues with more detail, examples, and diagrams.'}
-            </p>
-            {post.moreSections.length > 0 && (
-              <ol className="blog-outline mb-5">
-                {post.moreSections.map((section) => (
-                  <li key={section}>{section}</li>
-                ))}
-              </ol>
+          <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start" aria-label="Article sidebar">
+            {post.mediumUrl && (
+              <section className="glass-card rounded-xl p-5" aria-labelledby="continue-reading">
+                <h2
+                  id="continue-reading"
+                  className="font-mono text-xs uppercase tracking-wider text-text-secondary mb-2"
+                >
+                  Keep reading on Medium
+                </h2>
+                <p className="text-text-secondary text-sm mb-4">
+                  {post.moreSections.length > 0
+                    ? `The full article${post.fullReadingTimeMinutes ? ` (${post.fullReadingTimeMinutes} min)` : ''} continues with ${post.moreSections.length} more section${post.moreSections.length === 1 ? '' : 's'}:`
+                    : 'The full article continues with more detail, examples, and diagrams.'}
+                </p>
+                {post.moreSections.length > 0 && (
+                  <ol className="blog-outline blog-outline-compact mb-5">
+                    {post.moreSections.map((section) => (
+                      <li key={section}>{section}</li>
+                    ))}
+                  </ol>
+                )}
+                <a
+                  href={post.mediumUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex w-full items-center justify-center gap-2 px-4 py-2.5 bg-btn-primary text-btn-primary-text rounded-lg hover:bg-btn-primary-hover transition-colors text-sm font-semibold"
+                >
+                  <FaMedium className="w-4 h-4" aria-hidden="true" />
+                  Continue on Medium
+                </a>
+              </section>
             )}
-            <a
-              href={post.mediumUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-btn-primary text-btn-primary-text rounded-lg hover:bg-btn-primary-hover transition-colors font-semibold"
-            >
-              <FaMedium className="w-5 h-5" aria-hidden="true" />
-              Continue reading on Medium
-            </a>
+
+            {(newer || older) && (
+              <nav className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1" aria-label="More posts">
+                {newer && (
+                  <Link href={`/blog/${newer.slug}/`} className="post-nav-card group">
+                    <span className="post-nav-label">Newer →</span>
+                    <span className="post-nav-title">{newer.title}</span>
+                  </Link>
+                )}
+                {older && (
+                  <Link href={`/blog/${older.slug}/`} className="post-nav-card group">
+                    <span className="post-nav-label">← Older</span>
+                    <span className="post-nav-title">{older.title}</span>
+                  </Link>
+                )}
+              </nav>
+            )}
           </aside>
-        )}
-
-        {(newer || older) && (
-          <nav className="mt-10 grid gap-4 sm:grid-cols-2" aria-label="More posts">
-            {older ? (
-              <Link href={`/blog/${older.slug}/`} className="post-nav-card group">
-                <span className="post-nav-label">← Older</span>
-                <span className="post-nav-title">{older.title}</span>
-              </Link>
-            ) : (
-              <span className="hidden sm:block" />
-            )}
-            {newer && (
-              <Link href={`/blog/${newer.slug}/`} className="post-nav-card group sm:text-right">
-                <span className="post-nav-label">Newer →</span>
-                <span className="post-nav-title">{newer.title}</span>
-              </Link>
-            )}
-          </nav>
-        )}
+        </div>
       </article>
     </PageShell>
   )
