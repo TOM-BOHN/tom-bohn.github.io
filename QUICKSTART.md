@@ -34,28 +34,32 @@ Edit `app/about/page.tsx` and `app/contact/page.tsx` for narrative copy and cont
 
 ### Blog Posts
 
-Create markdown in `content/blog/`:
+Posts are usually synced from Medium (summaries with headings, lists and local images):
+
+```bash
+npm run sync:medium
+```
+
+To write one by hand, create `content/blog/<slug>.md` (the filename becomes the URL):
 
 ```markdown
 ---
 title: "Your Post Title"
 date: "2024-01-15"
 excerpt: "A brief description"
-mediumUrl: "https://medium.com/@yourusername/your-post-slug"
+tags: [Leadership, Frameworks]
+mediumUrl: "https://medium.com/@yourusername/your-post-slug"   # optional
+heroImage: /images/blog/your-post-slug/hero.png                # optional
 ---
 
 Your content here...
 ```
 
-Or sync from Medium:
-
-```bash
-npm run sync:medium
-```
+Synced posts are marked `source: medium`; list a field in `pinned:` to keep a hand edit across re-syncs. Details: `scripts/blog/README.md`.
 
 ### Projects
 
-Edit `data/projects.json` (themes with nested artifacts).
+Edit `data/projects.json` (themes with nested artifacts). Case-study pages go in `content/projects/<slug>.md` (→ `/projects/<slug>/`); see `content/projects/README.md`. Archive images with `npm run projects:archive` and back up cited sources privately with `npm run projects:sources`.
 
 ### Links
 
@@ -77,13 +81,17 @@ Then wire image paths into `learning.json`. Details: `data/learning/README.md`.
 
 Edit `data/hub/hub.json`.
 
+### Xanga Vibe Tunes
+
+Edit `data/music.json` (SoundCloud tracks; one is picked at random per visit).
+
 ### V2ME
 
 Edit `data/v2me.json` or use the page UI (drag-and-drop, markdown edit, JSON import/export).
 
 ## Themes
 
-The header theme tray supports light, dark, and Xanga modes. Preference is stored in `localStorage`.
+The header theme tray supports light, dark, and Xanga modes. New visitors start in dark mode; a choice is stored in `localStorage` and applied before first paint.
 
 ## Customization
 
