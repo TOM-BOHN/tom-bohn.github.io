@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { FaShuffle } from 'react-icons/fa6'
 import musicData from '@/data/music.json'
+import { APPLET_LINK_CLASS } from './linkStyles'
 
 type MusicTrack = {
   id: string
@@ -108,7 +109,7 @@ export function MusicPlayerApplet() {
       {track && (
         <p className="text-xs text-text-secondary">
           {track.artist} {'·'}{' '}
-          <a href={track.link} target="_blank" rel="noopener noreferrer" className="text-(--link) underline underline-offset-2 hover:text-(--link-hover)">
+          <a href={track.link} target="_blank" rel="noopener noreferrer" className={APPLET_LINK_CLASS}>
             open on SoundCloud
           </a>
         </p>
