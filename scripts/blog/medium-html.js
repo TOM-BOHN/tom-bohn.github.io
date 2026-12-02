@@ -65,7 +65,7 @@ function cleanUrl(href) {
   if (!href) return ''
   try {
     const parsed = new URL(href)
-    if (parsed.hostname.endsWith('medium.com')) {
+    if (parsed.hostname === 'medium.com' || parsed.hostname.endsWith('.medium.com')) {
       parsed.searchParams.delete('source')
     }
     return parsed.toString()
