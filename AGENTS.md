@@ -19,7 +19,7 @@ Personal site: Next.js 16 App Router, React 19, TypeScript, Tailwind CSS **4**, 
 | Data loaders | `lib/` | Thin JSON/Markdown loaders; shared `lib/json.ts` `readJsonFile` |
 | Site JSON | `data/` | Hub, learning, links, projects, v2me, badges, Medium homepage |
 | Blog posts | `content/blog/` | Markdown + frontmatter; sync via `npm run sync:medium` (images → `public/images/blog/<slug>/`) |
-| Project pages | `content/projects/` | Child pages at `/projects/<slug>/`; archived images/screenshots in `public/images/projects/<slug>/` via `npm run projects:archive`; cited sources backed up privately to git-ignored `archive/sources/` via `npm run projects:sources` (never commit that folder here or publish it; `archive/` is a clone of the private repo `TOM-BOHN/tom-bohn-site-archive`, committed and pushed there) (see `content/projects/README.md`) |
+| Project pages | `content/projects/` | Child pages at `/projects/<slug>/`; archived images/screenshots in `public/images/projects/<slug>/` via `npm run projects:archive`; cited sources backed up privately to git-ignored `archive/sources/` via `npm run projects:sources` (never commit that folder here or publish it; `archive/` is a clone of the private repo `TOM-BOHN/tom-bohn-site-archive`; agents **must** commit and push new captures there after every capture run, without asking: see the skill's Step 3b) (see `content/projects/README.md`) |
 | Scripts | `scripts/` | Medium, icons/OG, badge pipelines; shared helpers in `scripts/_shared/` |
 | Static assets | `public/` | Icons, images, badges, education |
 

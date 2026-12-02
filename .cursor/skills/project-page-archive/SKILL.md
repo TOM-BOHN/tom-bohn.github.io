@@ -33,7 +33,7 @@ Three layers per source:
 1. **Never commit `archive/` to this repo or publish it.** It holds full
    copies of third-party pages. Check `git diff --cached --name-only | grep '^archive/'`
    is empty before every commit. It's versioned separately in the **private**
-   repo `TOM-BOHN/tom-bohn-site-archive` (see Step 8); never make that repo
+   repo `TOM-BOHN/tom-bohn-site-archive` (see Step 3b); never make that repo
    public or push captures anywhere else.
 2. **Don't copy third-party text or images into the repo or `public/`.**
    Summarize in your own words; quote at most a short phrase. Third-party
@@ -46,8 +46,13 @@ Three layers per source:
 4. YouTube: never download video or audio, and don't call YouTube's internal
    APIs for transcripts. If the transcript panel didn't open, tell the user
    and let them paste it into `text.md`.
-5. PRs target `sandbox`; `npm run build` must pass. Commit/push only when the
-   user asks.
+5. PRs target `sandbox`; `npm run build` must pass. Commit/push to the site
+   repo only when the user asks.
+6. **Always commit and push new captures to the private archive repo**
+   (Step 3b) after every `projects:sources` run that saved something. This is
+   a standing instruction from the user: do it without asking. The user
+   won't do this step themselves, so captures that aren't pushed only exist on
+   one machine.
 
 ## Tools you have
 
@@ -126,6 +131,35 @@ for d in archive/sources/<slug>/*/; do t=$(ls -d "$d"20* | tail -1); \
 - `wayback.url` with `/save/` or null means the snapshot request didn't land;
   rerun later.
 - Rerunning is safe and only adds history when a source changed.
+
+### 3b. Commit the captures to the private archive repo (required)
+
+`archive/` lives in the **main checkout** (also when you work in a git
+worktree) and is a clone of the private repo `TOM-BOHN/tom-bohn-site-archive`.
+Once the captures pass the checks above, commit and push them. Don't wait for
+the site PR, and don't ask first.
+
+```bash
+ARCHIVE="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/archive"
+# First time on this machine: archive/ must be a clone of the private repo.
+[ -d "$ARCHIVE/.git" ] || echo "archive/ is not a clone: see below"
+git -C "$ARCHIVE" add -A
+git -C "$ARCHIVE" diff --cached --quiet || \
+  git -C "$ARCHIVE" commit -m "capture: <slug> $(date +%F)"
+git -C "$ARCHIVE" push
+```
+
+- If `archive/` isn't a clone yet: when the folder doesn't exist, run
+  `git clone https://github.com/TOM-BOHN/tom-bohn-site-archive.git "$ARCHIVE"`
+  before capturing. When it already holds captures, clone to a temporary
+  folder, move its `.git` into `archive/`, and commit what's new. Never
+  delete existing captures to make room for the clone.
+- Before the first push in a session, confirm the repo is still private:
+  `gh repo view TOM-BOHN/tom-bohn-site-archive --json visibility -q .visibility`
+  must print `PRIVATE`. If it doesn't, stop and tell the user.
+- `projects:sources` prints a reminder with this command when `archive/` has
+  uncommitted captures, so a clean run prints nothing.
+- Mention the archive commit (or that nothing changed) in your final report.
 
 ### 4. Read the captures, token-efficiently
 
@@ -214,14 +248,15 @@ Also check the Sources list (buttons aligned on the right) and the page at
   staged.
 - PR into `sandbox` summarizing sources added, figures embedded, and any
   gaps (missing transcript, failed snapshot, source contradictions).
-- Commit the new captures in the private archive repo, with the user's OK:
-  `cd archive && git add -A && git commit -m "capture: <slug> <date>" && git push`.
-  If `archive/` isn't a git clone yet on this machine, clone
-  `TOM-BOHN/tom-bohn-site-archive` into it first.
+- Confirm the captures are committed and pushed to the private archive repo
+  (Step 3b). `git -C "$ARCHIVE" status -sb` should show no changes and no
+  commits ahead of `origin/main`. If a later rerun (for example `--force`
+  after a script fix) added captures, commit and push them now.
 
 ## Maintenance
 
 - Rerun `npm run projects:sources -- --link-archives` occasionally: it adds a
   capture when a source changed and refreshes snapshots older than 180 days.
+  Then commit and push the archive repo (Step 3b).
 - When an original dies, set `offline: true` on that link. The Sources list
   keeps it as "Original offline" next to the archived copy.
