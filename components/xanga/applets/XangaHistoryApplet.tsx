@@ -1,5 +1,7 @@
 'use client'
 
+import { APPLET_LINK_CLASS } from './linkStyles'
+
 const LINKS = [
   { label: 'Wikipedia', href: 'https://en.wikipedia.org/wiki/Xanga' },
   { label: 'Medium', href: 'https://medium.com/@successvet/what-happened-to-xanga-98195df1de2' },
@@ -23,7 +25,7 @@ export function XangaHistoryApplet() {
               href={link.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-(--link) underline underline-offset-2 hover:text-(--link-hover) focus-visible:text-(--link-hover)"
+              className={APPLET_LINK_CLASS}
             >
               {link.label}
             </a>
