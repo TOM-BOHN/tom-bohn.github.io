@@ -8,6 +8,17 @@ export interface ProjectArtifact {
   type: 'artifact' | 'deliverable' | 'phase' | 'example'
   url?: string
   date?: string
+  /** Slug of a child page under /projects/<slug>/ (content/projects/<slug>.md). */
+  project?: string
+}
+
+/** Short card data for a child project page, grouped under its theme. */
+export interface ProjectPageCard {
+  slug: string
+  title: string
+  summary: string
+  status: string
+  hero?: string
 }
 
 export interface ProjectTheme {

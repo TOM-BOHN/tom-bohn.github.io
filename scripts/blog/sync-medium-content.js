@@ -1,24 +1,78 @@
 #!/usr/bin/env node
 
+/**
+ * Sync Medium posts into content/blog/*.md as structured summaries.
+ *
+ * Each synced post keeps Medium's structure (section headings, lists,
+ * emphasis, links, figures) instead of flattening it to plain paragraphs,
+ * and ends on a whole section or paragraph rather than mid-sentence.
+ * Images are downloaded into public/images/blog/<slug>/ so the site never
+ * hot-links Medium's CDN (the CSP only allows same-origin images, and the
+ * local copy survives if the Medium post changes or disappears).
+ *
+ * Frontmatter written per post:
+ *   title, subtitle, dek, date, excerpt, mediumUrl, heroImage, heroAlt,
+ *   tags, readingTime (full article), moreSections, source: medium, pinned
+ *
+ * `pinned: [title, excerpt]` keeps hand-edited fields across re-syncs.
+ *
+ * Env:
+ *   MEDIUM_PROFILE, MEDIUM_FEED_URL, MEDIUM_PROFILE_URL
+ *   MEDIUM_FEED_FILE=path.xml   read the feed from disk (offline / tests)
+ *   MEDIUM_BLOG_BODY_MAX=3200    summary budget in characters of text
+ *   MEDIUM_INLINE_IMAGE_MAX=2    figures kept in the summary body (besides hero)
+ *   MEDIUM_DOWNLOAD_IMAGES=false skip image downloads (keeps remote URLs out)
+ *   MEDIUM_ADOPT_MANUAL=true     also convert hand-written posts that share a
+ *                                Medium URL (their title/excerpt get pinned)
+ *   MEDIUM_HOMEPAGE_LIMIT=3
+ */
+
 const fs = require('fs')
 const path = require('path')
+const crypto = require('crypto')
 const matter = require('gray-matter')
-const sanitizeHtml = require('sanitize-html')
+const { htmlToBlocks } = require('./medium-html')
+const {
+  decodeHtmlEntities,
+  normalizeWhitespace,
+  looseKey,
+  truncateAtSentence,
+  countWords,
+} = require('./text')
 
 const WORKSPACE_ROOT = path.resolve(__dirname, '..', '..')
 const BLOG_CONTENT_DIR = path.join(WORKSPACE_ROOT, 'content', 'blog')
+const BLOG_IMAGE_DIR = path.join(WORKSPACE_ROOT, 'public', 'images', 'blog')
 const HOMEPAGE_DATA_FILE = path.join(WORKSPACE_ROOT, 'data', 'medium-homepage.json')
-const AUTO_SYNC_MARKER =
+// Marker used by the previous version of this script; still recognized so
+// older auto-synced files keep refreshing.
+const LEGACY_AUTO_SYNC_MARKER =
   'This post is synced automatically from Medium to keep this website blog index up to date.'
 
 const MEDIUM_PROFILE = process.env.MEDIUM_PROFILE || 'ThomasLBohn'
 const MEDIUM_FEED_URL = process.env.MEDIUM_FEED_URL || `https://medium.com/feed/@${MEDIUM_PROFILE}`
 const MEDIUM_PROFILE_URL = process.env.MEDIUM_PROFILE_URL || `https://medium.com/@${MEDIUM_PROFILE}`
+const MEDIUM_FEED_FILE = process.env.MEDIUM_FEED_FILE || ''
 const HOMEPAGE_ARTICLE_LIMIT = Number(process.env.MEDIUM_HOMEPAGE_LIMIT || 3)
-const EXCERPT_CHAR_LIMIT = Number(process.env.MEDIUM_EXCERPT_MAX || 320)
-const BLOG_BODY_CHAR_LIMIT = Number(process.env.MEDIUM_BLOG_BODY_MAX || 2400)
-const BLOG_BODY_PARAGRAPH_LIMIT = Number(process.env.MEDIUM_BLOG_PARAGRAPH_MAX || 10)
-const REFRESH_AUTO_SYNCED = process.env.MEDIUM_REFRESH_AUTOSYNCED !== 'false'
+const EXCERPT_CHAR_LIMIT = Number(process.env.MEDIUM_EXCERPT_MAX || 300)
+const BLOG_BODY_CHAR_LIMIT = Number(process.env.MEDIUM_BLOG_BODY_MAX || 3200)
+const INLINE_IMAGE_LIMIT = Number(process.env.MEDIUM_INLINE_IMAGE_MAX || 2)
+const DOWNLOAD_IMAGES = process.env.MEDIUM_DOWNLOAD_IMAGES !== 'false'
+const ADOPT_MANUAL = process.env.MEDIUM_ADOPT_MANUAL === 'true'
+const WORDS_PER_MINUTE = 225
+
+// Topic tags shown on the blog index. Keep these aligned with the subjects
+// the site already talks about (About page, Projects themes).
+const TOPICS = [
+  { tag: 'Data Products', terms: ['data product'] },
+  { tag: 'Data Governance', terms: ['data governance', 'governance', 'data steward', 'compliance'] },
+  { tag: 'Leadership', terms: ['leadership', 'engineering management', 'operating model', 'culture'] },
+  { tag: 'Technical Writing', terms: ['technical writing', 'documentation', 'writer'] },
+  { tag: 'AI & Agents', terms: ['agentic', 'ai agent', 'agents', 'llm', 'cursor'] },
+  { tag: 'Frameworks', terms: ['framework'] },
+  { tag: 'Career', terms: ['my career', 'my background', 'career'] },
+]
+const MAX_TAGS = 3
 
 const RELEVANCE_KEYWORDS = [
   { keyword: 'leadership', weight: 24 },
@@ -32,91 +86,26 @@ const RELEVANCE_KEYWORDS = [
   { keyword: 'governance', weight: 8 },
 ]
 
+const LOW_VALUE_PHRASES = [
+  'already have an account',
+  'sign up for',
+  'discover more from medium',
+  'read more from',
+  'member-only story',
+  'follow me on',
+  'thanks for reading',
+]
+
+const SUMMARY_SECTION_NAMES = ['executive summary', 'summary', 'tl dr', 'tldr', 'overview', 'introduction']
+// Back-matter headings that aren't worth listing as "more in the full article".
+const OUTLINE_SKIP = ['references', 'sources', 'further reading', 'about the author', 'acknowledgements', 'acknowledgments']
+
+// ---------------------------------------------------------------------------
+// Feed parsing
+// ---------------------------------------------------------------------------
+
 function escapeRegExp(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-}
-
-function decodeHtmlEntities(text) {
-  if (!text) return ''
-
-  const named = {
-    '&amp;': '&',
-    '&lt;': '<',
-    '&gt;': '>',
-    '&quot;': '"',
-    '&#39;': "'",
-    '&apos;': "'",
-    '&nbsp;': ' ',
-  }
-
-  return text
-    .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(Number(dec)))
-    .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
-    .replace(/&(amp|lt|gt|quot|#39|apos|nbsp);/g, (match) => named[match] || match)
-}
-
-function normalizeWhitespace(text) {
-  return text.replace(/\s+/g, ' ').trim()
-}
-
-function stripHtml(html) {
-  return normalizeWhitespace(decodeHtmlEntities((html || '').replace(/<[^>]+>/g, ' ')))
-}
-
-function isLowValueParagraph(text) {
-  const lower = text.toLowerCase()
-
-  // Filter common Medium end-of-article boilerplate snippets.
-  const lowValuePhrases = [
-    'already have an account',
-    'sign up for',
-    'discover more from medium',
-    'read more from',
-    'member-only story',
-    'follow me on',
-    'thanks for reading',
-  ]
-
-  return lowValuePhrases.some((phrase) => lower.includes(phrase))
-}
-
-function htmlToParagraphs(html) {
-  if (!html) return []
-
-  const text = sanitizeHtml(decodeHtmlEntities(html), {
-    allowedTags: [],
-    allowedAttributes: {},
-  }).replace(/\u00a0/g, ' ')
-
-  return text
-    .split(/\n{2,}/)
-    .map((part) => normalizeWhitespace(part))
-    .filter(Boolean)
-    .filter((part) => !isLowValueParagraph(part))
-}
-
-function buildParagraphExcerpt(paragraphs, maxChars, maxParagraphs) {
-  const selected = []
-  let usedChars = 0
-
-  for (const paragraph of paragraphs) {
-    if (selected.length >= maxParagraphs || usedChars >= maxChars) {
-      break
-    }
-
-    const remaining = maxChars - usedChars
-    if (paragraph.length <= remaining) {
-      selected.push(paragraph)
-      usedChars += paragraph.length + 2
-      continue
-    }
-
-    selected.push(truncateAtWord(paragraph, remaining))
-    usedChars = maxChars
-    break
-  }
-
-  return selected.join('\n\n')
 }
 
 function stripCdata(value) {
@@ -124,40 +113,308 @@ function stripCdata(value) {
   return cdataMatch ? cdataMatch[1] : value
 }
 
-function extractTagValue(xmlChunk, tagName) {
-  const tagPattern = new RegExp(
+function extractTagValues(xmlChunk, tagName) {
+  const pattern = new RegExp(
     `<${escapeRegExp(tagName)}(?:\\s[^>]*)?>([\\s\\S]*?)<\\/${escapeRegExp(tagName)}>`,
-    'i'
+    'gi'
   )
-  const match = xmlChunk.match(tagPattern)
-  return match ? stripCdata(match[1]).trim() : ''
+  return [...xmlChunk.matchAll(pattern)].map((m) => stripCdata(m[1].trim()).trim())
+}
+
+function extractTagValue(xmlChunk, tagName) {
+  return extractTagValues(xmlChunk, tagName)[0] || ''
 }
 
 function canonicalizeMediumUrl(urlValue) {
   if (!urlValue) return ''
-
   try {
     const parsed = new URL(urlValue)
     parsed.search = ''
     parsed.hash = ''
     return parsed.toString().replace(/\/$/, '')
   } catch {
-    return String(urlValue)
-      .trim()
-      .replace(/[#?].*$/, '')
-      .replace(/\/$/, '')
+    return String(urlValue).trim().replace(/[#?].*$/, '').replace(/\/$/, '')
   }
 }
 
-function slugFromUrl(urlValue) {
-  try {
-    const parsed = new URL(urlValue)
-    const segments = parsed.pathname.split('/').filter(Boolean)
-    const lastSegment = segments[segments.length - 1] || 'medium-post'
-    return lastSegment.replace(/-[a-f0-9]{8,}$/i, '')
-  } catch {
-    return 'medium-post'
+function parseMediumFeed(xmlText) {
+  const items = []
+  for (const match of xmlText.matchAll(/<item>([\s\S]*?)<\/item>/gi)) {
+    const itemXml = match[1]
+    const title = normalizeWhitespace(decodeHtmlEntities(extractTagValue(itemXml, 'title')))
+    const url = canonicalizeMediumUrl(decodeHtmlEntities(extractTagValue(itemXml, 'link')))
+    const html = extractTagValue(itemXml, 'content:encoded') || extractTagValue(itemXml, 'description')
+    const categories = extractTagValues(itemXml, 'category').map((c) => decodeHtmlEntities(c))
+    if (title && url) {
+      items.push({
+        title,
+        url,
+        publishedAt: extractTagValue(itemXml, 'pubDate') || new Date().toUTCString(),
+        html,
+        categories,
+      })
+    }
   }
+  return items
+}
+
+// ---------------------------------------------------------------------------
+// Article shaping
+// ---------------------------------------------------------------------------
+
+function formatDate(dateValue) {
+  const parsed = new Date(dateValue)
+  return Number.isNaN(parsed.getTime())
+    ? new Date().toISOString().slice(0, 10)
+    : parsed.toISOString().slice(0, 10)
+}
+
+function splitTitle(fullTitle) {
+  const index = fullTitle.indexOf(': ')
+  if (index < 0) return { title: fullTitle, subtitle: '' }
+  return { title: fullTitle.slice(0, index).trim(), subtitle: fullTitle.slice(index + 2).trim() }
+}
+
+function isLowValue(block) {
+  const lower = (block.text || '').toLowerCase()
+  return LOW_VALUE_PHRASES.some((phrase) => lower.includes(phrase))
+}
+
+/** Group blocks into sections that each start with a level-2 heading. */
+function toSections(blocks) {
+  const sections = [{ heading: null, blocks: [] }]
+  for (const block of blocks) {
+    if (block.type === 'heading' && block.level === 2) {
+      sections.push({ heading: block, blocks: [] })
+    } else {
+      sections[sections.length - 1].blocks.push(block)
+    }
+  }
+  return sections.filter((section) => section.heading || section.blocks.length > 0)
+}
+
+function sectionTextLength(section) {
+  return section.blocks.reduce((sum, block) => sum + (block.text || '').length, 0)
+}
+
+function classifyTopics(title, bodyText, categories) {
+  const haystackTitle = ` ${title.toLowerCase()} `
+  const haystackBody = ` ${bodyText.toLowerCase()} `
+  const scored = TOPICS.map(({ tag, terms }) => {
+    let score = 0
+    for (const term of terms) {
+      const pattern = new RegExp(`\\b${escapeRegExp(term)}`, 'g')
+      score += (haystackTitle.match(pattern) || []).length * 6
+      score += (haystackBody.match(pattern) || []).length
+    }
+    if (categories.some((c) => looseKey(c) === looseKey(tag))) score += 10
+    return { tag, score }
+  })
+  return scored
+    .filter((t) => t.score >= 4)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, MAX_TAGS)
+    .map((t) => t.tag)
+}
+
+/**
+ * Turn a feed item into the pieces of a summary post. Pure: image URLs are
+ * still remote here; `localizeImages` rewrites them afterwards.
+ */
+function shapeArticle(item) {
+  let blocks = htmlToBlocks(item.html).filter((block) => !isLowValue(block))
+  const allText = blocks.map((block) => block.text || '').join(' ')
+
+  // 1. Medium repeats the title (often with a subtitle) as the first heading.
+  let fullTitle = item.title
+  const first = blocks[0]
+  if (first && first.type === 'heading' && looseKey(first.text).startsWith(looseKey(item.title))) {
+    fullTitle = first.text.replace(/\s+/g, ' ').trim()
+    blocks = blocks.slice(1)
+  }
+
+  // 2. An all-italic first paragraph is the article's dek (standfirst).
+  let dek = ''
+  if (blocks[0] && blocks[0].type === 'paragraph' && blocks[0].onlyEmphasis) {
+    dek = normalizeWhitespace(blocks[0].text)
+    blocks = blocks.slice(1)
+  }
+
+  // 3. Hero image: the first figure anywhere in the article.
+  const heroBlock = blocks.find((block) => block.type === 'image')
+
+  // 4. Pick whole sections until the budget is spent.
+  const sections = toSections(blocks)
+  const chosen = []
+  let used = 0
+  let images = 0
+
+  const pushBlock = (block, into) => {
+    if (block.type === 'image') {
+      if (block === heroBlock || images >= INLINE_IMAGE_LIMIT) return
+      images += 1
+    }
+    into.push(block)
+  }
+
+  for (let i = 0; i < sections.length; i += 1) {
+    const section = sections[i]
+    const length = sectionTextLength(section)
+    const isFirstContent = chosen.length === 0
+    const isSummaryLike =
+      section.heading && SUMMARY_SECTION_NAMES.includes(looseKey(section.heading.text))
+
+    if (!isFirstContent && used + length > BLOG_BODY_CHAR_LIMIT) break
+
+    const out = { heading: section.heading, blocks: [] }
+    for (const block of section.blocks) {
+      const blockLength = (block.text || '').length
+      // Inside an oversized first section, stop at a paragraph boundary.
+      if (
+        isFirstContent &&
+        !isSummaryLike &&
+        out.blocks.some((b) => b.type !== 'image') &&
+        used + blockLength > BLOG_BODY_CHAR_LIMIT
+      ) {
+        break
+      }
+      pushBlock(block, out.blocks)
+      used += blockLength
+    }
+    chosen.push(out)
+    // A preamble on its own is too thin; always include the first headed section.
+    if (!section.heading) continue
+    if (used >= BLOG_BODY_CHAR_LIMIT) break
+  }
+
+  const chosenHeadings = new Set(chosen.map((s) => s.heading).filter(Boolean))
+  const moreSections = sections
+    .filter((s) => s.heading && !chosenHeadings.has(s.heading) && !OUTLINE_SKIP.includes(looseKey(s.heading.text)))
+    .map((s) => s.heading.text)
+
+  // 5. Excerpt: the dek, else the first real paragraph, cut at a sentence.
+  const firstParagraph = chosen
+    .flatMap((s) => s.blocks)
+    .find((b) => b.type === 'paragraph' && (b.text || '').length > 60)
+  const excerpt = truncateAtSentence(dek || (firstParagraph && firstParagraph.text) || item.title, EXCERPT_CHAR_LIMIT)
+
+  const words = countWords(allText)
+
+  return {
+    fullTitle,
+    dek,
+    heroBlock,
+    sections: chosen,
+    moreSections,
+    excerpt,
+    readingTime: Math.max(1, Math.round(words / WORDS_PER_MINUTE)),
+    tags: classifyTopics(fullTitle, allText, item.categories || []),
+  }
+}
+
+function renderBody(sections, mediumUrl, title = '') {
+  const parts = []
+  for (const section of sections) {
+    if (section.heading) parts.push(`## ${section.heading.markdown}`)
+    for (const block of section.blocks) {
+      if (block.type === 'heading') {
+        parts.push(`### ${block.markdown}`)
+      } else if (block.type === 'image') {
+        const alt = block.alt || block.caption || (section.heading ? `Figure: ${section.heading.text}` : `Figure from ${title}`)
+        parts.push(`![${alt.replace(/[[\]]/g, '')}](${block.src})`)
+        if (block.caption) parts.push(`*${block.caption}*`)
+      } else {
+        parts.push(block.markdown)
+      }
+    }
+  }
+  parts.push(`*This is a summary. [Read the full article on Medium](${mediumUrl}).*`)
+  return `${parts.join('\n\n')}\n`
+}
+
+// ---------------------------------------------------------------------------
+// Images
+// ---------------------------------------------------------------------------
+
+const EXTENSION_BY_TYPE = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/gif': 'gif',
+  'image/webp': 'webp',
+  'image/svg+xml': 'svg',
+}
+
+async function downloadImage(src, slug) {
+  const hash = crypto.createHash('sha1').update(src).digest('hex').slice(0, 10)
+  const dir = path.join(BLOG_IMAGE_DIR, slug)
+  const existing = fs.existsSync(dir) ? fs.readdirSync(dir).find((name) => name.startsWith(hash)) : null
+  if (existing) return `/images/blog/${slug}/${existing}`
+
+  const response = await fetch(src, { headers: { 'user-agent': 'site-medium-sync' } })
+  if (!response.ok) throw new Error(`${response.status} for ${src}`)
+  const type = (response.headers.get('content-type') || '').split(';')[0].trim()
+  const ext = EXTENSION_BY_TYPE[type] || path.extname(new URL(src).pathname).slice(1) || 'img'
+  const bytes = Buffer.from(await response.arrayBuffer())
+  fs.mkdirSync(dir, { recursive: true })
+  const fileName = `${hash}.${ext}`
+  fs.writeFileSync(path.join(dir, fileName), bytes)
+  return `/images/blog/${slug}/${fileName}`
+}
+
+/** Rewrite every image block to a local copy; drop ones that fail. */
+async function localizeImages(shaped, slug) {
+  if (!DOWNLOAD_IMAGES) {
+    shaped.heroBlock = undefined
+    for (const section of shaped.sections) {
+      section.blocks = section.blocks.filter((b) => b.type !== 'image')
+    }
+    return
+  }
+
+  const localize = async (block) => {
+    try {
+      block.src = await downloadImage(block.src, slug)
+      return true
+    } catch (error) {
+      console.warn(`  ! image skipped (${error.message})`)
+      return false
+    }
+  }
+
+  if (shaped.heroBlock && !(await localize(shaped.heroBlock))) shaped.heroBlock = undefined
+  for (const section of shaped.sections) {
+    const kept = []
+    for (const block of section.blocks) {
+      if (block.type !== 'image' || (await localize(block))) kept.push(block)
+    }
+    section.blocks = kept
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Existing posts
+// ---------------------------------------------------------------------------
+
+function readExistingBlogPosts() {
+  const posts = []
+  if (fs.existsSync(BLOG_CONTENT_DIR)) {
+    for (const fileName of fs.readdirSync(BLOG_CONTENT_DIR).filter((n) => n.endsWith('.md'))) {
+      const filePath = path.join(BLOG_CONTENT_DIR, fileName)
+      const raw = fs.readFileSync(filePath, 'utf8')
+      const parsed = matter(raw)
+      posts.push({
+        slug: fileName.replace(/\.md$/, ''),
+        filePath,
+        data: parsed.data,
+        title: [parsed.data.title, parsed.data.subtitle].filter(Boolean).join(': '),
+        excerpt: String(parsed.data.excerpt || ''),
+        date: String(parsed.data.date || ''),
+        mediumUrl: canonicalizeMediumUrl(parsed.data.mediumUrl),
+        managed: parsed.data.source === 'medium' || raw.includes(LEGACY_AUTO_SYNC_MARKER),
+      })
+    }
+  }
+  return posts
 }
 
 function slugifyTitle(title) {
@@ -166,126 +423,6 @@ function slugifyTitle(title) {
     .replace(/&/g, ' and ')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
-    .replace(/-{2,}/g, '-')
-}
-
-function truncateAtWord(value, maxLength) {
-  const normalized = normalizeWhitespace(value || '')
-  if (normalized.length <= maxLength) return normalized
-
-  const slice = normalized.slice(0, maxLength + 1)
-  const lastSpace = slice.lastIndexOf(' ')
-  const trimmed = lastSpace > 0 ? slice.slice(0, lastSpace) : slice.slice(0, maxLength)
-  return `${trimmed.trim()}...`
-}
-
-function yamlQuote(value) {
-  return `"${String(value).replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`
-}
-
-function formatDate(dateValue) {
-  const parsed = new Date(dateValue)
-  if (Number.isNaN(parsed.getTime())) {
-    return new Date().toISOString().slice(0, 10)
-  }
-  return parsed.toISOString().slice(0, 10)
-}
-
-function parseMediumFeed(xmlText) {
-  const items = []
-  const itemPattern = /<item>([\s\S]*?)<\/item>/gi
-  let match = itemPattern.exec(xmlText)
-
-  while (match) {
-    const itemXml = match[1]
-    const title = decodeHtmlEntities(extractTagValue(itemXml, 'title')).trim()
-    const link = canonicalizeMediumUrl(decodeHtmlEntities(extractTagValue(itemXml, 'link')))
-    const pubDate = extractTagValue(itemXml, 'pubDate')
-    const descriptionHtml = extractTagValue(itemXml, 'description')
-    const contentHtml = extractTagValue(itemXml, 'content:encoded')
-
-    const summarySource = contentHtml || descriptionHtml
-    const paragraphs = htmlToParagraphs(summarySource)
-    const summary = truncateAtWord(paragraphs.join(' ') || stripHtml(summarySource), 620)
-    const articleBody = buildParagraphExcerpt(
-      paragraphs,
-      BLOG_BODY_CHAR_LIMIT,
-      BLOG_BODY_PARAGRAPH_LIMIT
-    )
-
-    if (title && link) {
-      items.push({
-        // Keep title exactly as Medium provides it (entity-decoded + trimmed).
-        title,
-        url: link,
-        publishedAt: pubDate || new Date().toUTCString(),
-        summary,
-        articleBody,
-      })
-    }
-
-    match = itemPattern.exec(xmlText)
-  }
-
-  return items
-}
-
-function readExistingBlogPosts() {
-  if (!fs.existsSync(BLOG_CONTENT_DIR)) {
-    return {
-      knownSlugs: new Set(),
-      knownMediumUrls: new Set(),
-      postByMediumUrl: new Map(),
-      posts: [],
-    }
-  }
-
-  const files = fs
-    .readdirSync(BLOG_CONTENT_DIR)
-    .filter((name) => name.endsWith('.md'))
-
-  const posts = []
-  const knownSlugs = new Set()
-  const knownMediumUrls = new Set()
-
-  for (const fileName of files) {
-    const slug = fileName.replace(/\.md$/, '')
-    const fullPath = path.join(BLOG_CONTENT_DIR, fileName)
-    const fileContents = fs.readFileSync(fullPath, 'utf8')
-    const parsed = matter(fileContents)
-    const mediumUrl = canonicalizeMediumUrl(parsed.data.mediumUrl)
-    const isAutoSynced = fileContents.includes(AUTO_SYNC_MARKER)
-
-    knownSlugs.add(slug)
-    if (mediumUrl) {
-      knownMediumUrls.add(mediumUrl)
-    }
-
-    const post = {
-      slug,
-      title: String(parsed.data.title || slug),
-      excerpt: String(parsed.data.excerpt || ''),
-      date: String(parsed.data.date || new Date().toISOString().slice(0, 10)),
-      mediumUrl,
-      filePath: fullPath,
-      isAutoSynced,
-    }
-    posts.push(post)
-  }
-
-  const postByMediumUrl = new Map()
-  for (const post of posts) {
-    if (post.mediumUrl) {
-      postByMediumUrl.set(post.mediumUrl, post)
-    }
-  }
-
-  return {
-    knownSlugs,
-    knownMediumUrls,
-    postByMediumUrl,
-    posts,
-  }
 }
 
 function ensureUniqueSlug(baseSlug, knownSlugs) {
@@ -299,85 +436,83 @@ function ensureUniqueSlug(baseSlug, knownSlugs) {
   return candidate
 }
 
-function buildBlogMarkdown(article) {
-  const date = formatDate(article.publishedAt)
-  const excerpt = truncateAtWord(
-    article.summary || article.articleBody || `Published on Medium: ${article.title}`,
-    EXCERPT_CHAR_LIMIT
-  )
-  const body = article.articleBody || truncateAtWord(article.summary || excerpt, BLOG_BODY_CHAR_LIMIT)
+async function buildPostFile(item, slug, existing) {
+  const shaped = shapeArticle(item)
+  await localizeImages(shaped, slug)
 
-  return [
-    '---',
-    `title: ${yamlQuote(article.title)}`,
-    `date: ${yamlQuote(date)}`,
-    `excerpt: ${yamlQuote(excerpt)}`,
-    `mediumUrl: ${yamlQuote(article.url)}`,
-    '---',
-    '',
-    AUTO_SYNC_MARKER,
-    '',
-    '## Summary',
-    '',
-    body,
-    '',
-    '## Continue Reading',
-    '',
-    `Read the full article on [Medium](${article.url}).`,
-    '',
-  ].join('\n')
+  const pinned = new Set(Array.isArray(existing?.data?.pinned) ? existing.data.pinned : [])
+  const fullTitle = pinned.has('title')
+    ? [existing.data.title, existing.data.subtitle].filter(Boolean).join(': ')
+    : shaped.fullTitle
+  const { title, subtitle } = splitTitle(fullTitle)
+
+  const data = {
+    title,
+    ...(subtitle ? { subtitle } : {}),
+    date: formatDate(item.publishedAt),
+    excerpt: pinned.has('excerpt') ? existing.data.excerpt : shaped.excerpt,
+    ...(shaped.dek ? { dek: shaped.dek } : {}),
+    mediumUrl: item.url,
+    ...(shaped.heroBlock
+      ? { heroImage: shaped.heroBlock.src, heroAlt: shaped.heroBlock.alt || shaped.heroBlock.caption || title }
+      : {}),
+    tags: pinned.has('tags') ? existing.data.tags : shaped.tags,
+    readingTime: shaped.readingTime,
+    ...(shaped.moreSections.length ? { moreSections: shaped.moreSections } : {}),
+    source: 'medium',
+    ...(pinned.size ? { pinned: [...pinned] } : {}),
+  }
+
+  return { markdown: matter.stringify(renderBody(shaped.sections, item.url, title), data), data }
 }
+
+// ---------------------------------------------------------------------------
+// Homepage selection
+// ---------------------------------------------------------------------------
 
 function scoreArticle(post) {
   const now = Date.now()
   const published = new Date(post.date)
   const publishedTime = Number.isNaN(published.getTime()) ? now : published.getTime()
   const daysOld = Math.max(0, (now - publishedTime) / (1000 * 60 * 60 * 24))
-
-  // Up to 45 points for recency (within ~45 days gets strongest boost).
   const recencyScore = Math.max(0, 45 - daysOld)
   const text = `${post.title} ${post.excerpt}`.toLowerCase()
 
   let relevanceScore = 0
   const hits = []
   for (const { keyword, weight } of RELEVANCE_KEYWORDS) {
-    if (text.includes(keyword)) {
+    if (new RegExp(`\\b${keyword}\\b`).test(text)) {
       relevanceScore += weight
       hits.push(keyword)
     }
   }
 
   const titleClarityScore = Math.min(12, Math.floor(post.title.length / 8))
-  const totalScore = recencyScore + relevanceScore + titleClarityScore
-
   return {
     ...post,
-    score: Number(totalScore.toFixed(2)),
+    score: Number((recencyScore + relevanceScore + titleClarityScore).toFixed(2)),
     keywordHits: hits,
   }
 }
 
 function selectHomepageArticles(posts, limit) {
-  const ranked = posts
+  return posts
     .filter((post) => post.mediumUrl)
     .map(scoreArticle)
-    .sort((a, b) => {
-      if (b.score !== a.score) return b.score - a.score
-      return new Date(b.date).getTime() - new Date(a.date).getTime()
-    })
-
-  return ranked.slice(0, limit).map((post) => ({
-    title: post.title,
-    url: post.mediumUrl,
-    slug: post.slug,
-    date: post.date,
-    excerpt: post.excerpt,
-    score: post.score,
-    reason:
-      post.keywordHits.length > 0
-        ? `Recent and aligned to ${post.keywordHits.join(', ')} themes`
-        : 'Recent post with strong relevance',
-  }))
+    .sort((a, b) => b.score - a.score || new Date(b.date).getTime() - new Date(a.date).getTime())
+    .slice(0, limit)
+    .map((post) => ({
+      title: post.title,
+      url: post.mediumUrl,
+      slug: post.slug,
+      date: post.date,
+      excerpt: post.excerpt,
+      score: post.score,
+      reason:
+        post.keywordHits.length > 0
+          ? `Recent and aligned to ${post.keywordHits.join(', ')} themes`
+          : 'Recent post with strong relevance',
+    }))
 }
 
 function writeHomepageData(featuredArticles) {
@@ -388,103 +523,93 @@ function writeHomepageData(featuredArticles) {
     selectionStrategy: 'recency-plus-topic-relevance',
     featuredArticles,
   }
-
   fs.writeFileSync(HOMEPAGE_DATA_FILE, `${JSON.stringify(payload, null, 2)}\n`, 'utf8')
 }
 
-async function fetchMediumArticles() {
+// ---------------------------------------------------------------------------
+// Main
+// ---------------------------------------------------------------------------
+
+async function loadFeed() {
+  if (MEDIUM_FEED_FILE) {
+    console.log(`Reading Medium feed from file: ${MEDIUM_FEED_FILE}`)
+    return fs.readFileSync(MEDIUM_FEED_FILE, 'utf8')
+  }
+  console.log(`Fetching Medium feed: ${MEDIUM_FEED_URL}`)
   const response = await fetch(MEDIUM_FEED_URL, {
     headers: {
-      'user-agent': 'tom-bohn-medium-sync-script',
+      'user-agent': 'site-medium-sync',
       accept: 'application/rss+xml, application/xml, text/xml, */*',
     },
   })
-
   if (!response.ok) {
     throw new Error(`Failed to fetch Medium feed (${response.status} ${response.statusText})`)
   }
-
-  const xmlText = await response.text()
-  return parseMediumFeed(xmlText)
+  return response.text()
 }
 
 async function main() {
-  console.log(`Fetching Medium feed: ${MEDIUM_FEED_URL}`)
-  const mediumArticles = await fetchMediumArticles()
-  console.log(`Found ${mediumArticles.length} Medium articles in feed`)
+  const items = parseMediumFeed(await loadFeed())
+  console.log(`Found ${items.length} Medium articles in feed`)
 
-  const existing = readExistingBlogPosts()
-  const createdFiles = []
-  const updatedFiles = []
+  const posts = readExistingBlogPosts()
+  const byUrl = new Map(posts.filter((p) => p.mediumUrl).map((p) => [p.mediumUrl, p]))
+  const knownSlugs = new Set(posts.map((p) => p.slug))
+  const created = []
+  const updated = []
+  const skipped = []
 
-  for (const article of mediumArticles) {
-    const canonicalUrl = canonicalizeMediumUrl(article.url)
-    if (!canonicalUrl) {
+  for (const item of items) {
+    const existing = byUrl.get(item.url)
+
+    if (existing && !existing.managed && !ADOPT_MANUAL) {
+      skipped.push(existing.slug)
       continue
     }
 
-    const existingPost = existing.postByMediumUrl.get(canonicalUrl)
-    if (existingPost) {
-      if (REFRESH_AUTO_SYNCED && existingPost.isAutoSynced) {
-        fs.writeFileSync(existingPost.filePath, buildBlogMarkdown(article), 'utf8')
-        existingPost.title = article.title
-        existingPost.excerpt = truncateAtWord(article.summary, EXCERPT_CHAR_LIMIT)
-        existingPost.date = formatDate(article.publishedAt)
-        updatedFiles.push(path.relative(WORKSPACE_ROOT, existingPost.filePath))
-      }
-      continue
+    const slug = existing
+      ? existing.slug
+      : ensureUniqueSlug(slugifyTitle(item.title) || 'medium-post', knownSlugs)
+    const filePath = existing ? existing.filePath : path.join(BLOG_CONTENT_DIR, `${slug}.md`)
+
+    // Adopting a hand-written post: keep its curated title and excerpt.
+    if (existing && !existing.managed) {
+      existing.data.pinned = Array.from(new Set([...(existing.data.pinned || []), 'title', 'excerpt']))
     }
 
-    const generatedSlug =
-      slugifyTitle(article.title) || slugifyTitle(slugFromUrl(article.url)) || 'medium-post'
-    const slug = ensureUniqueSlug(generatedSlug, existing.knownSlugs)
-    const filePath = path.join(BLOG_CONTENT_DIR, `${slug}.md`)
-    const markdown = buildBlogMarkdown(article)
-
+    console.log(`${existing ? 'Refreshing' : 'Creating'} ${slug}`)
+    const { markdown, data } = await buildPostFile(item, slug, existing)
     fs.writeFileSync(filePath, markdown, 'utf8')
-    existing.knownMediumUrls.add(canonicalUrl)
-    const createdPost = {
-      slug,
-      title: article.title,
-      excerpt: truncateAtWord(article.summary, EXCERPT_CHAR_LIMIT),
-      date: formatDate(article.publishedAt),
-      mediumUrl: canonicalUrl,
-      filePath,
-      isAutoSynced: true,
+
+    const record = { slug, filePath, title: [data.title, data.subtitle].filter(Boolean).join(': '), excerpt: data.excerpt, date: data.date, mediumUrl: item.url }
+    if (existing) {
+      Object.assign(existing, record, { managed: true })
+      updated.push(slug)
+    } else {
+      posts.push({ ...record, managed: true, data })
+      created.push(slug)
     }
-    existing.posts.push(createdPost)
-    existing.postByMediumUrl.set(canonicalUrl, createdPost)
-    createdFiles.push(path.relative(WORKSPACE_ROOT, filePath))
   }
 
-  const featuredArticles = selectHomepageArticles(existing.posts, HOMEPAGE_ARTICLE_LIMIT)
+  const featuredArticles = selectHomepageArticles(posts, HOMEPAGE_ARTICLE_LIMIT)
   writeHomepageData(featuredArticles)
 
-  if (createdFiles.length > 0) {
-    console.log(`Created ${createdFiles.length} missing blog post(s):`)
-    for (const fileName of createdFiles) {
-      console.log(`- ${fileName}`)
-    }
+  if (created.length) console.log(`Created ${created.length}: ${created.join(', ')}`)
+  if (updated.length) console.log(`Refreshed ${updated.length}: ${updated.join(', ')}`)
+  if (skipped.length) {
+    console.log(
+      `Left ${skipped.length} hand-written post(s) alone (set MEDIUM_ADOPT_MANUAL=true to convert): ${skipped.join(', ')}`
+    )
   }
-
-  if (updatedFiles.length > 0) {
-    console.log(`Updated ${updatedFiles.length} existing auto-synced blog post(s):`)
-    for (const fileName of updatedFiles) {
-      console.log(`- ${fileName}`)
-    }
-  }
-
-  if (createdFiles.length === 0 && updatedFiles.length === 0) {
-    console.log('No missing or refreshable Medium posts detected. Blog content is already in sync.')
-  }
-
-  console.log('Updated homepage Medium article data:')
-  for (const article of featuredArticles) {
-    console.log(`- ${article.title} (${article.score})`)
-  }
+  console.log('Homepage featured articles:')
+  for (const article of featuredArticles) console.log(`- ${article.title} (${article.score})`)
 }
 
-main().catch((error) => {
-  console.error(`Medium sync failed: ${error.message}`)
-  process.exit(1)
-})
+if (require.main === module) {
+  main().catch((error) => {
+    console.error(`Medium sync failed: ${error.message}`)
+    process.exit(1)
+  })
+}
+
+module.exports = { parseMediumFeed, shapeArticle, renderBody, splitTitle }

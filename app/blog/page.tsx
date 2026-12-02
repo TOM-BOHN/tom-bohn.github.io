@@ -1,17 +1,32 @@
-import Link from 'next/link'
 import type { Metadata } from 'next'
 import { getBlogPosts } from '@/lib/blog'
-import { FaMedium } from 'react-icons/fa'
 import { PageShell } from '@/components/PageShell'
 import { PageHeader } from '@/components/PageHeader'
-import { ScrollReveal } from '@/components/ScrollReveal'
+import { BlogIndex, type BlogCard } from '@/components/blog/BlogIndex'
 
 export const metadata: Metadata = {
   title: 'Blog',
+  description:
+    'Long-form writing on data products, data governance, technical writing, and engineering leadership.',
 }
 
 export default async function Blog() {
   const posts = await getBlogPosts()
+
+  // Only ship what the cards need to the client (not the rendered HTML).
+  const cards: BlogCard[] = posts.map((post) => ({
+    slug: post.slug,
+    title: post.title,
+    subtitle: post.subtitle,
+    date: post.date,
+    excerpt: post.excerpt,
+    mediumUrl: post.mediumUrl,
+    heroImage: post.heroImage,
+    heroAlt: post.heroAlt,
+    tags: post.tags,
+    fullReadingTimeMinutes: post.fullReadingTimeMinutes,
+    readingTimeMinutes: post.readingTimeMinutes,
+  }))
 
   return (
     <PageShell>
@@ -20,77 +35,13 @@ export default async function Blog() {
         description="Long-form writing on data products, data governance, technical writing, and engineering leadership. Posts are synced from Medium; each one here is a summary that links to the full article."
       />
 
-      {posts.length === 0 ? (
+      {cards.length === 0 ? (
         <div className="text-center py-12 glass-card rounded-xl fade-in-up fade-in-up-delay-1">
           <p className="text-text-secondary mb-4">No blog posts yet.</p>
-          <p className="text-text-secondary text-sm">
-            Check back soon for new content!
-          </p>
+          <p className="text-text-secondary text-sm">Check back soon for new content!</p>
         </div>
       ) : (
-        <div className="space-y-8">
-          {posts.map((post, index) => (
-            <ScrollReveal key={post.slug} delayMs={Math.min(index, 4) * 80}>
-              <article
-                className="glass-card rounded-xl p-6 hover:border-accent transition-all"
-              >
-                <div className="flex items-start justify-between gap-4 mb-2">
-                  <Link href={`/blog/${post.slug}/`} className="flex-1">
-                    {post.title.includes(':') ? (
-                      <div>
-                        <h2 className="text-2xl font-semibold mb-1 text-text-primary hover:text-accent transition-colors">
-                          {post.title.split(':')[0]}
-                        </h2>
-                        <p className="text-lg text-text-secondary font-medium">
-                          {post.title.split(':').slice(1).join(':').trim()}
-                        </p>
-                      </div>
-                    ) : (
-                      <h2 className="text-2xl font-semibold mb-2 text-text-primary hover:text-accent transition-colors">
-                        {post.title}
-                      </h2>
-                    )}
-                  </Link>
-                  {post.mediumUrl && (
-                    <a
-                      href={post.mediumUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="shrink-0 p-2 hover:bg-bg-primary rounded-sm transition-colors"
-                      title="Read on Medium"
-                      aria-label="Read on Medium"
-                    >
-                      <FaMedium className="w-5 h-5 text-text-secondary hover:text-accent-orange transition-colors" />
-                    </a>
-                  )}
-                </div>
-                <p className="text-text-secondary text-sm mb-4 flex items-center gap-2">
-                  <span>
-                    {new Date(post.date).toLocaleDateString('en-US', {
-                      year: 'numeric',
-                      month: 'long',
-                      day: 'numeric',
-                    })}
-                  </span>
-                  <span aria-hidden="true">&middot;</span>
-                  <span>{post.readingTimeMinutes} min read</span>
-                </p>
-                <p className="text-text-secondary leading-loose">
-                  {post.excerpt}
-                </p>
-                <Link
-                  href={`/blog/${post.slug}/`}
-                  className="inline-flex items-center gap-2 mt-4 text-link hover:text-link-hover font-semibold group"
-                >
-                  Read more
-                  <svg className="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                  </svg>
-                </Link>
-              </article>
-            </ScrollReveal>
-          ))}
-        </div>
+        <BlogIndex posts={cards} />
       )}
     </PageShell>
   )

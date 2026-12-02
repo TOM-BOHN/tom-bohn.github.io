@@ -1,16 +1,18 @@
 'use client'
 
-import type { ProjectTheme } from '@/lib/projects'
+import type { ProjectPageCard, ProjectTheme } from '@/lib/projects'
 import { ProjectTheme as ProjectThemeComponent } from './ProjectTheme'
 
 interface ProjectsSectionProps {
   themes: ProjectTheme[]
+  pagesByTheme: Record<string, ProjectPageCard[]>
   expandedThemes: Set<string>
   onToggleTheme: (id: string) => void
 }
 
 export function ProjectsSection({
   themes,
+  pagesByTheme,
   expandedThemes,
   onToggleTheme,
 }: ProjectsSectionProps) {
@@ -31,6 +33,7 @@ export function ProjectsSection({
         <ProjectThemeComponent
           key={theme.id}
           theme={theme}
+          pages={pagesByTheme[theme.id] || []}
           isExpanded={expandedThemes.has(theme.id)}
           onToggle={() => onToggleTheme(theme.id)}
         />

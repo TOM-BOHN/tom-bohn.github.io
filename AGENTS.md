@@ -18,7 +18,8 @@ Personal site: Next.js 16 App Router, React 19, TypeScript, Tailwind CSS **4**, 
 | Shared chrome | `PageShell`, `PageHeader`, `ExpandCollapseControls` | Prefer these over copying stars/nebula + ⟩ TITLE blocks |
 | Data loaders | `lib/` | Thin JSON/Markdown loaders; shared `lib/json.ts` `readJsonFile` |
 | Site JSON | `data/` | Hub, learning, links, projects, v2me, badges, Medium homepage |
-| Blog posts | `content/blog/` | Markdown + frontmatter; sync via `npm run sync:medium` |
+| Blog posts | `content/blog/` | Markdown + frontmatter; sync via `npm run sync:medium` (images → `public/images/blog/<slug>/`) |
+| Project pages | `content/projects/` | Child pages at `/projects/<slug>/`; archived images/screenshots in `public/images/projects/<slug>/` via `npm run projects:archive` (see `content/projects/README.md`) |
 | Scripts | `scripts/` | Medium, icons/OG, badge pipelines; shared helpers in `scripts/_shared/` |
 | Static assets | `public/` | Icons, images, badges, education |
 
@@ -27,7 +28,7 @@ Personal site: Next.js 16 App Router, React 19, TypeScript, Tailwind CSS **4**, 
 - Certifications & learning → `data/learning/learning.json` (+ `getLearningData()` in `lib/hub.ts`)
 - Hub → `data/hub/hub.json`
 - Links → `data/links.json`
-- Projects → `data/projects.json` (themes + artifacts)
+- Projects → `data/projects.json` (themes + artifacts); per-project case studies → `content/projects/<slug>.md` (`theme:` matches a theme id)
 - V2ME → `data/v2me.json` (`vision` is an **object** `{ id, title, description }`; legacy string vision is migrated on load)
 - There is no live `data/certifications.json` / `lib/certifications.ts` — removed as dead code
 
@@ -62,4 +63,6 @@ Current temporary ignores (each must stay linked to an open issue):
 
 - Reuse `PageShell` + `PageHeader` for page chrome.
 - Reuse `ExpandCollapseControls` for expand/collapse button pairs.
+- Format content dates with `formatContentDate` (`lib/dates.ts`); `new Date('YYYY-MM-DD').toLocaleDateString()` shows the previous day in US time zones.
+- Detail pages (blog post, project) pass `titleAsLabel` to `PageHeader` so their own title is the page's only `<h1>`.
 - Prefer types from `lib/*` over re-declaring the same interfaces in components.

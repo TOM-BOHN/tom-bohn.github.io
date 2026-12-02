@@ -18,11 +18,12 @@ function sanitizeBlogHtml(unsafeHtml: string): string {
     allowedAttributes: {
       ...sanitizeHtml.defaults.allowedAttributes,
       a: ['href', 'name', 'target', 'rel'],
-      img: ['src', 'alt', 'title', 'width', 'height'],
+      img: ['src', 'alt', 'title', 'width', 'height', 'loading', 'decoding'],
     },
     allowedSchemes: ['http', 'https', 'mailto'],
     transformTags: {
       a: sanitizeHtml.simpleTransform('a', { rel: 'noopener noreferrer' }, true),
+      img: sanitizeHtml.simpleTransform('img', { loading: 'lazy', decoding: 'async' }, true),
     },
   })
 }
@@ -43,12 +44,40 @@ function resolvePostPath(slug: string): string | null {
 
 export interface BlogPost {
   slug: string
+  /** Headline (text before the first ": " when no explicit subtitle is set). */
   title: string
+  subtitle?: string
+  /** Medium's standfirst, shown as the article lead when present. */
+  dek?: string
   date: string
   excerpt: string
   content: string
   mediumUrl?: string
+  heroImage?: string
+  heroAlt?: string
+  tags: string[]
+  /** Reading time of the summary rendered on this site. */
   readingTimeMinutes: number
+  /** Reading time of the full article on Medium, when known. */
+  fullReadingTimeMinutes?: number
+  /** Section headings of the full article not included in the summary. */
+  moreSections: string[]
+}
+
+/** Headline + subtitle, e.g. for <title> and share text. */
+export function fullPostTitle(post: Pick<BlogPost, 'title' | 'subtitle'>): string {
+  return post.subtitle ? `${post.title}: ${post.subtitle}` : post.title
+}
+
+function splitTitle(raw: string, subtitle?: string): { title: string; subtitle?: string } {
+  if (subtitle) return { title: raw, subtitle }
+  const index = raw.indexOf(': ')
+  if (index < 0) return { title: raw }
+  return { title: raw.slice(0, index), subtitle: raw.slice(index + 2) }
+}
+
+function stringList(value: unknown): string[] {
+  return Array.isArray(value) ? value.map(String).filter(Boolean) : []
 }
 
 // Average adult silent-reading speed. Used to estimate a "X min read" label
@@ -71,14 +100,24 @@ async function parsePostFile(slug: string, fullPath: string): Promise<BlogPost> 
   const excerpt =
     data.excerpt || content.split('\n\n')[0].substring(0, 200) + '...'
 
+  const { title, subtitle } = splitTitle(String(data.title || slug), data.subtitle)
+  const fullReadingTime = Number(data.readingTime)
+
   return {
     slug,
-    title: data.title || slug,
-    date: data.date || new Date().toISOString(),
+    title,
+    subtitle,
+    dek: data.dek ? String(data.dek) : undefined,
+    date: String(data.date || new Date().toISOString().slice(0, 10)),
     excerpt,
     content: contentHtml,
     mediumUrl: data.mediumUrl,
+    heroImage: data.heroImage ? String(data.heroImage) : undefined,
+    heroAlt: data.heroAlt ? String(data.heroAlt) : undefined,
+    tags: stringList(data.tags),
     readingTimeMinutes: estimateReadingTimeMinutes(contentHtml),
+    fullReadingTimeMinutes: Number.isFinite(fullReadingTime) && fullReadingTime > 0 ? fullReadingTime : undefined,
+    moreSections: stringList(data.moreSections),
   }
 }
 

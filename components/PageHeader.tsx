@@ -9,6 +9,11 @@ interface PageHeaderProps {
   spacing?: 'default' | 'compact'
   /** When false, skip the monospace RoleTypewriter line (rare). */
   showRoleTypewriter?: boolean
+  /**
+   * Render the ⟩ TITLE as a non-heading label. Use on detail pages (a blog
+   * post, a project) whose own title should be the page's single <h1>.
+   */
+  titleAsLabel?: boolean
   children?: ReactNode
 }
 
@@ -22,8 +27,10 @@ export function PageHeader({
   actions,
   spacing = 'default',
   showRoleTypewriter = true,
+  titleAsLabel = false,
   children,
 }: PageHeaderProps) {
+  const TitleTag = titleAsLabel ? 'p' : 'h1'
   const marginClass = spacing === 'compact' ? 'mb-8' : 'mb-12'
 
   return (
@@ -36,10 +43,10 @@ export function PageHeader({
       <div
         className={`flex items-center ${actions ? 'justify-between mb-3' : 'mb-4'}`}
       >
-        <h1 className="text-2xl font-semibold text-text-primary font-mono flex items-center gap-3">
-          <span className="text-accent-orange">{'⟩'}</span>
+        <TitleTag className="text-2xl font-semibold text-text-primary font-mono flex items-center gap-3">
+          <span className="text-accent-orange" aria-hidden="true">{'⟩'}</span>
           {title}
-        </h1>
+        </TitleTag>
         {actions && <div className="page-header-actions">{actions}</div>}
       </div>
       {description && (
