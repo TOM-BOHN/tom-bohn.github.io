@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import { APPLET_LINK_CLASS } from './linkStyles'
 
 type NowListeningShow = {
   id: string
@@ -225,7 +226,7 @@ export function NowListeningApplet() {
                 {link === '#' ? (
                   <span>{title}</span>
                 ) : (
-                  <a href={link} target="_blank" rel="noopener noreferrer">
+                  <a href={link} target="_blank" rel="noopener noreferrer" className={APPLET_LINK_CLASS}>
                     {title}
                   </a>
                 )}
