@@ -65,6 +65,8 @@ const PUBLISHERS: Record<string, string> = {
   'tsia.com': 'TSIA',
   'youtube.com': 'YouTube',
   'medium.com': 'Medium',
+  'salesforce.com': 'Salesforce',
+  'salesforce.vidyard.com': 'Salesforce Video',
 }
 
 function publisherOf(url: string): string {

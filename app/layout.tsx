@@ -81,7 +81,7 @@ const CONTENT_SECURITY_POLICY = [
   "style-src 'self' 'unsafe-inline'",
   // Project pages embed publisher figures from these hosts (keep in sync with
   // FIGURE_HOSTS in lib/projectPages.ts).
-  "img-src 'self' data: https://images.credly.com https://res.cloudinary.com https://engineering.salesforce.com https://prod-or-s3-cdssf-storage.s3.us-west-2.amazonaws.com",
+  "img-src 'self' data: https://images.credly.com https://res.cloudinary.com https://engineering.salesforce.com https://www.salesforce.com https://prod-or-s3-cdssf-storage.s3.us-west-2.amazonaws.com",
   "font-src 'self' data:",
   "connect-src 'self' https://api.allorigins.win https://api.open-meteo.com https://abacus.jasoncameron.dev",
   "frame-src https://w.soundcloud.com",
