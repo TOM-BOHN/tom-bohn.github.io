@@ -45,15 +45,22 @@ Use this workflow when the user asks to sync Medium articles, add new Medium pos
 
 - Do not manually hardcode Medium article URLs on the homepage.
 - Homepage Medium links should come from `data/medium-homepage.json`.
-- Blog pages created from sync must include frontmatter with:
-  - `title`
-  - `date`
-  - `excerpt`
-  - `mediumUrl`
-- Never re-sync or overwrite a blog post that no longer contains the auto-sync
-  marker ("This post is synced automatically from Medium...") — its absence means
-  a human has manually rewritten that post, and `sync-medium-content.js` already
-  skips refreshing it. Don't "fix" this by forcing a resync or restoring the marker.
+- Synced posts are marked with `source: medium` in frontmatter (the old in-body
+  "This post is synced automatically from Medium..." sentence is still recognized).
+  Frontmatter written by the sync: `title`, `subtitle`, `dek`, `date`, `excerpt`,
+  `mediumUrl`, `heroImage`, `heroAlt`, `tags`, `readingTime` (full article, minutes),
+  `moreSections` (headings not in the summary), `source`, `pinned`.
+- The summary body keeps Medium's structure (`##`/`###` headings, lists, bold/italic,
+  links, up to 2 figures) and stops on a whole section or paragraph, never mid-sentence.
+- Images are downloaded to `public/images/blog/<slug>/` (the CSP only allows
+  same-origin images, and local copies outlive Medium). Commit them with the post.
+- `pinned: [title, excerpt, tags]` keeps hand-edited fields across re-syncs. To
+  hand-tune a synced post's headline or excerpt, edit it and add the field to `pinned`.
+- Never re-sync or overwrite a post that has neither `source: medium` nor the legacy
+  marker: it was written by hand, and the script skips it. Only convert such posts
+  with `MEDIUM_ADOPT_MANUAL=true` when the user explicitly asks (their title and
+  excerpt get pinned automatically).
+- Offline / test runs: `MEDIUM_FEED_FILE=path/to/feed.xml npm run sync:medium`.
 - Homepage featured-article selection is driven by a recency + topic-relevance
   score (see `scripts/blog/sync-medium-content.js`), not sync order. A newly
   synced post may not appear in the homepage's top 3 if it scores lower than
