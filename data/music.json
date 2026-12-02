@@ -1,0 +1,40 @@
+{
+  "description": "Vibe Tunes sidebar applet (Xanga theme). One track is picked at random per visit; visitors can switch tracks or reshuffle. `url` is any SoundCloud track URL the embed widget accepts (soundcloud.com permalink or api.soundcloud.com/tracks/<id>). `link` is the public page shown as the 'open on SoundCloud' link.",
+  "tracks": [
+    {
+      "id": "first-breath-after-coma",
+      "title": "First Breath After Coma",
+      "artist": "Explosions In The Sky",
+      "url": "https://api.soundcloud.com/tracks/615199650",
+      "link": "https://soundcloud.com/explosionsinthesky/sets/the-earth-is-not-a-cold-dead-1"
+    },
+    {
+      "id": "the-only-moment-we-were-alone",
+      "title": "The Only Moment We Were Alone",
+      "artist": "Explosions In The Sky",
+      "url": "https://api.soundcloud.com/tracks/615199158",
+      "link": "https://soundcloud.com/explosionsinthesky/sets/the-earth-is-not-a-cold-dead-1"
+    },
+    {
+      "id": "six-days-at-the-bottom-of-the-ocean",
+      "title": "Six Days at the Bottom of the Ocean",
+      "artist": "Explosions In The Sky",
+      "url": "https://api.soundcloud.com/tracks/615199182",
+      "link": "https://soundcloud.com/explosionsinthesky/sets/the-earth-is-not-a-cold-dead-1"
+    },
+    {
+      "id": "memorial",
+      "title": "Memorial",
+      "artist": "Explosions In The Sky",
+      "url": "https://api.soundcloud.com/tracks/615198852",
+      "link": "https://soundcloud.com/explosionsinthesky/sets/the-earth-is-not-a-cold-dead-1"
+    },
+    {
+      "id": "your-hand-in-mine",
+      "title": "Your Hand in Mine",
+      "artist": "Explosions In The Sky",
+      "url": "https://api.soundcloud.com/tracks/615199284",
+      "link": "https://soundcloud.com/explosionsinthesky/sets/the-earth-is-not-a-cold-dead-1"
+    }
+  ]
+}
