@@ -7,7 +7,7 @@ Build and data scripts for content sync and badge/credential processing.
 | Folder | Purpose |
 |--------|---------|
 | `blog/` | Medium → `content/blog/` + `public/images/blog/` + homepage featured articles (`npm run sync:medium`) |
-| `projects/` | Archive images/screenshots for `content/projects/*.md` into `public/images/projects/` (`npm run projects:archive`) |
+| `projects/` | Archive images/screenshots for `content/projects/*.md` into `public/images/projects/` (`npm run projects:archive`); private full-text backups of cited sources into git-ignored `archive/sources/` plus Internet Archive snapshots (`npm run projects:sources`) |
 | `icons/` | Favicon / PWA PNG generation (`npm run generate:icons`) |
 | `og-image/` | Open Graph image generation (`npm run generate:og-image`) |
 | `credly-badge/` | Credly badge extract / process / organize (`npm run badges:credly`) |

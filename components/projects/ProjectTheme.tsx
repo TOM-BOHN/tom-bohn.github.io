@@ -96,6 +96,10 @@ export function ProjectTheme({ theme, pages = [], isExpanded: controlledExpanded
                       src={page.hero}
                       alt=""
                       loading="lazy"
+                      referrerPolicy="no-referrer"
+                      onError={(event) => {
+                        event.currentTarget.style.display = 'none'
+                      }}
                       className="h-20 w-28 shrink-0 rounded-md border border-border object-cover bg-bg-secondary"
                     />
                   )}

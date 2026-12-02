@@ -32,3 +32,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# private source archive (full-text copies of third-party pages; never publish)
+/archive/

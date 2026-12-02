@@ -3,6 +3,7 @@ import path from 'path'
 import matter from 'gray-matter'
 import { remark } from 'remark'
 import html from 'remark-html'
+import gfm from 'remark-gfm'
 import sanitizeHtml from 'sanitize-html'
 
 /**
@@ -28,6 +29,32 @@ export interface ProjectLink {
   url: string
   /** Set when the original is gone; the page then labels the link as offline. */
   offline?: boolean
+  /** A durable copy (e.g. a web.archive.org snapshot) shown beside the link. */
+  archived?: string
+}
+
+/**
+ * Hosts a page may embed figures from (also allowed in the CSP's img-src in
+ * app/layout.tsx). Figures are embedded from the publisher, not copied here:
+ * they are the publisher's images, credited and linked to their source.
+ */
+export const FIGURE_HOSTS = [
+  'res.cloudinary.com', // Trailhead
+  'engineering.salesforce.com',
+  'prod-or-s3-cdssf-storage.s3.us-west-2.amazonaws.com', // Salesforce Help
+] as const
+
+export interface ProjectFigure {
+  id: string
+  src: string
+  alt: string
+  caption?: string
+  /** Who published it, e.g. "Trailhead". */
+  credit: string
+  /** The page the figure comes from. */
+  source?: string
+  /** Archived copy of that page, taken from the matching `links` entry. */
+  archived?: string
 }
 
 export interface ArchivedAsset {
@@ -54,6 +81,9 @@ export interface ProjectPage {
   related: { label: string; href: string }[]
   hero?: string
   heroAlt?: string
+  /** Set when the hero is an embedded publisher figure (credited on the page). */
+  heroFigure?: ProjectFigure
+  figures: ProjectFigure[]
   /** Archived images and screenshots, newest capture first. */
   archive: ArchivedAsset[]
   contentHtml: string
@@ -85,8 +115,47 @@ function asList<T>(value: unknown, map: (item: Record<string, unknown>) => T | n
     .filter((item): item is T => item !== null)
 }
 
+const escapeHtml = (value: string) =>
+  value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+
+function isFigureHost(url: string): boolean {
+  try {
+    const { protocol, hostname } = new URL(url)
+    return protocol === 'https:' && (FIGURE_HOSTS as readonly string[]).includes(hostname)
+  } catch {
+    return false
+  }
+}
+
+function figureHtml(figure: ProjectFigure): string {
+  const credit = figure.source
+    ? `<a href="${escapeHtml(figure.source)}" target="_blank" rel="noopener noreferrer">${escapeHtml(figure.credit)}</a>`
+    : escapeHtml(figure.credit)
+  const archived = figure.archived
+    ? ` <a href="${escapeHtml(figure.archived)}" target="_blank" rel="noopener noreferrer">See the archived source</a>.`
+    : ''
+  return [
+    '<figure class="project-figure" data-figure>',
+    `<img src="${escapeHtml(figure.src)}" alt="${escapeHtml(figure.alt)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">`,
+    `<p class="project-figure-missing">This image is no longer available from ${escapeHtml(figure.credit)}.${archived}</p>`,
+    '<figcaption>',
+    figure.caption ? `<span>${escapeHtml(figure.caption)}</span>` : '',
+    `<span class="project-figure-credit">Image: ${credit}</span>`,
+    '</figcaption>',
+    '</figure>',
+  ].join('')
+}
+
+/** Replace `{{figure:id}}` paragraphs (after sanitizing) with figure markup. */
+function insertFigures(htmlText: string, figures: ProjectFigure[]): string {
+  return htmlText.replace(/<p>\{\{figure:([a-z0-9-]+)\}\}<\/p>/g, (_, id: string) => {
+    const figure = figures.find((f) => f.id === id)
+    return figure ? figureHtml(figure) : ''
+  })
+}
+
 async function renderMarkdown(markdown: string): Promise<string> {
-  const processed = await remark().use(html).process(markdown)
+  const processed = await remark().use(gfm).use(html).process(markdown)
   return sanitizeHtml(processed.toString(), {
     allowedTags: sanitizeHtml.defaults.allowedTags.concat(['img', 'h2']),
     allowedAttributes: {
@@ -109,6 +178,33 @@ async function parseProject(fileName: string): Promise<ProjectPage | null> {
   const archive = readManifest(slug)
   const firstImage = archive.find((asset) => asset.kind === 'image') || archive[0]
 
+  const links: ProjectLink[] = asList(data.links, (l) =>
+    l.url
+      ? {
+          label: String(l.label || l.url),
+          url: String(l.url),
+          offline: l.offline === true,
+          ...(typeof l.archived === 'string' && /^https:\/\//.test(l.archived) ? { archived: l.archived } : {}),
+        }
+      : null
+  )
+
+  const figures: ProjectFigure[] = asList(data.figures, (f) => {
+    const src = String(f.src || '')
+    if (!f.id || !isFigureHost(src)) return null
+    const source = f.source ? String(f.source) : undefined
+    return {
+      id: String(f.id),
+      src,
+      alt: String(f.alt || f.caption || ''),
+      caption: f.caption ? String(f.caption) : undefined,
+      credit: String(f.credit || new URL(src).hostname),
+      source,
+      archived: links.find((l) => l.url === source)?.archived,
+    }
+  })
+  const heroFigure = data.heroFigure ? figures.find((f) => f.id === String(data.heroFigure)) : undefined
+
   return {
     slug,
     title: String(data.title || slug),
@@ -119,16 +215,16 @@ async function parseProject(fileName: string): Promise<ProjectPage | null> {
     start: data.start ? String(data.start) : undefined,
     end: data.end ? String(data.end) : undefined,
     stack: Array.isArray(data.stack) ? data.stack.map(String) : [],
-    links: asList(data.links, (l) =>
-      l.url ? { label: String(l.label || l.url), url: String(l.url), offline: l.offline === true } : null
-    ),
+    links,
     related: asList(data.related, (r) =>
       r.href ? { label: String(r.label || r.href), href: String(r.href) } : null
     ),
-    hero: data.hero ? String(data.hero) : firstImage?.src,
-    heroAlt: data.heroAlt ? String(data.heroAlt) : firstImage?.caption,
+    hero: heroFigure?.src ?? (data.hero ? String(data.hero) : firstImage?.src),
+    heroAlt: heroFigure?.alt ?? (data.heroAlt ? String(data.heroAlt) : firstImage?.caption),
+    heroFigure,
+    figures,
     archive,
-    contentHtml: await renderMarkdown(content),
+    contentHtml: insertFigures(await renderMarkdown(content), figures),
   }
 }
 
