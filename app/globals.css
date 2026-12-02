@@ -970,6 +970,17 @@ html[data-theme="xanga"] body ::-webkit-scrollbar-thumb:hover {
   padding-top: 0.15rem;
 }
 
+.blog-outline-compact {
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.blog-outline-compact li::before {
+  font-size: 0.75rem;
+  padding-top: 0.1rem;
+}
+
 .post-nav-card {
   display: flex;
   flex-direction: column;
