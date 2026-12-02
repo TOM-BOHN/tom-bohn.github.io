@@ -16,9 +16,10 @@ data/
 ├── hub/
 │   └── hub.json            # Hub sections and links
 ├── links.json              # Links page categories
-├── projects.json           # Projects themes + artifacts
+├── projects.json           # Projects themes + artifacts (case studies: content/projects/*.md)
 ├── v2me.json               # V2ME framework data
-└── medium-homepage.json    # Featured Medium articles for the homepage
+├── music.json              # Xanga "Vibe Tunes" SoundCloud playlist
+└── medium-homepage.json    # Featured Medium articles for the homepage (written by npm run sync:medium)
 ```
 
 Learning / certifications content lives in `data/learning/learning.json` (not a top-level `certifications.json`).

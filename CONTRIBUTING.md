@@ -29,6 +29,14 @@ npm run build
 - **Content**: Markdown (remark / react-markdown) with sanitize-html
 - **Drag & Drop**: @dnd-kit (V2ME)
 - **Fonts**: Next.js font optimization (Open Sans)
+- **Tooling**: ESLint 10, `playwright-core` + Puppeteer (screenshots / source capture), sharp (images)
+
+## Code conventions
+
+- Reuse `PageShell` + `PageHeader` for page chrome and `ExpandCollapseControls` for expand/collapse pairs.
+- Detail pages (blog post, project) pass `titleAsLabel` to `PageHeader` so their own title is the only `<h1>`.
+- Format content dates with `formatContentDate` (`lib/dates.ts`); `new Date('YYYY-MM-DD').toLocaleDateString()` shows the previous day in US time zones.
+- Prefer types exported from `lib/*` over re-declaring interfaces in components.
 
 ## Branching
 
@@ -44,11 +52,13 @@ Dependabot also targets `sandbox`. If an upgrade fails `npm run build`, open a `
 tom-bohn.github.io/
 ├── app/                  # App Router pages (about, blog, certifications, contact, hub, links, projects, v2me)
 ├── components/           # Feature folders + shared PageShell / PageHeader / ExpandCollapseControls
-├── lib/                  # JSON/Markdown loaders (blog, hub/learning, links, projects, v2me, json helper)
-├── data/                 # Site JSON (hub, learning, links, projects, v2me, badges, medium-homepage)
-├── content/blog/         # Markdown posts
-├── scripts/              # Medium sync, icons/OG, badge pipelines (+ scripts/_shared helpers)
-├── public/               # Static assets
+├── lib/                  # JSON/Markdown loaders (blog, projectPages, hub/learning, links, projects, v2me) + helpers (json, dates, urls)
+├── data/                 # Site JSON (hub, learning, links, projects, v2me, music, badges, medium-homepage)
+├── content/blog/         # Markdown posts (<slug>.md)
+├── content/projects/     # Project case-study pages (<slug>.md → /projects/<slug>/)
+├── scripts/              # Medium sync, project archiving, icons/OG, badge pipelines (+ scripts/_shared helpers)
+├── public/               # Static assets (blog/project images under public/images/)
+├── archive/              # Private source backups (git-ignored; never commit)
 └── .github/              # deploy + promote-sandbox-to-main workflows, dependabot.yml
 ```
 
@@ -56,13 +66,15 @@ tom-bohn.github.io/
 
 ### Blog Posts
 
-- Create markdown in `content/blog/` as `YYYY-MM-DD-title.md`
-- Frontmatter: `title`, `date`, `excerpt`, optional `mediumUrl`
-- Or sync from Medium: `npm run sync:medium`
+- Usually synced from Medium: `npm run sync:medium` (see `scripts/blog/README.md`). Synced posts carry `source: medium` and are refreshed on every run; add a field name to `pinned:` to keep a hand edit (e.g. `pinned: [title, excerpt]`).
+- Hand-written posts: create `content/blog/<slug>.md` (the filename is the URL slug). Frontmatter: `title`, `date` (`YYYY-MM-DD`), `excerpt`; optional `subtitle`, `dek`, `mediumUrl`, `heroImage`, `heroAlt`, `tags`, `readingTime`, `moreSections`. The sync never overwrites a post without `source: medium`.
+- `tags` drive the topic chips and the `/blog?topic=` filter. Put post images in `public/images/blog/<slug>/` (the CSP doesn't allow Medium's image CDN).
 
 ### Projects
 
 Edit `data/projects.json` (theme → artifacts structure). Legacy flat arrays are ignored by the loader.
+
+Case-study pages live in `content/projects/<slug>.md` and render at `/projects/<slug>/`, listed under the theme whose `id` matches their `theme:`. Frontmatter, figures, archiving and source backups are documented in [`content/projects/README.md`](./content/projects/README.md); the end-to-end workflow for building a page from public links is `.cursor/skills/project-page-archive/SKILL.md`.
 
 ### Links
 
@@ -84,6 +96,10 @@ See `scripts/README.md` and each folder’s `INSTRUCTIONS.md`.
 ### Hub
 
 Edit `data/hub/hub.json`.
+
+### Xanga mode
+
+Applets are registered in `components/xanga/applets/registry.tsx`. The Vibe Tunes playlist is `data/music.json` (`tracks[]` with `id`, `title`, `artist`, SoundCloud `url`, and public `link`); one track is picked at random per visit.
 
 ### V2ME
 
@@ -116,7 +132,9 @@ When a page's content changes (new sections, new actions), re-check its intro ag
 
 | Script | Purpose |
 |--------|---------|
-| `npm run sync:medium` | Import missing Medium posts + refresh homepage featured links |
+| `npm run sync:medium` | Import/refresh Medium posts (+ images) and homepage featured links |
+| `npm run projects:archive` | Capture images/screenshots for project pages into `public/images/projects/<slug>/` |
+| `npm run projects:sources` | Private full-text backups of cited sources into git-ignored `archive/sources/` + Internet Archive snapshots |
 | `npm run generate:icons` | Rebuild favicon / PWA PNGs |
 | `npm run generate:og-image` | Rebuild Open Graph image |
 | `npm run badges:credly` | Credly badge pipeline |
