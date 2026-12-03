@@ -79,6 +79,41 @@ interface BrandConfig extends Brand {
   match: string[]
 }
 
+/** Shared frame for the site's own page icons: 24px stroke icons, like components/ui/icons. */
+function SitePageIcon({ className, d }: { className?: string; d: string }) {
+  return (
+    <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={d} />
+    </svg>
+  )
+}
+
+/** The blog: a page with the site's ⟩ prompt and a line of text. */
+function BlogPageIcon({ className }: { className?: string }) {
+  return (
+    <SitePageIcon
+      className={className}
+      d="M6 3h8l5 5v12a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1zM14 3v5h5M8.5 12l2.5 2-2.5 2M13 16h3.5"
+    />
+  )
+}
+
+/** Learning: a mortarboard with its tassel. */
+function LearningPageIcon({ className }: { className?: string }) {
+  return (
+    <SitePageIcon className={className} d="M12 4L2 9l10 5 10-5-10-5zM6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5M22 9v6" />
+  )
+}
+
+/**
+ * Pages on this site, matched by exact link id (keyword matching would catch
+ * any "blog" or "learning" link). Theme colors, so they read as the site's own.
+ */
+const SITE_PAGE_BRANDS: Record<string, Brand> = {
+  blog: { IconComponent: BlogPageIcon, color: 'var(--on-accent)', bgColor: 'var(--accent)' },
+  'learning-page': { IconComponent: LearningPageIcon, color: 'var(--on-accent)', bgColor: 'var(--accent)' },
+}
+
 function AccredibleIcon({ className }: { className?: string }) {
   return (
     <svg className={className} fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -202,6 +237,7 @@ const MATCHERS = [...BRANDS]
 
 /** The brand for a link, or undefined to fall back to a letter avatar. */
 export function findBrand(id: string, title: string): Brand | undefined {
+  if (Object.hasOwn(SITE_PAGE_BRANDS, id)) return SITE_PAGE_BRANDS[id]
   const haystack = `${id} ${title}`.toLowerCase()
   return MATCHERS.find(({ patterns }) => patterns.some((pattern) => pattern.test(haystack)))?.brand
 }
