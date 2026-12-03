@@ -13,7 +13,8 @@ export function PageShell({ children }: PageShellProps) {
       <div className="stars-bg" aria-hidden="true" />
       <div className="nebula-bg" aria-hidden="true" />
 
-      <div className="container mx-auto px-4 py-12 relative z-10">
+      {/* pb keeps the last card or line of text clear of the footer on every page. */}
+      <div className="container mx-auto pt-8 pb-20 relative z-10">
         <div className="max-w-6xl mx-auto">{children}</div>
       </div>
     </>

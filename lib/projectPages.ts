@@ -22,7 +22,7 @@ import sanitizeHtml from 'sanitize-html'
 const projectsDirectory = path.join(process.cwd(), 'content/projects')
 const archiveRoot = path.join(process.cwd(), 'public/images/projects')
 
-export type ProjectStatus = 'active' | 'shipped' | 'archived' | 'retired'
+export type ProjectStatus = 'active' | 'shipped' | 'archived' | 'retired' | 'completed'
 
 export interface ProjectLink {
   label: string

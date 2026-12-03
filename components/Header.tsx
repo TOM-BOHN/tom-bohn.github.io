@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useTheme, type Theme } from './ThemeProvider'
 import { useXangaLayoutOptional } from '@/components/xanga/XangaLayoutContext'
+import { NAV_SECTIONS, isActivePath } from '@/lib/nav'
 
 export function ThemeIcon({ theme }: { theme: Theme }) {
   if (theme === 'light') {
@@ -151,53 +152,7 @@ function ThemeMenu({ theme, setTheme }: { theme: Theme; setTheme: (t: Theme) => 
   )
 }
 
-type NavItem = { href: string; label: string }
-type NavSection = {
-  id: string
-  /** Shown as a divider label in the mobile menu (desktop uses a bar). */
-  label?: string
-  /** VIP sections show a lock + "VIP" hover badge (VIP + Beta program). */
-  vip?: boolean
-  items: NavItem[]
-}
-
-// Header menu, grouped into sections on the bar:
-// core pages | open reference pages | VIP + Beta pages.
-const navSections: NavSection[] = [
-  {
-    id: 'main',
-    items: [
-      { href: '/', label: 'Home' },
-      { href: '/about', label: 'About' },
-      { href: '/blog', label: 'Blog' },
-      { href: '/contact', label: 'Contact' },
-    ],
-  },
-  {
-    id: 'explore',
-    label: 'Explore',
-    items: [
-      { href: '/hub', label: 'Hub' },
-      { href: '/links', label: 'Links' },
-      { href: '/certifications', label: 'Learning' },
-    ],
-  },
-  {
-    id: 'vip',
-    label: 'VIP',
-    vip: true,
-    items: [
-      { href: '/v2me', label: 'V2ME' },
-      { href: '/projects', label: 'Projects' },
-    ],
-  },
-]
-
 const VIP_TITLE = 'VIP + Beta content'
-
-function isActivePath(pathname: string | null, href: string) {
-  return pathname === href || (href !== '/' && Boolean(pathname?.startsWith(href)))
-}
 
 // Lock icon component for VIP items
 function LockIcon({ className }: { className?: string }) {
@@ -325,7 +280,7 @@ export function Header() {
               THOMASLBOHN.COM
             </Link>
             <div className="hidden lg:flex items-center space-x-5 xl:space-x-6">
-              {navSections.map((section, index) => (
+              {NAV_SECTIONS.map((section, index) => (
                 <Fragment key={section.id}>
                   {index > 0 && <div className="h-4 w-px bg-border" aria-hidden="true" />}
                   {section.items.map((item) => (
@@ -369,7 +324,7 @@ export function Header() {
         >
           <div className="min-h-0 overflow-hidden">
             <div className="flex flex-col gap-3 pb-2">
-              {navSections.map((section, index) => (
+              {NAV_SECTIONS.map((section, index) => (
                 <Fragment key={section.id}>
                   {index > 0 && (
                     <div className="flex items-center gap-2">
