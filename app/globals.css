@@ -640,7 +640,7 @@ html[data-theme="xanga"] body .xanga-shell .xanga-main-content [role="group"][ar
 
 /* Home theme card switcher: muted outline on the unselected modes (the
    selected one keeps its primary fill). */
-html[data-theme="xanga"] body .xanga-shell .xanga-main-content button.theme-mode-option:not([class*="bg-btn-"]) {
+html[data-theme="xanga"] body .xanga-shell .xanga-main-content .theme-mode-group {
   border: 1px solid rgba(95, 162, 206, 0.35) !important;
 }
 
@@ -755,16 +755,21 @@ html[data-theme="xanga"] body ::-webkit-scrollbar-thumb:hover {
   border-color: var(--accent-light);
 }
 
-/* Utility classes */
+/* Utility classes. Only the side padding is set here: this rule is
+   unlayered, so a `padding` shorthand would override Tailwind's py-*
+   utilities and leave pages flush against the footer. */
 .container {
   max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 1rem;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1rem;
+  padding-right: 1rem;
 }
 
 @media (min-width: 768px) {
   .container {
-    padding: 0 2rem;
+    padding-left: 2rem;
+    padding-right: 2rem;
   }
 }
 
@@ -981,6 +986,36 @@ html[data-theme="xanga"] body ::-webkit-scrollbar-thumb:hover {
   text-transform: uppercase;
   color: var(--text-secondary);
   border-bottom-width: 2px;
+}
+
+/* Results tables (5-6 columns) on phones: tighter cells so most fit the
+   column, and a visible scrollbar for the ones
+   that still scroll sideways (display: block + overflow-x above). */
+@media (max-width: 639px) {
+  .blog-content table {
+    font-size: 0.8125rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+  .blog-content th,
+  .blog-content td {
+    padding: 0.5rem 0.5rem;
+  }
+  .blog-content th:first-child,
+  .blog-content td:first-child {
+    padding-left: 0;
+  }
+  .blog-content th {
+    font-size: 0.625rem;
+    letter-spacing: 0.03em;
+  }
+  .blog-content table::-webkit-scrollbar {
+    height: 6px;
+  }
+  .blog-content table::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 3px;
+  }
 }
 
 /* Project pages: figures embedded from their publisher, with credit. */
@@ -1432,6 +1467,14 @@ html[data-theme="xanga"] body ::-webkit-scrollbar-thumb:hover {
   transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   box-shadow: 0 4px 20px rgba(var(--btn-primary-shadow-rgb), 0.4);
   text-decoration: none;
+}
+
+/* In-content size (primaryButtonClass): 40px tall, same height as the
+   secondary outline button, same corners and gradient as the hero CTA. */
+.gradient-btn.gradient-btn-compact {
+  padding: 8px 16px;
+  font-size: 0.875rem;
+  box-shadow: 0 2px 12px rgba(var(--btn-primary-shadow-rgb), 0.3);
 }
 
 .gradient-btn:hover {

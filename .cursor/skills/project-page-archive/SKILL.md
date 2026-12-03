@@ -58,8 +58,8 @@ Three layers per source:
 
 | Command | What it does |
 |---|---|
-| `npm run projects:sources -- <slug>` | Private capture of every `links:` URL, using installed Chrome via `playwright-core`. Text-unchanged sources are skipped. |
-| `… -- <slug> --link-archives` | Also writes the newest Internet Archive snapshot into each link's `archived:` field (fills empty ones, upgrades older ones). |
+| `npm run projects:sources -- <slug>` | Private capture of every third-party `links:` URL, using installed Chrome via `playwright-core`. Text-unchanged sources are skipped. Links to your own repos (`github.com/TOM-BOHN/…`) are listed but skipped: you control them, and `npm run projects:ds` already saves their files. |
+| `… -- <slug> --link-archives` | Also writes the newest Internet Archive snapshot into each link's `archived:` field (fills empty ones, upgrades older ones). Never on your own repos: it removes any `archived:` there. |
 | `… -- --no-wayback` | Skip all Internet Archive calls (fast, offline-ish reruns). |
 | `… -- <slug> --force` | Re-capture even when the text is unchanged (after fixing the capture code). Same-day reruns replace that day's folder. |
 | `npm run projects:archive -- <slug>` | Copies `archive:` images (the user's own, or local files) into `public/images/projects/<slug>/` for the page's Archive gallery. |

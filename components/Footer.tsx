@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { FaGithub, FaLinkedin, FaEnvelope, FaRss } from 'react-icons/fa'
 import { SiMedium } from 'react-icons/si'
 import { RSS_PATH, SITE } from '@/lib/site'
+import { NAV_SECTIONS } from '@/lib/nav'
 import { SmartLink } from '@/components/ui/SmartLink'
 
 const SOCIAL = [
@@ -17,8 +18,20 @@ export function Footer() {
     <footer className="border-t border-border bg-bg-secondary py-8 mt-auto">
       <div className="container mx-auto px-4 max-w-7xl">
         <div className="text-text-secondary text-sm">
-          {/* First row: Icons centered */}
-          <div className="flex items-center justify-center gap-6 mb-4">
+          {/* Every page, so long pages and the mobile layout don't need a trip back to the header. */}
+          <nav aria-label="Site pages" className="mb-5">
+            <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+              {NAV_SECTIONS.flatMap((section) => section.items).map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className="text-text-secondary hover:text-accent-orange transition-colors">
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          {/* Profiles and feed */}
+          <div className="flex items-center justify-center gap-6 mb-4" aria-label="Profiles and feed" role="group">
             <Link
               href="/contact/"
               className="text-text-secondary hover:text-accent-orange transition-colors"
@@ -42,7 +55,7 @@ export function Footer() {
           </div>
           {/* Second row: Copyright centered */}
           <div className="text-center">
-            <p>&copy; {currentYear} Thomas Bohn. MIT License.</p>
+            <p>&copy; {currentYear} {SITE.name}. MIT License.</p>
           </div>
         </div>
       </div>

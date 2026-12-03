@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { SmartLink } from '@/components/ui/SmartLink'
 import { ArrowRightIcon } from '@/components/ui/icons'
+import { IconHeading } from '@/components/ui/IconBadge'
 
 export interface WorkCardItem {
   href: string
@@ -10,8 +11,7 @@ export interface WorkCardItem {
 
 interface WorkCardProps {
   icon: ReactNode
-  /** Classes for the icon badge background. */
-  iconClassName: string
+  iconTone: 'primary' | 'dark'
   title: string
   blurb: string
   listLabel: string
@@ -22,16 +22,13 @@ interface WorkCardProps {
 }
 
 /** Home "My work" card: icon, blurb, a short list of highlights, and calls to action. */
-export function WorkCard({ icon, iconClassName, title, blurb, listLabel, items, emptyItem, ctas }: WorkCardProps) {
+export function WorkCard({ icon, iconTone, title, blurb, listLabel, items, emptyItem, ctas }: WorkCardProps) {
   const list = items.length > 0 ? items : [emptyItem]
   return (
     <section className="glass-card rounded-xl p-8 flex flex-col">
-      <div className="flex items-center gap-4 mb-4">
-        <div className={`w-14 h-14 rounded-xl flex items-center justify-center icon-bounce shadow-lg ${iconClassName}`}>
-          {icon}
-        </div>
-        <h3 className="text-3xl font-bold text-text-primary">{title}</h3>
-      </div>
+      <IconHeading icon={icon} tone={iconTone} className="text-3xl font-bold text-text-primary">
+        {title}
+      </IconHeading>
       <p className="text-text-secondary mb-6 leading-loose">{blurb}</p>
       <div className="mb-6">
         <p className="text-sm font-semibold text-text-primary mb-3 font-mono uppercase">{listLabel}</p>

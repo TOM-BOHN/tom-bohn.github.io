@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import type { ProjectPageCard, ProjectTheme as ProjectThemeData } from '@/lib/projects'
+import { projectStatusLabel } from '@/lib/projectStatus'
 import { CollapsiblePanel } from '@/components/ui/CollapsiblePanel'
 import { ProjectArtifact } from './ProjectArtifact'
 
@@ -21,7 +22,7 @@ function ProjectCard({ page }: { page: ProjectPageCard }) {
   return (
     <Link
       href={`/projects/${page.slug}/`}
-      className="group flex w-full gap-4 rounded-lg border border-accent-orange/40 bg-bg-primary p-3 hover:border-accent-orange transition-colors"
+      className="group flex w-full flex-col gap-3 sm:flex-row sm:gap-4 rounded-lg border border-accent-orange/40 bg-bg-primary p-3 hover:border-accent-orange transition-colors"
     >
       {page.hero && (
         // eslint-disable-next-line @next/next/no-img-element
@@ -33,12 +34,12 @@ function ProjectCard({ page }: { page: ProjectPageCard }) {
           onError={(event) => {
             event.currentTarget.style.display = 'none'
           }}
-          className="h-20 w-28 shrink-0 rounded-md border border-border object-cover bg-bg-secondary"
+          className="aspect-video w-full sm:aspect-auto sm:h-20 sm:w-28 shrink-0 rounded-md border border-border object-cover bg-bg-secondary"
         />
       )}
       <span className="min-w-0">
         <span className="font-mono text-[0.7rem] uppercase tracking-widest text-accent-orange">
-          {page.status}
+          {projectStatusLabel(page.status)}
           {page.period && <span className="text-text-secondary"> · {page.period}</span>}
         </span>
         <span className="block text-lg font-semibold text-text-primary group-hover:text-accent-orange transition-colors">
@@ -58,7 +59,7 @@ export function ProjectTheme({ theme, pages = [], isExpanded, onToggle }: Projec
   ].filter(Boolean)
 
   return (
-    <section>
+    <section id={theme.id} className="scroll-mt-24">
       <CollapsiblePanel
         title={theme.title}
         isExpanded={isExpanded}

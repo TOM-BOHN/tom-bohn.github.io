@@ -1,17 +1,19 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { figureHtml, getProjectPage, getProjectPages, type ProjectPage } from '@/lib/projectPages'
+import { figureHtml, getProjectPage, getProjectPages } from '@/lib/projectPages'
 import { getProjects } from '@/lib/projects'
+import { projectStatusLabel } from '@/lib/projectStatus'
 import { PageShell } from '@/components/PageShell'
 import { PageHeader } from '@/components/PageHeader'
-import { formatContentDate, formatPeriod } from '@/lib/dates'
-import { hostOf, publisherOf, waybackDate } from '@/lib/sources'
+import { formatPeriod } from '@/lib/dates'
 import { absoluteUrl, pageMetadata, PERSON_JSON_LD } from '@/lib/site'
 import { FigureFallback } from '@/components/projects/FigureFallback'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { secondaryButtonClass } from '@/components/ui/buttonStyles'
-import { ArchiveIcon, ExternalIcon, NewTabHint } from '@/components/ui/icons'
+import { ArchiveGallery } from '@/components/projects/ArchiveGallery'
+import { ProjectFacts } from '@/components/projects/ProjectFacts'
+import { SourceList } from '@/components/projects/SourceList'
 
 export const dynamicParams = false
 
@@ -35,13 +37,6 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   })
 }
 
-const STATUS_LABEL: Record<ProjectPage['status'], string> = {
-  active: 'Active',
-  shipped: 'Shipped',
-  archived: 'Archived',
-  retired: 'Retired',
-}
-
 export default async function ProjectDetailPage({ params }: { params: Params }) {
   const { slug } = await Promise.resolve(params)
   const [page, projects, allPages] = await Promise.all([getProjectPage(slug), getProjects(), getProjectPages()])
@@ -54,9 +49,10 @@ export default async function ProjectDetailPage({ params }: { params: Params }) 
   const gallery = page.archive.filter((asset) => asset.src !== page.hero)
 
   const facts: { label: string; value: string }[] = [
-    { label: 'Status', value: STATUS_LABEL[page.status] },
+    { label: 'Status', value: projectStatusLabel(page.status) },
     ...(period ? [{ label: 'Period', value: period }] : []),
     ...(page.role ? [{ label: 'Role', value: page.role }] : []),
+    ...(page.course ? [{ label: 'Course', value: page.course }] : []),
     ...(theme ? [{ label: 'Theme', value: theme.title }] : []),
   ]
 
@@ -97,6 +93,9 @@ export default async function ProjectDetailPage({ params }: { params: Params }) 
 
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
           <div className="min-w-0">
+            {/* On small screens the sidebar falls below the whole write-up, so show the key facts up front. */}
+            <ProjectFacts facts={facts} stack={page.stack} repo={page.repo} className="mb-8 lg:hidden" />
+
             {page.heroFigure ? (
               <div dangerouslySetInnerHTML={{ __html: figureHtml(page.heroFigure, { hero: true }) }} />
             ) : (
@@ -122,119 +121,12 @@ export default async function ProjectDetailPage({ params }: { params: Params }) 
               dangerouslySetInnerHTML={{ __html: page.contentHtml }}
             />
 
-            {page.links.length > 0 && (
-              <section className="mt-14" aria-labelledby="sources-heading">
-                <h2 id="sources-heading" className="text-2xl font-semibold text-text-primary mb-1">
-                  Sources
-                </h2>
-                <p className="text-sm text-text-secondary mb-5">
-                  The public material this page is based on. Each source also has a saved copy on the
-                  Internet Archive, in case the original changes or disappears.
-                </p>
-                <ol className="source-list">
-                  {page.links.map((link) => {
-                    const archivedOn = waybackDate(link.archived)
-                    return (
-                      <li key={link.url} className="source-item">
-                        <div className="min-w-0">
-                          <p className="source-publisher">{publisherOf(link.url)}</p>
-                          <p className="source-title">{link.label}</p>
-                        </div>
-                        <div className="source-actions">
-                          {link.offline ? (
-                            <span className="source-btn source-btn-disabled">Original offline</span>
-                          ) : (
-                            <a href={link.url} target="_blank" rel="noopener noreferrer" className="source-btn">
-                              Read original<span className="sr-only">: {link.label}</span>
-                              <ExternalIcon />
-                              <NewTabHint />
-                            </a>
-                          )}
-                          {link.archived && (
-                            <a
-                              href={link.archived}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="source-btn source-btn-archive"
-                              title="Saved copy on the Internet Archive (web.archive.org)"
-                            >
-                              <ArchiveIcon />
-                              {archivedOn ? `Archived ${archivedOn}` : 'Archived copy'}
-                              <span className="sr-only"> of {link.label} on the Internet Archive</span>
-                              <NewTabHint />
-                            </a>
-                          )}
-                        </div>
-                      </li>
-                    )
-                  })}
-                </ol>
-              </section>
-            )}
-
-            {gallery.length > 0 && (
-              <section className="mt-12" aria-labelledby="archive-heading">
-                <h2 id="archive-heading" className="text-xl font-semibold text-text-primary mb-1">
-                  Archive
-                </h2>
-                <p className="text-sm text-text-secondary mb-4">
-                  Images and screenshots captured into this site, so they outlive the original source.
-                </p>
-                <ul className="grid gap-4 sm:grid-cols-2">
-                  {gallery.map((asset) => (
-                    <li key={asset.sha256}>
-                      <figure className="h-full overflow-hidden rounded-xl border border-border bg-bg-secondary flex flex-col">
-                        <a href={asset.src} target="_blank" rel="noopener noreferrer" className="block bg-bg-primary">
-                          <NewTabHint />
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={asset.src}
-                            alt={asset.caption || `${asset.kind} of ${page.title}`}
-                            loading="lazy"
-                            className="w-full aspect-video object-contain"
-                          />
-                        </a>
-                        <figcaption className="p-3 text-sm text-text-secondary border-t border-border">
-                          {asset.caption && <span className="block text-text-primary">{asset.caption}</span>}
-                          <span className="font-mono text-xs">
-                            {asset.kind === 'screenshot' ? 'Screenshot' : 'Image'} · captured{' '}
-                            {formatContentDate(asset.capturedAt, 'short')}
-                            {/^https?:/.test(asset.sourceUrl) && <> · from {hostOf(asset.sourceUrl)}</>}
-                          </span>
-                        </figcaption>
-                      </figure>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
+            <SourceList links={page.links} />
+            <ArchiveGallery assets={gallery} title={page.title} />
           </div>
 
           <aside className="lg:sticky lg:top-24 self-start space-y-6 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:pr-1">
-            <dl className="glass-card rounded-xl p-5 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-              {facts.map((fact) => (
-                <div key={fact.label} className="contents">
-                  <dt className="font-mono text-xs uppercase tracking-wider text-text-secondary pt-0.5">{fact.label}</dt>
-                  <dd className="text-text-primary">{fact.value}</dd>
-                </div>
-              ))}
-            </dl>
-
-            {page.stack.length > 0 && (
-              <div className="glass-card rounded-xl p-5">
-                <h2 className="font-mono text-xs uppercase tracking-wider text-text-secondary mb-3">Stack</h2>
-                <ul className="flex flex-wrap gap-2">
-                  {page.stack.map((item) => (
-                    <li
-                      key={item}
-                      className="rounded-full border border-border px-3 py-1 text-xs font-semibold text-text-primary"
-                    >
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
+            <ProjectFacts facts={facts} stack={page.stack} repo={page.repo} className="hidden lg:block" />
 
             {siblings.length > 0 && (
               <nav className="glass-card rounded-xl p-5" aria-labelledby="siblings-heading">
@@ -270,15 +162,16 @@ export default async function ProjectDetailPage({ params }: { params: Params }) 
                     </li>
                   ))}
                 </ul>
-                {page.links.length > 0 && (
-                  <a
-                    href="#sources-heading"
-                    className="mt-4 block border-t border-border pt-3 text-sm text-text-secondary hover:text-accent-orange transition-colors"
-                  >
-                    {page.links.length} external source{page.links.length === 1 ? '' : 's'} ↓
-                  </a>
-                )}
               </nav>
+            )}
+            {page.links.length > 0 && (
+              <a
+                href="#sources-heading"
+                className="block text-sm text-text-secondary hover:text-accent-orange transition-colors px-1"
+              >
+                {page.links.length} external source{page.links.length === 1 ? '' : 's'}
+                {page.links.some((link) => link.archived) ? ', with archived copies' : ''} ↓
+              </a>
             )}
           </aside>
         </div>

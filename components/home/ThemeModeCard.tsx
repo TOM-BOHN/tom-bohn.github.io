@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useTheme } from '@/components/ThemeProvider'
 import { THEME_OPTIONS, ThemeIcon } from '@/components/Header'
+import { IconHeading } from '@/components/ui/IconBadge'
 
 const HIGHLIGHT_CLASS = 'theme-toggle-highlight'
 const HIGHLIGHT_MS = 2400
@@ -30,14 +31,15 @@ export function ThemeModeCard() {
     <div className="glass-card rounded-xl p-8 border-l-4 border-l-accent md:col-span-2">
       <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
         <div>
-          <div className="flex items-center gap-4 mb-4">
-            <div className="w-14 h-14 bg-linear-to-br from-accent/30 to-accent-orange/30 rounded-xl flex items-center justify-center text-accent-orange icon-bounce">
-              <span className="scale-150">
+          <IconHeading
+            icon={
+              <span className="scale-150 text-accent-orange">
                 <ThemeIcon theme="xanga" />
               </span>
-            </div>
-            <h3 className="text-xl font-bold text-text-primary">Try Xanga Mode</h3>
-          </div>
+            }
+          >
+            Try Xanga Mode
+          </IconHeading>
           <p className="text-text-secondary leading-relaxed mb-3">
             Xanga was a blogging community from 1999 that peaked in the mid-2000s, known for loud custom
             themes and sidebars full of widgets. Xanga mode is a nostalgic take on it: a starfield
@@ -57,11 +59,16 @@ export function ThemeModeCard() {
         </div>
 
         <div className="flex flex-col items-start gap-2 md:items-center">
-          <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary">
+          <span id="theme-mode-label" className="text-sm font-semibold text-text-secondary">
             Pick a look
           </span>
-          <div role="radiogroup" aria-label="Site theme" className="inline-flex">
-            {THEME_OPTIONS.map((option, index) => {
+          {/* Same 12px corners as the site's buttons; the chosen look uses the primary CTA color. */}
+          <div
+            role="radiogroup"
+            aria-labelledby="theme-mode-label"
+            className="theme-mode-group inline-flex gap-1 rounded-xl border border-border/60 bg-bg-secondary/40 p-1"
+          >
+            {THEME_OPTIONS.map((option) => {
               const isActive = theme === option.value
               return (
                 <button
@@ -76,12 +83,10 @@ export function ThemeModeCard() {
                       highlightHeaderToggle()
                     }
                   }}
-                  className={`theme-mode-option inline-flex h-10 items-center gap-2 border px-4 text-sm font-semibold transition-colors focus:outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                    index === 0 ? 'rounded-l-sm' : '-ml-px'
-                  } ${index === THEME_OPTIONS.length - 1 ? 'rounded-r-sm' : ''} ${
+                  className={`theme-mode-option inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-semibold transition-colors focus:outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                     isActive
-                      ? 'bg-btn-primary text-btn-primary-text border-btn-primary relative z-10'
-                      : 'border-border/60 text-text-secondary hover:bg-bg-secondary hover:text-text-primary'
+                      ? 'bg-btn-primary text-btn-primary-text shadow-sm'
+                      : 'text-text-secondary hover:bg-bg-secondary hover:text-text-primary'
                   }`}
                 >
                   <ThemeIcon theme={option.value} />

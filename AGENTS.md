@@ -6,6 +6,7 @@ Personal site: Next.js 16 App Router, React 19, TypeScript, Tailwind CSS **4**, 
 
 - PRs target **`sandbox`**, never push straight to `main`.
 - Required check: `npm run build` (static export → `out/`). `npm run lint` is informational only.
+- Project pages: `npm run projects:check` must pass (CI: `.github/workflows/project-pages.yml` on PRs touching `content/projects/`, `public/images/projects/`, `data/projects.json`, or `scripts/projects/`).
 - Promotion: merge to `sandbox` → CI may open **sandbox → main** for human review → merge to `main` deploys. Details: `.cursor/rules/sandbox-to-main-promotion.mdc`.
 - Cloud Agent build/UI screenshot process: `CLOUD.md`.
 
@@ -16,7 +17,8 @@ Personal site: Next.js 16 App Router, React 19, TypeScript, Tailwind CSS **4**, 
 | Routes | `app/` | Home, about, blog, certifications, contact, hub, links, projects, v2me |
 | UI | `components/` | Feature folders (`about/`, `blog/`, `home/`, `hub/`, `links/`, `projects/`, `v2me/`, `xanga/`) + shared chrome |
 | Shared chrome | `PageShell`, `PageHeader`, `ExpandCollapseControls` | Prefer these over copying stars/nebula + ⟩ TITLE blocks |
-| UI primitives | `components/ui/` | `CollapsiblePanel` (accessible accordion), `SmartLink` (internal vs new-tab), `BrandAvatar` (+ `lib/brands.tsx` registry), `SectionHeading`, `EmptyState`, `icons.tsx`, `buttonStyles.ts` |
+| UI primitives | `components/ui/` | `CollapsiblePanel` (accessible accordion), `SmartLink` (internal vs new-tab), `BrandAvatar` (+ `lib/brands.tsx` registry), `SectionHeading`, `IconBadge` / `IconHeading` (card icon + title), `EmptyState`, `icons.tsx`, `buttonStyles.ts` |
+| Navigation | `lib/nav.ts` | `NAV_SECTIONS` feeds the header and the footer page list; add a page there once |
 | Site identity | `lib/site.ts` | `SITE` (email, profile URLs, description, issues URL), `mailto()`, `VIP_MAILTO`, `pageMetadata()` for per-page canonical/OG (detail pages pass `image` + `type: 'article'`), `PERSON_JSON_LD`; structured data renders through `components/seo/JsonLd.tsx` |
 | Data loaders | `lib/` | Thin JSON/Markdown loaders; shared `lib/json.ts` `readJsonFile` |
 | Site JSON | `data/` | Hub, learning, links, projects, v2me, music (Xanga Vibe Tunes), badges, Medium homepage |
@@ -61,6 +63,7 @@ Current temporary ignores (each must stay linked to an open issue):
 
 - Dependabot / blocked upgrades: `.cursor/skills/dependabot-upgrade/SKILL.md` + `.cursor/rules/dependabot-upgrades.mdc`
 - Project pages from public sources (gather links → `npm run projects:sources` → figures → product-first page): `.cursor/skills/project-page-archive/SKILL.md` (also linked at `.claude/skills/`)
+- Data Science project pages from the public `MsDS-*` repos (`npm run projects:ds` → read `brief.md` → what/why/how/results page → `--publish` figures → push the archive): `.cursor/skills/ds-project-pages/SKILL.md` (also linked at `.claude/skills/`)
 - Medium blog sync workflow: `.cursor/rules/medium-blog-sync.mdc` + `npm run sync:medium`
 - Badge pipelines: `npm run badges:credly` / `badges:accredible` / `badges:trailhead` (see `scripts/README.md`)
 - Page intro copy (`PageHeader` `description`): template + 12-point rubric in `CONTRIBUTING.md` → "Page intros"; ship at 11+/12
@@ -74,6 +77,8 @@ Current temporary ignores (each must stay linked to an open issue):
 - Accordions: `CollapsiblePanel` + `useExpandedSet` (`lib/useExpandedSet.ts`); keep links and controls in its `actions` slot, never inside the toggle button.
 - New pages export `metadata = pageMetadata({ title, description, path })` so each gets its own canonical URL; don't hardcode the email or profile URLs (use `SITE`).
 - Format content dates with `formatContentDate` (`lib/dates.ts`), months/periods with `formatContentMonth` / `formatPeriod`; `new Date('YYYY-MM-DD').toLocaleDateString()` shows the previous day in US time zones.
+- Filters kept in the query string (`?topic=`, `?q=`) use `useUrlParam` / `replaceUrlParam` (`lib/useUrlParam.ts`).
+- Project status labels come from `lib/projectStatus.ts` (client-safe; `lib/projects.ts` reads files and can't be imported by client components).
 - localStorage goes through `lib/localStore.ts` (`useSyncExternalStore`-friendly); clipboard buttons use `useCopyToClipboard` with a `role="status"` message.
 - Detail pages (blog post, project) pass `titleAsLabel` to `PageHeader` so their own title is the page's only `<h1>`.
 - Prefer types from `lib/*` over re-declaring the same interfaces in components.

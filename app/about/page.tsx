@@ -1,11 +1,11 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import type { ReactNode } from 'react'
 import { RoleTypewriter } from '@/components/RoleTypewriter'
 import { PageShell } from '@/components/PageShell'
 import { ProfilePhoto } from '@/components/ProfilePhoto'
 import { ScrollReveal } from '@/components/ScrollReveal'
 import { AboutJumpBar } from '@/components/about/AboutJumpBar'
+import { DRIVERS, EXPERTISE, EmojiList, HIGHLIGHTS, LINK_CLASS } from '@/components/about/aboutContent'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { KeyIcon, MailIcon } from '@/components/ui/icons'
 import { SmartLink } from '@/components/ui/SmartLink'
@@ -20,66 +20,7 @@ export const metadata: Metadata = pageMetadata({
 
 /** Anchored sections land below the sticky header + "On this page" bar. */
 const SCROLL_MT = 'scroll-mt-[calc(var(--site-header-h,69px)+4.5rem)]'
-const LINK_CLASS = 'text-link hover:text-link-hover underline font-semibold'
 
-type EmojiItem = { emoji: string; label: string; body: ReactNode }
-
-const HIGHLIGHTS: EmojiItem[] = [
-  {
-    emoji: '🎓',
-    label: 'Lifelong Learner',
-    body: (
-      <>
-        An MS in Computer Science, 40+ certifications, and hands-on experiments with new tools. See the{' '}
-        <Link href="/certifications/" className={LINK_CLASS}>Learning page</Link>.
-      </>
-    ),
-  },
-  {
-    emoji: '📚',
-    label: 'Knowledge Sharing',
-    body: (
-      <>
-        Articles on data governance, technical writing, and engineering leadership, summarized on the{' '}
-        <Link href="/blog/" className={LINK_CLASS}>blog</Link>.
-      </>
-    ),
-  },
-  { emoji: '🌱', label: 'Growth Mindset', body: 'Always exploring new technologies, methods, and approaches to hard problems.' },
-  { emoji: '💡', label: 'Innovation', body: 'Bridging academic research and practical business applications to deliver real-world value.' },
-]
-
-const DRIVERS: EmojiItem[] = [
-  { emoji: '🧩', label: 'Solving Complex Problems', body: 'Using data to uncover insights that drive business value and inform strategic decisions.' },
-  { emoji: '👥', label: 'Building Teams', body: 'Creating environments where data professionals can thrive, grow, and do their best work.' },
-  { emoji: '🚀', label: 'Continuous Innovation', body: 'Staying current with AI/ML developments and applying them to real business challenges.' },
-  { emoji: '💼', label: 'Making Impact', body: 'Contributing to projects that improve decisions, outcomes, and the effectiveness of data-driven organizations.' },
-]
-
-/** Skills per area; parenthesised groups like "SQL (PostgreSQL, …)" stay one skill. */
-const EXPERTISE: { emoji: string; label: string; skills: string[] }[] = [
-  { emoji: '🤖', label: 'AI & Machine Learning', skills: ['Large Language Models (LLM)', 'Prompt Engineering', 'GenAI', 'Agentforce', 'Metadata AI', 'Model Interpretability'] },
-  { emoji: '📊', label: 'Data Management & Analytics', skills: ['Data Management Maturity (DMM)', 'Data Governance', 'Data Architecture', 'Metadata Management', 'Data Quality', 'dbt', 'Spark', 'Trino', 'Snowflake', 'Data Warehousing', 'ETL/ELT Pipelines'] },
-  { emoji: '☁️', label: 'Salesforce Platform', skills: ['Sales Cloud', 'Service Cloud', 'CRM Analytics (Einstein Analytics)', 'Platform Development', 'Apex', 'Lightning Web Components', 'Flows', 'Salesforce DX', 'Integration Patterns'] },
-  { emoji: '📈', label: 'Data Visualization & BI', skills: ['Tableau', 'Qlikview', 'MicroStrategy', 'Business Intelligence', 'Dashboard Design', 'Analytics Strategy'] },
-  { emoji: '💻', label: 'Programming & Languages', skills: ['Python', 'R', 'SQL (PostgreSQL, Teradata, Oracle, HiveQL, SOQL)', 'JavaScript', 'TypeScript', 'Bash', 'Java', 'C++'] },
-  { emoji: '⚙️', label: 'Product & Process', skills: ['Product Strategy', 'Program Management', 'Solution Architecture', 'SDLC', 'Agile Methodologies', 'Change Management', 'Organizational Transformation'] },
-]
-
-function EmojiList({ items }: { items: EmojiItem[] }) {
-  return (
-    <ul className="text-text-secondary leading-loose space-y-4">
-      {items.map((item) => (
-        <li key={item.label} className="flex items-start gap-2">
-          <span className="mt-1" aria-hidden="true">{item.emoji}</span>
-          <span>
-            <strong className="text-text-primary">{item.label}:</strong> {item.body}
-          </span>
-        </li>
-      ))}
-    </ul>
-  )
-}
 /** Shared width for the page's two calls to action (Request VIP Access and
  *  Contact Me), which sit close together, so they read as a matched pair. */
 const ABOUT_CTA_CLASS = 'w-full justify-center sm:w-60'
@@ -164,14 +105,13 @@ export default function About() {
                 </p>
                 <p>
                   When I&apos;m not building products, I&apos;m learning and writing. I recently finished
-                  an MS in Computer Science at CU Boulder, and I write about data governance, product
+                  an{' '}
+                  <Link href="/certifications/#education" className={LINK_CLASS}>
+                    MS in Computer Science at CU Boulder
+                  </Link>
+                  , and I write about data governance, product
                   strategy, and technical leadership to help others navigate the intersection of data,
                   AI, and product management.
-                </p>
-                <p>
-                  I&apos;m always interested in connecting with fellow product managers, data 
-                  professionals, and technical leaders. Whether it&apos;s discussing data products, 
-                  AI strategy, or exploring collaboration opportunities, feel free to reach out!
                 </p>
               </div>
             </section>
@@ -181,9 +121,8 @@ export default function About() {
 
           {/* Everything after About Me runs full page width - the photo column
               only sits beside the opening bio, so there's no empty strip under it.
-              mb-16 keeps Get in Touch (and its button glow) clear of the footer;
-              the global .container rule zeroes PageShell's vertical padding. */}
-          <div className="prose prose-lg max-w-none mb-16">
+              PageShell's bottom padding keeps Get in Touch clear of the footer. */}
+          <div className="prose prose-lg max-w-none">
             <ScrollReveal>
             <section id="highlights" className={`mb-10 ${SCROLL_MT}`}>
               <h3 className={SUBHEAD_CLASS}>Personal highlights</h3>
@@ -201,26 +140,7 @@ export default function About() {
             <ScrollReveal>
             <section id="expertise" className={`mb-10 ${SCROLL_MT}`}>
               <h3 className={SUBHEAD_CLASS}>Technical expertise</h3>
-              <ul className="space-y-5">
-                {EXPERTISE.map((area) => (
-                  <li key={area.label}>
-                    <p className="flex items-center gap-2 font-semibold text-text-primary">
-                      <span aria-hidden="true">{area.emoji}</span>
-                      {area.label}
-                    </p>
-                    <ul className="mt-2 flex flex-wrap gap-2" aria-label={`${area.label} skills`}>
-                      {area.skills.map((skill) => (
-                        <li
-                          key={skill}
-                          className="rounded-full border border-border px-3 py-1 text-sm leading-snug text-text-secondary"
-                        >
-                          {skill}
-                        </li>
-                      ))}
-                    </ul>
-                  </li>
-                ))}
-              </ul>
+              <EmojiList items={EXPERTISE} />
             </section>
             </ScrollReveal>
 
@@ -335,7 +255,8 @@ export default function About() {
                     </StackItem>
                     <StackItem label="December 2026">
                       Claude Code joined the workflow: a reworked Xanga layout, Hub, Links, and Learning opened to
-                      everyone, dark mode as the default, and this expanded write-up
+                      everyone, dark mode as the default, this expanded write-up, and a Data Science group of project pages
+                      generated from my MS repositories by a rerunnable capture script
                     </StackItem>
                   </ul>
                 </div>
@@ -361,7 +282,8 @@ export default function About() {
                       an interactive planner for my yearly V2MOM (Vision, Values, Methods, Obstacles, Measures)
                     </StackItem>
                     <StackItem label="Projects">
-                      my work organized by theme, with the deliverables, artifacts, and phases behind each one
+                      case studies of products I&apos;ve led, each covering the problem, how it works, my role,
+                      and the public sources behind it
                     </StackItem>
                   </ul>
                 </div>
@@ -418,8 +340,8 @@ export default function About() {
             <section id="get-in-touch" className={SCROLL_MT}>
               <SectionHeading className="mb-4">GET IN TOUCH</SectionHeading>
               <p className="text-text-secondary leading-relaxed mb-6">
-                I&apos;m always open to discussing new opportunities, technical challenges, or potential
-                collaborations. The Contact page has my email and LinkedIn, and the{' '}
+                I&apos;m always glad to meet fellow product managers, data professionals, and technical
+                leaders, whether it&apos;s about data products, AI strategy, or working together. The Contact page has my email and LinkedIn, and the{' '}
                 <Link href="/hub/" className={LINK_CLASS}>Hub</Link> lists every other profile.
               </p>
               <Link href="/contact/" className={`gradient-btn ${ABOUT_CTA_CLASS}`}>
