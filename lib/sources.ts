@@ -19,6 +19,8 @@ const PUBLISHERS: Record<string, string> = {
   'docs.google.com': 'Google Slides',
   'jmcauley.ucsd.edu': 'UC San Diego',
   'arxiv.org': 'arXiv',
+  'edmcouncil.org': 'EDM Council',
+  'salesforceben.com': 'Salesforce Ben',
 }
 
 export function hostOf(url: string): string {

@@ -35,6 +35,8 @@ links:
 related:
   - label: Customer Success Score
     href: /projects/customer-success-score/
+  - label: 'Attrition Predictor: Forecasting Renewal Risk with Machine Learning'
+    href: /projects/attrition-predictor/
   - label: MS in Computer Science on the Learning page
     href: /certifications/#education
 ---
