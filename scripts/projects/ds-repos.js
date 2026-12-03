@@ -8,6 +8,10 @@
  *   npm run projects:ds -- --publish          # copy each page's notebookFigures into public/
  *   npm run projects:ds -- --force            # capture even when nothing changed
  *   npm run projects:ds -- --list             # just list the repos and their pages
+ *   npm run projects:ds -- --no-render        # skip Chrome / PDF rendering of charts
+ *   npm run projects:ds -- --check [slug]     # mechanical rubric checks on the pages (see the skill)
+ *   npm run projects:ds -- --sheet [repo]     # contact sheet of the newest capture's figures
+ *                                             # (archive/repos/<repo>/<date>/contact-sheet.jpg)
  *
  * Capture (private, for writing and for the record):
  *
@@ -16,7 +20,13 @@
  *     README.md        the repo README
  *     notebooks/       every .ipynb, as committed
  *     reports/         R Markdown / Markdown / PDF / HTML reports, when present
- *     figures/         images from notebook outputs: <notebook>-c<cell>-<n>.png
+ *     figures/         images from notebook outputs: <notebook>-c<cell>-<n>.png;
+ *                      interactive chart outputs (Altair/Vega, Plotly, Bokeh)
+ *                      rendered in Chrome: <notebook>-c<cell>-h<n>.png; and
+ *                      every page of a PDF report (macOS PDFKit, for knitted
+ *                      R Markdown and slide decks): <report>-p<page>.png; and
+ *                      images a markdown cell links to (e.g. Gephi exports on
+ *                      Google Drive): <notebook>-c<cell>-m<n>.<ext>
  *     digest.md        readable digest: README, every markdown cell, short text
  *                      outputs, and where each figure sits
  *     brief.md         the author's write-up only (README + markdown cells +
@@ -36,6 +46,9 @@
  *   notebookFigures:
  *     - id: notebook-c12-1        # file name in figures/ without .png
  *       alt: Training and validation accuracy by epoch
+ *     - id: report-p6             # a PDF page: crop to the chart
+ *       alt: Deaths per thousand by state
+ *       crop: { left: 0.1, top: 0.2, width: 0.8, height: 0.45 }   # fractions of the image
  *
  * and --publish copies them from the newest capture to
  * public/images/projects/<slug>/<id>.png, where the Markdown body can use
@@ -143,11 +156,13 @@ function clip(text, max) {
 function digestNotebook(nbPath, buf) {
   const base = path.basename(nbPath, '.ipynb').replace(/[^A-Za-z0-9_-]+/g, '-')
   const figures = []
+  const charts = []
+  const linked = []
   let nb
   try {
     nb = JSON.parse(buf.toString('utf8'))
   } catch {
-    return { markdown: `_Could not parse ${nbPath}._\n`, brief: '', figures }
+    return { markdown: `_Could not parse ${nbPath}._\n`, brief: '', figures, charts, linked }
   }
   const cells = nb.cells || (nb.worksheets || []).flatMap((w) => w.cells || [])
   const lines = [`## Notebook: ${nbPath}`, '', `${cells.length} cells.`, '']
@@ -159,6 +174,15 @@ function digestNotebook(nbPath, buf) {
     if (cell.cell_type === 'markdown') {
       const text = asText(cell.source).trim()
       lines.push(text, '')
+      // Images the write-up links to (hosted elsewhere, e.g. Google Drive): fetched at capture.
+      let m = 0
+      for (const [, url] of text.matchAll(/(?:!\[[^\]]*\]\(|<img[^>]*src=['"])(https?:\/\/[^)'"\s]+)/g)) {
+        if (/colab-badge|shields\.io|badge/i.test(url)) continue
+        m += 1
+        const id = `${base}-c${n}-m${m}`
+        linked.push({ id, url })
+        brief.push(`**[figure ${id}]** (linked image)`, '')
+      }
       const prose = text.replace(/!\[[^\]]*\]\((?:data:|attachment:)[^)]*\)/g, '[embedded image]').replace(/<img[^>]*>/g, '[image]')
       if (prose) brief.push(clip(prose, 2500), '')
       return
@@ -191,6 +215,16 @@ function digestNotebook(nbPath, buf) {
         brief.push(`**[figure ${id}]**`, '')
         continue
       }
+      const html = asText(data['text/html'])
+      // An actual chart, not a library's setup output (Plotly's init cell is HTML too).
+      if (html && /altair-viz|vega-embed|plotly-graph-div|class="bk-root"|Bokeh\.embed/i.test(html)) {
+        k += 1
+        const id = `${base}-c${n}-h${k}`
+        charts.push({ id, html })
+        lines.push(`**[figure ${id}]** (interactive chart, rendered)`, '')
+        brief.push(`**[figure ${id}]** (interactive chart)`, '')
+        continue
+      }
       const text = output.text ?? data['text/plain']
       if (text) {
         const body = clip(asText(text), 700)
@@ -199,7 +233,98 @@ function digestNotebook(nbPath, buf) {
       if (output.output_type === 'error') lines.push(`Error c${n}: ${output.ename}: ${clip(asText(output.evalue), 200)}`, '')
     }
   })
-  return { markdown: lines.join('\n'), brief: brief.join('\n'), figures }
+  return { markdown: lines.join('\n'), brief: brief.join('\n'), figures, charts, linked }
+}
+
+const IMAGE_TYPES = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/gif': 'gif', 'image/webp': 'webp' }
+
+/** Download images a notebook's markdown links to. Only image responses under 10 MB are kept. */
+async function fetchLinkedImages(linked) {
+  const fetched = []
+  for (const image of linked) {
+    try {
+      const response = await fetch(image.url, { redirect: 'follow', signal: AbortSignal.timeout(30_000) })
+      const type = (response.headers.get('content-type') || '').split(';')[0].trim()
+      const ext = IMAGE_TYPES[type]
+      if (!response.ok || !ext) throw new Error(`${response.status} ${type || 'no content type'}`)
+      const bytes = Buffer.from(await response.arrayBuffer())
+      if (bytes.length > 10 * 1024 * 1024) throw new Error('over 10 MB')
+      fetched.push({ id: image.id, file: `${image.id}.${ext}`, bytes, source: image.url })
+    } catch (error) {
+      console.warn(`  ! ${image.id}: linked image not fetched (${error.message})`)
+    }
+  }
+  return fetched
+}
+
+// ---------------------------------------------------------------- rendering
+
+let browserPromise = null
+async function browser() {
+  if (!browserPromise) {
+    browserPromise = (async () => {
+      try {
+        return await require('playwright-core').chromium.launch({ channel: 'chrome' })
+      } catch {
+        return await require('playwright').chromium.launch()
+      }
+    })()
+  }
+  return browserPromise
+}
+
+/** Interactive notebook charts (Altair/Vega, Plotly, Bokeh) → PNG, by loading the output HTML in Chrome. */
+async function renderCharts(charts) {
+  const rendered = []
+  if (charts.length === 0) return rendered
+  let chrome
+  try {
+    chrome = await browser()
+  } catch (error) {
+    console.warn(`  ! Chrome unavailable, ${charts.length} interactive chart(s) not rendered: ${error.message}`)
+    return rendered
+  }
+  const page = await chrome.newPage({ viewport: { width: 1200, height: 900 }, deviceScaleFactor: 2 })
+  for (const chart of charts) {
+    try {
+      // Plotly outputs expect the library from an earlier init cell; load it first.
+      const preload = /plotly-graph-div/.test(chart.html) ? '<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>' : ''
+      await page.setContent(`<!doctype html><html><head>${preload}</head><body style="margin:16px;background:#fff">${chart.html}</body></html>`, {
+        waitUntil: 'networkidle',
+        timeout: 45_000,
+      })
+      const target = await page.waitForSelector('.vega-embed canvas, .vega-embed svg, .js-plotly-plot, .bk-root, .bk-Canvas', {
+        timeout: 20_000,
+      })
+      await page.waitForTimeout(500)
+      const box = (await target.evaluateHandle((el) => el.closest('.vega-embed, .js-plotly-plot, .bk-root') || el)).asElement()
+      rendered.push({ id: chart.id, file: `${chart.id}.png`, bytes: await box.screenshot({ type: 'png' }) })
+    } catch (error) {
+      console.warn(`  ! ${chart.id}: chart did not render (${error.message.split('\n')[0]})`)
+    }
+  }
+  await page.close()
+  return rendered
+}
+
+/** Every page of a PDF report → PNG via PDFKit (macOS). Returns [] elsewhere. */
+function renderPdfPages(pdfPath, outDir) {
+  if (process.platform !== 'darwin') {
+    console.warn(`  ! ${path.basename(pdfPath)}: PDF page rendering needs macOS (swift + PDFKit); skipped`)
+    return []
+  }
+  const base = path.basename(pdfPath, '.pdf').replace(/[^A-Za-z0-9_-]+/g, '-')
+  try {
+    execFileSync('swift', [path.join(__dirname, 'pdf-pages.swift'), pdfPath, path.join(outDir, base)], { stdio: 'pipe' })
+  } catch (error) {
+    console.warn(`  ! ${path.basename(pdfPath)}: PDF pages not rendered (${String(error.stderr || error.message).split('\n')[0]})`)
+    return []
+  }
+  return fs
+    .readdirSync(outDir)
+    .filter((file) => file.startsWith(`${base}-p`) && /-p\d+\.png$/.test(file))
+    .sort((a, b) => Number(a.match(/-p(\d+)\.png$/)[1]) - Number(b.match(/-p(\d+)\.png$/)[1]))
+    .map((file) => ({ id: file.replace(/\.png$/, ''), file }))
 }
 
 // ---------------------------------------------------------------- capture
@@ -278,17 +403,47 @@ async function captureRepo(meta) {
     })
     if (isNotebook) {
       save(path.join('notebooks', file.path), buf)
-      const { markdown, brief: notebookBrief, figures } = digestNotebook(file.path, buf)
+      const { markdown, brief: notebookBrief, figures, charts, linked } = digestNotebook(file.path, buf)
       digest.push(markdown, '')
       brief.push(notebookBrief, '')
+      if (!flag('no-render')) figures.push(...(await renderCharts(charts)))
+      figures.push(...(await fetchLinkedImages(linked)))
       for (const figure of figures) {
         save(path.join('figures', figure.file), figure.bytes)
-        figureIndex.push({ id: figure.id, file: `figures/${figure.file}`, notebook: file.path, bytes: figure.bytes.length })
+        figureIndex.push({
+          id: figure.id,
+          file: `figures/${figure.file}`,
+          notebook: file.path,
+          bytes: figure.bytes.length,
+          ...(figure.source ? { source: figure.source } : {}),
+        })
       }
     } else if (isRepoImage) {
       save(path.join('repo-images', file.path), buf)
     } else {
       save(path.join('reports', file.path), buf)
+      if (/\.pdf$/i.test(file.path) && !flag('no-render')) {
+        const pages = renderPdfPages(path.join(dir, 'reports', file.path), path.join(dir, 'figures'))
+        for (const pageImage of pages) {
+          const bytes = fs.readFileSync(path.join(dir, 'figures', pageImage.file))
+          saved[`figures/${pageImage.file}`] = sha256(bytes)
+          figureIndex.push({ id: pageImage.id, file: `figures/${pageImage.file}`, report: file.path, bytes: bytes.length })
+        }
+        if (pages.length) {
+          brief.push(`## Report pages: ${file.path}`, '', pages.map((p) => `**[figure ${p.id}]**`).join(' '), '')
+        }
+        // PDFKit also writes the report's text next to the pages: move it to reports/.
+        const textFile = path.join(dir, 'figures', `${path.basename(file.path, '.pdf').replace(/[^A-Za-z0-9_-]+/g, '-')}.txt`)
+        if (fs.existsSync(textFile)) {
+          const text = fs.readFileSync(textFile, 'utf8').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim()
+          fs.rmSync(textFile)
+          save(path.join('reports', `${file.path}.txt`), Buffer.from(text))
+          digest.push(`## Report text: ${file.path}`, '', text, '')
+          // R Markdown PDFs repeat the .Rmd (already in the brief); keep slide/report PDFs' prose.
+          const hasSource = files.some((f) => f.path === file.path.replace(/\.pdf$/i, '.Rmd') || f.path.endsWith('.Rmd'))
+          if (!hasSource) brief.push(`## Report text: ${file.path}`, '', clip(text, 20000), '')
+        }
+      }
       if (/\.(Rmd|md)$/i.test(file.path)) {
         const report = buf.toString('utf8').trim()
         digest.push(`## Report: ${file.path}`, '', report, '')
@@ -333,8 +488,8 @@ function pageFiles() {
     .filter((name) => name.endsWith('.md') && name.toLowerCase() !== 'readme.md')
     .map((name) => {
       const file = path.join(PROJECTS_DIR, name)
-      const { data } = matter(fs.readFileSync(file, 'utf8'))
-      return { slug: name.replace(/\.md$/, ''), file, data }
+      const { data, content } = matter(fs.readFileSync(file, 'utf8'))
+      return { slug: name.replace(/\.md$/, ''), file, data, content }
     })
 }
 
@@ -398,6 +553,23 @@ async function optimize(buf, ext) {
   }
 }
 
+/** Optional `crop: { left, top, width, height }` (fractions of the image) for figures cut from a full page. */
+async function cropFigure(buf, crop, id) {
+  if (!crop) return buf
+  const sharp = require('sharp')
+  const { width, height, format } = await sharp(buf).metadata()
+  const box = {
+    left: Math.round(width * (crop.left ?? 0)),
+    top: Math.round(height * (crop.top ?? 0)),
+    width: Math.round(width * (crop.width ?? 1)),
+    height: Math.round(height * (crop.height ?? 1)),
+  }
+  box.width = Math.min(box.width, width - box.left)
+  box.height = Math.min(box.height, height - box.top)
+  if (box.width <= 0 || box.height <= 0) throw new Error(`${id}: crop is outside the image`)
+  return sharp(buf).extract(box).toFormat(format === 'jpeg' ? 'jpeg' : 'png').toBuffer()
+}
+
 async function publishFigures(pages) {
   for (const page of pages) {
     const figures = Array.isArray(page.data.notebookFigures) ? page.data.notebookFigures : []
@@ -412,15 +584,19 @@ async function publishFigures(pages) {
     fs.mkdirSync(outDir, { recursive: true })
     for (const figure of figures) {
       const id = String(figure.id || '')
-      const source = ['png', 'jpg']
+      const source = ['png', 'jpg', 'gif', 'webp']
         .map((ext) => path.join(ARCHIVE_DIR, repo, capture.dir, 'figures', `${id}.${ext}`))
         .find((candidate) => fs.existsSync(candidate))
       if (!source) {
         console.warn(`  ! ${page.slug}: figure ${id} not in the ${capture.date} capture`)
         continue
       }
-      const target = path.join(outDir, `${id}${path.extname(source)}`)
-      const buf = await optimize(fs.readFileSync(source), path.extname(source))
+      // Everything is published as PNG or JPEG (gif/webp are converted).
+      const ext = path.extname(source) === '.jpg' ? '.jpg' : '.png'
+      const target = path.join(outDir, `${id}${ext}`)
+      let raw = await cropFigure(fs.readFileSync(source), figure.crop, id)
+      if (!['.png', '.jpg'].includes(path.extname(source))) raw = await require('sharp')(raw).png().toBuffer()
+      const buf = await optimize(raw, ext)
       if (fs.existsSync(target) && sha256(fs.readFileSync(target)) === sha256(buf)) continue
       fs.writeFileSync(target, buf)
       console.log(`  + public/images/projects/${page.slug}/${path.basename(target)} (${Math.round(buf.length / 1024)} KB)`)
@@ -428,12 +604,133 @@ async function publishFigures(pages) {
     const keep = new Set(figures.map((f) => String(f.id)))
     for (const file of fs.readdirSync(outDir)) {
       // Drop figures a page no longer lists (manifest.json and archive captures stay).
-      if (/-c\d+-\d+\.(png|jpg)$/.test(file) && !keep.has(file.replace(/\.(png|jpg)$/, ''))) {
+      if (/-(c\d+-[hm]?\d+|p\d+)\.(png|jpg)$/.test(file) && !keep.has(file.replace(/\.(png|jpg)$/, ''))) {
         fs.rmSync(path.join(outDir, file))
         console.log(`  - public/images/projects/${page.slug}/${file} (no longer listed)`)
       }
     }
   }
+}
+
+// ---------------------------------------------------------------- contact sheet
+
+/** "a-c9-1" < "a-c10-1", "r-p2" < "r-p10": compare digit runs as numbers. */
+const naturalCompare = (a, b) => a.localeCompare(b, 'en', { numeric: true })
+
+/** One labelled grid of every figure in a capture, for picking what a page shows. */
+async function contactSheet(repo) {
+  const capture = latestCapture(repo)
+  if (!capture) return console.warn(`  ! ${repo}: no capture yet`)
+  const sharp = require('sharp')
+  const dir = path.join(ARCHIVE_DIR, repo, capture.dir)
+  const files = fs.readdirSync(path.join(dir, 'figures')).filter((f) => /\.(png|jpg|gif|webp)$/.test(f)).sort(naturalCompare)
+  if (files.length === 0) return console.log(`  = ${repo}: no figures`)
+  const W = 320
+  const H = 220
+  const LABEL = 20
+  const COLS = 5
+  const rows = Math.ceil(files.length / COLS)
+  const layers = []
+  for (const [i, file] of files.entries()) {
+    const left = (i % COLS) * W
+    const top = Math.floor(i / COLS) * (H + LABEL)
+    const thumb = await sharp(path.join(dir, 'figures', file))
+      .flatten({ background: '#fff' })
+      .resize(W - 8, H - 8, { fit: 'inside' })
+      .png()
+      .toBuffer()
+    layers.push({ input: thumb, left: left + 4, top: top + 4 })
+    const label = file.replace(/\.(png|jpg|gif|webp)$/, '').slice(-42).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    layers.push({
+      input: Buffer.from(`<svg width="${W}" height="${LABEL}"><text x="4" y="14" font-size="12" fill="#c00" font-family="Arial">${label}</text></svg>`),
+      left,
+      top: top + H,
+    })
+  }
+  const out = path.join(dir, 'contact-sheet.jpg')
+  await sharp({ create: { width: COLS * W, height: rows * (H + LABEL), channels: 3, background: '#fff' } })
+    .composite(layers)
+    .jpeg({ quality: 60 })
+    .toFile(out)
+  console.log(`  + ${path.relative(mainCheckoutRoot(), out)} (${files.length} figures)`)
+}
+
+// ---------------------------------------------------------------- check
+
+const STANDARD_ROLE = 'Sole author: data preparation, modeling, and write-up'
+const SECTIONS = ['What it is', 'Why it matters', 'How it works', 'Results']
+const MAX_PUBLISHED_BYTES = 300 * 1024
+
+/**
+ * The mechanical half of the write-up rubric (.cursor/skills/ds-project-pages/SKILL.md):
+ * frontmatter, structure, length, figures, links. Accuracy, clarity and
+ * framing still need a read. Exits 1 when any page has an error.
+ */
+function checkPages(pages) {
+  const ds = pages.filter((page) => page.data.theme === 'data-science')
+  let errors = 0
+  let warnings = 0
+  for (const page of ds) {
+    const { data, content } = page
+    const problems = []
+    const error = (message) => problems.push(['✗', message])
+    const warn = (message) => problems.push(['!', message])
+    const words = (text) => String(text || '').split(/\s+/).filter(Boolean).length
+    const body = content.replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\|[^\n]*\|/g, (row) => row.replace(/[|-]/g, ' '))
+
+    // Metadata
+    if (!data.title || String(data.title).length > 70) error(`title missing or over 70 characters (${String(data.title || '').length})`)
+    if (!data.summary) error('summary missing')
+    else {
+      if (words(data.summary) > 45) warn(`summary is ${words(data.summary)} words (aim for 45 or fewer)`)
+      if (!/\d/.test(data.summary)) warn('summary has no number: give the headline result')
+    }
+    if (data.status !== 'completed') error(`status is "${data.status}", expected "completed"`)
+    if (data.role !== STANDARD_ROLE) error(`role differs from the standard "${STANDARD_ROLE}"`)
+    if (!data.repo) error('repo missing')
+    if (!data.start) error('start missing')
+    if (!data.end) error('end missing (set end equal to start for a one-month project)')
+    const stack = Array.isArray(data.stack) ? data.stack : []
+    if (stack.length < 3 || stack.length > 7) warn(`stack has ${stack.length} items (aim for 3–7 concrete tools)`)
+    const links = Array.isArray(data.links) ? data.links : []
+    if (!links.some((link) => /github\.com\/[^/]+\/[^/]+\/?$/.test(link.url))) error('links: no repository link')
+    if (!links.some((link) => /\/blob\/.+\.(ipynb|Rmd|pdf)$/i.test(decodeURIComponent(link.url)))) error('links: no notebook or report link')
+    if (links.length < 3) warn('links: fewer than 3 (add the dataset or competition the project uses)')
+    if (!(data.related || []).some((item) => String(item.href).startsWith('/certifications/'))) warn('related: no link to the education entry')
+
+    // Structure and length
+    const headings = [...content.matchAll(/^## (.+)$/gm)].map((match) => match[1].trim())
+    if (headings.join('|') !== SECTIONS.join('|')) error(`sections are [${headings.join(', ')}], expected [${SECTIONS.join(', ')}]`)
+    const count = words(body)
+    if (count < 250 || count > 650) warn(`body is ${count} words (aim for 250–650)`)
+    if (/[—–]/.test(content + data.summary + data.title)) warn('uses an em or en dash: rewrite with commas, colons, or parentheses')
+    if (/\b(in this notebook|this assignment|the assignment|homework)\b/i.test(content)) warn('mentions the notebook or assignment: describe the project, not the coursework')
+
+    // Figures
+    const figures = Array.isArray(data.notebookFigures) ? data.notebookFigures : []
+    if (!data.hero) error('no hero image')
+    else {
+      const heroFile = path.join(ROOT, 'public', data.hero)
+      if (!fs.existsSync(heroFile)) error(`hero ${data.hero} is not published (run --publish)`)
+      if (!data.heroAlt) error('heroAlt missing')
+    }
+    for (const figure of figures) {
+      if (!figure.alt || words(figure.alt) < 4) error(`figure ${figure.id}: alt text missing or too short`)
+      const published = ['png', 'jpg'].map((ext) => path.join(PUBLIC_DIR, page.slug, `${figure.id}.${ext}`)).find((f) => fs.existsSync(f))
+      if (!published) error(`figure ${figure.id} is not published (run --publish)`)
+      else if (fs.statSync(published).size > MAX_PUBLISHED_BYTES) warn(`figure ${figure.id} is ${Math.round(fs.statSync(published).size / 1024)} KB`)
+    }
+    for (const [, src] of content.matchAll(/!\[[^\]]*\]\(([^)]+)\)/g)) {
+      if (src.startsWith('/') && !fs.existsSync(path.join(ROOT, 'public', src))) error(`body image ${src} does not exist`)
+    }
+
+    errors += problems.filter(([kind]) => kind === '✗').length
+    warnings += problems.filter(([kind]) => kind === '!').length
+    console.log(`${problems.length ? (problems.some(([k]) => k === '✗') ? '✗' : '!') : '✓'} ${page.slug}`)
+    for (const [kind, message] of problems) console.log(`    ${kind} ${message}`)
+  }
+  console.log(`\n${ds.length} page(s): ${errors} error(s), ${warnings} warning(s). Judgment criteria still need a read: see the rubric.`)
+  if (errors) process.exitCode = 1
 }
 
 // ---------------------------------------------------------------- main
@@ -442,6 +739,19 @@ async function main() {
   const pages = pageFiles()
   if (flag('publish')) {
     await publishFigures(only.length ? pages.filter((p) => only.includes(p.slug)) : pages)
+    return
+  }
+
+  if (flag('check')) {
+    checkPages(only.length ? pages.filter((p) => only.includes(p.slug)) : pages)
+    return
+  }
+
+  if (flag('sheet')) {
+    const names = only.length
+      ? only.map((name) => (name.startsWith(PREFIX) ? name : String(pages.find((p) => p.slug === name)?.data.repo || '').split('/').pop()))
+      : fs.existsSync(ARCHIVE_DIR) ? fs.readdirSync(ARCHIVE_DIR).filter((name) => name.startsWith(PREFIX)) : []
+    for (const name of names.filter(Boolean)) await contactSheet(name)
     return
   }
 
@@ -470,6 +780,7 @@ async function main() {
   }
   const missing = repos.filter((r) => !pageByRepo.has(r.name) && !fs.existsSync(path.join(PROJECTS_DIR, `${slugFor(r.name)}.md`)))
   if (missing.length) console.log(`\nNo page yet for: ${missing.map((r) => r.name).join(', ')} (rerun with --scaffold)`)
+  if (browserPromise) await (await browserPromise).close()
   console.log('\nNext: commit and push the capture in archive/ (private repo).')
 }
 

@@ -139,14 +139,21 @@ repositories with `npm run projects:ds` (`scripts/projects/ds-repos.js`):
 npm run projects:ds -- --list                 # repos and the page each maps to
 npm run projects:ds                           # capture new commits into archive/repos/
 npm run projects:ds -- --scaffold             # draft page stub for repos without one
+npm run projects:ds -- --sheet <repo>         # contact sheet of a capture's figures
 npm run projects:ds -- --publish              # copy notebookFigures into public/
+npm run projects:ds -- --check                # mechanical rubric checks on every page
 ```
 
 Each capture writes `archive/repos/<repo>/<date>/` in the main checkout:
-README, notebooks, reports, every notebook figure as
-`<notebook>-c<cell>-<n>.png`, a full `digest.md`, and a lean `brief.md` (the
-author's prose plus figure markers) to write the page from. Pages lead with
+README, notebooks, reports (with each PDF's text), every chart the project
+has (notebook images, interactive Altair/Plotly charts rendered in Chrome,
+images linked from markdown cells, and PDF report pages rendered on macOS),
+a full `digest.md`, and a lean `brief.md` (the author's prose plus figure
+markers) to write the page from. A figure cut from a PDF page takes a
+`crop: { left, top, width, height }` (fractions of the page). Pages lead with
 what / why / how / results rather than the notebook's step-by-step analysis.
 `--publish` recompresses figures over 300 KB and removes ones the page no
-longer lists. The full workflow is the `ds-project-pages` skill
+longer lists. Pages are scored against an 11-point rubric before they ship;
+`--check` runs its mechanical half. The full workflow and the rubric are the
+`ds-project-pages` skill
 (`.cursor/skills/ds-project-pages/SKILL.md`).

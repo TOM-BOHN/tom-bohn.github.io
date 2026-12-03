@@ -1,6 +1,9 @@
 ---
 title: Finding Wellness Articles for Contextual Advertising
-summary: 'A DistilBERT classifier that finds health and wellness news for a wellness brand''s ad placements, beating the target on recall (94.6% vs. 89%) with precision and F1 above 90%.'
+summary: >-
+  A DistilBERT classifier that finds health and wellness news for a wellness
+  brand's ad placements, beating the target on recall (94.6% vs. 89%) with
+  precision and F1 above 90%.
 theme: data-science
 status: completed
 role: 'Sole author: data preparation, modeling, and write-up'
@@ -14,18 +17,26 @@ stack:
   - DistilBERT
   - TensorFlow
   - Hugging Face Transformers
-hero: /images/projects/marketing-text-classification/marketing_text_classification-c29-1.png
-heroAlt: 'The 20 largest of 41 HuffPost categories, with Wellness and Healthy Living highlighted'
+hero: >-
+  /images/projects/marketing-text-classification/marketing_text_classification-c29-1.png
+heroAlt: >-
+  The 20 largest of 41 HuffPost categories, with Wellness and Healthy Living
+  highlighted
 notebookFigures:
   - id: marketing_text_classification-c29-1
-    alt: 'The 20 largest of 41 HuffPost categories, with Wellness and Healthy Living highlighted'
+    alt: >-
+      The 20 largest of 41 HuffPost categories, with Wellness and Healthy Living
+      highlighted
   - id: marketing_text_classification-c92-1
-    alt: 'The model''s predicted probability for true wellness articles, almost all near 1.0'
+    alt: >-
+      The model's predicted probability for true wellness articles, almost all
+      near 1.0
 links:
   - label: MsDS-marketing-text-classification on GitHub
     url: 'https://github.com/TOM-BOHN/MsDS-marketing-text-classification'
   - label: 'Notebook: marketing_text_classification.ipynb'
-    url: 'https://github.com/TOM-BOHN/MsDS-marketing-text-classification/blob/main/marketing_text_classification.ipynb'
+    url: >-
+      https://github.com/TOM-BOHN/MsDS-marketing-text-classification/blob/main/marketing_text_classification.ipynb
   - label: ktrain
     url: 'https://github.com/amaiya/ktrain'
 related:
@@ -59,4 +70,4 @@ Contextual advertising places ads by what a page is about rather than who's read
 
 ![The model's predicted probability for true wellness articles, almost all near 1.0](/images/projects/marketing-text-classification/marketing_text_classification-c92-1.png)
 
-The model beat every target, finding about 95% of wellness articles while keeping precision above 90%, so most placements it suggests are on-topic.
+The model beat every target, finding about 95% of wellness articles while keeping precision above 90%, so most placements it suggests are on-topic. The explanations show where it still slips: a story about the opioid epidemic scored 99% wellness on words like "prescriptions" and "overdose". Healthcare and drug-use coverage would need more examples to be told apart from wellbeing before a brand relied on it.

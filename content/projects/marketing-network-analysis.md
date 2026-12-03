@@ -1,6 +1,9 @@
 ---
 title: 'Mapping the Conversation around Nike, Adidas, and Lululemon'
-summary: 'Network analysis of about 150,000 tweets mentioning Nike, Adidas, and Lululemon: who the brand ambassadors and cross-brand influencers are, and which topics each brand owns.'
+summary: >-
+  Network analysis of about 150,000 tweets mentioning Nike, Adidas, and
+  Lululemon: who the brand ambassadors and cross-brand influencers are, and
+  which topics each brand owns.
 theme: data-science
 status: completed
 role: 'Sole author: data preparation, modeling, and write-up'
@@ -18,14 +21,30 @@ links:
   - label: MsDS-marketing-network-analysis on GitHub
     url: 'https://github.com/TOM-BOHN/MsDS-marketing-network-analysis'
   - label: 'Notebook: marketing_network_analysis.ipynb'
-    url: 'https://github.com/TOM-BOHN/MsDS-marketing-network-analysis/blob/main/marketing_network_analysis.ipynb'
+    url: >-
+      https://github.com/TOM-BOHN/MsDS-marketing-network-analysis/blob/main/marketing_network_analysis.ipynb
   - label: NetworkX
     url: 'https://networkx.org/'
   - label: 'Twitter API v1.1: Search Tweets'
-    url: 'https://developer.twitter.com/en/docs/twitter-api/v1/tweets/search/api-reference/get-search-tweets'
+    url: >-
+      https://developer.twitter.com/en/docs/twitter-api/v1/tweets/search/api-reference/get-search-tweets
 related:
   - label: MS in Computer Science on the Learning page
     href: /certifications/#education
+hero: >-
+  /images/projects/marketing-network-analysis/marketing_network_analysis-c99-m1.png
+heroAlt: >-
+  Mention network around @nike: each arrow is an account mentioning the brand,
+  including retailers, media outlets, and sneaker influencers
+notebookFigures:
+  - id: marketing_network_analysis-c99-m1
+    alt: >-
+      Mention network around @nike: each arrow is an account mentioning the
+      brand, including retailers, media outlets, and sneaker influencers
+  - id: marketing_network_analysis-c113-m1
+    alt: >-
+      Word network of the terms shared across all three brands, with the
+      bridging words in red at the center
 ---
 
 ## What it is
@@ -50,3 +69,7 @@ Social conversation is a network: who talks about a brand, who they influence, a
 - **Conversation clusters:** the tightest clusters covered LeBron James and Jordan shoe releases, an Xbox gear giveaway, travel bookings, criticism of forced-labor practices, and general enthusiasm for athletic shoes.
 - **What each brand owns:** Nike's strongest clusters were its LeBron launch (praised as innovative), its trademarked shoe and fabric technologies, and a trading-card promotion.
 - **Shared ground:** the words that bridge all three brands are generic: positive sentiment, timing, shopping, and customer service. Those are the attributes to avoid leaning on in advertising, because they don't set a brand apart.
+
+![Word network of the terms shared across all three brands, with the bridging words in red at the center](/images/projects/marketing-network-analysis/marketing_network_analysis-c113-m1.png)
+
+Lululemon came up far less often than Nike and Adidas, so its picture is thinner, and three months of @-mentions is a snapshot: the clusters reflect that season's launches and news.

@@ -1,6 +1,9 @@
 ---
 title: 'COVID-19 Cases and Deaths: U.S. and Illinois Trends'
-summary: 'A reproducible R analysis of Johns Hopkins COVID-19 data comparing U.S. and Illinois trends, ranking states by deaths per thousand, and testing whether state-level data can predict deaths (it can''t, on its own).'
+summary: >-
+  A reproducible R analysis of Johns Hopkins COVID-19 data: U.S. and Illinois
+  trends, states ranked by deaths per thousand (Arizona and Oklahoma highest, at
+  about 4.5), and a test of whether state-level data alone can predict deaths.
 theme: data-science
 status: completed
 role: 'Sole author: data preparation, modeling, and write-up'
@@ -16,12 +19,36 @@ links:
   - label: MsDS-covid-19 on GitHub
     url: 'https://github.com/TOM-BOHN/MsDS-covid-19'
   - label: 'Report: covid19 Data Report (PDF)'
-    url: 'https://github.com/TOM-BOHN/MsDS-covid-19/blob/main/covid19-Data-Report.pdf'
+    url: >-
+      https://github.com/TOM-BOHN/MsDS-covid-19/blob/main/covid19-Data-Report.pdf
   - label: COVID-19 Data Repository (Johns Hopkins CSSE)
     url: 'https://github.com/CSSEGISandData/COVID-19'
 related:
   - label: MS in Computer Science on the Learning page
     href: /certifications/#education
+hero: /images/projects/covid-19/covid19-Data-Report-p23.png
+heroAlt: >-
+  Top 10 U.S. states by COVID-19 deaths per thousand people, led by Arizona and
+  Oklahoma at about 4.5
+notebookFigures:
+  - id: covid19-Data-Report-p23
+    alt: >-
+      Top 10 U.S. states by COVID-19 deaths per thousand people, led by Arizona
+      and Oklahoma at about 4.5
+    crop:
+      left: 0.11
+      top: 0.09
+      width: 0.78
+      height: 0.415
+  - id: covid19-Data-Report-p18
+    alt: >-
+      New U.S. COVID-19 cases and deaths per day from January 2022: a sharp
+      early-2022 peak, then mostly flat
+    crop:
+      left: 0.1
+      top: 0.09
+      width: 0.8
+      height: 0.41
 ---
 
 ## What it is
@@ -41,6 +68,8 @@ The pandemic generated more public data than most people could make sense of. Wo
 - **Bias review:** reporting differences between states, testing access, and my own expectations.
 
 ## Results
+
+![New U.S. COVID-19 cases and deaths per day from January 2022: a sharp early-2022 peak, then mostly flat](/images/projects/covid-19/covid19-Data-Report-p18.png)
 
 - **Same shape, U.S. and Illinois:** explosive early growth that tapered on a log scale, a peak in new cases and deaths around the start of 2022, then mostly flat new counts.
 - **Lowest death rates** were in remote or low-population places such as islands; the highest skewed toward the South, with a less obvious pattern.

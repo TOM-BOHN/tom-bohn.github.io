@@ -1,6 +1,9 @@
 ---
 title: Clustering Salesforce Help Articles without Labels
-summary: 'Unsupervised models (KMeans and NMF) that group 1,498 Salesforce Help articles by their text alone; tuned NMF matched Salesforce''s own 11-category structure 62.6% of the time.'
+summary: >-
+  Unsupervised models (KMeans and NMF) that group 1,498 Salesforce Help articles
+  by their text alone; tuned NMF matched Salesforce's own 11-category structure
+  62.6% of the time.
 theme: data-science
 status: completed
 role: 'Sole author: data preparation, modeling, and write-up'
@@ -15,18 +18,24 @@ stack:
   - TF-IDF
   - NMF
   - KMeans
-hero: /images/projects/unsupervised-nlp-sfdc-classification/unsupervised-nlp-sfdc-classification-c82-1.png
+hero: >-
+  /images/projects/unsupervised-nlp-sfdc-classification/unsupervised-nlp-sfdc-classification-c82-1.png
 heroAlt: 'KMeans clusters of the help articles, projected onto two principal components'
 notebookFigures:
   - id: unsupervised-nlp-sfdc-classification-c82-1
-    alt: 'KMeans clusters of the help articles, projected onto two principal components'
+    alt: >-
+      KMeans clusters of the help articles, projected onto two principal
+      components
   - id: unsupervised-nlp-sfdc-classification-c117-1
-    alt: Confusion matrix comparing the final NMF model's groups with Salesforce's categories
+    alt: >-
+      Confusion matrix comparing the final NMF model's groups with Salesforce's
+      categories
 links:
   - label: MsDS-unsupervised-nlp-sfdc-classification on GitHub
     url: 'https://github.com/TOM-BOHN/MsDS-unsupervised-nlp-sfdc-classification'
   - label: 'Notebook: unsupervised-nlp-sfdc-classification.ipynb'
-    url: 'https://github.com/TOM-BOHN/MsDS-unsupervised-nlp-sfdc-classification/blob/main/unsupervised-nlp-sfdc-classification.ipynb'
+    url: >-
+      https://github.com/TOM-BOHN/MsDS-unsupervised-nlp-sfdc-classification/blob/main/unsupervised-nlp-sfdc-classification.ipynb
   - label: Sales Cloud Basics (Salesforce Help)
     url: 'https://help.salesforce.com/s/articleView?id=sf.sales_core.htm&type=5'
   - label: Service Cloud (Salesforce Help)
@@ -58,8 +67,8 @@ Software companies produce more documentation than anyone can sort by hand, and 
 
 | Model | Training accuracy | Validation accuracy | Test accuracy |
 |---|---|---|---|
-| KMeans | 49.5% | 53.0% | |
-| NMF baseline | 56.4% | 62.6% | |
+| KMeans | 49.5% | 53.0% | Not scored |
+| NMF baseline | 56.4% | 62.6% | Not scored |
 | **NMF tuned** | **64.6%** | **62.6%** | **62.6%** |
 
 ![Confusion matrix comparing the final NMF model's groups with Salesforce's categories](/images/projects/unsupervised-nlp-sfdc-classification/unsupervised-nlp-sfdc-classification-c117-1.png)

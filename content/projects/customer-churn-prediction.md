@@ -1,6 +1,10 @@
 ---
 title: Predicting Customer Churn with a Random Forest
-summary: 'A random forest that predicts which telecom customers will leave, modeled on the subscription-renewal work I did at Salesforce; tuning cut training time by 60% with no loss in accuracy (84%).'
+summary: >-
+  A random forest that predicts which telecom customers will leave, modeled on
+  the subscription-renewal work I did at Salesforce; tuning cut training time by
+  about 60% with no loss in accuracy (84.4%), and the final model reached an ROC
+  AUC of 0.90.
 theme: data-science
 status: completed
 role: 'Sole author: data preparation, modeling, and write-up'
@@ -14,22 +18,27 @@ stack:
   - Random Forest
   - pandas
   - Kaggle
-hero: /images/projects/customer-churn-prediction/customer_churn_prediction-c202-1.png
+hero: >-
+  /images/projects/customer-churn-prediction/customer_churn_prediction-c202-1.png
 heroAlt: 'ROC curve for the final model, AUC 0.901'
 notebookFigures:
   - id: customer_churn_prediction-c202-1
     alt: 'ROC curve for the final model, AUC 0.901'
   - id: customer_churn_prediction-c200-1
-    alt: 'Final model versus baseline: performance unchanged, fit and score time down 50 to 60%'
+    alt: >-
+      Final model versus baseline: performance unchanged, fit and score time
+      down 50 to 60%
 links:
   - label: MsDS-customer-churn-prediction on GitHub
     url: 'https://github.com/TOM-BOHN/MsDS-customer-churn-prediction'
   - label: 'Notebook: customer_churn_prediction.ipynb'
-    url: 'https://github.com/TOM-BOHN/MsDS-customer-churn-prediction/blob/main/customer_churn_prediction.ipynb'
+    url: >-
+      https://github.com/TOM-BOHN/MsDS-customer-churn-prediction/blob/main/customer_churn_prediction.ipynb
   - label: Telco Customer Churn (IBM sample data)
     url: 'https://www.kaggle.com/datasets/ylchang/telco-customer-churn-1113'
   - label: Presentation slides
-    url: 'https://docs.google.com/presentation/d/1MVGBJoYfayA7F4XZ3TbNTLYXJ-UuapbMyhLUlm4V3Mw/edit?usp=sharing'
+    url: >-
+      https://docs.google.com/presentation/d/1MVGBJoYfayA7F4XZ3TbNTLYXJ-UuapbMyhLUlm4V3Mw/edit?usp=sharing
 related:
   - label: Customer Success Score
     href: /projects/customer-success-score/
@@ -59,4 +68,4 @@ For a subscription business, keeping a customer is cheaper than winning a new on
 | Baseline | 84.4% | 0.771 | 0.677 | 0.99 s |
 | **Tuned** | **84.4%** | **0.772** | **0.677** | **0.33 s** |
 
-Tuning didn't make the model more accurate, but it made it much cheaper: fewer trees (100 → 35), a depth cap of 8, and larger leaves cut fit time by about 60% and score time by about half, at no cost in accuracy. The final model's ROC curve shows an AUC of 0.90. Contract type, tenure, and monthly charges were among the strongest signals.
+Tuning didn't make the model more accurate, but it made it much cheaper: fewer trees (100 → 35), a depth cap of 8, and larger leaves cut fit time by about 60% and score time by about half, at no cost in accuracy. The table shows cross-validated means; scored on its own, the final model's ROC curve has an AUC of 0.902. A month-to-month contract was the strongest signal of churn, followed by the number of referrals, the monthly charge, and tenure. The write-up's next step is to try a wider range of untuned models first, in case another family fits the problem better.
