@@ -1,6 +1,6 @@
 'use client'
 
-import { forwardRef } from 'react'
+import { forwardRef, type ReactNode } from 'react'
 import { TagChip } from '@/components/blog/TagChip'
 
 interface ListFilterProps {
@@ -18,6 +18,8 @@ interface ListFilterProps {
   status: string
   active: boolean
   onClear: () => void
+  /** Extra controls beside the status line, e.g. a view toggle. */
+  controls?: ReactNode
 }
 
 /**
@@ -25,7 +27,7 @@ interface ListFilterProps {
  * row of keyword chips (?topic=), with a live match count.
  */
 export const ListFilter = forwardRef<HTMLDivElement, ListFilterProps>(function ListFilter(
-  { noun, query, onQueryChange, examples = [], keywords, keyword, onKeyword, status, active, onClear },
+  { noun, query, onQueryChange, examples = [], keywords, keyword, onKeyword, status, active, onClear, controls },
   ref,
 ) {
   // A keyword picked from a card may not be in the bar (too rare); show it anyway.
@@ -49,14 +51,17 @@ export const ListFilter = forwardRef<HTMLDivElement, ListFilterProps>(function L
             className="w-full rounded-md border border-border bg-bg-secondary px-3 py-2 text-sm text-text-primary placeholder:text-text-secondary/70 focus:border-accent focus:outline-hidden"
           />
         </label>
-        <p className="flex items-center gap-3 text-sm text-text-secondary" aria-live="polite">
-          <span>{status}</span>
-          {active && (
-            <button type="button" onClick={onClear} className="text-link hover:text-link-hover font-semibold">
-              Clear
-            </button>
-          )}
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-end">
+          <p className="flex items-center gap-3 text-sm text-text-secondary" aria-live="polite">
+            <span>{status}</span>
+            {active && (
+              <button type="button" onClick={onClear} className="text-link hover:text-link-hover font-semibold">
+                Clear
+              </button>
+            )}
+          </p>
+          {controls}
+        </div>
       </div>
       {chips.length > 1 && (
         <div className="flex flex-wrap gap-2" role="group" aria-label={`Filter ${noun} by keyword`}>
