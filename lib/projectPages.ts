@@ -128,16 +128,23 @@ function isFigureHost(url: string): boolean {
   }
 }
 
-function figureHtml(figure: ProjectFigure): string {
+const NEW_TAB = '<span class="sr-only"> (opens in a new tab)</span>'
+
+/**
+ * Credited figure markup, shared by the hero and the in-body figures. The
+ * "missing" note is shown by CSS when FigureFallback marks the image broken.
+ */
+export function figureHtml(figure: ProjectFigure, { hero = false }: { hero?: boolean } = {}): string {
   const credit = figure.source
-    ? `<a href="${escapeHtml(figure.source)}" target="_blank" rel="noopener noreferrer">${escapeHtml(figure.credit)}</a>`
+    ? `<a href="${escapeHtml(figure.source)}" target="_blank" rel="noopener noreferrer">${escapeHtml(figure.credit)}${NEW_TAB}</a>`
     : escapeHtml(figure.credit)
   const archived = figure.archived
-    ? ` <a href="${escapeHtml(figure.archived)}" target="_blank" rel="noopener noreferrer">See the archived source</a>.`
+    ? ` <a href="${escapeHtml(figure.archived)}" target="_blank" rel="noopener noreferrer">See the archived source${NEW_TAB}</a>.`
     : ''
+  const loading = hero ? 'fetchpriority="high"' : 'loading="lazy"'
   return [
-    '<figure class="project-figure" data-figure>',
-    `<img src="${escapeHtml(figure.src)}" alt="${escapeHtml(figure.alt)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">`,
+    `<figure class="project-figure${hero ? ' project-figure-hero' : ''}" data-figure>`,
+    `<img src="${escapeHtml(figure.src)}" alt="${escapeHtml(figure.alt)}" ${loading} decoding="async" referrerpolicy="no-referrer">`,
     `<p class="project-figure-missing">This image is no longer available from ${escapeHtml(figure.credit)}.${archived}</p>`,
     '<figcaption>',
     figure.caption ? `<span>${escapeHtml(figure.caption)}</span>` : '',

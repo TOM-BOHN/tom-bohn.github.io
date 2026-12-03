@@ -7,7 +7,8 @@ import { Footer } from '@/components/Footer'
 import { XangaShell } from '@/components/XangaShell'
 import { XangaLayoutWrapper } from '@/components/XangaLayoutWrapper'
 import { BackToTop } from '@/components/BackToTop'
-import { OG_IMAGE, SITE } from '@/lib/site'
+import { OG_IMAGE, PERSON_JSON_LD, SITE } from '@/lib/site'
+import { JsonLd } from '@/components/seo/JsonLd'
 
 const openSans = Open_Sans({ 
   subsets: ['latin'],
@@ -108,6 +109,15 @@ export default function RootLayout({
         >
           Skip to content
         </a>
+        <JsonLd
+          data={{
+            '@type': 'WebSite',
+            name: SITE.name,
+            url: SITE.url,
+            description: SITE.description,
+            author: PERSON_JSON_LD,
+          }}
+        />
         <ThemeProvider>
           <XangaLayoutWrapper>
             <div className="min-h-screen flex flex-col">

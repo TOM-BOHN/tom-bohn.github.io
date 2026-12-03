@@ -35,7 +35,7 @@ export function ProjectArtifact({ artifact }: ProjectArtifactProps) {
   return (
     <div className="border border-border/60 rounded-lg p-3 hover:border-accent hover:shadow-lg transition-all bg-bg-primary h-full flex flex-col">
       <div className="flex items-start justify-between gap-2 mb-2">
-        <h4 className="text-lg font-semibold text-text-primary flex-1">{artifact.title}</h4>
+        <h3 className="text-lg font-semibold text-text-primary flex-1">{artifact.title}</h3>
         <span className={`px-2 py-1 rounded-sm text-xs font-medium border ${typeColors[artifact.type]}`}>
           {typeLabels[artifact.type]}
         </span>

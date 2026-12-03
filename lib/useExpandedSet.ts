@@ -18,9 +18,13 @@ export function useExpandedSet(allIds: readonly string[], initiallyExpanded = fa
     })
   }, [])
 
+  const expand = useCallback((id: string) => {
+    setExpanded((prev) => (prev.has(id) ? prev : new Set(prev).add(id)))
+  }, [])
+
   const expandAll = useCallback(() => setExpanded(new Set(allIds)), [allIds])
   const collapseAll = useCallback(() => setExpanded(new Set()), [])
   const isExpanded = useCallback((id: string) => expanded.has(id), [expanded])
 
-  return { isExpanded, toggle, expandAll, collapseAll }
+  return { isExpanded, toggle, expand, expandAll, collapseAll }
 }

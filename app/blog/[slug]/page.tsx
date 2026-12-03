@@ -9,7 +9,10 @@ import { PageHeader } from '@/components/PageHeader'
 import { ReadingProgressBar } from '@/components/blog/ReadingProgressBar'
 import { ShareButton } from '@/components/blog/ShareButton'
 import { TagChip } from '@/components/blog/TagChip'
-import { secondaryButtonClass } from '@/components/ui/buttonStyles'
+import { primaryButtonClass, secondaryButtonClass } from '@/components/ui/buttonStyles'
+import { NewTabHint } from '@/components/ui/icons'
+import { JsonLd } from '@/components/seo/JsonLd'
+import { absoluteUrl, pageMetadata, PERSON_JSON_LD } from '@/lib/site'
 
 export const dynamicParams = false
 
@@ -25,32 +28,16 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const post = await getBlogPost(slug)
   if (!post) return {}
 
-  const title = fullPostTitle(post)
-  const url = `/blog/${post.slug}/`
-  const images = post.heroImage ? [{ url: post.heroImage, alt: post.heroAlt || post.title }] : undefined
-
-  return {
-    title,
+  return pageMetadata({
+    title: fullPostTitle(post),
     description: post.excerpt,
-    alternates: { canonical: url },
-    openGraph: {
-      type: 'article',
-      title,
-      description: post.excerpt,
-      url,
-      publishedTime: post.date,
-      tags: post.tags,
-      ...(images ? { images } : {}),
-    },
-    twitter: {
-      card: images ? 'summary_large_image' : 'summary',
-      title,
-      description: post.excerpt,
-      ...(images ? { images: images.map((image) => image.url) } : {}),
-    },
-  }
+    path: `/blog/${post.slug}/`,
+    type: 'article',
+    publishedTime: post.date,
+    tags: post.tags,
+    ...(post.heroImage ? { image: { url: post.heroImage, alt: post.heroAlt || post.title } } : {}),
+  })
 }
-
 
 export default async function BlogPostPage({ params }: { params: Params }) {
   const { slug } = await Promise.resolve(params)
@@ -68,6 +55,20 @@ export default async function BlogPostPage({ params }: { params: Params }) {
   return (
     <PageShell>
       <ReadingProgressBar />
+      <JsonLd
+        data={{
+          '@type': 'BlogPosting',
+          headline: fullPostTitle(post),
+          description: post.excerpt,
+          datePublished: post.date,
+          url: absoluteUrl(`/blog/${post.slug}/`),
+          mainEntityOfPage: absoluteUrl(`/blog/${post.slug}/`),
+          ...(post.heroImage ? { image: absoluteUrl(post.heroImage) } : {}),
+          keywords: post.tags.join(', '),
+          author: PERSON_JSON_LD,
+          ...(post.mediumUrl ? { sameAs: post.mediumUrl } : {}),
+        }}
+      />
       <PageHeader
         title="BLOG"
         spacing="compact"
@@ -118,11 +119,12 @@ export default async function BlogPostPage({ params }: { params: Params }) {
                   href={post.mediumUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-9 items-center gap-2 px-3 whitespace-nowrap bg-btn-primary text-btn-primary-text rounded-sm hover:bg-btn-primary-hover transition-colors text-sm font-semibold"
+                  className={primaryButtonClass}
                 >
                   <FaMedium className="w-4 h-4" aria-hidden="true" />
                   <span className="sm:hidden">Medium</span>
                   <span className="hidden sm:inline">Read on Medium</span>
+                  <NewTabHint />
                 </a>
               )}
             </div>
@@ -182,6 +184,7 @@ export default async function BlogPostPage({ params }: { params: Params }) {
                 >
                   <FaMedium className="w-4 h-4" aria-hidden="true" />
                   Continue on Medium
+                  <NewTabHint />
                 </a>
               </section>
             )}

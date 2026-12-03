@@ -84,7 +84,15 @@ export function LearningPageWrapper({ education, accomplished, planning }: Learn
   const collapseEverything = () => [panels, entries, groups, goals].forEach((set) => set.collapseAll())
 
   const certCount = accomplished.length
+  const badgeCount = accomplished.reduce((sum, group) => sum + group.badgeImages.length, 0)
   const goalsDone = planning.filter((goal) => goal.completed).length
+  // Goals carry target dates like "2026-Q3"; name the year instead of "this year".
+  const goalYears = [...new Set(planning.map((goal) => goal.targetDate?.slice(0, 4)).filter(Boolean))]
+  const goalYear = goalYears.length === 1 ? goalYears[0] : undefined
+  const planningTitle = goalYear ? `What I'm Planning in ${goalYear}` : "What I'm Planning This Year"
+
+  /** Jump links open their section if it was collapsed, so they never land on a closed panel. */
+  const jumpTo = (id: (typeof PANELS)[number]) => () => panels.expand(id)
 
   return (
     <PageShell>
@@ -102,20 +110,20 @@ export function LearningPageWrapper({ education, accomplished, planning }: Learn
         description={
           <>
             <p>
-              My degrees, certifications, and this year&apos;s learning goals. Open a program to see its badges, each
+              My degrees, certifications, and learning goals for {goalYear ?? 'this year'}. Open a program to see its badges, each
               linking to the issuer&apos;s verification page.
             </p>
             <nav aria-label="Sections" className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm font-mono">
               {education.length > 0 && (
-                <a href="#education" className="text-link hover:text-link-hover">
+                <a href="#education" onClick={jumpTo('education')} className="text-link hover:text-link-hover">
                   Education ({education.length})
                 </a>
               )}
-              <a href="#accomplished" className="text-link hover:text-link-hover">
-                Certifications ({certCount} programs)
+              <a href="#accomplished" onClick={jumpTo('accomplished')} className="text-link hover:text-link-hover">
+                Certifications ({badgeCount} badges in {certCount} programs)
               </a>
-              <a href="#planning" className="text-link hover:text-link-hover">
-                This year&apos;s goals ({goalsDone}/{planning.length} done)
+              <a href="#planning" onClick={jumpTo('planning')} className="text-link hover:text-link-hover">
+                {goalYear ? `${goalYear} goals` : 'This year’s goals'} ({goalsDone}/{planning.length} done)
               </a>
             </nav>
           </>
@@ -170,7 +178,7 @@ export function LearningPageWrapper({ education, accomplished, planning }: Learn
 
           <LearningPanel
             id="planning"
-            title="What I'm Planning This Year"
+            title={planningTitle}
             isExpanded={panels.isExpanded('planning')}
             onToggle={() => panels.toggle('planning')}
             onExpandItems={goals.expandAll}

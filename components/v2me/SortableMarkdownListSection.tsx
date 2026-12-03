@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { ExpandCollapseControls } from '@/components/ExpandCollapseControls'
-import { useCollapsibleHeight } from '@/lib/useCollapsibleHeight'
+import { V2MeSection } from './V2MeSection'
 import {
   DndContext,
   closestCenter,
@@ -22,6 +22,7 @@ import {
 import { CSS } from '@dnd-kit/utilities'
 import ReactMarkdown from 'react-markdown'
 import { FaEdit } from 'react-icons/fa'
+import { ToggleIcon } from '@/components/ui/icons'
 
 export interface SortableMarkdownListItem {
   id: string
@@ -46,13 +47,11 @@ export interface SortableMarkdownListSectionProps<T extends SortableMarkdownList
   collapseItemsToken?: number
 }
 
-function DragHandle() {
+function DragHandleIcon() {
   return (
-    <div className="shrink-0 cursor-grab active:cursor-grabbing text-text-secondary hover:text-text-primary transition-colors p-1">
-      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 8h16M4 16h16" />
-      </svg>
-    </div>
+    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 8h16M4 16h16" />
+    </svg>
   )
 }
 
@@ -113,6 +112,7 @@ function SortableItem<T extends SortableMarkdownListItem>({
   }
 
   const nounLower = itemNoun.toLowerCase()
+  const label = item.title || `Untitled ${nounLower}`
   const completed = Boolean(item.completed)
   const titleClass = completed ? 'line-through text-text-secondary' : 'text-text-primary'
 
@@ -132,14 +132,22 @@ function SortableItem<T extends SortableMarkdownListItem>({
   return (
     <div ref={setNodeRef} style={style} className="border border-border/60 rounded-sm bg-bg-primary p-3 overflow-visible">
       <div className="flex items-start gap-2">
-        <div {...attributes} {...listeners} suppressHydrationWarning>
-          <DragHandle />
-        </div>
+        <button
+          type="button"
+          {...attributes}
+          {...listeners}
+          aria-label={`Reorder “${label}”. Press space, then arrow keys to move it.`}
+          className="shrink-0 cursor-grab active:cursor-grabbing text-text-secondary hover:text-text-primary transition-colors p-1 rounded-sm"
+          suppressHydrationWarning
+        >
+          <DragHandleIcon />
+        </button>
         {showCompletedCheckbox && (
           <input
             type="checkbox"
             checked={completed}
             onChange={onToggleCompleted}
+            aria-label={`Mark “${label}” done`}
             className="mt-1 w-4 h-4 text-accent border-border rounded-sm focus:ring-accent shrink-0"
           />
         )}
@@ -153,6 +161,7 @@ function SortableItem<T extends SortableMarkdownListItem>({
                   onChange={(e) => setEditTitle(e.target.value)}
                   onClick={(e) => e.stopPropagation()}
                   placeholder={`${itemNoun} title...`}
+                  aria-label={`${itemNoun} title`}
                   className="w-full px-2 py-1 border border-border rounded-sm bg-bg-secondary text-text-primary placeholder-text-secondary/50 focus:outline-hidden focus:ring-2 focus:ring-accent focus:border-transparent text-sm font-medium"
                 />
                 <textarea
@@ -160,13 +169,14 @@ function SortableItem<T extends SortableMarkdownListItem>({
                   onChange={(e) => setEditDescription(e.target.value)}
                   onClick={(e) => e.stopPropagation()}
                   placeholder={`${itemNoun} description (Markdown supported)...`}
+                  aria-label={`${itemNoun} description (Markdown supported)`}
                   className="w-full min-h-[120px] px-2 py-1 border border-border rounded-sm bg-bg-secondary text-text-primary placeholder-text-secondary/50 focus:outline-hidden focus:ring-2 focus:ring-accent focus:border-transparent resize-y text-sm font-mono"
                 />
                 <div className="flex items-center justify-between">
                   <button
                     onClick={(e) => {
                       e.stopPropagation()
-                      onRemove()
+                      if (window.confirm(`Remove “${label}”? This can't be undone.`)) onRemove()
                     }}
                     className="text-xs text-red-500 hover:text-red-600"
                   >
@@ -198,7 +208,7 @@ function SortableItem<T extends SortableMarkdownListItem>({
               <>
                 <div className="flex items-center justify-between">
                   <h3 className={`text-sm font-medium ${showCompletedCheckbox ? titleClass : 'text-text-primary'}`}>
-                    {item.title || `Untitled ${nounLower}`}
+                    {label}
                   </h3>
                   <button
                     onClick={(e) => {
@@ -207,8 +217,9 @@ function SortableItem<T extends SortableMarkdownListItem>({
                     }}
                     className="group relative text-accent hover:text-accent-hover p-1.5 rounded-sm transition-colors"
                     title="Edit"
+                    aria-label={`Edit “${label}”`}
                   >
-                    <FaEdit className="w-3.5 h-3.5" />
+                    <FaEdit className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
                 </div>
                 <div className="prose prose-sm max-w-none text-text-primary text-sm">
@@ -216,13 +227,15 @@ function SortableItem<T extends SortableMarkdownListItem>({
                 </div>
                 <div className="flex items-center justify-end">
                   <button
+                    type="button"
                     onClick={(e) => {
                       e.stopPropagation()
                       onToggle()
                     }}
+                    aria-expanded
                     className="text-xs text-text-secondary hover:text-text-primary"
                   >
-                    Collapse
+                    Collapse<span className="sr-only"> “{label}”</span>
                   </button>
                 </div>
               </>
@@ -230,14 +243,12 @@ function SortableItem<T extends SortableMarkdownListItem>({
           </div>
         ) : (
           <div className="flex items-center gap-2 flex-1">
-            <button onClick={onToggle} className="flex-1 text-left" aria-label={`Expand ${nounLower}`}>
+            <button type="button" onClick={onToggle} className="flex-1 text-left" aria-expanded={false}>
               <div className="flex items-center gap-2">
                 <span className={`text-sm ${showCompletedCheckbox ? titleClass : 'text-text-primary'}`}>
-                  {item.title || `Untitled ${nounLower}`}
+                  {label}
                 </span>
-                <svg className="w-4 h-4 text-accent shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                </svg>
+                <ToggleIcon expanded={false} className="w-4 h-4 text-accent shrink-0" />
               </div>
             </button>
             <button
@@ -248,8 +259,9 @@ function SortableItem<T extends SortableMarkdownListItem>({
               }}
               className="group relative text-accent hover:text-accent-hover p-1.5 rounded-sm transition-colors shrink-0"
               title="Edit"
+              aria-label={`Edit “${label}”`}
             >
-              <FaEdit className="w-3.5 h-3.5" />
+              <FaEdit className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
           </div>
         )}
@@ -274,8 +286,6 @@ export function SortableMarkdownListSection<T extends SortableMarkdownListItem>(
   const [localItems, setLocalItems] = useState(items)
   const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set())
   const [editingItems, setEditingItems] = useState<Set<string>>(new Set())
-  const contentRef = useRef<HTMLDivElement>(null)
-  const height = useCollapsibleHeight(contentRef, isExpanded, 0)
   const prevExpandToken = useRef(expandItemsToken)
   const prevCollapseToken = useRef(collapseItemsToken)
 
@@ -373,86 +383,64 @@ export function SortableMarkdownListSection<T extends SortableMarkdownListItem>(
   const totalCount = localItems.length
 
   return (
-    <div className="border border-border rounded-lg bg-bg-secondary overflow-hidden">
-      <div className="flex items-center gap-2 px-4 py-3">
-        <button
-          onClick={onToggle}
-          className="flex items-center gap-3 hover:bg-bg-primary transition-colors text-left flex-1"
-          aria-label={isExpanded ? `Collapse ${title} section` : `Expand ${title} section`}
-        >
-          {isExpanded ? (
-            <svg className="w-5 h-5 text-accent shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 12H4" />
-            </svg>
-          ) : (
-            <svg className="w-5 h-5 text-accent shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-            </svg>
-          )}
-          <h2 className="text-xl font-semibold text-text-primary">{title}</h2>
-          <span className="text-xs text-text-secondary ml-auto">{subtitle}</span>
-          {showCompletedCheckbox && totalCount > 0 && (
-            <span className="text-xs font-semibold text-accent ml-2">
-              ({completedCount}/{totalCount})
-            </span>
-          )}
-        </button>
-        {isExpanded && localItems.length > 0 && (
+    <V2MeSection
+      title={title}
+      subtitle={subtitle}
+      progress={showCompletedCheckbox && totalCount > 0 ? `${completedCount}/${totalCount}` : undefined}
+      isExpanded={isExpanded}
+      onToggle={onToggle}
+      actions={
+        localItems.length > 0 && (
           <ExpandCollapseControls
             variant="subtle"
             onExpandAll={() => setExpandedItems(new Set(localItems.map((item) => item.id)))}
             onCollapseAll={() => setExpandedItems(new Set())}
-            expandLabel="Expand all items"
-            collapseLabel="Collapse all items"
+            expandLabel={`Expand all ${title.toLowerCase()}`}
+            collapseLabel={`Collapse all ${title.toLowerCase()}`}
           />
-        )}
-      </div>
-      <div
-        className={`transition-all duration-300 ease-in-out ${isExpanded ? 'overflow-visible' : 'overflow-hidden'}`}
-        style={{ maxHeight: isExpanded ? '9999px' : `${height}px` }}
+        )
+      }
+    >
+      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+        <SortableContext items={localItems.map((item) => item.id)} strategy={verticalListSortingStrategy}>
+          <div className="space-y-2">
+            {localItems.map((item) => {
+              const isItemExpanded = expandedItems.has(item.id)
+              const shouldEdit = editingItems.has(item.id)
+              return (
+                <SortableItem
+                  key={item.id}
+                  item={item}
+                  itemNoun={itemNoun}
+                  isExpanded={isItemExpanded}
+                  showCompletedCheckbox={showCompletedCheckbox}
+                  onToggle={() => toggleItem(item.id)}
+                  onUpdate={(updates) => updateItem(item.id, updates)}
+                  onToggleCompleted={showCompletedCheckbox ? () => toggleCompleted(item.id) : undefined}
+                  onRemove={() => removeItem(item.id)}
+                  initialEditMode={shouldEdit}
+                  onEditModeChange={(editing) => {
+                    if (!editing) {
+                      setEditingItems((prev) => {
+                        const next = new Set(prev)
+                        next.delete(item.id)
+                        return next
+                      })
+                    }
+                  }}
+                />
+              )
+            })}
+          </div>
+        </SortableContext>
+      </DndContext>
+      <button
+        type="button"
+        onClick={addItem}
+        className="w-full mt-2 px-3 py-2 border border-dashed border-border rounded-sm bg-bg-primary hover:bg-bg-secondary text-text-secondary hover:text-text-primary transition-colors text-sm"
       >
-        <div ref={contentRef} className="px-4 pb-4 pt-1">
-          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-            <SortableContext items={localItems.map((item) => item.id)} strategy={verticalListSortingStrategy}>
-              <div className="space-y-2">
-                {localItems.map((item) => {
-                  const isItemExpanded = expandedItems.has(item.id)
-                  const shouldEdit = editingItems.has(item.id)
-                  return (
-                    <SortableItem
-                      key={item.id}
-                      item={item}
-                      itemNoun={itemNoun}
-                      isExpanded={isItemExpanded}
-                      showCompletedCheckbox={showCompletedCheckbox}
-                      onToggle={() => toggleItem(item.id)}
-                      onUpdate={(updates) => updateItem(item.id, updates)}
-                      onToggleCompleted={showCompletedCheckbox ? () => toggleCompleted(item.id) : undefined}
-                      onRemove={() => removeItem(item.id)}
-                      initialEditMode={shouldEdit}
-                      onEditModeChange={(editing) => {
-                        if (!editing) {
-                          setEditingItems((prev) => {
-                            const next = new Set(prev)
-                            next.delete(item.id)
-                            return next
-                          })
-                        }
-                      }}
-                    />
-                  )
-                })}
-              </div>
-            </SortableContext>
-          </DndContext>
-          <button
-            onClick={addItem}
-            className="w-full mt-2 px-3 py-2 border border-dashed border-border rounded-sm bg-bg-primary hover:bg-bg-secondary text-text-secondary hover:text-text-primary transition-colors text-sm"
-          >
-            + Add {itemNoun}
-          </button>
-        </div>
-      </div>
-    </div>
+        + Add {itemNoun}
+      </button>
+    </V2MeSection>
   )
 }

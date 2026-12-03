@@ -1,6 +1,6 @@
 'use client'
 
-import { useDeferredValue, useMemo, useState } from 'react'
+import { useDeferredValue, useMemo, useState, useSyncExternalStore } from 'react'
 import type { Link } from '@/lib/links'
 import { useExpandedSet } from '@/lib/useExpandedSet'
 import { LinksSection } from './LinksSection'
@@ -16,6 +16,15 @@ export interface LinkSectionData {
   links: Link[]
 }
 
+// The filter lives in ?q= so a filtered view can be shared or bookmarked.
+// Static export has no server query string, so it's read on the client.
+function subscribeToUrl(onChange: () => void) {
+  window.addEventListener('popstate', onChange)
+  return () => window.removeEventListener('popstate', onChange)
+}
+const readUrlQuery = () => new URLSearchParams(window.location.search).get('q') ?? ''
+const readServerQuery = () => ''
+
 function matches(link: Link, sectionTitle: string, query: string) {
   return `${link.title} ${link.description ?? ''} ${sectionTitle}`.toLowerCase().includes(query)
 }
@@ -23,7 +32,16 @@ function matches(link: Link, sectionTitle: string, query: string) {
 export function LinksPageWrapper({ sections }: { sections: LinkSectionData[] }) {
   const sectionIds = useMemo(() => sections.map((section) => section.id), [sections])
   const { isExpanded, toggle, expandAll, collapseAll } = useExpandedSet(sectionIds, true)
-  const [query, setQuery] = useState('')
+  const urlQuery = useSyncExternalStore(subscribeToUrl, readUrlQuery, readServerQuery)
+  const [typed, setTyped] = useState<string | null>(null)
+  const query = typed ?? urlQuery
+  const setQuery = (next: string) => {
+    setTyped(next)
+    const url = new URL(window.location.href)
+    if (next.trim()) url.searchParams.set('q', next.trim())
+    else url.searchParams.delete('q')
+    window.history.replaceState(null, '', url)
+  }
   const deferredQuery = useDeferredValue(query.trim().toLowerCase())
 
   // While searching, show only matching tiles, and always show their sections open.
@@ -47,6 +65,8 @@ export function LinksPageWrapper({ sections }: { sections: LinkSectionData[] }) 
             onCollapseAll={collapseAll}
             expandLabel="Expand all sections"
             collapseLabel="Collapse all sections"
+            disabled={Boolean(deferredQuery)}
+            disabledReason="Clear the filter to expand or collapse sections"
           />
         }
         description="The apps, services, and docs I use to build, write, and ship. They're grouped by workflow, from AI and writing to data and DevOps, and each tile opens a login, docs page, or download in a new tab."
@@ -63,6 +83,12 @@ export function LinksPageWrapper({ sections }: { sections: LinkSectionData[] }) 
                 type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Escape' && query) {
+                    event.preventDefault()
+                    setQuery('')
+                  }
+                }}
                 placeholder={`Filter ${total} links, e.g. “python” or “docs”`}
                 className="w-full rounded-md border border-border bg-bg-secondary px-3 py-2 text-sm text-text-primary placeholder:text-text-secondary/70 focus:border-accent focus:outline-hidden"
               />

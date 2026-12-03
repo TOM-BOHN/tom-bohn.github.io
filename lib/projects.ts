@@ -19,6 +19,8 @@ export interface ProjectPageCard {
   summary: string
   status: string
   hero?: string
+  /** e.g. "Oct 2023 – Present". */
+  period?: string
 }
 
 export interface ProjectTheme {
@@ -26,6 +28,8 @@ export interface ProjectTheme {
   title: string
   description: string
   artifacts: ProjectArtifact[]
+  /** Hides the theme from the site (e.g. scaffolding not yet filled with real work). */
+  draft?: boolean
 }
 
 export interface ProjectsData {
@@ -42,5 +46,5 @@ export async function getProjects(): Promise<ProjectsData> {
     return { themes: [] }
   }
 
-  return projects
+  return { ...projects, themes: projects.themes.filter((theme) => !theme.draft) }
 }
