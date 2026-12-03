@@ -21,6 +21,9 @@ export interface ProjectPageCard {
   hero?: string
   /** e.g. "Oct 2023 – Present". */
   period?: string
+  /** `YYYY-MM` frontmatter dates; the timeline view places a page by `start`. */
+  start?: string
+  end?: string
   /** Tools and methods (the page's `stack`), used as filter keywords. */
   stack: string[]
 }
