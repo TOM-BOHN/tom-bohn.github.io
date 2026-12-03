@@ -16,7 +16,8 @@ Personal site: Next.js 16 App Router, React 19, TypeScript, Tailwind CSS **4**, 
 | Routes | `app/` | Home, about, blog, certifications, contact, hub, links, projects, v2me |
 | UI | `components/` | Feature folders (`about/`, `blog/`, `home/`, `hub/`, `links/`, `projects/`, `v2me/`, `xanga/`) + shared chrome |
 | Shared chrome | `PageShell`, `PageHeader`, `ExpandCollapseControls` | Prefer these over copying stars/nebula + ⟩ TITLE blocks |
-| UI primitives | `components/ui/` | `CollapsiblePanel` (accessible accordion), `SmartLink` (internal vs new-tab), `BrandAvatar` (+ `lib/brands.tsx` registry), `SectionHeading`, `EmptyState`, `icons.tsx`, `buttonStyles.ts` |
+| UI primitives | `components/ui/` | `CollapsiblePanel` (accessible accordion), `SmartLink` (internal vs new-tab), `BrandAvatar` (+ `lib/brands.tsx` registry), `SectionHeading`, `IconBadge` / `IconHeading` (card icon + title), `EmptyState`, `icons.tsx`, `buttonStyles.ts` |
+| Navigation | `lib/nav.ts` | `NAV_SECTIONS` feeds the header and the footer page list; add a page there once |
 | Site identity | `lib/site.ts` | `SITE` (email, profile URLs, description, issues URL), `mailto()`, `VIP_MAILTO`, `pageMetadata()` for per-page canonical/OG (detail pages pass `image` + `type: 'article'`), `PERSON_JSON_LD`; structured data renders through `components/seo/JsonLd.tsx` |
 | Data loaders | `lib/` | Thin JSON/Markdown loaders; shared `lib/json.ts` `readJsonFile` |
 | Site JSON | `data/` | Hub, learning, links, projects, v2me, music (Xanga Vibe Tunes), badges, Medium homepage |
@@ -74,6 +75,8 @@ Current temporary ignores (each must stay linked to an open issue):
 - Accordions: `CollapsiblePanel` + `useExpandedSet` (`lib/useExpandedSet.ts`); keep links and controls in its `actions` slot, never inside the toggle button.
 - New pages export `metadata = pageMetadata({ title, description, path })` so each gets its own canonical URL; don't hardcode the email or profile URLs (use `SITE`).
 - Format content dates with `formatContentDate` (`lib/dates.ts`), months/periods with `formatContentMonth` / `formatPeriod`; `new Date('YYYY-MM-DD').toLocaleDateString()` shows the previous day in US time zones.
+- Filters kept in the query string (`?topic=`, `?q=`) use `useUrlParam` / `replaceUrlParam` (`lib/useUrlParam.ts`).
+- Project status labels come from `lib/projectStatus.ts` (client-safe; `lib/projects.ts` reads files and can't be imported by client components).
 - localStorage goes through `lib/localStore.ts` (`useSyncExternalStore`-friendly); clipboard buttons use `useCopyToClipboard` with a `role="status"` message.
 - Detail pages (blog post, project) pass `titleAsLabel` to `PageHeader` so their own title is the page's only `<h1>`.
 - Prefer types from `lib/*` over re-declaring the same interfaces in components.

@@ -1,8 +1,9 @@
 'use client'
 
-import { useDeferredValue, useMemo, useState, useSyncExternalStore } from 'react'
+import { useDeferredValue, useMemo, useState } from 'react'
 import type { Link } from '@/lib/links'
 import { useExpandedSet } from '@/lib/useExpandedSet'
+import { replaceUrlParam, useUrlParam } from '@/lib/useUrlParam'
 import { LinksSection } from './LinksSection'
 import { ExpandCollapseControls } from '@/components/ExpandCollapseControls'
 import { PageShell } from '@/components/PageShell'
@@ -17,14 +18,6 @@ export interface LinkSectionData {
 }
 
 // The filter lives in ?q= so a filtered view can be shared or bookmarked.
-// Static export has no server query string, so it's read on the client.
-function subscribeToUrl(onChange: () => void) {
-  window.addEventListener('popstate', onChange)
-  return () => window.removeEventListener('popstate', onChange)
-}
-const readUrlQuery = () => new URLSearchParams(window.location.search).get('q') ?? ''
-const readServerQuery = () => ''
-
 function matches(link: Link, sectionTitle: string, query: string) {
   return `${link.title} ${link.description ?? ''} ${sectionTitle}`.toLowerCase().includes(query)
 }
@@ -32,15 +25,12 @@ function matches(link: Link, sectionTitle: string, query: string) {
 export function LinksPageWrapper({ sections }: { sections: LinkSectionData[] }) {
   const sectionIds = useMemo(() => sections.map((section) => section.id), [sections])
   const { isExpanded, toggle, expandAll, collapseAll } = useExpandedSet(sectionIds, true)
-  const urlQuery = useSyncExternalStore(subscribeToUrl, readUrlQuery, readServerQuery)
+  const urlQuery = useUrlParam('q') ?? ''
   const [typed, setTyped] = useState<string | null>(null)
   const query = typed ?? urlQuery
   const setQuery = (next: string) => {
     setTyped(next)
-    const url = new URL(window.location.href)
-    if (next.trim()) url.searchParams.set('q', next.trim())
-    else url.searchParams.delete('q')
-    window.history.replaceState(null, '', url)
+    replaceUrlParam('q', next.trim() || null)
   }
   const deferredQuery = useDeferredValue(query.trim().toLowerCase())
 

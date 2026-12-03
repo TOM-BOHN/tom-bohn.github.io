@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useTheme } from '@/components/ThemeProvider'
 import { THEME_OPTIONS, ThemeIcon } from '@/components/Header'
+import { IconHeading } from '@/components/ui/IconBadge'
 
 const HIGHLIGHT_CLASS = 'theme-toggle-highlight'
 const HIGHLIGHT_MS = 2400
@@ -30,14 +31,15 @@ export function ThemeModeCard() {
     <div className="glass-card rounded-xl p-8 border-l-4 border-l-accent md:col-span-2">
       <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
         <div>
-          <div className="flex items-center gap-4 mb-4">
-            <div className="w-14 h-14 bg-linear-to-br from-accent/30 to-accent-orange/30 rounded-xl flex items-center justify-center text-accent-orange icon-bounce">
-              <span className="scale-150">
+          <IconHeading
+            icon={
+              <span className="scale-150 text-accent-orange">
                 <ThemeIcon theme="xanga" />
               </span>
-            </div>
-            <h3 className="text-xl font-bold text-text-primary">Try Xanga Mode</h3>
-          </div>
+            }
+          >
+            Try Xanga Mode
+          </IconHeading>
           <p className="text-text-secondary leading-relaxed mb-3">
             Xanga was a blogging community from 1999 that peaked in the mid-2000s, known for loud custom
             themes and sidebars full of widgets. Xanga mode is a nostalgic take on it: a starfield

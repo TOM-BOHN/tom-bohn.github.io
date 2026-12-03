@@ -37,7 +37,10 @@ export function ScrollReveal({ children, className = '', delayMs = 0 }: ScrollRe
           observer.disconnect()
         }
       },
-      { threshold: 0.15, rootMargin: '0px 0px -60px 0px' }
+      // Any visible pixel counts. A ratio threshold never fires for a block
+      // taller than the screen (Learning's panels run ~3,600px on a phone),
+      // which left the whole page blank until the fallback timer.
+      { threshold: 0, rootMargin: '0px 0px -60px 0px' }
     )
     observer.observe(node)
 

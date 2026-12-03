@@ -12,6 +12,7 @@ import { ScrollReveal } from '@/components/ScrollReveal'
 import { ThemeModeCard } from '@/components/home/ThemeModeCard'
 import { WorkCard, type WorkCardItem } from '@/components/home/WorkCard'
 import { SectionHeading } from '@/components/ui/SectionHeading'
+import { IconHeading } from '@/components/ui/IconBadge'
 import { secondaryButtonClass } from '@/components/ui/buttonStyles'
 import { ArrowRightIcon, CodeIcon, KeyIcon, LockIcon, LockOpenIcon, MailIcon } from '@/components/ui/icons'
 
@@ -100,7 +101,7 @@ export default async function Home() {
           <div className="grid md:grid-cols-2 gap-8">
             <WorkCard
               icon={<FaMedium className="w-8 h-8 text-btn-primary-text" aria-hidden="true" />}
-              iconClassName="bg-linear-to-br from-btn-primary to-btn-primary-hover"
+              iconTone="primary"
               title="Writing"
               blurb="Long-form articles on data products, data governance, technical writing, and engineering leadership. Each post has a short summary here and the full article on Medium."
               listLabel="Recent articles"
@@ -113,7 +114,7 @@ export default async function Home() {
             />
             <WorkCard
               icon={<FaGithub className="w-8 h-8 text-white" aria-hidden="true" />}
-              iconClassName="bg-linear-to-br from-gray-700 to-gray-900"
+              iconTone="dark"
               title="GitHub"
               blurb="Deep learning projects from my MS in Computer Science, prototypes, and the full source of this site."
               listLabel="Featured repos"
@@ -136,14 +137,10 @@ export default async function Home() {
           <div className="grid md:grid-cols-2 gap-8">
             {/* Pages that graduated from the VIP + Beta program */}
             <div className="glass-card rounded-xl p-8 border-l-4 border-l-accent flex flex-col">
-              <div className="flex items-center gap-4 mb-4">
-                <div className="w-14 h-14 bg-linear-to-br from-accent/30 to-accent-orange/30 rounded-xl flex items-center justify-center icon-bounce">
-                  <LockOpenIcon className="w-7 h-7 text-accent" />
-                </div>
-                <h3 className="text-xl font-bold text-text-primary">Hub, Links &amp; Learning</h3>
-              </div>
+              <IconHeading icon={<LockOpenIcon className="w-7 h-7 text-accent" />}>Hub, Links &amp; Learning</IconHeading>
               <p className="text-text-secondary mb-5 leading-relaxed">
-                Started in the VIP + Beta program, now open to everyone.
+                Reference pages for finding my profiles, tools, and credentials. Each started in the VIP + Beta
+                program and is now open to everyone.
               </p>
               <ul className="space-y-3 text-text-secondary">
                 {OPEN_PAGES.map((page) => (
@@ -163,12 +160,9 @@ export default async function Home() {
 
             {/* VIP + Beta: the pages still in limited release */}
             <div className="glass-card rounded-xl p-8 border-l-4 border-l-accent-orange flex flex-col">
-              <div className="flex items-center gap-4 mb-4">
-                <div className="w-14 h-14 bg-linear-to-br from-accent-orange/30 to-accent/30 rounded-xl flex items-center justify-center icon-bounce">
-                  <LockIcon className="w-7 h-7 text-accent-orange" />
-                </div>
-                <h3 className="text-xl font-bold text-text-primary">VIP + Beta Program</h3>
-              </div>
+              <IconHeading tone="orange" icon={<LockIcon className="w-7 h-7 text-accent-orange" />}>
+                VIP + Beta Program
+              </IconHeading>
               <p className="text-text-secondary mb-4 leading-relaxed">
                 <span className="font-semibold text-text-primary">V2ME</span> and{' '}
                 <span className="font-semibold text-text-primary">Projects</span> remain in the{' '}
@@ -192,12 +186,9 @@ export default async function Home() {
             <div className="glass-card rounded-xl p-8 border-l-4 border-l-accent-orange md:col-span-2">
               <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
                 <div>
-                  <div className="flex items-center gap-4 mb-4">
-                    <div className="w-14 h-14 bg-linear-to-br from-accent-orange/30 to-accent/30 rounded-xl flex items-center justify-center icon-bounce">
-                      <CodeIcon className="w-7 h-7 text-accent-orange" />
-                    </div>
-                    <h3 className="text-xl font-bold text-text-primary">Behind This Site</h3>
-                  </div>
+                  <IconHeading tone="orange" icon={<CodeIcon className="w-7 h-7 text-accent-orange" />}>
+                    Behind This Site
+                  </IconHeading>
                   <p className="text-text-secondary leading-relaxed">
                     This site is a bio and a working sample of how I build. Read how it&apos;s made with Next.js and
                     AI agents like Claude Code and Cursor, how CI/CD and Dependabot keep it current, the

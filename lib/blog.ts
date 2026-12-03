@@ -149,3 +149,23 @@ export async function getBlogPost(slug: string): Promise<BlogPost | null> {
 
   return parsePostFile(slug, fullPath)
 }
+
+/**
+ * Up to `limit` other posts that share the most topics with `post` (newest
+ * first on ties), skipping any slugs in `exclude` (e.g. the newer/older links
+ * already shown beside it).
+ */
+export function relatedPosts<T extends Pick<BlogPost, 'slug' | 'tags' | 'date'>>(
+  post: T,
+  posts: T[],
+  { limit = 3, exclude = [] }: { limit?: number; exclude?: string[] } = {}
+): T[] {
+  const topics = new Set(post.tags)
+  return posts
+    .filter((other) => other.slug !== post.slug && !exclude.includes(other.slug))
+    .map((other) => ({ other, shared: other.tags.filter((tag) => topics.has(tag)).length }))
+    .filter(({ shared }) => shared > 0)
+    .sort((a, b) => b.shared - a.shared || (a.other.date < b.other.date ? 1 : -1))
+    .slice(0, limit)
+    .map(({ other }) => other)
+}

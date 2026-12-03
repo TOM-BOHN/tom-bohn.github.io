@@ -1,12 +1,12 @@
 import type { Metadata } from 'next'
-import { fullPostTitle, getBlogPost, getBlogPosts } from '@/lib/blog'
-import { formatContentDate } from '@/lib/dates'
+import { fullPostTitle, getBlogPost, getBlogPosts, relatedPosts } from '@/lib/blog'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { FaMedium } from 'react-icons/fa'
 import { PageShell } from '@/components/PageShell'
 import { PageHeader } from '@/components/PageHeader'
 import { ReadingProgressBar } from '@/components/blog/ReadingProgressBar'
+import { PostMeta } from '@/components/blog/PostMeta'
 import { ShareButton } from '@/components/blog/ShareButton'
 import { TagChip } from '@/components/blog/TagChip'
 import { primaryButtonClass, secondaryButtonClass } from '@/components/ui/buttonStyles'
@@ -51,6 +51,9 @@ export default async function BlogPostPage({ params }: { params: Params }) {
   const index = posts.findIndex((p) => p.slug === post.slug)
   const newer = index > 0 ? posts[index - 1] : undefined
   const older = index >= 0 && index < posts.length - 1 ? posts[index + 1] : undefined
+  const related = relatedPosts(post, posts, {
+    exclude: [newer?.slug, older?.slug].filter((slug): slug is string => Boolean(slug)),
+  })
 
   return (
     <PageShell>
@@ -101,17 +104,11 @@ export default async function BlogPostPage({ params }: { params: Params }) {
           )}
 
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-y border-border py-3">
-            <p className="text-text-secondary text-sm flex flex-wrap items-center gap-x-2 gap-y-1">
-              <time dateTime={post.date}>{formatContentDate(post.date)}</time>
-              <span aria-hidden="true">&middot;</span>
-              <span>{post.readingTimeMinutes} min summary</span>
-              {post.fullReadingTimeMinutes && (
-                <>
-                  <span aria-hidden="true">&middot;</span>
-                  <span>{post.fullReadingTimeMinutes} min full article</span>
-                </>
-              )}
-            </p>
+            <PostMeta
+              date={post.date}
+              readingTimeMinutes={post.readingTimeMinutes}
+              fullReadingTimeMinutes={post.fullReadingTimeMinutes}
+            />
             <div className="flex items-center gap-2">
               <ShareButton title={fullPostTitle(post)} />
               {post.mediumUrl && (
@@ -180,13 +177,36 @@ export default async function BlogPostPage({ params }: { params: Params }) {
                   href={post.mediumUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex w-full items-center justify-center gap-2 px-4 py-2.5 bg-btn-primary text-btn-primary-text rounded-lg hover:bg-btn-primary-hover transition-colors text-sm font-semibold"
+                  className={`${primaryButtonClass} w-full justify-center`}
                 >
                   <FaMedium className="w-4 h-4" aria-hidden="true" />
                   Continue on Medium
                   <NewTabHint />
                 </a>
               </section>
+            )}
+
+            {related.length > 0 && (
+              <nav className="glass-card rounded-xl p-5" aria-labelledby="related-posts">
+                <h2
+                  id="related-posts"
+                  className="font-mono text-xs uppercase tracking-wider text-text-secondary mb-3"
+                >
+                  On similar topics
+                </h2>
+                <ul className="space-y-3 text-sm">
+                  {related.map((other) => (
+                    <li key={other.slug}>
+                      <Link href={`/blog/${other.slug}/`} className="text-link hover:text-link-hover font-medium">
+                        {other.title}
+                      </Link>
+                      <span className="block text-xs text-text-secondary">
+                        {other.tags.filter((tag) => post.tags.includes(tag)).join(' · ')}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
             )}
 
             {(newer || older) && (

@@ -1,12 +1,13 @@
 'use client'
 
-import { useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { FaMedium } from 'react-icons/fa'
 import type { BlogPost } from '@/lib/blog'
-import { formatContentDate } from '@/lib/dates'
+import { replaceUrlParam, useUrlParam } from '@/lib/useUrlParam'
 import { ScrollReveal } from '@/components/ScrollReveal'
 import { ArrowRightIcon } from '@/components/ui/icons'
+import { PostMeta } from './PostMeta'
 import { TagChip } from './TagChip'
 
 export type BlogCard = Pick<
@@ -28,15 +29,6 @@ const ALL = 'All'
 
 const postCount = (count: number) => `${count} post${count === 1 ? '' : 's'}`
 
-// Static export has no server-side query string, so ?topic= (used by the
-// topic chips on post pages) is read on the client as an external store.
-function subscribeToUrl(onChange: () => void) {
-  window.addEventListener('popstate', onChange)
-  return () => window.removeEventListener('popstate', onChange)
-}
-const readUrlTopic = () => new URLSearchParams(window.location.search).get('topic')
-const readServerTopic = () => null
-
 export function BlogIndex({ posts }: { posts: BlogCard[] }) {
   const topics = useMemo(() => {
     const counts = new Map<string, number>()
@@ -46,7 +38,7 @@ export function BlogIndex({ posts }: { posts: BlogCard[] }) {
     return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
   }, [posts])
 
-  const urlTopic = useSyncExternalStore(subscribeToUrl, readUrlTopic, readServerTopic)
+  const urlTopic = useUrlParam('topic')
   const [picked, setPicked] = useState<string | null>(null)
   const requested = picked ?? urlTopic
   const topic = requested && topics.some(([t]) => t === requested) ? requested : ALL
@@ -67,10 +59,7 @@ export function BlogIndex({ posts }: { posts: BlogCard[] }) {
         block: 'center',
       })
     }
-    const url = new URL(window.location.href)
-    if (next === ALL) url.searchParams.delete('topic')
-    else url.searchParams.set('topic', next)
-    window.history.replaceState(null, '', url)
+    replaceUrlParam('topic', next === ALL ? null : next)
   }
 
   const visible = topic === ALL ? posts : posts.filter((post) => post.tags.includes(topic))
@@ -139,17 +128,12 @@ export function BlogIndex({ posts }: { posts: BlogCard[] }) {
                     )}
                   </div>
 
-                  <p className="mt-3 text-text-secondary text-sm flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <time dateTime={post.date}>{formatContentDate(post.date)}</time>
-                    <span aria-hidden="true">&middot;</span>
-                    <span>{post.readingTimeMinutes} min summary</span>
-                    {post.fullReadingTimeMinutes && (
-                      <>
-                        <span aria-hidden="true">&middot;</span>
-                        <span>{post.fullReadingTimeMinutes} min full article</span>
-                      </>
-                    )}
-                  </p>
+                  <PostMeta
+                    className="mt-3"
+                    date={post.date}
+                    readingTimeMinutes={post.readingTimeMinutes}
+                    fullReadingTimeMinutes={post.fullReadingTimeMinutes}
+                  />
 
                   <p className="mt-3 text-text-secondary leading-relaxed line-clamp-3">{post.excerpt}</p>
 
