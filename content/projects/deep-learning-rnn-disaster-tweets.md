@@ -30,10 +30,8 @@ notebookFigures:
 links:
   - label: MsDS-deep-learing-rnn-disaster-tweets on GitHub
     url: 'https://github.com/TOM-BOHN/MsDS-deep-learing-rnn-disaster-tweets'
-    archived: 'https://web.archive.org/web/20261203160517/https://github.com/TOM-BOHN/MsDS-deep-learing-rnn-disaster-tweets'
   - label: 'Notebook: deep-learing-rnn-disaster-tweets.ipynb'
     url: 'https://github.com/TOM-BOHN/MsDS-deep-learing-rnn-disaster-tweets/blob/main/deep-learing-rnn-disaster-tweets.ipynb'
-    archived: 'https://web.archive.org/web/20261203160554/https://github.com/TOM-BOHN/MsDS-deep-learing-rnn-disaster-tweets/blob/main/deep-learing-rnn-disaster-tweets.ipynb'
   - label: Natural Language Processing with Disaster Tweets (competition)
     url: 'https://www.kaggle.com/competitions/nlp-getting-started'
     archived: 'https://web.archive.org/web/20261202221533/https://www.kaggle.com/competitions/nlp-getting-started'

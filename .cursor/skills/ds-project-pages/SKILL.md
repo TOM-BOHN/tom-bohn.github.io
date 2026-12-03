@@ -227,3 +227,5 @@ npm run projects:sources -- <slug> --link-archives
 ```
 
 Fills `links[].archived` for the Kaggle and dataset pages a project cites.
+Your own repo, notebook, and report links are skipped (Step 1's capture
+already saved those files), so they never get an `archived:` field.

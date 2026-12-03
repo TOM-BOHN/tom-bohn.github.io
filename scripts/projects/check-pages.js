@@ -131,6 +131,7 @@ function checkPage(page, { themes, slugs }) {
     if (!link.label) error(`link ${link.url} has no label`)
     if (!/^https:\/\//.test(String(link.url || ''))) error(`link "${link.label}" is not an https:// URL`)
     if (link.archived && !/^https:\/\//.test(String(link.archived))) error(`link "${link.label}": archived is not an https:// URL`)
+    if (link.archived && /^https?:\/\/(www\.)?github\.com\/TOM-BOHN\//i.test(String(link.url))) error(`link "${link.label}": own repos don't get an archived snapshot (remove archived)`)
   }
   for (const item of Array.isArray(data.related) ? data.related : []) {
     if (!item.label || !item.href) error('a related entry needs label and href')

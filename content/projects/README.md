@@ -65,7 +65,10 @@ Keep images reasonably sized (under ~500 KB each); git is the long-term store.
 Images in `archive:` are published with the page. The external articles,
 docs and videos in `links:` usually aren't yours to republish, but they can
 still vanish or change. `npm run projects:sources` keeps a **private** full
-copy of each one and a **public** Internet Archive snapshot:
+copy of each one and a **public** Internet Archive snapshot. Links to your
+own repositories (`github.com/TOM-BOHN/…`) are skipped and never get an
+`archived:` field: you control them, and `npm run projects:ds` already copies
+their files into the private archive.
 
 ```bash
 npm run projects:sources                          # every project page

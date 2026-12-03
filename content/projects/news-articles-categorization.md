@@ -26,10 +26,8 @@ notebookFigures:
 links:
   - label: MsDS-news-articles-categorization on GitHub
     url: 'https://github.com/TOM-BOHN/MsDS-news-articles-categorization'
-    archived: 'https://web.archive.org/web/20261203160901/https://github.com/TOM-BOHN/MsDS-news-articles-categorization'
   - label: 'Notebook: news-articles-categorization.ipynb'
     url: 'https://github.com/TOM-BOHN/MsDS-news-articles-categorization/blob/main/news-articles-categorization.ipynb'
-    archived: 'https://web.archive.org/web/20261203160938/https://github.com/TOM-BOHN/MsDS-news-articles-categorization/blob/main/news-articles-categorization.ipynb'
   - label: BBC News Classification (competition)
     url: 'https://www.kaggle.com/competitions/learn-ai-bbc'
     archived: 'https://web.archive.org/web/20261005165815/https://www.kaggle.com/competitions/learn-ai-bbc'

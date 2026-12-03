@@ -23,7 +23,6 @@ notebookFigures:
 links:
   - label: MsDS-supervised-nlp-sfdc-auto-classification on GitHub
     url: 'https://github.com/TOM-BOHN/MsDS-supervised-nlp-sfdc-auto-classification'
-    archived: 'https://web.archive.org/web/20261203161818/https://github.com/TOM-BOHN/MsDS-supervised-nlp-sfdc-auto-classification'
   - label: 'Notebook: auto_classifying_salesforce_cloud_documentation.ipynb'
     url: 'https://github.com/TOM-BOHN/MsDS-supervised-nlp-sfdc-auto-classification/blob/main/auto_classifying_salesforce_cloud_documentation.ipynb'
   - label: 'Notebook: scraping Salesforce Help'

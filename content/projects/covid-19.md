@@ -15,10 +15,8 @@ stack:
 links:
   - label: MsDS-covid-19 on GitHub
     url: 'https://github.com/TOM-BOHN/MsDS-covid-19'
-    archived: 'https://web.archive.org/web/20261203155953/https://github.com/TOM-BOHN/MsDS-covid-19'
   - label: 'Report: covid19 Data Report (PDF)'
     url: 'https://github.com/TOM-BOHN/MsDS-covid-19/blob/main/covid19-Data-Report.pdf'
-    archived: 'https://web.archive.org/web/20261203160025/https://github.com/TOM-BOHN/MsDS-covid-19/blob/main/covid19-Data-Report.pdf'
   - label: COVID-19 Data Repository (Johns Hopkins CSSE)
     url: 'https://github.com/CSSEGISandData/COVID-19'
     archived: 'https://web.archive.org/web/20261201184214/https://github.com/CSSEGISandData/COVID-19'

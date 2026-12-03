@@ -24,10 +24,8 @@ notebookFigures:
 links:
   - label: MsDS-marketing-text-classification on GitHub
     url: 'https://github.com/TOM-BOHN/MsDS-marketing-text-classification'
-    archived: 'https://web.archive.org/web/20261203162551/https://github.com/TOM-BOHN/MsDS-marketing-text-classification'
   - label: 'Notebook: marketing_text_classification.ipynb'
     url: 'https://github.com/TOM-BOHN/MsDS-marketing-text-classification/blob/main/marketing_text_classification.ipynb'
-    archived: 'https://web.archive.org/web/20261203162702/https://github.com/TOM-BOHN/MsDS-marketing-text-classification/blob/main/marketing_text_classification.ipynb'
   - label: Presentation slides
     url: 'https://docs.google.com/presentation/d/1BZGyeEuisYugheSnQGIpPwpbeDQ205HmnHk6fI6f2y8/edit?usp=sharing'
     archived: 'https://web.archive.org/web/20261203162755/https://docs.google.com/presentation/d/1BZGyeEuisYugheSnQGIpPwpbeDQ205HmnHk6fI6f2y8/edit?usp=sharing#slide=id.g21eab610398_0_761'

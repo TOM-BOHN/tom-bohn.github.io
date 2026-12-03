@@ -16,13 +16,10 @@ stack:
 links:
   - label: MsDS-consumer-price-index on GitHub
     url: 'https://github.com/TOM-BOHN/MsDS-consumer-price-index'
-    archived: 'https://web.archive.org/web/20261203160059/https://github.com/TOM-BOHN/MsDS-consumer-price-index'
   - label: 'Notebook: CPI_Visualization_Project.ipynb'
     url: 'https://github.com/TOM-BOHN/MsDS-consumer-price-index/blob/main/CPI_Visualization_Project.ipynb'
-    archived: 'https://web.archive.org/web/20261203160148/https://github.com/TOM-BOHN/MsDS-consumer-price-index/blob/main/CPI_Visualization_Project.ipynb'
   - label: 'Report: Data Visualization: Consumer Price Index (CPI) (PDF)'
     url: 'https://github.com/TOM-BOHN/MsDS-consumer-price-index/blob/main/Data%20Visualization_%20Consumer%20Price%20Index%20(CPI).pdf'
-    archived: 'https://web.archive.org/web/20261203160237/https://github.com/TOM-BOHN/MsDS-consumer-price-index/blob/main/Data%20Visualization_%20Consumer%20Price%20Index%20(CPI).pdf'
   - label: Consumer Price Index (U.S. Bureau of Labor Statistics)
     url: 'https://www.bls.gov/cpi/'
     archived: 'https://web.archive.org/web/20261130144620/https://www.bls.gov/cpi/'

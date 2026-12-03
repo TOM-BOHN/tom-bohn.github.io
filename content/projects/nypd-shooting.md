@@ -16,10 +16,8 @@ stack:
 links:
   - label: MsDS-nypd-shooting on GitHub
     url: 'https://github.com/TOM-BOHN/MsDS-nypd-shooting'
-    archived: 'https://web.archive.org/web/20261203162118/https://github.com/TOM-BOHN/MsDS-nypd-shooting'
   - label: 'Report: NYPD Shooting Incident Data Report (PDF)'
     url: 'https://github.com/TOM-BOHN/MsDS-nypd-shooting/blob/main/NYPD-Shooting-Incident-Data-Report.pdf'
-    archived: 'https://web.archive.org/web/20261203162147/https://github.com/TOM-BOHN/MsDS-nypd-shooting/blob/main/NYPD-Shooting-Incident-Data-Report.pdf'
   - label: 'NYPD Shooting Incident Data (Historic), NYC Open Data'
     url: 'https://data.cityofnewyork.us/Public-Safety/NYPD-Shooting-Incident-Data-Historic-/833y-fsy8'
     archived: 'https://web.archive.org/web/20261203162210/https://data.cityofnewyork.us/Public-Safety/ARCHIVED_NYPD-Shooting-Incident-Data-Historic-/833y-fsy8'

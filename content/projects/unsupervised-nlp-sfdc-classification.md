@@ -23,7 +23,6 @@ notebookFigures:
 links:
   - label: MsDS-unsupervised-nlp-sfdc-classification on GitHub
     url: 'https://github.com/TOM-BOHN/MsDS-unsupervised-nlp-sfdc-classification'
-    archived: 'https://web.archive.org/web/20261203162902/https://github.com/TOM-BOHN/MsDS-unsupervised-nlp-sfdc-classification'
   - label: 'Notebook: unsupervised-nlp-sfdc-classification.ipynb'
     url: 'https://github.com/TOM-BOHN/MsDS-unsupervised-nlp-sfdc-classification/blob/main/unsupervised-nlp-sfdc-classification.ipynb'
   - label: Sales Cloud Basics (Salesforce Help)

@@ -23,10 +23,8 @@ notebookFigures:
 links:
   - label: MsDS-deep-learing-cnn-cancer-detection on GitHub
     url: 'https://github.com/TOM-BOHN/MsDS-deep-learing-cnn-cancer-detection'
-    archived: 'https://web.archive.org/web/20261203160658/https://github.com/TOM-BOHN/MsDS-deep-learing-cnn-cancer-detection'
   - label: 'Notebook: deep_learning_cnn_cancer_detection.ipynb'
     url: 'https://github.com/TOM-BOHN/MsDS-deep-learing-cnn-cancer-detection/blob/main/deep_learning_cnn_cancer_detection.ipynb'
-    archived: 'https://web.archive.org/web/20261203160742/https://github.com/TOM-BOHN/MsDS-deep-learing-cnn-cancer-detection/blob/main/deep_learning_cnn_cancer_detection.ipynb'
   - label: Histopathologic Cancer Detection (competition)
     url: 'https://www.kaggle.com/competitions/histopathologic-cancer-detection'
     archived: 'https://web.archive.org/web/20261203160813/https://www.kaggle.com/competitions/histopathologic-cancer-detection'

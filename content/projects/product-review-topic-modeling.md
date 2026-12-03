@@ -25,7 +25,6 @@ notebookFigures:
 links:
   - label: MsDS-product-review-topic-modeling on GitHub
     url: 'https://github.com/TOM-BOHN/MsDS-product-review-topic-modeling'
-    archived: 'https://web.archive.org/web/20261203162249/https://github.com/TOM-BOHN/MsDS-product-review-topic-modeling'
   - label: 'Notebook: product_review_topic_modeling.ipynb'
     url: 'https://github.com/TOM-BOHN/MsDS-product-review-topic-modeling/blob/main/product_review_topic_modeling.ipynb'
   - label: Presentation slides

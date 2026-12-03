@@ -22,10 +22,8 @@ notebookFigures:
 links:
   - label: MsDS-deep-learing-gan-monet-painting on GitHub
     url: 'https://github.com/TOM-BOHN/MsDS-deep-learing-gan-monet-painting'
-    archived: 'https://web.archive.org/web/20261203161107/https://github.com/TOM-BOHN/MsDS-deep-learing-gan-monet-painting'
   - label: 'Notebook: deep-learing-gan-monet-painting.ipynb'
     url: 'https://github.com/TOM-BOHN/MsDS-deep-learing-gan-monet-painting/blob/main/deep-learing-gan-monet-painting.ipynb'
-    archived: 'https://web.archive.org/web/20261203161157/https://github.com/TOM-BOHN/MsDS-deep-learing-gan-monet-painting/blob/main/deep-learing-gan-monet-painting.ipynb'
   - label: I'm Something of a Painter Myself (competition)
     url: 'https://www.kaggle.com/competitions/gan-getting-started'
     archived: 'https://web.archive.org/web/20261115232102/https://www.kaggle.com/competitions/gan-getting-started'

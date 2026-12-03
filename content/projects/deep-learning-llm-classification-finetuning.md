@@ -24,7 +24,6 @@ notebookFigures:
 links:
   - label: MsDS-deep-learning-llm-classification-finetuning on GitHub
     url: 'https://github.com/TOM-BOHN/MsDS-deep-learning-llm-classification-finetuning'
-    archived: 'https://web.archive.org/web/20261203160309/https://github.com/TOM-BOHN/MsDS-deep-learning-llm-classification-finetuning'
   - label: 'Notebook: deep-learning-llm-classification-finetuning.ipynb'
     url: 'https://github.com/TOM-BOHN/MsDS-deep-learning-llm-classification-finetuning/blob/main/deep-learning-llm-classification-finetuning.ipynb'
   - label: LLM Classification Finetuning (competition)

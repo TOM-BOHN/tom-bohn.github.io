@@ -17,10 +17,8 @@ stack:
 links:
   - label: MsDS-marketing-network-analysis on GitHub
     url: 'https://github.com/TOM-BOHN/MsDS-marketing-network-analysis'
-    archived: 'https://web.archive.org/web/20261203161324/https://github.com/TOM-BOHN/MsDS-marketing-network-analysis'
   - label: 'Notebook: marketing_network_analysis.ipynb'
     url: 'https://github.com/TOM-BOHN/MsDS-marketing-network-analysis/blob/main/marketing_network_analysis.ipynb'
-    archived: 'https://web.archive.org/web/20261203161409/https://github.com/TOM-BOHN/MsDS-marketing-network-analysis/blob/main/marketing_network_analysis.ipynb'
   - label: Presentation slides
     url: 'https://docs.google.com/presentation/d/19MQawtFQv2sK_VZn0lhSueZuIDgawSz26zmG6LZdNik/edit?usp=sharing'
     archived: 'https://web.archive.org/web/20261203161532/https://docs.google.com/presentation/d/19MQawtFQv2sK_VZn0lhSueZuIDgawSz26zmG6LZdNik/edit?usp=sharing#slide=id.g21eab610398_0_761'

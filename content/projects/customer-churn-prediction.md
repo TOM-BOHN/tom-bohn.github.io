@@ -24,7 +24,6 @@ notebookFigures:
 links:
   - label: MsDS-customer-churn-prediction on GitHub
     url: 'https://github.com/TOM-BOHN/MsDS-customer-churn-prediction'
-    archived: 'https://web.archive.org/web/20261203155743/https://github.com/TOM-BOHN/MsDS-customer-churn-prediction'
   - label: 'Notebook: customer_churn_prediction.ipynb'
     url: 'https://github.com/TOM-BOHN/MsDS-customer-churn-prediction/blob/main/customer_churn_prediction.ipynb'
   - label: Telco Customer Churn (IBM sample data)
