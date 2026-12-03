@@ -1,9 +1,6 @@
 ---
 title: Clustering Salesforce Help Articles without Labels
-summary: >-
-  Unsupervised models (KMeans and NMF) that group 1,498 Salesforce Help articles
-  by their text alone; tuned NMF matched Salesforce's own 11-category structure
-  62.6% of the time.
+summary: 'Unsupervised models (KMeans and NMF) that group 1,498 Salesforce Help articles by their text alone; tuned NMF matched Salesforce''s own 11-category structure 62.6% of the time.'
 theme: data-science
 status: completed
 role: 'Sole author: data preparation, modeling, and write-up'
@@ -18,26 +15,23 @@ stack:
   - TF-IDF
   - NMF
   - KMeans
-hero: >-
-  /images/projects/unsupervised-nlp-sfdc-classification/unsupervised-nlp-sfdc-classification-c117-1.png
-heroAlt: >-
-  Confusion matrix comparing the final NMF model's groups with Salesforce's
-  categories on the 147 test articles
+hero: /images/projects/unsupervised-nlp-sfdc-classification/unsupervised-nlp-sfdc-classification-c117-1.png
+heroAlt: Confusion matrix comparing the final NMF model's groups with Salesforce's categories on the 147 test articles
 notebookFigures:
   - id: unsupervised-nlp-sfdc-classification-c117-1
-    alt: >-
-      Confusion matrix comparing the final NMF model's groups with Salesforce's
-      categories on the 147 test articles
+    alt: Confusion matrix comparing the final NMF model's groups with Salesforce's categories on the 147 test articles
 links:
   - label: MsDS-unsupervised-nlp-sfdc-classification on GitHub
     url: 'https://github.com/TOM-BOHN/MsDS-unsupervised-nlp-sfdc-classification'
+    archived: 'https://web.archive.org/web/20261203162902/https://github.com/TOM-BOHN/MsDS-unsupervised-nlp-sfdc-classification'
   - label: 'Notebook: unsupervised-nlp-sfdc-classification.ipynb'
-    url: >-
-      https://github.com/TOM-BOHN/MsDS-unsupervised-nlp-sfdc-classification/blob/main/unsupervised-nlp-sfdc-classification.ipynb
+    url: 'https://github.com/TOM-BOHN/MsDS-unsupervised-nlp-sfdc-classification/blob/main/unsupervised-nlp-sfdc-classification.ipynb'
   - label: Sales Cloud Basics (Salesforce Help)
     url: 'https://help.salesforce.com/s/articleView?id=sf.sales_core.htm&type=5'
+    archived: 'https://web.archive.org/web/20261203161956/https://help.salesforce.com/s/articleView?language=en_US&id=sf.sales_core.htm&type=5'
   - label: Service Cloud (Salesforce Help)
     url: 'https://help.salesforce.com/s/articleView?id=sf.service_cloud.htm&type=5'
+    archived: 'https://web.archive.org/web/20261203162037/https://help.salesforce.com/s/articleView?language=en_US&id=sf.service_cloud.htm&type=5'
 related:
   - label: Supervised tagging of the same corpus
     href: /projects/supervised-nlp-sfdc-auto-classification/

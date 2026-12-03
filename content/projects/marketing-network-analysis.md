@@ -1,10 +1,6 @@
 ---
 title: 'Mapping the Conversation around Nike, Adidas, and Lululemon'
-summary: >-
-  Network analysis of about 150,000 tweets mentioning Nike, Adidas, and
-  Lululemon: who the brand ambassadors and cross-brand influencers are, and
-  which topics each brand owns. Nike's LeBron launch and shoe technologies stood
-  out; the words all three shared were generic.
+summary: 'Network analysis of about 150,000 tweets mentioning Nike, Adidas, and Lululemon: who the brand ambassadors and cross-brand influencers are, and which topics each brand owns. Nike''s LeBron launch and shoe technologies stood out; the words all three shared were generic.'
 theme: data-science
 status: completed
 role: 'Sole author: data preparation, modeling, and write-up'
@@ -21,30 +17,27 @@ stack:
 links:
   - label: MsDS-marketing-network-analysis on GitHub
     url: 'https://github.com/TOM-BOHN/MsDS-marketing-network-analysis'
+    archived: 'https://web.archive.org/web/20261203161324/https://github.com/TOM-BOHN/MsDS-marketing-network-analysis'
   - label: 'Notebook: marketing_network_analysis.ipynb'
-    url: >-
-      https://github.com/TOM-BOHN/MsDS-marketing-network-analysis/blob/main/marketing_network_analysis.ipynb
+    url: 'https://github.com/TOM-BOHN/MsDS-marketing-network-analysis/blob/main/marketing_network_analysis.ipynb'
+    archived: 'https://web.archive.org/web/20261203161409/https://github.com/TOM-BOHN/MsDS-marketing-network-analysis/blob/main/marketing_network_analysis.ipynb'
   - label: Presentation slides
-    url: >-
-      https://docs.google.com/presentation/d/19MQawtFQv2sK_VZn0lhSueZuIDgawSz26zmG6LZdNik/edit?usp=sharing
+    url: 'https://docs.google.com/presentation/d/19MQawtFQv2sK_VZn0lhSueZuIDgawSz26zmG6LZdNik/edit?usp=sharing'
+    archived: 'https://web.archive.org/web/20261203161532/https://docs.google.com/presentation/d/19MQawtFQv2sK_VZn0lhSueZuIDgawSz26zmG6LZdNik/edit?usp=sharing#slide=id.g21eab610398_0_761'
   - label: NetworkX
     url: 'https://networkx.org/'
+    archived: 'https://web.archive.org/web/20261125042311/https://networkx.org/'
   - label: 'Twitter API v1.1: Search Tweets'
-    url: >-
-      https://developer.twitter.com/en/docs/twitter-api/v1/tweets/search/api-reference/get-search-tweets
+    url: 'https://developer.twitter.com/en/docs/twitter-api/v1/tweets/search/api-reference/get-search-tweets'
+    archived: 'https://web.archive.org/web/20261203161705/https://docs.x.com/overview'
 related:
   - label: MS in Computer Science on the Learning page
     href: /certifications/#education
-hero: >-
-  /images/projects/marketing-network-analysis/marketing_network_analysis-c108-m1.png
-heroAlt: >-
-  Word clusters Nike owns: its LeBron launch (brilliant, innovation), shoe
-  technologies (Air, Flyknit, VaporMax), and a Topps baseball-card giveaway
+hero: /images/projects/marketing-network-analysis/marketing_network_analysis-c108-m1.png
+heroAlt: 'Word clusters Nike owns: its LeBron launch (brilliant, innovation), shoe technologies (Air, Flyknit, VaporMax), and a Topps baseball-card giveaway'
 notebookFigures:
   - id: marketing_network_analysis-c108-m1
-    alt: >-
-      Word clusters Nike owns: its LeBron launch (brilliant, innovation), shoe
-      technologies (Air, Flyknit, VaporMax), and a Topps baseball-card giveaway
+    alt: 'Word clusters Nike owns: its LeBron launch (brilliant, innovation), shoe technologies (Air, Flyknit, VaporMax), and a Topps baseball-card giveaway'
 ---
 
 ## What it is

@@ -1,9 +1,6 @@
 ---
 title: Finding Wellness Articles for Contextual Advertising
-summary: >-
-  A DistilBERT classifier that finds health and wellness news for a wellness
-  brand's ad placements, beating the target on recall (94.6% vs. 89%) with
-  precision and F1 above 90%.
+summary: 'A DistilBERT classifier that finds health and wellness news for a wellness brand''s ad placements, beating the target on recall (94.6% vs. 89%) with precision and F1 above 90%.'
 theme: data-science
 status: completed
 role: 'Sole author: data preparation, modeling, and write-up'
@@ -17,34 +14,28 @@ stack:
   - DistilBERT
   - TensorFlow
   - Hugging Face Transformers
-hero: >-
-  /images/projects/marketing-text-classification/marketing_text_classification-c92-1.png
-heroAlt: >-
-  The model's predicted probability for true wellness articles (all wellness
-  articles in the dataset, including training data), almost all near 1.0
+hero: /images/projects/marketing-text-classification/marketing_text_classification-c92-1.png
+heroAlt: 'The model''s predicted probability for true wellness articles (all wellness articles in the dataset, including training data), almost all near 1.0'
 notebookFigures:
   - id: marketing_text_classification-c92-1
-    alt: >-
-      The model's predicted probability for true wellness articles (all wellness
-      articles in the dataset, including training data), almost all near 1.0
+    alt: 'The model''s predicted probability for true wellness articles (all wellness articles in the dataset, including training data), almost all near 1.0'
   - id: marketing_text_classification-c29-1
-    alt: >-
-      The 20 largest of 41 HuffPost categories, with Wellness and Healthy Living
-      highlighted
+    alt: 'The 20 largest of 41 HuffPost categories, with Wellness and Healthy Living highlighted'
 links:
   - label: MsDS-marketing-text-classification on GitHub
     url: 'https://github.com/TOM-BOHN/MsDS-marketing-text-classification'
+    archived: 'https://web.archive.org/web/20261203162551/https://github.com/TOM-BOHN/MsDS-marketing-text-classification'
   - label: 'Notebook: marketing_text_classification.ipynb'
-    url: >-
-      https://github.com/TOM-BOHN/MsDS-marketing-text-classification/blob/main/marketing_text_classification.ipynb
+    url: 'https://github.com/TOM-BOHN/MsDS-marketing-text-classification/blob/main/marketing_text_classification.ipynb'
+    archived: 'https://web.archive.org/web/20261203162702/https://github.com/TOM-BOHN/MsDS-marketing-text-classification/blob/main/marketing_text_classification.ipynb'
   - label: Presentation slides
-    url: >-
-      https://docs.google.com/presentation/d/1BZGyeEuisYugheSnQGIpPwpbeDQ205HmnHk6fI6f2y8/edit?usp=sharing
+    url: 'https://docs.google.com/presentation/d/1BZGyeEuisYugheSnQGIpPwpbeDQ205HmnHk6fI6f2y8/edit?usp=sharing'
+    archived: 'https://web.archive.org/web/20261203162755/https://docs.google.com/presentation/d/1BZGyeEuisYugheSnQGIpPwpbeDQ205HmnHk6fI6f2y8/edit?usp=sharing#slide=id.g21eab610398_0_761'
   - label: 'News Category Dataset (HuffPost headlines, 2012 to 2018)'
-    url: >-
-      https://drive.google.com/file/d/1jnucfZWLPmxG4UzPtgd-dRe_Z9tPo60V/view?usp=sharing
+    url: 'https://drive.google.com/file/d/1jnucfZWLPmxG4UzPtgd-dRe_Z9tPo60V/view?usp=sharing'
   - label: ktrain
     url: 'https://github.com/amaiya/ktrain'
+    archived: 'https://web.archive.org/web/20260626060637/https://github.com/amaiya/ktrain'
 related:
   - label: MS in Computer Science on the Learning page
     href: /certifications/#education

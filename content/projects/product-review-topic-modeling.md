@@ -1,9 +1,6 @@
 ---
 title: What Amazon Reviews Say about Nike's Shoes and Clothing
-summary: >-
-  Topic modeling of 21,570 Amazon reviews for Nike products: an LDA model found
-  30 topics, and sentiment scoring showed the clearest product complaint is
-  sizing, with buyers advising each other to go a half size up.
+summary: 'Topic modeling of 21,570 Amazon reviews for Nike products: an LDA model found 30 topics, and sentiment scoring showed the clearest product complaint is sizing, with buyers advising each other to go a half size up.'
 theme: data-science
 status: completed
 role: 'Sole author: data preparation, modeling, and write-up'
@@ -18,29 +15,22 @@ stack:
   - TextBlob
   - pandas
   - seaborn
-hero: >-
-  /images/projects/product-review-topic-modeling/product_review_topic_modeling-c214-1.png
-heroAlt: >-
-  Word cloud for the sizing topic: size, small, half, large, order, and fit
-  dominate
+hero: /images/projects/product-review-topic-modeling/product_review_topic_modeling-c214-1.png
+heroAlt: 'Word cloud for the sizing topic: size, small, half, large, order, and fit dominate'
 notebookFigures:
   - id: product_review_topic_modeling-c214-1
-    alt: >-
-      Word cloud for the sizing topic: size, small, half, large, order, and fit
-      dominate
+    alt: 'Word cloud for the sizing topic: size, small, half, large, order, and fit dominate'
   - id: product_review_topic_modeling-c179-1
-    alt: >-
-      Review sentiment by star rating for shoes, watches, and other Nike
-      categories
+    alt: 'Review sentiment by star rating for shoes, watches, and other Nike categories'
 links:
   - label: MsDS-product-review-topic-modeling on GitHub
     url: 'https://github.com/TOM-BOHN/MsDS-product-review-topic-modeling'
+    archived: 'https://web.archive.org/web/20261203162249/https://github.com/TOM-BOHN/MsDS-product-review-topic-modeling'
   - label: 'Notebook: product_review_topic_modeling.ipynb'
-    url: >-
-      https://github.com/TOM-BOHN/MsDS-product-review-topic-modeling/blob/main/product_review_topic_modeling.ipynb
+    url: 'https://github.com/TOM-BOHN/MsDS-product-review-topic-modeling/blob/main/product_review_topic_modeling.ipynb'
   - label: Presentation slides
-    url: >-
-      https://docs.google.com/presentation/d/163Sb0iRpqtB7HifYm_3LgssDQ1QpuZUVwvxcj4g39AU/edit?usp=sharing
+    url: 'https://docs.google.com/presentation/d/163Sb0iRpqtB7HifYm_3LgssDQ1QpuZUVwvxcj4g39AU/edit?usp=sharing'
+    archived: 'https://web.archive.org/web/20261203162405/https://docs.google.com/presentation/d/163Sb0iRpqtB7HifYm_3LgssDQ1QpuZUVwvxcj4g39AU/edit?usp=sharing#slide=id.g21eab610398_0_761'
   - label: 'Amazon product data, by Julian McAuley (UC San Diego)'
     url: 'https://jmcauley.ucsd.edu/data/amazon/links.html'
 related:

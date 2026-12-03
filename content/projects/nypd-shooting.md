@@ -1,9 +1,6 @@
 ---
 title: 'NYPD Shooting Incidents: When, Where, and Who'
-summary: >-
-  A reproducible R analysis of New York City's public shooting-incident data:
-  about 5.7 shootings a day in 2021, with the Bronx and Brooklyn accounting for
-  66% of shootings since 2020, worst late at night and in summer.
+summary: 'A reproducible R analysis of New York City''s public shooting-incident data: about 5.7 shootings a day in 2021, with the Bronx and Brooklyn accounting for 66% of shootings since 2020, worst late at night and in summer.'
 theme: data-science
 status: completed
 role: 'Sole author: analysis and write-up'
@@ -19,33 +16,28 @@ stack:
 links:
   - label: MsDS-nypd-shooting on GitHub
     url: 'https://github.com/TOM-BOHN/MsDS-nypd-shooting'
+    archived: 'https://web.archive.org/web/20261203162118/https://github.com/TOM-BOHN/MsDS-nypd-shooting'
   - label: 'Report: NYPD Shooting Incident Data Report (PDF)'
-    url: >-
-      https://github.com/TOM-BOHN/MsDS-nypd-shooting/blob/main/NYPD-Shooting-Incident-Data-Report.pdf
+    url: 'https://github.com/TOM-BOHN/MsDS-nypd-shooting/blob/main/NYPD-Shooting-Incident-Data-Report.pdf'
+    archived: 'https://web.archive.org/web/20261203162147/https://github.com/TOM-BOHN/MsDS-nypd-shooting/blob/main/NYPD-Shooting-Incident-Data-Report.pdf'
   - label: 'NYPD Shooting Incident Data (Historic), NYC Open Data'
-    url: >-
-      https://data.cityofnewyork.us/Public-Safety/NYPD-Shooting-Incident-Data-Historic-/833y-fsy8
+    url: 'https://data.cityofnewyork.us/Public-Safety/NYPD-Shooting-Incident-Data-Historic-/833y-fsy8'
+    archived: 'https://web.archive.org/web/20261203162210/https://data.cityofnewyork.us/Public-Safety/ARCHIVED_NYPD-Shooting-Incident-Data-Historic-/833y-fsy8'
 related:
   - label: MS in Computer Science on the Learning page
     href: /certifications/#education
 hero: /images/projects/nypd-shooting/NYPD-Shooting-Incident-Data-Report-p22.png
-heroAlt: >-
-  Since 2020, New York shootings by hour of day: lowest in the morning, rising
-  through the evening to a peak around 10 p.m. to midnight
+heroAlt: 'Since 2020, New York shootings by hour of day: lowest in the morning, rising through the evening to a peak around 10 p.m. to midnight'
 notebookFigures:
   - id: NYPD-Shooting-Incident-Data-Report-p22
-    alt: >-
-      Since 2020, New York shootings by hour of day: lowest in the morning,
-      rising through the evening to a peak around 10 p.m. to midnight
+    alt: 'Since 2020, New York shootings by hour of day: lowest in the morning, rising through the evening to a peak around 10 p.m. to midnight'
     crop:
       left: 0.11
       top: 0.345
       width: 0.78
       height: 0.41
   - id: NYPD-Shooting-Incident-Data-Report-p21
-    alt: >-
-      Since 2020, New York shootings by borough: Brooklyn and the Bronx far
-      ahead of Manhattan, Queens, and Staten Island
+    alt: 'Since 2020, New York shootings by borough: Brooklyn and the Bronx far ahead of Manhattan, Queens, and Staten Island'
     crop:
       left: 0.11
       top: 0.09

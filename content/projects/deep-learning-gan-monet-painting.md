@@ -1,9 +1,6 @@
 ---
 title: Turning Photos into Monet-Style Paintings with a CycleGAN
-summary: >-
-  A CycleGAN that turns ordinary photos into Monet-style paintings, trained on
-  unpaired images; its Kaggle score (lower is better) improved from 85.2 to 56.2
-  as training grew from 5 to 40 epochs.
+summary: 'A CycleGAN that turns ordinary photos into Monet-style paintings, trained on unpaired images; its Kaggle score (lower is better) improved from 85.2 to 56.2 as training grew from 5 to 40 epochs.'
 theme: data-science
 status: completed
 role: 'Sole author: data preparation, modeling, and write-up'
@@ -17,26 +14,24 @@ stack:
   - CycleGAN
   - Kaggle TPUs
   - Google Colab
-hero: >-
-  /images/projects/deep-learning-gan-monet-painting/deep-learing-gan-monet-painting-c75-1.png
-heroAlt: >-
-  Kaggle public score by training epochs: lower is better, falling from 85.2 at
-  5 epochs to 56.2 at 40
+hero: /images/projects/deep-learning-gan-monet-painting/deep-learing-gan-monet-painting-c75-1.png
+heroAlt: 'Kaggle public score by training epochs: lower is better, falling from 85.2 at 5 epochs to 56.2 at 40'
 notebookFigures:
   - id: deep-learing-gan-monet-painting-c75-1
-    alt: >-
-      Kaggle public score by training epochs: lower is better, falling from 85.2
-      at 5 epochs to 56.2 at 40
+    alt: 'Kaggle public score by training epochs: lower is better, falling from 85.2 at 5 epochs to 56.2 at 40'
 links:
   - label: MsDS-deep-learing-gan-monet-painting on GitHub
     url: 'https://github.com/TOM-BOHN/MsDS-deep-learing-gan-monet-painting'
+    archived: 'https://web.archive.org/web/20261203161107/https://github.com/TOM-BOHN/MsDS-deep-learing-gan-monet-painting'
   - label: 'Notebook: deep-learing-gan-monet-painting.ipynb'
-    url: >-
-      https://github.com/TOM-BOHN/MsDS-deep-learing-gan-monet-painting/blob/main/deep-learing-gan-monet-painting.ipynb
+    url: 'https://github.com/TOM-BOHN/MsDS-deep-learing-gan-monet-painting/blob/main/deep-learing-gan-monet-painting.ipynb'
+    archived: 'https://web.archive.org/web/20261203161157/https://github.com/TOM-BOHN/MsDS-deep-learing-gan-monet-painting/blob/main/deep-learing-gan-monet-painting.ipynb'
   - label: I'm Something of a Painter Myself (competition)
     url: 'https://www.kaggle.com/competitions/gan-getting-started'
+    archived: 'https://web.archive.org/web/20261115232102/https://www.kaggle.com/competitions/gan-getting-started'
   - label: 'Monet CycleGAN Tutorial, by Amy Jang'
     url: 'https://www.kaggle.com/code/amyjang/monet-cyclegan-tutorial/notebook'
+    archived: 'https://web.archive.org/web/20261203161250/https://www.kaggle.com/code/amyjang/monet-cyclegan-tutorial/notebook'
 related:
   - label: MS in Computer Science on the Learning page
     href: /certifications/#education

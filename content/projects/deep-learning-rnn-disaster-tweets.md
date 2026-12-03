@@ -1,9 +1,6 @@
 ---
 title: Spotting Real Disasters in Tweets with an LSTM
-summary: >-
-  A bidirectional LSTM with GloVe embeddings that sorts tweets about real
-  disasters from ones that only sound like it, reaching 80.6% validation
-  accuracy and a Kaggle public score of 0.801.
+summary: 'A bidirectional LSTM with GloVe embeddings that sorts tweets about real disasters from ones that only sound like it, reaching 80.6% validation accuracy and a Kaggle public score of 0.801.'
 theme: data-science
 status: completed
 role: 'Sole author: data preparation, modeling, and write-up'
@@ -18,20 +15,13 @@ stack:
   - GloVe
   - NLTK
   - Kaggle
-hero: >-
-  /images/projects/deep-learning-rnn-disaster-tweets/deep-learing-rnn-disaster-tweets-c94-1.png
-heroAlt: >-
-  Training and validation accuracy and loss by epoch for the final dual-BiLSTM
-  model
+hero: /images/projects/deep-learning-rnn-disaster-tweets/deep-learing-rnn-disaster-tweets-c94-1.png
+heroAlt: Training and validation accuracy and loss by epoch for the final dual-BiLSTM model
 notebookFigures:
   - id: deep-learing-rnn-disaster-tweets-c94-1
-    alt: >-
-      Training and validation accuracy and loss by epoch for the final
-      dual-BiLSTM model
+    alt: Training and validation accuracy and loss by epoch for the final dual-BiLSTM model
   - id: deep-learing-rnn-disaster-tweets-c39-3
-    alt: >-
-      Words per tweet for disaster and non-disaster tweets: both classes mostly
-      10 to 20 words
+    alt: 'Words per tweet for disaster and non-disaster tweets: both classes mostly 10 to 20 words'
     crop:
       left: 0
       top: 0.1
@@ -40,11 +30,13 @@ notebookFigures:
 links:
   - label: MsDS-deep-learing-rnn-disaster-tweets on GitHub
     url: 'https://github.com/TOM-BOHN/MsDS-deep-learing-rnn-disaster-tweets'
+    archived: 'https://web.archive.org/web/20261203160517/https://github.com/TOM-BOHN/MsDS-deep-learing-rnn-disaster-tweets'
   - label: 'Notebook: deep-learing-rnn-disaster-tweets.ipynb'
-    url: >-
-      https://github.com/TOM-BOHN/MsDS-deep-learing-rnn-disaster-tweets/blob/main/deep-learing-rnn-disaster-tweets.ipynb
+    url: 'https://github.com/TOM-BOHN/MsDS-deep-learing-rnn-disaster-tweets/blob/main/deep-learing-rnn-disaster-tweets.ipynb'
+    archived: 'https://web.archive.org/web/20261203160554/https://github.com/TOM-BOHN/MsDS-deep-learing-rnn-disaster-tweets/blob/main/deep-learing-rnn-disaster-tweets.ipynb'
   - label: Natural Language Processing with Disaster Tweets (competition)
     url: 'https://www.kaggle.com/competitions/nlp-getting-started'
+    archived: 'https://web.archive.org/web/20261202221533/https://www.kaggle.com/competitions/nlp-getting-started'
   - label: 'GloVe: Global Vectors for Word Representation'
     url: 'https://nlp.stanford.edu/projects/glove/'
 related:

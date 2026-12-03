@@ -1,9 +1,6 @@
 ---
 title: Auto-Tagging Salesforce Help Articles with Supervised NLP
-summary: >-
-  A text classifier that tags Salesforce Help articles by cloud, job to be done,
-  and feature, trained on a corpus I scraped; a linear SVM reached 98.6% test
-  accuracy for cloud and 95.1% across 41 features.
+summary: 'A text classifier that tags Salesforce Help articles by cloud, job to be done, and feature, trained on a corpus I scraped; a linear SVM reached 98.6% test accuracy for cloud and 95.1% across 41 features.'
 theme: data-science
 status: completed
 role: 'Sole author: data preparation, modeling, and write-up'
@@ -18,29 +15,25 @@ stack:
   - Linear SVM
   - BeautifulSoup
   - Selenium
-hero: >-
-  /images/projects/supervised-nlp-sfdc-auto-classification/auto_classifying_salesforce_cloud_documentation-c96-4.png
-heroAlt: >-
-  Test-set confusion matrix for job-to-be-done (L1) labels: 142 of 147 test
-  articles on the diagonal; one of the 11 categories had no test articles
+hero: /images/projects/supervised-nlp-sfdc-auto-classification/auto_classifying_salesforce_cloud_documentation-c96-4.png
+heroAlt: 'Test-set confusion matrix for job-to-be-done (L1) labels: 142 of 147 test articles on the diagonal; one of the 11 categories had no test articles'
 notebookFigures:
   - id: auto_classifying_salesforce_cloud_documentation-c96-4
-    alt: >-
-      Test-set confusion matrix for job-to-be-done (L1) labels: 142 of 147 test
-      articles on the diagonal; one of the 11 categories had no test articles
+    alt: 'Test-set confusion matrix for job-to-be-done (L1) labels: 142 of 147 test articles on the diagonal; one of the 11 categories had no test articles'
 links:
   - label: MsDS-supervised-nlp-sfdc-auto-classification on GitHub
     url: 'https://github.com/TOM-BOHN/MsDS-supervised-nlp-sfdc-auto-classification'
+    archived: 'https://web.archive.org/web/20261203161818/https://github.com/TOM-BOHN/MsDS-supervised-nlp-sfdc-auto-classification'
   - label: 'Notebook: auto_classifying_salesforce_cloud_documentation.ipynb'
-    url: >-
-      https://github.com/TOM-BOHN/MsDS-supervised-nlp-sfdc-auto-classification/blob/main/auto_classifying_salesforce_cloud_documentation.ipynb
+    url: 'https://github.com/TOM-BOHN/MsDS-supervised-nlp-sfdc-auto-classification/blob/main/auto_classifying_salesforce_cloud_documentation.ipynb'
   - label: 'Notebook: scraping Salesforce Help'
-    url: >-
-      https://github.com/TOM-BOHN/MsDS-supervised-nlp-sfdc-auto-classification/blob/main/sfdc_help_site_scrape.ipynb
+    url: 'https://github.com/TOM-BOHN/MsDS-supervised-nlp-sfdc-auto-classification/blob/main/sfdc_help_site_scrape.ipynb'
   - label: Sales Cloud Basics (Salesforce Help)
     url: 'https://help.salesforce.com/s/articleView?id=sf.sales_core.htm&type=5'
+    archived: 'https://web.archive.org/web/20261203161956/https://help.salesforce.com/s/articleView?language=en_US&id=sf.sales_core.htm&type=5'
   - label: Service Cloud (Salesforce Help)
     url: 'https://help.salesforce.com/s/articleView?id=sf.service_cloud.htm&type=5'
+    archived: 'https://web.archive.org/web/20261203162037/https://help.salesforce.com/s/articleView?language=en_US&id=sf.service_cloud.htm&type=5'
 related:
   - label: Unsupervised clustering of the same corpus
     href: /projects/unsupervised-nlp-sfdc-classification/

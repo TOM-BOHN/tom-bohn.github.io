@@ -1,9 +1,6 @@
 ---
 title: Sorting BBC News into Topics with and without Labels
-summary: >-
-  Categorized 2,225 BBC News articles into five topics with unsupervised NMF and
-  a supervised random forest; both scored 95.5% on the Kaggle test set, and the
-  random forest needed about 75% of the labels to get there.
+summary: 'Categorized 2,225 BBC News articles into five topics with unsupervised NMF and a supervised random forest; both scored 95.5% on the Kaggle test set, and the random forest needed about 75% of the labels to get there.'
 theme: data-science
 status: completed
 role: 'Sole author: data preparation, modeling, and write-up'
@@ -19,28 +16,23 @@ stack:
   - NMF
   - Random Forest
   - Kaggle
-hero: >-
-  /images/projects/news-articles-categorization/news-articles-categorization-c72-1.png
-heroAlt: >-
-  Confusion matrix for the NMF model across tech, sport, politics,
-  entertainment, and business on the 1,455 training articles
+hero: /images/projects/news-articles-categorization/news-articles-categorization-c72-1.png
+heroAlt: 'Confusion matrix for the NMF model across tech, sport, politics, entertainment, and business on the 1,455 training articles'
 notebookFigures:
   - id: news-articles-categorization-c72-1
-    alt: >-
-      Confusion matrix for the NMF model across tech, sport, politics,
-      entertainment, and business on the 1,455 training articles
+    alt: 'Confusion matrix for the NMF model across tech, sport, politics, entertainment, and business on the 1,455 training articles'
   - id: news-articles-categorization-c107-1
-    alt: >-
-      Random forest accuracy as the share of labeled training data grows from
-      10% to 100%
+    alt: Random forest accuracy as the share of labeled training data grows from 10% to 100%
 links:
   - label: MsDS-news-articles-categorization on GitHub
     url: 'https://github.com/TOM-BOHN/MsDS-news-articles-categorization'
+    archived: 'https://web.archive.org/web/20261203160901/https://github.com/TOM-BOHN/MsDS-news-articles-categorization'
   - label: 'Notebook: news-articles-categorization.ipynb'
-    url: >-
-      https://github.com/TOM-BOHN/MsDS-news-articles-categorization/blob/main/news-articles-categorization.ipynb
+    url: 'https://github.com/TOM-BOHN/MsDS-news-articles-categorization/blob/main/news-articles-categorization.ipynb'
+    archived: 'https://web.archive.org/web/20261203160938/https://github.com/TOM-BOHN/MsDS-news-articles-categorization/blob/main/news-articles-categorization.ipynb'
   - label: BBC News Classification (competition)
     url: 'https://www.kaggle.com/competitions/learn-ai-bbc'
+    archived: 'https://web.archive.org/web/20261005165815/https://www.kaggle.com/competitions/learn-ai-bbc'
 related:
   - label: MS in Computer Science on the Learning page
     href: /certifications/#education

@@ -1,10 +1,6 @@
 ---
 title: Predicting Customer Churn with a Random Forest
-summary: >-
-  A random forest that predicts which telecom customers will leave, modeled on
-  the subscription-renewal work I did at Salesforce; tuning cut training time by
-  about two thirds at the same 84.4% accuracy, and the final model reached an
-  ROC AUC of 0.90 on held-out data.
+summary: 'A random forest that predicts which telecom customers will leave, modeled on the subscription-renewal work I did at Salesforce; tuning cut training time by about two thirds at the same 84.4% accuracy, and the final model reached an ROC AUC of 0.90 on held-out data.'
 theme: data-science
 status: completed
 role: 'Sole author: data preparation, modeling, and write-up'
@@ -18,27 +14,25 @@ stack:
   - Random Forest
   - pandas
   - Kaggle
-hero: >-
-  /images/projects/customer-churn-prediction/customer_churn_prediction-c202-1.png
+hero: /images/projects/customer-churn-prediction/customer_churn_prediction-c202-1.png
 heroAlt: 'ROC curve for the final model on the 20% held-out test set, AUC 0.90'
 notebookFigures:
   - id: customer_churn_prediction-c202-1
     alt: 'ROC curve for the final model on the 20% held-out test set, AUC 0.90'
   - id: customer_churn_prediction-c200-1
-    alt: >-
-      Final model versus baseline: performance unchanged, fit time down about
-      66% and score time about 56%
+    alt: 'Final model versus baseline: performance unchanged, fit time down about 66% and score time about 56%'
 links:
   - label: MsDS-customer-churn-prediction on GitHub
     url: 'https://github.com/TOM-BOHN/MsDS-customer-churn-prediction'
+    archived: 'https://web.archive.org/web/20261203155743/https://github.com/TOM-BOHN/MsDS-customer-churn-prediction'
   - label: 'Notebook: customer_churn_prediction.ipynb'
-    url: >-
-      https://github.com/TOM-BOHN/MsDS-customer-churn-prediction/blob/main/customer_churn_prediction.ipynb
+    url: 'https://github.com/TOM-BOHN/MsDS-customer-churn-prediction/blob/main/customer_churn_prediction.ipynb'
   - label: Telco Customer Churn (IBM sample data)
     url: 'https://www.kaggle.com/datasets/ylchang/telco-customer-churn-1113'
+    archived: 'https://web.archive.org/web/20261004234807/https://www.kaggle.com/datasets/ylchang/telco-customer-churn-1113'
   - label: Presentation slides
-    url: >-
-      https://docs.google.com/presentation/d/1MVGBJoYfayA7F4XZ3TbNTLYXJ-UuapbMyhLUlm4V3Mw/edit?usp=sharing
+    url: 'https://docs.google.com/presentation/d/1MVGBJoYfayA7F4XZ3TbNTLYXJ-UuapbMyhLUlm4V3Mw/edit?usp=sharing'
+    archived: 'https://web.archive.org/web/20261203155914/https://docs.google.com/presentation/d/1MVGBJoYfayA7F4XZ3TbNTLYXJ-UuapbMyhLUlm4V3Mw/edit?usp=sharing#slide=id.g21eab610398_0_761'
 related:
   - label: Customer Success Score
     href: /projects/customer-success-score/

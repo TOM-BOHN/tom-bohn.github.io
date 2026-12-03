@@ -1,8 +1,6 @@
 ---
 title: Detecting Metastatic Cancer in Pathology Scans with a CNN
-summary: >-
-  A convolutional neural network that flags metastatic tissue in 96×96 pathology
-  image patches, improved step by step from 79.6% to 91.4% validation accuracy.
+summary: 'A convolutional neural network that flags metastatic tissue in 96×96 pathology image patches, improved step by step from 79.6% to 91.4% validation accuracy.'
 theme: data-science
 status: completed
 role: 'Sole author: data preparation, modeling, and write-up'
@@ -15,28 +13,26 @@ stack:
   - Keras
   - CNN
   - Kaggle
-hero: >-
-  /images/projects/deep-learning-cnn-cancer-detection/deep_learning_cnn_cancer_detection-c83-1.png
+hero: /images/projects/deep-learning-cnn-cancer-detection/deep_learning_cnn_cancer_detection-c83-1.png
 heroAlt: Training and validation accuracy and loss over 29 epochs for the final model
 notebookFigures:
   - id: deep_learning_cnn_cancer_detection-c83-1
-    alt: >-
-      Training and validation accuracy and loss over 29 epochs for the final
-      model
+    alt: Training and validation accuracy and loss over 29 epochs for the final model
   - id: deep_learning_cnn_cancer_detection-c22-2
-    alt: >-
-      Sample image patches labeled positive: the center of each contains tumor
-      tissue
+    alt: 'Sample image patches labeled positive: the center of each contains tumor tissue'
 links:
   - label: MsDS-deep-learing-cnn-cancer-detection on GitHub
     url: 'https://github.com/TOM-BOHN/MsDS-deep-learing-cnn-cancer-detection'
+    archived: 'https://web.archive.org/web/20261203160658/https://github.com/TOM-BOHN/MsDS-deep-learing-cnn-cancer-detection'
   - label: 'Notebook: deep_learning_cnn_cancer_detection.ipynb'
-    url: >-
-      https://github.com/TOM-BOHN/MsDS-deep-learing-cnn-cancer-detection/blob/main/deep_learning_cnn_cancer_detection.ipynb
+    url: 'https://github.com/TOM-BOHN/MsDS-deep-learing-cnn-cancer-detection/blob/main/deep_learning_cnn_cancer_detection.ipynb'
+    archived: 'https://web.archive.org/web/20261203160742/https://github.com/TOM-BOHN/MsDS-deep-learing-cnn-cancer-detection/blob/main/deep_learning_cnn_cancer_detection.ipynb'
   - label: Histopathologic Cancer Detection (competition)
     url: 'https://www.kaggle.com/competitions/histopathologic-cancer-detection'
+    archived: 'https://web.archive.org/web/20261203160813/https://www.kaggle.com/competitions/histopathologic-cancer-detection'
   - label: PatchCamelyon (PCam) benchmark
     url: 'https://github.com/basveeling/pcam'
+    archived: 'https://web.archive.org/web/20260618152949/https://github.com/basveeling/pcam'
 related:
   - label: MS in Computer Science on the Learning page
     href: /certifications/#education

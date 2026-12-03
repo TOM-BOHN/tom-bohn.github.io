@@ -1,10 +1,6 @@
 ---
-title: Which U.S. States Fared Worst in COVID-19, and What the Data Explains
-summary: >-
-  A reproducible R analysis of Johns Hopkins COVID-19 data: U.S. and Illinois
-  trends, states ranked by deaths per thousand (Arizona and Oklahoma highest, at
-  about 4.5), and a model showing state-level data explains deaths only weakly
-  (R² 0.27 at best).
+title: 'Which U.S. States Fared Worst in COVID-19, and What the Data Explains'
+summary: 'A reproducible R analysis of Johns Hopkins COVID-19 data: U.S. and Illinois trends, states ranked by deaths per thousand (Arizona and Oklahoma highest, at about 4.5), and a model showing state-level data explains deaths only weakly (R² 0.27 at best).'
 theme: data-science
 status: completed
 role: 'Sole author: analysis and write-up'
@@ -19,33 +15,28 @@ stack:
 links:
   - label: MsDS-covid-19 on GitHub
     url: 'https://github.com/TOM-BOHN/MsDS-covid-19'
+    archived: 'https://web.archive.org/web/20261203155953/https://github.com/TOM-BOHN/MsDS-covid-19'
   - label: 'Report: covid19 Data Report (PDF)'
-    url: >-
-      https://github.com/TOM-BOHN/MsDS-covid-19/blob/main/covid19-Data-Report.pdf
+    url: 'https://github.com/TOM-BOHN/MsDS-covid-19/blob/main/covid19-Data-Report.pdf'
+    archived: 'https://web.archive.org/web/20261203160025/https://github.com/TOM-BOHN/MsDS-covid-19/blob/main/covid19-Data-Report.pdf'
   - label: COVID-19 Data Repository (Johns Hopkins CSSE)
     url: 'https://github.com/CSSEGISandData/COVID-19'
+    archived: 'https://web.archive.org/web/20261201184214/https://github.com/CSSEGISandData/COVID-19'
 related:
   - label: MS in Computer Science on the Learning page
     href: /certifications/#education
 hero: /images/projects/covid-19/covid19-Data-Report-p23.png
-heroAlt: >-
-  Top 10 U.S. states by COVID-19 deaths per thousand people, led by Arizona and
-  Oklahoma at about 4.5
+heroAlt: 'Top 10 U.S. states by COVID-19 deaths per thousand people, led by Arizona and Oklahoma at about 4.5'
 notebookFigures:
   - id: covid19-Data-Report-p23
-    alt: >-
-      Top 10 U.S. states by COVID-19 deaths per thousand people, led by Arizona
-      and Oklahoma at about 4.5
+    alt: 'Top 10 U.S. states by COVID-19 deaths per thousand people, led by Arizona and Oklahoma at about 4.5'
     crop:
       left: 0.11
       top: 0.09
       width: 0.78
       height: 0.415
   - id: covid19-Data-Report-p18
-    alt: >-
-      New U.S. COVID-19 cases per day, January 2022 to March 2023: a peak above
-      1 million in January 2022, then far lower; daily deaths are too small to
-      see on this scale
+    alt: 'New U.S. COVID-19 cases per day, January 2022 to March 2023: a peak above 1 million in January 2022, then far lower; daily deaths are too small to see on this scale'
     crop:
       left: 0.1
       top: 0.09

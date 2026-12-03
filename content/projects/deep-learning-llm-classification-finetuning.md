@@ -1,9 +1,6 @@
 ---
 title: Predicting Human Preference Between Chatbot Answers
-summary: >-
-  Fine-tuned DeBERTa v3 on 57,477 Chatbot Arena battles to predict which of two
-  LLM answers a person prefers; a deeper classifier head gave the best log loss
-  (1.026) in 88 minutes, beating a doubled context window that took 6.5 hours.
+summary: 'Fine-tuned DeBERTa v3 on 57,477 Chatbot Arena battles to predict which of two LLM answers a person prefers; a deeper classifier head gave the best log loss (1.026) in 88 minutes, beating a doubled context window that took 6.5 hours.'
 theme: data-science
 status: completed
 role: 'Sole author: data preparation, modeling, and write-up'
@@ -17,32 +14,25 @@ stack:
   - TensorFlow
   - Google Colab (A100)
   - Kaggle
-hero: >-
-  /images/projects/deep-learning-llm-classification-finetuning/deep-learning-llm-classification-finetuning-c153-1.png
-heroAlt: >-
-  Confusion matrix for the best model (Experiment 3) across model A wins, model
-  B wins, and tie
+hero: /images/projects/deep-learning-llm-classification-finetuning/deep-learning-llm-classification-finetuning-c153-1.png
+heroAlt: 'Confusion matrix for the best model (Experiment 3) across model A wins, model B wins, and tie'
 notebookFigures:
   - id: deep-learning-llm-classification-finetuning-c153-1
-    alt: >-
-      Confusion matrix for the best model (Experiment 3) across model A wins,
-      model B wins, and tie
+    alt: 'Confusion matrix for the best model (Experiment 3) across model A wins, model B wins, and tie'
   - id: deep-learning-llm-classification-finetuning-c52-4
-    alt: >-
-      Distribution of estimated tokens per example (prompt plus both responses):
-      median 532, long right tail to 5,774
+    alt: 'Distribution of estimated tokens per example (prompt plus both responses): median 532, long right tail to 5,774'
 links:
   - label: MsDS-deep-learning-llm-classification-finetuning on GitHub
-    url: >-
-      https://github.com/TOM-BOHN/MsDS-deep-learning-llm-classification-finetuning
+    url: 'https://github.com/TOM-BOHN/MsDS-deep-learning-llm-classification-finetuning'
+    archived: 'https://web.archive.org/web/20261203160309/https://github.com/TOM-BOHN/MsDS-deep-learning-llm-classification-finetuning'
   - label: 'Notebook: deep-learning-llm-classification-finetuning.ipynb'
-    url: >-
-      https://github.com/TOM-BOHN/MsDS-deep-learning-llm-classification-finetuning/blob/main/deep-learning-llm-classification-finetuning.ipynb
+    url: 'https://github.com/TOM-BOHN/MsDS-deep-learning-llm-classification-finetuning/blob/main/deep-learning-llm-classification-finetuning.ipynb'
   - label: LLM Classification Finetuning (competition)
     url: 'https://www.kaggle.com/competitions/llm-classification-finetuning'
+    archived: 'https://web.archive.org/web/20261123024254/https://www.kaggle.com/competitions/llm-classification-finetuning'
   - label: Presentation slides
-    url: >-
-      https://docs.google.com/presentation/d/1qr1GmFJZB9E0j1sSWFMlXNqUAlwLa5uhcH6i7ciHtHY/edit?usp=sharing
+    url: 'https://docs.google.com/presentation/d/1qr1GmFJZB9E0j1sSWFMlXNqUAlwLa5uhcH6i7ciHtHY/edit?usp=sharing'
+    archived: 'https://web.archive.org/web/20261203160441/https://docs.google.com/presentation/d/1qr1GmFJZB9E0j1sSWFMlXNqUAlwLa5uhcH6i7ciHtHY/edit?usp=sharing#slide=id.p1'
 related:
   - label: MS in Computer Science on the Learning page
     href: /certifications/#education
