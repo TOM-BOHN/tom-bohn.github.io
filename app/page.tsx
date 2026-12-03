@@ -14,7 +14,7 @@ import { ThemeModeCard } from '@/components/home/ThemeModeCard'
 import { WorkCard, type WorkCardItem } from '@/components/home/WorkCard'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { IconHeading } from '@/components/ui/IconBadge'
-import { secondaryButtonClass } from '@/components/ui/buttonStyles'
+import { textLinkClass } from '@/components/ui/buttonStyles'
 import { ArrowRightIcon, CodeIcon, KeyIcon, LockIcon, LockOpenIcon, MailIcon } from '@/components/ui/icons'
 
 export const metadata: Metadata = pageMetadata({ description: SITE.description, path: '/' })
@@ -78,10 +78,7 @@ export default async function Home() {
                 <MailIcon />
                 Get in touch
               </Link>
-              <Link
-                href="/about/"
-                className="inline-flex items-center gap-2 text-link hover:text-link-hover font-semibold group"
-              >
+              <Link href="/about/" className={textLinkClass}>
                 More about me
                 <ArrowRightIcon />
               </Link>
@@ -181,33 +178,27 @@ export default async function Home() {
                   <KeyIcon />
                   Request VIP Access
                 </a>
-                <Link href="/about/#vip-beta" className="text-link hover:text-link-hover font-semibold">
+                <Link href="/about/#vip-beta" className={textLinkClass}>
                   How it works
+                  <ArrowRightIcon />
                 </Link>
               </div>
             </div>
 
             {/* Behind the site: points to the About page's "About This Page" write-up */}
             <div className="glass-card rounded-xl p-8 border-l-4 border-l-accent-orange md:col-span-2">
-              <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
-                <div>
-                  <IconHeading tone="orange" icon={<CodeIcon className="w-7 h-7 text-accent-orange" />}>
-                    Behind This Site
-                  </IconHeading>
-                  <p className="text-text-secondary leading-relaxed">
-                    This site is a bio and a working sample of how I build. Read how it&apos;s made with Next.js and
-                    AI agents like Claude Code and Cursor, how CI/CD and Dependabot keep it current, the
-                    integrations behind it, and how it has grown since January 2026.
-                  </p>
-                </div>
-                <Link
-                  href="/about/#about-this-page"
-                  className={`${secondaryButtonClass} self-start md:self-center`}
-                >
-                  Read About This Page
-                  <ArrowRightIcon className="w-4 h-4" />
-                </Link>
-              </div>
+              <IconHeading tone="orange" icon={<CodeIcon className="w-7 h-7 text-accent-orange" />}>
+                Behind This Site
+              </IconHeading>
+              <p className="text-text-secondary leading-relaxed mb-4">
+                This site is a bio and a working sample of how I build. Read how it&apos;s made with Next.js and AI
+                agents like Claude Code and Cursor, how CI/CD and Dependabot keep it current, the integrations behind
+                it, and how it has grown since January 2026.
+              </p>
+              <Link href="/about/#about-this-page" className={textLinkClass}>
+                Read about this site
+                <ArrowRightIcon />
+              </Link>
             </div>
 
             {/* Theme modes: intro to Xanga mode + a switcher that also points at the header toggle */}

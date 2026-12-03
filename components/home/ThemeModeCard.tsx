@@ -59,11 +59,16 @@ export function ThemeModeCard() {
         </div>
 
         <div className="flex flex-col items-start gap-2 md:items-center">
-          <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary">
+          <span id="theme-mode-label" className="text-sm font-semibold text-text-secondary">
             Pick a look
           </span>
-          <div role="radiogroup" aria-label="Site theme" className="inline-flex">
-            {THEME_OPTIONS.map((option, index) => {
+          {/* Same 12px corners as the site's buttons; the chosen look uses the primary CTA color. */}
+          <div
+            role="radiogroup"
+            aria-labelledby="theme-mode-label"
+            className="theme-mode-group inline-flex gap-1 rounded-xl border border-border/60 bg-bg-secondary/40 p-1"
+          >
+            {THEME_OPTIONS.map((option) => {
               const isActive = theme === option.value
               return (
                 <button
@@ -78,12 +83,10 @@ export function ThemeModeCard() {
                       highlightHeaderToggle()
                     }
                   }}
-                  className={`theme-mode-option inline-flex h-10 items-center gap-2 border px-4 text-sm font-semibold transition-colors focus:outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                    index === 0 ? 'rounded-l-sm' : '-ml-px'
-                  } ${index === THEME_OPTIONS.length - 1 ? 'rounded-r-sm' : ''} ${
+                  className={`theme-mode-option inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-semibold transition-colors focus:outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                     isActive
-                      ? 'bg-btn-primary text-btn-primary-text border-btn-primary relative z-10'
-                      : 'border-border/60 text-text-secondary hover:bg-bg-secondary hover:text-text-primary'
+                      ? 'bg-btn-primary text-btn-primary-text shadow-sm'
+                      : 'text-text-secondary hover:bg-bg-secondary hover:text-text-primary'
                   }`}
                 >
                   <ThemeIcon theme={option.value} />

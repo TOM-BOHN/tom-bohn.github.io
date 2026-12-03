@@ -640,7 +640,7 @@ html[data-theme="xanga"] body .xanga-shell .xanga-main-content [role="group"][ar
 
 /* Home theme card switcher: muted outline on the unselected modes (the
    selected one keeps its primary fill). */
-html[data-theme="xanga"] body .xanga-shell .xanga-main-content button.theme-mode-option:not([class*="bg-btn-"]) {
+html[data-theme="xanga"] body .xanga-shell .xanga-main-content .theme-mode-group {
   border: 1px solid rgba(95, 162, 206, 0.35) !important;
 }
 
@@ -1437,6 +1437,14 @@ html[data-theme="xanga"] body ::-webkit-scrollbar-thumb:hover {
   transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   box-shadow: 0 4px 20px rgba(var(--btn-primary-shadow-rgb), 0.4);
   text-decoration: none;
+}
+
+/* In-content size (primaryButtonClass): 40px tall, same height as the
+   secondary outline button, same corners and gradient as the hero CTA. */
+.gradient-btn.gradient-btn-compact {
+  padding: 8px 16px;
+  font-size: 0.875rem;
+  box-shadow: 0 2px 12px rgba(var(--btn-primary-shadow-rgb), 0.3);
 }
 
 .gradient-btn:hover {
