@@ -33,7 +33,8 @@
           "credits": 12
         }
       ],
-      "skills": ["Data Analysis", "Python (Programming Language)"]
+      "skills": ["Data Analysis", "Python (Programming Language)"],
+      "projectsHref": "/projects/#data-science"
     },
     {
       "id": "northwestern",

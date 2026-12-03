@@ -11,8 +11,11 @@ from the site, along with its artifacts.
 |-------|-------|
 | `title`, `summary` | Required. `summary` shows on the theme card. |
 | `theme` | Theme id from `data/projects.json`. |
-| `status` | `active`, `shipped`, `archived`, or `retired`. |
-| `role`, `start`, `end` | `start`/`end` as `YYYY-MM` or `YYYY-MM-DD`. Omit `end` while active. |
+| `status` | `active`, `shipped`, `archived`, `retired`, or `completed` (coursework and other finished one-off projects). |
+| `role`, `start`, `end` | `start`/`end` as `YYYY-MM` or `YYYY-MM-DD`. Omit `end` while active; set `end` equal to `start` for a one-month project (shown as a single month). |
+| `course` | Course the project was built for, e.g. `DTSA 5509 Supervised Learning`. Shown in the facts card. |
+| `repo` | GitHub repository as `owner/name`; shows a "View the code on GitHub" button, and the Home page's featured repos link to this page instead of GitHub. |
+| `notebookFigures` | Figures from the repo's notebooks: `[{ id, alt }]`. `npm run projects:ds -- --publish` copies them to `public/images/projects/<slug>/<id>.png` (see below). |
 | `stack` | List of tools/technologies. |
 | `links` | External sources, rendered as the page's **Sources** list with "Read original" and "Archived <date>" buttons: `[{ label, url, offline?, archived? }]`. The publisher (Trailhead, Salesforce Help, …) is shown from the URL, so labels should be plain titles. Set `offline: true` once a link dies; the page keeps it but labels it, and points at the archive. `archived` is an `https://` copy (e.g. a `web.archive.org` snapshot) shown as "archived copy" under the link. Prefer this for third-party articles you don't own: link and summarize them, don't copy their text or images into `public/`. |
 | `related` | `[{ label, href }]` to on-site pages (blog posts, other projects), shown in the sidebar under "On this site". |
@@ -62,7 +65,10 @@ Keep images reasonably sized (under ~500 KB each); git is the long-term store.
 Images in `archive:` are published with the page. The external articles,
 docs and videos in `links:` usually aren't yours to republish, but they can
 still vanish or change. `npm run projects:sources` keeps a **private** full
-copy of each one and a **public** Internet Archive snapshot:
+copy of each one and a **public** Internet Archive snapshot. Links to your
+own repositories (`github.com/TOM-BOHN/…`) are skipped and never get an
+`archived:` field: you control them, and `npm run projects:ds` already copies
+their files into the private archive.
 
 ```bash
 npm run projects:sources                          # every project page
@@ -126,3 +132,33 @@ credit**, not copied into `public/`. They're the publisher's work. If one
 disappears, the page shows a note linking the archived source, and the
 full-size file is still in your private `archive/sources/` capture. To allow a
 new publisher host, add it to `FIGURE_HOSTS` and the CSP `img-src`.
+
+## Data science pages from MsDS repositories
+
+The **Data Science** theme is generated from the public `TOM-BOHN/MsDS-*`
+repositories with `npm run projects:ds` (`scripts/projects/ds-repos.js`):
+
+```bash
+npm run projects:ds -- --list                 # repos and the page each maps to
+npm run projects:ds                           # capture new commits into archive/repos/
+npm run projects:ds -- --scaffold             # draft page stub for repos without one
+npm run projects:ds -- --sheet <repo>         # contact sheet of a capture's figures
+npm run projects:ds -- --publish              # copy notebookFigures into public/
+npm run projects:check                        # quality gate for every page (CI runs it on PRs)
+```
+
+Each capture writes `archive/repos/<repo>/<date>/` in the main checkout:
+README, notebooks, reports (with each PDF's text), every chart the project
+has (notebook images, interactive Altair/Plotly charts rendered in Chrome,
+images linked from markdown cells, and PDF report pages rendered on macOS),
+a full `digest.md`, and a lean `brief.md` (the author's prose plus figure
+markers) to write the page from. A figure cut from a PDF page takes a
+`crop: { left, top, width, height }` (fractions of the page). Pages lead with
+what / why / how / results rather than the notebook's step-by-step analysis.
+`--publish` recompresses figures over 300 KB and removes ones the page no
+longer lists. Pages are scored against an 11-point rubric before they ship;
+`npm run projects:check` runs its mechanical half, plus checks every project
+page needs (theme, status, dates, image files and sizes, alt text, links); CI
+runs it on every pull request that touches project pages. The full workflow and the rubric are the
+`ds-project-pages` skill
+(`.cursor/skills/ds-project-pages/SKILL.md`).

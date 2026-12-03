@@ -39,6 +39,11 @@
  *
  * A capture is skipped when the text hasn't changed since the last one, so
  * reruns only add history when a source actually changes.
+ *
+ * Links to the owner's own GitHub repositories (OWNED_URL) are listed but not
+ * captured or snapshotted: the owner controls them, and `npm run projects:ds`
+ * already copies the repo files (README, notebooks, reports, figures) into
+ * archive/repos/. Only pages someone else controls need a backup.
  */
 const fs = require('fs')
 const path = require('path')
@@ -84,6 +89,10 @@ function sourceSlug(url) {
   const host = u.hostname.replace(/^www\./, '').split('.')[0]
   return `${host}-${tail}`.toLowerCase().replace(/[^a-z0-9-]+/g, '-').slice(0, 80)
 }
+
+/** The owner's own repositories: logged, never captured or given `archived:`. */
+const OWNED_URL = /^https?:\/\/(www\.)?github\.com\/TOM-BOHN\//i
+const isOwned = (url) => OWNED_URL.test(url)
 
 function projectSources(slug) {
   const file = path.join(PROJECTS_DIR, `${slug}.md`)
@@ -614,6 +623,11 @@ async function main() {
   try {
     for (const project of projects) {
       for (const source of projectSources(project)) {
+        if (isOwned(source.url)) {
+          console.log(`→ ${project}: ${source.url}\n  owned repo, not archived (captured by projects:ds)`)
+          summary.push({ project, url: source.url, skipped: 'owned' })
+          continue
+        }
         try {
           summary.push({ project, ...(await capture(browser, project, source)) })
         } catch (err) {
@@ -667,6 +681,14 @@ function writeArchivedLinks(project) {
   let changed = 0
   for (const link of Array.isArray(parsed.data.links) ? parsed.data.links : []) {
     if (!link || !link.url) continue
+    if (isOwned(link.url)) {
+      // Snapshots of the owner's own repos are noise in the Sources list.
+      if (link.archived) {
+        delete link.archived
+        changed++
+      }
+      continue
+    }
     const snap = latestSnapshot(project, link.url)
     const stamp = (u) => (/\/web\/(\d{8,14})\//.exec(u || '') || [])[1] || ''
     // Fill an empty field, or replace an older web.archive.org snapshot with a newer one.
@@ -678,7 +700,7 @@ function writeArchivedLinks(project) {
   }
   if (changed) {
     fs.writeFileSync(file, matter.stringify(parsed.content, parsed.data, { lineWidth: -1 }))
-    console.log(`${project}: updated ${changed} archived link(s)`)
+    console.log(`${project}: updated ${changed} archived field(s)`)
   }
 }
 

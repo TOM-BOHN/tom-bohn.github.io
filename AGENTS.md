@@ -6,6 +6,7 @@ Personal site: Next.js 16 App Router, React 19, TypeScript, Tailwind CSS **4**, 
 
 - PRs target **`sandbox`**, never push straight to `main`.
 - Required check: `npm run build` (static export → `out/`). `npm run lint` is informational only.
+- Project pages: `npm run projects:check` must pass (CI: `.github/workflows/project-pages.yml` on PRs touching `content/projects/`, `public/images/projects/`, `data/projects.json`, or `scripts/projects/`).
 - Promotion: merge to `sandbox` → CI may open **sandbox → main** for human review → merge to `main` deploys. Details: `.cursor/rules/sandbox-to-main-promotion.mdc`.
 - Cloud Agent build/UI screenshot process: `CLOUD.md`.
 
@@ -62,6 +63,7 @@ Current temporary ignores (each must stay linked to an open issue):
 
 - Dependabot / blocked upgrades: `.cursor/skills/dependabot-upgrade/SKILL.md` + `.cursor/rules/dependabot-upgrades.mdc`
 - Project pages from public sources (gather links → `npm run projects:sources` → figures → product-first page): `.cursor/skills/project-page-archive/SKILL.md` (also linked at `.claude/skills/`)
+- Data Science project pages from the public `MsDS-*` repos (`npm run projects:ds` → read `brief.md` → what/why/how/results page → `--publish` figures → push the archive): `.cursor/skills/ds-project-pages/SKILL.md` (also linked at `.claude/skills/`)
 - Medium blog sync workflow: `.cursor/rules/medium-blog-sync.mdc` + `npm run sync:medium`
 - Badge pipelines: `npm run badges:credly` / `badges:accredible` / `badges:trailhead` (see `scripts/README.md`)
 - Page intro copy (`PageHeader` `description`): template + 12-point rubric in `CONTRIBUTING.md` → "Page intros"; ship at 11+/12

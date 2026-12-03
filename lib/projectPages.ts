@@ -75,6 +75,10 @@ export interface ProjectPage {
   theme: string
   status: ProjectStatus
   role?: string
+  /** Course the project was built for, e.g. "DTSA 5510 Unsupervised Algorithms in Machine Learning". */
+  course?: string
+  /** GitHub repository ("owner/name") holding the code; shown as a "View the code" button. */
+  repo?: string
   start?: string
   end?: string
   stack: string[]
@@ -220,6 +224,8 @@ async function parseProject(fileName: string): Promise<ProjectPage | null> {
     theme: String(data.theme || ''),
     status: (data.status as ProjectStatus) || 'active',
     role: data.role ? String(data.role) : undefined,
+    course: data.course ? String(data.course) : undefined,
+    repo: typeof data.repo === 'string' && /^[\w.-]+\/[\w.-]+$/.test(data.repo) ? data.repo : undefined,
     start: data.start ? String(data.start) : undefined,
     end: data.end ? String(data.end) : undefined,
     stack: Array.isArray(data.stack) ? data.stack.map(String) : [],

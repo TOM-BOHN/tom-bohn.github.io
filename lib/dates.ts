@@ -32,5 +32,6 @@ export function formatContentMonth(value?: string): string | undefined {
 /** "Oct 2023 – Present", "Aug 2026 – Nov 2026", or undefined when there's no start. */
 export function formatPeriod(start?: string, end?: string): string | undefined {
   if (!start) return undefined
+  if (end && formatContentMonth(end) === formatContentMonth(start)) return formatContentMonth(start)
   return `${formatContentMonth(start)} – ${end ? formatContentMonth(end) : 'Present'}`
 }

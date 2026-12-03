@@ -59,7 +59,7 @@ export function ProjectTheme({ theme, pages = [], isExpanded, onToggle }: Projec
   ].filter(Boolean)
 
   return (
-    <section>
+    <section id={theme.id} className="scroll-mt-24">
       <CollapsiblePanel
         title={theme.title}
         isExpanded={isExpanded}
