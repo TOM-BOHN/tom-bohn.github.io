@@ -436,7 +436,7 @@
       "description": "Certifications in data governance, knowledge graphs, and data management frameworks from Enterprise Data Management Council (EDMCouncil) and Alation",
       "badgeImages": [
         {
-          "src": "https://images.credly.com/size/340x340/images/fac215d8-8fe6-424b-859b-094ed5147d3a/OKG_Certified_2011.png",
+          "src": "/badges/edm_council/okg_certified.png",
           "alt": "Open Knowledge Graph Certified",
           "url": "https://www.credly.com/users/thomasbohn"
         },
