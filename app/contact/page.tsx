@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { FaEnvelope, FaLayerGroup, FaLinkedin } from 'react-icons/fa'
+import { FaBug, FaEnvelope, FaLayerGroup, FaLinkedin } from 'react-icons/fa'
 import { PageShell } from '@/components/PageShell'
 import { PageHeader } from '@/components/PageHeader'
 import { ContactCard } from '@/components/contact/ContactCard'
@@ -18,7 +18,7 @@ export default function Contact() {
     <PageShell>
       <PageHeader
         title="CONTACT"
-        description="Open to conversations about product, data, and AI work, from new opportunities to technical challenges and collaborations. Email is the fastest way to reach me; LinkedIn works too, and the Hub lists every other profile."
+        description="Open to conversations about product, data, and AI work, from new opportunities to technical challenges and collaborations. Email is the fastest way to reach me; LinkedIn works too, and the Hub lists every other profile. Spotted a problem with the site itself? There's a place for that at the bottom."
       />
 
       <div className="space-y-6">
@@ -43,6 +43,13 @@ export default function Contact() {
           <p>
             Every place to find me online on one page: credentials on Credly and Accredible, writing on Medium and
             Substack, plus GitHub and Trailhead.
+          </p>
+        </ContactCard>
+
+        <ContactCard icon={FaBug} title="Something broken?" cta={{ href: SITE.issuesUrl, label: 'Open an issue on GitHub' }} delayMs={300}>
+          <p>
+            A dead link, a page that looks wrong, or a typo: this site&apos;s source is public, so an issue on GitHub is
+            the quickest way to get it fixed. Email works too if you don&apos;t use GitHub.
           </p>
         </ContactCard>
       </div>

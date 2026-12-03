@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState, useSyncExternalStore } from 'react'
+import { useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import { FaMedium } from 'react-icons/fa'
 import type { BlogPost } from '@/lib/blog'
@@ -26,6 +26,8 @@ export type BlogCard = Pick<
 
 const ALL = 'All'
 
+const postCount = (count: number) => `${count} post${count === 1 ? '' : 's'}`
+
 // Static export has no server-side query string, so ?topic= (used by the
 // topic chips on post pages) is read on the client as an external store.
 function subscribeToUrl(onChange: () => void) {
@@ -49,8 +51,22 @@ export function BlogIndex({ posts }: { posts: BlogCard[] }) {
   const requested = picked ?? urlTopic
   const topic = requested && topics.some(([t]) => t === requested) ? requested : ALL
 
-  const choose = (next: string) => {
+  const filterRef = useRef<HTMLDivElement>(null)
+
+  /**
+   * Pick a topic; picking the active one again clears the filter. From a chip
+   * inside a card, bring the filter bar back into view so the reader sees the
+   * list change instead of the posts shifting under them.
+   */
+  const choose = (requestedTopic: string, fromCard = false) => {
+    const next = requestedTopic === topic ? ALL : requestedTopic
     setPicked(next)
+    if (fromCard) {
+      filterRef.current?.scrollIntoView({
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        block: 'center',
+      })
+    }
     const url = new URL(window.location.href)
     if (next === ALL) url.searchParams.delete('topic')
     else url.searchParams.set('topic', next)
@@ -63,6 +79,7 @@ export function BlogIndex({ posts }: { posts: BlogCard[] }) {
     <>
       {topics.length > 1 && (
         <div
+          ref={filterRef}
           className="mb-8 flex flex-wrap gap-2 fade-in-up fade-in-up-delay-1"
           role="group"
           aria-label="Filter posts by topic"
@@ -75,7 +92,9 @@ export function BlogIndex({ posts }: { posts: BlogCard[] }) {
       )}
 
       <p className="sr-only" aria-live="polite">
-        {topic === ALL ? `Showing all ${visible.length} posts` : `Showing ${visible.length} posts about ${topic}`}
+        {topic === ALL
+          ? `Showing all ${postCount(visible.length)}`
+          : `Showing ${postCount(visible.length)} about ${topic}`}
       </p>
 
       <div className="space-y-6">
@@ -139,7 +158,7 @@ export function BlogIndex({ posts }: { posts: BlogCard[] }) {
                       <ul className="flex flex-wrap gap-2" aria-label="Topics">
                         {post.tags.map((tag) => (
                           <li key={tag}>
-                            <TagChip tag={tag} active={tag === topic} onClick={() => choose(tag)} />
+                            <TagChip tag={tag} active={tag === topic} onClick={() => choose(tag, true)} />
                           </li>
                         ))}
                       </ul>

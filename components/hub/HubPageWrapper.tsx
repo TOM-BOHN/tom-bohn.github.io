@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import type { HubSectionData } from '@/lib/hub'
 import { HubSection } from './HubSection'
 import { PageShell } from '@/components/PageShell'
@@ -25,6 +26,13 @@ export function HubPageWrapper({ sections }: { sections: HubSectionData[] }) {
           </ScrollReveal>
         ))}
       </div>
+
+      <p className="mt-8 text-text-secondary">
+        Looking for the tools I use day to day? They&apos;re on{' '}
+        <Link href="/links/" className="text-link hover:text-link-hover font-semibold">Links</Link>. Want to talk?{' '}
+        <Link href="/contact/" className="text-link hover:text-link-hover font-semibold">Contact</Link> has the quickest
+        ways to reach me.
+      </p>
     </PageShell>
   )
 }

@@ -1,7 +1,9 @@
 'use client'
 
-import { useState, useRef } from 'react'
-import type { V2MeData } from '@/lib/v2me'
+import { useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { normalizeV2Me, type V2MeData } from '@/lib/v2meModel'
+import { readStorage, subscribeToStorage, writeStorage } from '@/lib/localStore'
+import { useExpandedSet } from '@/lib/useExpandedSet'
 import { LearnMoreSection } from './LearnMoreSection'
 import { VisionSection } from './VisionSection'
 import { ValuesSection } from './ValuesSection'
@@ -19,84 +21,72 @@ interface V2MePageWrapperProps {
   initialData: V2MeData
 }
 
-const ALL_SECTIONS = new Set(['vision', 'values', 'methods', 'obstacles', 'measures'])
+const SECTIONS = ['vision', 'values', 'methods', 'obstacles', 'measures'] as const
+/** Where edits are kept, so a reload doesn't throw the plan away. */
+const STORAGE_KEY = 'v2me-plan'
+
+type Notice = { tone: 'info' | 'error'; text: string } | null
+
+function parseSaved(raw: string | null): V2MeData | null {
+  if (!raw) return null
+  try {
+    return normalizeV2Me(JSON.parse(raw))
+  } catch {
+    return null
+  }
+}
+
+function progressOf(data: V2MeData): number {
+  const items = [...data.methods, ...data.measures]
+  if (items.length === 0) return 0
+  return Math.round((items.filter((item) => item.completed).length / items.length) * 100)
+}
 
 export function V2MePageWrapper({ initialData }: V2MePageWrapperProps) {
-  const [data, setData] = useState<V2MeData>(initialData)
-  const [expandedSections, setExpandedSections] = useState<Set<string>>(ALL_SECTIONS)
+  // The plan is the copy saved in this browser, or the template from data/v2me.json.
+  const raw = useSyncExternalStore(subscribeToStorage, () => readStorage(STORAGE_KEY), () => null)
+  const saved = useMemo(() => parseSaved(raw), [raw])
+  const data = saved ?? initialData
+
+  const sections = useExpandedSet(SECTIONS, true)
   const [expandItemsToken, setExpandItemsToken] = useState(0)
   const [collapseItemsToken, setCollapseItemsToken] = useState(0)
   const [showLearnMore, setShowLearnMore] = useState(false)
+  const [notice, setNotice] = useState<Notice>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
-  const toggleSection = (sectionId: string) => {
-    setExpandedSections((prev) => {
-      const next = new Set(prev)
-      if (next.has(sectionId)) {
-        next.delete(sectionId)
-      } else {
-        next.add(sectionId)
-      }
-      return next
-    })
+  const save = (next: V2MeData) => {
+    if (!writeStorage(STORAGE_KEY, JSON.stringify(next))) {
+      setNotice({ tone: 'error', text: 'This browser is blocking storage, so edits will be lost on reload. Download to keep them.' })
+    }
   }
 
+  /** Updater for one part of the plan (vision or a list). */
+  const update =
+    <K extends keyof V2MeData>(key: K) =>
+    (value: V2MeData[K]) =>
+      save({ ...data, [key]: value })
+
   const expandAll = () => {
-    setExpandedSections(new Set(ALL_SECTIONS))
+    sections.expandAll()
     setExpandItemsToken((t) => t + 1)
   }
 
   const collapseAll = () => {
-    setExpandedSections(new Set())
+    sections.collapseAll()
     setCollapseItemsToken((t) => t + 1)
   }
 
-  const updateVision = (vision: typeof data.vision) => {
-    setData((prev) => ({ ...prev, vision }))
-  }
-
-  const updateValues = (values: typeof data.values) => {
-    setData((prev) => ({ ...prev, values }))
-  }
-
-  const updateMethods = (methods: typeof data.methods) => {
-    setData((prev) => ({ ...prev, methods }))
-  }
-
-  const updateObstacles = (obstacles: typeof data.obstacles) => {
-    setData((prev) => ({ ...prev, obstacles }))
-  }
-
-  const updateMeasures = (measures: typeof data.measures) => {
-    setData((prev) => ({ ...prev, measures }))
-  }
-
-  const calculateProgress = () => {
-    const totalItems = data.methods.length + data.measures.length
-    if (totalItems === 0) return 0
-
-    const completedItems =
-      data.methods.filter((m) => m.completed).length +
-      data.measures.filter((m) => m.completed).length
-
-    return Math.round((completedItems / totalItems) * 100)
-  }
-
   const handleDownload = () => {
-    const jsonString = JSON.stringify(data, null, 2)
-    const blob = new Blob([jsonString], { type: 'application/json' })
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = 'v2me.json'
+    a.download = `v2me-${new Date().toISOString().slice(0, 10)}.json`
     document.body.appendChild(a)
     a.click()
     document.body.removeChild(a)
     URL.revokeObjectURL(url)
-  }
-
-  const handleUpload = () => {
-    fileInputRef.current?.click()
   }
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -105,50 +95,35 @@ export function V2MePageWrapper({ initialData }: V2MePageWrapperProps) {
 
     const reader = new FileReader()
     reader.onload = (e) => {
+      let parsed: V2MeData | null = null
       try {
-        const jsonData = JSON.parse(e.target?.result as string) as V2MeData & {
-          vision?: V2MeData['vision'] | string
-        }
-        const visionOk =
-          typeof jsonData.vision === 'string' ||
-          (jsonData.vision &&
-            typeof jsonData.vision === 'object' &&
-            typeof jsonData.vision.description === 'string')
-        if (
-          visionOk &&
-          Array.isArray(jsonData.values) &&
-          Array.isArray(jsonData.methods) &&
-          Array.isArray(jsonData.obstacles) &&
-          Array.isArray(jsonData.measures)
-        ) {
-          const normalized: V2MeData = {
-            ...jsonData,
-            vision:
-              typeof jsonData.vision === 'string'
-                ? {
-                    id: 'vision-1',
-                    title: 'Vision',
-                    description: jsonData.vision,
-                  }
-                : jsonData.vision,
-          }
-          setData(normalized)
-          setExpandedSections(new Set(ALL_SECTIONS))
-          setExpandItemsToken((t) => t + 1)
-        } else {
-          alert('Invalid V2Me JSON structure. Please check the file format.')
-        }
+        parsed = normalizeV2Me(JSON.parse(String(e.target?.result)))
       } catch {
-        alert('Error parsing JSON file. Please ensure it is valid JSON.')
+        setNotice({ tone: 'error', text: `${file.name} isn't valid JSON.` })
+        return
       }
+      if (!parsed) {
+        setNotice({
+          tone: 'error',
+          text: `${file.name} isn't a V2ME plan: it needs a vision and values, methods, obstacles, and measures lists.`,
+        })
+        return
+      }
+      save(parsed)
+      sections.expandAll()
+      setExpandItemsToken((t) => t + 1)
+      setNotice({ tone: 'info', text: `Loaded ${file.name}.` })
     }
     reader.readAsText(file)
-    if (fileInputRef.current) {
-      fileInputRef.current.value = ''
-    }
+    event.target.value = ''
   }
 
-  const progress = calculateProgress()
+  const startOver = () => {
+    if (window.confirm('Clear your edits and start from the blank template? Download first if you want a copy.')) {
+      writeStorage(STORAGE_KEY, null)
+      setNotice({ tone: 'info', text: 'Started over from the template.' })
+    }
+  }
 
   return (
     <PageShell>
@@ -157,7 +132,7 @@ export function V2MePageWrapper({ initialData }: V2MePageWrapperProps) {
         spacing="compact"
         actions={
           <div className="flex items-center gap-2">
-            <DownloadUploadControls onDownload={handleDownload} onUpload={handleUpload} />
+            <DownloadUploadControls onDownload={handleDownload} onUpload={() => fileInputRef.current?.click()} />
             <ExpandCollapseControls
               onExpandAll={expandAll}
               onCollapseAll={collapseAll}
@@ -166,67 +141,81 @@ export function V2MePageWrapper({ initialData }: V2MePageWrapperProps) {
             />
           </div>
         }
-        description="My yearly plan, written with Salesforce's V2MOM framework: Vision, Values, Methods, Obstacles, and Measures. Edit any section in place, track progress on Methods and Measures, and download or upload the plan as JSON."
+        description="A planner for a yearly V2MOM, Salesforce's framework of Vision, Values, Methods, Obstacles, and Measures. It starts as a blank template: edit any section in place, drag items to reorder them, and check off Methods and Measures as you go."
       />
 
       <input
         ref={fileInputRef}
         type="file"
-        accept=".json"
+        accept=".json,application/json"
         onChange={handleFileChange}
         className="hidden"
+        aria-label="Upload a V2ME plan (JSON)"
       />
 
       <ScrollReveal>
-        <LearnMoreSection
-          isExpanded={showLearnMore}
-          onToggle={() => setShowLearnMore(!showLearnMore)}
-        />
+        <LearnMoreSection isExpanded={showLearnMore} onToggle={() => setShowLearnMore((open) => !open)} />
 
-        <ProgressBar progress={progress} />
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-sm text-text-secondary">
+          <p>
+            {saved
+              ? 'Your edits are saved in this browser only. Download the plan to keep a copy or move it to another device.'
+              : 'Edits are saved in this browser as you make them. Nothing is sent anywhere.'}
+          </p>
+          {saved && (
+            <button type="button" onClick={startOver} className="text-link hover:text-link-hover font-semibold">
+              Start over
+            </button>
+          )}
+        </div>
+
+        <p
+          role="status"
+          className={notice ? `mb-4 text-sm ${notice.tone === 'error' ? 'text-accent-orange' : 'text-text-secondary'}` : 'sr-only'}
+        >
+          {notice?.text}
+        </p>
+
+        <ProgressBar progress={progressOf(data)} />
 
         <div className="space-y-4">
           <VisionSection
             vision={data.vision}
-            isExpanded={expandedSections.has('vision')}
-            onToggle={() => toggleSection('vision')}
-            onUpdate={updateVision}
+            isExpanded={sections.isExpanded('vision')}
+            onToggle={() => sections.toggle('vision')}
+            onUpdate={update('vision')}
             expandItemsToken={expandItemsToken}
             collapseItemsToken={collapseItemsToken}
           />
-
           <ValuesSection
             values={data.values}
-            isExpanded={expandedSections.has('values')}
-            onToggle={() => toggleSection('values')}
-            onUpdate={updateValues}
+            isExpanded={sections.isExpanded('values')}
+            onToggle={() => sections.toggle('values')}
+            onUpdate={update('values')}
             expandItemsToken={expandItemsToken}
             collapseItemsToken={collapseItemsToken}
           />
-
           <MethodsSection
             methods={data.methods}
-            isExpanded={expandedSections.has('methods')}
-            onToggle={() => toggleSection('methods')}
-            onUpdate={updateMethods}
+            isExpanded={sections.isExpanded('methods')}
+            onToggle={() => sections.toggle('methods')}
+            onUpdate={update('methods')}
             expandItemsToken={expandItemsToken}
             collapseItemsToken={collapseItemsToken}
           />
-
           <ObstaclesSection
             obstacles={data.obstacles}
-            isExpanded={expandedSections.has('obstacles')}
-            onToggle={() => toggleSection('obstacles')}
-            onUpdate={updateObstacles}
+            isExpanded={sections.isExpanded('obstacles')}
+            onToggle={() => sections.toggle('obstacles')}
+            onUpdate={update('obstacles')}
             expandItemsToken={expandItemsToken}
             collapseItemsToken={collapseItemsToken}
           />
-
           <MeasuresSection
             measures={data.measures}
-            isExpanded={expandedSections.has('measures')}
-            onToggle={() => toggleSection('measures')}
-            onUpdate={updateMeasures}
+            isExpanded={sections.isExpanded('measures')}
+            onToggle={() => sections.toggle('measures')}
+            onUpdate={update('measures')}
             expandItemsToken={expandItemsToken}
             collapseItemsToken={collapseItemsToken}
           />

@@ -1,12 +1,16 @@
 import type { Metadata } from 'next'
 import { getProjects, type ProjectPageCard } from '@/lib/projects'
 import { getProjectPages } from '@/lib/projectPages'
+import { formatPeriod } from '@/lib/dates'
+import { pageMetadata } from '@/lib/site'
 import { ProjectsPageWrapper } from '@/components/projects/ProjectsPageWrapper'
 
-export const metadata: Metadata = {
-  alternates: { canonical: '/projects/' },
+export const metadata: Metadata = pageMetadata({
   title: 'Projects',
-}
+  path: '/projects/',
+  description:
+    'Case studies of products Thomas Bohn has led at Salesforce, including the Customer Success Score, Technical Health Score, and Salesforce Health Insights, each with its public sources.',
+})
 
 export default async function Projects() {
   const [projectsData, pages] = await Promise.all([getProjects(), getProjectPages()])
@@ -19,6 +23,7 @@ export default async function Projects() {
       summary: page.summary,
       status: page.status,
       hero: page.hero,
+      period: formatPeriod(page.start, page.end),
     }
     ;(pagesByTheme[page.theme] ||= []).push(card)
   }

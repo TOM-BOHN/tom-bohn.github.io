@@ -13,7 +13,7 @@ import { ThemeModeCard } from '@/components/home/ThemeModeCard'
 import { WorkCard, type WorkCardItem } from '@/components/home/WorkCard'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { secondaryButtonClass } from '@/components/ui/buttonStyles'
-import { ArrowRightIcon, KeyIcon, MailIcon } from '@/components/ui/icons'
+import { ArrowRightIcon, CodeIcon, KeyIcon, LockIcon, LockOpenIcon, MailIcon } from '@/components/ui/icons'
 
 export const metadata: Metadata = pageMetadata({ description: SITE.description, path: '/' })
 
@@ -134,18 +134,16 @@ export default async function Home() {
         <ScrollReveal className="mb-8">
           <SectionHeading>DIG DEEPER</SectionHeading>
           <div className="grid md:grid-cols-2 gap-8">
-            {/* Now open: pages that graduated from the VIP + Beta program */}
+            {/* Pages that graduated from the VIP + Beta program */}
             <div className="glass-card rounded-xl p-8 border-l-4 border-l-accent flex flex-col">
               <div className="flex items-center gap-4 mb-4">
                 <div className="w-14 h-14 bg-linear-to-br from-accent/30 to-accent-orange/30 rounded-xl flex items-center justify-center icon-bounce">
-                  <svg className="w-7 h-7 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 11V7a4 4 0 117.75-1.4M6 21h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm6-5v2" />
-                  </svg>
+                  <LockOpenIcon className="w-7 h-7 text-accent" />
                 </div>
-                <h3 className="text-xl font-bold text-text-primary">Now Open: Hub, Links &amp; Learning</h3>
+                <h3 className="text-xl font-bold text-text-primary">Hub, Links &amp; Learning</h3>
               </div>
               <p className="text-text-secondary mb-5 leading-relaxed">
-                Three pages from the VIP + Beta program are now open to everyone.
+                Started in the VIP + Beta program, now open to everyone.
               </p>
               <ul className="space-y-3 text-text-secondary">
                 {OPEN_PAGES.map((page) => (
@@ -167,9 +165,7 @@ export default async function Home() {
             <div className="glass-card rounded-xl p-8 border-l-4 border-l-accent-orange flex flex-col">
               <div className="flex items-center gap-4 mb-4">
                 <div className="w-14 h-14 bg-linear-to-br from-accent-orange/30 to-accent/30 rounded-xl flex items-center justify-center icon-bounce">
-                  <svg className="w-7 h-7 text-accent-orange" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                  </svg>
+                  <LockIcon className="w-7 h-7 text-accent-orange" />
                 </div>
                 <h3 className="text-xl font-bold text-text-primary">VIP + Beta Program</h3>
               </div>
@@ -198,9 +194,7 @@ export default async function Home() {
                 <div>
                   <div className="flex items-center gap-4 mb-4">
                     <div className="w-14 h-14 bg-linear-to-br from-accent-orange/30 to-accent/30 rounded-xl flex items-center justify-center icon-bounce">
-                      <svg className="w-7 h-7 text-accent-orange" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
-                      </svg>
+                      <CodeIcon className="w-7 h-7 text-accent-orange" />
                     </div>
                     <h3 className="text-xl font-bold text-text-primary">Behind This Site</h3>
                   </div>

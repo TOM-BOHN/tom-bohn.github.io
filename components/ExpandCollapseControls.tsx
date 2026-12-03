@@ -11,6 +11,10 @@ interface ExpandCollapseControlsProps {
    * headers, which repeat down the page) is an outline with accent chevrons.
    */
   variant?: 'solid' | 'subtle'
+  /** Disables both buttons, e.g. while a filter forces every section open. */
+  disabled?: boolean
+  /** Why the buttons are disabled (shown as their tooltip). */
+  disabledReason?: string
 }
 
 function ChevronIcon({ direction }: { direction: 'down' | 'up' }) {
@@ -42,26 +46,30 @@ export function ExpandCollapseControls({
   expandLabel = 'Expand all',
   collapseLabel = 'Collapse all',
   variant = 'solid',
+  disabled = false,
+  disabledReason,
 }: ExpandCollapseControlsProps) {
-  const base = `inline-flex h-8 w-8 items-center justify-center border transition-colors focus:outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${VARIANT_CLASSES[variant]}`
+  const base = `inline-flex h-8 w-8 items-center justify-center border transition-colors disabled:opacity-40 disabled:cursor-not-allowed focus:outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${VARIANT_CLASSES[variant]}`
 
   return (
     <div role="group" aria-label="Expand or collapse" className="inline-flex shrink-0">
       <button
         type="button"
         onClick={onExpandAll}
+        disabled={disabled}
         className={`${base} rounded-l-sm rounded-r-none`}
         aria-label={expandLabel}
-        title={expandLabel}
+        title={disabled && disabledReason ? disabledReason : expandLabel}
       >
         <ChevronIcon direction="down" />
       </button>
       <button
         type="button"
         onClick={onCollapseAll}
+        disabled={disabled}
         className={`${base} -ml-px rounded-r-sm rounded-l-none`}
         aria-label={collapseLabel}
-        title={collapseLabel}
+        title={disabled && disabledReason ? disabledReason : collapseLabel}
       >
         <ChevronIcon direction="up" />
       </button>

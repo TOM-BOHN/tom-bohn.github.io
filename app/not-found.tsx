@@ -1,11 +1,19 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { PageShell } from '@/components/PageShell'
+import { SmartLink } from '@/components/ui/SmartLink'
+import { SITE } from '@/lib/site'
+
+export const metadata: Metadata = {
+  title: 'Page not found',
+  robots: { index: false },
+}
 
 const destinations = [
   { href: '/', label: 'Home', hint: 'Start over' },
   { href: '/blog/', label: 'Blog', hint: 'Writing on data, AI, and leadership' },
-  { href: '/projects/', label: 'Projects', hint: 'Work organized by theme' },
-  { href: '/contact/', label: 'Contact', hint: 'Report a broken link' },
+  { href: '/about/', label: 'About', hint: 'Who I am and how this site is built' },
+  { href: '/hub/', label: 'Hub', hint: 'Every profile and credential in one place' },
 ]
 
 export default function NotFound() {
@@ -49,6 +57,14 @@ export default function NotFound() {
             </li>
           ))}
         </ul>
+
+        <p className="mt-6 text-sm text-text-secondary">
+          Followed a link here from somewhere on this site?{' '}
+          <SmartLink href={SITE.issuesUrl} className="text-link hover:text-link-hover font-semibold">
+            Report the broken link
+          </SmartLink>{' '}
+          or <Link href="/contact/" className="text-link hover:text-link-hover font-semibold">get in touch</Link>.
+        </p>
       </div>
     </PageShell>
   )

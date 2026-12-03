@@ -2,7 +2,8 @@
 
 Each `*.md` file here becomes a child page at `/projects/<slug>/` and is listed
 under its theme on `/projects/` (match `theme:` to a theme `id` in
-`data/projects.json`).
+`data/projects.json`). A theme with `"draft": true` in that file is hidden
+from the site, along with its artifacts.
 
 ## Frontmatter
 

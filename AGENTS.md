@@ -17,7 +17,7 @@ Personal site: Next.js 16 App Router, React 19, TypeScript, Tailwind CSS **4**, 
 | UI | `components/` | Feature folders (`about/`, `blog/`, `home/`, `hub/`, `links/`, `projects/`, `v2me/`, `xanga/`) + shared chrome |
 | Shared chrome | `PageShell`, `PageHeader`, `ExpandCollapseControls` | Prefer these over copying stars/nebula + ⟩ TITLE blocks |
 | UI primitives | `components/ui/` | `CollapsiblePanel` (accessible accordion), `SmartLink` (internal vs new-tab), `BrandAvatar` (+ `lib/brands.tsx` registry), `SectionHeading`, `EmptyState`, `icons.tsx`, `buttonStyles.ts` |
-| Site identity | `lib/site.ts` | `SITE` (email, profile URLs, description), `mailto()`, `VIP_MAILTO`, `pageMetadata()` for per-page canonical/OG |
+| Site identity | `lib/site.ts` | `SITE` (email, profile URLs, description, issues URL), `mailto()`, `VIP_MAILTO`, `pageMetadata()` for per-page canonical/OG (detail pages pass `image` + `type: 'article'`), `PERSON_JSON_LD`; structured data renders through `components/seo/JsonLd.tsx` |
 | Data loaders | `lib/` | Thin JSON/Markdown loaders; shared `lib/json.ts` `readJsonFile` |
 | Site JSON | `data/` | Hub, learning, links, projects, v2me, music (Xanga Vibe Tunes), badges, Medium homepage |
 | Blog posts | `content/blog/` | `<slug>.md` + frontmatter; sync via `npm run sync:medium` (images → `public/images/blog/<slug>/`; `source: medium` posts are refreshed, `pinned:` keeps hand edits; see `scripts/blog/README.md`) |
@@ -34,12 +34,14 @@ Personal site: Next.js 16 App Router, React 19, TypeScript, Tailwind CSS **4**, 
 - Xanga Vibe Tunes playlist → `data/music.json` (applets registered in `components/xanga/applets/registry.tsx`)
 - Homepage featured GitHub repos → `data/featured-repos.json`
 - Homepage featured Medium articles → `data/medium-homepage.json` (written by `npm run sync:medium`; don't hardcode Medium URLs)
-- V2ME → `data/v2me.json` (`vision` is an **object** `{ id, title, description }`; legacy string vision is migrated on load)
+- V2ME → `data/v2me.json` is the blank **template** (`vision` is an **object** `{ id, title, description }`; legacy string vision is migrated by `normalizeV2Me` in `lib/v2meModel.ts`). Visitors' edits live in their browser's localStorage (`v2me-plan`), never in the repo
+- Placeholder project themes stay in `data/projects.json` with `"draft": true` (hidden from the site) until they hold real work
 - There is no live `data/certifications.json` / `lib/certifications.ts` — removed as dead code
 
 ### V2ME
 
-- List sections (Values / Methods / Obstacles / Measures) share `components/v2me/SortableMarkdownListSection.tsx`; keep wrappers thin.
+- List sections (Values / Methods / Obstacles / Measures) share `components/v2me/SortableMarkdownListSection.tsx`; keep wrappers thin. All five sections use the `V2MeSection` frame (h2 > button with `aria-expanded`, inert body).
+- `lib/v2meModel.ts` holds the types and validation with no Node imports, so client code can use it; `lib/v2me.ts` is the build-time loader.
 - Page-level expand/collapse uses **React state + incrementing tokens** (`expandItemsToken` / `collapseItemsToken`) — do not reintroduce `window` CustomEvents.
 - JSON upload must accept object-shaped `vision`, not only legacy strings.
 
@@ -71,6 +73,7 @@ Current temporary ignores (each must stay linked to an open issue):
 - Reuse `ExpandCollapseControls` for expand/collapse button pairs.
 - Accordions: `CollapsiblePanel` + `useExpandedSet` (`lib/useExpandedSet.ts`); keep links and controls in its `actions` slot, never inside the toggle button.
 - New pages export `metadata = pageMetadata({ title, description, path })` so each gets its own canonical URL; don't hardcode the email or profile URLs (use `SITE`).
-- Format content dates with `formatContentDate` (`lib/dates.ts`); `new Date('YYYY-MM-DD').toLocaleDateString()` shows the previous day in US time zones.
+- Format content dates with `formatContentDate` (`lib/dates.ts`), months/periods with `formatContentMonth` / `formatPeriod`; `new Date('YYYY-MM-DD').toLocaleDateString()` shows the previous day in US time zones.
+- localStorage goes through `lib/localStore.ts` (`useSyncExternalStore`-friendly); clipboard buttons use `useCopyToClipboard` with a `role="status"` message.
 - Detail pages (blog post, project) pass `titleAsLabel` to `PageHeader` so their own title is the page's only `<h1>`.
 - Prefer types from `lib/*` over re-declaring the same interfaces in components.

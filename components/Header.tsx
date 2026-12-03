@@ -237,6 +237,7 @@ function DesktopNavLink({
         isActive ? 'text-accent font-semibold' : 'text-text-secondary hover:text-accent-orange'
       }`}
       title={vip ? VIP_TITLE : undefined}
+      aria-current={isActive ? 'page' : undefined}
     >
       {vip && <LockIcon className="opacity-60 group-hover:opacity-100 transition-opacity" />}
       <span>{label}</span>
@@ -359,6 +360,9 @@ export function Header() {
         {/* Mobile menu - smoothly expands/collapses via the grid-rows trick (no JS height measuring needed) */}
         <div
           id="mobile-nav"
+          // Collapsed to zero height, but its links would still be in the tab
+          // order: keep keyboard and screen-reader users out until it opens.
+          inert={!mobileMenuOpen}
           className={`lg:hidden grid overflow-hidden transition-[grid-template-rows] duration-300 ease-in-out ${
             mobileMenuOpen ? 'grid-rows-[1fr] mt-4' : 'grid-rows-[0fr]'
           }`}
@@ -387,6 +391,7 @@ export function Header() {
                             : 'bg-bg-secondary text-text-secondary hover:bg-accent-orange hover:text-on-accent-orange'
                         }`}
                           title={section.vip ? VIP_TITLE : undefined}
+                          aria-current={isActive ? 'page' : undefined}
                         >
                           {section.vip && <LockIcon className={isActive ? 'opacity-100' : 'opacity-60'} />}
                           <span>{item.label}</span>
