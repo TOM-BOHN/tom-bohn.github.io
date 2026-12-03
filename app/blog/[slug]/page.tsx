@@ -9,6 +9,7 @@ import { PageHeader } from '@/components/PageHeader'
 import { ReadingProgressBar } from '@/components/blog/ReadingProgressBar'
 import { ShareButton } from '@/components/blog/ShareButton'
 import { TagChip } from '@/components/blog/TagChip'
+import { secondaryButtonClass } from '@/components/ui/buttonStyles'
 
 export const dynamicParams = false
 
@@ -50,8 +51,6 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   }
 }
 
-const secondaryButton =
-  'inline-flex h-9 items-center gap-2 px-3 whitespace-nowrap bg-btn-secondary text-btn-secondary-text border border-btn-secondary-border rounded-sm hover:bg-btn-secondary-hover hover:text-btn-secondary-hover-text hover:border-btn-secondary-hover transition-colors text-sm font-semibold'
 
 export default async function BlogPostPage({ params }: { params: Params }) {
   const { slug } = await Promise.resolve(params)
@@ -74,7 +73,7 @@ export default async function BlogPostPage({ params }: { params: Params }) {
         spacing="compact"
         titleAsLabel
         actions={
-          <Link href="/blog/" className={secondaryButton}>
+          <Link href="/blog/" className={secondaryButtonClass}>
             <span aria-hidden="true">←</span> All posts
           </Link>
         }

@@ -1,6 +1,7 @@
 import Link from 'next/link'
-import { FaGithub, FaLinkedin, FaEnvelope } from 'react-icons/fa'
+import { FaGithub, FaLinkedin, FaEnvelope, FaRss } from 'react-icons/fa'
 import { SiMedium } from 'react-icons/si'
+import { SITE } from '@/lib/site'
 
 export function Footer() {
   const currentYear = new Date().getFullYear()
@@ -16,34 +17,41 @@ export function Footer() {
               className="text-text-secondary hover:text-accent-orange transition-colors"
               aria-label="Contact"
             >
-              <FaEnvelope className="w-5 h-5" />
+              <FaEnvelope className="w-5 h-5" aria-hidden="true" />
             </Link>
             <a
-              href="https://www.linkedin.com/in/thomaslbohn/"
+              href={SITE.linkedinUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="text-text-secondary hover:text-accent-orange transition-colors"
               aria-label="LinkedIn"
             >
-              <FaLinkedin className="w-5 h-5" />
+              <FaLinkedin className="w-5 h-5" aria-hidden="true" />
             </a>
             <a
-              href="https://medium.com/@ThomasLBohn"
+              href={SITE.mediumUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="text-text-secondary hover:text-accent-orange transition-colors"
               aria-label="Medium"
             >
-              <SiMedium className="w-5 h-5" />
+              <SiMedium className="w-5 h-5" aria-hidden="true" />
             </a>
             <a
-              href="https://github.com/TOM-BOHN"
+              href={SITE.githubUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="text-text-secondary hover:text-accent-orange transition-colors"
               aria-label="GitHub"
             >
-              <FaGithub className="w-5 h-5" />
+              <FaGithub className="w-5 h-5" aria-hidden="true" />
+            </a>
+            <a
+              href="/feed.xml"
+              className="text-text-secondary hover:text-accent-orange transition-colors"
+              aria-label="Blog RSS feed"
+            >
+              <FaRss className="w-5 h-5" aria-hidden="true" />
             </a>
           </div>
           {/* Second row: Copyright centered */}
