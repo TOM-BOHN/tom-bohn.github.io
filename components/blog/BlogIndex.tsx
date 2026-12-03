@@ -1,10 +1,12 @@
 'use client'
 
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useRef } from 'react'
 import Link from 'next/link'
 import { FaMedium } from 'react-icons/fa'
 import type { BlogPost } from '@/lib/blog'
-import { replaceUrlParam, useUrlParam } from '@/lib/useUrlParam'
+import { matchesSearch, useKeywordCounts, useListFilter } from '@/lib/useListFilter'
+import { ListFilter } from '@/components/ui/ListFilter'
+import { EmptyState } from '@/components/ui/EmptyState'
 import { ScrollReveal } from '@/components/ScrollReveal'
 import { ArrowRightIcon } from '@/components/ui/icons'
 import { PostMeta } from './PostMeta'
@@ -25,66 +27,54 @@ export type BlogCard = Pick<
   | 'readingTimeMinutes'
 >
 
-const ALL = 'All'
-
 const postCount = (count: number) => `${count} post${count === 1 ? '' : 's'}`
+const tagsOf = (post: BlogCard) => post.tags
 
 export function BlogIndex({ posts }: { posts: BlogCard[] }) {
-  const topics = useMemo(() => {
-    const counts = new Map<string, number>()
-    for (const post of posts) {
-      for (const tag of post.tags) counts.set(tag, (counts.get(tag) || 0) + 1)
-    }
-    return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-  }, [posts])
-
-  const urlTopic = useUrlParam('topic')
-  const [picked, setPicked] = useState<string | null>(null)
-  const requested = picked ?? urlTopic
-  const topic = requested && topics.some(([t]) => t === requested) ? requested : ALL
-
+  const allTags = useMemo(() => [...new Set(posts.flatMap((post) => post.tags))], [posts])
+  // The bar shows topics shared by at least two posts; rarer ones stay on their cards.
+  const topics = useKeywordCounts(posts, tagsOf, 2)
+  const filter = useListFilter(allTags)
   const filterRef = useRef<HTMLDivElement>(null)
 
-  /**
-   * Pick a topic; picking the active one again clears the filter. From a chip
-   * inside a card, bring the filter bar back into view so the reader sees the
-   * list change instead of the posts shifting under them.
-   */
-  const choose = (requestedTopic: string, fromCard = false) => {
-    const next = requestedTopic === topic ? ALL : requestedTopic
-    setPicked(next)
-    if (fromCard) {
-      filterRef.current?.scrollIntoView({
-        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-        block: 'center',
-      })
-    }
-    replaceUrlParam('topic', next === ALL ? null : next)
+  /** From a chip inside a card, bring the filter bar back into view so the reader sees the list change. */
+  const chooseFromCard = (tag: string) => {
+    filter.toggleKeyword(tag)
+    filterRef.current?.scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      block: 'start',
+    })
   }
 
-  const visible = topic === ALL ? posts : posts.filter((post) => post.tags.includes(topic))
+  const visible = posts.filter(
+    (post) =>
+      (!filter.keyword || post.tags.includes(filter.keyword)) &&
+      matchesSearch(`${post.title} ${post.subtitle ?? ''} ${post.excerpt} ${post.tags.join(' ')}`, filter.search),
+  )
 
   return (
     <>
-      {topics.length > 1 && (
-        <div
-          ref={filterRef}
-          className="mb-8 flex flex-wrap gap-2 fade-in-up fade-in-up-delay-1"
-          role="group"
-          aria-label="Filter posts by topic"
-        >
-          <TagChip tag={ALL} count={posts.length} active={topic === ALL} onClick={() => choose(ALL)} />
-          {topics.map(([tag, count]) => (
-            <TagChip key={tag} tag={tag} count={count} active={topic === tag} onClick={() => choose(tag)} />
-          ))}
-        </div>
-      )}
+      <ListFilter
+        ref={filterRef}
+        noun="posts"
+        examples={['governance', 'leadership']}
+        query={filter.query}
+        onQueryChange={filter.setQuery}
+        keywords={topics}
+        keyword={filter.keyword}
+        onKeyword={filter.toggleKeyword}
+        active={filter.active}
+        onClear={filter.clear}
+        status={filter.active ? `${visible.length} of ${postCount(posts.length)} match` : postCount(posts.length)}
+      />
 
-      <p className="sr-only" aria-live="polite">
-        {topic === ALL
-          ? `Showing all ${postCount(visible.length)}`
-          : `Showing ${postCount(visible.length)} about ${topic}`}
-      </p>
+      {visible.length === 0 && (
+        <EmptyState title="No posts match.">
+          <button type="button" onClick={filter.clear} className="text-link hover:text-link-hover font-semibold">
+            Clear the filter
+          </button>
+        </EmptyState>
+      )}
 
       <div className="space-y-6">
         {visible.map((post, index) => (
@@ -142,7 +132,7 @@ export function BlogIndex({ posts }: { posts: BlogCard[] }) {
                       <ul className="flex flex-wrap gap-2" aria-label="Topics">
                         {post.tags.map((tag) => (
                           <li key={tag}>
-                            <TagChip tag={tag} active={tag === topic} onClick={() => choose(tag, true)} />
+                            <TagChip tag={tag} active={tag === filter.keyword} onClick={() => chooseFromCard(tag)} />
                           </li>
                         ))}
                       </ul>

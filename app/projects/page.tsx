@@ -24,6 +24,7 @@ export default async function Projects() {
       status: page.status,
       hero: page.hero,
       period: formatPeriod(page.start, page.end),
+      stack: page.stack,
     }
     ;(pagesByTheme[page.theme] ||= []).push(card)
   }

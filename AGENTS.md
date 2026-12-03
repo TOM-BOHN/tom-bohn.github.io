@@ -77,7 +77,7 @@ Current temporary ignores (each must stay linked to an open issue):
 - Accordions: `CollapsiblePanel` + `useExpandedSet` (`lib/useExpandedSet.ts`); keep links and controls in its `actions` slot, never inside the toggle button.
 - New pages export `metadata = pageMetadata({ title, description, path })` so each gets its own canonical URL; don't hardcode the email or profile URLs (use `SITE`).
 - Format content dates with `formatContentDate` (`lib/dates.ts`), months/periods with `formatContentMonth` / `formatPeriod`; `new Date('YYYY-MM-DD').toLocaleDateString()` shows the previous day in US time zones.
-- Filters kept in the query string (`?topic=`, `?q=`) use `useUrlParam` / `replaceUrlParam` (`lib/useUrlParam.ts`).
+- Card lists (Blog, Links, Projects) filter with `useListFilter` (`lib/useListFilter.ts`: `?q=` text + `?topic=` keyword) and the shared `ListFilter` bar (`components/ui/ListFilter.tsx`); a new card list reuses them. Other query-string state uses `useUrlParam` / `replaceUrlParam` (`lib/useUrlParam.ts`).
 - Project status labels come from `lib/projectStatus.ts` (client-safe; `lib/projects.ts` reads files and can't be imported by client components).
 - localStorage goes through `lib/localStore.ts` (`useSyncExternalStore`-friendly); clipboard buttons use `useCopyToClipboard` with a `role="status"` message.
 - Detail pages (blog post, project) pass `titleAsLabel` to `PageHeader` so their own title is the page's only `<h1>`.

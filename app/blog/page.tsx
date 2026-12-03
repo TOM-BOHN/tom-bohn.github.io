@@ -37,7 +37,7 @@ export default async function Blog() {
     <PageShell>
       <PageHeader
         title="BLOG"
-        description="Long-form writing on data products, data governance, technical writing, and engineering leadership. Each post here is a short summary of a Medium article, with a link to the full piece. Filter by topic below."
+        description="Long-form writing on data products, data governance, technical writing, and engineering leadership. Each post here is a short summary of a Medium article, with a link to the full piece. Search or filter by topic below."
         actions={
           <a
             href={RSS_PATH}
