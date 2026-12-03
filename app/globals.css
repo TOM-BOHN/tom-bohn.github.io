@@ -755,16 +755,21 @@ html[data-theme="xanga"] body ::-webkit-scrollbar-thumb:hover {
   border-color: var(--accent-light);
 }
 
-/* Utility classes */
+/* Utility classes. Only the side padding is set here: this rule is
+   unlayered, so a `padding` shorthand would override Tailwind's py-*
+   utilities and leave pages flush against the footer. */
 .container {
   max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 1rem;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1rem;
+  padding-right: 1rem;
 }
 
 @media (min-width: 768px) {
   .container {
-    padding: 0 2rem;
+    padding-left: 2rem;
+    padding-right: 2rem;
   }
 }
 

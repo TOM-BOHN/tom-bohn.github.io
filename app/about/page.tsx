@@ -121,9 +121,8 @@ export default function About() {
 
           {/* Everything after About Me runs full page width - the photo column
               only sits beside the opening bio, so there's no empty strip under it.
-              mb-16 keeps Get in Touch (and its button glow) clear of the footer;
-              the global .container rule zeroes PageShell's vertical padding. */}
-          <div className="prose prose-lg max-w-none mb-16">
+              PageShell's bottom padding keeps Get in Touch clear of the footer. */}
+          <div className="prose prose-lg max-w-none">
             <ScrollReveal>
             <section id="highlights" className={`mb-10 ${SCROLL_MT}`}>
               <h3 className={SUBHEAD_CLASS}>Personal highlights</h3>
