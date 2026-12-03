@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675">
+  <style>
+    .bg{fill:#0b1220}
+    .box{fill:#111a2e;stroke:#243049;stroke-width:2}
+    .hot{fill:#111a2e;stroke:#fc7d0b;stroke-width:2.5}
+    .cool{fill:#111a2e;stroke:#5fa2ce;stroke-width:2.5}
+    .h{font:700 22px 'Helvetica Neue',Helvetica,Arial,sans-serif;fill:#e5e7eb}
+    .t{font:400 17px 'Helvetica Neue',Helvetica,Arial,sans-serif;fill:#9ca3af}
+    .k{font:400 15px Menlo,'SF Mono',monospace;fill:#fc7d0b;letter-spacing:2px}
+    .n{font:700 34px 'Helvetica Neue',Helvetica,Arial,sans-serif;fill:#fc7d0b}
+    .title{font:700 30px 'Helvetica Neue',Helvetica,Arial,sans-serif;fill:#e5e7eb}
+    .arrow{stroke:#5fa2ce;stroke-width:2.5;fill:none;marker-end:url(#a)}
+  </style>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5fa2ce"/></marker></defs>
+  <rect class="bg" width="1200" height="675"/>
+  <text class="k" x="40" y="52">CUSTOMER HEALTH INTELLIGENCE</text>
+  <text class="title" x="40" y="92">Fix the metadata, then the model, then the words</text>
+
+  <rect class="box" x="40" y="170" width="250" height="230" rx="12"/>
+  <text class="k" x="60" y="204">1 · BEFORE</text>
+  <text class="h" x="60" y="240">Program records</text>
+  <text class="t" x="60" y="270">engagement programs</text>
+  <text class="t" x="60" y="292">with gaps in metadata</text>
+  <text class="t" x="60" y="314">and reference data</text>
+  <text class="t" x="60" y="352">models can't tell which</text>
+  <text class="t" x="60" y="374">program a customer got</text>
+
+  <rect class="cool" x="330" y="170" width="260" height="230" rx="12"/>
+  <text class="k" x="350" y="204">2 · CATALOG</text>
+  <text class="h" x="350" y="240">Success Program</text>
+  <text class="h" x="350" y="266">Metadata Catalog</text>
+  <text class="t" x="350" y="298">one governed definition</text>
+  <text class="t" x="350" y="320">per program, plus the</text>
+  <text class="t" x="350" y="342">processes that keep new</text>
+  <text class="t" x="350" y="364">records complete</text>
+
+  <rect class="cool" x="630" y="170" width="250" height="230" rx="12"/>
+  <text class="k" x="650" y="204">3 · MODEL</text>
+  <text class="h" x="650" y="240">Attrition model</text>
+  <text class="t" x="650" y="270">XGBoost, trained on the</text>
+  <text class="t" x="650" y="292">cleaned data; feeds</text>
+  <text class="t" x="650" y="314">health insights and</text>
+  <text class="t" x="650" y="336">recommendations</text>
+
+  <rect class="hot" x="920" y="170" width="240" height="230" rx="12"/>
+  <text class="k" x="940" y="204">4 · EXPLAIN</text>
+  <text class="h" x="940" y="240">Stencils + tokens</text>
+  <text class="t" x="940" y="270">a reusable sentence</text>
+  <text class="t" x="940" y="292">pattern, filled with the</text>
+  <text class="t" x="940" y="314">factors behind each</text>
+  <text class="t" x="940" y="336">prediction, for the CSM</text>
+
+  <path class="arrow" d="M290,285 L324,285"/>
+  <path class="arrow" d="M590,285 L624,285"/>
+  <path class="arrow" d="M880,285 L914,285"/>
+
+  <line x1="40" y1="470" x2="1160" y2="470" stroke="#243049" stroke-width="2"/>
+  <text class="n" x="330" y="540">75%</text>
+  <text class="t" x="330" y="570">better record-level data quality</text>
+  <text class="t" x="330" y="592">in the targeted programs</text>
+  <text class="n" x="920" y="540">+15%</text>
+  <text class="t" x="920" y="570">CSAT from explanations</text>
+  <text class="t" x="920" y="592">people could follow</text>
+</svg>

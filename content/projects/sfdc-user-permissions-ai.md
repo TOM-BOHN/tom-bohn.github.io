@@ -6,6 +6,8 @@ status: active
 role: 'Sole author; design, prompts, and code'
 start: 2025-04
 repo: TOM-BOHN/SFDC-User-Permissions-AI
+hero: /images/projects/sfdc-user-permissions-ai/diagram.png
+heroAlt: 'Diagram: 866 permissions pass through four Gemini prompts (description, risk rating, category, cloud) to produce one enriched row per permission, rated on five risk tiers from General to Mission Critical.'
 stack:
   - Python
   - Google Gemini 2.0 Flash

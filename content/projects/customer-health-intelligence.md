@@ -6,6 +6,8 @@ status: shipped
 role: Director, Solution Architecture; led the metadata solution and the recommendations app design
 start: '2019-12'
 end: '2020-09'
+hero: /images/projects/customer-health-intelligence/diagram.png
+heroAlt: 'Diagram: engagement program records with metadata gaps go into the Success Program Metadata Catalog, which feeds an XGBoost attrition model, whose predictions are explained in plain language with stencils and tokens; 75% better record-level data quality and a 15% CSAT increase.'
 stack:
   - Python
   - XGBoost

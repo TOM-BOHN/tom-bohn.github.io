@@ -25,6 +25,26 @@ from the site, along with its artifacts.
 | `archive` | Sources to capture (see below). |
 | `draft` | `true` hides the page from the build. |
 
+## Hero images when there's nothing to archive
+
+Prefer a real image: a publisher figure (`heroFigure`) or your own archived
+image. For internal work with no public visuals, draw what the project does:
+
+1. Write the diagram as SVG in `content/projects/diagrams/<slug>.svg`
+   (1200×675, dark palette; copy an existing one for the house style). Use only
+   facts that are already in the page text, and never mock up a screenshot of
+   an internal tool.
+2. Run `npm run projects:heroes -- <slug>`. It renders
+   `public/images/projects/<slug>/diagram.png`.
+3. Set `hero: /images/projects/<slug>/diagram.png` and a `heroAlt` that
+   describes the diagram (it's also shown as the caption).
+
+Any page still without a hero gets a generated title card from the same
+command (`public/images/projects/cards/<slug>.png`). The card is used as the
+thumbnail on /projects/ and as the share image, but isn't shown on the page.
+Rerun `npm run projects:heroes` after adding or retitling a page; it also
+deletes cards for pages that have gained a hero.
+
 ## Archiving images and screenshots
 
 Live sites, dashboards and hosted images go away. Anything a project page
