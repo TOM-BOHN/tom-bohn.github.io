@@ -74,6 +74,9 @@ disagree, use the printed output, and note the conflict in the PR.
 test split, or a Kaggle leaderboard, and whether a chart covers all years or
 a filtered slice (`filter(occur_year >= 2020)`). A training-set accuracy is
 never a "test accuracy".
+Check how a metric was computed when it looks odd: scikit-learn's
+`precision_score(y_true, y_pred)` called with the arguments reversed prints
+recall as precision. A framework's own training logs are a cross-check.
 
 **Keep the author's conclusion.** The closing sentence of Results must agree
 with what the write-up itself concludes (which model it would pick, what it

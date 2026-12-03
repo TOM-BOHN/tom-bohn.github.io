@@ -73,6 +73,6 @@ Marketplaces like Amazon produce more reviews than anyone can read. A brand that
 | 4 | Bright colors | General bad experiences |
 | 5 | Great look and fit | Wear over time |
 
-The sizing topic was the clearest product signal. Customers either advised sizing up a half size or wished they had. That points to three kinds of action for Nike: guidance for experienced buyers (size charts, "runs small" notes), customer support (easier exchanges), and a product opportunity (fit and width options). Narrowing the sizing topic to individual shoes named the five models with the most fit complaints, the place to start a redesign. The top two negative topics are about the Amazon buying experience (returns, sellers), which Nike can only address with its sales partner.
+The sizing topic was the clearest product signal. Customers either advised sizing up a half size or wished they had. That points to three kinds of action for Nike: guidance for experienced buyers (size charts, "runs small" notes), customer support (easier exchanges), and a product opportunity (fit and width options). Narrowing the sizing topic to individual shoes named the five models with the most fit complaints, the place to start a redesign. Two of the five negative topics (#1, returns and sellers, and #4, general bad experiences) are about the Amazon buying experience, which Nike can only address with its sales partner.
 
 ![Review sentiment by star rating for shoes, watches, and other Nike categories](/images/projects/product-review-topic-modeling/product_review_topic_modeling-c179-1.png)

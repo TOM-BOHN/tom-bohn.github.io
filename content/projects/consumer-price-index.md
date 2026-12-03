@@ -3,7 +3,7 @@ title: A Clearer Chart for What Drives Inflation
 summary: >-
   A redesigned Consumer Price Index chart that ranks the spending categories
   pushing inflation up and down; in a three-person user test it was 3× faster to
-  read (36 s vs. 110 s), more accurate, and took 10× fewer clicks than the
+  read (36 s vs. 110 s), more accurate, and took 12× fewer clicks than the
   official layout.
 theme: data-science
 status: completed
@@ -72,4 +72,4 @@ The Bureau of Labor Statistics' CPI release is thorough, but its charts sit at t
 | Correct answers | 66% | 100% |
 | Clicks | 24 | 2 |
 
-The top-10 chart was better on all three measures, so it became the base for further iterations. Showing less, but the right part, made the data easier to use. With three participants, this is a directional result, not a statistical one: the write-up's next steps are an automated test with a much larger sample and adding back some interactivity, such as choosing how many categories to show.
+The top-10 chart was better on all three measures, so it became the base for further iterations. Showing less, but the right part, made the data easier to use. The write-up calls it better on all three measures; with only three participants, the next steps it names are an automated test with a much larger sample and adding back some interactivity, such as choosing how many categories to show.

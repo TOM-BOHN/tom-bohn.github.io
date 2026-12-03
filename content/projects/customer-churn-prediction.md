@@ -3,8 +3,8 @@ title: Predicting Customer Churn with a Random Forest
 summary: >-
   A random forest that predicts which telecom customers will leave, modeled on
   the subscription-renewal work I did at Salesforce; tuning cut training time by
-  about two thirds at the same 84.4% accuracy, and the final model reached
-  an ROC AUC of 0.90 on held-out data.
+  about two thirds at the same 84.4% accuracy, and the final model reached an
+  ROC AUC of 0.90 on held-out data.
 theme: data-science
 status: completed
 role: 'Sole author: data preparation, modeling, and write-up'
@@ -68,4 +68,4 @@ For a subscription business, keeping a customer is cheaper than winning a new on
 | Baseline | 84.4% | 0.771 | 0.677 | 0.99 s |
 | **Tuned** | **84.4%** | **0.772** | **0.677** | **0.34 s** |
 
-Tuning didn't make the model more accurate, but it made it much cheaper: fewer trees (100 → 35), a depth cap of 8, and larger leaves cut fit time by about two thirds (0.99 s to 0.34 s) and score time by more than half (0.050 s to 0.022 s), at no cost in accuracy. The table shows cross-validated means; on the 20% held-out test set, the final model's ROC AUC is 0.90, higher than the cross-validated 0.772 because it is scored on predicted probabilities for one split. A month-to-month contract was the strongest signal of churn, followed by the number of referrals, the monthly charge, and tenure. The write-up's next step is to try a wider range of untuned models first, in case another family fits the problem better.
+Tuning didn't make the model more accurate, but it made it much cheaper: fewer trees (100 → 35), a depth cap of 8, and larger leaves cut fit time by about two thirds (0.99 s to 0.34 s) and score time by more than half (0.050 s to 0.022 s), at no cost in accuracy. The table shows cross-validated means; on the 20% held-out test set, the final model's ROC AUC is 0.90, a different measure from the cross-validated 0.772 in the table. A month-to-month contract was the strongest signal of churn, followed by the number of referrals, the monthly charge, and tenure. The write-up's next step is to try a wider range of untuned models first, in case another family fits the problem better.

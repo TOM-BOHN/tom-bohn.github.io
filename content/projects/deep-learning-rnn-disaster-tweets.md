@@ -3,7 +3,7 @@ title: Spotting Real Disasters in Tweets with an LSTM
 summary: >-
   A bidirectional LSTM with GloVe embeddings that sorts tweets about real
   disasters from ones that only sound like it, reaching 80.6% validation
-  accuracy and 83% recall on disaster tweets.
+  accuracy and a Kaggle public score of 0.801.
 theme: data-science
 status: completed
 role: 'Sole author: data preparation, modeling, and write-up'
@@ -75,7 +75,9 @@ People report emergencies on social media as they happen, so relief organization
 
 | Model | Validation accuracy | Precision | Recall | F1 | Kaggle public score |
 |---|---|---|---|---|---|
-| Baseline (single BiLSTM) | 80.1% | 66.8% | 83.7% | 0.743 | 0.795 |
-| **Improved (dual BiLSTM)** | **80.6%** | **69.1%** | **82.8%** | **0.753** | **0.801** |
+| Baseline (single BiLSTM) | 81.0% | 85.2% | 67.6% | 0.754 | 0.795 |
+| **Improved (dual BiLSTM)** | **80.6%** | **82.8%** | **69.1%** | **0.753** | **0.801** |
 
-The regularized dual-LSTM model won on accuracy, precision, and F1. Both models catch about 83% of real disaster tweets; the improved model gets there with fewer false alarms (precision 69.1% vs 66.8%). Recall matters most here, since missing a real emergency costs more than a false alarm, so the model suits a human-in-the-loop monitoring tool that surfaces likely disasters for a person to confirm.
+Precision and recall are for the disaster class. (The notebook prints them with the arguments reversed, so its "precision" column is recall and vice versa; Keras's own training logs roughly agree with the corrected values.)
+
+The two models finished almost level on validation: the baseline was slightly ahead on accuracy and precision, the regularized dual-LSTM model slightly ahead on recall, with the same F1. The dual model scored better on Kaggle's public test set (0.801 vs 0.795), so it's the one I kept. Both catch about 68 to 69% of real disaster tweets while about 83 to 85% of their disaster flags are correct, which suits a human-in-the-loop monitoring tool that surfaces likely disasters for a person to confirm.

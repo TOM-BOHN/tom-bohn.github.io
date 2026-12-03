@@ -69,4 +69,4 @@ CycleGANs weren't covered in the course, so I worked from Amy Jang's Kaggle tuto
 | 4 | 20 | 25 min | 64.6 |
 | **5** | **40** | **41 min** | **56.2** |
 
-Once the architecture was sound, more training was the most effective tuning: every longer run scored better. That fits how a GAN learns, as a game between generator and discriminator that both improve with more rounds. The best run placed 8th on the public leaderboard, but only training length was tuned within the 12-hour time box, and the score was still falling at 40 epochs, so longer training is the obvious next step.
+Once the architecture was sound, more training was the most effective tuning: every longer run scored better. That fits how a GAN learns, as a game between generator and discriminator that both improve with more rounds. The best run placed 8th on the public leaderboard, but only training length was tuned within the 12-hour time box, and the score was still falling at 40 epochs.

@@ -1,9 +1,9 @@
 ---
-title: 'Which U.S. States Fared Worst in COVID-19, and Why the Data Can''t Say'
+title: Which U.S. States Fared Worst in COVID-19, and What the Data Explains
 summary: >-
   A reproducible R analysis of Johns Hopkins COVID-19 data: U.S. and Illinois
   trends, states ranked by deaths per thousand (Arizona and Oklahoma highest, at
-  about 4.5), and a model showing state-level data alone can't predict deaths
+  about 4.5), and a model showing state-level data explains deaths only weakly
   (R² 0.27 at best).
 theme: data-science
 status: completed
@@ -74,5 +74,6 @@ The pandemic generated more public data than most people could make sense of. Wo
 ![New U.S. COVID-19 cases per day, January 2022 to March 2023: a peak above 1 million in January 2022, then far lower; daily deaths are too small to see on this scale](/images/projects/covid-19/covid19-Data-Report-p18.png)
 
 - **Same shape, U.S. and Illinois:** explosive early growth that tapered on a log scale, a peak in new cases and deaths around the start of 2022, then mostly flat new counts.
+- **Highest death rates:** Arizona (4.55 per thousand) and Oklahoma (4.54) led the states.
 - **Lowest death rates** were in remote or low-population places such as islands; the highest skewed toward the South, with a less obvious pattern.
-- **No usable model:** cases per thousand explained about a quarter of the variation in deaths per thousand (R² 0.27), and adding party lean and population didn't help (adjusted R² 0.15). A real model would need more variables, which is a useful finding in itself.
+- **A weak model:** cases per thousand explained about a quarter of the variation in deaths per thousand (R² 0.27), and adding party lean and population didn't help (adjusted R² 0.15). Higher values of all three may make a state more vulnerable, but with low confidence; a stronger model would need more variables.

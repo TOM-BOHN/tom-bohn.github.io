@@ -16,19 +16,17 @@ stack:
   - CNN
   - Kaggle
 hero: >-
-  /images/projects/deep-learning-cnn-cancer-detection/deep_learning_cnn_cancer_detection-c22-2.png
-heroAlt: >-
-  Sample image patches labeled positive: the center of each contains tumor
-  tissue
+  /images/projects/deep-learning-cnn-cancer-detection/deep_learning_cnn_cancer_detection-c83-1.png
+heroAlt: Training and validation accuracy and loss over 29 epochs for the final model
 notebookFigures:
-  - id: deep_learning_cnn_cancer_detection-c22-2
-    alt: >-
-      Sample image patches labeled positive: the center of each contains tumor
-      tissue
   - id: deep_learning_cnn_cancer_detection-c83-1
     alt: >-
       Training and validation accuracy and loss over 29 epochs for the final
       model
+  - id: deep_learning_cnn_cancer_detection-c22-2
+    alt: >-
+      Sample image patches labeled positive: the center of each contains tumor
+      tissue
 links:
   - label: MsDS-deep-learing-cnn-cancer-detection on GitHub
     url: 'https://github.com/TOM-BOHN/MsDS-deep-learing-cnn-cancer-detection'
@@ -55,6 +53,9 @@ Spotting metastases in lymph node sections is a clinically relevant task, and PC
 ## How it works
 
 - **Data:** 220,025 labeled training patches and 57,458 test patches (7.8 GB). A patch is positive if its center 32×32 pixels hold any tumor tissue. Negatives outnumber positives, but there's plenty of both; I balanced the classes by sampling 80,000 of each before splitting.
+
+  ![Sample image patches labeled positive: the center of each contains tumor tissue](/images/projects/deep-learning-cnn-cancer-detection/deep_learning_cnn_cancer_detection-c22-2.png)
+
 - **Efficient training:** each epoch trains on 10,000 patches instead of the whole set, which kept training fast and helped prevent overfitting.
 - **Four models, each adding one improvement:**
   1. A baseline with two convolution blocks.
@@ -70,7 +71,5 @@ Spotting metastases in lymph node sections is a clinically relevant task, and PC
 | + 2 more convolution layers | 83.0% | 0.391 |
 | + Batch normalization and dropout | 76.2% | 0.589 |
 | **+ Learning-rate schedule, early stopping (29 epochs)** | **91.4%** | **0.214** |
-
-![Training and validation accuracy and loss over 29 epochs for the final model](/images/projects/deep-learning-cnn-cancer-detection/deep_learning_cnn_cancer_detection-c83-1.png)
 
 The final model reached 91.4% validation accuracy, with training and validation curves that track each other closely, a sign it generalizes rather than memorizes. Batch normalization and dropout alone made results worse; they paid off only once training ran longer with a slower learning rate. On Kaggle's held-out test set the model scored 0.859 (public) and 0.799 (private), so there's still a gap between validation and unseen slides.

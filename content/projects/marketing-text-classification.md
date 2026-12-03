@@ -66,7 +66,7 @@ Contextual advertising places ads by what a page is about rather than who's read
 
 - **Balancing:** sampled the data so wellness and non-wellness examples were even for training.
 - **Model:** DistilBERT, a compact transformer, fine-tuned through ktrain (a wrapper around TensorFlow, Keras, and Hugging Face).
-- **Tuning:** a learning-rate finder picked 1e-4 for the final training run.
+- **Tuning:** a learning-rate finder plot guided the choice; the final run trained with a maximum learning rate of 3e-5 and early stopping.
 - **Explaining predictions:** ktrain's explainer highlights the words that push a headline toward or away from wellness.
 
 ## Results

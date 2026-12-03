@@ -68,7 +68,6 @@ Social conversation is a network: who talks about a brand, who they influence, a
 - **Bridgers:** a few accounts talk about all three brands, from a fashion-trade outlet with millions of followers to a uniform-design influencer: people already invested in the whole category.
 - **Conversation clusters:** the tightest clusters covered LeBron James and Jordan shoe releases, an Xbox gear giveaway, travel bookings, criticism of forced-labor practices, and general enthusiasm for athletic shoes.
 - **What each brand owns:** Nike's strongest clusters were its LeBron launch (praised as innovative), its trademarked shoe and fabric technologies, and a trading-card promotion.
-
 - **Shared ground:** the words that bridge all three brands are generic: positive sentiment, timing, shopping, and customer service. Those are the attributes to avoid leaning on in advertising, because they don't set a brand apart.
 
 Lululemon was talked about much less on Twitter than Nike and Adidas, so its picture is thinner.

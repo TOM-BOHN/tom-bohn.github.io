@@ -22,12 +22,12 @@ hero: >-
   /images/projects/unsupervised-nlp-sfdc-classification/unsupervised-nlp-sfdc-classification-c117-1.png
 heroAlt: >-
   Confusion matrix comparing the final NMF model's groups with Salesforce's
-  categories
+  categories on the 147 test articles
 notebookFigures:
   - id: unsupervised-nlp-sfdc-classification-c117-1
     alt: >-
       Confusion matrix comparing the final NMF model's groups with Salesforce's
-      categories
+      categories on the 147 test articles
 links:
   - label: MsDS-unsupervised-nlp-sfdc-classification on GitHub
     url: 'https://github.com/TOM-BOHN/MsDS-unsupervised-nlp-sfdc-classification'
@@ -65,8 +65,8 @@ Software companies produce more documentation than anyone can sort by hand, and 
 
 | Model | Training accuracy | Validation accuracy | Test accuracy |
 |---|---|---|---|
-| KMeans | 49.5% | 53.0% | Not scored |
+| KMeans | 49.5% | 53.7% | Not scored |
 | NMF baseline | 56.4% | 62.6% | Not scored |
-| **NMF tuned** | **64.6%** | **62.6%** | **62.6%** |
+| **NMF tuned** | **62.6%** | **62.6%** | **62.6%** |
 
-Tuning lifted training accuracy only. NMF beat KMeans, matching Salesforce's structure about 63% of the time from text alone: a decent result for an unsupervised task with 11 overlapping categories, and well short of a supervised model. Where the clusters disagree with the labels is the interesting part. They show how the language groups, which isn't always how the documentation is organized. The natural next step was to use the labels, which became the [supervised project](/projects/supervised-nlp-sfdc-auto-classification/).
+Tuning lifted training accuracy only. The test figure is a little optimistic, because each cluster's best-matching category is chosen on the test set itself. NMF beat KMeans, matching Salesforce's structure about 63% of the time from text alone: a decent result for an unsupervised task with 11 overlapping categories, and well short of a supervised model. Where the clusters disagree with the labels is the interesting part. They show how the language groups, which isn't always how the documentation is organized. The natural next step was to use the labels, which became the [supervised project](/projects/supervised-nlp-sfdc-auto-classification/).
