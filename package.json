@@ -20,7 +20,8 @@
     "badges:trailhead": "node scripts/trailhead-badge/process-trailhead-badges.js",
     "projects:sources": "node scripts/projects/archive-sources.js",
     "projects:ds": "node scripts/projects/ds-repos.js",
-    "projects:check": "node scripts/projects/check-pages.js"
+    "projects:check": "node scripts/projects/check-pages.js",
+    "projects:heroes": "node scripts/projects/heroes.js"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

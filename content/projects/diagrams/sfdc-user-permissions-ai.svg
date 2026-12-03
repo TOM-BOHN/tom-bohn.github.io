@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675">
+  <style>
+    .bg{fill:#0b1220}
+    .box{fill:#111a2e;stroke:#243049;stroke-width:2}
+    .hot{fill:#111a2e;stroke:#fc7d0b;stroke-width:2.5}
+    .cool{fill:#111a2e;stroke:#5fa2ce;stroke-width:2.5}
+    .h{font:700 22px 'Helvetica Neue',Helvetica,Arial,sans-serif;fill:#e5e7eb}
+    .t{font:400 17px 'Helvetica Neue',Helvetica,Arial,sans-serif;fill:#9ca3af}
+    .s{font:400 15px 'Helvetica Neue',Helvetica,Arial,sans-serif;fill:#e5e7eb}
+    .k{font:400 15px Menlo,'SF Mono',monospace;fill:#fc7d0b;letter-spacing:2px}
+    .title{font:700 30px 'Helvetica Neue',Helvetica,Arial,sans-serif;fill:#e5e7eb}
+    .arrow{stroke:#5fa2ce;stroke-width:2.5;fill:none;marker-end:url(#a)}
+  </style>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5fa2ce"/></marker></defs>
+  <rect class="bg" width="1200" height="675"/>
+  <text class="k" x="40" y="52">USER PERMISSIONS × GEMINI</text>
+  <text class="title" x="40" y="92">Four prompts turn a permission name into a risk profile</text>
+
+  <rect class="box" x="40" y="250" width="230" height="150" rx="12"/>
+  <text class="h" x="60" y="290">866 permissions</text>
+  <text class="t" x="60" y="320">name, API name, and a</text>
+  <text class="t" x="60" y="342">one-line description</text>
+  <text class="t" x="60" y="364">(9 have none)</text>
+
+  <rect class="cool" x="320" y="130" width="420" height="82" rx="12"/>
+  <text class="k" x="340" y="160">1 · DESCRIPTION</text>
+  <text class="t" x="340" y="190">grounded in Salesforce Help · feature and cloud</text>
+  <rect class="hot" x="320" y="230" width="420" height="82" rx="12"/>
+  <text class="k" x="340" y="260">2 · RISK RATING</text>
+  <text class="t" x="340" y="290">8 weighted criteria, scored 1–5 → a tier</text>
+  <rect class="cool" x="320" y="330" width="420" height="82" rx="12"/>
+  <text class="k" x="340" y="360">3 · CATEGORY</text>
+  <text class="t" x="340" y="390">one of 15 admin categories, or Unknown</text>
+  <rect class="cool" x="320" y="430" width="420" height="82" rx="12"/>
+  <text class="k" x="340" y="460">4 · CLOUD</text>
+  <text class="t" x="340" y="490">one of 19 clouds, or Unknown</text>
+
+  <rect class="box" x="790" y="130" width="370" height="412" rx="12"/>
+  <text class="h" x="810" y="170">One enriched row</text>
+  <text class="t" x="810" y="204">expanded description</text>
+  <text class="t" x="810" y="230">related feature and cloud</text>
+  <text class="t" x="810" y="256">risk tier + 8 criterion scores</text>
+  <text class="t" x="810" y="282">admin category</text>
+  <text class="t" x="810" y="308">a rationale for every score</text>
+  <text class="k" x="810" y="356">RISK TIERS</text>
+  <rect x="810" y="372" width="330" height="26" rx="6" fill="#1b2a44"/><text class="s" x="822" y="391">1 General</text>
+  <rect x="810" y="402" width="330" height="26" rx="6" fill="#1f3550"/><text class="s" x="822" y="421">2 Controlled</text>
+  <rect x="810" y="432" width="330" height="26" rx="6" fill="#4a3a2a"/><text class="s" x="822" y="451">3 Sensitive</text>
+  <rect x="810" y="462" width="330" height="26" rx="6" fill="#7a4512"/><text class="s" x="822" y="481">4 Restricted</text>
+  <rect x="810" y="492" width="330" height="26" rx="6" fill="#fc7d0b"/><text class="s" x="822" y="511" style="fill:#0b1220;font-weight:700">5 Mission Critical</text>
+
+  <path class="arrow" d="M270,325 L314,325"/>
+  <path class="arrow" d="M740,320 L784,320"/>
+
+  <text class="t" x="40" y="596">Gemini 2.0 Flash · one versioned Markdown prompt per stage · retries on rate limits</text>
+  <text class="t" x="40" y="622">and a checkpoint every 10 records so long runs can resume</text>
+  
+</svg>

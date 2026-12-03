@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675">
+  <style>
+    .bg{fill:#0b1220}
+    .box{fill:#111a2e;stroke:#243049;stroke-width:2}
+    .hot{fill:#111a2e;stroke:#fc7d0b;stroke-width:2.5}
+    .cool{fill:#111a2e;stroke:#5fa2ce;stroke-width:2.5}
+    .h{font:700 22px 'Helvetica Neue',Helvetica,Arial,sans-serif;fill:#e5e7eb}
+    .t{font:400 17px 'Helvetica Neue',Helvetica,Arial,sans-serif;fill:#9ca3af}
+    .k{font:400 15px Menlo,'SF Mono',monospace;fill:#fc7d0b;letter-spacing:2px}
+    .title{font:700 30px 'Helvetica Neue',Helvetica,Arial,sans-serif;fill:#e5e7eb}
+    .arrow{stroke:#5fa2ce;stroke-width:2.5;fill:none;marker-end:url(#a)}
+  </style>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5fa2ce"/></marker></defs>
+  <rect class="bg" width="1200" height="675"/>
+  <text class="k" x="40" y="52">ATTRITION PREDICTOR</text>
+  <text class="title" x="40" y="92">How one renewal gets scored</text>
+
+  <rect class="box" x="40" y="250" width="200" height="120" rx="12"/>
+  <text class="h" x="60" y="290">195 attributes</text>
+  <text class="t" x="60" y="318">per renewal, using only</text>
+  <text class="t" x="60" y="340">data from before the</text>
+  <text class="t" x="60" y="362">forecast date</text>
+
+  <rect class="cool" x="290" y="250" width="220" height="120" rx="12"/>
+  <text class="h" x="310" y="290">XGBoost classifier</text>
+  <text class="t" x="310" y="318">full attrition</text>
+  <text class="t" x="310" y="340">vs. none</text>
+
+  <rect class="hot" x="575" y="130" width="260" height="90" rx="12"/>
+  <text class="k" x="595" y="160">P &gt; 0.60</text>
+  <text class="h" x="595" y="194">Full attrition</text>
+
+  <rect class="cool" x="575" y="265" width="260" height="110" rx="12"/>
+  <text class="k" x="595" y="295">0.40 – 0.60</text>
+  <text class="h" x="595" y="327">XGBoost regressor</text>
+  <text class="t" x="595" y="355">estimates the partial loss</text>
+
+  <rect class="box" x="575" y="420" width="260" height="90" rx="12"/>
+  <text class="k" x="595" y="450">P &lt; 0.40</text>
+  <text class="h" x="595" y="484">No attrition</text>
+
+  <rect class="hot" x="890" y="235" width="270" height="150" rx="12"/>
+  <text class="h" x="910" y="275">Revenue at risk</text>
+  <text class="t" x="910" y="305">probability × prior</text>
+  <text class="t" x="910" y="327">contract value, so big</text>
+  <text class="t" x="910" y="349">deals rank first on the</text>
+  <text class="t" x="910" y="371">managers' dashboard</text>
+
+  <path class="arrow" d="M240,310 L284,310"/>
+  <path class="arrow" d="M510,295 C545,295 540,175 569,175"/>
+  <path class="arrow" d="M510,315 L569,318"/>
+  <path class="arrow" d="M510,335 C545,335 540,465 569,465"/>
+  <path class="arrow" d="M835,175 C865,175 860,280 884,285"/>
+  <path class="arrow" d="M835,320 L884,315"/>
+  <path class="arrow" d="M835,465 C865,465 860,355 884,350"/>
+
+  <line x1="40" y1="560" x2="1160" y2="560" stroke="#243049" stroke-width="2"/>
+  <text class="k" x="40" y="604">HORIZONS</text>
+  <rect class="box" x="190" y="580" width="300" height="44" rx="22"/>
+  <text class="t" x="214" y="608"><tspan fill="#e5e7eb" font-weight="700">12 months</tspan> · leadership</text>
+  <rect class="box" x="510" y="580" width="310" height="44" rx="22"/>
+  <text class="t" x="534" y="608"><tspan fill="#e5e7eb" font-weight="700">9 and 6 months</tspan> · regional leads</text>
+  <rect class="box" x="840" y="580" width="320" height="44" rx="22"/>
+  <text class="t" x="864" y="608"><tspan fill="#e5e7eb" font-weight="700">4 and 3 months</tspan> · Renewal Managers</text>
+</svg>

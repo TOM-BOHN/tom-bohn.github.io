@@ -26,8 +26,8 @@ related:
     href: /blog/the-4-cs-of-data-governance-measurement/
   - label: The Enabling Team Framework
     href: /blog/the-enabling-team-framework/
-  - label: Customer Health Intelligence and the Success Program Metadata Catalog (project)
-    href: /projects/customer-health-intelligence/
+  - label: Success Program Metadata Catalog (project)
+    href: /projects/success-program-metadata-catalog/
   - label: Data Visualization Center of Excellence (project)
     href: /projects/data-visualization-coe/
 ---
@@ -68,9 +68,11 @@ the operating pieces:
 | Governance councils | 4 |
 | Governed data entities, improved through data management projects | 20 |
 
-One of the data management projects, the metadata catalog behind
-[Customer Health Intelligence](/projects/customer-health-intelligence/), is
-what made the first customer health models possible.
+One of the data management projects, the
+[Success Program Metadata Catalog](/projects/success-program-metadata-catalog/),
+is what made the first customer health models behind
+[Customer Health Intelligence](/projects/customer-health-intelligence/)
+possible.
 
 ### Chapter 2: Enterprise data management maturity (2022–2023)
 
