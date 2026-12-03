@@ -34,7 +34,7 @@ function layoutTop(el: HTMLElement) {
  * underline to the section in focus: it follows the page as you scroll and
  * jumps straight to a link when you click it.
  */
-export function AboutJumpBar({ items }: { items: JumpItem[] }) {
+export function AboutJumpBar({ items, label = 'On this page' }: { items: JumpItem[]; label?: string }) {
   const navRef = useRef<HTMLElement>(null)
   const linkRefs = useRef<Map<string, HTMLAnchorElement>>(new Map())
   const [activeHref, setActiveHref] = useState(items[0]?.href ?? '')
@@ -101,10 +101,10 @@ export function AboutJumpBar({ items }: { items: JumpItem[] }) {
   return (
     <nav
       ref={navRef}
-      aria-label="On this page"
+      aria-label={label}
       className="about-jump-bar sticky top-[var(--site-header-h,69px)] z-40 -mx-2 mb-10 flex items-center gap-x-5 gap-y-2 overflow-x-auto whitespace-nowrap border-b border-border/60 bg-bg-primary/90 px-2 py-3 text-sm font-mono backdrop-blur-xs md:flex-wrap md:overflow-visible md:whitespace-normal"
     >
-      <span className="hidden sm:inline text-text-secondary uppercase tracking-wider text-xs">On this page</span>
+      <span className="hidden sm:inline text-text-secondary uppercase tracking-wider text-xs">{label}</span>
       {items.map((item) => (
         <a
           key={item.href}
