@@ -21,6 +21,8 @@ export interface ProjectPageCard {
   hero?: string
   /** e.g. "Oct 2023 – Present". */
   period?: string
+  /** Tools and methods (the page's `stack`), used as filter keywords. */
+  stack: string[]
 }
 
 export interface ProjectTheme {
