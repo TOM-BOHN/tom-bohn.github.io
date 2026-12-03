@@ -1,6 +1,12 @@
 import path from 'path'
 import { readJsonFile } from '@/lib/json'
 
+/**
+ * A page's weight on the /projects/ timeline: work projects ("major") anchor the
+ * axis; data science and side projects ("minor") sit beside them, smaller.
+ */
+export type TimelineTier = 'major' | 'minor'
+
 export interface ProjectArtifact {
   id: string
   title: string
@@ -26,6 +32,8 @@ export interface ProjectPageCard {
   end?: string
   /** Tools and methods (the page's `stack`), used as filter keywords. */
   stack: string[]
+  /** Timeline weight: the page's `timeline:` override, else its theme's default. */
+  tier: TimelineTier
 }
 
 export interface ProjectTheme {
@@ -33,6 +41,8 @@ export interface ProjectTheme {
   title: string
   description: string
   artifacts: ProjectArtifact[]
+  /** Default timeline weight for this theme's pages (a page can override it); "minor" when unset. */
+  timeline?: TimelineTier
   /** Hides the theme from the site (e.g. scaffolding not yet filled with real work). */
   draft?: boolean
 }

@@ -12,7 +12,8 @@ from the site, along with its artifacts.
 | `title`, `summary` | Required. `summary` shows on the theme card. |
 | `theme` | Theme id from `data/projects.json`. |
 | `status` | `active`, `shipped`, `archived`, `retired`, or `completed` (coursework and other finished one-off projects). |
-| `role`, `start`, `end` | `start`/`end` as `YYYY-MM` or `YYYY-MM-DD`. Omit `end` while active; set `end` equal to `start` for a one-month project (shown as a single month). |
+| `role`, `start`, `end` | `start`/`end` as `YYYY-MM` or `YYYY-MM-DD`. Omit `end` while active; set `end` equal to `start` for a one-month project (shown as a single month). A January-to-December span (`2024-01` to `2025-12`) is shown as whole years ("2024 – 2025"), for work only known to the year. |
+| `timeline` | `major` or `minor`: the page's weight on the `/projects/?view=timeline` view. Major pages (work) anchor the axis with a thumbnail, summary, and a bar for multi-year spans; minor pages (data science, side projects) are compact rows beside them. Defaults to the theme's `"timeline"` in `data/projects.json` (`minor` when unset); set it only for exceptions. |
 | `course` | Course the project was built for, e.g. `DTSA 5509 Supervised Learning`. Shown in the facts card. |
 | `repo` | GitHub repository as `owner/name`; shows a "View the code on GitHub" button, and the Home page's featured repos link to this page instead of GitHub. |
 | `notebookFigures` | Figures from the repo's notebooks: `[{ id, alt }]`. `npm run projects:ds -- --publish` copies them to `public/images/projects/<slug>/<id>.png` (see below). |

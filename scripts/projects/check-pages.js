@@ -92,6 +92,7 @@ function checkPage(page, { themes, slugs }) {
   if (data.start && !MONTH.test(start)) error(`start "${start}" is not YYYY-MM or YYYY-MM-DD`)
   if (data.end && !MONTH.test(end)) error(`end "${end}" is not YYYY-MM or YYYY-MM-DD`)
   if (data.start && data.end && end < start) error(`end ${end} is before start ${start}`)
+  if (data.timeline !== undefined && !['major', 'minor'].includes(data.timeline)) error(`timeline "${data.timeline}" is not major or minor`)
   if (data.end && data.status === 'active') warn('status is active but the page has an end date')
 
   // Images
