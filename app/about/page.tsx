@@ -1,15 +1,83 @@
-import Image from 'next/image'
+import Link from 'next/link'
 import type { Metadata } from 'next'
+import type { ReactNode } from 'react'
 import { RoleTypewriter } from '@/components/RoleTypewriter'
 import { PageShell } from '@/components/PageShell'
+import { ProfilePhoto } from '@/components/ProfilePhoto'
 import { ScrollReveal } from '@/components/ScrollReveal'
 import { AboutJumpBar } from '@/components/about/AboutJumpBar'
+import { SectionHeading } from '@/components/ui/SectionHeading'
+import { KeyIcon, MailIcon } from '@/components/ui/icons'
+import { SITE, VIP_MAILTO, pageMetadata } from '@/lib/site'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'About',
-}
+  path: '/about/',
+  description:
+    'About Thomas Bohn, Senior Manager of AI Products at Salesforce: background, what drives him, technical expertise, and how this site is built with Next.js and AI coding agents.',
+})
 
-const REPO_URL = 'https://github.com/TOM-BOHN/tom-bohn.github.io'
+/** Anchored sections land below the sticky header + "On this page" bar. */
+const SCROLL_MT = 'scroll-mt-[calc(var(--site-header-h,69px)+4.5rem)]'
+const LINK_CLASS = 'text-link hover:text-link-hover underline font-semibold'
+
+type EmojiItem = { emoji: string; label: string; body: ReactNode }
+
+const HIGHLIGHTS: EmojiItem[] = [
+  {
+    emoji: '🎓',
+    label: 'Lifelong Learner',
+    body: (
+      <>
+        An MS in Computer Science, 40+ certifications, and hands-on experiments with new tools. See the{' '}
+        <Link href="/certifications/" className={LINK_CLASS}>Learning page</Link>.
+      </>
+    ),
+  },
+  {
+    emoji: '📚',
+    label: 'Knowledge Sharing',
+    body: (
+      <>
+        Articles on data governance, technical writing, and engineering leadership, summarized on the{' '}
+        <Link href="/blog/" className={LINK_CLASS}>blog</Link>.
+      </>
+    ),
+  },
+  { emoji: '🌱', label: 'Growth Mindset', body: 'Always exploring new technologies, methods, and approaches to hard problems.' },
+  { emoji: '💡', label: 'Innovation', body: 'Bridging academic research and practical business applications to deliver real-world value.' },
+]
+
+const DRIVERS: EmojiItem[] = [
+  { emoji: '🧩', label: 'Solving Complex Problems', body: 'Using data to uncover insights that drive business value and inform strategic decisions.' },
+  { emoji: '👥', label: 'Building Teams', body: 'Creating environments where data professionals can thrive, grow, and do their best work.' },
+  { emoji: '🚀', label: 'Continuous Innovation', body: 'Staying current with AI/ML developments and applying them to real business challenges.' },
+  { emoji: '💼', label: 'Making Impact', body: 'Contributing to projects that improve decisions, outcomes, and the effectiveness of data-driven organizations.' },
+]
+
+const EXPERTISE: EmojiItem[] = [
+  { emoji: '🤖', label: 'AI & Machine Learning', body: 'Large Language Models (LLM), Prompt Engineering, GenAI, Agentforce, Metadata AI, Model Interpretability' },
+  { emoji: '📊', label: 'Data Management & Analytics', body: 'Data Management Maturity (DMM), Data Governance, Data Architecture, Metadata Management, Data Quality, dbt, Spark, Trino, Snowflake, Data Warehousing, ETL/ELT Pipelines' },
+  { emoji: '☁️', label: 'Salesforce Platform', body: 'Sales Cloud, Service Cloud, CRM Analytics (Einstein Analytics), Platform Development, Apex, Lightning Web Components, Flows, Salesforce DX, Integration Patterns' },
+  { emoji: '📈', label: 'Data Visualization & BI', body: 'Tableau, Qlikview, MicroStrategy, Business Intelligence, Dashboard Design, Analytics Strategy' },
+  { emoji: '💻', label: 'Programming & Languages', body: 'Python, R, SQL (PostgreSQL, Teradata, Oracle, HiveQL, SOQL), JavaScript, TypeScript, Bash, Java, C++' },
+  { emoji: '⚙️', label: 'Product & Process', body: 'Product Strategy, Program Management, Solution Architecture, SDLC, Agile Methodologies, Change Management, Organizational Transformation' },
+]
+
+function EmojiList({ items }: { items: EmojiItem[] }) {
+  return (
+    <ul className="text-text-secondary leading-loose space-y-4">
+      {items.map((item) => (
+        <li key={item.label} className="flex items-start gap-2">
+          <span className="mt-1" aria-hidden="true">{item.emoji}</span>
+          <span>
+            <strong className="text-text-primary">{item.label}:</strong> {item.body}
+          </span>
+        </li>
+      ))}
+    </ul>
+  )
+}
 /** Shared width for the page's two calls to action (Request VIP Access and
  *  Contact Me), which sit close together, so they read as a matched pair. */
 const ABOUT_CTA_CLASS = 'w-full justify-center sm:w-60'
@@ -55,39 +123,14 @@ export default function About() {
           <div className="grid md:grid-cols-[auto_1fr] gap-6 md:gap-8 mb-6">
             {/* Left column - Profile picture */}
             <div className="flex justify-center md:justify-start md:self-start md:sticky md:top-[calc(var(--site-header-h,69px)+4.5rem)] fade-in-up fade-in-up-delay-1">
-              <div className="w-64 md:w-80 float-animation">
-                <div className="relative h-80 md:h-96 glow-orange">
-                  <div
-                    className="absolute inset-0 border-2 border-accent-orange/40 rounded-lg"
-                    style={{
-                      clipPath: 'polygon(0 0, 100% 0, 100% 100%, 0 100%)',
-                      borderTopLeftRadius: '0.5rem',
-                      borderTopRightRadius: '0.5rem',
-                    }}
-                  />
-                  <div className="relative w-full h-full rounded-lg overflow-hidden bg-bg-secondary shadow-2xl">
-                    <Image
-                      src="/images/profile.jpg"
-                      alt="Thomas Bohn"
-                      fill
-                      className="object-cover"
-                      priority
-                    />
-                  </div>
-                </div>
-                {/* Bottom border accent with gradient */}
-                <div className="h-1.5 bg-linear-to-r from-accent-orange-hover via-accent-orange to-accent rounded-b-lg" />
-              </div>
+              <ProfilePhoto />
             </div>
 
             {/* Right column - About content */}
             <div className="prose prose-lg max-w-none">
               <ScrollReveal>
-              <section id="about-me" className="mb-10 scroll-mt-[calc(var(--site-header-h,69px)+4.5rem)]">
-                <h2 className="text-2xl font-semibold mb-6 text-text-primary font-mono flex items-center gap-3">
-                  <span className="text-accent-orange">{'⟩'}</span>
-                  {'ABOUT ME'}
-                </h2>
+              <section id="about-me" className={`mb-10 ${SCROLL_MT}`}>
+                <SectionHeading className="mb-6">ABOUT ME</SectionHeading>
               <div className="text-text-secondary leading-loose space-y-5">
                 <p>
                   I&apos;m a product manager and software designer with 15+ years of experience 
@@ -118,16 +161,10 @@ export default function About() {
                   patterns in data lakes.
                 </p>
                 <p>
-                  When I&apos;m not building products, I&apos;m writing about data governance, 
-                  product strategy, and technical leadership. I believe in sharing knowledge 
-                  through publications, open source contributions, and thought leadership that 
-                  helps others navigate the intersection of data, AI, and product management.
-                </p>
-                <p>
-                  I&apos;m passionate about continuous learning and community engagement. 
-                  I believe in sharing knowledge through publications, open source contributions, 
-                  and thought leadership that helps others navigate the intersection of data, AI, 
-                  and product management.
+                  When I&apos;m not building products, I&apos;m learning and writing. I recently finished
+                  an MS in Computer Science at CU Boulder, and I write about data governance, product
+                  strategy, and technical leadership to help others navigate the intersection of data,
+                  AI, and product management.
                 </p>
                 <p>
                   I&apos;m always interested in connecting with fellow product managers, data 
@@ -146,152 +183,46 @@ export default function About() {
               the global .container rule zeroes PageShell's vertical padding. */}
           <div className="prose prose-lg max-w-none mb-16">
             <ScrollReveal>
-            <section id="highlights" className="mb-10 scroll-mt-[calc(var(--site-header-h,69px)+4.5rem)]">
+            <section id="highlights" className={`mb-10 ${SCROLL_MT}`}>
               <h3 className={SUBHEAD_CLASS}>Personal highlights</h3>
-              <div className="text-text-secondary leading-loose space-y-4">
-                <p className="flex items-start gap-2">
-                  <span className="text-accent mt-1">🎓</span>
-                  <span>
-                    <strong className="text-text-primary">Lifelong Learner:</strong> Continuously expanding my knowledge 
-                    through formal education, certifications, and hands-on experimentation with emerging technologies.
-                  </span>
-                </p>
-                <p className="flex items-start gap-2">
-                  <span className="text-accent mt-1">📚</span>
-                  <span>
-                    <strong className="text-text-primary">Knowledge Sharing:</strong> Published articles on data governance, 
-                    technical leadership, and best practices to help others in the field.
-                  </span>
-                </p>
-                <p className="flex items-start gap-2">
-                  <span className="text-accent mt-1">🌱</span>
-                  <span>
-                    <strong className="text-text-primary">Growth Mindset:</strong> Always exploring new technologies, 
-                    methodologies, and approaches to solve complex problems.
-                  </span>
-                </p>
-                <p className="flex items-start gap-2">
-                  <span className="text-accent mt-1">💡</span>
-                  <span>
-                    <strong className="text-text-primary">Innovation:</strong> Bridging the gap between academic research 
-                    and practical business applications to deliver real-world value.
-                  </span>
-                </p>
-              </div>
+              <EmojiList items={HIGHLIGHTS} />
             </section>
             </ScrollReveal>
 
             <ScrollReveal>
-            <section id="what-drives-me" className="mb-10 scroll-mt-[calc(var(--site-header-h,69px)+4.5rem)]">
+            <section id="what-drives-me" className={`mb-10 ${SCROLL_MT}`}>
               <h3 className={SUBHEAD_CLASS}>What drives me</h3>
-              <div className="text-text-secondary leading-loose space-y-4">
-                <p className="flex items-start gap-2">
-                  <span className="text-accent mt-1">🧩</span>
-                  <span>
-                    <strong className="text-text-primary">Solving Complex Problems:</strong> Using data to uncover insights 
-                    that drive business value and inform strategic decision-making.
-                  </span>
-                </p>
-                <p className="flex items-start gap-2">
-                  <span className="text-accent mt-1">👥</span>
-                  <span>
-                    <strong className="text-text-primary">Building Teams:</strong> Creating environments where data professionals 
-                    can thrive, grow, and deliver their best work.
-                  </span>
-                </p>
-                <p className="flex items-start gap-2">
-                  <span className="text-accent mt-1">🚀</span>
-                  <span>
-                    <strong className="text-text-primary">Continuous Innovation:</strong> Staying at the forefront of AI/ML 
-                    developments and applying cutting-edge techniques to solve real business challenges.
-                  </span>
-                </p>
-                <p className="flex items-start gap-2">
-                  <span className="text-accent mt-1">💼</span>
-                  <span>
-                    <strong className="text-text-primary">Making Impact:</strong> Contributing to projects that improve 
-                    decision-making, outcomes, and the overall effectiveness of data-driven organizations.
-                  </span>
-                </p>
-              </div>
+              <EmojiList items={DRIVERS} />
             </section>
             </ScrollReveal>
 
             <ScrollReveal>
-            <section id="expertise" className="mb-10 scroll-mt-[calc(var(--site-header-h,69px)+4.5rem)]">
+            <section id="expertise" className={`mb-10 ${SCROLL_MT}`}>
               <h3 className={SUBHEAD_CLASS}>Technical expertise</h3>
-              <div className="text-text-secondary space-y-4">
-                <p className="flex items-start gap-2">
-                  <span className="text-accent mt-1">🤖</span>
-                  <span>
-                    <strong className="text-text-primary">AI & Machine Learning:</strong> Large Language Models (LLM), 
-                    Prompt Engineering, GenAI, Agentforce, Metadata AI, Model Interpretability
-                  </span>
-                </p>
-                <p className="flex items-start gap-2">
-                  <span className="text-accent mt-1">📊</span>
-                  <span>
-                    <strong className="text-text-primary">Data Management & Analytics:</strong> Data Management Maturity (DMM), 
-                    Data Governance, Data Architecture, Metadata Management, Data Quality, dbt, Spark, Trino, 
-                    Snowflake, Data Warehousing, ETL/ELT Pipelines
-                  </span>
-                </p>
-                <p className="flex items-start gap-2">
-                  <span className="text-accent mt-1">☁️</span>
-                  <span>
-                    <strong className="text-text-primary">Salesforce Platform:</strong> Sales Cloud, Service Cloud, 
-                    CRM Analytics (Einstein Analytics), Platform Development, Apex, Lightning Web Components, 
-                    Flows, Salesforce DX, Integration Patterns
-                  </span>
-                </p>
-                <p className="flex items-start gap-2">
-                  <span className="text-accent mt-1">📈</span>
-                  <span>
-                    <strong className="text-text-primary">Data Visualization & BI:</strong> Tableau, Qlikview, 
-                    MicroStrategy, Business Intelligence, Dashboard Design, Analytics Strategy
-                  </span>
-                </p>
-                <p className="flex items-start gap-2">
-                  <span className="text-accent mt-1">💻</span>
-                  <span>
-                    <strong className="text-text-primary">Programming & Languages:</strong> Python, R, SQL (PostgreSQL, 
-                    Teradata, Oracle, HiveQL, SOQL), JavaScript, TypeScript, Bash, Java, C++
-                  </span>
-                </p>
-                <p className="flex items-start gap-2">
-                  <span className="text-accent mt-1">⚙️</span>
-                  <span>
-                    <strong className="text-text-primary">Product & Process:</strong> Product Strategy, Program Management, 
-                    Solution Architecture, SDLC, Agile Methodologies, Change Management, Organizational Transformation
-                  </span>
-                </p>
-              </div>
+              <EmojiList items={EXPERTISE} />
             </section>
             </ScrollReveal>
 
             <hr className="gradient-divider" />
 
             <ScrollReveal>
-            <section id="about-this-page" className="mb-10 scroll-mt-[calc(var(--site-header-h,69px)+4.5rem)]">
-              <h2 className="text-2xl font-semibold mb-6 text-text-primary font-mono flex items-center gap-3">
-                <span className="text-accent-orange">{'⟩'}</span>
-                {'ABOUT THIS PAGE'}
-              </h2>
+            <section id="about-this-page" className={`mb-10 ${SCROLL_MT}`}>
+              <SectionHeading className="mb-6">ABOUT THIS PAGE</SectionHeading>
               <div className="text-text-secondary leading-loose space-y-8">
                 <p>
                   This site is two things at once: my bio, and a working sample of how I build software.
                   I design it myself, build it with AI coding agents, and keep the full source public on{' '}
                   <a
-                    href={REPO_URL}
+                    href={SITE.repoUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-link hover:text-link-hover underline font-semibold"
+                    className={LINK_CLASS}
                   >
                     GitHub
                   </a>.
                 </p>
 
-                <div id="site-stack" className="scroll-mt-[calc(var(--site-header-h,69px)+4.5rem)]">
+                <div id="site-stack" className={SCROLL_MT}>
                   <h3 className={SUBHEAD_CLASS}>The stack</h3>
                   <ul className="space-y-2">
                     <StackItem label="Framework">
@@ -314,7 +245,7 @@ export default function About() {
                   </ul>
                 </div>
 
-                <div id="site-ai-workflow" className="scroll-mt-[calc(var(--site-header-h,69px)+4.5rem)]">
+                <div id="site-ai-workflow" className={SCROLL_MT}>
                   <h3 className={SUBHEAD_CLASS}>Built with AI agents</h3>
                   <p>
                     Changes start as a conversation with <strong className="text-text-primary">Claude Code</strong> or{' '}
@@ -326,7 +257,7 @@ export default function About() {
                   </p>
                 </div>
 
-                <div id="site-cicd" className="scroll-mt-[calc(var(--site-header-h,69px)+4.5rem)]">
+                <div id="site-cicd" className={SCROLL_MT}>
                   <h3 className={SUBHEAD_CLASS}>CI/CD and staying current</h3>
                   <ul className="space-y-2">
                     <StackItem label="Pull requests">
@@ -347,7 +278,7 @@ export default function About() {
                   </ul>
                 </div>
 
-                <div id="site-integrations" className="scroll-mt-[calc(var(--site-header-h,69px)+4.5rem)]">
+                <div id="site-integrations" className={SCROLL_MT}>
                   <h3 className={SUBHEAD_CLASS}>Integrations</h3>
                   <ul className="space-y-2">
                     <StackItem label="Medium">
@@ -371,7 +302,7 @@ export default function About() {
                   </ul>
                 </div>
 
-                <div id="site-history" className="scroll-mt-[calc(var(--site-header-h,69px)+4.5rem)]">
+                <div id="site-history" className={SCROLL_MT}>
                   <h3 className={SUBHEAD_CLASS}>History</h3>
                   <ul className="space-y-2">
                     <StackItem label="January 2026">
@@ -399,18 +330,15 @@ export default function About() {
             <hr className="gradient-divider" />
 
             <ScrollReveal>
-            <section id="vip-beta" className="mb-10 scroll-mt-[calc(var(--site-header-h,69px)+4.5rem)]">
-              <h2 className="text-2xl font-semibold mb-6 text-text-primary font-mono flex items-center gap-3">
-                <span className="text-accent-orange">{'⟩'}</span>
-                {'VIP + BETA PROGRAM'}
-              </h2>
+            <section id="vip-beta" className={`mb-10 ${SCROLL_MT}`}>
+              <SectionHeading className="mb-6">VIP + BETA PROGRAM</SectionHeading>
               <div className="text-text-secondary leading-loose space-y-8">
                 <p>
                   New pages start in a small VIP + Beta group before they open to everyone, so I can try ideas
                   with a few people and shape them with their feedback.
                 </p>
 
-                <div id="vip-whats-in-it" className="scroll-mt-[calc(var(--site-header-h,69px)+4.5rem)]">
+                <div id="vip-whats-in-it" className={SCROLL_MT}>
                   <h3 className={SUBHEAD_CLASS}>What&apos;s in it</h3>
                   <ul className="space-y-2">
                     <StackItem label="V2ME">
@@ -422,7 +350,7 @@ export default function About() {
                   </ul>
                 </div>
 
-                <div id="vip-what-i-do" className="scroll-mt-[calc(var(--site-header-h,69px)+4.5rem)]">
+                <div id="vip-what-i-do" className={SCROLL_MT}>
                   <h3 className={SUBHEAD_CLASS}>What I do</h3>
                   <p>
                     I share pages while they&apos;re still taking shape, ask what&apos;s useful and what&apos;s
@@ -431,7 +359,7 @@ export default function About() {
                   </p>
                 </div>
 
-                <div id="vip-access" className="scroll-mt-[calc(var(--site-header-h,69px)+4.5rem)]">
+                <div id="vip-access" className={SCROLL_MT}>
                   <h3 className={SUBHEAD_CLASS}>How access works</h3>
                   <p className="mb-4">
                     VIP pages are moving behind <strong className="text-text-primary">Cloudflare Access</strong>,
@@ -452,17 +380,15 @@ export default function About() {
                   </ul>
                 </div>
 
-                <div id="vip-get-added" className="scroll-mt-[calc(var(--site-header-h,69px)+4.5rem)]">
+                <div id="vip-get-added" className={SCROLL_MT}>
                   <h3 className={SUBHEAD_CLASS}>How to get added</h3>
                   <p className="mb-6">
                     Send me a short email with who you are, how we know each other, and what you&apos;d like to
                     see. Include the Google or GitHub email you&apos;ll sign in with, and I&apos;ll add it to the
                     permitted list.
                   </p>
-                  <a href="mailto:hello@thomaslbohn.com?subject=VIP%20%2B%20Beta%20access" className={`gradient-btn ${ABOUT_CTA_CLASS}`}>
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
-                    </svg>
+                  <a href={VIP_MAILTO} className={`gradient-btn ${ABOUT_CTA_CLASS}`}>
+                    <KeyIcon />
                     Request VIP Access
                   </a>
                 </div>
@@ -473,25 +399,17 @@ export default function About() {
             <hr className="gradient-divider" />
 
             <ScrollReveal>
-            <section id="get-in-touch" className="scroll-mt-[calc(var(--site-header-h,69px)+4.5rem)]">
-              <h2 className="text-2xl font-semibold mb-4 text-text-primary font-mono flex items-center gap-3">
-                <span className="text-accent-orange">{'⟩'}</span>
-                {'GET IN TOUCH'}
-              </h2>
+            <section id="get-in-touch" className={SCROLL_MT}>
+              <SectionHeading className="mb-4">GET IN TOUCH</SectionHeading>
               <p className="text-text-secondary leading-relaxed mb-6">
-                I&apos;m always open to discussing new opportunities, technical challenges, 
-                or potential collaborations. Feel free to reach out through any of the 
-                channels below.
+                I&apos;m always open to discussing new opportunities, technical challenges, or potential
+                collaborations. The Contact page has my email and LinkedIn, and the{' '}
+                <Link href="/hub/" className={LINK_CLASS}>Hub</Link> lists every other profile.
               </p>
-              <a
-                href="/contact"
-                className={`gradient-btn ${ABOUT_CTA_CLASS}`}
-              >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                </svg>
+              <Link href="/contact/" className={`gradient-btn ${ABOUT_CTA_CLASS}`}>
+                <MailIcon />
                 Contact Me
-              </a>
+              </Link>
             </section>
             </ScrollReveal>
           </div>

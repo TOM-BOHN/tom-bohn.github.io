@@ -3,12 +3,17 @@ import { getBlogPosts } from '@/lib/blog'
 import { PageShell } from '@/components/PageShell'
 import { PageHeader } from '@/components/PageHeader'
 import { BlogIndex, type BlogCard } from '@/components/blog/BlogIndex'
+import { EmptyState } from '@/components/ui/EmptyState'
+import { secondaryButtonClass } from '@/components/ui/buttonStyles'
+import { FaRss } from 'react-icons/fa'
+import { RSS_PATH, pageMetadata } from '@/lib/site'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Blog',
+  path: '/blog/',
   description:
-    'Long-form writing on data products, data governance, technical writing, and engineering leadership.',
-}
+    'Long-form writing by Thomas Bohn on data products, data governance, technical writing, and engineering leadership.',
+})
 
 export default async function Blog() {
   const posts = await getBlogPosts()
@@ -32,14 +37,20 @@ export default async function Blog() {
     <PageShell>
       <PageHeader
         title="BLOG"
-        description="Long-form writing on data products, data governance, technical writing, and engineering leadership. Posts are synced from Medium; each one here is a summary that links to the full article."
+        description="Long-form writing on data products, data governance, technical writing, and engineering leadership. Each post here is a short summary of a Medium article, with a link to the full piece. Filter by topic below."
+        actions={
+          <a
+            href={RSS_PATH}
+            className={secondaryButtonClass}
+          >
+            <FaRss className="w-3.5 h-3.5" aria-hidden="true" />
+            RSS
+          </a>
+        }
       />
 
       {cards.length === 0 ? (
-        <div className="text-center py-12 glass-card rounded-xl fade-in-up fade-in-up-delay-1">
-          <p className="text-text-secondary mb-4">No blog posts yet.</p>
-          <p className="text-text-secondary text-sm">Check back soon for new content!</p>
-        </div>
+        <EmptyState title="No blog posts yet.">Check back soon for new writing.</EmptyState>
       ) : (
         <BlogIndex posts={cards} />
       )}

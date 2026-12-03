@@ -1,20 +1,43 @@
-import Image from 'next/image'
 import Link from 'next/link'
-import { FaMedium } from 'react-icons/fa'
+import type { Metadata } from 'next'
+import { FaGithub, FaMedium } from 'react-icons/fa'
 import mediumHomepage from '@/data/medium-homepage.json'
+import featuredRepos from '@/data/featured-repos.json'
+import { getBlogPosts } from '@/lib/blog'
+import { SITE, VIP_MAILTO, pageMetadata } from '@/lib/site'
 import { RoleTypewriter } from '@/components/RoleTypewriter'
 import { PageShell } from '@/components/PageShell'
+import { ProfilePhoto } from '@/components/ProfilePhoto'
 import { ScrollReveal } from '@/components/ScrollReveal'
 import { ThemeModeCard } from '@/components/home/ThemeModeCard'
+import { WorkCard, type WorkCardItem } from '@/components/home/WorkCard'
+import { SectionHeading } from '@/components/ui/SectionHeading'
+import { secondaryButtonClass } from '@/components/ui/buttonStyles'
+import { ArrowRightIcon, KeyIcon, MailIcon } from '@/components/ui/icons'
 
-export default function Home() {
-  const featuredMediumArticles = Array.isArray(mediumHomepage.featuredArticles)
-    ? mediumHomepage.featuredArticles.slice(0, 3)
-    : []
-  const mediumProfileUrl =
-    typeof mediumHomepage.profileUrl === 'string' && mediumHomepage.profileUrl.length > 0
-      ? mediumHomepage.profileUrl
-      : 'https://medium.com/@ThomasLBohn'
+export const metadata: Metadata = pageMetadata({ description: SITE.description, path: '/' })
+
+/** Pages that graduated from the VIP + Beta program, listed in Dig Deeper. */
+const OPEN_PAGES = [
+  { href: '/hub/', label: 'Hub', blurb: 'every profile and credential in one place' },
+  { href: '/links/', label: 'Links', blurb: 'the tools and docs I use, grouped by workflow' },
+  { href: '/certifications/', label: 'Learning', blurb: 'degrees, certifications, and this year’s goals' },
+]
+
+export default async function Home() {
+  // Featured Medium articles link to their on-site summary when the post has
+  // been synced into content/blog, so visitors stay on the site to skim first.
+  const syncedSlugs = new Set((await getBlogPosts()).map((post) => post.slug))
+  const articles: WorkCardItem[] = (mediumHomepage.featuredArticles ?? []).slice(0, 3).map((article) => ({
+    href: syncedSlugs.has(article.slug) ? `/blog/${article.slug}/` : article.url,
+    label: article.title,
+  }))
+  const mediumProfileUrl = mediumHomepage.profileUrl || SITE.mediumUrl
+  const repos: WorkCardItem[] = featuredRepos.repos.map((repo) => ({
+    href: repo.url,
+    label: repo.title,
+    hint: repo.description,
+  }))
 
   return (
     <PageShell>
@@ -44,44 +67,26 @@ export default function Home() {
               power trusted AI, and sharing insights on product strategy, data governance, and 
               technical leadership.
             </p>
-            <a 
-              href="/contact" 
-              className="gradient-btn"
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-              </svg>
-              Get in touch
-            </a>
+            <div className="flex flex-wrap items-center gap-4">
+              <Link href="/contact/" className="gradient-btn">
+                <MailIcon />
+                Get in touch
+              </Link>
+              <Link
+                href="/about/"
+                className="inline-flex items-center gap-2 text-link hover:text-link-hover font-semibold group"
+              >
+                More about me
+                <ArrowRightIcon />
+              </Link>
+            </div>
             </div>
           
             {/* Right column - Profile picture with floating animation. Centered in
                 its column both ways so it lines up with the middle of the text
                 block (name → button) instead of hugging the top-right corner. */}
           <div className="flex items-center justify-center fade-in-up fade-in-up-delay-2">
-            <div className="w-64 md:w-80 float-animation">
-              <div className="relative h-80 md:h-96 glow-orange">
-                <div
-                  className="absolute inset-0 border-2 border-accent-orange/40 rounded-lg"
-                  style={{
-                    clipPath: 'polygon(0 0, 100% 0, 100% 100%, 0 100%)',
-                    borderTopLeftRadius: '0.5rem',
-                    borderTopRightRadius: '0.5rem',
-                  }}
-                />
-                <div className="relative w-full h-full rounded-lg overflow-hidden bg-bg-secondary shadow-2xl">
-                  <Image
-                    src="/images/profile.jpg"
-                    alt="Thomas Bohn"
-                    fill
-                    className="object-cover"
-                    priority
-                  />
-                </div>
-              </div>
-              {/* Bottom border accent with gradient */}
-              <div className="h-1.5 bg-linear-to-r from-accent-orange-hover via-accent-orange to-accent rounded-b-lg" />
-            </div>
+            <ProfilePhoto />
           </div>
           </div>
 
@@ -90,124 +95,35 @@ export default function Home() {
 
         {/* Project Cards Section */}
         <ScrollReveal className="mb-12">
-          <h2 className="text-2xl font-bold mb-10 text-text-primary font-mono flex items-center gap-3">
-            <span className="text-accent-orange">{'⟩'}</span>
-            {'MY WORK'}
-          </h2>
-          
-          <div className="grid md:grid-cols-2 gap-8">
-            {/* Medium Card */}
-            <div className="glass-card rounded-xl p-8">
-              <div className="flex items-center gap-4 mb-4">
-                <div className="w-14 h-14 bg-linear-to-br from-btn-primary to-btn-primary-hover rounded-xl flex items-center justify-center icon-bounce shadow-lg">
-                  <FaMedium className="w-8 h-8 text-btn-primary-text" aria-hidden="true" />
-                </div>
-                <h3 className="text-3xl font-bold text-text-primary">Medium</h3>
-              </div>
-              <p className="text-text-secondary mb-6 leading-loose">
-                Writing about software engineering, Salesforce development, data engineering, 
-                and technical leadership. Sharing insights, tutorials, and experiences from 
-                building enterprise solutions.
-              </p>
-              <div className="mb-6">
-                <p className="text-sm font-semibold text-text-primary mb-3 font-mono">RECENT ARTICLES:</p>
-                <ul className="space-y-2 text-text-secondary">
-                  {featuredMediumArticles.length > 0 ? (
-                    featuredMediumArticles.map((article) => (
-                      <li key={article.url} className="flex items-start gap-2">
-                        <span className="text-accent-orange mt-1">→</span>
-                        <a
-                          href={article.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-link hover:text-link-hover underline"
-                        >
-                          {article.title}
-                        </a>
-                      </li>
-                    ))
-                  ) : (
-                    <li className="text-sm text-text-secondary">Run the Medium sync to populate articles.</li>
-                  )}
-                </ul>
-              </div>
-              <a
-                href={mediumProfileUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 text-link hover:text-link-hover font-semibold group"
-              >
-                READ ON MEDIUM 
-                <svg className="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                </svg>
-              </a>
-            </div>
+          <SectionHeading className="mb-10">MY WORK</SectionHeading>
 
-            {/* GitHub Card */}
-            <div className="glass-card rounded-xl p-8">
-              <div className="flex items-center gap-4 mb-4">
-                <div className="w-14 h-14 bg-linear-to-br from-gray-700 to-gray-900 rounded-xl flex items-center justify-center icon-bounce shadow-lg">
-                  <svg className="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24">
-                    <path fillRule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482C19.138 20.197 22 16.442 22 12.017 22 6.484 17.522 2 12 2z" clipRule="evenodd" />
-                  </svg>
-                </div>
-                <h3 className="text-3xl font-bold text-text-primary">GitHub</h3>
-              </div>
-              <p className="text-text-secondary mb-6 leading-loose">
-                Open source projects, code samples, and contributions. Exploring new 
-                technologies, building tools, and sharing code with the developer community.
-              </p>
-              <div className="mb-6">
-                <p className="text-sm font-semibold text-text-primary mb-3 font-mono">FEATURED REPOS:</p>
-                <ul className="space-y-2 text-text-secondary">
-                  <li className="flex items-start gap-2">
-                    <span className="text-accent-orange mt-1">→</span>
-                    <a
-                      href="https://github.com/TOM-BOHN/MsDS-deep-learing-gan-monet-painting/tree/main"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-link hover:text-link-hover underline"
-                    >
-                      deep-learing-gan-monet-painting
-                    </a>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-accent-orange mt-1">→</span>
-                    <a
-                      href="https://github.com/TOM-BOHN/MsDS-deep-learing-cnn-cancer-detection"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-link hover:text-link-hover underline"
-                    >
-                      deep-learing-cnn-cancer-detection
-                    </a>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-accent-orange mt-1">→</span>
-                    <a
-                      href="https://github.com/TOM-BOHN/MsDS-deep-learning-llm-classification-finetuning"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-link hover:text-link-hover underline"
-                    >
-                      deep-learning-llm-classification-finetuning
-                    </a>
-                  </li>
-                </ul>
-              </div>
-              <a
-                href="https://github.com/TOM-BOHN"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 text-link hover:text-link-hover font-semibold group"
-              >
-                VIEW ON GITHUB
-                <svg className="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                </svg>
-              </a>
-            </div>
+          <div className="grid md:grid-cols-2 gap-8">
+            <WorkCard
+              icon={<FaMedium className="w-8 h-8 text-btn-primary-text" aria-hidden="true" />}
+              iconClassName="bg-linear-to-br from-btn-primary to-btn-primary-hover"
+              title="Writing"
+              blurb="Long-form articles on data products, data governance, technical writing, and engineering leadership. Each post has a short summary here and the full article on Medium."
+              listLabel="Recent articles"
+              items={articles}
+              emptyItem={{ href: '/blog/', label: 'Browse all posts on the blog' }}
+              ctas={[
+                { href: '/blog/', label: 'All posts' },
+                { href: mediumProfileUrl, label: 'Medium profile' },
+              ]}
+            />
+            <WorkCard
+              icon={<FaGithub className="w-8 h-8 text-white" aria-hidden="true" />}
+              iconClassName="bg-linear-to-br from-gray-700 to-gray-900"
+              title="GitHub"
+              blurb="Deep learning projects from my MS in Computer Science, prototypes, and the full source of this site."
+              listLabel="Featured repos"
+              items={repos}
+              emptyItem={{ href: SITE.githubUrl, label: 'Browse repositories on GitHub' }}
+              ctas={[
+                { href: SITE.githubUrl, label: 'View on GitHub' },
+                { href: SITE.repoUrl, label: 'This site’s source' },
+              ]}
+            />
           </div>
         </ScrollReveal>
 
@@ -216,10 +132,7 @@ export default function Home() {
 
         {/* Dig Deeper Section */}
         <ScrollReveal className="mb-8">
-          <h2 className="text-2xl font-bold mb-8 text-text-primary font-mono flex items-center gap-3">
-            <span className="text-accent-orange">{'⟩'}</span>
-            {'DIG DEEPER'}
-          </h2>
+          <SectionHeading>DIG DEEPER</SectionHeading>
           <div className="grid md:grid-cols-2 gap-8">
             {/* Now open: pages that graduated from the VIP + Beta program */}
             <div className="glass-card rounded-xl p-8 border-l-4 border-l-accent flex flex-col">
@@ -235,11 +148,7 @@ export default function Home() {
                 Three pages from the VIP + Beta program are now open to everyone.
               </p>
               <ul className="space-y-3 text-text-secondary">
-                {[
-                  { href: '/hub', label: 'Hub', blurb: 'every profile and credential in one place' },
-                  { href: '/links', label: 'Links', blurb: 'the tools and docs I use, grouped by workflow' },
-                  { href: '/certifications', label: 'Learning', blurb: 'degrees, certifications, and 2026 goals' },
-                ].map((page) => (
+                {OPEN_PAGES.map((page) => (
                   <li key={page.href} className="flex items-start gap-2">
                     <span className="text-accent-orange mt-0.5">→</span>
                     <span>
@@ -270,17 +179,17 @@ export default function Home() {
                 <span className="font-semibold text-accent-orange">VIP + Beta program</span>, shared with a limited set of people.
               </p>
               <p className="text-text-secondary leading-relaxed mb-6">
-                Interested in early access? Reach out to request it.
+                Interested in early access? Email me with the Google or GitHub address you&apos;ll sign in with.
               </p>
-              <a
-                href="mailto:hello@thomaslbohn.com"
-                className="gradient-btn mt-auto self-start"
-              >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
-                </svg>
-                Request VIP Access
-              </a>
+              <div className="mt-auto flex flex-wrap items-center gap-4">
+                <a href={VIP_MAILTO} className="gradient-btn">
+                  <KeyIcon />
+                  Request VIP Access
+                </a>
+                <Link href="/about/#vip-beta" className="text-link hover:text-link-hover font-semibold">
+                  How it works
+                </Link>
+              </div>
             </div>
 
             {/* Behind the site: points to the About page's "About This Page" write-up */}
@@ -302,13 +211,11 @@ export default function Home() {
                   </p>
                 </div>
                 <Link
-                  href="/about#about-this-page"
-                  className="inline-flex h-10 items-center gap-2 self-start rounded-sm border border-btn-secondary-border bg-btn-secondary px-4 text-sm font-semibold text-btn-secondary-text transition-colors hover:border-btn-secondary-hover hover:bg-btn-secondary-hover hover:text-btn-secondary-hover-text md:self-center"
+                  href="/about/#about-this-page"
+                  className={`${secondaryButtonClass} self-start md:self-center`}
                 >
                   Read About This Page
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                  </svg>
+                  <ArrowRightIcon className="w-4 h-4" />
                 </Link>
               </div>
             </div>

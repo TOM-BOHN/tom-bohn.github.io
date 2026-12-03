@@ -7,6 +7,7 @@ import { Footer } from '@/components/Footer'
 import { XangaShell } from '@/components/XangaShell'
 import { XangaLayoutWrapper } from '@/components/XangaLayoutWrapper'
 import { BackToTop } from '@/components/BackToTop'
+import { OG_IMAGE, SITE } from '@/lib/site'
 
 const openSans = Open_Sans({ 
   subsets: ['latin'],
@@ -20,12 +21,9 @@ export const metadata: Metadata = {
     default: 'Thomas Bohn',
     template: 'Thomas Bohn - %s',
   },
-  description: 'Personal website and blog',
+  description: SITE.description,
   metadataBase: new URL('https://thomaslbohn.com'),
   manifest: '/manifest.json',
-  alternates: {
-    canonical: 'https://thomaslbohn.com',
-  },
   icons: {
     icon: '/icons/icon.svg',
     shortcut: '/icons/icon.svg',
@@ -33,24 +31,17 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: 'Thomas Bohn',
-    description: 'Personal website and blog',
+    description: SITE.description,
     url: 'https://thomaslbohn.com',
     siteName: 'Thomas Bohn',
     type: 'website',
-    images: [
-      {
-        url: '/images/og-image.png',
-        width: 1200,
-        height: 630,
-        alt: 'Thomas Bohn - Product Manager & Software Designer',
-      },
-    ],
+    images: [OG_IMAGE],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Thomas Bohn',
-    description: 'Personal website and blog',
-    images: ['/images/og-image.png'],
+    description: SITE.description,
+    images: [OG_IMAGE.url],
   },
 }
 
