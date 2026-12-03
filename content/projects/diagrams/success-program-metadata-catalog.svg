@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675">
+  <style>
+    .bg{fill:#0b1220}
+    .box{fill:#111a2e;stroke:#243049;stroke-width:2}
+    .hot{fill:#111a2e;stroke:#fc7d0b;stroke-width:2.5}
+    .cool{fill:#111a2e;stroke:#5fa2ce;stroke-width:2.5}
+    .h{font:700 22px 'Helvetica Neue',Helvetica,Arial,sans-serif;fill:#e5e7eb}
+    .t{font:400 17px 'Helvetica Neue',Helvetica,Arial,sans-serif;fill:#9ca3af}
+    .k{font:400 15px Menlo,'SF Mono',monospace;fill:#fc7d0b;letter-spacing:2px}
+    .n{font:700 34px 'Helvetica Neue',Helvetica,Arial,sans-serif;fill:#fc7d0b}
+    .title{font:700 30px 'Helvetica Neue',Helvetica,Arial,sans-serif;fill:#e5e7eb}
+    .arrow{stroke:#5fa2ce;stroke-width:2.5;fill:none;marker-end:url(#a)}
+  </style>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5fa2ce"/></marker></defs>
+  <rect class="bg" width="1200" height="675"/>
+<text class="k" x="40" y="52">SUCCESS PROGRAM METADATA CATALOG</text>
+<text class="title" x="40" y="92">One definition per program, captured at the source</text>
+<rect class="box" x="40" y="170" width="340" height="250" rx="12"/>
+<text class="k" x="60" y="204">1 · SOURCE RECORDS</text>
+<text class="h" x="60" y="240">Program activity</text>
+<text class="t" x="60" y="266">logged by operations</text>
+<text class="t" x="60" y="288">teams, with missing and</text>
+<text class="t" x="60" y="310">inconsistent metadata</text>
+<text class="t" x="60" y="332">and reference data</text>
+<rect class="cool" x="430" y="170" width="340" height="250" rx="12"/>
+<text class="k" x="450" y="204">2 · MASTER + REFERENCE</text>
+<text class="h" x="450" y="240">The catalog</text>
+<text class="t" x="450" y="266">one governed master</text>
+<text class="t" x="450" y="288">definition per program;</text>
+<text class="t" x="450" y="310">descriptive values aligned</text>
+<text class="t" x="450" y="332">to shared reference data</text>
+<rect class="hot" x="820" y="170" width="340" height="250" rx="12"/>
+<text class="k" x="840" y="204">3 · CAPTURE PROCESS</text>
+<text class="h" x="840" y="240">Fix it at the source</text>
+<text class="t" x="840" y="266">operations teams enabled</text>
+<text class="t" x="840" y="288">to capture the expanded</text>
+<text class="t" x="840" y="310">metadata as they log</text>
+<text class="t" x="840" y="332">activity, so it stays clean</text>
+<path class="arrow" d="M380,295 L424,295"/>
+<path class="arrow" d="M770,295 L814,295"/>
+<line x1="40" y1="480" x2="1160" y2="480" stroke="#243049" stroke-width="2"/>
+<text class="n" x="40" y="550">75%</text>
+<text class="t" x="40" y="580">better record-level data quality</text>
+<text class="t" x="40" y="602">in the targeted programs</text>
+<text class="n" x="620" y="550">Unblocked</text>
+<text class="t" x="620" y="580">the Customer Health Intelligence</text>
+<text class="t" x="620" y="602">models, which could now be trained</text>
+</svg>

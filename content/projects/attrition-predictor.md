@@ -14,7 +14,7 @@ stack:
   - Einstein Analytics (Wave)
   - Salesforce
 related:
-  - label: Customer Health Intelligence and the Success Program Metadata Catalog (project)
+  - label: Customer Health Intelligence and the Success Program Recommendations App (project)
     href: /projects/customer-health-intelligence/
   - label: Predicting Customer Churn with a Random Forest (project)
     href: /projects/customer-churn-prediction/
