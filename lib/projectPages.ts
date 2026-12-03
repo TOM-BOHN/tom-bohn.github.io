@@ -88,6 +88,11 @@ export interface ProjectPage {
   heroAlt?: string
   /** Set when the hero is an embedded publisher figure (credited on the page). */
   heroFigure?: ProjectFigure
+  /**
+   * True when `hero` is the generated title card (`npm run projects:heroes`):
+   * used as the list thumbnail and share image, but not shown on the page.
+   */
+  heroIsCard?: boolean
   figures: ProjectFigure[]
   /** Archived images and screenshots, newest capture first. */
   archive: ArchivedAsset[]
@@ -216,6 +221,9 @@ async function parseProject(fileName: string): Promise<ProjectPage | null> {
     }
   })
   const heroFigure = data.heroFigure ? figures.find((f) => f.id === String(data.heroFigure)) : undefined
+  const hero = heroFigure?.src ?? (data.hero ? String(data.hero) : firstImage?.src)
+  const card = `/images/projects/cards/${slug}.png`
+  const heroIsCard = !hero && fs.existsSync(path.join(process.cwd(), 'public', card))
 
   return {
     slug,
@@ -233,9 +241,12 @@ async function parseProject(fileName: string): Promise<ProjectPage | null> {
     related: asList(data.related, (r) =>
       r.href ? { label: String(r.label || r.href), href: String(r.href) } : null
     ),
-    hero: heroFigure?.src ?? (data.hero ? String(data.hero) : firstImage?.src),
-    heroAlt: heroFigure?.alt ?? (data.heroAlt ? String(data.heroAlt) : firstImage?.caption),
+    hero: heroIsCard ? card : hero,
+    heroAlt: heroIsCard
+      ? `Title card for ${String(data.title || slug)}`
+      : heroFigure?.alt ?? (data.heroAlt ? String(data.heroAlt) : firstImage?.caption),
     heroFigure,
+    heroIsCard,
     figures,
     archive,
     contentHtml: insertFigures(await renderMarkdown(content), figures),

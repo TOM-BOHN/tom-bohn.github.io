@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675">
+  <style>
+    .bg{fill:#0b1220}
+    .box{fill:#111a2e;stroke:#243049;stroke-width:2}
+    .hot{fill:#111a2e;stroke:#fc7d0b;stroke-width:2.5}
+    .cool{fill:#111a2e;stroke:#5fa2ce;stroke-width:2.5}
+    .h{font:700 22px 'Helvetica Neue',Helvetica,Arial,sans-serif;fill:#e5e7eb}
+    .t{font:400 17px 'Helvetica Neue',Helvetica,Arial,sans-serif;fill:#9ca3af}
+    .k{font:400 15px Menlo,'SF Mono',monospace;fill:#fc7d0b;letter-spacing:2px}
+    .n{font:700 34px 'Helvetica Neue',Helvetica,Arial,sans-serif;fill:#fc7d0b}
+    .title{font:700 30px 'Helvetica Neue',Helvetica,Arial,sans-serif;fill:#e5e7eb}
+    .arrow{stroke:#5fa2ce;stroke-width:2.5;fill:none;marker-end:url(#a)}
+  </style>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5fa2ce"/></marker></defs>
+  <rect class="bg" width="1200" height="675"/>
+<text class="k" x="40" y="52">CUSTOMER HEALTH INTELLIGENCE</text>
+<text class="title" x="40" y="92">From a model score to a sentence a CSM can use</text>
+<rect class="box" x="40" y="170" width="250" height="250" rx="12"/>
+<text class="k" x="60" y="204">1 · DATA</text>
+<text class="h" x="60" y="240">Clean program data</text>
+<text class="t" x="60" y="266">from the Success</text>
+<text class="t" x="60" y="288">Program Metadata</text>
+<text class="t" x="60" y="310">Catalog, plus customer</text>
+<text class="t" x="60" y="332">usage and context</text>
+<rect class="cool" x="330" y="170" width="260" height="250" rx="12"/>
+<text class="k" x="350" y="204">2 · MODEL</text>
+<text class="h" x="350" y="240">Attrition model</text>
+<text class="t" x="350" y="266">XGBoost predicts which</text>
+<text class="t" x="350" y="288">customers are at risk</text>
+<text class="t" x="350" y="310">and which programs</text>
+<text class="t" x="350" y="332">are likely to help</text>
+<rect class="hot" x="630" y="170" width="250" height="250" rx="12"/>
+<text class="k" x="650" y="204">3 · EXPLAIN</text>
+<text class="h" x="650" y="240">Stencils + tokens</text>
+<text class="t" x="650" y="266">reusable sentence</text>
+<text class="t" x="650" y="288">patterns, filled with</text>
+<text class="t" x="650" y="310">the factors behind</text>
+<text class="t" x="650" y="332">each prediction</text>
+<rect class="cool" x="920" y="170" width="240" height="250" rx="12"/>
+<text class="k" x="940" y="204">4 · APP</text>
+<text class="h" x="940" y="240">Recommendations</text>
+<text class="t" x="940" y="266">near real-time trends</text>
+<text class="t" x="940" y="288">and recommendations</text>
+<text class="t" x="940" y="310">on programs and feature</text>
+<text class="t" x="940" y="332">usage, per customer</text>
+<path class="arrow" d="M290,295 L324,295"/>
+<path class="arrow" d="M590,295 L624,295"/>
+<path class="arrow" d="M880,295 L914,295"/>
+<line x1="40" y1="480" x2="1160" y2="480" stroke="#243049" stroke-width="2"/>
+<text class="n" x="630" y="550">+15%</text>
+<text class="t" x="630" y="580">CSAT from explanations</text>
+<text class="t" x="630" y="602">people could follow</text>
+<text class="n" x="40" y="550">$20B</text>
+<text class="t" x="40" y="580">customer base reached with</text>
+<text class="t" x="40" y="602">health insights and recommendations</text>
+</svg>

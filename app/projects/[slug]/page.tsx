@@ -104,7 +104,7 @@ export default async function ProjectDetailPage({ params }: { params: Params }) 
             {page.heroFigure ? (
               <div dangerouslySetInnerHTML={{ __html: figureHtml(page.heroFigure, { hero: true }) }} />
             ) : (
-              page.hero && (
+              page.hero && !page.heroIsCard && (
                 <figure className="mb-8 overflow-hidden rounded-xl border border-border bg-bg-secondary">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
