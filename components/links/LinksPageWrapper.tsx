@@ -1,9 +1,10 @@
 'use client'
 
-import { useDeferredValue, useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import type { Link } from '@/lib/links'
 import { useExpandedSet } from '@/lib/useExpandedSet'
-import { replaceUrlParam, useUrlParam } from '@/lib/useUrlParam'
+import { matchesSearch, useListFilter } from '@/lib/useListFilter'
+import { ListFilter } from '@/components/ui/ListFilter'
 import { LinksSection } from './LinksSection'
 import { ExpandCollapseControls } from '@/components/ExpandCollapseControls'
 import { PageShell } from '@/components/PageShell'
@@ -17,30 +18,27 @@ export interface LinkSectionData {
   links: Link[]
 }
 
-// The filter lives in ?q= so a filtered view can be shared or bookmarked.
-function matches(link: Link, sectionTitle: string, query: string) {
-  return `${link.title} ${link.description ?? ''} ${sectionTitle}`.toLowerCase().includes(query)
-}
-
 export function LinksPageWrapper({ sections }: { sections: LinkSectionData[] }) {
   const sectionIds = useMemo(() => sections.map((section) => section.id), [sections])
   const { isExpanded, toggle, expandAll, collapseAll } = useExpandedSet(sectionIds, true)
-  const urlQuery = useUrlParam('q') ?? ''
-  const [typed, setTyped] = useState<string | null>(null)
-  const query = typed ?? urlQuery
-  const setQuery = (next: string) => {
-    setTyped(next)
-    replaceUrlParam('q', next.trim() || null)
-  }
-  const deferredQuery = useDeferredValue(query.trim().toLowerCase())
+  // Keywords are the workflow groups, each counted by its number of links.
+  const groups = useMemo(
+    () => sections.map((section) => [section.title, section.links.length] as [string, number]),
+    [sections],
+  )
+  const filter = useListFilter(useMemo(() => sections.map((section) => section.title), [sections]))
 
-  // While searching, show only matching tiles, and always show their sections open.
+  // While filtering, show only matching tiles, and always show their sections open.
   const visible = useMemo(() => {
-    if (!deferredQuery) return sections
+    if (!filter.active) return sections
     return sections
-      .map((section) => ({ ...section, links: section.links.filter((link) => matches(link, section.title, deferredQuery)) }))
+      .filter((section) => !filter.keyword || section.title === filter.keyword)
+      .map((section) => ({
+        ...section,
+        links: section.links.filter((link) => matchesSearch(`${link.title} ${link.description ?? ''} ${section.title}`, filter.search)),
+      }))
       .filter((section) => section.links.length > 0)
-  }, [sections, deferredQuery])
+  }, [sections, filter.active, filter.keyword, filter.search])
   const total = sections.reduce((sum, section) => sum + section.links.length, 0)
   const shown = visible.reduce((sum, section) => sum + section.links.length, 0)
 
@@ -55,7 +53,7 @@ export function LinksPageWrapper({ sections }: { sections: LinkSectionData[] }) 
             onCollapseAll={collapseAll}
             expandLabel="Expand all sections"
             collapseLabel="Collapse all sections"
-            disabled={Boolean(deferredQuery)}
+            disabled={filter.active}
             disabledReason="Clear the filter to expand or collapse sections"
           />
         }
@@ -66,31 +64,22 @@ export function LinksPageWrapper({ sections }: { sections: LinkSectionData[] }) 
         <EmptyState title="No links yet." />
       ) : (
         <>
-          <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between fade-in-up fade-in-up-delay-1">
-            <label className="relative block w-full sm:max-w-sm">
-              <span className="sr-only">Filter links</span>
-              <input
-                type="search"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === 'Escape' && query) {
-                    event.preventDefault()
-                    setQuery('')
-                  }
-                }}
-                placeholder={`Filter ${total} links, e.g. “python” or “docs”`}
-                className="w-full rounded-md border border-border bg-bg-secondary px-3 py-2 text-sm text-text-primary placeholder:text-text-secondary/70 focus:border-accent focus:outline-hidden"
-              />
-            </label>
-            <p className="text-sm text-text-secondary" aria-live="polite">
-              {deferredQuery ? `${shown} of ${total} links match` : `${total} links in ${sections.length} groups`}
-            </p>
-          </div>
+          <ListFilter
+            noun="links"
+            examples={['python', 'docs']}
+            query={filter.query}
+            onQueryChange={filter.setQuery}
+            keywords={groups}
+            keyword={filter.keyword}
+            onKeyword={filter.toggleKeyword}
+            active={filter.active}
+            onClear={filter.clear}
+            status={filter.active ? `${shown} of ${total} links match` : `${total} links in ${sections.length} groups`}
+          />
 
           {visible.length === 0 ? (
-            <EmptyState title={`No links match “${query.trim()}”.`}>
-              <button type="button" onClick={() => setQuery('')} className="text-link hover:text-link-hover font-semibold">
+            <EmptyState title="No links match.">
+              <button type="button" onClick={filter.clear} className="text-link hover:text-link-hover font-semibold">
                 Clear the filter
               </button>
             </EmptyState>
@@ -100,7 +89,7 @@ export function LinksPageWrapper({ sections }: { sections: LinkSectionData[] }) 
                 <LinksSection
                   title={section.title}
                   links={section.links}
-                  isExpanded={Boolean(deferredQuery) || isExpanded(section.id)}
+                  isExpanded={filter.active || isExpanded(section.id)}
                   onToggle={() => toggle(section.id)}
                 />
               </ScrollReveal>

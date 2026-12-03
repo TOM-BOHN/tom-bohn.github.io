@@ -26,14 +26,29 @@ const OPEN_PAGES = [
   { href: '/certifications/', label: 'Learning', blurb: 'degrees, certifications, and this year’s goals' },
 ]
 
+/**
+ * "Short name: longer description" → ["Short name", "Longer description"].
+ * Titles with no colon keep their full text and use the subtitle, if any.
+ */
+function splitTitle(title: string, subtitle?: string): [string, string | undefined] {
+  const at = title.indexOf(': ')
+  if (at > 0) {
+    const rest = title.slice(at + 2)
+    return [title.slice(0, at), rest.charAt(0).toUpperCase() + rest.slice(1)]
+  }
+  return [title, subtitle]
+}
+
 export default async function Home() {
   // Featured Medium articles link to their on-site summary when the post has
   // been synced into content/blog, so visitors stay on the site to skim first.
-  const syncedSlugs = new Set((await getBlogPosts()).map((post) => post.slug))
-  const articles: WorkCardItem[] = (mediumHomepage.featuredArticles ?? []).slice(0, 3).map((article) => ({
-    href: syncedSlugs.has(article.slug) ? `/blog/${article.slug}/` : article.url,
-    label: article.title,
-  }))
+  // Like the repos below: a short name as the link, the rest as its description.
+  const postsBySlug = new Map((await getBlogPosts()).map((post) => [post.slug, post]))
+  const articles: WorkCardItem[] = (mediumHomepage.featuredArticles ?? []).slice(0, 3).map((article) => {
+    const post = postsBySlug.get(article.slug)
+    const [label, hint] = splitTitle(article.title, post?.subtitle)
+    return { href: post ? `/blog/${article.slug}/` : article.url, label, hint }
+  })
   const mediumProfileUrl = mediumHomepage.profileUrl || SITE.mediumUrl
   // Featured repos link to their project write-up when one exists, the same way.
   const pageByRepo = new Map(
