@@ -134,6 +134,8 @@ When a page's content changes (new sections, new actions), re-check its intro ag
 |--------|---------|
 | `npm run sync:medium` | Import/refresh Medium posts (+ images) and homepage featured links |
 | `npm run projects:archive` | Capture images/screenshots for project pages into `public/images/projects/<slug>/` |
+| `npm run projects:ds` | Capture the MsDS repos (notebooks, charts, reports) and publish Data Science page figures |
+| `npm run projects:check` | Quality gate for project pages; CI runs it on PRs that touch them |
 | `npm run projects:sources` | Private full-text backups of cited sources into git-ignored `archive/sources/` + Internet Archive snapshots |
 | `npm run generate:icons` | Rebuild favicon / PWA PNGs |
 | `npm run generate:og-image` | Rebuild Open Graph image |

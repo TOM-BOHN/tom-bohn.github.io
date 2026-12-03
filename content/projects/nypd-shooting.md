@@ -2,11 +2,11 @@
 title: 'NYPD Shooting Incidents: When, Where, and Who'
 summary: >-
   A reproducible R analysis of New York City's public shooting-incident data:
-  about five shootings a day in 2021, concentrated in the Bronx and Brooklyn,
-  late at night, and in summer.
+  about 5.7 shootings a day in 2021, with the Bronx and Brooklyn accounting for
+  66% of shootings since 2020, worst late at night and in summer.
 theme: data-science
 status: completed
-role: 'Sole author: data preparation, modeling, and write-up'
+role: 'Sole author: analysis and write-up'
 repo: TOM-BOHN/MsDS-nypd-shooting
 start: 2023-04
 end: 2023-04
@@ -30,13 +30,13 @@ related:
     href: /certifications/#education
 hero: /images/projects/nypd-shooting/NYPD-Shooting-Incident-Data-Report-p22.png
 heroAlt: >-
-  New York shootings by hour of day: lowest in the morning, rising through the
-  evening to a peak around 10 p.m. to midnight
+  Since 2020, New York shootings by hour of day: lowest in the morning, rising
+  through the evening to a peak around 10 p.m. to midnight
 notebookFigures:
   - id: NYPD-Shooting-Incident-Data-Report-p22
     alt: >-
-      New York shootings by hour of day: lowest in the morning, rising through
-      the evening to a peak around 10 p.m. to midnight
+      Since 2020, New York shootings by hour of day: lowest in the morning,
+      rising through the evening to a peak around 10 p.m. to midnight
     crop:
       left: 0.11
       top: 0.345
@@ -44,8 +44,8 @@ notebookFigures:
       height: 0.41
   - id: NYPD-Shooting-Incident-Data-Report-p21
     alt: >-
-      New York shootings by borough: Brooklyn and the Bronx far ahead of
-      Manhattan, Queens, and Staten Island
+      Since 2020, New York shootings by borough: Brooklyn and the Bronx far
+      ahead of Manhattan, Queens, and Staten Island
     crop:
       left: 0.11
       top: 0.09
@@ -67,15 +67,15 @@ Shootings are a public-safety and public-health problem, and the city publishes 
 - **Tidying:** typing dates and times, handling missing demographics, and building daily, monthly, and hourly summaries.
 - **Analysis:** trends over time, by borough, by hour and month, murders per shooting, and perpetrator versus victim age groups.
 - **Model:** a linear model of murders against shootings.
-- **Bias review:** where the data and my own assumptions could mislead, including incomplete demographic fields.
+- **Bias review:** witness and officer bias in how incidents are recorded, my own perspective, and about 9,300 incidents with no perpetrator details.
 
 ## Results
 
-- **About five shootings a day** in 2021, with at least one murder a day on average.
-- **The Bronx and Brooklyn** account for most incidents; **Staten Island** had the highest share of shootings that ended in a murder.
+- **About 5.7 shootings and about 1.2 murders a day** in 2021.
+- **The Bronx and Brooklyn** had 66% of the 5,675 shootings since 2020; **Staten Island** had the highest share of shootings that ended in a murder (about 27%, though from only 130 shootings).
 - **Late night and summer** are worst: 10 p.m. to midnight, and June through August.
 
-![New York shootings by borough: Brooklyn and the Bronx far ahead of Manhattan, Queens, and Staten Island](/images/projects/nypd-shooting/NYPD-Shooting-Incident-Data-Report-p21.png)
+![Since 2020, New York shootings by borough: Brooklyn and the Bronx far ahead of Manhattan, Queens, and Staten Island](/images/projects/nypd-shooting/NYPD-Shooting-Incident-Data-Report-p21.png)
 
 - **Same age group:** most shootings involve perpetrators and victims in the same age band, most often 25 to 44.
-- **Shootings and murders** are related, but less tightly than you'd expect; other factors would be needed to predict murders well.
+- **Shootings and murders:** monthly shootings explain about 73% of the variation in monthly murders (R² 0.725); other factors would be needed to predict murders more closely.

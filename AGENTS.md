@@ -6,6 +6,7 @@ Personal site: Next.js 16 App Router, React 19, TypeScript, Tailwind CSS **4**, 
 
 - PRs target **`sandbox`**, never push straight to `main`.
 - Required check: `npm run build` (static export → `out/`). `npm run lint` is informational only.
+- Project pages: `npm run projects:check` must pass (CI: `.github/workflows/project-pages.yml` on PRs touching `content/projects/`, `public/images/projects/`, `data/projects.json`, or `scripts/projects/`).
 - Promotion: merge to `sandbox` → CI may open **sandbox → main** for human review → merge to `main` deploys. Details: `.cursor/rules/sandbox-to-main-promotion.mdc`.
 - Cloud Agent build/UI screenshot process: `CLOUD.md`.
 

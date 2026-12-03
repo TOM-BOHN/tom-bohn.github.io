@@ -1,13 +1,16 @@
 ---
-title: 'Sorting BBC News Articles: Matrix Factorization vs. Random Forest'
-summary: 'Categorized 2,225 BBC News articles into five topics with unsupervised NMF (96.4% test accuracy) and a supervised random forest (95.5%), then compared how much labeled data each needs.'
+title: Sorting BBC News into Topics with and without Labels
+summary: >-
+  Categorized 2,225 BBC News articles into five topics with unsupervised NMF and
+  a supervised random forest; both scored 95.5% on the Kaggle test set, and the
+  random forest needed about 75% of the labels to get there.
 theme: data-science
 status: completed
 role: 'Sole author: data preparation, modeling, and write-up'
 course: DTSA 5510 Unsupervised Algorithms in Machine Learning
 repo: TOM-BOHN/MsDS-news-articles-categorization
-start: 2023-09
-end: 2023-09
+start: 2024-09
+end: 2024-09
 stack:
   - Python
   - scikit-learn
@@ -16,18 +19,26 @@ stack:
   - NMF
   - Random Forest
   - Kaggle
-hero: /images/projects/news-articles-categorization/news-articles-categorization-c72-1.png
-heroAlt: 'Confusion matrix for the NMF model across tech, sport, politics, entertainment, and business'
+hero: >-
+  /images/projects/news-articles-categorization/news-articles-categorization-c72-1.png
+heroAlt: >-
+  Confusion matrix for the NMF model across tech, sport, politics,
+  entertainment, and business on the 1,455 training articles
 notebookFigures:
   - id: news-articles-categorization-c72-1
-    alt: 'Confusion matrix for the NMF model across tech, sport, politics, entertainment, and business'
+    alt: >-
+      Confusion matrix for the NMF model across tech, sport, politics,
+      entertainment, and business on the 1,455 training articles
   - id: news-articles-categorization-c107-1
-    alt: Random forest training accuracy as the share of labeled data grows from 10% to 100%
+    alt: >-
+      Random forest accuracy as the share of labeled training data grows from
+      10% to 100%
 links:
   - label: MsDS-news-articles-categorization on GitHub
     url: 'https://github.com/TOM-BOHN/MsDS-news-articles-categorization'
   - label: 'Notebook: news-articles-categorization.ipynb'
-    url: 'https://github.com/TOM-BOHN/MsDS-news-articles-categorization/blob/main/news-articles-categorization.ipynb'
+    url: >-
+      https://github.com/TOM-BOHN/MsDS-news-articles-categorization/blob/main/news-articles-categorization.ipynb
   - label: BBC News Classification (competition)
     url: 'https://www.kaggle.com/competitions/learn-ai-bbc'
 related:
@@ -53,13 +64,14 @@ Text is one of the richest data sources a business has, but labels are expensive
 
 ## Results
 
-| Model | Test accuracy |
-|---|---|
-| **NMF (unsupervised, tuned)** | **96.4%** |
-| Random forest (supervised, tuned) | 95.5% |
+| Model | Data | Accuracy |
+|---|---|---|
+| NMF (unsupervised, tuned) | Training set | 96.4% |
+| **NMF (unsupervised, tuned)** | **Kaggle test set** | **95.5%** |
+| **Random forest (supervised, tuned)** | **Kaggle test set** | **95.5%** |
 
-Both approaches cleared 95%. NMF was slightly more accurate without seeing a single label, but its tuning made it much slower to run. The random forest was faster, needed more tuning to avoid memorizing the training set (it reached 100% training accuracy easily), and learned quickly from partial labels:
+NMF matched the random forest without training on labels (labels were used only to map its five topics to categories), but its tuning made it much slower to run. The random forest was faster, needed more tuning to avoid memorizing the training set (it reached 100% training accuracy easily), and needed about 75% of the labels to reach its full accuracy:
 
-![Random forest training accuracy as the share of labeled data grows from 10% to 100%](/images/projects/news-articles-categorization/news-articles-categorization-c107-1.png)
+![Random forest accuracy as the share of labeled training data grows from 10% to 100%](/images/projects/news-articles-categorization/news-articles-categorization-c107-1.png)
 
-For clean, well-separated topics like these, matrix factorization gets you most of the way without labeling anything.
+Both cleared 95%. I'd pick the random forest for this problem (faster and more data-efficient), though NMF was simpler and didn't overfit. Next I'd try other supervised models such as an SVM.

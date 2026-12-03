@@ -1,6 +1,9 @@
 ---
 title: Spotting Real Disasters in Tweets with an LSTM
-summary: 'A bidirectional LSTM with GloVe embeddings that sorts tweets about real disasters from ones that only sound like it, reaching 80.6% validation accuracy and 83% recall on disaster tweets.'
+summary: >-
+  A bidirectional LSTM with GloVe embeddings that sorts tweets about real
+  disasters from ones that only sound like it, reaching 80.6% validation
+  accuracy and 83% recall on disaster tweets.
 theme: data-science
 status: completed
 role: 'Sole author: data preparation, modeling, and write-up'
@@ -15,18 +18,31 @@ stack:
   - GloVe
   - NLTK
   - Kaggle
-hero: /images/projects/deep-learning-rnn-disaster-tweets/deep-learing-rnn-disaster-tweets-c39-3.png
-heroAlt: 'Words per tweet for disaster and non-disaster tweets: both classes mostly 10 to 20 words'
+hero: >-
+  /images/projects/deep-learning-rnn-disaster-tweets/deep-learing-rnn-disaster-tweets-c94-1.png
+heroAlt: >-
+  Training and validation accuracy and loss by epoch for the final dual-BiLSTM
+  model
 notebookFigures:
-  - id: deep-learing-rnn-disaster-tweets-c39-3
-    alt: 'Words per tweet for disaster and non-disaster tweets: both classes mostly 10 to 20 words'
   - id: deep-learing-rnn-disaster-tweets-c94-1
-    alt: Training and validation accuracy and loss by epoch for the final dual-BiLSTM model
+    alt: >-
+      Training and validation accuracy and loss by epoch for the final
+      dual-BiLSTM model
+  - id: deep-learing-rnn-disaster-tweets-c39-3
+    alt: >-
+      Words per tweet for disaster and non-disaster tweets: both classes mostly
+      10 to 20 words
+    crop:
+      left: 0
+      top: 0.1
+      width: 0.652
+      height: 0.9
 links:
   - label: MsDS-deep-learing-rnn-disaster-tweets on GitHub
     url: 'https://github.com/TOM-BOHN/MsDS-deep-learing-rnn-disaster-tweets'
   - label: 'Notebook: deep-learing-rnn-disaster-tweets.ipynb'
-    url: 'https://github.com/TOM-BOHN/MsDS-deep-learing-rnn-disaster-tweets/blob/main/deep-learing-rnn-disaster-tweets.ipynb'
+    url: >-
+      https://github.com/TOM-BOHN/MsDS-deep-learing-rnn-disaster-tweets/blob/main/deep-learing-rnn-disaster-tweets.ipynb
   - label: Natural Language Processing with Disaster Tweets (competition)
     url: 'https://www.kaggle.com/competitions/nlp-getting-started'
   - label: 'GloVe: Global Vectors for Word Representation'
@@ -47,7 +63,10 @@ People report emergencies on social media as they happen, so relief organization
 ## How it works
 
 - **Data:** 7,613 hand-labeled training tweets (about 57% not a disaster, 43% disaster) and 3,263 test tweets from the Kaggle competition. Both classes look alike on the surface, mostly 50 to 150 characters and 10 to 20 words.
-- **Light-touch cleaning** that keeps context: normalizing text without stripping the cues that carry meaning.
+
+  ![Words per tweet for disaster and non-disaster tweets: both classes mostly 10 to 20 words](/images/projects/deep-learning-rnn-disaster-tweets/deep-learing-rnn-disaster-tweets-c39-3.png)
+
+- **Light-touch cleaning** that keeps context: the first pipeline cut '#earthquake' tweets down to 'deed reason hashtag allah', so I switched to a smaller stop-word list and spelled numbers out as words.
 - **Pretrained GloVe word embeddings** to turn words into vectors that already encode meaning.
 - **Two models:** a baseline with one bidirectional LSTM layer, and an improved model with two stacked bidirectional LSTMs, batch normalization, L1/L2 regularization, and frozen embeddings to curb overfitting.
 - I also packaged the reusable EDA and text-processing helpers as a small Python module (`nlp_utils`) in the repo.
@@ -59,6 +78,4 @@ People report emergencies on social media as they happen, so relief organization
 | Baseline (single BiLSTM) | 80.1% | 66.8% | 83.7% | 0.743 | 0.795 |
 | **Improved (dual BiLSTM)** | **80.6%** | **69.1%** | **82.8%** | **0.753** | **0.801** |
 
-![Training and validation accuracy and loss by epoch for the final dual-BiLSTM model](/images/projects/deep-learning-rnn-disaster-tweets/deep-learing-rnn-disaster-tweets-c94-1.png)
-
-The regularized dual-LSTM model won on accuracy, precision, and F1. Its recall on disaster tweets (83%) matters most here: missing a real emergency costs more than a false alarm, so the model suits a human-in-the-loop monitoring tool that surfaces likely disasters for a person to confirm.
+The regularized dual-LSTM model won on accuracy, precision, and F1. Both models catch about 83% of real disaster tweets; the improved model gets there with fewer false alarms (precision 69.1% vs 66.8%). Recall matters most here, since missing a real emergency costs more than a false alarm, so the model suits a human-in-the-loop monitoring tool that surfaces likely disasters for a person to confirm.

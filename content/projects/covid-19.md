@@ -1,12 +1,13 @@
 ---
-title: 'COVID-19 Cases and Deaths: U.S. and Illinois Trends'
+title: 'Which U.S. States Fared Worst in COVID-19, and Why the Data Can''t Say'
 summary: >-
   A reproducible R analysis of Johns Hopkins COVID-19 data: U.S. and Illinois
   trends, states ranked by deaths per thousand (Arizona and Oklahoma highest, at
-  about 4.5), and a test of whether state-level data alone can predict deaths.
+  about 4.5), and a model showing state-level data alone can't predict deaths
+  (R² 0.27 at best).
 theme: data-science
 status: completed
-role: 'Sole author: data preparation, modeling, and write-up'
+role: 'Sole author: analysis and write-up'
 repo: TOM-BOHN/MsDS-covid-19
 start: 2023-04
 end: 2023-04
@@ -42,8 +43,9 @@ notebookFigures:
       height: 0.415
   - id: covid19-Data-Report-p18
     alt: >-
-      New U.S. COVID-19 cases and deaths per day from January 2022: a sharp
-      early-2022 peak, then mostly flat
+      New U.S. COVID-19 cases per day, January 2022 to March 2023: a peak above
+      1 million in January 2022, then far lower; daily deaths are too small to
+      see on this scale
     crop:
       left: 0.1
       top: 0.09
@@ -57,20 +59,20 @@ An exploratory analysis of the Johns Hopkins COVID-19 time series for the U.S. a
 
 ## Why it matters
 
-The pandemic generated more public data than most people could make sense of. Working through it carefully (cumulative versus new cases, log versus linear scales, raw counts versus per-capita rates) shows how much the framing of a chart changes the story, and where the data alone can't answer the question.
+The pandemic generated more public data than most people could make sense of. Working through it carefully (cumulative versus new cases, log versus linear scales, raw counts versus per-capita rates) shows how much the framing of a chart changes the story, and where the data alone can't answer the question. That matters to anyone who reads public-health dashboards to make a decision, from a state official comparing policies to a family judging local risk.
 
 ## How it works
 
-- **Data:** the Johns Hopkins CSSE global and U.S. case and death time series, joined to population.
+- **Data:** the Johns Hopkins CSSE global and U.S. case and death time series, joined to state population and to Pew Research data on each state's party affiliation.
 - **Tidying:** reshaping wide date columns into long tables, then summarizing by country, state, and date, with new cases and deaths derived from cumulative totals.
 - **Analysis:** U.S. and Illinois trends on log and linear scales, peak values, and states ranked by deaths per thousand people.
-- **Model:** a linear model of deaths per thousand from the state-level variables in the dataset.
-- **Bias review:** reporting differences between states, testing access, and my own expectations.
+- **Model:** linear models of deaths per thousand against cases per thousand, percent Republican (Pew Research), and state population.
+- **Bias review:** unreported home tests, states' handling of the counts, and my own perspective as an Illinois resident who is not an epidemiologist.
 
 ## Results
 
-![New U.S. COVID-19 cases and deaths per day from January 2022: a sharp early-2022 peak, then mostly flat](/images/projects/covid-19/covid19-Data-Report-p18.png)
+![New U.S. COVID-19 cases per day, January 2022 to March 2023: a peak above 1 million in January 2022, then far lower; daily deaths are too small to see on this scale](/images/projects/covid-19/covid19-Data-Report-p18.png)
 
 - **Same shape, U.S. and Illinois:** explosive early growth that tapered on a log scale, a peak in new cases and deaths around the start of 2022, then mostly flat new counts.
 - **Lowest death rates** were in remote or low-population places such as islands; the highest skewed toward the South, with a less obvious pattern.
-- **No usable model:** the three state-level variables in the dataset couldn't predict deaths per thousand. A real model would need more variables, which is a useful finding in itself.
+- **No usable model:** cases per thousand explained about a quarter of the variation in deaths per thousand (R² 0.27), and adding party lean and population didn't help (adjusted R² 0.15). A real model would need more variables, which is a useful finding in itself.

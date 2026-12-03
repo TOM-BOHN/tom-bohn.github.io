@@ -7,7 +7,7 @@ summary: >-
   official layout.
 theme: data-science
 status: completed
-role: 'Sole author: data preparation, modeling, and write-up'
+role: 'Sole author: chart design, user testing, and write-up'
 repo: TOM-BOHN/MsDS-consumer-price-index
 start: 2023-04
 end: 2023-04
@@ -23,7 +23,7 @@ links:
   - label: 'Notebook: CPI_Visualization_Project.ipynb'
     url: >-
       https://github.com/TOM-BOHN/MsDS-consumer-price-index/blob/main/CPI_Visualization_Project.ipynb
-  - label: 'Report: Data Visualization: Consumer Price Index (CPI)'
+  - label: 'Report: Data Visualization: Consumer Price Index (CPI) (PDF)'
     url: >-
       https://github.com/TOM-BOHN/MsDS-consumer-price-index/blob/main/Data%20Visualization_%20Consumer%20Price%20Index%20(CPI).pdf
   - label: Consumer Price Index (U.S. Bureau of Labor Statistics)
@@ -35,13 +35,18 @@ hero: /images/projects/consumer-price-index/CPI_Visualization_Project-c26-h1.png
 heroAlt: >-
   The redesigned chart: the 10 spending categories driving CPI up and the 10
   holding it down, Feb 2022 to Feb 2023, with reference lines at 2% and the 6.0%
-  all-items rate
+  all-items rate (two categories run past the axis)
 notebookFigures:
   - id: CPI_Visualization_Project-c26-h1
     alt: >-
       The redesigned chart: the 10 spending categories driving CPI up and the 10
       holding it down, Feb 2022 to Feb 2023, with reference lines at 2% and the
-      6.0% all-items rate
+      6.0% all-items rate (two categories run past the axis)
+    crop:
+      left: 0
+      top: 0
+      width: 0.95
+      height: 1
 ---
 
 ## What it is
@@ -54,12 +59,10 @@ The Bureau of Labor Statistics' CPI release is thorough, but its charts sit at t
 
 ## How it works
 
-- **Questions first:** what drives the month-over-month change, which increases and decreases cancel out inside the aggregate, and how a non-expert can find the categories that matter.
+- **Questions first:** what drives the change in prices (the chart itself shows 12-month change), which increases and decreases cancel out inside the aggregate, and how a non-expert can find the categories that matter.
 - **Data:** the BLS CPI-U companion file for February 2023: each expenditure category's 12-month percent change, its weight, and its effect on the all-items index.
 - **Design:** three choices carry the new chart. Categories are sorted by percent change, limited to the top 10 in each direction, and drawn against reference lines for the 2% target and the 6.0% all-items rate. It was built with Altair in a Python notebook, next to a control chart that recreates the BLS drill-down layout.
-- **Experiment:** a within-subjects test with three people, each answering one question on each chart (the top 3 categories raising the CPI, and the top 3 lowering it), in varied order. Time, accuracy, and clicks were recorded for every task.
-
-![The redesigned chart: the 10 spending categories driving CPI up and the 10 holding it down, Feb 2022 to Feb 2023, with reference lines at 2% and the 6.0% all-items rate](/images/projects/consumer-price-index/CPI_Visualization_Project-c26-h1.png)
+- **Experiment:** a within-subjects test with three people (family members, recruited at home), each answering one question on each chart (the top 3 categories raising the CPI, and the top 3 lowering it), in varied order. Time, accuracy, and clicks were recorded for every task.
 
 ## Results
 

@@ -1,30 +1,40 @@
 ---
 title: Detecting Metastatic Cancer in Pathology Scans with a CNN
-summary: 'A convolutional neural network that flags metastatic tissue in 96×96 pathology image patches, improved step by step from 79.6% to 91.4% validation accuracy.'
+summary: >-
+  A convolutional neural network that flags metastatic tissue in 96×96 pathology
+  image patches, improved step by step from 79.6% to 91.4% validation accuracy.
 theme: data-science
 status: completed
 role: 'Sole author: data preparation, modeling, and write-up'
 repo: TOM-BOHN/MsDS-deep-learing-cnn-cancer-detection
-start: 2025-08
-end: 2025-08
+start: 2025-09
+end: 2025-09
 stack:
   - Python
   - TensorFlow
   - Keras
   - CNN
   - Kaggle
-hero: /images/projects/deep-learning-cnn-cancer-detection/deep_learning_cnn_cancer_detection-c22-2.png
-heroAlt: 'Sample image patches labeled positive: the center of each contains tumor tissue'
+hero: >-
+  /images/projects/deep-learning-cnn-cancer-detection/deep_learning_cnn_cancer_detection-c22-2.png
+heroAlt: >-
+  Sample image patches labeled positive: the center of each contains tumor
+  tissue
 notebookFigures:
   - id: deep_learning_cnn_cancer_detection-c22-2
-    alt: 'Sample image patches labeled positive: the center of each contains tumor tissue'
+    alt: >-
+      Sample image patches labeled positive: the center of each contains tumor
+      tissue
   - id: deep_learning_cnn_cancer_detection-c83-1
-    alt: Training and validation accuracy and loss over 29 epochs for the final model
+    alt: >-
+      Training and validation accuracy and loss over 29 epochs for the final
+      model
 links:
   - label: MsDS-deep-learing-cnn-cancer-detection on GitHub
     url: 'https://github.com/TOM-BOHN/MsDS-deep-learing-cnn-cancer-detection'
   - label: 'Notebook: deep_learning_cnn_cancer_detection.ipynb'
-    url: 'https://github.com/TOM-BOHN/MsDS-deep-learing-cnn-cancer-detection/blob/main/deep_learning_cnn_cancer_detection.ipynb'
+    url: >-
+      https://github.com/TOM-BOHN/MsDS-deep-learing-cnn-cancer-detection/blob/main/deep_learning_cnn_cancer_detection.ipynb
   - label: Histopathologic Cancer Detection (competition)
     url: 'https://www.kaggle.com/competitions/histopathologic-cancer-detection'
   - label: PatchCamelyon (PCam) benchmark
@@ -40,12 +50,12 @@ An image classifier that looks at a small patch cut from a digital pathology sli
 
 ## Why it matters
 
-Pathologists review whole-slide images by eye, which is slow, and small metastases are easy to miss. PCam turns that clinically relevant task into a simple yes/no image problem, so it's a practical proving ground for models that could one day help screen slides.
+Spotting metastases in lymph node sections is a clinically relevant task, and PCam turns it into a simple yes/no image problem, so it's a practical proving ground for models that could one day help screen slides.
 
 ## How it works
 
-- **Data:** 220,025 labeled training patches and 57,458 test patches (7.8 GB). A patch is positive if its center 32×32 pixels hold any tumor tissue. Negatives outnumber positives, but there's plenty of both.
-- **Efficient training:** each epoch trains on a fresh 10,000-patch sample instead of the whole set, which kept training fast and helped prevent overfitting.
+- **Data:** 220,025 labeled training patches and 57,458 test patches (7.8 GB). A patch is positive if its center 32×32 pixels hold any tumor tissue. Negatives outnumber positives, but there's plenty of both; I balanced the classes by sampling 80,000 of each before splitting.
+- **Efficient training:** each epoch trains on 10,000 patches instead of the whole set, which kept training fast and helped prevent overfitting.
 - **Four models, each adding one improvement:**
   1. A baseline with two convolution blocks.
   2. Four convolution blocks with growing filter depth (32 → 256).

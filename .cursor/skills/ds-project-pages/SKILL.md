@@ -66,22 +66,46 @@ conclusions and limitations.
 chart, describe it as such ("the ROC curve shows an AUC of 0.90"). Kaggle
 scores: say public or private leaderboard as the notebook does.
 
+**Printed outputs win.** Prose in a README or markdown cell is often older
+than the code that ran (a stale "59.6%" next to a printed `-65.6`). When they
+disagree, use the printed output, and note the conflict in the PR.
+
+**Say which data a number comes from**: training, validation, a held-out
+test split, or a Kaggle leaderboard, and whether a chart covers all years or
+a filtered slice (`filter(occur_year >= 2020)`). A training-set accuracy is
+never a "test accuracy".
+
+**Keep the author's conclusion.** The closing sentence of Results must agree
+with what the write-up itself concludes (which model it would pick, what it
+recommends). Don't substitute your own takeaway.
+
+**Dates** come from the notebook's header date, then the repo's `createdAt`
+in `meta.json`; never from an example.
+
 ## Step 3: pick figures
 
 ```bash
 npm run projects:ds -- --sheet <repo|slug>   # archive/repos/<repo>/<date>/contact-sheet.jpg
 ```
 
-Look at the contact sheet, then open the candidates at full size. Pick 1–3
-that carry the result: a final metric chart, a confusion matrix, sample
-outputs (generated images, predictions), or the network itself. Skip
-intermediate EDA plots unless the data itself is the story. The best one
-becomes `hero`. **Every page has a hero**: if the notebook has no image
+Look at the contact sheet, then **open every figure you pick at full size**
+and confirm it shows what its alt text will say (a sheet is for browsing,
+never for reading ids). Pick 1–3 that carry the result: a final metric
+chart, a confusion matrix, sample outputs (generated images, predictions),
+or the network itself. The hero is a **result** figure; an EDA plot (a
+histogram of lengths, a class-balance bar chart) is a hero only when the
+data itself is the story, as in a descriptive analysis. **Every page has a hero**: if the notebook has no image
 output, the chart is in an interactive output, a linked image, or the PDF.
 
-Never publish screenshots of other people's profiles or third-party photos,
-even when the notebook shows them, or a chart whose labels include slurs or
-profanity picked up from scraped text.
+Never publish, even when the notebook shows them:
+
+- screenshots of other people's profiles, or graphs labelled with private
+  individuals' handles (brand and media accounts are fine);
+- dataset photos that show people or carry a watermark or logo (Kaggle
+  photo sets). Dataset samples without people or marks, such as pathology
+  patches or the model's own generated images, are fine;
+- a chart whose labels include slurs or profanity picked up from scraped
+  text. Zoom in on word networks and word clouds before picking one.
 
 A PDF page is a whole page: crop it to the chart with `crop` (fractions of
 the page image; check the result in `public/` and adjust):
@@ -103,11 +127,11 @@ title: Detecting metastatic cancer with CNNs
 summary: One or two sentences: what it does and the headline result.
 theme: data-science
 status: completed
-role: 'Sole author: data preparation, modeling, and write-up'
+role: 'Sole author: data preparation, modeling, and write-up'   # or one of the other standard roles below
 course: DTSA 5509 Supervised Learning   # only when the repo names it
 repo: TOM-BOHN/MsDS-deep-learing-cnn-cancer-detection
-start: 2025-08
-end: 2025-08                     # same month → shown as one month
+start: YYYY-MM                   # notebook header date, else repo createdAt
+end: YYYY-MM                     # same month → shown as one month
 stack: [Python, TensorFlow, Keras]
 hero: /images/projects/<slug>/<figure-id>.png
 heroAlt: What the figure shows
@@ -115,9 +139,12 @@ notebookFigures:
   - id: <notebook>-c22-2
     alt: Training and validation accuracy by epoch
 links:
-  - { label: Repository, url: https://github.com/TOM-BOHN/<repo> }
-  - { label: Notebook, url: https://github.com/TOM-BOHN/<repo>/blob/main/<nb>.ipynb }
-  - { label: Kaggle competition, url: https://www.kaggle.com/competitions/... }
+  - { label: <repo> on GitHub, url: https://github.com/TOM-BOHN/<repo> }
+  - { label: 'Notebook: <file>.ipynb', url: https://github.com/TOM-BOHN/<repo>/blob/main/<file>.ipynb }
+  - { label: 'Report: <title> (PDF)', url: ... }            # when there is one
+  - { label: Presentation slides, url: ... }                # when the README links them
+  - { label: <competition> (competition), url: https://www.kaggle.com/competitions/... }
+  - { label: <dataset name>, url: ... }                     # the data, always
 related:
   - { label: Education on the Learning page, href: /certifications/#education }
 ---
@@ -125,14 +152,19 @@ related:
 
 Body sections, in order: `## What it is`, `## Why it matters`,
 `## How it works`, `## Results`. Embed a figure with
-`![alt](/images/projects/<slug>/<id>.png)`. Keep it to roughly 300–600 words.
+`![alt](/images/projects/<slug>/<id>.png)`; the hero already shows at the top,
+so embed only the other figures. Keep it to roughly 300–600 words.
 Don't invent a course code: leave `course` out when the repo doesn't say.
 
 ## Step 5: score it against the rubric
 
 ```bash
-npm run projects:ds -- --check [slug]    # the mechanical checks below, marked ⚙
+npm run projects:check [slug]            # the mechanical checks below, marked ⚙
 ```
+
+CI runs the same check (`.github/workflows/project-pages.yml`) on every pull
+request that touches a project page, its images, `data/projects.json`, or
+`scripts/projects/`; an error fails the PR.
 
 Score each criterion 0–2. **Ship at 20/22 or higher with no zeros**;
 otherwise fix and score again. ⚙ criteria are checked by `--check` (errors
@@ -141,24 +173,29 @@ are zeros); the rest need a read with `brief.md` open next to the page.
 | # | Criterion | 2 means… |
 |---|---|---|
 | 1 | Title ⚙ | Plain-language outcome a non-specialist understands ("Spotting real disasters in tweets with an LSTM"), not the course or Kaggle name; 70 characters or fewer. |
-| 2 | Summary ⚙ | One or two sentences, 45 words or fewer: what it does and the headline result with its number. Matches the Results section exactly. |
+| 2 | Summary ⚙ | One or two sentences, 45 words or fewer: what it does and the headline result with its number (for a descriptive analysis, its most concrete finding). Matches the Results section exactly. |
 | 3 | What it is | The first sentence names the thing built and the data it uses, in plain words. A reader who stops here knows what the project is. |
 | 4 | Why it matters | A real-world reason someone would care (who gets helped, what decision gets better), not "the course required it". |
 | 5 | How it works | 3–6 bullets or short paragraphs: the data and how it was prepared, the approach tried, the final model or method and *why* it won. A summary, not a replay of the notebook's steps. |
 | 6 | Results | The headline metric with its baseline or comparison, labelled as the source labels it (validation, test, public/private leaderboard), plus one limitation or next step from the write-up. |
-| 7 | Accuracy | Every number, dataset size, model name, and conclusion can be found in `brief.md`, `digest.md`, or the report text. Nothing inferred from a chart is stated as an exact figure unless the chart prints it. No invented course codes or dates. |
-| 8 | Figures ⚙ | A hero on every page that shows the result or the data and reads at card size; 1–3 figures total, each with alt text that says what the chart shows; each under 300 KB; nothing from the "never publish" list. |
-| 9 | Sources and facts ⚙ | Links to the repo, the notebook or report, and the dataset or competition; `course` when the repo names it; `start`/`end`; 3–7 concrete stack items; the education link in `related`. |
+| 7 | Accuracy | Every number, dataset size, model name, and conclusion can be found in `brief.md`, `digest.md`, or the report text; printed outputs beat prose. Each metric names its data (training, validation, test, leaderboard, filtered years). The closing conclusion agrees with the author's. Nothing inferred from a chart is stated as an exact figure unless the chart prints it. No invented course codes or dates. |
+| 8 | Figures ⚙ | A hero on every page that shows a result (the data only for a descriptive analysis) and reads at card size; 1–3 figures total, each opened at full size and matching its alt text; each under 300 KB; nothing from the "never publish" list. |
+| 9 | Sources and facts ⚙ | Links to the repo, the notebook or report, the dataset or competition, and the slides when the README has them; `course` when the repo names it; `start`/`end`; 3–7 concrete stack items; the education link in `related`. |
 | 10 | Voice and mechanics ⚙ | First person for what I did ("I scraped…"), third person for the model ("The model finds…"); present tense for what it does and past for what it found; no em or en dashes; no "this notebook" or "the assignment"; 250–650 words. |
-| 11 | Consistency ⚙ | Same four sections in the same order, `status: completed`, the standard `role`, and the same link-label pattern as the other Data Science pages. |
+| 11 | Consistency ⚙ | Same four sections in the same order, `status: completed`, a standard `role` ("Sole author: data preparation, modeling, and write-up"; "Sole author: analysis and write-up" for analysis with no trained model; "Sole author: chart design, user testing, and write-up" for visualization work), and the link-label pattern in Step 4. |
 
 When a repo changes (a new commit is captured), re-check criteria 6–8.
+
+**Get an independent grade before shipping a new or heavily edited page**:
+have a reviewer with a clean context (a subagent given only this skill, the
+page, and the capture folder) score it and list fixes with source evidence.
+The writer grading their own page misses the same things twice.
 
 ## Step 6: publish, build, check
 
 ```bash
 npm run projects:ds -- --publish     # copies notebookFigures to public/ (applies crop), recompresses >300 KB, prunes unlisted
-npm run projects:ds -- --check       # no errors
+npm run projects:check               # no errors (CI enforces this on the PR)
 npm run build
 ```
 

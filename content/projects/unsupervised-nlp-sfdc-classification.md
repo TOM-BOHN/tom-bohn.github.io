@@ -19,13 +19,11 @@ stack:
   - NMF
   - KMeans
 hero: >-
-  /images/projects/unsupervised-nlp-sfdc-classification/unsupervised-nlp-sfdc-classification-c82-1.png
-heroAlt: 'KMeans clusters of the help articles, projected onto two principal components'
+  /images/projects/unsupervised-nlp-sfdc-classification/unsupervised-nlp-sfdc-classification-c117-1.png
+heroAlt: >-
+  Confusion matrix comparing the final NMF model's groups with Salesforce's
+  categories
 notebookFigures:
-  - id: unsupervised-nlp-sfdc-classification-c82-1
-    alt: >-
-      KMeans clusters of the help articles, projected onto two principal
-      components
   - id: unsupervised-nlp-sfdc-classification-c117-1
     alt: >-
       Confusion matrix comparing the final NMF model's groups with Salesforce's
@@ -49,7 +47,7 @@ related:
 
 ## What it is
 
-An experiment in organizing documentation with no labels at all: given only the text of 1,498 Salesforce Help articles from Sales Cloud and Service Cloud, can a model rediscover the categories Salesforce's own writers chose?
+An experiment in organizing documentation with no labels at all: given only the text of 1,498 Salesforce Help articles from Sales Cloud and Service Cloud (about 1,470 after cleaning), can a model rediscover the categories Salesforce's own writers chose?
 
 ## Why it matters
 
@@ -71,6 +69,4 @@ Software companies produce more documentation than anyone can sort by hand, and 
 | NMF baseline | 56.4% | 62.6% | Not scored |
 | **NMF tuned** | **64.6%** | **62.6%** | **62.6%** |
 
-![Confusion matrix comparing the final NMF model's groups with Salesforce's categories](/images/projects/unsupervised-nlp-sfdc-classification/unsupervised-nlp-sfdc-classification-c117-1.png)
-
-NMF beat KMeans, matching Salesforce's structure about 63% of the time from text alone: a decent result for an unsupervised task with 11 overlapping categories, and well short of a supervised model. Where the clusters disagree with the labels is the interesting part. They show how the language groups, which isn't always how the documentation is organized. The natural next step was to use the labels, which became the [supervised project](/projects/supervised-nlp-sfdc-auto-classification/).
+Tuning lifted training accuracy only. NMF beat KMeans, matching Salesforce's structure about 63% of the time from text alone: a decent result for an unsupervised task with 11 overlapping categories, and well short of a supervised model. Where the clusters disagree with the labels is the interesting part. They show how the language groups, which isn't always how the documentation is organized. The natural next step was to use the labels, which became the [supervised project](/projects/supervised-nlp-sfdc-auto-classification/).

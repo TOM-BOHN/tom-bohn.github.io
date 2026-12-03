@@ -1,6 +1,9 @@
 ---
 title: Auto-Tagging Salesforce Help Articles with Supervised NLP
-summary: 'A text classifier that tags Salesforce Help articles by cloud, job to be done, and feature, trained on a corpus I scraped; a linear SVM reached 98.6% test accuracy for cloud and 95.1% across 41 features.'
+summary: >-
+  A text classifier that tags Salesforce Help articles by cloud, job to be done,
+  and feature, trained on a corpus I scraped; a linear SVM reached 98.6% test
+  accuracy for cloud and 95.1% across 41 features.
 theme: data-science
 status: completed
 role: 'Sole author: data preparation, modeling, and write-up'
@@ -15,20 +18,25 @@ stack:
   - Linear SVM
   - BeautifulSoup
   - Selenium
-hero: /images/projects/supervised-nlp-sfdc-auto-classification/auto_classifying_salesforce_cloud_documentation-c96-4.png
-heroAlt: 'Test-set confusion matrix for the 11 job-to-be-done categories: almost every article lands on the diagonal'
+hero: >-
+  /images/projects/supervised-nlp-sfdc-auto-classification/auto_classifying_salesforce_cloud_documentation-c96-4.png
+heroAlt: >-
+  Test-set confusion matrix for job-to-be-done (L1) labels: 142 of 147 test
+  articles on the diagonal; one of the 11 categories had no test articles
 notebookFigures:
   - id: auto_classifying_salesforce_cloud_documentation-c96-4
-    alt: 'Test-set confusion matrix for the 11 job-to-be-done categories: almost every article lands on the diagonal'
-  - id: auto_classifying_salesforce_cloud_documentation-c98-1
-    alt: 'Articles per label for the 41 feature-level (L2) categories, from about 135 down to a handful'
+    alt: >-
+      Test-set confusion matrix for job-to-be-done (L1) labels: 142 of 147 test
+      articles on the diagonal; one of the 11 categories had no test articles
 links:
   - label: MsDS-supervised-nlp-sfdc-auto-classification on GitHub
     url: 'https://github.com/TOM-BOHN/MsDS-supervised-nlp-sfdc-auto-classification'
   - label: 'Notebook: auto_classifying_salesforce_cloud_documentation.ipynb'
-    url: 'https://github.com/TOM-BOHN/MsDS-supervised-nlp-sfdc-auto-classification/blob/main/auto_classifying_salesforce_cloud_documentation.ipynb'
+    url: >-
+      https://github.com/TOM-BOHN/MsDS-supervised-nlp-sfdc-auto-classification/blob/main/auto_classifying_salesforce_cloud_documentation.ipynb
   - label: 'Notebook: scraping Salesforce Help'
-    url: 'https://github.com/TOM-BOHN/MsDS-supervised-nlp-sfdc-auto-classification/blob/main/sfdc_help_site_scrape.ipynb'
+    url: >-
+      https://github.com/TOM-BOHN/MsDS-supervised-nlp-sfdc-auto-classification/blob/main/sfdc_help_site_scrape.ipynb
   - label: Sales Cloud Basics (Salesforce Help)
     url: 'https://help.salesforce.com/s/articleView?id=sf.sales_core.htm&type=5'
   - label: Service Cloud (Salesforce Help)
@@ -63,8 +71,6 @@ Salesforce documentation lives in several places (Help, Release Notes, Trailhead
 | L1: Job to be done | 11 | Linear SVM (C=10) | 98.6% | 96.6% |
 | L2: Feature | 41 | Linear SVM (C=1) | 98.6% | 95.1% |
 
-Linear models won at every level, with SGD and ridge close behind the linear SVM, while tree ensembles like AdaBoost trailed. Accuracy held up well even at 41 feature labels, though some feature categories have only a few articles:
-
-![Articles per label for the 41 feature-level (L2) categories, from about 135 down to a handful](/images/projects/supervised-nlp-sfdc-auto-classification/auto_classifying_salesforce_cloud_documentation-c98-1.png)
+Linear models won at every level, with SGD and ridge close behind the linear SVM, while tree ensembles like AdaBoost trailed. At L2, logistic regression reached 95.1% and random forest 93.7% on validation; AdaBoost collapsed to 22.9%. Accuracy held up well even at 41 feature labels, though some feature categories have only a handful of articles.
 
 Automatic tagging is feasible for this kind of documentation, and a simple, fast linear model is enough. The [unsupervised version](/projects/unsupervised-nlp-sfdc-classification/) of this project, on the same corpus, shows how much the labels help.

@@ -19,7 +19,8 @@
     "badges:accredible": "node scripts/accredible-badge/process-accredible-badges.js",
     "badges:trailhead": "node scripts/trailhead-badge/process-trailhead-badges.js",
     "projects:sources": "node scripts/projects/archive-sources.js",
-    "projects:ds": "node scripts/projects/ds-repos.js"
+    "projects:ds": "node scripts/projects/ds-repos.js",
+    "projects:check": "node scripts/projects/check-pages.js"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

@@ -18,19 +18,19 @@ stack:
   - Google Colab (A100)
   - Kaggle
 hero: >-
-  /images/projects/deep-learning-llm-classification-finetuning/deep-learning-llm-classification-finetuning-c52-4.png
+  /images/projects/deep-learning-llm-classification-finetuning/deep-learning-llm-classification-finetuning-c153-1.png
 heroAlt: >-
-  Distribution of estimated tokens per example (prompt plus both responses):
-  median 532, long right tail to 5,774
+  Confusion matrix for the best model (Experiment 3) across model A wins, model
+  B wins, and tie
 notebookFigures:
-  - id: deep-learning-llm-classification-finetuning-c52-4
-    alt: >-
-      Distribution of estimated tokens per example (prompt plus both responses):
-      median 532, long right tail to 5,774
   - id: deep-learning-llm-classification-finetuning-c153-1
     alt: >-
       Confusion matrix for the best model (Experiment 3) across model A wins,
       model B wins, and tie
+  - id: deep-learning-llm-classification-finetuning-c52-4
+    alt: >-
+      Distribution of estimated tokens per example (prompt plus both responses):
+      median 532, long right tail to 5,774
 links:
   - label: MsDS-deep-learning-llm-classification-finetuning on GitHub
     url: >-
@@ -60,10 +60,13 @@ Reinforcement learning from human feedback (RLHF) needs a lot of human judgments
 
 - **Baseline:** the Kaggle starter model, a DeBERTa v3 extra-small encoder fine-tuned on prompt-plus-response pairs with a 512-token window, rebuilt as reusable functions that run on both Kaggle and Colab.
 - **Exploring the data first** showed why context length matters: the median example is 532 tokens, so a 512-token window cuts off more than half of the inputs.
-- **Three controlled experiments**, each changing one thing against the baseline:
+
+![Distribution of estimated tokens per example (prompt plus both responses): median 532, long right tail to 5,774](/images/projects/deep-learning-llm-classification-finetuning/deep-learning-llm-classification-finetuning-c52-4.png)
+
+- **Three experiments building on the baseline:**
   1. AdamW with weight decay instead of Adam.
   2. A larger DeBERTa v3 small model with a 1,024-token window.
-  3. A deeper, multi-layer classification head with dropout, keeping the efficient 512-token setup.
+  3. A deeper, multi-layer classification head with dropout, keeping the 512-token window, with AdamW.
 - Scored on validation log loss (the competition metric), accuracy, and F1.
 
 ## Results
@@ -75,6 +78,4 @@ Reinforcement learning from human feedback (RLHF) needs a lot of human judgments
 | 2. Larger context | 1.030 | 47.5% | 46.2% | 6.5 hours |
 | **3. Deeper classifier** | **1.026** | **47.6%** | **46.7%** | **88 min** |
 
-![Confusion matrix for the best model (Experiment 3) across model A wins, model B wins, and tie](/images/projects/deep-learning-llm-classification-finetuning/deep-learning-llm-classification-finetuning-c153-1.png)
-
-The deeper classifier head was the best model on every metric, and it got there in 88 minutes. Doubling the context window also helped, but it multiplied training time by almost six. For a three-way task where people often call it a tie, the gains are modest, and that's the takeaway: architecture changes paid off more than brute-force context, and fine-tuning an existing encoder is a practical way to model human preference.
+The deeper classifier head was the best model on every metric, and it got there in 88 minutes. Doubling the context window also helped, but it multiplied training time by almost six. For a three-way task where people often call it a tie, the gains are modest, and that's the takeaway: architecture changes paid off more than brute-force context, and fine-tuning an existing encoder is a practical way to model human preference. These scores are on the validation split only; submitting to Kaggle was left as a to-do, and the next steps are larger pretrained models and making better use of the A100.

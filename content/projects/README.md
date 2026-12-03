@@ -141,7 +141,7 @@ npm run projects:ds                           # capture new commits into archive
 npm run projects:ds -- --scaffold             # draft page stub for repos without one
 npm run projects:ds -- --sheet <repo>         # contact sheet of a capture's figures
 npm run projects:ds -- --publish              # copy notebookFigures into public/
-npm run projects:ds -- --check                # mechanical rubric checks on every page
+npm run projects:check                        # quality gate for every page (CI runs it on PRs)
 ```
 
 Each capture writes `archive/repos/<repo>/<date>/` in the main checkout:
@@ -154,6 +154,8 @@ markers) to write the page from. A figure cut from a PDF page takes a
 what / why / how / results rather than the notebook's step-by-step analysis.
 `--publish` recompresses figures over 300 KB and removes ones the page no
 longer lists. Pages are scored against an 11-point rubric before they ship;
-`--check` runs its mechanical half. The full workflow and the rubric are the
+`npm run projects:check` runs its mechanical half, plus checks every project
+page needs (theme, status, dates, image files and sizes, alt text, links); CI
+runs it on every pull request that touches project pages. The full workflow and the rubric are the
 `ds-project-pages` skill
 (`.cursor/skills/ds-project-pages/SKILL.md`).

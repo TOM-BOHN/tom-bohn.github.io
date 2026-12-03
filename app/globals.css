@@ -988,6 +988,36 @@ html[data-theme="xanga"] body ::-webkit-scrollbar-thumb:hover {
   border-bottom-width: 2px;
 }
 
+/* Results tables (5-6 columns) on phones: tighter cells so most fit the
+   column, and a visible scrollbar for the ones
+   that still scroll sideways (display: block + overflow-x above). */
+@media (max-width: 639px) {
+  .blog-content table {
+    font-size: 0.8125rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+  .blog-content th,
+  .blog-content td {
+    padding: 0.5rem 0.5rem;
+  }
+  .blog-content th:first-child,
+  .blog-content td:first-child {
+    padding-left: 0;
+  }
+  .blog-content th {
+    font-size: 0.625rem;
+    letter-spacing: 0.03em;
+  }
+  .blog-content table::-webkit-scrollbar {
+    height: 6px;
+  }
+  .blog-content table::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 3px;
+  }
+}
+
 /* Project pages: figures embedded from their publisher, with credit. */
 .project-figure {
   margin: 2rem 0;

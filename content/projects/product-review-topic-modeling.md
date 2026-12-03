@@ -1,9 +1,9 @@
 ---
 title: What Amazon Reviews Say about Nike's Shoes and Clothing
 summary: >-
-  Topic modeling of Amazon reviews for Nike products: an LDA model found 30
-  topics, and sentiment scoring showed the biggest complaint is sizing, with
-  buyers advising each other to go a half size up.
+  Topic modeling of 21,570 Amazon reviews for Nike products: an LDA model found
+  30 topics, and sentiment scoring showed the clearest product complaint is
+  sizing, with buyers advising each other to go a half size up.
 theme: data-science
 status: completed
 role: 'Sole author: data preparation, modeling, and write-up'
@@ -28,7 +28,7 @@ notebookFigures:
     alt: >-
       Word cloud for the sizing topic: size, small, half, large, order, and fit
       dominate
-  - id: product_review_topic_modeling-c141-1
+  - id: product_review_topic_modeling-c179-1
     alt: >-
       Review sentiment by star rating for shoes, watches, and other Nike
       categories
@@ -38,8 +38,11 @@ links:
   - label: 'Notebook: product_review_topic_modeling.ipynb'
     url: >-
       https://github.com/TOM-BOHN/MsDS-product-review-topic-modeling/blob/main/product_review_topic_modeling.ipynb
+  - label: Presentation slides
+    url: >-
+      https://docs.google.com/presentation/d/163Sb0iRpqtB7HifYm_3LgssDQ1QpuZUVwvxcj4g39AU/edit?usp=sharing
   - label: 'Amazon product data, by Julian McAuley (UC San Diego)'
-    url: 'http://jmcauley.ucsd.edu/data/amazon/links.html'
+    url: 'https://jmcauley.ucsd.edu/data/amazon/links.html'
 related:
   - label: MS in Computer Science on the Learning page
     href: /certifications/#education
@@ -47,7 +50,7 @@ related:
 
 ## What it is
 
-An analysis of what customers say in Amazon reviews of Nike shoes and clothing, using topic modeling to group thousands of reviews into themes and sentiment to rank which themes are good news and which are problems.
+An analysis of what customers say in 21,570 Amazon reviews of 8,327 Nike products, using topic modeling to group thousands of reviews into themes and sentiment to rank which themes are good news and which are problems.
 
 ## Why it matters
 
@@ -70,6 +73,6 @@ Marketplaces like Amazon produce more reviews than anyone can read. A brand that
 | 4 | Bright colors | General bad experiences |
 | 5 | Great look and fit | Wear over time |
 
-The sizing topic was the clearest product signal. Customers either advised sizing up a half size or wished they had. That points to three kinds of action for Nike: guidance for experienced buyers (size charts, "runs small" notes), customer support (easier exchanges), and a product opportunity (fit and width options). Narrowing the sizing topic to individual shoes named the five models with the most fit complaints, the place to start a redesign.
+The sizing topic was the clearest product signal. Customers either advised sizing up a half size or wished they had. That points to three kinds of action for Nike: guidance for experienced buyers (size charts, "runs small" notes), customer support (easier exchanges), and a product opportunity (fit and width options). Narrowing the sizing topic to individual shoes named the five models with the most fit complaints, the place to start a redesign. The top two negative topics are about the Amazon buying experience (returns, sellers), which Nike can only address with its sales partner.
 
-![Review sentiment by star rating for shoes, watches, and other Nike categories](/images/projects/product-review-topic-modeling/product_review_topic_modeling-c141-1.png)
+![Review sentiment by star rating for shoes, watches, and other Nike categories](/images/projects/product-review-topic-modeling/product_review_topic_modeling-c179-1.png)

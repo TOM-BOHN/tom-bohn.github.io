@@ -9,7 +9,7 @@
  *   npm run projects:ds -- --force            # capture even when nothing changed
  *   npm run projects:ds -- --list             # just list the repos and their pages
  *   npm run projects:ds -- --no-render        # skip Chrome / PDF rendering of charts
- *   npm run projects:ds -- --check [slug]     # mechanical rubric checks on the pages (see the skill)
+ *   npm run projects:ds -- --check [slug]     # = npm run projects:check (rubric checks; CI runs it)
  *   npm run projects:ds -- --sheet [repo]     # contact sheet of the newest capture's figures
  *                                             # (archive/repos/<repo>/<date>/contact-sheet.jpg)
  *
@@ -655,84 +655,6 @@ async function contactSheet(repo) {
   console.log(`  + ${path.relative(mainCheckoutRoot(), out)} (${files.length} figures)`)
 }
 
-// ---------------------------------------------------------------- check
-
-const STANDARD_ROLE = 'Sole author: data preparation, modeling, and write-up'
-const SECTIONS = ['What it is', 'Why it matters', 'How it works', 'Results']
-const MAX_PUBLISHED_BYTES = 300 * 1024
-
-/**
- * The mechanical half of the write-up rubric (.cursor/skills/ds-project-pages/SKILL.md):
- * frontmatter, structure, length, figures, links. Accuracy, clarity and
- * framing still need a read. Exits 1 when any page has an error.
- */
-function checkPages(pages) {
-  const ds = pages.filter((page) => page.data.theme === 'data-science')
-  let errors = 0
-  let warnings = 0
-  for (const page of ds) {
-    const { data, content } = page
-    const problems = []
-    const error = (message) => problems.push(['✗', message])
-    const warn = (message) => problems.push(['!', message])
-    const words = (text) => String(text || '').split(/\s+/).filter(Boolean).length
-    const body = content.replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\|[^\n]*\|/g, (row) => row.replace(/[|-]/g, ' '))
-
-    // Metadata
-    if (!data.title || String(data.title).length > 70) error(`title missing or over 70 characters (${String(data.title || '').length})`)
-    if (!data.summary) error('summary missing')
-    else {
-      if (words(data.summary) > 45) warn(`summary is ${words(data.summary)} words (aim for 45 or fewer)`)
-      if (!/\d/.test(data.summary)) warn('summary has no number: give the headline result')
-    }
-    if (data.status !== 'completed') error(`status is "${data.status}", expected "completed"`)
-    if (data.role !== STANDARD_ROLE) error(`role differs from the standard "${STANDARD_ROLE}"`)
-    if (!data.repo) error('repo missing')
-    if (!data.start) error('start missing')
-    if (!data.end) error('end missing (set end equal to start for a one-month project)')
-    const stack = Array.isArray(data.stack) ? data.stack : []
-    if (stack.length < 3 || stack.length > 7) warn(`stack has ${stack.length} items (aim for 3–7 concrete tools)`)
-    const links = Array.isArray(data.links) ? data.links : []
-    if (!links.some((link) => /github\.com\/[^/]+\/[^/]+\/?$/.test(link.url))) error('links: no repository link')
-    if (!links.some((link) => /\/blob\/.+\.(ipynb|Rmd|pdf)$/i.test(decodeURIComponent(link.url)))) error('links: no notebook or report link')
-    if (links.length < 3) warn('links: fewer than 3 (add the dataset or competition the project uses)')
-    if (!(data.related || []).some((item) => String(item.href).startsWith('/certifications/'))) warn('related: no link to the education entry')
-
-    // Structure and length
-    const headings = [...content.matchAll(/^## (.+)$/gm)].map((match) => match[1].trim())
-    if (headings.join('|') !== SECTIONS.join('|')) error(`sections are [${headings.join(', ')}], expected [${SECTIONS.join(', ')}]`)
-    const count = words(body)
-    if (count < 250 || count > 650) warn(`body is ${count} words (aim for 250–650)`)
-    if (/[—–]/.test(content + data.summary + data.title)) warn('uses an em or en dash: rewrite with commas, colons, or parentheses')
-    if (/\b(in this notebook|this assignment|the assignment|homework)\b/i.test(content)) warn('mentions the notebook or assignment: describe the project, not the coursework')
-
-    // Figures
-    const figures = Array.isArray(data.notebookFigures) ? data.notebookFigures : []
-    if (!data.hero) error('no hero image')
-    else {
-      const heroFile = path.join(ROOT, 'public', data.hero)
-      if (!fs.existsSync(heroFile)) error(`hero ${data.hero} is not published (run --publish)`)
-      if (!data.heroAlt) error('heroAlt missing')
-    }
-    for (const figure of figures) {
-      if (!figure.alt || words(figure.alt) < 4) error(`figure ${figure.id}: alt text missing or too short`)
-      const published = ['png', 'jpg'].map((ext) => path.join(PUBLIC_DIR, page.slug, `${figure.id}.${ext}`)).find((f) => fs.existsSync(f))
-      if (!published) error(`figure ${figure.id} is not published (run --publish)`)
-      else if (fs.statSync(published).size > MAX_PUBLISHED_BYTES) warn(`figure ${figure.id} is ${Math.round(fs.statSync(published).size / 1024)} KB`)
-    }
-    for (const [, src] of content.matchAll(/!\[[^\]]*\]\(([^)]+)\)/g)) {
-      if (src.startsWith('/') && !fs.existsSync(path.join(ROOT, 'public', src))) error(`body image ${src} does not exist`)
-    }
-
-    errors += problems.filter(([kind]) => kind === '✗').length
-    warnings += problems.filter(([kind]) => kind === '!').length
-    console.log(`${problems.length ? (problems.some(([k]) => k === '✗') ? '✗' : '!') : '✓'} ${page.slug}`)
-    for (const [kind, message] of problems) console.log(`    ${kind} ${message}`)
-  }
-  console.log(`\n${ds.length} page(s): ${errors} error(s), ${warnings} warning(s). Judgment criteria still need a read: see the rubric.`)
-  if (errors) process.exitCode = 1
-}
-
 // ---------------------------------------------------------------- main
 
 async function main() {
@@ -743,7 +665,8 @@ async function main() {
   }
 
   if (flag('check')) {
-    checkPages(only.length ? pages.filter((p) => only.includes(p.slug)) : pages)
+    // Same checks CI runs on every pull request: scripts/projects/check-pages.js.
+    process.exitCode = require('./check-pages').run(only)
     return
   }
 
