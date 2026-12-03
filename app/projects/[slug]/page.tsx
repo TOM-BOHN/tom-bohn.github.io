@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { figureHtml, getProjectPage, getProjectPages } from '@/lib/projectPages'
 import { getProjects } from '@/lib/projects'
+import { relatedProjects } from '@/lib/relatedProjects'
 import { projectStatusLabel } from '@/lib/projectStatus'
 import { PageShell } from '@/components/PageShell'
 import { PageHeader } from '@/components/PageHeader'
@@ -44,8 +45,12 @@ export default async function ProjectDetailPage({ params }: { params: Params }) 
 
   const theme = projects.themes.find((t) => t.id === page.theme)
   const period = formatPeriod(page.start, page.end)
-  // Other case studies in the same theme, so a reader can keep going without the index.
-  const siblings = allPages.filter((other) => other.theme === page.theme && other.slug !== page.slug)
+  // The most similar case studies (TF-IDF over title, summary, stack and body), so a reader can keep
+  // going without the index. Pages already linked under "On this site" are left out.
+  const linkedSlugs = page.related
+    .map((link) => link.href.match(/^\/projects\/([^/]+)\/?$/)?.[1])
+    .filter((slug): slug is string => Boolean(slug))
+  const siblings = relatedProjects(page, allPages, { limit: 5, exclude: linkedSlugs })
   const gallery = page.archive.filter((asset) => asset.src !== page.hero)
 
   const facts: { label: string; value: string }[] = [
@@ -131,7 +136,7 @@ export default async function ProjectDetailPage({ params }: { params: Params }) 
             {siblings.length > 0 && (
               <nav className="glass-card rounded-xl p-5" aria-labelledby="siblings-heading">
                 <h2 id="siblings-heading" className="font-mono text-xs uppercase tracking-wider text-text-secondary mb-3">
-                  More in {theme?.title ?? 'this theme'}
+                  Related projects
                 </h2>
                 <ul className="space-y-3 text-sm">
                   {siblings.map((other) => (
