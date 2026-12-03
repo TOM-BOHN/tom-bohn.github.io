@@ -19,3 +19,18 @@ export function formatContentDate(
     timeZone: 'UTC',
   })
 }
+
+/** "Oct 2023" from `YYYY-MM` or `YYYY-MM-DD` (UTC, like formatContentDate). */
+export function formatContentMonth(value?: string): string | undefined {
+  if (!value) return undefined
+  const normalized = /^\d{4}-\d{2}$/.test(value) ? `${value}-01` : value
+  const parsed = new Date(normalized)
+  if (Number.isNaN(parsed.getTime())) return value
+  return parsed.toLocaleDateString('en-US', { year: 'numeric', month: 'short', timeZone: 'UTC' })
+}
+
+/** "Oct 2023 – Present", "Aug 2026 – Nov 2026", or undefined when there's no start. */
+export function formatPeriod(start?: string, end?: string): string | undefined {
+  if (!start) return undefined
+  return `${formatContentMonth(start)} – ${end ? formatContentMonth(end) : 'Present'}`
+}

@@ -1,7 +1,14 @@
 import Link from 'next/link'
 import { FaGithub, FaLinkedin, FaEnvelope, FaRss } from 'react-icons/fa'
 import { SiMedium } from 'react-icons/si'
-import { SITE } from '@/lib/site'
+import { RSS_PATH, SITE } from '@/lib/site'
+import { SmartLink } from '@/components/ui/SmartLink'
+
+const SOCIAL = [
+  { href: SITE.linkedinUrl, label: 'LinkedIn', Icon: FaLinkedin },
+  { href: SITE.mediumUrl, label: 'Medium', Icon: SiMedium },
+  { href: SITE.githubUrl, label: 'GitHub', Icon: FaGithub },
+]
 
 export function Footer() {
   const currentYear = new Date().getFullYear()
@@ -13,41 +20,20 @@ export function Footer() {
           {/* First row: Icons centered */}
           <div className="flex items-center justify-center gap-6 mb-4">
             <Link
-              href="/contact"
+              href="/contact/"
               className="text-text-secondary hover:text-accent-orange transition-colors"
               aria-label="Contact"
             >
               <FaEnvelope className="w-5 h-5" aria-hidden="true" />
             </Link>
+            {SOCIAL.map(({ href, label, Icon }) => (
+              <SmartLink key={label} href={href} className="text-text-secondary hover:text-accent-orange transition-colors">
+                <Icon className="w-5 h-5" aria-hidden="true" />
+                <span className="sr-only">{label}</span>
+              </SmartLink>
+            ))}
             <a
-              href={SITE.linkedinUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-text-secondary hover:text-accent-orange transition-colors"
-              aria-label="LinkedIn"
-            >
-              <FaLinkedin className="w-5 h-5" aria-hidden="true" />
-            </a>
-            <a
-              href={SITE.mediumUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-text-secondary hover:text-accent-orange transition-colors"
-              aria-label="Medium"
-            >
-              <SiMedium className="w-5 h-5" aria-hidden="true" />
-            </a>
-            <a
-              href={SITE.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-text-secondary hover:text-accent-orange transition-colors"
-              aria-label="GitHub"
-            >
-              <FaGithub className="w-5 h-5" aria-hidden="true" />
-            </a>
-            <a
-              href="/feed.xml"
+              href={RSS_PATH}
               className="text-text-secondary hover:text-accent-orange transition-colors"
               aria-label="Blog RSS feed"
             >

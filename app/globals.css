@@ -1053,6 +1053,15 @@ html[data-theme="xanga"] body ::-webkit-scrollbar-thumb:hover {
   display: block;
 }
 
+/* The page's lead figure sits flush with the top of the body column. */
+.project-figure-hero {
+  margin: 0 0 2rem;
+}
+
+.project-figure-hero img {
+  max-height: 30rem;
+}
+
 /* Project pages: sources with original + archived copy. */
 .source-list {
   display: grid;

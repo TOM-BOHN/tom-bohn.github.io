@@ -1,55 +1,51 @@
 'use client'
 
-import { useState } from 'react'
 import { FaCheck, FaLink, FaShareAlt } from 'react-icons/fa'
+import { secondaryButtonClass } from '@/components/ui/buttonStyles'
+import { useCopyToClipboard } from '@/lib/useCopyToClipboard'
 
+/**
+ * Opens the native share sheet where there is one; otherwise copies the
+ * post's link. The outcome is announced through a status message, so screen
+ * reader users hear "Link copied" (or that copying is blocked).
+ */
 export function ShareButton({ title }: { title: string }) {
-  const [copied, setCopied] = useState(false)
-
-  const getUrl = () => (typeof window !== 'undefined' ? window.location.href : '')
+  const { status, copy } = useCopyToClipboard(2000)
 
   const handleShare = async () => {
-    const url = getUrl()
-
-    if (typeof navigator !== 'undefined' && navigator.share) {
+    const url = window.location.href
+    if (navigator.share) {
       try {
         await navigator.share({ title, url })
         return
-      } catch {
-        // User cancelled the native share sheet, or it's unsupported for this
-        // context - fall back to copying the link instead.
+      } catch (error) {
+        // Cancelling the share sheet is not a failure; don't fall back to copying.
+        if (error instanceof DOMException && error.name === 'AbortError') return
       }
     }
-
-    try {
-      await navigator.clipboard.writeText(url)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    } catch (err) {
-      console.error('Failed to copy link:', err)
-    }
+    await copy(url)
   }
 
   return (
-    <button
-      type="button"
-      onClick={handleShare}
-      className="inline-flex h-9 items-center gap-2 px-3 whitespace-nowrap bg-btn-secondary text-btn-secondary-text border border-btn-secondary-border rounded-sm hover:bg-btn-secondary-hover hover:text-btn-secondary-hover-text hover:border-btn-secondary-hover transition-colors text-sm font-semibold"
-      title="Share this post"
-      aria-label="Share this post"
-    >
-      {copied ? (
-        <>
-          <FaCheck className="w-4 h-4" />
-          Link copied!
-        </>
-      ) : (
-        <>
-          <FaShareAlt className="w-4 h-4 hidden sm:block" />
-          <FaLink className="w-4 h-4 sm:hidden" />
-          Share
-        </>
-      )}
-    </button>
+    <>
+      <button type="button" onClick={handleShare} className={secondaryButtonClass}>
+        {status === 'copied' ? (
+          <>
+            <FaCheck className="w-4 h-4" aria-hidden="true" />
+            Link copied
+          </>
+        ) : (
+          <>
+            <FaShareAlt className="w-4 h-4 hidden sm:block" aria-hidden="true" />
+            <FaLink className="w-4 h-4 sm:hidden" aria-hidden="true" />
+            Share<span className="sr-only"> this post</span>
+          </>
+        )}
+      </button>
+      <span role="status" className={status === 'failed' ? 'text-sm text-text-secondary' : 'sr-only'}>
+        {status === 'copied' && 'Link to this post copied to clipboard.'}
+        {status === 'failed' && 'Copy is blocked in this browser. Copy the address bar instead.'}
+      </span>
+    </>
   )
 }

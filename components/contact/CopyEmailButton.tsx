@@ -1,38 +1,21 @@
 'use client'
 
-import { useEffect, useState } from 'react'
 import { FaCheck, FaCopy } from 'react-icons/fa'
 import { secondaryButtonClass } from '@/components/ui/buttonStyles'
-
-type Status = 'idle' | 'copied' | 'failed'
+import { useCopyToClipboard } from '@/lib/useCopyToClipboard'
 
 /**
  * Copies the address and announces the result to screen readers. If the
  * Clipboard API is blocked, it says so, so the visitor knows to copy by hand.
  */
 export function CopyEmailButton({ email }: { email: string }) {
-  const [status, setStatus] = useState<Status>('idle')
-
-  useEffect(() => {
-    if (status === 'idle') return
-    const timer = setTimeout(() => setStatus('idle'), 2500)
-    return () => clearTimeout(timer)
-  }, [status])
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(email)
-      setStatus('copied')
-    } catch {
-      setStatus('failed')
-    }
-  }
+  const { status, copy } = useCopyToClipboard()
 
   return (
     <>
       <button
         type="button"
-        onClick={copy}
+        onClick={() => copy(email)}
         className={secondaryButtonClass}
       >
         {status === 'copied' ? (

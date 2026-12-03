@@ -8,6 +8,7 @@ import { ScrollReveal } from '@/components/ScrollReveal'
 import { AboutJumpBar } from '@/components/about/AboutJumpBar'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { KeyIcon, MailIcon } from '@/components/ui/icons'
+import { SmartLink } from '@/components/ui/SmartLink'
 import { SITE, VIP_MAILTO, pageMetadata } from '@/lib/site'
 
 export const metadata: Metadata = pageMetadata({
@@ -55,13 +56,14 @@ const DRIVERS: EmojiItem[] = [
   { emoji: '💼', label: 'Making Impact', body: 'Contributing to projects that improve decisions, outcomes, and the effectiveness of data-driven organizations.' },
 ]
 
-const EXPERTISE: EmojiItem[] = [
-  { emoji: '🤖', label: 'AI & Machine Learning', body: 'Large Language Models (LLM), Prompt Engineering, GenAI, Agentforce, Metadata AI, Model Interpretability' },
-  { emoji: '📊', label: 'Data Management & Analytics', body: 'Data Management Maturity (DMM), Data Governance, Data Architecture, Metadata Management, Data Quality, dbt, Spark, Trino, Snowflake, Data Warehousing, ETL/ELT Pipelines' },
-  { emoji: '☁️', label: 'Salesforce Platform', body: 'Sales Cloud, Service Cloud, CRM Analytics (Einstein Analytics), Platform Development, Apex, Lightning Web Components, Flows, Salesforce DX, Integration Patterns' },
-  { emoji: '📈', label: 'Data Visualization & BI', body: 'Tableau, Qlikview, MicroStrategy, Business Intelligence, Dashboard Design, Analytics Strategy' },
-  { emoji: '💻', label: 'Programming & Languages', body: 'Python, R, SQL (PostgreSQL, Teradata, Oracle, HiveQL, SOQL), JavaScript, TypeScript, Bash, Java, C++' },
-  { emoji: '⚙️', label: 'Product & Process', body: 'Product Strategy, Program Management, Solution Architecture, SDLC, Agile Methodologies, Change Management, Organizational Transformation' },
+/** Skills per area; parenthesised groups like "SQL (PostgreSQL, …)" stay one skill. */
+const EXPERTISE: { emoji: string; label: string; skills: string[] }[] = [
+  { emoji: '🤖', label: 'AI & Machine Learning', skills: ['Large Language Models (LLM)', 'Prompt Engineering', 'GenAI', 'Agentforce', 'Metadata AI', 'Model Interpretability'] },
+  { emoji: '📊', label: 'Data Management & Analytics', skills: ['Data Management Maturity (DMM)', 'Data Governance', 'Data Architecture', 'Metadata Management', 'Data Quality', 'dbt', 'Spark', 'Trino', 'Snowflake', 'Data Warehousing', 'ETL/ELT Pipelines'] },
+  { emoji: '☁️', label: 'Salesforce Platform', skills: ['Sales Cloud', 'Service Cloud', 'CRM Analytics (Einstein Analytics)', 'Platform Development', 'Apex', 'Lightning Web Components', 'Flows', 'Salesforce DX', 'Integration Patterns'] },
+  { emoji: '📈', label: 'Data Visualization & BI', skills: ['Tableau', 'Qlikview', 'MicroStrategy', 'Business Intelligence', 'Dashboard Design', 'Analytics Strategy'] },
+  { emoji: '💻', label: 'Programming & Languages', skills: ['Python', 'R', 'SQL (PostgreSQL, Teradata, Oracle, HiveQL, SOQL)', 'JavaScript', 'TypeScript', 'Bash', 'Java', 'C++'] },
+  { emoji: '⚙️', label: 'Product & Process', skills: ['Product Strategy', 'Program Management', 'Solution Architecture', 'SDLC', 'Agile Methodologies', 'Change Management', 'Organizational Transformation'] },
 ]
 
 function EmojiList({ items }: { items: EmojiItem[] }) {
@@ -199,7 +201,26 @@ export default function About() {
             <ScrollReveal>
             <section id="expertise" className={`mb-10 ${SCROLL_MT}`}>
               <h3 className={SUBHEAD_CLASS}>Technical expertise</h3>
-              <EmojiList items={EXPERTISE} />
+              <ul className="space-y-5">
+                {EXPERTISE.map((area) => (
+                  <li key={area.label}>
+                    <p className="flex items-center gap-2 font-semibold text-text-primary">
+                      <span aria-hidden="true">{area.emoji}</span>
+                      {area.label}
+                    </p>
+                    <ul className="mt-2 flex flex-wrap gap-2" aria-label={`${area.label} skills`}>
+                      {area.skills.map((skill) => (
+                        <li
+                          key={skill}
+                          className="rounded-full border border-border px-3 py-1 text-sm leading-snug text-text-secondary"
+                        >
+                          {skill}
+                        </li>
+                      ))}
+                    </ul>
+                  </li>
+                ))}
+              </ul>
             </section>
             </ScrollReveal>
 
@@ -212,14 +233,9 @@ export default function About() {
                 <p>
                   This site is two things at once: my bio, and a working sample of how I build software.
                   I design it myself, build it with AI coding agents, and keep the full source public on{' '}
-                  <a
-                    href={SITE.repoUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={LINK_CLASS}
-                  >
+                  <SmartLink href={SITE.repoUrl} className={LINK_CLASS}>
                     GitHub
-                  </a>.
+                  </SmartLink>.
                 </p>
 
                 <div id="site-stack" className={SCROLL_MT}>

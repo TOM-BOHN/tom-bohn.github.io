@@ -1,5 +1,7 @@
 'use client'
 
+import { NewTabHint } from '@/components/ui/icons'
+
 interface LearnMoreSectionProps {
   isExpanded: boolean
   onToggle: () => void
@@ -9,16 +11,18 @@ export function LearnMoreSection({ isExpanded, onToggle }: LearnMoreSectionProps
   return (
     <div className="border border-border rounded-lg bg-bg-secondary mb-4 overflow-hidden">
       <button
+        type="button"
         onClick={onToggle}
+        aria-expanded={isExpanded}
+        aria-controls="v2mom-learn-more"
         className="w-full px-4 py-2 flex items-center justify-between hover:bg-bg-primary transition-colors text-left"
-        aria-label={isExpanded ? 'Collapse learn more' : 'Expand learn more'}
       >
         <span className="text-sm font-medium text-text-secondary">
-          {isExpanded ? '▼' : '▶'} Learn More About V2MOM
+          <span aria-hidden="true">{isExpanded ? '▼' : '▶'}</span> What is a V2MOM?
         </span>
       </button>
       {isExpanded && (
-        <div className="px-4 pb-4 pt-2 border-t border-border/60">
+        <div id="v2mom-learn-more" className="px-4 pb-4 pt-2 border-t border-border/60">
           <div className="space-y-3 text-sm text-text-secondary">
             <p>
               <strong className="text-text-primary">V2MOM</strong> stands for{' '}
@@ -56,6 +60,7 @@ export function LearnMoreSection({ isExpanded, onToggle }: LearnMoreSectionProps
                     className="text-link hover:text-link-hover underline"
                   >
                     Quip V2MOM Template
+                    <NewTabHint />
                   </a>
                 </li>
                 <li>
@@ -66,6 +71,7 @@ export function LearnMoreSection({ isExpanded, onToggle }: LearnMoreSectionProps
                     className="text-link hover:text-link-hover underline"
                   >
                     Salesforce Labs V2MOM GitHub
+                    <NewTabHint />
                   </a>
                 </li>
                 <li>
@@ -76,6 +82,7 @@ export function LearnMoreSection({ isExpanded, onToggle }: LearnMoreSectionProps
                     className="text-link hover:text-link-hover underline"
                   >
                     How to Create Alignment Within Your Company
+                    <NewTabHint />
                   </a>
                 </li>
               </ul>

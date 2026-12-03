@@ -12,6 +12,8 @@ export const SITE = {
   githubUrl: 'https://github.com/TOM-BOHN',
   mediumUrl: 'https://medium.com/@ThomasLBohn',
   repoUrl: 'https://github.com/TOM-BOHN/tom-bohn.github.io',
+  /** Where visitors report a broken link or bug on this site. */
+  issuesUrl: 'https://github.com/TOM-BOHN/tom-bohn.github.io/issues/new',
 } as const
 
 export function mailto(subject?: string): string {
@@ -30,13 +32,35 @@ export const OG_IMAGE = {
   alt: 'Thomas Bohn - Product Manager & Software Designer',
 }
 
+type MetadataImage = { url: string; width?: number; height?: number; alt?: string }
+
 /**
  * Per-page metadata with its own canonical URL. Next.js replaces `alternates`
  * wholesale per page, so the RSS link is repeated here; without a per-page
  * canonical every page would inherit the home page's.
+ *
+ * Detail pages pass `image` (their own hero) and `type: 'article'`; without
+ * an image the shared OG card is used.
  */
-export function pageMetadata({ title, description, path }: { title?: string; description: string; path: string }) {
+export function pageMetadata({
+  title,
+  description,
+  path,
+  image,
+  type = 'website',
+  publishedTime,
+  tags,
+}: {
+  title?: string
+  description: string
+  path: string
+  image?: MetadataImage
+  type?: 'website' | 'article'
+  publishedTime?: string
+  tags?: string[]
+}) {
   const fullTitle = title ? `${SITE.name} - ${title}` : SITE.name
+  const images = [image ?? OG_IMAGE]
   return {
     ...(title ? { title } : {}),
     description,
@@ -45,7 +69,29 @@ export function pageMetadata({ title, description, path }: { title?: string; des
       types: { 'application/rss+xml': [{ url: RSS_PATH, title: `${SITE.name} – Blog` }] },
     },
     // openGraph/twitter also replace the layout's objects wholesale, so restate the shared image.
-    openGraph: { type: 'website', siteName: SITE.name, title: fullTitle, description, url: path, images: [OG_IMAGE] },
-    twitter: { card: 'summary_large_image', title: fullTitle, description, images: [OG_IMAGE.url] },
+    openGraph: {
+      type,
+      siteName: SITE.name,
+      title: fullTitle,
+      description,
+      url: path,
+      images,
+      ...(type === 'article' ? { publishedTime, tags, authors: [SITE.url] } : {}),
+    },
+    twitter: { card: 'summary_large_image', title: fullTitle, description, images: images.map((i) => i.url) },
   }
+}
+
+/** schema.org Person for the site owner, shared by the site-wide and article JSON-LD. */
+export const PERSON_JSON_LD = {
+  '@type': 'Person',
+  name: SITE.name,
+  url: SITE.url,
+  jobTitle: 'Product Manager & Software Designer',
+  sameAs: [SITE.linkedinUrl, SITE.githubUrl, SITE.mediumUrl],
+} as const
+
+/** Absolute URL for a site path (JSON-LD needs absolute URLs). */
+export function absoluteUrl(path: string): string {
+  return /^https?:/.test(path) ? path : `${SITE.url}${path.startsWith('/') ? '' : '/'}${path}`
 }

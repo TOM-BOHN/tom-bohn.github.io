@@ -40,6 +40,28 @@ export function KeyIcon({ className = 'w-5 h-5' }: IconProps) {
   )
 }
 
+export function LockOpenIcon({ className = 'w-7 h-7' }: IconProps) {
+  return <Stroke className={className} d="M8 11V7a4 4 0 117.75-1.4M6 21h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm6-5v2" />
+}
+
+export function LockIcon({ className = 'w-7 h-7' }: IconProps) {
+  return <Stroke className={className} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+}
+
+export function CodeIcon({ className = 'w-7 h-7' }: IconProps) {
+  return <Stroke className={className} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+}
+
+/** Arrow leaving a box: an external link. */
+export function ExternalIcon({ className = 'h-3.5 w-3.5' }: IconProps) {
+  return <Stroke className={className} d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5" />
+}
+
+/** Archive box: a saved copy (Internet Archive). */
+export function ArchiveIcon({ className = 'h-3.5 w-3.5' }: IconProps) {
+  return <Stroke className={className} d="M4 7h16M5 7l1 12a1 1 0 001 1h10a1 1 0 001-1l1-12M9 11h6M6 4h12l2 3H4l2-3z" />
+}
+
 /** Screen-reader hint for links that open in a new tab. */
 export function NewTabHint() {
   return <span className="sr-only"> (opens in a new tab)</span>

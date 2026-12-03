@@ -2,6 +2,7 @@
   "themes": [
     {
       "id": "data-management-best-practices",
+      "draft": true,
       "title": "Data Management Best Practices",
       "description": "Comprehensive framework for establishing data governance, quality standards, and management processes across organizations. This project focuses on creating scalable, repeatable patterns for data stewardship.",
       "artifacts": [
@@ -40,6 +41,7 @@
     },
     {
       "id": "data-science",
+      "draft": true,
       "title": "Data Science",
       "description": "Advanced analytics and machine learning projects focused on extracting insights from complex datasets. Includes predictive modeling, statistical analysis, and data visualization initiatives.",
       "artifacts": [
@@ -77,6 +79,7 @@
     },
     {
       "id": "agentic-workflow",
+      "draft": true,
       "title": "Agentic Workflow",
       "description": "Design and implementation of autonomous agent systems for automating complex workflows. Focus on multi-agent coordination, task orchestration, and intelligent decision-making.",
       "artifacts": [

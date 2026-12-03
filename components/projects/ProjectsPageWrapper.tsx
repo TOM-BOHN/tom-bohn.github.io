@@ -1,40 +1,24 @@
 'use client'
 
-import { useState } from 'react'
-import type { ProjectPageCard, ProjectTheme } from '@/lib/projects'
-import { ProjectsSection } from './ProjectsSection'
+import { useMemo } from 'react'
+import type { ProjectPageCard, ProjectTheme as ProjectThemeData } from '@/lib/projects'
+import { useExpandedSet } from '@/lib/useExpandedSet'
+import { ProjectTheme } from './ProjectTheme'
 import { ExpandCollapseControls } from '@/components/ExpandCollapseControls'
 import { PageShell } from '@/components/PageShell'
 import { PageHeader } from '@/components/PageHeader'
 import { ScrollReveal } from '@/components/ScrollReveal'
+import { EmptyState } from '@/components/ui/EmptyState'
 
 interface ProjectsPageWrapperProps {
-  themes: ProjectTheme[]
+  themes: ProjectThemeData[]
   pagesByTheme: Record<string, ProjectPageCard[]>
 }
 
 export function ProjectsPageWrapper({ themes, pagesByTheme }: ProjectsPageWrapperProps) {
-  const [expandedThemes, setExpandedThemes] = useState<Set<string>>(new Set())
-
-  const toggleTheme = (id: string) => {
-    setExpandedThemes((prev) => {
-      const next = new Set(prev)
-      if (next.has(id)) {
-        next.delete(id)
-      } else {
-        next.add(id)
-      }
-      return next
-    })
-  }
-
-  const expandAll = () => {
-    setExpandedThemes(new Set(themes.map((t) => t.id)))
-  }
-
-  const collapseAll = () => {
-    setExpandedThemes(new Set())
-  }
+  const themeIds = useMemo(() => themes.map((theme) => theme.id), [themes])
+  // Open by default: the project pages are the point of the page.
+  const { isExpanded, toggle, expandAll, collapseAll } = useExpandedSet(themeIds, true)
 
   return (
     <PageShell>
@@ -42,19 +26,35 @@ export function ProjectsPageWrapper({ themes, pagesByTheme }: ProjectsPageWrappe
         title="PROJECTS"
         spacing="compact"
         actions={
-          <ExpandCollapseControls onExpandAll={expandAll} onCollapseAll={collapseAll} />
+          themes.length > 1 && (
+            <ExpandCollapseControls
+              onExpandAll={expandAll}
+              onCollapseAll={collapseAll}
+              expandLabel="Expand all themes"
+              collapseLabel="Collapse all themes"
+            />
+          )
         }
-        description="My work, organized by theme from data management to agentic workflows. Each theme gathers its deliverables, artifacts, examples, and phases, so you can see the finished work and how it came together."
+        description="Products I've led, grouped by theme. Each project page covers the problem, how the product works, my role, and the public sources it's based on, with archived copies in case the originals move."
       />
 
-      <ScrollReveal>
-        <ProjectsSection
-          themes={themes}
-          pagesByTheme={pagesByTheme}
-          expandedThemes={expandedThemes}
-          onToggleTheme={toggleTheme}
-        />
-      </ScrollReveal>
+      {themes.length === 0 ? (
+        <EmptyState title="No projects listed yet." />
+      ) : (
+        <ScrollReveal>
+          <div className="flex flex-col gap-5">
+            {themes.map((theme) => (
+              <ProjectTheme
+                key={theme.id}
+                theme={theme}
+                pages={pagesByTheme[theme.id] || []}
+                isExpanded={isExpanded(theme.id)}
+                onToggle={() => toggle(theme.id)}
+              />
+            ))}
+          </div>
+        </ScrollReveal>
+      )}
     </PageShell>
   )
 }
