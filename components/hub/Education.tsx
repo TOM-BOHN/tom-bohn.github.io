@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import Link from 'next/link'
 import type { EducationEntry } from '@/lib/hub'
 import { CollapsiblePanel } from '@/components/ui/CollapsiblePanel'
 
@@ -64,6 +65,13 @@ export function EducationCard({
               </li>
             ))}
           </ul>
+        </Detail>
+      )}
+      {entry.projectsHref && (
+        <Detail label="Projects">
+          <Link href={entry.projectsHref} className="text-accent hover:underline">
+            Read the write-ups of my course projects
+          </Link>
         </Detail>
       )}
       {hasItems(entry.activities) && <Detail label="Activities and societies">{entry.activities!.join(', ')}</Detail>}

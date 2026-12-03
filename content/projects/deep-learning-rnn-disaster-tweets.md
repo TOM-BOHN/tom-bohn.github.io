@@ -1,0 +1,64 @@
+---
+title: Spotting Real Disasters in Tweets with an LSTM
+summary: 'A bidirectional LSTM with GloVe embeddings that sorts tweets about real disasters from ones that only sound like it, reaching 80.6% validation accuracy and 83% recall on disaster tweets.'
+theme: data-science
+status: completed
+role: 'Sole author: data preparation, modeling, and write-up'
+repo: TOM-BOHN/MsDS-deep-learing-rnn-disaster-tweets
+start: 2025-09
+end: 2025-09
+stack:
+  - Python
+  - TensorFlow
+  - Keras
+  - LSTM
+  - GloVe
+  - NLTK
+  - Kaggle
+hero: /images/projects/deep-learning-rnn-disaster-tweets/deep-learing-rnn-disaster-tweets-c39-3.png
+heroAlt: 'Words per tweet for disaster and non-disaster tweets: both classes mostly 10 to 20 words'
+notebookFigures:
+  - id: deep-learing-rnn-disaster-tweets-c39-3
+    alt: 'Words per tweet for disaster and non-disaster tweets: both classes mostly 10 to 20 words'
+  - id: deep-learing-rnn-disaster-tweets-c94-1
+    alt: Training and validation accuracy and loss by epoch for the final dual-BiLSTM model
+links:
+  - label: MsDS-deep-learing-rnn-disaster-tweets on GitHub
+    url: 'https://github.com/TOM-BOHN/MsDS-deep-learing-rnn-disaster-tweets'
+  - label: 'Notebook: deep-learing-rnn-disaster-tweets.ipynb'
+    url: 'https://github.com/TOM-BOHN/MsDS-deep-learing-rnn-disaster-tweets/blob/main/deep-learing-rnn-disaster-tweets.ipynb'
+  - label: Natural Language Processing with Disaster Tweets (competition)
+    url: 'https://www.kaggle.com/competitions/nlp-getting-started'
+  - label: 'GloVe: Global Vectors for Word Representation'
+    url: 'https://nlp.stanford.edu/projects/glove/'
+related:
+  - label: MS in Computer Science on the Learning page
+    href: /certifications/#education
+---
+
+## What it is
+
+A recurrent neural network that reads a tweet and predicts whether it's about a real disaster. "The sky is ablaze" might be a sunset or a wildfire; the model has to tell the difference from the words alone.
+
+## Why it matters
+
+People report emergencies on social media as they happen, so relief organizations and newsrooms want to monitor those posts automatically. The hard part is that disaster words are also everyday metaphors. A useful filter has to catch real events without drowning responders in false alarms.
+
+## How it works
+
+- **Data:** 7,613 hand-labeled training tweets (about 57% not a disaster, 43% disaster) and 3,263 test tweets from the Kaggle competition. Both classes look alike on the surface, mostly 50 to 150 characters and 10 to 20 words.
+- **Light-touch cleaning** that keeps context: normalizing text without stripping the cues that carry meaning.
+- **Pretrained GloVe word embeddings** to turn words into vectors that already encode meaning.
+- **Two models:** a baseline with one bidirectional LSTM layer, and an improved model with two stacked bidirectional LSTMs, batch normalization, L1/L2 regularization, and frozen embeddings to curb overfitting.
+- I also packaged the reusable EDA and text-processing helpers as a small Python module (`nlp_utils`) in the repo.
+
+## Results
+
+| Model | Validation accuracy | Precision | Recall | F1 | Kaggle public score |
+|---|---|---|---|---|---|
+| Baseline (single BiLSTM) | 80.1% | 66.8% | 83.7% | 0.743 | 0.795 |
+| **Improved (dual BiLSTM)** | **80.6%** | **69.1%** | **82.8%** | **0.753** | **0.801** |
+
+![Training and validation accuracy and loss by epoch for the final dual-BiLSTM model](/images/projects/deep-learning-rnn-disaster-tweets/deep-learing-rnn-disaster-tweets-c94-1.png)
+
+The regularized dual-LSTM model won on accuracy, precision, and F1. Its recall on disaster tweets (83%) matters most here: missing a real emergency costs more than a false alarm, so the model suits a human-in-the-loop monitoring tool that surfaces likely disasters for a person to confirm.

@@ -63,6 +63,8 @@ export interface EducationEntry {
   specializations?: string[]
   /** Graduate certificates earned alongside the degree. */
   certificates?: EducationCertificate[]
+  /** On-site page listing projects from this degree, e.g. "/projects/#data-science". */
+  projectsHref?: string
 }
 
 export interface EducationCertificate {

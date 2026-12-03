@@ -14,6 +14,11 @@ const PUBLISHERS: Record<string, string> = {
   'medium.com': 'Medium',
   'salesforce.com': 'Salesforce',
   'salesforce.vidyard.com': 'Salesforce Video',
+  'github.com': 'GitHub',
+  'kaggle.com': 'Kaggle',
+  'docs.google.com': 'Google Slides',
+  'jmcauley.ucsd.edu': 'UC San Diego',
+  'arxiv.org': 'arXiv',
 }
 
 export function hostOf(url: string): string {

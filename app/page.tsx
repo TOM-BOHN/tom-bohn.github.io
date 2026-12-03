@@ -4,6 +4,7 @@ import { FaGithub, FaMedium } from 'react-icons/fa'
 import mediumHomepage from '@/data/medium-homepage.json'
 import featuredRepos from '@/data/featured-repos.json'
 import { getBlogPosts } from '@/lib/blog'
+import { getProjectPages } from '@/lib/projectPages'
 import { SITE, VIP_MAILTO, pageMetadata } from '@/lib/site'
 import { RoleTypewriter } from '@/components/RoleTypewriter'
 import { PageShell } from '@/components/PageShell'
@@ -34,8 +35,12 @@ export default async function Home() {
     label: article.title,
   }))
   const mediumProfileUrl = mediumHomepage.profileUrl || SITE.mediumUrl
+  // Featured repos link to their project write-up when one exists, the same way.
+  const pageByRepo = new Map(
+    (await getProjectPages()).filter((page) => page.repo).map((page) => [page.repo!.toLowerCase(), `/projects/${page.slug}/`]),
+  )
   const repos: WorkCardItem[] = featuredRepos.repos.map((repo) => ({
-    href: repo.url,
+    href: pageByRepo.get(repo.url.replace('https://github.com/', '').toLowerCase()) ?? repo.url,
     label: repo.title,
     hint: repo.description,
   }))
@@ -116,7 +121,7 @@ export default async function Home() {
               icon={<FaGithub className="w-8 h-8 text-white" aria-hidden="true" />}
               iconTone="dark"
               title="GitHub"
-              blurb="Deep learning projects from my MS in Computer Science, prototypes, and the full source of this site."
+              blurb="Data science and deep learning projects from my MS in Computer Science, each with a project write-up here, plus prototypes and the full source of this site."
               listLabel="Featured repos"
               items={repos}
               emptyItem={{ href: SITE.githubUrl, label: 'Browse repositories on GitHub' }}

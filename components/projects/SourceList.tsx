@@ -11,8 +11,9 @@ export function SourceList({ links }: { links: ProjectLink[] }) {
         Sources
       </h2>
       <p className="text-sm text-text-secondary mb-5">
-        The public material this page is based on. Each source also has a saved copy on the Internet Archive, in
-        case the original changes or disappears.
+        The public material this page is based on.
+        {links.some((link) => link.archived) &&
+          ' Sources with an Archived button also have a saved copy on the Internet Archive, in case the original changes or disappears.'}
       </p>
       <ol className="source-list">
         {links.map((link) => {

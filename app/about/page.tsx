@@ -255,7 +255,8 @@ export default function About() {
                     </StackItem>
                     <StackItem label="December 2026">
                       Claude Code joined the workflow: a reworked Xanga layout, Hub, Links, and Learning opened to
-                      everyone, dark mode as the default, and this expanded write-up
+                      everyone, dark mode as the default, this expanded write-up, and a Data Science group of project pages
+                      generated from my MS repositories by a rerunnable capture script
                     </StackItem>
                   </ul>
                 </div>

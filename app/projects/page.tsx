@@ -9,7 +9,7 @@ export const metadata: Metadata = pageMetadata({
   title: 'Projects',
   path: '/projects/',
   description:
-    'Case studies of products Thomas Bohn has led at Salesforce, including the Customer Success Score, Technical Health Score, and Salesforce Health Insights, each with its public sources.',
+    'Case studies of products Thomas Bohn has led at Salesforce, including the Customer Success Score, Technical Health Score, and Salesforce Health Insights, plus data science and deep learning projects from his MS at CU Boulder, each with its sources.',
 })
 
 export default async function Projects() {

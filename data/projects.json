@@ -40,44 +40,6 @@
       ]
     },
     {
-      "id": "data-science",
-      "draft": true,
-      "title": "Data Science",
-      "description": "Advanced analytics and machine learning projects focused on extracting insights from complex datasets. Includes predictive modeling, statistical analysis, and data visualization initiatives.",
-      "artifacts": [
-        {
-          "id": "ds-1",
-          "title": "Predictive Model: Customer Churn",
-          "description": "Machine learning model for predicting customer churn with 85% accuracy",
-          "type": "artifact",
-          "url": "#",
-          "date": "2024-05-12"
-        },
-        {
-          "id": "ds-2",
-          "title": "Data Pipeline Architecture",
-          "description": "ETL pipeline design for real-time data processing",
-          "type": "deliverable",
-          "url": "#",
-          "date": "2024-06-01"
-        },
-        {
-          "id": "ds-3",
-          "title": "Exploratory Data Analysis",
-          "description": "Comprehensive EDA report with visualizations and key findings",
-          "type": "example",
-          "date": "2024-05-20"
-        },
-        {
-          "id": "ds-4",
-          "title": "Model Deployment Phase",
-          "description": "Production deployment and monitoring setup",
-          "type": "phase",
-          "date": "2024-06-15"
-        }
-      ]
-    },
-    {
       "id": "agentic-workflow",
       "draft": true,
       "title": "Agentic Workflow",
@@ -119,6 +81,12 @@
       "id": "customer-success-score",
       "title": "Customer Success Score",
       "description": "Salesforce's 0–100 measure of customer success across product adoption, customer expertise, and technical health, delivered to Success Plan customers. I led the Technical Health and Product Adoption Depth components.",
+      "artifacts": []
+    },
+    {
+      "id": "data-science",
+      "title": "Data Science",
+      "description": "Coursework projects from my MS in Computer Science at CU Boulder (2023–2026), including the Graduate Certificate in Data Science, from statistics in R to deep learning. Each page says what the project set out to answer, how the model works, and what it found, with the notebook and data sources linked.",
       "artifacts": []
     }
   ]

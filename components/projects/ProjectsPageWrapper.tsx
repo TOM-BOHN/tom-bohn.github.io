@@ -35,7 +35,7 @@ export function ProjectsPageWrapper({ themes, pagesByTheme }: ProjectsPageWrappe
             />
           )
         }
-        description="Products I've led, grouped by theme. Each project page covers the problem, how the product works, my role, and the public sources it's based on, with archived copies in case the originals move."
+        description="Products I've led at Salesforce and data science projects from my MS, grouped by theme. Each page covers the problem, how the work answers it, my role, and the sources behind it, with the code or archived copies one click away."
       />
 
       {themes.length === 0 ? (

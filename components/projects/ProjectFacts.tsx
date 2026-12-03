@@ -1,11 +1,18 @@
-/** Status / Period / Role / Theme facts, plus the Stack, for a project page. */
+import { FaGithub } from 'react-icons/fa'
+import { secondaryButtonClass } from '@/components/ui/buttonStyles'
+import { NewTabHint } from '@/components/ui/icons'
+
+/** Status / Period / Role / Theme facts, the Stack, and a link to the code, for a project page. */
 export function ProjectFacts({
   facts,
   stack,
+  repo,
   className = '',
 }: {
   facts: { label: string; value: string }[]
   stack: string[]
+  /** "owner/name" of the GitHub repository, when the project's code is public. */
+  repo?: string
   className?: string
 }) {
   return (
@@ -23,6 +30,18 @@ export function ProjectFacts({
           <h2 className="font-mono text-xs uppercase tracking-wider text-text-secondary mb-2">Stack</h2>
           <p className="text-sm text-text-primary leading-relaxed">{stack.join(', ')}</p>
         </div>
+      )}
+      {repo && (
+        <a
+          href={`https://github.com/${repo}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`${secondaryButtonClass} w-full justify-center`}
+        >
+          <FaGithub className="w-4 h-4" aria-hidden="true" />
+          View the code on GitHub
+          <NewTabHint />
+        </a>
       )}
     </div>
   )

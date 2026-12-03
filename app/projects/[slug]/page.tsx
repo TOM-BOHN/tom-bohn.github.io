@@ -52,6 +52,7 @@ export default async function ProjectDetailPage({ params }: { params: Params }) 
     { label: 'Status', value: projectStatusLabel(page.status) },
     ...(period ? [{ label: 'Period', value: period }] : []),
     ...(page.role ? [{ label: 'Role', value: page.role }] : []),
+    ...(page.course ? [{ label: 'Course', value: page.course }] : []),
     ...(theme ? [{ label: 'Theme', value: theme.title }] : []),
   ]
 
@@ -93,7 +94,7 @@ export default async function ProjectDetailPage({ params }: { params: Params }) 
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
           <div className="min-w-0">
             {/* On small screens the sidebar falls below the whole write-up, so show the key facts up front. */}
-            <ProjectFacts facts={facts} stack={page.stack} className="mb-8 lg:hidden" />
+            <ProjectFacts facts={facts} stack={page.stack} repo={page.repo} className="mb-8 lg:hidden" />
 
             {page.heroFigure ? (
               <div dangerouslySetInnerHTML={{ __html: figureHtml(page.heroFigure, { hero: true }) }} />
@@ -125,7 +126,7 @@ export default async function ProjectDetailPage({ params }: { params: Params }) 
           </div>
 
           <aside className="lg:sticky lg:top-24 self-start space-y-6 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:pr-1">
-            <ProjectFacts facts={facts} stack={page.stack} className="hidden lg:block" />
+            <ProjectFacts facts={facts} stack={page.stack} repo={page.repo} className="hidden lg:block" />
 
             {siblings.length > 0 && (
               <nav className="glass-card rounded-xl p-5" aria-labelledby="siblings-heading">
@@ -168,7 +169,8 @@ export default async function ProjectDetailPage({ params }: { params: Params }) 
                 href="#sources-heading"
                 className="block text-sm text-text-secondary hover:text-accent-orange transition-colors px-1"
               >
-                {page.links.length} external source{page.links.length === 1 ? '' : 's'}, with archived copies ↓
+                {page.links.length} external source{page.links.length === 1 ? '' : 's'}
+                {page.links.some((link) => link.archived) ? ', with archived copies' : ''} ↓
               </a>
             )}
           </aside>
