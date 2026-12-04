@@ -200,7 +200,7 @@ export default async function Home() {
               </div>
             </div>
 
-            {/* Behind the site: points to the About page's "About This Page" write-up */}
+            {/* Behind the site: points to the About page's "About This Page" write-up and the Release Notes */}
             <div className="glass-card rounded-xl p-8 border-l-4 border-l-accent-orange md:col-span-2">
               <IconHeading tone="orange" icon={<CodeIcon className="w-7 h-7 text-accent-orange" />}>
                 Behind This Site
@@ -210,10 +210,16 @@ export default async function Home() {
                 agents like Claude Code and Cursor, how CI/CD and Dependabot keep it current, the integrations behind
                 it, and how it has grown since January 2026.
               </p>
-              <Link href="/about/#about-this-page" className={textLinkClass}>
-                Read about this site
-                <ArrowRightIcon />
-              </Link>
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+                <Link href="/about/#about-this-page" className={textLinkClass}>
+                  Read about this site
+                  <ArrowRightIcon />
+                </Link>
+                <Link href="/releases/" className={textLinkClass}>
+                  See the release notes
+                  <ArrowRightIcon />
+                </Link>
+              </div>
             </div>
 
             {/* Theme modes: intro to Xanga mode + a switcher that also points at the header toggle */}
