@@ -49,7 +49,7 @@ function buildIdOf(out) {
 
 /** Scripts of the framework: its bundles, the React payload and the bundler's chunk list. */
 const FRAMEWORK_SCRIPT = /src="\/_next\/|__next_f|TURBOPACK/
-const SCRIPT_TAG = /<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi
+const SCRIPT_TAG = /<script\b([^>]*)>([\s\S]*?)<\/script[^>]*>/gi
 
 /** Drop the framework's script tags; repeated until stable, in case a removal joins the pieces of another. */
 function dropFrameworkScripts(html) {
