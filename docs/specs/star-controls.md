@@ -5,10 +5,11 @@ Status: **Phases 1–3 implemented** (random star field; ✨ star controls; Disc
 ## 1. Goal
 
 In the **dark** theme, visitors can tune the star background from a ✨ button
-next to the theme toggle: **brightness**, **twinkle speed**, **star size** and
-**color** (white → rainbow). If every slider is at its maximum, the site goes
-into **Disco mode**: a mirror ball drops from the header and throws colored
-light across the page. Pulling any slider back down ends the party.
+next to the theme toggle: **brightness**, **twinkle speed**, **star count**,
+**star size** and **color** (white → rainbow). Once the sliders together reach
+80% of their range, the site goes into **Disco mode**: a mirror ball drops
+from the header and throws colored light across the page. Pulling them back
+below 80% ends the party.
 A later phase adds a **DJ stand** pinned to the bottom of the screen, with a
 "Lights only" switch and its own SoundCloud Disco playlist (section 6b).
 
@@ -160,18 +161,21 @@ test carry over:
 
 Settings are defined in **one table**, and everything else is derived from
 it: slider UI, defaults, clamping, CSS variables, the "is default" check and
-the "is disco" check. Adding a fifth slider means adding one row.
+the "is disco" check. Adding a slider means adding one row (star count, the
+fifth, also needed generated CSS: see below).
 
 The table lives in `lib/starfieldModel.ts` (client-safe, no React, no DOM).
 Each row has `id`, `label`, `cssVar`, `min`/`max`/`step`, `default`, a
 read-out `unit` (`times` → "1.5×", `percent` → "40%") and an optional
-`attribute` (a data attribute on `<html>` while the setting is off its
-default, which switches on CSS that costs nothing at defaults):
+`attribute` (a data attribute on `<html>`, set to the setting's value while
+it's off its default, which switches on CSS that costs nothing at defaults
+or picks a generated level):
 
 | id | Label | CSS variable | Range | Default | Unit | Attribute |
 |----|-------|--------------|-------|---------|------|-----------|
 | brightness | Brightness | `--star-brightness` | 1–2 (step 0.25) | 1 | × | `data-star-glow` |
 | speed | Twinkle speed | `--star-speed` | 1–4 (step 0.5) | 1 | × | — |
+| count | Star count | `--star-count` (unused by CSS) | 0.5–2 (step 0.25) | 1 | × | `data-star-count` |
 | size | Star size | `--star-size` | 1–4 (step 0.5) | 1 | × | — |
 | color | Color | `--star-color` | 0–1 (step 0.2) | 0 | % | `data-star-color` |
 
@@ -181,7 +185,9 @@ Exports from the model (all pure functions, easy to check):
 - `DEFAULT_STARS`: built from the table
 - `normalizeStars(raw: unknown): StarSettings | null`: clamps, fills gaps,
   drops unknown keys (like `normalizeV2Me`); null for non-objects
-- `isDefaultStars(s)`; Phase 3 adds `isDisco(s)` (every setting at `max`)
+- `isDefaultStars(s)`, `starIntensity(s)` (each slider's share of its range,
+  averaged: 0 at all-min, 1 at all-max) and `isDisco(s)` (intensity at or
+  above `DISCO_THRESHOLD`, 0.8)
 - `starCssVars(s): Record<string, string>`: the variables to set on `<html>`
 - `starAttributes(s)` and `STAR_ATTRIBUTE_NAMES`, derived from the
   `attribute` column (Phase 4 adds `data-disco`)
@@ -194,6 +200,19 @@ and effect.
 Ranges start at today's value, because the sliders "change it away" from the
 current look. Speed max 4× means one fade every 2s, a long way below the 3
 flashes per second limit (section 7).
+
+**Star count** can't be a CSS variable: `nth-child` takes no `var()`. Its
+range lives in `data/starfield.json` (`count`), which both the table and the
+generator read. The generator makes `widest viewport's stars × count.max`
+stars (840) and, per screen width and count level, one
+`html[data-star-count="1.5"] .stars-bg > i:nth-child(n + K) { display: none }`
+rule (`html:not([data-star-count])` at the default). Stars are in random
+order, so any first N are an even spread. Hidden stars cost nothing; the
+extra 420 `<i></i>` elements add about 3 KB of HTML per page (a few bytes gzipped).
+
+**Disco threshold.** Defaults sit at 7%. 80% is reached by, for example,
+every slider one step below max, or four maxed and one left alone, so the
+party needs a deliberate push but not every slider pinned.
 
 ## 5. Architecture
 
@@ -280,7 +299,8 @@ localStorage 'starfield' ──useStoredJson──▶ useStarfield ──▶ Sta
 
 ### 6a. Mirror ball
 
-- **Trigger:** `isDisco(settings)` (every slider at its max), exposed as
+- **Trigger:** `isDisco(settings)` (the sliders together at 80% or more of
+  their range), exposed as
   `disco` by `useStarControls`. `StarfieldEffects` mounts
   `<DiscoBall show={disco} />` (dark theme only). A visually hidden
   `role="status"` region beside ✨ (always mounted, so the change is
@@ -323,7 +343,7 @@ localStorage 'starfield' ──useStoredJson──▶ useStarfield ──▶ Sta
 - **Layering:** stars (z 1) < ball and beams (z 5) < page content
   (z 10) < header (z 50). The ball hangs from under the header and sits
   behind text and cards, so it never hides content.
-- **Exit:** when any slider drops below max, the ball plays `disco-rise`, then it unmounts on `animationend` (`lib/usePresence.ts`,
+- **Exit:** when the sliders drop below the threshold, the ball plays `disco-rise`, then it unmounts on `animationend` (`lib/usePresence.ts`,
   which Phase 4's stand reuses). Under reduced motion it unmounts at once.
   Leaving the dark theme unmounts it with no exit animation.
 - **Never in the way:** `aria-hidden`, no pointer events, never covers the
@@ -432,8 +452,8 @@ allows it).
 
 **Accessibility:** audio that starts on its own must be easy to stop (WCAG
 1.4.2). The widget's pause button is always visible, and exiting Disco stops
-it. Autoplay only happens after the visitor has deliberately maxed all four
-sliders.
+it. Autoplay only happens after the visitor has deliberately pushed the
+sliders to Disco's 80% threshold.
 
 #### Gate
 
@@ -486,7 +506,7 @@ three places):**
   saved Disco restored on page load.
 - Under reduced motion the ball and stand disappear instantly instead of
   animating out.
-- No confirmation dialog: the reset is cheap to redo (four sliders) and
+- No confirmation dialog: the reset is cheap to redo (five sliders) and
   should be instant when it's needed.
 
 ## 7. Accessibility and safety
@@ -624,11 +644,11 @@ and DJ-stand call sites; Phase 2's single reset lives in `StarControls`.
 | Item | Notes / proposal |
 |------|------------------|
 | Brief default-star flash on load for visitors with custom settings | Same as theme today (applied after hydration). Optional: a tiny inline pre-paint script in `app/layout.tsx` (CSP already allows inline scripts) that reads `starfield` and sets the variables before first paint. Recommend: skip at first, add if noticeable. |
-| Disco trigger is hidden | That's the fun. Optional hint: the ✨ icon glows a little when three of four sliders are at max. |
+| Disco trigger is hidden | That's the fun. Optional hint: the ✨ icon glows a little as the sliders near the threshold. |
 | ✨ icon | Use an inline SVG sparkle (matching `ThemeIcon` style), not an emoji, so it uses `currentColor` and matches the toggle. |
 | Header width on phones | One more 36px button. Check at 320px. |
 | Star field is new for everyone | Phase 1 changes the default sky (by design: the grid goes away). Size, palette and twinkle stay in today's range, so it reads as the same site. Pick the seed by eye. |
 | Music autoplay on Safari | Expect to need the fallback (one tap on the player). Fine for a party mode. |
 | Track availability | SoundCloud tracks can be removed or region-locked. The player shows SoundCloud's own error, and Shuffle moves on. Same risk Vibe Tunes has today. |
-| Sound at work | Autoplay only after all four sliders are maxed, which is a deliberate act, and `FEATURES.djStand` turns audio off site-wide. |
+| Sound at work | Autoplay only after the sliders reach the 80% threshold, which is a deliberate act, and `FEATURES.djStand` turns audio off site-wide. |
 | Release notes | New feature shows up via `npm run releases` at deploy (no hand edits). |
