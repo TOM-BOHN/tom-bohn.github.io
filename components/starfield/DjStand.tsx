@@ -1,0 +1,273 @@
+'use client'
+
+import { useEffect, useId, useState, type AnimationEvent, type Dispatch, type SetStateAction } from 'react'
+import { SoundCloudPlayer } from '@/components/music/SoundCloudPlayer'
+import { TrackPicker } from '@/components/music/TrackPicker'
+import { focusRingClass } from '@/components/ui/buttonStyles'
+import { MAX_STARS, isMaxStars } from '@/lib/starfieldModel'
+import { usePlaylist } from '@/lib/usePlaylist'
+import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion'
+import { usePresence } from '@/lib/usePresence'
+import { usePublishedHeight } from '@/lib/usePublishedHeight'
+import { PARTY_LIGHTS, toggleLight, type PartyState } from './party'
+import { StandAliens } from './Aliens'
+import { ResetStarsButton } from './ResetStarsButton'
+import { useStarControls } from './useStarControls'
+
+const PLAYER_HEIGHT = 120
+
+/** How long to wait for the music to start before suggesting the player's own play button. */
+const AUTOPLAY_GRACE_MS = 2500
+
+const CONTROL_CLASS = `h-8 rounded-lg border border-white/15 bg-black/40 text-xs text-white/90 ${focusRingClass}`
+
+/** Groove radii on the record: fine rings, with wider gaps between "tracks". */
+const GROOVES = Array.from({ length: 22 }, (_, i) => 23 + i * 1.45)
+const TRACK_GAPS = [33.2, 42.1, 50.8]
+/** Strobe dots around the platter edge (they ride round with it). */
+const STROBE_DOTS = Array.from({ length: 48 }, (_, i) => (i / 48) * Math.PI * 2)
+
+/**
+ * A turntable, drawn as a deck: a brushed platter with strobe dots, a vinyl
+ * record (grooves, track gaps, a printed label), a fixed gloss highlight, a
+ * tonearm resting on the record and a pitch fader. The record and platter
+ * spin while the music plays (CSS); the highlight and arm stay put, which is
+ * what makes the spin read as real.
+ */
+function Turntable({ tone }: { tone: 'blue' | 'orange' }) {
+  const id = useId()
+  const ids = { platter: `${id}p`, vinyl: `${id}v`, label: `${id}l`, sheen: `${id}s`, metal: `${id}m`, arc: `${id}a` }
+  const labelColor = tone === 'blue' ? ['#9fd3f5', '#3d7fb0'] : ['#ffc48a', '#d8620a']
+  const url = (key: keyof typeof ids) => `url(#${ids[key]})`
+  return (
+    <svg viewBox="0 0 170 150" className="dj-deck" aria-hidden="true">
+      <defs>
+        <radialGradient id={ids.platter}>
+          <stop offset="0.85" stopColor="#3a4352" />
+          <stop offset="0.93" stopColor="#8592a3" />
+          <stop offset="1" stopColor="#2a313c" />
+        </radialGradient>
+        <radialGradient id={ids.vinyl}>
+          <stop offset="0" stopColor="#1c1c1f" />
+          <stop offset="0.7" stopColor="#0b0b0d" />
+          <stop offset="1" stopColor="#050506" />
+        </radialGradient>
+        <radialGradient id={ids.label} cx="0.4" cy="0.35">
+          <stop offset="0" stopColor={labelColor[0]} />
+          <stop offset="1" stopColor={labelColor[1]} />
+        </radialGradient>
+        <linearGradient id={ids.sheen} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0.3" stopColor="#fff" stopOpacity="0" />
+          <stop offset="0.5" stopColor="#fff" stopOpacity="0.16" />
+          <stop offset="0.7" stopColor="#fff" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id={ids.metal} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#f2f5f9" />
+          <stop offset="0.5" stopColor="#9aa6b6" />
+          <stop offset="1" stopColor="#4d5868" />
+        </linearGradient>
+        <path id={ids.arc} d="M 70 75 m -12.5 0 a 12.5 12.5 0 1 1 25 0 a 12.5 12.5 0 1 1 -25 0" />
+      </defs>
+
+      {/* Platter and record: everything in this group spins. */}
+      <g className="dj-spin">
+        <circle cx="70" cy="75" r="64" fill={url('platter')} />
+        {STROBE_DOTS.map((a, i) => (
+          <circle key={i} cx={70 + 61.5 * Math.cos(a)} cy={75 + 61.5 * Math.sin(a)} r="0.9" fill="#c9d2de" opacity="0.7" />
+        ))}
+        <circle cx="70" cy="75" r="57" fill={url('vinyl')} />
+        {GROOVES.map((r, i) => (
+          <circle key={r} cx="70" cy="75" r={r} fill="none" stroke="#fff" strokeOpacity={i % 3 === 0 ? 0.07 : 0.035} strokeWidth="0.6" />
+        ))}
+        {TRACK_GAPS.map((r) => (
+          <circle key={r} cx="70" cy="75" r={r} fill="none" stroke="#000" strokeWidth="1.3" />
+        ))}
+        <circle cx="70" cy="75" r="19" fill={url('label')} />
+        <text fontSize="4.6" fontWeight="700" letterSpacing="0.6" fill="#0b1220" fillOpacity="0.8">
+          <textPath href={`#${ids.arc}`}>THOMASLBOHN.COM · DISCO MIX ·</textPath>
+        </text>
+        <text x="70" y="88" textAnchor="middle" fontSize="4" fill="#0b1220" fillOpacity="0.7">
+          33⅓
+        </text>
+        <circle cx="70" cy="75" r="2.2" fill={url('metal')} />
+      </g>
+
+      {/* Fixed gloss: stays still while the record turns under it. */}
+      <circle cx="70" cy="75" r="57" fill={url('sheen')} className="dj-sheen" />
+
+      {/* Tonearm: base, counterweight, arm and headshell resting on the record. */}
+      <circle cx="148" cy="26" r="11" fill="#1a2029" stroke="#000" strokeOpacity="0.5" />
+      <circle cx="148" cy="26" r="7" fill={url('metal')} />
+      <rect x="152" y="8" width="8" height="10" rx="2" fill="#2b333f" transform="rotate(28 156 13)" />
+      <path d="M148 26 L146 70 Q145 86 124 100" fill="none" stroke={url('metal')} strokeWidth="2.6" strokeLinecap="round" />
+      <rect x="114" y="96" width="14" height="8" rx="1.5" fill="#2b333f" stroke="#9aa6b6" strokeWidth="0.6" transform="rotate(-34 121 100)" />
+
+      {/* Pitch fader */}
+      <rect x="152" y="62" width="4" height="70" rx="2" fill="#05070a" />
+      <rect x="147" y="90" width="14" height="8" rx="2" fill={url('metal')} />
+    </svg>
+  )
+}
+
+/** LED meter beside the player: bars bounce while the music plays (CSS). */
+interface LightButtonProps {
+  label: string
+  /** A toggle's state (aria-pressed); leave out for an action button. */
+  pressed?: boolean
+  /** An action that's done: LED lit, button disabled. */
+  lit?: boolean
+  onClick?: () => void
+}
+
+/** One LED button in the Lights tray: a toggle (`pressed`) or an action (`lit` once done). */
+function LightButton({ label, pressed, lit, onClick }: LightButtonProps) {
+  return (
+    <button
+      type="button"
+      aria-pressed={pressed}
+      aria-disabled={lit || undefined}
+      data-on={lit || undefined}
+      onClick={onClick}
+      className={`dj-light-button ${focusRingClass}`}
+    >
+      <span className="dj-light-led" aria-hidden="true" />
+      {label}
+    </button>
+  )
+}
+
+function VuMeter() {
+  return (
+    <div className="dj-vu" aria-hidden="true">
+      {Array.from({ length: 5 }, (_, i) => (
+        <span key={i} style={{ animationDelay: `${-i * 0.23}s` }} />
+      ))}
+    </div>
+  )
+}
+
+interface DjStandProps {
+  show: boolean
+  party: PartyState
+  /** Takes a new state or an updater, so quick clicks never work from a stale one. */
+  onPartyChange: Dispatch<SetStateAction<PartyState>>
+}
+
+/**
+ * Disco mode's DJ stand (spec section 6b): slides up from the bottom while
+ * Disco is on, with the Disco playlist (it tries to start playing; if the
+ * browser blocks that, a hint points at the player's play button), the
+ * Lights tray (party lights, Max stars, and Hide text, which leaves only the
+ * sky) and "Party's over" in the bottom-right corner. Leaving Disco unmounts the deck, which stops the
+ * music.
+ * Look: app/dj-stand.css.
+ */
+export function DjStand({ show, ...deck }: DjStandProps) {
+  const reducedMotion = usePrefersReducedMotion()
+  const { rendered, leaving, done } = usePresence(show, reducedMotion)
+  if (!rendered) return null
+  return <Deck {...deck} leaving={leaving} onLeft={done} />
+}
+
+/** The stand itself, mounted for one Disco session (so each party starts on a fresh random track). Publishes its height as --dj-stand-h. */
+function Deck({
+  party,
+  onPartyChange,
+  leaving,
+  onLeft,
+}: Omit<DjStandProps, 'show'> & { leaving: boolean; onLeft: () => void }) {
+  const standRef = usePublishedHeight<HTMLElement>('--dj-stand-h', { removeOnUnmount: true })
+  const { tracks, index, track, select, shuffle } = usePlaylist('disco')
+  const { settings, setAll } = useStarControls()
+  const maxed = isMaxStars(settings)
+  const [playing, setPlaying] = useState(false)
+  const [stalled, setStalled] = useState(false)
+  // Bumped when the only track ends, so it plays again (a new player instance).
+  const [round, setRound] = useState(0)
+
+  // No PLAY within the grace period: the browser blocked autoplay, so point at the play button.
+  useEffect(() => {
+    if (playing || !track) return
+    const timer = setTimeout(() => setStalled(true), AUTOPLAY_GRACE_MS)
+    return () => {
+      clearTimeout(timer)
+      setStalled(false)
+    }
+  }, [playing, track, round])
+
+  const onAnimationEnd = (event: AnimationEvent) => {
+    if (event.animationName === 'dj-drop') onLeft()
+  }
+  const next = () => (tracks.length > 1 ? shuffle() : setRound((r) => r + 1))
+
+  return (
+    <aside
+      ref={standRef}
+      className="dj-stand"
+      aria-label="DJ stand"
+      data-leaving={leaving || undefined}
+      data-playing={playing || undefined}
+      onAnimationEnd={onAnimationEnd}
+    >
+      {party.lights.includes('aliens') && <StandAliens />}
+      <Turntable tone="blue" />
+
+      <div className="dj-mixer">
+        {track && (
+          <>
+            <TrackPicker
+              tracks={tracks}
+              index={index}
+              onSelect={select}
+              onShuffle={shuffle}
+              selectClassName={`${CONTROL_CLASS} px-2`}
+              buttonClassName={`${CONTROL_CLASS} w-8`}
+            />
+            <div className="dj-screen">
+              <SoundCloudPlayer
+                key={`${track.id}-${round}`}
+                track={track}
+                height={PLAYER_HEIGHT}
+                autoPlay
+                onPlayingChange={setPlaying}
+                onFinish={next}
+              />
+              <VuMeter />
+            </div>
+            <p className="dj-hint" data-show={(stalled && !playing) || undefined} aria-live="polite">
+              {stalled && !playing ? '▶ Drop the beat: press play on the player' : ''}
+            </p>
+          </>
+        )}
+        <div role="group" aria-label="Lights" className="dj-lights">
+          <span className="dj-lights-label" aria-hidden="true">
+            Lights
+          </span>
+          <div className="dj-light-bank">
+            {/* An action, not a toggle: its LED stays lit while every slider is maxed. */}
+            <LightButton label="Max stars" lit={maxed} onClick={maxed ? undefined : () => setAll(MAX_STARS)} />
+            <LightButton
+              label="Hide text"
+              pressed={party.hideText}
+              onClick={() => onPartyChange((p) => ({ ...p, hideText: !p.hideText }))}
+            />
+            {PARTY_LIGHTS.map((light) => (
+              <LightButton
+                key={light.id}
+                label={light.label}
+                pressed={party.lights.includes(light.id)}
+                onClick={() => onPartyChange((p) => toggleLight(p, light.id))}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* The right deck, with the way out in the stand's bottom-right corner. */}
+      <div className="dj-side">
+        <Turntable tone="orange" />
+        <ResetStarsButton variant="stand" />
+      </div>
+    </aside>
+  )
+}

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { StarField } from '@/components/starfield/StarField'
 
 interface PageShellProps {
   children: ReactNode
@@ -10,11 +11,13 @@ interface PageShellProps {
 export function PageShell({ children }: PageShellProps) {
   return (
     <>
-      <div className="stars-bg" aria-hidden="true" />
+      <StarField />
       <div className="nebula-bg" aria-hidden="true" />
 
-      {/* pb keeps the last card or line of text clear of the footer on every page. */}
-      <div className="container mx-auto pt-8 pb-20 relative z-10">
+      {/* pb keeps the last card or line of text clear of the footer on every page.
+          data-page-content: what the DJ stand's Hide text light hides (StarfieldEffects),
+          leaving the stars and nebula above. */}
+      <div className="container mx-auto pt-8 pb-20 relative z-10" data-page-content>
         <div className="max-w-6xl mx-auto">{children}</div>
       </div>
     </>

@@ -12,6 +12,15 @@ function Stroke({ d, className = 'w-4 h-4' }: IconProps & { d: string }) {
   )
 }
 
+/** Filled 18px glyph, sized like the header's theme icons. */
+function Filled({ d, className = 'block' }: IconProps & { d: string }) {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" className={className}>
+      <path fill="currentColor" d={d} />
+    </svg>
+  )
+}
+
 /** → arrow used on "read more" style links; nudges right on group hover. */
 export function ArrowRightIcon({ className = 'w-4 h-4 transition-transform group-hover:translate-x-1' }: IconProps) {
   return <Stroke className={className} d="M17 8l4 4m0 0l-4 4m4-4H3" />
@@ -70,4 +79,19 @@ export function ArchiveIcon({ className = 'h-3.5 w-3.5' }: IconProps) {
 /** Screen-reader hint for links that open in a new tab. */
 export function NewTabHint() {
   return <span className="sr-only"> (opens in a new tab)</span>
+}
+
+/** ✨ sparkles: the dark theme's star settings button. */
+export function SparklesIcon({ className }: IconProps) {
+  return (
+    <Filled
+      className={className}
+      d="M10 2.5l1.9 5.1 5.1 1.9-5.1 1.9L10 16.5l-1.9-5.1L3 9.5l5.1-1.9L10 2.5Zm8 10l.95 2.05L21 15.5l-2.05.95L18 18.5l-.95-2.05L15 15.5l2.05-.95L18 12.5Z"
+    />
+  )
+}
+
+/** ⏻ power: ends Disco mode and resets the stars. */
+export function PowerIcon({ className = 'block w-[18px] h-[18px]' }: IconProps) {
+  return <Stroke className={className} d="M12 3v8M6.34 6.34a8 8 0 1 0 11.32 0" />
 }

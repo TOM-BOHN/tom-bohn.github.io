@@ -1,0 +1,320 @@
+/*
+  Disco mode's DJ stand (components/starfield/DjStand.tsx) and Hide text.
+  Spec: docs/specs/star-controls.md (section 6b).
+
+  Layering: ball (z 5) < page content (z 10) < Back to top (z 40) < stand
+  (z 45) < header (z 50). Motion: the stand rises in and drops out; the
+  records spin and the meter bounces only while music plays; none of it
+  flashes. All still under reduced motion.
+*/
+
+.dj-stand {
+  /* Brushed-metal finish: fine grain (an SVG noise tile), vertical brushing,
+     a lit top edge and a cool steel base. */
+  --dj-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 45;
+  width: min(900px, calc(100vw - 32px));
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr) 170px;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 22px calc(14px + env(safe-area-inset-bottom));
+  border: 1px solid hsl(0 0% 100% / 0.14);
+  border-bottom: 0;
+  border-radius: 16px 16px 0 0;
+  background:
+    var(--dj-grain),
+    repeating-linear-gradient(90deg, hsl(0 0% 100% / 0.022) 0 1px, transparent 1px 3px),
+    linear-gradient(hsl(0 0% 100% / 0.09), transparent 30%),
+    linear-gradient(165deg, #273141, #121822 70%);
+  /* A soft shadow behind the stand, plus a lit bevel along its top edge. */
+  box-shadow:
+    0 -6px 18px hsl(0 0% 0% / 0.45),
+    0 -24px 70px hsl(0 0% 0% / 0.6),
+    inset 0 1px 0 hsl(0 0% 100% / 0.16),
+    inset 0 -30px 40px hsl(0 0% 0% / 0.25);
+  animation: dj-rise 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+}
+
+/* Corner screws. */
+.dj-stand::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  pointer-events: none;
+  --screw: radial-gradient(circle, #aab4c2 0 1.5px, #3a4352 2px 3.5px, transparent 4px);
+  background:
+    var(--screw) top left / 10px 10px no-repeat,
+    var(--screw) top right / 10px 10px no-repeat;
+}
+
+.dj-stand[data-leaving] {
+  animation: dj-drop 0.5s ease-in forwards;
+}
+
+/* Room for the stand: the page scrolls clear of it, and Back to top sits above it. */
+html[data-disco] body {
+  padding-bottom: var(--dj-stand-h, 0px);
+}
+
+html[data-disco] [data-back-to-top] {
+  bottom: calc(var(--dj-stand-h, 0px) + 1.5rem);
+}
+
+/* Turntables (SVG art in DjStand.tsx): the record spins while music plays. */
+.dj-deck {
+  display: block;
+  width: 170px;
+  height: 150px;
+  filter: drop-shadow(0 6px 12px hsl(0 0% 0% / 0.55));
+}
+
+.dj-spin {
+  transform-origin: 70px 75px;
+}
+
+.dj-stand[data-playing] .dj-spin {
+  animation: dj-spin 1.8s linear infinite;
+}
+
+/* Mixer: the track picker, the player in its screen, the switch and the way out. */
+.dj-mixer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.dj-screen {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 8px;
+  background: #05070a;
+  box-shadow: inset 0 0 0 1px hsl(0 0% 100% / 0.08);
+}
+
+.dj-screen > iframe {
+  flex: 1;
+  min-width: 0;
+  border-radius: 4px;
+}
+
+/* VU meter: five LED bars, low on the scale until the music plays. */
+.dj-vu {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  width: 26px;
+}
+
+.dj-vu > span {
+  flex: 1;
+  height: 100%;
+  border-radius: 2px;
+  background: linear-gradient(to top, #3ddc84 0 55%, #f5c542 55% 80%, var(--accent-orange, #fc7d0b) 80%);
+  transform-origin: bottom;
+  scale: 1 0.12;
+  opacity: 0.85;
+}
+
+.dj-stand[data-playing] .dj-vu > span {
+  animation: dj-vu 0.9s ease-in-out infinite alternate;
+}
+
+/* "Drop the beat": shown only when autoplay was blocked. */
+.dj-hint {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--accent-orange, #fc7d0b);
+}
+
+.dj-hint:empty {
+  display: none;
+}
+
+.dj-hint[data-show] {
+  animation: dj-hint 2s ease-in-out infinite alternate;
+}
+
+/* Party lights panel: one LED button per light. */
+/* Lights tray: a bank of LED buttons, four to a row on desktop, with free
+   slots for more. */
+.dj-lights {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.dj-light-bank {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 6px;
+}
+
+/* Right deck column: turntable, then Party's over in the bottom-right corner. */
+.dj-side {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.dj-side > .dj-deck {
+  margin-block: auto;
+}
+
+.dj-lights-label {
+  line-height: 28px;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: hsl(0 0% 100% / 0.55);
+}
+
+.dj-light-button {
+  display: inline-flex;
+  justify-content: center;
+  white-space: nowrap;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid hsl(0 0% 100% / 0.14);
+  border-radius: 6px;
+  background: linear-gradient(hsl(0 0% 100% / 0.08), hsl(0 0% 0% / 0.25));
+  box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.08), 0 1px 2px hsl(0 0% 0% / 0.5);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: hsl(0 0% 100% / 0.85);
+}
+
+.dj-light-button[aria-disabled="true"] {
+  cursor: default;
+}
+
+.dj-light-button:not([aria-disabled="true"]):hover {
+  border-color: hsl(0 0% 100% / 0.3);
+}
+
+.dj-light-led {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #3a1f12;
+  box-shadow: inset 0 0 0 1px hsl(0 0% 0% / 0.5);
+}
+
+.dj-light-button[aria-pressed="true"],
+.dj-light-button[data-on] {
+  border-color: hsl(28 98% 52% / 0.6);
+  color: #fff;
+}
+
+.dj-light-button[aria-pressed="true"] .dj-light-led,
+.dj-light-button[data-on] .dj-light-led {
+  background: var(--accent-orange, #fc7d0b);
+  box-shadow: 0 0 6px var(--accent-orange, #fc7d0b);
+}
+
+/* Hide text: the page fades away, leaving the stars, nebula, party
+   lights, ball, header and stand. StarfieldEffects also makes the hidden
+   parts inert. */
+[data-page-content],
+body footer,
+[data-back-to-top] {
+  transition: opacity 0.6s ease;
+}
+
+html[data-text-hidden] [data-page-content],
+html[data-text-hidden] body footer,
+html[data-text-hidden] [data-back-to-top] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Phones: no turntables, just a bar with the player and controls. */
+@media (max-width: 639px) {
+  .dj-stand {
+    grid-template-columns: minmax(0, 1fr);
+    width: 100vw;
+    padding: 12px 12px calc(10px + env(safe-area-inset-bottom));
+    border-radius: 12px 12px 0 0;
+  }
+
+  .dj-deck,
+  .dj-vu {
+    display: none;
+  }
+
+  .dj-screen {
+    padding: 4px;
+  }
+}
+
+@keyframes dj-rise {
+  from {
+    translate: -50% 110%;
+  }
+}
+
+@keyframes dj-drop {
+  to {
+    translate: -50% 110%;
+  }
+}
+
+@keyframes dj-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes dj-vu {
+  from {
+    scale: 1 0.25;
+  }
+  to {
+    scale: 1 0.95;
+  }
+}
+
+@keyframes dj-hint {
+  from {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dj-stand,
+  .dj-stand[data-leaving],
+  .dj-stand[data-playing] .dj-spin,
+  .dj-stand[data-playing] .dj-vu > span,
+  .dj-hint:empty {
+  display: none;
+}
+
+.dj-hint[data-show] {
+    animation: none;
+  }
+
+  .dj-stand[data-playing] .dj-vu > span {
+    scale: 1 0.6;
+  }
+}
+
+@media print {
+  .dj-stand {
+    display: none;
+  }
+}

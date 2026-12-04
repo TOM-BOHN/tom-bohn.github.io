@@ -19,7 +19,9 @@
  * desktop thumbnails of the shots a release card shows (new, or changed by
  * 5% or more) go to public/images/releases/<commit>/.
  *
- * Building and serving old commits: lib/export.js and lib/serve.js.
+ * Building old commits, capturing and the pixel diff are shared with
+ * `refactor:check`: scripts/_shared/static-export.js, capture.js and
+ * pixel-diff.js.
  *
  * Usage:
  *   npm run releases:shots                   # releases not captured yet
@@ -31,10 +33,6 @@
  *
  * Then rerun `npm run releases`. Full-size captures are cached in the
  * git-ignored scripts/releases/.cache/shots/<commit>/.
- *
- * Captures block every request that isn't to the local server (fonts,
- * embeds, live widgets), turn animations off, and hide the role typewriter, so
- * only real design and content changes register.
  */
 
 const fs = require('fs')
@@ -42,12 +40,14 @@ const path = require('path')
 const sharp = require('sharp')
 const { fromRoot, readJson, writeJson } = require('../_shared/fs-json')
 const { flag, option } = require('../_shared/cli')
+const { git } = require('../_shared/sh')
+const { exportFor } = require('../_shared/static-export')
+const { VIEWPORTS, launchBrowser, captureShots } = require('../_shared/capture')
+const { changedShare } = require('../_shared/pixel-diff')
 const { RELEASES_FILE, VISUAL_FILE, readOverrides, round3, mean } = require('./shared')
-const { git } = require('./lib/git')
-const { exportFor } = require('./lib/export')
-const { serve } = require('./lib/serve')
 
 const CACHE_DIR = path.join(__dirname, '.cache/shots')
+const BUILD_CACHE = path.join(__dirname, '.cache/builds')
 const THUMB_DIR = fromRoot('public/images/releases')
 
 /** Pages compared at every release. A page that didn't exist yet captures the 404 page. */
@@ -58,16 +58,8 @@ const PAGES = [
   { path: '/projects/', slug: 'projects', label: 'Projects' },
   { path: '/hub/', slug: 'hub', label: 'Hub' },
 ]
-const VIEWPORTS = [
-  { id: 'desktop', width: 1280, height: 800 },
-  { id: 'mobile', width: 390, height: 844 },
-]
 /** A page shows before/after images only when at least this share of it changed (mean of both widths). */
 const MIN_PAGE_CHANGE = 0.05
-/** Compare at most this much of each page, from the top. */
-const MAX_HEIGHT = 2400
-/** A pixel counts as changed when any channel differs by more than this (absorbs antialiasing). */
-const CHANNEL_TOLERANCE = 24
 
 // ---------------------------------------------------------------------------
 // Shots
@@ -75,14 +67,6 @@ const CHANNEL_TOLERANCE = 24
 
 /** Bump to recapture every cached shot (e.g. after changing how pages are set up). */
 const CAPTURE_VERSION = 2
-
-const FREEZE_CSS = `
-  *, *::before, *::after {
-    animation-duration: 0s !important; animation-delay: 0s !important;
-    transition: none !important; caret-color: transparent !important;
-  }
-  .typewriter-cursor { visibility: hidden !important; }
-`
 
 /**
  * Detail page types: one sample page each. The sample is the slug present at
@@ -131,13 +115,15 @@ function loadToggleShots() {
     label: t.label,
     path: t.path,
     theme: t.theme || 'dark',
+    storage: t.storage && Object.fromEntries(Object.entries(t.storage).map(([k, v]) => [k, typeof v === 'string' ? v : JSON.stringify(v)])),
   }))
 }
 
 /**
  * The shots a release is compared on (resolved later per commit): the core
  * pages, one sample per detail page type, Home in Xanga mode when the release
- * touches Xanga, and configured toggles whose PR is in the release.
+ * touches Xanga, and configured toggles whose PR is in the release (featured:
+ * the release introduced that view, so its card always shows it).
  * kind: page (counts toward the visual score) | detail | mode.
  */
 function shotsFor(release, samples, toggles) {
@@ -147,7 +133,7 @@ function shotsFor(release, samples, toggles) {
   if (release.initiatives.some((i) => i.areas.includes('xanga')))
     shots.push({ id: 'home-xanga', label: 'Home (Xanga mode)', kind: 'mode', theme: 'xanga', path: () => '/' })
   for (const t of toggles)
-    if (prs.has(t.pr)) shots.push({ id: t.id, label: t.label, kind: 'mode', theme: t.theme, path: () => t.path })
+    if (prs.has(t.pr)) shots.push({ id: t.id, label: t.label, kind: 'mode', theme: t.theme, storage: t.storage, path: () => t.path, featured: true })
   return shots
 }
 
@@ -172,48 +158,7 @@ async function capture(browser, out, commit, shots) {
   const dir = path.join(CACHE_DIR, commit)
   fs.mkdirSync(dir, { recursive: true })
   const meta = readMeta(commit)
-  const server = await serve(out)
-  const origin = `http://127.0.0.1:${server.address().port}`
-  try {
-    for (const viewport of VIEWPORTS) {
-      for (const theme of [...new Set(shots.map((s) => s.theme))]) {
-        const context = await browser.newContext({
-          viewport: { width: viewport.width, height: viewport.height },
-          deviceScaleFactor: 1,
-          reducedMotion: 'reduce',
-          colorScheme: theme === 'light' ? 'light' : 'dark',
-        })
-        // The theme is a saved choice in localStorage across the whole history.
-        await context.addInitScript((t) => {
-          try {
-            localStorage.setItem('theme', t)
-          } catch {}
-        }, theme)
-        // Only the local export: no fonts, embeds, analytics or live widgets.
-        await context.route('**/*', (route) =>
-          route.request().url().startsWith(origin) ? route.continue() : route.abort(),
-        )
-        const page = await context.newPage()
-        for (const shot of shots.filter((s) => s.theme === theme)) {
-          await page.goto(origin + shot.path, { waitUntil: 'load' })
-          await page
-            .waitForFunction((t) => document.documentElement.getAttribute('data-theme') === t, theme, { timeout: 4000 })
-            .catch(() => {})
-          await page.addStyleTag({ content: FREEZE_CSS })
-          await page.waitForTimeout(600)
-          const height = Math.min(MAX_HEIGHT, await page.evaluate(() => document.documentElement.scrollHeight))
-          await page.screenshot({
-            path: path.join(dir, `${shot.id}-${viewport.id}.png`),
-            fullPage: true,
-            clip: { x: 0, y: 0, width: viewport.width, height: Math.max(height, viewport.height) },
-          })
-        }
-        await context.close()
-      }
-    }
-  } finally {
-    server.close()
-  }
+  await captureShots(browser, out, shots, { fileFor: (shot, viewport) => path.join(dir, `${shot.id}-${viewport.id}.png`) })
   for (const shot of shots) meta.shots[shot.id] = { path: shot.path, theme: shot.theme, exists: existsIn(out, shot.path) }
   writeJson(metaFile(commit), meta)
 }
@@ -221,30 +166,6 @@ async function capture(browser, out, commit, shots) {
 // ---------------------------------------------------------------------------
 // Diff and thumbnails
 // ---------------------------------------------------------------------------
-
-/** Share of pixels that differ; height a page gained or lost counts as changed. */
-async function changedShare(fileA, fileB) {
-  const [a, b] = await Promise.all(
-    [fileA, fileB].map((f) => sharp(f).ensureAlpha().raw().toBuffer({ resolveWithObject: true })),
-  )
-  const width = Math.min(a.info.width, b.info.width)
-  const minH = Math.min(a.info.height, b.info.height)
-  const maxH = Math.max(a.info.height, b.info.height)
-  let changed = (maxH - minH) * width
-  for (let y = 0; y < minH; y++) {
-    for (let x = 0; x < width; x++) {
-      const ia = (y * a.info.width + x) * 4
-      const ib = (y * b.info.width + x) * 4
-      if (
-        Math.abs(a.data[ia] - b.data[ib]) > CHANNEL_TOLERANCE ||
-        Math.abs(a.data[ia + 1] - b.data[ib + 1]) > CHANNEL_TOLERANCE ||
-        Math.abs(a.data[ia + 2] - b.data[ib + 2]) > CHANNEL_TOLERANCE
-      )
-        changed++
-    }
-  }
-  return round3(changed / (width * maxH))
-}
 
 async function thumbnail(commit, slug) {
   const dir = path.join(THUMB_DIR, commit.slice(0, 7))
@@ -285,8 +206,7 @@ async function main() {
 
   // Capture what's missing (or everything with --all), building only commits with no cached export.
   if (!flag('--diff-only')) {
-    const { chromium } = require('playwright-core')
-    const browser = await chromium.launch({ channel: 'chrome' })
+    const browser = await launchBrowser()
     try {
       for (const r of releases) {
         if (onlyId && r.id !== onlyId) continue
@@ -301,7 +221,7 @@ async function main() {
         if (missing.length === 0) continue
         console.log(`\n${r.id}  ${r.title}  (${r.commit.slice(0, 7)}): ${missing.length} shot(s)`)
         try {
-          const out = exportFor(r.commit, { rebuild: flag('--rebuild'), keep: flag('--keep') })
+          const out = exportFor(r.commit, { dest: path.join(BUILD_CACHE, r.commit), rebuild: flag('--rebuild'), keep: flag('--keep') })
           console.log('    capturing…')
           await capture(browser, out, r.commit, missing)
         } catch (error) {
@@ -331,7 +251,7 @@ async function main() {
       const isNew = !b?.exists || !has(before.commit, shot.id)
       const widths = {}
       if (!isNew)
-        for (const v of VIEWPORTS) widths[v.id] = await changedShare(png(before.commit, shot.id, v.id), png(after.commit, shot.id, v.id))
+        for (const v of VIEWPORTS) widths[v.id] = round3(await changedShare(png(before.commit, shot.id, v.id), png(after.commit, shot.id, v.id)))
       if (shot.kind === 'page') pages[a.path] = widths
       const change = isNew ? 1 : round3(mean(Object.values(widths)))
       shots.push({
@@ -341,8 +261,8 @@ async function main() {
         path: a.path,
         change,
         ...(isNew ? { new: true } : {}),
-        // Shown on the card when the page is new or changed by MIN_PAGE_CHANGE or more.
-        show: after.tier !== 'upkeep' && (isNew || change >= MIN_PAGE_CHANGE),
+        // Shown on the card when the page is new, a featured toggle, or changed by MIN_PAGE_CHANGE or more.
+        show: after.tier !== 'upkeep' && (isNew || shot.featured || change >= MIN_PAGE_CHANGE),
       })
     }
     visual.diffs[after.commit] = { before: before.commit, pages, shots }

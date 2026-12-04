@@ -468,7 +468,10 @@ Each phase is its own PR to `sandbox`.
     Xanga area;
   - **view toggles** listed under `shots:` in `releases.yml` (PR + path, e.g.
     `/projects/?view=timeline` for the projects timeline), captured for that
-    release and the one before.
+    release and the one before, and always shown on that release's card
+    (it's listed because the release introduced the view). A toggle may add `storage:` (saved
+    localStorage settings to start from, e.g. maxed `starfield` settings
+    for Disco mode).
 - Visual change = share of pixels that differ by more than a small channel
   tolerance (antialiasing), over the top 2,400 px; a height change counts the
   extra rows as changed. A release's visual score is the **mean** over the

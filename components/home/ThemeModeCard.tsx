@@ -4,23 +4,14 @@ import { useState } from 'react'
 import { useTheme } from '@/components/ThemeProvider'
 import { THEME_OPTIONS, ThemeIcon } from '@/components/Header'
 import { IconHeading } from '@/components/ui/IconBadge'
+import { EXPLORE_CARD_CONTROL, EXPLORE_CARD_GRID } from './exploreCard'
+import { highlightHeaderControl } from './highlightHeaderControl'
 
-const HIGHLIGHT_CLASS = 'theme-toggle-highlight'
-const HIGHLIGHT_MS = 2400
-
-/** Briefly pulses the header's theme toggle so visitors learn where it lives. */
-function highlightHeaderToggle() {
-  const toggle = document.querySelector<HTMLElement>('[data-theme-toggle]')
-  if (!toggle) return
-  toggle.classList.remove(HIGHLIGHT_CLASS)
-  // Restart the animation if it's already running.
-  void toggle.offsetWidth
-  toggle.classList.add(HIGHLIGHT_CLASS)
-  window.setTimeout(() => toggle.classList.remove(HIGHLIGHT_CLASS), HIGHLIGHT_MS)
-}
+/** Pulses the header's theme toggle. */
+const highlightHeaderToggle = () => highlightHeaderControl('[data-theme-toggle]')
 
 /**
- * Dig Deeper card: a short intro to Xanga mode, a Light / Dark / Xanga
+ * Explore card: a short intro to Xanga mode, a Light / Dark / Xanga
  * switcher (same icons as the header), and a pointer to the header toggle.
  */
 export function ThemeModeCard() {
@@ -29,7 +20,7 @@ export function ThemeModeCard() {
 
   return (
     <div className="glass-card rounded-xl p-8 border-l-4 border-l-accent md:col-span-2">
-      <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
+      <div className={EXPLORE_CARD_GRID}>
         <div>
           <IconHeading
             icon={
@@ -58,7 +49,7 @@ export function ThemeModeCard() {
           </p>
         </div>
 
-        <div className="flex flex-col items-start gap-2 md:items-center">
+        <div className={EXPLORE_CARD_CONTROL}>
           <span id="theme-mode-label" className="text-sm font-semibold text-text-secondary">
             Pick a look
           </span>

@@ -56,10 +56,23 @@ initiatives:
   - pr: 135
     tier: major
   # The Release Notes build-out (phases 1-4, the home link, failed-build
-  # cache) is one initiative; the deploy skill and refreshes stay upkeep.
+  # cache, its own milestone, one screenshot pattern) is one initiative; the
+  # deploy skill and refreshes stay upkeep.
   - id: release-notes
     title: Release Notes timeline
-    prs: [182, 184, 185, 188, 189]
+    prs: [182, 184, 185, 188, 189, 191, 192]
+    tier: milestone
+  # Review skills and the refactors they drive: one initiative in the
+  # Refactoring milestone. Add each refactor PR here as it merges.
+  - id: refactoring
+    title: Code standards & refactoring
+    prs: [193, 194, 195, 200]
+    tier: milestone
+  # The dark-theme star field, its controls, Disco mode and the DJ stand
+  # (spec docs/specs/star-controls.md): one initiative, its own milestone.
+  - id: disco-mode
+    title: Star controls & Disco mode
+    prs: [199, 201, 202, 203, 204]
     tier: milestone
 
 releases:
@@ -83,6 +96,16 @@ releases:
   - split_before_pr: 182
     title: Release Notes
     tier: milestone
+  # Refactoring is its own milestone: the review skills and the refactors
+  # they drive, starting with #193.
+  - split_before_pr: 193
+    title: Refactoring
+    tier: milestone
+  # Disco mode is its own milestone: the random star field (#199) through
+  # the DJ stand (#204).
+  - split_before_pr: 199
+    title: Disco mode
+    tier: milestone
 
 # Extra screenshots for `npm run releases:shots`: views a page only shows
 # after a toggle. Each is captured for the release holding the PR and the
@@ -95,3 +118,9 @@ shots:
   - pr: 182
     label: Release Notes
     path: /releases/
+  # Disco mode: the star settings at max (saved as the site saves them).
+  - pr: 204
+    label: Disco mode
+    path: /
+    storage:
+      starfield: { brightness: 2, speed: 4, count: 2, size: 4, color: 1 }
