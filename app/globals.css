@@ -34,6 +34,8 @@
   --color-border: var(--border);
   --color-link: var(--link);
   --color-link-hover: var(--link-hover);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
 }
 
 /*
@@ -107,6 +109,10 @@
   --border: #c8d0d9; /* Very Light Gray from palette */
   --link: #1170aa; /* Dark Blue for links */
   --link-hover: #fc7d0b; /* Bright Orange for link hover */
+  /* Chart series (Release Notes charts). Validated with the dataviz palette
+     checks: CVD-separated, inside each mode's lightness band. */
+  --chart-1: #fc7d0b;
+  --chart-2: #1170aa;
   
   /* Additional palette colors available */
   --tableau-blue-light: #5fa2ce; /* Medium Blue */
@@ -139,6 +145,8 @@
   --border: #57606c; /* Dark Gray from palette */
   --link: #5fa2ce; /* Medium Blue for links */
   --link-hover: #fc7d0b; /* Bright Orange for link hover */
+  --chart-1: #e8730c;
+  --chart-2: #3d9be9;
   
   /* Additional palette colors available */
   --tableau-blue-light: #a3cce9; /* Very Light Blue - lighter for dark theme */
@@ -182,6 +190,8 @@
   --border-navy: #1170aa; /* Tableau Dark Blue */
   --link: #5fa2ce; /* Tableau Medium Blue */
   --link-hover: #ffbc79; /* Tableau Light Peach */
+  --chart-1: #e8730c;
+  --chart-2: #3d9be9;
 }
 
 body {

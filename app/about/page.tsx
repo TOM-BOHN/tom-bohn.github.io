@@ -259,6 +259,13 @@ export default function About() {
                       generated from my MS repositories by a rerunnable capture script
                     </StackItem>
                   </ul>
+                  <p className="mt-4">
+                    Every release since launch, with the pull requests behind it, is on the{' '}
+                    <Link href="/releases/" className={LINK_CLASS}>
+                      Release Notes
+                    </Link>{' '}
+                    timeline.
+                  </p>
                 </div>
               </div>
             </section>
