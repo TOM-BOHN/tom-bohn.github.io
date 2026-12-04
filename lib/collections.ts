@@ -1,0 +1,15 @@
+/**
+ * Groups items by a key, keeping the order in which each key first appears
+ * and the items' order within a group (so sorted input gives sorted groups).
+ * Client-safe.
+ */
+export function groupBy<T>(items: readonly T[], keyOf: (item: T) => string): { key: string; items: T[] }[] {
+  const groups = new Map<string, T[]>()
+  for (const item of items) {
+    const key = keyOf(item)
+    const group = groups.get(key)
+    if (group) group.push(item)
+    else groups.set(key, [item])
+  }
+  return [...groups].map(([key, grouped]) => ({ key, items: grouped }))
+}
