@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react'
-import { SectionHeading } from '@/components/ui/SectionHeading'
 
 /*
   "How the site ships": three process flows drawn as wrapping lists of steps
@@ -75,10 +74,7 @@ function Diagram({ title, intro, children }: { title: string; intro: ReactNode; 
 
 export function PipelineDiagrams() {
   return (
-    <section aria-labelledby="how-it-ships" className="mt-14">
-      <SectionHeading id="how-it-ships" className="mb-3">
-        HOW THE SITE SHIPS
-      </SectionHeading>
+    <>
       <ul className="mb-5 flex flex-wrap gap-x-5 gap-y-1 text-xs text-text-secondary" aria-label="Legend">
         <li className="flex items-center gap-1.5">
           <span aria-hidden="true" className="h-3 w-5 rounded-sm border border-border bg-bg-secondary/70" /> Step
@@ -166,6 +162,6 @@ export function PipelineDiagrams() {
           />
         </Diagram>
       </div>
-    </section>
+    </>
   )
 }

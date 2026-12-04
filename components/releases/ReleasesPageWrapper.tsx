@@ -19,6 +19,18 @@ import { PageHeader } from '@/components/PageHeader'
 import { ActivityStrip } from './ActivityStrip'
 import { GrowthChart, InvestmentImpactChart } from './ReleaseCharts'
 import { PipelineDiagrams } from './PipelineDiagrams'
+import { AboutJumpBar } from '@/components/about/AboutJumpBar'
+import { SectionHeading } from '@/components/ui/SectionHeading'
+
+/** The page's three sections, in the sticky "On this page" bar (as on About). */
+const OUTLINE = [
+  { href: '#releases', label: 'Releases' },
+  { href: '#by-the-numbers', label: 'By the Numbers' },
+  { href: '#how-it-ships', label: 'How the Site Ships' },
+]
+
+/** Section tops clear the site header plus the sticky jump bar. */
+const SCROLL_MT = 'scroll-mt-[calc(var(--site-header-h,69px)+4.5rem)]'
 import { ReleaseTimeline, releaseAnchor, type VisibleRelease } from './ReleaseTimeline'
 
 /** How much to show: each level includes the tiers above it. */
@@ -140,59 +152,77 @@ export function ReleasesPageWrapper({ data }: { data: ReleasesData }) {
       <PageHeader
         title="RELEASE NOTES"
         spacing="compact"
-        description="My site's release notes cover every pull request merged since January 2026, grouped into releases and ranked from milestones to upkeep. Releases run newest first by era; filter by area or significance and open one for its pull requests."
+        description="My site's release notes cover every pull request merged since January 2026, grouped into releases and ranked from milestones to upkeep. The releases come first with filters, then the numbers behind them and how a change ships."
       />
 
       {releases.length === 0 ? (
         <EmptyState title="No releases yet." />
       ) : (
         <>
-          <div className="@container mb-8 fade-in-up">
-          <dl className="grid grid-cols-2 gap-3 @md:grid-cols-3 @3xl:grid-cols-6">
-            <Stat value={totals.prs} label="Pull requests" />
-            <Stat value={totals.releases} label="Releases" />
-            <Stat value={activeMonths} label={`Months active since ${formatContentMonth(totals.firstMerge)?.split(' ')[0]}`} />
-            <Stat value={latest.growth.routes} label="Pages" />
-            <Stat value={latest.growth.projects} label="Project pages" />
-            <Stat value={latest.growth.posts} label="Blog posts" />
-          </dl>
-          </div>
+          <AboutJumpBar items={OUTLINE} />
 
-          <ActivityStrip activity={activity} eras={eras} releases={releases} onPick={jumpTo} />
+          <section id="releases" aria-labelledby="releases-heading" className={SCROLL_MT}>
+            <SectionHeading id="releases-heading" className="mb-6">
+              RELEASES
+            </SectionHeading>
+            <ListFilter
+              noun="releases"
+              examples={['xanga', 'timeline']}
+              keywordNoun="areas"
+              query={filter.query}
+              onQueryChange={filter.setQuery}
+              keywords={keywords}
+              keyword={filter.keyword}
+              onKeyword={filter.toggleKeyword}
+              active={filter.active}
+              onClear={filter.clear}
+              status={status}
+              controls={<ShowToggle show={show} onChange={setShow} />}
+            />
+            {visible.length === 0 ? (
+              <EmptyState title="No releases match.">
+                <button type="button" onClick={filter.clear} className="text-link hover:text-link-hover font-semibold">
+                  Clear the filter
+                </button>
+              </EmptyState>
+            ) : (
+              <ReleaseTimeline items={visible} eras={eras} onArea={filter.toggleKeyword} activeArea={filter.keyword} />
+            )}
+          </section>
 
-          <div className="@container mb-10">
-            <div className="grid gap-4 @3xl:grid-cols-2">
-              <GrowthChart releases={releases} />
-              <InvestmentImpactChart releases={releases} />
+          <hr className="gradient-divider" />
+
+          <section id="by-the-numbers" aria-labelledby="by-the-numbers-heading" className={SCROLL_MT}>
+            <SectionHeading id="by-the-numbers-heading" className="mb-6">
+              BY THE NUMBERS
+            </SectionHeading>
+            <div className="@container mb-8">
+              <dl className="grid grid-cols-2 gap-3 @md:grid-cols-3 @3xl:grid-cols-6">
+                <Stat value={totals.prs} label="Pull requests" />
+                <Stat value={totals.releases} label="Releases" />
+                <Stat value={activeMonths} label={`Months active since ${formatContentMonth(totals.firstMerge)?.split(' ')[0]}`} />
+                <Stat value={latest.growth.routes} label="Pages" />
+                <Stat value={latest.growth.projects} label="Project pages" />
+                <Stat value={latest.growth.posts} label="Blog posts" />
+              </dl>
             </div>
-          </div>
+            <ActivityStrip activity={activity} eras={eras} releases={releases} onPick={jumpTo} />
+            <div className="@container">
+              <div className="grid gap-4 @3xl:grid-cols-2">
+                <GrowthChart releases={releases} />
+                <InvestmentImpactChart releases={releases} />
+              </div>
+            </div>
+          </section>
 
-          <ListFilter
-            noun="releases"
-            examples={['xanga', 'timeline']}
-            keywordNoun="areas"
-            query={filter.query}
-            onQueryChange={filter.setQuery}
-            keywords={keywords}
-            keyword={filter.keyword}
-            onKeyword={filter.toggleKeyword}
-            active={filter.active}
-            onClear={filter.clear}
-            status={status}
-            controls={<ShowToggle show={show} onChange={setShow} />}
-          />
+          <hr className="gradient-divider" />
 
-          {visible.length === 0 ? (
-            <EmptyState title="No releases match.">
-              <button type="button" onClick={filter.clear} className="text-link hover:text-link-hover font-semibold">
-                Clear the filter
-              </button>
-            </EmptyState>
-          ) : (
-            <ReleaseTimeline items={visible} eras={eras} onArea={filter.toggleKeyword} activeArea={filter.keyword} />
-          )}
-
-          <PipelineDiagrams />
+          <section id="how-it-ships" aria-labelledby="how-it-ships-heading" className={SCROLL_MT}>
+            <SectionHeading id="how-it-ships-heading" className="mb-3">
+              HOW THE SITE SHIPS
+            </SectionHeading>
+            <PipelineDiagrams />
+          </section>
         </>
       )}
     </PageShell>

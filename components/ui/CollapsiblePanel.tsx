@@ -11,7 +11,7 @@ interface CollapsiblePanelProps {
   onToggle: () => void
   children: ReactNode
   /** Heading level for the title (keeps the page outline correct). */
-  headingLevel?: 2 | 3 | 4
+  headingLevel?: 2 | 3 | 4 | 5
   headingClassName?: string
   /** Rendered beside the toggle, outside the button (links, expand/collapse controls). */
   actions?: ReactNode

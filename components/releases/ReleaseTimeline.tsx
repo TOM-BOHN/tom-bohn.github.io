@@ -24,8 +24,8 @@ export interface VisibleRelease {
 
 export const releaseAnchor = (id: string) => `release-${id}`
 
-/** Release anchors clear the site header when jumped to. */
-const SCROLL_MT = 'scroll-mt-[calc(var(--site-header-h,69px)+1.5rem)]'
+/** Release anchors clear the site header and the sticky jump bar. */
+const SCROLL_MT = 'scroll-mt-[calc(var(--site-header-h,69px)+4.5rem)]'
 /** Content starts right of the axis gutter. */
 const GUTTER = 'pl-10 sm:pl-12'
 /** Node centers sit on the axis line at left: 0.5rem + 1px. */
@@ -117,7 +117,7 @@ function PullRequests({ initiatives }: { initiatives: ReleaseInitiative[] }) {
       title={`Pull requests (${prs.length})`}
       isExpanded={open}
       onToggle={() => setOpen((v) => !v)}
-      headingLevel={4}
+      headingLevel={5}
       headingClassName="text-sm font-semibold text-text-secondary"
       className="mt-3 border-t border-border/70"
       headerClassName="pt-2"
@@ -168,7 +168,7 @@ function ReleaseCard({ item, onArea, activeArea }: ReleaseItemProps) {
             · {formatDateRange(release.from, release.to)} · {totalPRs} PR{totalPRs === 1 ? '' : 's'}
           </span>
         </p>
-        <h3 className="mt-1 text-balance text-lg font-semibold leading-snug text-text-primary">{release.title}</h3>
+        <h4 className="mt-1 text-balance text-lg font-semibold leading-snug text-text-primary">{release.title}</h4>
         {release.summary && <p className="mt-1 text-sm text-text-secondary">{release.summary}</p>}
         {areas.length > 0 && (
           <div className="mt-2 flex flex-wrap gap-1.5">
@@ -212,7 +212,7 @@ function UpkeepBand({ item }: { item: VisibleRelease }) {
         }
         isExpanded={open}
         onToggle={() => setOpen((v) => !v)}
-        headingLevel={3}
+        headingLevel={4}
         headingClassName="text-sm font-semibold text-text-secondary"
         className="rounded-lg border border-dashed border-border/80"
         headerClassName="px-3 py-2"
@@ -265,7 +265,7 @@ export function ReleaseTimeline({ items, eras, onArea, activeArea }: ReleaseTime
                 aria-hidden="true"
                 className="absolute left-0.5 top-1.5 h-4 w-4 rounded-full bg-accent-orange ring-4 ring-bg-primary"
               />
-              <h2 className="font-mono text-xl font-bold text-text-primary">{year}</h2>
+              <h3 className="font-mono text-xl font-bold text-text-primary">{year}</h3>
             </div>
             <ol className="flex flex-col gap-4">
               {yearItems.map((item, i) => {
