@@ -406,12 +406,15 @@ screen (pinned, centered) and slides away when Disco ends. It holds:
    - **Spaceship:** an SVG flying saucer (glass dome, metal hull, a ring of
      club lights that glow in turn, a colored beam) drifting on a 56s loop
      around the sky, bobbing as it goes.
-   - **Aliens:** four little aliens (green, violet, cyan, pink, each with
-     its own move: bounce, sway, arm pump, twist) dance along the stand's
-     top edge; the page's bottom padding grows to keep them clear of
+   - **Aliens:** four little aliens dance along the stand's top edge, each
+     doing a real, family-friendly dance move: the **Floss** (green: straight
+     arms swing side to side, hips the other way), the **Robot** (violet:
+     square elbows, stiff ticks), the **Sprinkler** (cyan: hand behind the
+     head, the other arm ticks across and sweeps back) and the **Running
+     Man** (pink: knees lift in turn, fists pumping); the page's bottom padding grows to keep them clear of
      content. The payoff: now and then (first after 6–14s, then every
      25–55s) a bigger alien in a bubble helmet, with one big eye, waving
-     tentacles and a disco-pointing arm, floats across the sky in a 24s
+     tentacles, doing the Disco Point, floats across the sky in a 24s
      pass. Under reduced motion the crew stands still and the space alien
      stays parked in the upper left. `components/starfield/Aliens.tsx`,
      `app/aliens.css`.
@@ -735,6 +738,8 @@ and DJ-stand call sites; Phase 2's single reset lives in `StarControls`.
      stays on screen while text is hidden; light toggles use state updaters so quick clicks all stick.
 15f. ✅ Aliens light: a dancing crew of four on the stand's top edge and a
      rare floating space alien (6b item 4).
+15g. ✅ The crew's moves became real dances: the Floss, the Robot, the
+     Sprinkler and the Running Man.
 16. ◐ Autoplay with the "Drop the beat" hint (after 2.5s with no PLAY
     event). **Built-in Chromium (2026-12-04):** "Dooh Dooh" autoplayed
     after a track pick; the Tiësto track is DRM-encrypted and that browser

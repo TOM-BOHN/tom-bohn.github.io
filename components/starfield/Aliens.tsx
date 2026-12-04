@@ -9,16 +9,40 @@ import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion'
    party-lights layer). Decorative and hidden from assistive tech. Look:
    app/aliens.css. */
 
-/** The stand crew: each has its own color and dance move. */
+/**
+ * The stand crew: each does a real (family-friendly) dance move, with its
+ * own starting arm pose; app/aliens.css animates the move. Shoulders sit at
+ * (21, 46) and (39, 46) in the alien's 60 × 84 box.
+ */
 const CREW = [
-  { color: '#7cff6b', move: 'bounce' },
-  { color: '#b06bff', move: 'sway' },
-  { color: '#3ddcff', move: 'pump' },
-  { color: '#ff4fa3', move: 'twist' },
+  {
+    // The Floss: straight arms swing together side to side while the hips swing the other way.
+    move: 'floss',
+    color: '#7cff6b',
+    arms: ['M21 46 L16 57 L14 67', 'M39 46 L44 57 L46 67'],
+  },
+  {
+    // The Robot: elbows bent square, moving in stiff ticks.
+    move: 'robot',
+    color: '#b06bff',
+    arms: ['M21 46 L11 46 L11 36', 'M39 46 L49 46 L49 56'],
+  },
+  {
+    // The Sprinkler: one hand behind the head, the other arm out, ticking across and sweeping back.
+    move: 'sprinkler',
+    color: '#3ddcff',
+    arms: ['M21 46 L13 36 L22 22', 'M39 46 L51 44 L59 42'],
+  },
+  {
+    // The Running Man: knees lift in turn as the feet slide back, fists pumping.
+    move: 'running-man',
+    color: '#ff4fa3',
+    arms: ['M21 46 L15 53 L19 59', 'M39 46 L45 53 L41 59'],
+  },
 ] as const
 
 /** A little alien: big head, two antennae, round eyes, waving arms. */
-function Alien({ color, move, index }: { color: string; move: string; index: number }) {
+function Alien({ color, move, arms, index }: { color: string; move: string; arms: readonly [string, string]; index: number }) {
   const id = useId()
   const skin = `${id}-skin`
   return (
@@ -42,8 +66,8 @@ function Alien({ color, move, index }: { color: string; move: string; index: num
           <circle cx="15" cy="4" r="3" fill="#fff" className="dj-alien-tip" />
           <circle cx="45" cy="4" r="3" fill="#fff" className="dj-alien-tip" />
         </g>
-        <path d="M21 46 L11 38 L7 29" className="dj-alien-arm dj-alien-arm-left" stroke={color} />
-        <path d="M39 46 L49 38 L53 29" className="dj-alien-arm dj-alien-arm-right" stroke={color} />
+        <path d={arms[0]} className="dj-alien-arm dj-alien-arm-left" stroke={color} />
+        <path d={arms[1]} className="dj-alien-arm dj-alien-arm-right" stroke={color} />
         <ellipse cx="30" cy="53" rx="10" ry="12" fill={`url(#${skin})`} />
         <ellipse cx="30" cy="55" rx="5.5" ry="7" fill="#fff" fillOpacity="0.22" />
         <ellipse cx="30" cy="26" rx="18" ry="15" fill={`url(#${skin})`} />
@@ -64,7 +88,7 @@ export function StandAliens() {
   return (
     <div className="dj-aliens" aria-hidden="true">
       {CREW.map((alien, i) => (
-        <Alien key={alien.move} color={alien.color} move={alien.move} index={i} />
+        <Alien key={alien.move} color={alien.color} move={alien.move} arms={alien.arms} index={i} />
       ))}
     </div>
   )
@@ -88,7 +112,7 @@ const randomFlight = () => {
   } as CSSProperties
 }
 
-/** The space alien: one big eye, a bubble helmet, tentacles and disco arms. */
+/** The space alien: one big eye, a bubble helmet, tentacles, doing the Disco Point. */
 function SpaceAlienArt() {
   const id = useId()
   const glass = `${id}-glass`
