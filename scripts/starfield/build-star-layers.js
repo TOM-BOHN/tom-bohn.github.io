@@ -68,7 +68,7 @@ function layerStars(config, [width, height], random) {
 // Radius and tone are tokens (--star-r2, --star-tone-white), so the settings
 // can resize and recolor every star without regenerating this file.
 const starGradient = ({ x, y, radius, tone, alpha }) =>
-  `radial-gradient(var(--star-r${radius}) var(--star-r${radius}) at ${x}px ${y}px, hsl(var(--star-tone-${tone}) / ${alpha}), transparent)`
+  `radial-gradient(var(--star-r${radius}) var(--star-r${radius}) at ${x}px ${y}px, hsl(var(--star-tone-${tone}) / calc(${alpha} * var(--star-gain))), transparent)`
 
 function buildCss(config) {
   const unknownTones = config.tones.map((tone) => tone.id).filter((id) => !TONE_IDS.includes(id))

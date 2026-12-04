@@ -62,7 +62,8 @@ Every value a slider changes is a CSS variable whose default is today's value:
 |-------|-----------|---------|
 | Star radius | `calc(<r>px * var(--star-size))` | `--star-size: 1` |
 | Twinkle | `calc(8s / var(--star-speed))` | `--star-speed: 1` |
-| Twinkle keyframes 0.5 → 0.9 | `calc(0.5 * var(--star-brightness))` … | `--star-brightness: 1` |
+| Star alpha (brightness) | `calc(<alpha> * var(--star-gain))` in every generated gradient | `--star-brightness: 1` (gain 1) |
+| Twinkle keyframes 0.5 → 0.9 | `--star-lit` and `--star-dim` (dim = lit × 5/9) | `--star-brightness: 1` |
 | Star colors | tone tokens `--star-tone-white / -blue / -orange` | today's three colors |
 | Glow | `html[data-star-glow] .star-layer { filter: drop-shadow(…) }` | off (no attribute) |
 
@@ -169,10 +170,10 @@ default, which switches on CSS that costs nothing at defaults):
 
 | id | Label | CSS variable | Range | Default | Unit | Attribute |
 |----|-------|--------------|-------|---------|------|-----------|
-| brightness | Brightness | `--star-brightness` | 1–2 (step 0.2) | 1 | × | `data-star-glow` |
-| speed | Twinkle speed | `--star-speed` | 1–4 (step 0.2) | 1 | × | — |
-| size | Star size | `--star-size` | 1–4 (step 0.2) | 1 | × | — |
-| color | Color | `--star-color` | 0–1 (step 0.1) | 0 | % | `data-star-color` |
+| brightness | Brightness | `--star-brightness` | 1–2 (step 0.5) | 1 | × | `data-star-glow` |
+| speed | Twinkle speed | `--star-speed` | 1–4 (step 0.5) | 1 | × | — |
+| size | Star size | `--star-size` | 1–4 (step 0.5) | 1 | × | — |
+| color | Color | `--star-color` | 0–1 (step 0.2) | 0 | % | `data-star-color` |
 
 Exports from the model (all pure functions, easy to check):
 
@@ -558,8 +559,12 @@ Each phase is one PR to `sandbox` and leaves the site shippable.
 7. ✅ `StarControls` in the header beside `ThemeMenu`, rendered from
    `STAR_SETTINGS`, with "Reset to defaults" (`aria-disabled` at defaults,
    so focus stays put after a reset).
-8. ✅ Brightness lifts the twinkle's low and high points (0.5→0.9 becomes
-   0.9→1 at 2×), then a per-layer `drop-shadow` glow. Static rainbow (3b).
+8. ✅ Brightness scales each star's alpha (`--star-gain`, 1× → 1.6×, in
+   every generated gradient) plus a per-layer `drop-shadow` glow. The
+   twinkle (layer opacity) keeps a fixed dim:lit ratio and only shifts up
+   (0.5→0.9 at 1×, 0.56→1 at 2×), so stars still twinkle at max brightness.
+   (The first version lifted the twinkle to 0.9→1, which flattened it.)
+   Static rainbow (3b).
 9. ✅ Flag on: `starControls: true`.
 
 The reusable `ResetStarsButton` waits for Phase 3, when it gets its header
