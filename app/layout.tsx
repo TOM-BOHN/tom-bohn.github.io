@@ -7,6 +7,7 @@ import { Footer } from '@/components/Footer'
 import { XangaShell } from '@/components/XangaShell'
 import { XangaLayoutWrapper } from '@/components/XangaLayoutWrapper'
 import { BackToTop } from '@/components/BackToTop'
+import { StarfieldEffects } from '@/components/starfield/StarfieldEffects'
 import { OG_IMAGE, PERSON_JSON_LD, SITE } from '@/lib/site'
 import { JsonLd } from '@/components/seo/JsonLd'
 
@@ -119,6 +120,7 @@ export default function RootLayout({
           }}
         />
         <ThemeProvider>
+          <StarfieldEffects />
           <XangaLayoutWrapper>
             <div className="min-h-screen flex flex-col">
               <Header />

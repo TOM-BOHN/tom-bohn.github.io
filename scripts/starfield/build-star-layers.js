@@ -3,8 +3,9 @@
 
 /**
  * Build app/starfield-layers.css from data/starfield.json: the radius tokens
- * plus each layer's randomly placed stars. Layer N is the Nth `.star-layer`
- * that components/starfield/StarField.tsx renders (one per config layer).
+ * plus each layer's randomly placed stars and rainbow hue offset. Layer N is
+ * the Nth `.star-layer` that components/starfield/StarField.tsx renders (one
+ * per config layer).
  *
  * Spec: docs/specs/star-controls.md (section 3a)
  *
@@ -88,6 +89,8 @@ function buildCss(config) {
     return [
       `/* Layer ${index + 1}: ${stars.length} stars in a ${layer.tile[0]}×${layer.tile[1]} tile */`,
       `.stars-bg > .star-layer:nth-child(${index + 1}) {`,
+      // Rainbow hue offsets spread evenly around the color wheel (app/starfield.css).
+      `  --layer-hue: ${round((360 / config.layers.length) * index, 1)}deg;`,
       `  background-size: ${layer.tile[0]}px ${layer.tile[1]}px;`,
       `  animation-delay: ${layer.phaseS}s;`,
       `  background-image:`,

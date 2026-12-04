@@ -8,6 +8,7 @@ import { useXangaLayoutOptional } from '@/components/xanga/XangaLayoutContext'
 import { NAV_SECTIONS, isActivePath } from '@/lib/nav'
 import { HeaderPopover } from '@/components/ui/HeaderPopover'
 import { headerIconButtonClass } from '@/components/ui/buttonStyles'
+import { StarControls } from '@/components/starfield/StarControls'
 
 export function ThemeIcon({ theme }: { theme: Theme }) {
   if (theme === 'light') {
@@ -258,6 +259,7 @@ export function Header() {
             </div>
           </div>
           <div className="flex items-center gap-1">
+            <StarControls />
             <ThemeMenu theme={theme} setTheme={setTheme} />
             {/* Hamburger toggle for mobile navigation */}
             <button
