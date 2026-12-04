@@ -1,0 +1,26 @@
+'use client'
+
+import { useState, type ReactNode } from 'react'
+import { CollapsiblePanel } from '@/components/ui/CollapsiblePanel'
+
+/**
+ * A release card's collapsed sub-row ("Before & after", "Pull requests"):
+ * every card's rows share this look and start closed.
+ */
+export function CardSection({ title, children }: { title: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <CollapsiblePanel
+      title={title}
+      isExpanded={open}
+      onToggle={() => setOpen((v) => !v)}
+      headingLevel={5}
+      headingClassName="text-sm font-semibold text-text-secondary"
+      className="mt-3 border-t border-border/70"
+      headerClassName="pt-2"
+      bodyClassName="pb-1"
+    >
+      {children}
+    </CollapsiblePanel>
+  )
+}

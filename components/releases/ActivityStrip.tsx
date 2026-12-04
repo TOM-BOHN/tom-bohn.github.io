@@ -2,14 +2,13 @@
 
 import { useMemo } from 'react'
 import type { Release, ReleaseEra, ReleasesData } from '@/lib/releaseModel'
-import { formatContentDate } from '@/lib/dates'
-
-const DAY = 24 * 3600 * 1000
+import { DAY_MS, addDaysIso, formatContentDate } from '@/lib/dates'
+import { plural } from '@/lib/format'
 
 /** Index of the week (Monday start) a YYYY-MM-DD date falls in, relative to the first week. */
 function weekIndex(weeks: ReleasesData['activity'], date: string) {
   const first = Date.parse(weeks[0].week)
-  return Math.floor((Date.parse(date) - first) / (7 * DAY))
+  return Math.floor((Date.parse(date) - first) / (7 * DAY_MS))
 }
 
 /** 0 = quiet; 1–4 = busier. Thresholds suit a personal site's PR volume. */
@@ -52,7 +51,7 @@ export function ActivityStrip({ activity, eras, releases, onPick }: ActivityStri
   const cells = useMemo(
     () =>
       activity.map(({ week, prs }) => {
-        const end = new Date(Date.parse(week) + 6 * DAY).toISOString().slice(0, 10)
+        const end = addDaysIso(week, 6)
         const release = releases.find((r) => r.from <= end && r.to >= week)
         return { week, prs, release }
       }),
@@ -63,7 +62,7 @@ export function ActivityStrip({ activity, eras, releases, onPick }: ActivityStri
     let last = ''
     activity.forEach(({ week }, index) => {
       // Label a month at the first week whose Thursday falls in it.
-      const thursday = new Date(Date.parse(week) + 3 * DAY).toISOString().slice(0, 7)
+      const thursday = addDaysIso(week, 3).slice(0, 7)
       if (thursday !== last) {
         out.push({ index, label: formatContentDate(`${thursday}-01`, 'short').slice(0, 3) })
         last = thursday
@@ -123,7 +122,7 @@ export function ActivityStrip({ activity, eras, releases, onPick }: ActivityStri
       {/* Week cells. */}
       <div className="mt-1 grid gap-px sm:gap-0.5" style={columns}>
         {cells.map(({ week, prs, release }) => {
-          const label = `Week of ${formatContentDate(week, 'short')}: ${prs} pull request${prs === 1 ? '' : 's'}`
+          const label = `Week of ${formatContentDate(week, 'short')}: ${plural(prs, 'pull request')}`
           const cls = `h-6 rounded-[2px] sm:h-8 ${LEVEL_CLASS[level(prs)]}`
           return prs > 0 && release ? (
             <button

@@ -13,6 +13,8 @@ import { PageShell } from '@/components/PageShell'
 import { PageHeader } from '@/components/PageHeader'
 import { ScrollReveal } from '@/components/ScrollReveal'
 import { EmptyState } from '@/components/ui/EmptyState'
+import { SegmentedControl } from '@/components/ui/SegmentedControl'
+import { toggleButtonClass } from '@/components/ui/buttonStyles'
 
 interface ProjectsPageWrapperProps {
   themes: ProjectThemeData[]
@@ -49,28 +51,6 @@ function useShowSideProjects() {
     replaceUrlParam('side', show ? 'hide' : null)
   }
   return { show, toggle }
-}
-
-const TOGGLE_BUTTON = 'rounded px-3 py-1 text-xs font-semibold tracking-wide transition-colors'
-const TOGGLE_ON = 'bg-accent-orange/15 text-accent-orange'
-const TOGGLE_OFF = 'text-text-secondary hover:text-accent-orange'
-
-function ViewToggle({ view, onChange }: { view: View; onChange: (next: View) => void }) {
-  return (
-    <div role="group" aria-label="Projects view" className="inline-flex shrink-0 rounded-md border border-border bg-bg-secondary p-0.5">
-      {VIEWS.map(({ id, label }) => (
-        <button
-          key={id}
-          type="button"
-          aria-pressed={view === id}
-          onClick={() => onChange(id)}
-          className={`${TOGGLE_BUTTON} ${view === id ? TOGGLE_ON : TOGGLE_OFF}`}
-        >
-          {label}
-        </button>
-      ))}
-    </div>
-  )
 }
 
 export function ProjectsPageWrapper({ themes, pagesByTheme }: ProjectsPageWrapperProps) {
@@ -173,12 +153,12 @@ export function ProjectsPageWrapper({ themes, pagesByTheme }: ProjectsPageWrappe
                     type="button"
                     aria-pressed={side.show}
                     onClick={side.toggle}
-                    className={`${TOGGLE_BUTTON} border border-border ${side.show ? TOGGLE_ON : TOGGLE_OFF}`}
+                    className={`border border-border ${toggleButtonClass(side.show)}`}
                   >
                     Side projects
                   </button>
                 )}
-                <ViewToggle view={view} onChange={setView} />
+                <SegmentedControl options={VIEWS} value={view} onChange={setView} ariaLabel="Projects view" className="shrink-0" />
               </div>
             }
           />

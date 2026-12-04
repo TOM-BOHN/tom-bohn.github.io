@@ -10,6 +10,7 @@ Personal site: Next.js 16 App Router, React 19, TypeScript, Tailwind CSS **4**, 
 - Promotion: merge to `sandbox` → CI may open **sandbox → main** for human review → merge to `main` deploys. Details: `.cursor/rules/sandbox-to-main-promotion.mdc`.
 - **Deploy** ("deploy", "ship", "push to prod"): follow `.cursor/skills/deploy/SKILL.md` (also linked at `.claude/skills/`): refresh the Release Notes (`npm run releases` → `releases:shots` → `releases`), merge that to `sandbox`, then merge the promotion PR. The user's deploy request is the approval for that one promotion merge.
 - Cloud Agent build/UI screenshot process: `CLOUD.md`.
+- **Standards are always enforced.** Before any PR that changes code, review it with `.cursor/skills/code-standards-review/SKILL.md` (reusable configurable components, DRY, separation of concerns, structure over special cases, less code) and refactor what it finds in the area you touched. Before any PR that changes what visitors see, also run `.cursor/skills/ux-design-review/SKILL.md` in the browser. Claude Code can run either as an independent subagent (`code-standards-reviewer`, `ux-design-reviewer` in `.claude/agents/`). Report findings fixed or deferred in the PR body.
 
 ## Architecture map
 

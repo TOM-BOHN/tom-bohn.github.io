@@ -2,7 +2,8 @@
 
 import { useId, useMemo, useState } from 'react'
 import { RELEASE_TIER_LABEL, type Release, type ReleaseGrowth, type ReleaseTier } from '@/lib/releaseModel'
-import { formatContentDate, formatDateRange } from '@/lib/dates'
+import { DAY_MS, formatContentDate, formatDateRange } from '@/lib/dates'
+import { plural } from '@/lib/format'
 
 /*
   Hand-rolled SVG charts for the Release Notes page, colored with the
@@ -10,8 +11,6 @@ import { formatContentDate, formatDateRange } from '@/lib/dates'
   site's text tokens, never a series color. Each chart has a hover layer and
   a table view.
 */
-
-const DAY = 24 * 3600 * 1000
 
 function TableToggle({ open, onToggle, controls }: { open: boolean; onToggle: () => void; controls: string }) {
   return (
@@ -109,7 +108,7 @@ export function GrowthChart({ releases }: { releases: Release[] }) {
     const ordered = [...releases].reverse()
     const t0 = Date.parse(ordered[0].to)
     const t1 = Date.parse(ordered[ordered.length - 1].to)
-    const span = Math.max(t1 - t0, DAY)
+    const span = Math.max(t1 - t0, DAY_MS)
     return ordered.map((release) => ({
       release,
       x: GPAD.left + ((Date.parse(release.to) - t0) / span) * (GW - GPAD.left - GPAD.right),
@@ -180,8 +179,13 @@ const SH = 220
 const SPAD = { top: 12, right: 12, bottom: 26, left: 26 }
 
 type Group = 'major' | 'improvement' | 'minor'
-const groupOf = (tier: ReleaseTier): Group =>
-  tier === 'milestone' || tier === 'major' ? 'major' : tier === 'improvement' ? 'improvement' : 'minor'
+const GROUP_OF: Record<ReleaseTier, Group> = {
+  milestone: 'major',
+  major: 'major',
+  improvement: 'improvement',
+  polish: 'minor',
+  upkeep: 'minor',
+}
 const GROUP_LABEL: Record<Group, string> = {
   major: 'Milestone or major',
   improvement: 'Improvement',
@@ -200,6 +204,8 @@ interface Dot {
   tier: ReleaseTier
   group: Group
   prs: number
+  investment: number
+  impact: number
   cx: number
   cy: number
 }
@@ -220,8 +226,10 @@ export function InvestmentImpactChart({ releases }: { releases: Release[] }) {
           title: it.title,
           release,
           tier: it.tier,
-          group: groupOf(it.tier),
+          group: GROUP_OF[it.tier],
           prs: it.prs.length,
+          investment: it.investment,
+          impact: it.impact,
           cx: SPAD.left + it.investment * (SW - SPAD.left - SPAD.right),
           cy: SPAD.top + (1 - it.impact) * (SH - SPAD.top - SPAD.bottom),
         })
@@ -253,7 +261,7 @@ export function InvestmentImpactChart({ releases }: { releases: Release[] }) {
         {hovered ? (
           <>
             <span className="text-text-primary">{hovered.title}</span> · {RELEASE_TIER_LABEL[hovered.tier]} ·{' '}
-            {hovered.prs} PR{hovered.prs === 1 ? '' : 's'} · in {hovered.release.title}
+            {plural(hovered.prs, 'PR')} · in {hovered.release.title}
           </>
         ) : (
           <>Each dot is one piece of work: further right took more effort, higher changed more for visitors.</>
@@ -340,19 +348,16 @@ export function InvestmentImpactChart({ releases }: { releases: Release[] }) {
           <tbody className="text-text-primary">
             {[...dots]
               .sort((a, b) => a.cy - b.cy)
-              .map((d) => {
-                const it = d.release.initiatives.find((i) => `${d.release.id}:${i.id}` === d.id)!
-                return (
-                  <tr key={d.id} className="border-t border-border/60">
-                    <th scope="row" className="py-1 pr-3 font-normal">
-                      {d.title} <span className="text-text-secondary">· {formatDateRange(d.release.from, d.release.to)}</span>
-                    </th>
-                    <td className="py-1 pr-3">{RELEASE_TIER_LABEL[d.tier]}</td>
-                    <td className="py-1 pr-3">{level(it.investment)}</td>
-                    <td className="py-1 pr-3">{it.impact === 0 ? 'none' : level(it.impact)}</td>
-                  </tr>
-                )
-              })}
+              .map((d) => (
+                <tr key={d.id} className="border-t border-border/60">
+                  <th scope="row" className="py-1 pr-3 font-normal">
+                    {d.title} <span className="text-text-secondary">· {formatDateRange(d.release.from, d.release.to)}</span>
+                  </th>
+                  <td className="py-1 pr-3">{RELEASE_TIER_LABEL[d.tier]}</td>
+                  <td className="py-1 pr-3">{level(d.investment)}</td>
+                  <td className="py-1 pr-3">{d.impact === 0 ? 'none' : level(d.impact)}</td>
+                </tr>
+              ))}
           </tbody>
         </table>
       </div>

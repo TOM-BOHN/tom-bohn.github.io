@@ -5,6 +5,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { ProjectPageCard } from '@/lib/projects'
 import { projectStatusLabel } from '@/lib/projectStatus'
 import { AboutJumpBar } from '@/components/about/AboutJumpBar'
+import { JUMP_BAR_SCROLL_MT as SCROLL_MT } from '@/components/ui/scrollOffsets'
 
 export interface TimelineEntry {
   page: ProjectPageCard
@@ -12,8 +13,6 @@ export interface TimelineEntry {
 }
 
 const UNDATED = 'Undated'
-/** Year sections clear the site header plus the sticky year bar on a jump. */
-const SCROLL_MT = 'scroll-mt-[calc(var(--site-header-h,69px)+4.5rem)]'
 /** Content starts right of the axis gutter, which holds the axis line and span bars. */
 const GUTTER = 'pl-12 sm:pl-14'
 /** Span bars: lane 0 starts just right of the axis; each further lane steps right. */

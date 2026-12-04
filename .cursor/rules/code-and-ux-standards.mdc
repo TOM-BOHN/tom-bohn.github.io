@@ -1,0 +1,15 @@
+---
+description: Always enforce the code-standards and UX design review skills; refactor what you touch.
+alwaysApply: true
+---
+
+# Code and UX standards (always on)
+
+- Before opening any PR that changes code, review it with
+  `.cursor/skills/code-standards-review/SKILL.md` and fix what it finds in
+  the change's area. Leave every file you touch cleaner than you found it.
+- Before opening any PR that changes what visitors see, also review it with
+  `.cursor/skills/ux-design-review/SKILL.md`, in the browser.
+- Solve design problems with structure (shared, configurable components;
+  data-driven rules), never with a special case for one item.
+- Note findings fixed or deferred in the PR body.
