@@ -1,0 +1,207 @@
+/*
+  Disco party lights, switched on from the DJ stand
+  (components/starfield/PartyLights.tsx). Spec: docs/specs/star-controls.md
+  (section 6b).
+
+  Layering: stars (z 1) < party lights (z 3) < ball (z 5) < content (z 10),
+  so the lights play behind the page and fill the sky when Show text is off.
+  Safety: everything moves slowly and nothing flashes (no light changes
+  brightness more than about once a second, WCAG 2.3.1). Under reduced
+  motion it all holds still.
+*/
+
+.party-lights {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Spaceship: drifts on a long loop around the sky, bobbing as it goes. */
+.party-ship {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: clamp(110px, 14vw, 180px);
+  animation: party-ship-fly 56s ease-in-out infinite;
+}
+
+.party-ship-art {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 6px 18px hsl(200 100% 70% / 0.35));
+  animation: party-ship-bob 3.4s ease-in-out infinite alternate;
+}
+
+.party-ship-beam {
+  mix-blend-mode: screen;
+  animation: party-glow 2.6s ease-in-out infinite alternate;
+}
+
+/* Rim lights chase around the hull: each one glows up and down slowly, offset in turn. */
+.party-ship-light {
+  filter: drop-shadow(0 0 4px currentColor);
+  animation: party-glow 1.6s ease-in-out infinite alternate;
+}
+
+.party-ship-tip {
+  animation: party-glow 1.2s ease-in-out infinite alternate;
+}
+
+/* Lasers: two fans of thin beams from the bottom corners. */
+.party-lasers {
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: screen;
+}
+
+.party-laser-fan {
+  position: absolute;
+  bottom: -2vh;
+  width: 0;
+  height: 0;
+  animation: party-sweep 7s ease-in-out infinite alternate;
+}
+
+.party-laser-left {
+  left: 4vw;
+  --sweep-from: -8deg;
+  --sweep-to: 38deg;
+  --laser: 120 100% 60%;
+}
+
+.party-laser-right {
+  right: 4vw;
+  --sweep-from: 8deg;
+  --sweep-to: -38deg;
+  --laser: 320 100% 65%;
+  animation-delay: -3.5s;
+}
+
+.party-laser-fan > span {
+  position: absolute;
+  bottom: 0;
+  left: -1px;
+  width: 2px;
+  height: 140vh;
+  transform-origin: bottom center;
+  background: linear-gradient(to top, hsl(var(--laser) / 0.9), hsl(var(--laser) / 0) 85%);
+  box-shadow: 0 0 8px hsl(var(--laser) / 0.6);
+  opacity: 0.55;
+}
+
+/* Spotlights: soft cones from the top, sweeping across each other. */
+.party-spots {
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: screen;
+}
+
+.party-spot {
+  position: absolute;
+  top: -10vh;
+  width: 46vw;
+  height: 130vh;
+  transform-origin: top center;
+  clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%);
+  background: radial-gradient(ellipse 60% 85% at 50% 0%, hsl(var(--spot) / 0.22), transparent 75%);
+  animation: party-sweep 9s ease-in-out infinite alternate;
+}
+
+.party-spot-left {
+  left: 0;
+  --spot: 45 100% 85%;
+  --sweep-from: -28deg;
+  --sweep-to: 22deg;
+}
+
+.party-spot-right {
+  right: 0;
+  --spot: 200 100% 80%;
+  --sweep-from: 28deg;
+  --sweep-to: -22deg;
+  animation-delay: -4.5s;
+}
+
+@keyframes party-ship-fly {
+  0% {
+    translate: -25vw 22vh;
+  }
+  18% {
+    translate: 22vw 12vh;
+  }
+  36% {
+    translate: 62vw 30vh;
+  }
+  52% {
+    translate: 82vw 14vh;
+  }
+  70% {
+    translate: 48vw 46vh;
+  }
+  86% {
+    translate: 12vw 34vh;
+  }
+  100% {
+    translate: -25vw 22vh;
+  }
+}
+
+@keyframes party-ship-bob {
+  from {
+    translate: 0 -6px;
+    rotate: -4deg;
+  }
+  to {
+    translate: 0 6px;
+    rotate: 4deg;
+  }
+}
+
+@keyframes party-glow {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes party-sweep {
+  from {
+    rotate: var(--sweep-from);
+  }
+  to {
+    rotate: var(--sweep-to);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .party-ship,
+  .party-ship-art,
+  .party-ship-beam,
+  .party-ship-light,
+  .party-ship-tip,
+  .party-laser-fan,
+  .party-spot {
+    animation: none;
+  }
+
+  /* Parked in the upper right instead of flying. */
+  .party-ship {
+    translate: 70vw 16vh;
+  }
+
+  .party-laser-fan,
+  .party-spot {
+    rotate: var(--sweep-to);
+  }
+}
+
+@media print {
+  .party-lights {
+    display: none;
+  }
+}

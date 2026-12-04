@@ -1,35 +1,55 @@
 /*
-  Disco mode's DJ stand (components/starfield/DjStand.tsx) and Lights only.
+  Disco mode's DJ stand (components/starfield/DjStand.tsx) and Show text.
   Spec: docs/specs/star-controls.md (section 6b).
 
   Layering: ball (z 5) < page content (z 10) < Back to top (z 40) < stand
   (z 45) < header (z 50). Motion: the stand rises in and drops out; the
-  platters spin and the meter bounces only while music plays; none of it
+  records spin and the meter bounces only while music plays; none of it
   flashes. All still under reduced motion.
 */
 
 .dj-stand {
+  /* Brushed-metal finish: fine grain (an SVG noise tile), vertical brushing,
+     a lit top edge and a cool steel base. */
+  --dj-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   position: fixed;
   bottom: 0;
   left: 50%;
   translate: -50% 0;
   z-index: 45;
-  width: min(760px, calc(100vw - 32px));
+  width: min(900px, calc(100vw - 32px));
   display: grid;
-  grid-template-columns: 120px minmax(0, 1fr) 120px;
+  grid-template-columns: 170px minmax(0, 1fr) 170px;
   align-items: center;
-  gap: 20px;
-  padding: 16px 20px calc(14px + env(safe-area-inset-bottom));
-  border: 1px solid hsl(0 0% 100% / 0.12);
+  gap: 18px;
+  padding: 18px 22px calc(14px + env(safe-area-inset-bottom));
+  border: 1px solid hsl(0 0% 100% / 0.14);
   border-bottom: 0;
-  border-radius: 14px 14px 0 0;
+  border-radius: 16px 16px 0 0;
   background:
-    linear-gradient(hsl(0 0% 100% / 0.06), transparent 40%),
-    linear-gradient(160deg, #1b2433, #0d131d);
+    var(--dj-grain),
+    repeating-linear-gradient(90deg, hsl(0 0% 100% / 0.022) 0 1px, transparent 1px 3px),
+    linear-gradient(hsl(0 0% 100% / 0.09), transparent 30%),
+    linear-gradient(165deg, #273141, #121822 70%);
+  /* A soft shadow behind the stand, plus a lit bevel along its top edge. */
   box-shadow:
-    0 -12px 40px hsl(0 0% 0% / 0.55),
-    inset 0 1px 0 hsl(0 0% 100% / 0.08);
+    0 -6px 18px hsl(0 0% 0% / 0.45),
+    0 -24px 70px hsl(0 0% 0% / 0.6),
+    inset 0 1px 0 hsl(0 0% 100% / 0.16),
+    inset 0 -30px 40px hsl(0 0% 0% / 0.25);
   animation: dj-rise 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+}
+
+/* Corner screws. */
+.dj-stand::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  pointer-events: none;
+  --screw: radial-gradient(circle, #aab4c2 0 1.5px, #3a4352 2px 3.5px, transparent 4px);
+  background:
+    var(--screw) top left / 10px 10px no-repeat,
+    var(--screw) top right / 10px 10px no-repeat;
 }
 
 .dj-stand[data-leaving] {
@@ -45,49 +65,19 @@ html[data-disco] [data-back-to-top] {
   bottom: calc(var(--dj-stand-h, 0px) + 1.5rem);
 }
 
-/* Turntables */
-.dj-platter {
+/* Turntables (SVG art in DjStand.tsx): the record spins while music plays. */
+.dj-deck {
   display: block;
-  width: 120px;
-  height: 120px;
-  filter: drop-shadow(0 4px 10px hsl(0 0% 0% / 0.6));
+  width: 170px;
+  height: 150px;
+  filter: drop-shadow(0 6px 12px hsl(0 0% 0% / 0.55));
 }
 
-.dj-platter-rim {
-  fill: #2a3444;
-  stroke: hsl(0 0% 100% / 0.12);
+.dj-spin {
+  transform-origin: 70px 75px;
 }
 
-.dj-platter-vinyl {
-  fill: #0a0d12;
-}
-
-.dj-platter-groove {
-  fill: none;
-  stroke: hsl(0 0% 100% / 0.07);
-}
-
-.dj-platter-blue .dj-platter-label {
-  fill: var(--accent, rgb(95 162 206));
-}
-
-.dj-platter-orange .dj-platter-label {
-  fill: var(--accent-orange, rgb(252 125 11));
-}
-
-.dj-platter-mark {
-  fill: hsl(0 0% 100% / 0.55);
-}
-
-.dj-platter-spindle {
-  fill: #cfd8e3;
-}
-
-.dj-platter > :not(.dj-platter-rim) {
-  transform-origin: 60px 60px;
-}
-
-.dj-stand[data-playing] .dj-platter > :not(.dj-platter-rim) {
+.dj-stand[data-playing] .dj-spin {
   animation: dj-spin 1.8s linear infinite;
 }
 
@@ -153,7 +143,68 @@ html[data-disco] [data-back-to-top] {
   animation: dj-hint 2s ease-in-out infinite alternate;
 }
 
-/* Lights only switch */
+/* Party lights panel: one LED button per light. */
+.dj-lights {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.dj-lights-label {
+  margin-right: 2px;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: hsl(0 0% 100% / 0.55);
+}
+
+.dj-light-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid hsl(0 0% 100% / 0.14);
+  border-radius: 6px;
+  background: linear-gradient(hsl(0 0% 100% / 0.08), hsl(0 0% 0% / 0.25));
+  box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.08), 0 1px 2px hsl(0 0% 0% / 0.5);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: hsl(0 0% 100% / 0.85);
+}
+
+.dj-light-button[aria-disabled="true"] {
+  cursor: default;
+}
+
+.dj-light-button:not([aria-disabled="true"]):hover {
+  border-color: hsl(0 0% 100% / 0.3);
+}
+
+.dj-light-led {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #3a1f12;
+  box-shadow: inset 0 0 0 1px hsl(0 0% 0% / 0.5);
+}
+
+.dj-light-button[aria-pressed="true"],
+.dj-light-button[data-on] {
+  border-color: hsl(28 98% 52% / 0.6);
+  color: #fff;
+}
+
+.dj-light-button[aria-pressed="true"] .dj-light-led,
+.dj-light-button[data-on] .dj-light-led {
+  background: var(--accent-orange, #fc7d0b);
+  box-shadow: 0 0 6px var(--accent-orange, #fc7d0b);
+}
+
+/* Show text switch */
 .dj-switch {
   display: inline-flex;
   align-items: center;
@@ -192,17 +243,18 @@ html[data-disco] [data-back-to-top] {
   translate: 14px 0;
 }
 
-/* Lights only: the page fades away, leaving the stars, nebula, ball, header
-   and stand. StarfieldEffects also makes the hidden parts inert. */
+/* Show text off: the page fades away, leaving the stars, nebula, party
+   lights, ball, header and stand. StarfieldEffects also makes the hidden
+   parts inert. */
 [data-page-content],
 body footer,
 [data-back-to-top] {
   transition: opacity 0.6s ease;
 }
 
-html[data-lights-only] [data-page-content],
-html[data-lights-only] body footer,
-html[data-lights-only] [data-back-to-top] {
+html[data-text-hidden] [data-page-content],
+html[data-text-hidden] body footer,
+html[data-text-hidden] [data-back-to-top] {
   opacity: 0;
   pointer-events: none;
 }
@@ -216,7 +268,7 @@ html[data-lights-only] [data-back-to-top] {
     border-radius: 12px 12px 0 0;
   }
 
-  .dj-platter,
+  .dj-deck,
   .dj-vu {
     display: none;
   }
@@ -262,7 +314,7 @@ html[data-lights-only] [data-back-to-top] {
 @media (prefers-reduced-motion: reduce) {
   .dj-stand,
   .dj-stand[data-leaving],
-  .dj-stand[data-playing] .dj-platter > :not(.dj-platter-rim),
+  .dj-stand[data-playing] .dj-spin,
   .dj-stand[data-playing] .dj-vu > span,
   .dj-hint:empty {
   display: none;

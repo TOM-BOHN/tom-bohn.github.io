@@ -3,6 +3,7 @@
 @import './starfield-layers.css';
 @import './disco.css';
 @import './dj-stand.css';
+@import './party-lights.css';
 
 /*
   Theme colors are plain CSS custom properties (e.g. `var(--accent)`) whose

@@ -10,8 +10,8 @@ export const FEATURES = {
    */
   starControls: true,
   /**
-   * DJ stand in Disco mode: the Disco playlist (data/music.json), Lights only
-   * and "Party's over". Needs starControls. Off: Disco keeps the mirror ball,
+   * DJ stand in Disco mode: the Disco playlist (data/music.json), Show text,
+   * party lights, Max stars and "Party's over". Needs starControls. Off: Disco keeps the mirror ball,
    * with no stand and no audio.
    */
   djStand: true,

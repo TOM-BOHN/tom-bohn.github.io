@@ -28,7 +28,7 @@ export function BackToTop() {
       onClick={scrollToTop}
       aria-label="Back to top"
       title="Back to top"
-      // Hook for Disco: the DJ stand lifts it, Lights only hides it (app/dj-stand.css).
+      // Hook for Disco: the DJ stand lifts it, Show text off hides it (app/dj-stand.css).
       data-back-to-top
             className={`fixed bottom-6 right-6 z-40 flex h-11 w-11 items-center justify-center rounded-full border border-border bg-bg-primary text-accent shadow-lg transition-all duration-300 hover:bg-accent hover:text-on-accent hover:border-accent focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
         visible
