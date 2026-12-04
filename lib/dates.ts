@@ -29,15 +29,18 @@ export function formatContentMonth(value?: string): string | undefined {
   return parsed.toLocaleDateString('en-US', { year: 'numeric', month: 'short', timeZone: 'UTC' })
 }
 
+const YEAR_ONLY = /^\d{4}$/
+
 /**
  * "Oct 2023 – Present", "Aug 2026 – Nov 2026", or undefined when there's no start.
- * A span from January to December (`2024-01` to `2025-12`) reads as whole years:
- * "2024 – 2025", or "2024" within one year.
+ * Year-precision dates (`'2024'`) read as years: "2024", "2024 – 2026", or
+ * "2026 – Present". So does a span from January to December (`2024-01` to `2025-12`).
  */
 export function formatPeriod(start?: string, end?: string): string | undefined {
   if (!start) return undefined
-  if (end && /^\d{4}-01$/.test(start) && /^\d{4}-12$/.test(end)) {
-    const [from, to] = [start.slice(0, 4), end.slice(0, 4)]
+  const yearOnly = YEAR_ONLY.test(start) || (end !== undefined && YEAR_ONLY.test(end))
+  if (yearOnly || (end && /^\d{4}-01$/.test(start) && /^\d{4}-12$/.test(end))) {
+    const [from, to] = [start.slice(0, 4), end ? end.slice(0, 4) : 'Present']
     return from === to ? from : `${from} – ${to}`
   }
   if (end && formatContentMonth(end) === formatContentMonth(start)) return formatContentMonth(start)

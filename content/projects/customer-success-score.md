@@ -3,8 +3,8 @@ title: Customer Success Score
 summary: Salesforce's 0–100 measure of how well a customer is succeeding on the platform, combining product adoption, customer expertise, and technical health into one self-service score.
 theme: customer-success-score
 status: shipped
-start: '2024-01'
-end: '2026-07'
+start: '2024'
+end: '2026'
 role: Led the Technical Health and Product Adoption Depth components; consolidated the score's data pipelines
 heroFigure: dashboard
 figures:

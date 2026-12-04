@@ -4,8 +4,8 @@ summary: 'A governed catalog of Customer Success engagement programs: one master
 theme: data-management-best-practices
 status: shipped
 role: Director, Solution Architecture; architected the catalog and its business processes
-start: '2019-12'
-end: '2020-09'
+start: '2019'
+end: '2020'
 hero: /images/projects/success-program-metadata-catalog/diagram.png
 heroAlt: 'Diagram: engagement program records logged by operations with missing and inconsistent metadata are matched to one governed master definition per program with aligned reference data; operations teams capture the expanded metadata when they log activity; the result is 75% better record-level data quality, which unblocked the Customer Health Intelligence models.'
 stack:
@@ -17,8 +17,8 @@ stack:
 related:
   - label: Customer Health Intelligence and the Success Program Recommendations App (project)
     href: /projects/customer-health-intelligence/
-  - label: Data Governance and Data Management Maturity at Salesforce (project)
-    href: /projects/data-governance-and-dmm/
+  - label: Customer Success Data Governance Program (project)
+    href: /projects/csg-data-governance/
   - label: 'My Background: Ten Years at the Intersection of Product, Architecture, and Engineering'
     href: /blog/my-background-ten-years-at-the-intersection-of-product-architecture-and-engineering/
 ---
@@ -38,7 +38,7 @@ related:
 ## Where it fits
 
 This was one of the strategic data management projects of the
-[Customer Success data governance program](/projects/data-governance-and-dmm/),
+[Customer Success data governance program](/projects/csg-data-governance/),
 and the data foundation for
 [Customer Health Intelligence](/projects/customer-health-intelligence/), the
 application suite that turned that data into recommendations. This page covers

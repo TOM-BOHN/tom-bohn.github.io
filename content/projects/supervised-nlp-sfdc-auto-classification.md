@@ -2,7 +2,7 @@
 title: Auto-Tagging Salesforce Help Articles with Supervised NLP
 summary: 'A text classifier that tags Salesforce Help articles by cloud, job to be done, and feature, trained on a corpus I scraped; a linear SVM reached 98.6% test accuracy for cloud and 95.1% across 41 features.'
 theme: data-science
-status: completed
+status: shipped
 role: 'Sole author: data preparation, modeling, and write-up'
 course: DTSA 5506
 repo: TOM-BOHN/MsDS-supervised-nlp-sfdc-auto-classification

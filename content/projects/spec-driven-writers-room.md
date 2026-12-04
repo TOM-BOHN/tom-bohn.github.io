@@ -2,9 +2,10 @@
 title: "Spec-Driven Writer's Room"
 summary: 'A Git repository where whitepapers are code: 36 machine-readable rules, checklists, and a nine-phase agentic workflow turn rough diagrams and notes into finished framework articles in hours instead of weeks.'
 theme: agentic-workflow
-status: active
+status: shipped
 role: Sole author; designed the rules, workflow, and articles
 start: '2025-12'
+end: '2026-03'
 repo: TOM-BOHN/thomas-bohn-articles
 hero: /images/blog/the-spec-driven-writing-framework/80cb96887b.png
 heroAlt: 'The Spec-Driven Writing Framework: four steps in a row (Specification, Development, Validation, Iteration) with a loop from Iteration back that refines content and updates standards'

@@ -2,10 +2,10 @@
 title: Data Visualization Center of Excellence
 summary: 'Founded a Tableau center of excellence for Salesforce''s Distribution and Customer Success organizations: 6 guidelines and 150+ best practices, coaching for 200+ dashboard creators serving 30,000 users, and up to 4x faster processes.'
 theme: data-management-best-practices
-status: completed
+status: shipped
 role: 'Founder and Director, Program Management: Data Visualization Center of Excellence'
-start: '2020-09'
-end: '2022-03'
+start: '2020'
+end: '2021'
 hero: /images/blog/the-enabling-team-framework/dd29c30114.png
 heroAlt: 'The Enabling Team Framework: an Advise row (Policy, Standards, Methodology, Process, Architecture) above a Facilitate stack (Operations, Data, Tools and Solutions, Enablement, Support, Governance)'
 stack:
@@ -16,7 +16,7 @@ stack:
 related:
   - label: The Enabling Team Framework
     href: /blog/the-enabling-team-framework/
-  - label: Data Governance and Data Management Maturity at Salesforce (project)
+  - label: Data Management Maturity at Salesforce (project)
     href: /projects/data-governance-and-dmm/
   - label: A Clearer Chart for What Drives Inflation (project)
     href: /projects/consumer-price-index/

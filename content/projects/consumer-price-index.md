@@ -2,7 +2,7 @@
 title: A Clearer Chart for What Drives Inflation
 summary: 'A redesigned Consumer Price Index chart that ranks the spending categories pushing inflation up and down; in a three-person user test it was 3× faster to read (36 s vs. 110 s), more accurate, and took 12× fewer clicks than the official layout.'
 theme: data-science
-status: completed
+status: shipped
 role: 'Sole author: chart design, user testing, and write-up'
 repo: TOM-BOHN/MsDS-consumer-price-index
 start: 2023-04

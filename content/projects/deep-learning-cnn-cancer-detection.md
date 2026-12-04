@@ -2,7 +2,7 @@
 title: Detecting Metastatic Cancer in Pathology Scans with a CNN
 summary: 'A convolutional neural network that flags metastatic tissue in 96×96 pathology image patches, improved step by step from 79.6% to 91.4% validation accuracy.'
 theme: data-science
-status: completed
+status: shipped
 role: 'Sole author: data preparation, modeling, and write-up'
 repo: TOM-BOHN/MsDS-deep-learing-cnn-cancer-detection
 start: 2025-09

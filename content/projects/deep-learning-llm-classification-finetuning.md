@@ -2,7 +2,7 @@
 title: Predicting Human Preference Between Chatbot Answers
 summary: 'Fine-tuned DeBERTa v3 on 57,477 Chatbot Arena battles to predict which of two LLM answers a person prefers; a deeper classifier head gave the best log loss (1.026) in 88 minutes, beating a doubled context window that took 6.5 hours.'
 theme: data-science
-status: completed
+status: shipped
 role: 'Sole author: data preparation, modeling, and write-up'
 repo: TOM-BOHN/MsDS-deep-learning-llm-classification-finetuning
 start: 2025-10

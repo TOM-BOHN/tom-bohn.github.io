@@ -2,7 +2,7 @@
 title: Finding Wellness Articles for Contextual Advertising
 summary: 'A DistilBERT classifier that finds health and wellness news for a wellness brand''s ad placements, beating the target on recall (94.6% vs. 89%) with precision and F1 above 90%.'
 theme: data-science
-status: completed
+status: shipped
 role: 'Sole author: data preparation, modeling, and write-up'
 course: DTSA 5798 Supervised Text Classification for Marketing Analytics
 repo: TOM-BOHN/MsDS-marketing-text-classification

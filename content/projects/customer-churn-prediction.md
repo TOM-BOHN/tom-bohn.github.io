@@ -2,7 +2,7 @@
 title: Predicting Customer Churn with a Random Forest
 summary: 'A random forest that predicts which telecom customers will leave, modeled on the subscription-renewal work I did at Salesforce; tuning cut training time by about two thirds at the same 84.4% accuracy, and the final model reached an ROC AUC of 0.90 on held-out data.'
 theme: data-science
-status: completed
+status: shipped
 role: 'Sole author: data preparation, modeling, and write-up'
 course: DTSA 5509 Supervised Learning
 repo: TOM-BOHN/MsDS-customer-churn-prediction
