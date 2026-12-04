@@ -38,3 +38,6 @@ next-env.d.ts
 
 # release notes builder cache (PR titles from gh)
 /scripts/releases/.cache/
+
+# refactoring safety net cache (baseline exports, markup, screenshots)
+/scripts/refactor/.cache/

@@ -3,7 +3,7 @@ import nextCoreWebVitals from 'eslint-config-next/core-web-vitals'
 const config = [
   ...nextCoreWebVitals,
   // Cached historical builds from `npm run releases:shots` (git-ignored).
-  { ignores: ['scripts/releases/.cache/**'] },
+  { ignores: ['scripts/*/.cache/**'] },
   {
     files: ['components/ThemeProvider.tsx'],
     rules: {

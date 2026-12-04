@@ -23,7 +23,9 @@
     "projects:check": "node scripts/projects/check-pages.js",
     "projects:heroes": "node scripts/projects/heroes.js",
     "releases": "node scripts/releases/build-releases.js",
-    "releases:shots": "node scripts/releases/capture-screenshots.js"
+    "releases:shots": "node scripts/releases/capture-screenshots.js",
+    "refactor:baseline": "node scripts/refactor/baseline.js",
+    "refactor:check": "node scripts/refactor/check.js"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
