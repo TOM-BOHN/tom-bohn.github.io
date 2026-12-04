@@ -35,6 +35,9 @@ export type StarSettings = Record<StarSettingId, number>
 
 export const DEFAULT_STARS = Object.fromEntries(STAR_SETTINGS.map((s) => [s.id, s.default])) as StarSettings
 
+/** Every slider at its max (the DJ stand's Max stars). */
+export const MAX_STARS = Object.fromEntries(STAR_SETTINGS.map((s) => [s.id, s.max])) as StarSettings
+
 /** Clamp into range and snap to the slider's step (also clears float noise like 1.2000000000000002). */
 const toStep = (value: number, { min, max, step }: StarSetting) => {
   const snapped = min + Math.round((Math.min(max, Math.max(min, value)) - min) / step) * step
@@ -52,6 +55,9 @@ export function normalizeStars(input: unknown): StarSettings | null {
     })
   ) as StarSettings
 }
+
+/** True when every slider is at its max. */
+export const isMaxStars = (settings: StarSettings) => STAR_SETTINGS.every((s) => settings[s.id] === s.max)
 
 /** True when every setting sits at its default. */
 export const isDefaultStars = (settings: StarSettings) => STAR_SETTINGS.every((s) => settings[s.id] === s.default)

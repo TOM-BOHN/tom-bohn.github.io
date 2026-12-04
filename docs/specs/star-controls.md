@@ -1,6 +1,6 @@
 # Spec: Star controls and Disco mode (dark theme)
 
-Status: **Phases 1–3 implemented** (random star field; ✨ star controls with presets; Disco mode) · Phase 4 proposed · Date: 2026-12-04 · Owner: Tom Bohn
+Status: **Phases 1–4 implemented** (random star field; ✨ star controls with presets; Disco mode; per-star twinkle; DJ stand) · Date: 2026-12-04 · Owner: Tom Bohn
 
 ## 1. Goal
 
@@ -11,7 +11,7 @@ next to the theme toggle: **brightness**, **twinkle speed**, **star count**,
 from the header and throws colored light across the page. Pulling them back
 below 80% ends the party.
 A later phase adds a **DJ stand** pinned to the bottom of the screen, with a
-"Lights only" switch and its own SoundCloud Disco playlist (section 6b).
+Lights tray (party lights, Max stars, Hide text) and its own SoundCloud Disco playlist (section 6b).
 
 Three hard requirements:
 
@@ -246,20 +246,22 @@ never knows about React.
 ```
 lib/features.ts            FEATURES.starControls — the on/off switch
 lib/starfieldModel.ts      settings table + pure functions (section 4)
-data/starfield.json        star field config: seed, layer tiles, density, tone + size mix
+data/starfield.json        star field config: seed, stars per viewport, Star count range, tone + size mix
 scripts/starfield/build-star-layers.js   `npm run stars`: seeded PRNG → app/starfield-layers.css
 lib/useStoredJson.ts       generic localStorage JSON hook (new, shared)
-lib/useStarfield.ts        [settings, setSetting, reset] for key 'starfield'
+lib/useStarfield.ts        { settings, setSetting, setAll, reset } for key 'starfield'
 components/starfield/
-  StarField.tsx            one div per layer in data/starfield.json (replaces the .stars-bg div in PageShell)
-  StarfieldEffects.tsx     applies vars/attributes to <html>; mounts DiscoBall
+  StarField.tsx            one <i> per star (840) inside .stars-bg, in PageShell
+  StarfieldEffects.tsx     applies vars/attributes to <html>; mounts DiscoBall (and, Phase 4, DjStand)
   StarControls.tsx         ✨ header button + popover: presets, then sliders
   ResetStarsButton.tsx     header power button (Disco only); the DJ stand will reuse it
   DiscoBall.tsx            presentational: ball, string, beams
+  useDiscoPlacement.ts     hangs the ball beside the page title, clear of nearby content
 components/ui/
   RangeSlider.tsx          label + <input type=range> + value; reusable
   HeaderPopover.tsx        trigger + tray + outside-click/Escape (from ThemeMenu)
-app/starfield.css          layer rules, tone tokens, twinkle, rainbow, disco (imported by globals.css)
+app/starfield.css          star look: tone tokens, gradient + glow, twinkle, rainbow (imported by globals.css)
+app/disco.css              mirror ball, beams, enter/exit
 ```
 
 ### Data flow
@@ -268,7 +270,7 @@ app/starfield.css          layer rules, tone tokens, twinkle, rainbow, disco (im
 localStorage 'starfield' ──useStoredJson──▶ useStarfield ──▶ StarControls (sliders)
                                                   │
                                                   └──▶ StarfieldEffects ──▶ <html style="--star-*"
-                                                                              data-star-color>
+                                                                              data-star-*>
                                                                                    │
                                                               app/starfield.css ◀──┘ (pure CSS reacts)
 ```
@@ -298,8 +300,8 @@ localStorage 'starfield' ──useStoredJson──▶ useStarfield ──▶ Sta
   cached. `npm run stars -- --check` fails if the file is stale.
 - **No client JS for the layout:** `StarField` is a server component that
   renders a `.stars-bg` wrapper with one `<i>` per star (the largest
-  `viewports` count in `data/starfield.json`, so the count lives in one
-  place). Keeping the
+  `viewports` count × `count.max` in `data/starfield.json`, so the count
+  lives in one place). Keeping the
   `.stars-bg` class means the Xanga boxing selector needs no change.
   Dark-only visibility stays in CSS. The nebula layer is unchanged.
 - **CSS split:** star rules move from `globals.css` to `app/starfield.css`
@@ -380,43 +382,97 @@ localStorage 'starfield' ──useStoredJson──▶ useStarfield ──▶ Sta
 When Disco mode is on, an SVG **DJ stand** slides up from the bottom of the
 screen (pinned, centered) and slides away when Disco ends. It holds:
 
-1. **"Lights only" switch:** hides the page content so only the stars, the
-   disco ball and the header are left.
+1. **Hide text:** a toggle in the Lights tray (item 4) that hides the page
+   content so only the sky, the party lights, the disco ball and the header
+   are left. (First a "Lights only" switch, then a "Show text" switch below
+   the tray; folded into the tray so all the party controls sit together.)
 2. **Embedded SoundCloud player:** plays a **Disco playlist**, separate from
    Xanga's Vibe Tunes, using the same random-pick + track picker + shuffle
    behavior as the Vibe Tunes applet.
-3. **Turntable art:** platters spin and a VU meter bounces while the music
+3. **Turntable art:** records spin and a VU meter bounces while the music
    plays (CSS animations, switched on by the widget's PLAY/PAUSE events).
+4. **Lights tray:** a bank of LED buttons (`LightButton` in `DjStand.tsx`),
+   four to a row on desktop and two on phones, with free slots for more
+   lights. In order: Max stars, Hide text, then the party lights. The party
+   lights are toggles (`aria-pressed`) for extra effects, from `PARTY_LIGHTS` in `components/starfield/party.ts`:
+   - **Spotlights:** two soft cones (warm and cool) from the top, crossing
+     over 9s.
+   - **Lasers:** two fans of thin green and pink beams from the bottom
+     corners, sweeping over 7s.
+   - **Dance floor:** big round pools of colored light (five at a time)
+     that fade up, linger and fade out over 6–9s at random spots in the
+     lower half of the screen, as if club lights were shining on the floor.
+     Each pool picks a new random spot, size and color while it's dark.
+   - **Spaceship:** an SVG flying saucer (glass dome, metal hull, a ring of
+     club lights that glow in turn, a colored beam) drifting on a 56s loop
+     around the sky, bobbing as it goes.
+   - **Aliens:** four little aliens dance along the stand's top edge, each
+     doing a real, family-friendly dance move: the **Floss** (green: straight
+     arms swing side to side, hips the other way), the **Robot** (violet:
+     square elbows, popping pose to pose and holding), the **Sprinkler**
+     (cyan: hand behind the head, the other arm steps across in three short
+     moves and sweeps back) and the **Running
+     Man** (pink: knees lift in turn, fists pumping). Each alien has outlined
+     limbs with hands and feet, shiny eyes and rosy cheeks, and is drawn as
+     one group: limbs only turn on their joints, so nothing comes loose, and
+     every move eases (no stepped jumps); the page's bottom padding grows to keep them clear of
+     content. The payoff: now and then (first after 6–14s, then every
+     25–55s) a bigger alien in a bubble helmet, with one big eye, waving
+     tentacles, doing the Disco Point, floats across the sky in a 24s
+     pass. Under reduced motion the crew stands still and the space alien
+     stays parked in the upper left. `components/starfield/Aliens.tsx`,
+     `app/aliens.css`.
+
+   They sit behind the page content (z 3, under the ball), use only
+   `translate` / `rotate` / `opacity`, and nothing changes brightness more
+   than about once a second (WCAG 2.3.1). Under reduced motion they hold
+   still (the ship parks in the upper right; the floor pools stay lit where
+   they are). Measured at 60fps with all five on. Adding one means a row in `PARTY_LIGHTS`, a component in
+   `PartyLights.tsx` and its CSS in `app/party-lights.css`.
+5. **Max stars:** the last button in the Lights tray; pushes every slider to
+   max (`MAX_STARS`). It's an action, not a toggle: its LED stays lit and it's
+   `aria-disabled` while every slider is at max.
+6. **Party's over:** one-click reset (section 6c).
 
 #### Look and layout
 
-- **Artwork:** an inline SVG deck (two platters, a mixer face, faders, LED
-  meter) drawn in the site palette (accent blue, accent orange). The working
+- **Artwork:** two inline SVG turntables: a brushed platter with strobe dots,
+  a vinyl record (22 fine grooves, darker track gaps, a printed
+  "THOMASLBOHN.COM · DISCO MIX" label in accent blue / orange, 33⅓), a fixed
+  gloss highlight that stays still while the record turns under it, a
+  tonearm resting on the record and a pitch fader. The stand is brushed
+  metal: an SVG-noise grain tile, fine vertical brushing, a lit top bevel,
+  corner screws and a soft shadow behind it. The working
   controls are real HTML laid over slots in the art, not SVG shapes, so they
   stay accessible and keyboard friendly. The iframe sits in the mixer's
   "screen" slot.
 - **Position:** `position: fixed; bottom: 0`, centered,
-  `width: min(760px, 100vw − 32px)`, above the disco ball and below the
+  `width: min(900px, 100vw − 32px)`, above the disco ball and below the
   header. While it's shown, `html[data-disco]` adds bottom padding equal to the
   stand's height (`--dj-stand-h`, published like `--site-header-h`) so no
   content is stuck behind it.
-- **Phones:** the platters are hidden and the stand shrinks to a bar holding
-  the player, track picker, shuffle and the switch.
+- **Phones:** the turntables and meter are hidden and the stand shrinks to a
+  bar holding the player, track picker, shuffle, lights and controls.
 - **Motion:** `dj-rise` / `dj-drop` on enter and exit (none under reduced
   motion), platters spin only while playing and not under reduced motion.
 
-#### "Lights only" switch
+#### Hide text
 
-- `role="switch"` with `aria-checked`, label "Lights only".
-- When on, `StarfieldEffects` sets `html[data-lights-only]` and makes the
+- A toggle in the Lights tray (`aria-pressed`, label "Hide text").
+- With no text to keep clear of, the disco ball stays on screen: its stage
+  switches from scrolling with the page to fixed under the header
+  (`html[data-text-hidden] .disco` in `app/disco.css`).
+- When on, `StarfieldEffects` sets `html[data-text-hidden]` and makes the
   page content and footer `inert`. CSS fades out the content column
   (`[data-page-content]`, a new hook attribute on `PageShell`'s content
   wrapper), the footer and Back to top. The stars and nebula live in
   `PageShell` *outside* that wrapper, so they stay visible.
 - The header stays visible and usable (✨ and the theme menu still work), and
   so does the stand, so there's always a way back.
-- **Not persisted.** It resets whenever Disco ends or the page reloads, so no
-  visitor ever lands on a blank site.
+- **Not persisted.** It (and the party lights) reset whenever Disco ends or
+  the page reloads, so no visitor ever lands on a blank site.
+  (`PartyState` in `components/starfield/party.ts`, held by
+  `StarfieldEffects`.)
 
 #### Music: reuse the Vibe Tunes wiring
 
@@ -500,7 +556,7 @@ the settings:
 | Star look | Default settings mean no CSS variables differ and no `data-star-*` attributes are set |
 | Mirror ball | `isDisco()` is false, so the ball plays `disco-rise` and unmounts |
 | DJ stand + music | The stand unmounts with Disco, and unmounting the iframe stops the audio |
-| Lights only | It belongs to the Disco session and isn't saved, so it clears when Disco ends and content returns |
+| Hide text, party lights | They belong to the Disco session and aren't saved, so they clear when Disco ends and content returns |
 | Other tabs | The storage write notifies every tab (same `localStore` path), so they reset too |
 
 There's no separate "stop music" or "show content" code path to keep in sync.
@@ -512,12 +568,12 @@ the Default preset in the popover):**
 
 1. **Header, during Disco only:** a power-off icon button appears right next
    to ✨ ("End disco and reset stars"), so it's one click with no menu to
-   open. Shown only while `isDisco` or Lights only is on, so the header
+   open. Shown only while `isDisco` is on, so the header
    isn't crowded the rest of the time.
 2. **✨ popover:** the **Default** preset (section 4a), pressed when already
    at defaults. It replaced a separate "Reset to defaults" button.
-3. **DJ stand:** "Party's over" on the mixer face, next to the Lights only
-   switch.
+3. **DJ stand:** "Party's over" in the stand's bottom-right corner, under the right
+   turntable (below the Lights tray on phones).
 
 **Behavior details**
 
@@ -562,7 +618,7 @@ the Default preset in the popover):**
 export const FEATURES = {
   /** ✨ star controls + Disco mode in the dark theme. Off = default random star field, no controls. */
   starControls: true,
-  /** DJ stand (Lights only + Disco playlist) in Disco mode. Needs starControls. */
+  /** DJ stand (Disco playlist, Lights tray) in Disco mode. Needs starControls. */
   djStand: true,
 } as const
 ```
@@ -621,25 +677,86 @@ and DJ-stand call sites; Phase 2's single reset lives in `StarControls`.
 10. ✅ `DiscoBall` + `app/disco.css` (drop, sway, spin, beams, rise, reduced
     motion, print), `lib/usePresence.ts` for the exit.
 11. ✅ Status announcement (hidden `role="status"` beside ✨) and the popover badge.
-11b. ✅ `ResetStarsButton` (`icon` variant in the header during Disco, which
-     moves focus to ✨; `full` variant in the popover, section 6c).
-     It ships with Disco, so there's always a one-click way out from day one.
+11b. ✅ `ResetStarsButton` in the header during Disco, which moves focus to
+     ✨ (section 6c). It ships with Disco, so there's always a one-click way
+     out from day one. (Its popover variant was later replaced by the
+     Default preset.)
+
+### Phase 3.5: star field polish (PR #203, after Disco)
+
+11c. ✅ **Every star on its own twinkle cycle.** The four tiled layers
+     pulsed in groups of about 30, so each star became its own `<i>` with a
+     generated rule (section 3a). Brightness and twinkle moved to separate
+     channels (alpha gain vs. per-star opacity, dim = lit × 0.2), so a bright
+     sky still twinkles.
+11d. ✅ **Soft glow.** A per-star `box-shadow` drew a hard dot inside a ring;
+     the glow is now a second, fainter gradient filling a larger box, so
+     stars blur outward like the old layer-wide `drop-shadow` did.
+11e. ✅ **Coarser sliders.** Brightness steps 0.25×, speed and size 0.5×,
+     color 20%.
+11f. ✅ **Star count slider** (0.5×–2×), via generated per-level
+     `data-star-count` rules (section 4).
+11g. ✅ **Disco at 80%** of the sliders' combined range (`starIntensity`,
+     `DISCO_THRESHOLD`) instead of every slider maxed.
+11h. ✅ **Presets** Default / Medium / High (section 4a); Default replaced
+     the popover's Reset button. High sits just under Disco, and maxing any
+     one slider tips it over.
 
 ### Phase 4: DJ stand
 
-12. Extract the music pieces (`lib/playlists.ts`, `lib/usePlaylist.ts`,
-    `SoundCloudPlayer`, `TrackPicker`). Move `data/music.json` to
-    `playlists.vibe` and put the Vibe Tunes applet on the shared pieces
-    (refactor only: the applet behaves the same).
-13. Add `playlists.disco` (your track list), `FEATURES.djStand`, and the CSP
-    `script-src` entry for the Widget API.
-14. `DjStand` (SVG art + player + picker + shuffle), mounted by
-    `StarfieldEffects` with the ball. Publish `--dj-stand-h`.
-15. "Lights only": the `data-page-content` hook in `PageShell`, the
-    `data-lights-only` CSS, and `inert` on content + footer.
-15b. Add `ResetStarsButton` ("Party's over") to the stand.
-16. Autoplay with the "Drop the beat" fallback. Verify in real Chrome,
-    Safari macOS and iOS Safari, and record the results here.
+12. ✅ Extracted the music pieces (`lib/playlists.ts`, `lib/usePlaylist.ts`,
+    `components/music/SoundCloudPlayer.tsx`, `TrackPicker.tsx`) and moved
+    `data/music.json` to `playlists.vibe`. Vibe Tunes runs on them unchanged
+    (same random pick, picker, shuffle, sizes; no autoplay, no Widget API).
+13. ✅ `playlists.disco`: Tiësto, "In The Dark (Dirty South Remix)" and
+    Barcode Brothers, "Dooh Dooh", picked by Tom. Every official "Dooh
+    Dooh" upload is Go+ (Widget API `policy: "SNIP"`), so visitors without
+    Go+ got a 30-second preview; it's now a full-play fan upload of the
+    original (2:24). The Tiësto track is ad-supported (`MONETIZE`), which
+    streams with DRM: it plays in regular browsers but not in the Claude
+    app's built-in browser. Check a new track's policy before adding it:
+    avoid `SNIP`.
+    `FEATURES.djStand`, and `https://w.soundcloud.com` in the CSP's
+    `script-src`; the Widget API loads only when the stand mounts
+    (`lib/soundCloudWidget.ts`).
+14. ✅ `DjStand`: SVG turntables (spin while playing), mixer with picker,
+    player and LED meter (bounces while playing), mounted by
+    `StarfieldEffects` after the page (so it's last in the tab order). The
+    stand publishes `--dj-stand-h` through `usePublishedHeight` (shared with
+    the header's `--site-header-h`), and `html[data-disco]` pads the page
+    and lifts Back to top. On phones the turntables and meter hide. A single
+    track replays when it ends; with more, the stand shuffles on.
+15. ✅ Hide text (first "Lights only", then "Show text"): `data-page-content` on `PageShell`'s column,
+    `data-back-to-top` on Back to top, `html[data-text-hidden]` fades them and
+    the footer, and they're `inert`. Not saved; it turns off when Disco ends.
+15b. ✅ `ResetStarsButton` gets a `stand` variant ("Party's over"); both
+     variants move focus to ✨ after the reset.
+15c. ✅ Party lights panel (spaceship, lasers, spotlights), Max stars, and
+     the turntable / stand art upgrade (records, tonearms, brushed metal,
+     shadow). See 6b items 4–5 and Look and layout.
+15d. ✅ Hide text moved into the Lights tray, which became a four-wide
+     grid with room for more lights; "Party's over" moved to the bottom-right
+     corner; rounder track picker and shuffle.
+15e. ✅ Dance floor light (random pools of colored light), tray order Max
+     stars, Hide text, Spotlights, Lasers, Dance floor, Spaceship; the ball
+     stays on screen while text is hidden; light toggles use state updaters so quick clicks all stick.
+15f. ✅ Aliens light: a dancing crew of four on the stand's top edge and a
+     rare floating space alien (6b item 4).
+15g. ✅ The crew's moves became real dances: the Floss, the Robot, the
+     Sprinkler and the Running Man.
+15h. ✅ Alien model upgrade (hands, feet, outlines, eye glints, cheeks);
+     legs pivot at the hips inside one group so they never detach; eased
+     moves with holds instead of steps (≤5° a frame); back to the original
+     40 × 56 size and easy tempo.
+15i. ✅ Smoother Robot (2.4s) and Sprinkler (3.6s): each glide gets an
+     in-between frame, with sine easing into and out of it so speed carries
+     through (Robot ≤2.3°, Sprinkler ≤1.1° a frame, no hitches); stand
+     aliens 50% larger (60 × 84).
+16. ◐ Autoplay with the "Drop the beat" hint (after 2.5s with no PLAY
+    event). **Built-in Chromium (2026-12-04):** "Dooh Dooh" autoplayed
+    after a track pick; the Tiësto track is DRM-encrypted and that browser
+    can't play it at all, so the hint showed (expected, see above). **Still
+    to verify:** real Chrome, Safari macOS and iOS Safari.
 
 ### Verification (each phase)
 
@@ -654,11 +771,11 @@ and DJ-stand call sites; Phase 2's single reset lives in `StarControls`.
   shows today's site, phone width (header fits: theme + ✨ + hamburger),
   reduced motion, keyboard only.
 - Phase 4: Vibe Tunes in Xanga unchanged (random pick, picker, shuffle);
-  the stand never covers content; Lights only hides content but not the header
+  the stand never covers content; Hide text hides content but not the header
   or stand, and Tab can't reach hidden content; exiting Disco stops the
   music and restores content; autoplay or the fallback works in each browser
   listed in step 16.
-- Reset (Phase 3+): one click from max settings + Lights only + music
+- Reset (Phase 3+): one click from max settings + Hide text + party lights + music
   playing returns to defaults, stops audio, restores content, removes the
   header reset button, and resets a second open tab.
 - Before each PR: `code-standards-reviewer` and `ux-design-reviewer`

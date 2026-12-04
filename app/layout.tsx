@@ -70,7 +70,8 @@ const isDev = process.env.NODE_ENV === 'development'
 
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''} https://itunes.apple.com`,
+  // w.soundcloud.com: the Widget API, loaded only by the DJ stand in Disco mode (lib/soundCloudWidget.ts).
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''} https://itunes.apple.com https://w.soundcloud.com`,
   "style-src 'self' 'unsafe-inline'",
   // Project pages embed publisher figures from these hosts (keep in sync with
   // FIGURE_HOSTS in lib/projectPages.ts).
@@ -120,7 +121,6 @@ export default function RootLayout({
           }}
         />
         <ThemeProvider>
-          <StarfieldEffects />
           <XangaLayoutWrapper>
             <div className="min-h-screen flex flex-col">
               <Header />
@@ -131,6 +131,8 @@ export default function RootLayout({
               <BackToTop />
             </div>
           </XangaLayoutWrapper>
+          {/* Last, so Disco's DJ stand comes after the page in the tab order. */}
+          <StarfieldEffects />
         </ThemeProvider>
       </body>
     </html>
