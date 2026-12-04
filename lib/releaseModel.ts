@@ -59,7 +59,27 @@ export interface Release {
   investment: number
   impact: number
   growth: ReleaseGrowth
+  /** The release's last merge commit (on sandbox). */
+  commit: string
+  /** Measured by `npm run releases:shots`: share of pixels changed since the previous release. */
+  visual?: { change: number; pages: { page: string; label: string; change: number }[] }
+  /** Before/after desktop thumbnails, biggest change first (milestones and majors only). */
+  screenshots?: ReleaseScreenshot[]
   initiatives: ReleaseInitiative[]
+}
+
+export interface ReleaseScreenshot {
+  page: string
+  label: string
+  /** page: a main page · detail: a sample blog post or project page · mode: Xanga mode or a view toggle. */
+  kind: 'page' | 'detail' | 'mode'
+  /** 0–1 share of pixels changed, averaged over desktop and phone widths (1 for a new page). */
+  change: number
+  /** The page type didn't exist before this release. */
+  new?: boolean
+  /** Null when the page is new. */
+  before: string | null
+  after: string
 }
 
 export interface ReleaseEra {

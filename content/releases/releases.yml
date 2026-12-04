@@ -49,6 +49,12 @@ initiatives:
     tier: major
   - pr: 168
     title: Seven new project pages
+  # Measured visual change is modest once captures are all dark mode, but
+  # these reshaped the site, so Dec 1 stays a Major release.
+  - pr: 127
+    tier: major
+  - pr: 135
+    tier: major
 
 releases:
   # The January sandbox merges were one launch, not several releases.
@@ -63,3 +69,12 @@ releases:
     title: Agent-ready repo
   - pr: 114
     title: Platform upgrade
+
+# Extra screenshots for `npm run releases:shots`: views a page only shows
+# after a toggle. Each is captured for the release holding the PR and the
+# release before it (where the toggle may not exist yet). Xanga mode and new
+# page types (blog posts, project pages) are added automatically.
+shots:
+  - pr: 172
+    label: Projects timeline
+    path: /projects/?view=timeline

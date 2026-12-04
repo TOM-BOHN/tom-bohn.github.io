@@ -15,6 +15,7 @@ import { formatDateRange } from '@/lib/dates'
 import { CollapsiblePanel } from '@/components/ui/CollapsiblePanel'
 import { SmartLink } from '@/components/ui/SmartLink'
 import { TagChip } from '@/components/blog/TagChip'
+import { BeforeAfter } from './BeforeAfter'
 
 /** A release, with the initiatives that pass the current filter. */
 export interface VisibleRelease {
@@ -183,6 +184,7 @@ function ReleaseCard({ item, onArea, activeArea }: ReleaseItemProps) {
             + {hidden} smaller change{hidden === 1 ? '' : 's'} ({totalPRs - prCount} PR{totalPRs - prCount === 1 ? '' : 's'}) not shown
           </p>
         )}
+        {release.screenshots && <BeforeAfter shots={release.screenshots} />}
         <PullRequests initiatives={release.initiatives} />
       </article>
     </li>

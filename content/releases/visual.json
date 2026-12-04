@@ -1,0 +1,701 @@
+{
+  "pages": [
+    {
+      "path": "/",
+      "slug": "home",
+      "label": "Home"
+    },
+    {
+      "path": "/about/",
+      "slug": "about",
+      "label": "About"
+    },
+    {
+      "path": "/blog/",
+      "slug": "blog",
+      "label": "Blog"
+    },
+    {
+      "path": "/projects/",
+      "slug": "projects",
+      "label": "Projects"
+    },
+    {
+      "path": "/hub/",
+      "slug": "hub",
+      "label": "Hub"
+    }
+  ],
+  "diffs": {
+    "ada9d968d389dbdce3bc03273d4d05057f5888e4": {
+      "before": "2f38101e70724c49e1474b223c4b70b861f7e437",
+      "pages": {
+        "/": {
+          "desktop": 0.288,
+          "mobile": 0.289
+        },
+        "/about/": {
+          "desktop": 0.13,
+          "mobile": 0.238
+        },
+        "/blog/": {
+          "desktop": 0.142,
+          "mobile": 0.25
+        },
+        "/projects/": {
+          "desktop": 0.004,
+          "mobile": 0.161
+        },
+        "/hub/": {
+          "desktop": 0.001,
+          "mobile": 0.114
+        }
+      },
+      "shots": [
+        {
+          "id": "home",
+          "label": "Home",
+          "kind": "page",
+          "path": "/",
+          "change": 0.289,
+          "show": true
+        },
+        {
+          "id": "about",
+          "label": "About",
+          "kind": "page",
+          "path": "/about/",
+          "change": 0.184,
+          "show": true
+        },
+        {
+          "id": "blog",
+          "label": "Blog",
+          "kind": "page",
+          "path": "/blog/",
+          "change": 0.196,
+          "show": true
+        },
+        {
+          "id": "projects",
+          "label": "Projects",
+          "kind": "page",
+          "path": "/projects/",
+          "change": 0.083,
+          "show": true
+        },
+        {
+          "id": "hub",
+          "label": "Hub",
+          "kind": "page",
+          "path": "/hub/",
+          "change": 0.058,
+          "show": true
+        },
+        {
+          "id": "blog-post",
+          "label": "Blog post",
+          "kind": "detail",
+          "path": "/blog/the-4-cs-of-data-governance-measurement/",
+          "change": 0.112,
+          "show": true
+        }
+      ]
+    },
+    "2250038ea7725617ba818feba2d9fbe4f492fa11": {
+      "before": "ada9d968d389dbdce3bc03273d4d05057f5888e4",
+      "pages": {
+        "/": {
+          "desktop": 0.066,
+          "mobile": 0.288
+        },
+        "/about/": {
+          "desktop": 0.002,
+          "mobile": 0.317
+        },
+        "/blog/": {
+          "desktop": 0.506,
+          "mobile": 0.159
+        },
+        "/projects/": {
+          "desktop": 0.003,
+          "mobile": 0.294
+        },
+        "/hub/": {
+          "desktop": 0.001,
+          "mobile": 0.146
+        }
+      },
+      "shots": [
+        {
+          "id": "home",
+          "label": "Home",
+          "kind": "page",
+          "path": "/",
+          "change": 0.177,
+          "show": true
+        },
+        {
+          "id": "about",
+          "label": "About",
+          "kind": "page",
+          "path": "/about/",
+          "change": 0.16,
+          "show": true
+        },
+        {
+          "id": "blog",
+          "label": "Blog",
+          "kind": "page",
+          "path": "/blog/",
+          "change": 0.333,
+          "show": true
+        },
+        {
+          "id": "projects",
+          "label": "Projects",
+          "kind": "page",
+          "path": "/projects/",
+          "change": 0.149,
+          "show": true
+        },
+        {
+          "id": "hub",
+          "label": "Hub",
+          "kind": "page",
+          "path": "/hub/",
+          "change": 0.074,
+          "show": true
+        },
+        {
+          "id": "blog-post",
+          "label": "Blog post",
+          "kind": "detail",
+          "path": "/blog/the-4-cs-of-data-governance-measurement/",
+          "change": 0.154,
+          "show": true
+        },
+        {
+          "id": "home-xanga",
+          "label": "Home (Xanga mode)",
+          "kind": "mode",
+          "path": "/",
+          "change": 0.168,
+          "show": true
+        }
+      ]
+    },
+    "db961ef2356d7d1ecf8da3c515439bd1b66d0657": {
+      "before": "e5fd4dc9fff95add9922d9fb771acf67d54cd307",
+      "pages": {
+        "/": {
+          "desktop": 0.001,
+          "mobile": 0
+        },
+        "/about/": {
+          "desktop": 0,
+          "mobile": 0
+        },
+        "/blog/": {
+          "desktop": 0,
+          "mobile": 0
+        },
+        "/projects/": {
+          "desktop": 0.002,
+          "mobile": 0.005
+        },
+        "/hub/": {
+          "desktop": 0.001,
+          "mobile": 0
+        }
+      },
+      "shots": [
+        {
+          "id": "home",
+          "label": "Home",
+          "kind": "page",
+          "path": "/",
+          "change": 0.001,
+          "show": false
+        },
+        {
+          "id": "about",
+          "label": "About",
+          "kind": "page",
+          "path": "/about/",
+          "change": 0,
+          "show": false
+        },
+        {
+          "id": "blog",
+          "label": "Blog",
+          "kind": "page",
+          "path": "/blog/",
+          "change": 0,
+          "show": false
+        },
+        {
+          "id": "projects",
+          "label": "Projects",
+          "kind": "page",
+          "path": "/projects/",
+          "change": 0.004,
+          "show": false
+        },
+        {
+          "id": "hub",
+          "label": "Hub",
+          "kind": "page",
+          "path": "/hub/",
+          "change": 0.001,
+          "show": false
+        },
+        {
+          "id": "blog-post",
+          "label": "Blog post",
+          "kind": "detail",
+          "path": "/blog/the-4-cs-of-data-governance-measurement/",
+          "change": 0.002,
+          "show": false
+        },
+        {
+          "id": "home-xanga",
+          "label": "Home (Xanga mode)",
+          "kind": "mode",
+          "path": "/",
+          "change": 0.048,
+          "show": false
+        }
+      ]
+    },
+    "130aa776e0e4aa946a38afc7ecec05d879e80105": {
+      "before": "db961ef2356d7d1ecf8da3c515439bd1b66d0657",
+      "pages": {
+        "/": {
+          "desktop": 0.285,
+          "mobile": 0.048
+        },
+        "/about/": {
+          "desktop": 0.144,
+          "mobile": 0.242
+        },
+        "/blog/": {
+          "desktop": 0.1,
+          "mobile": 0.165
+        },
+        "/projects/": {
+          "desktop": 0.066,
+          "mobile": 0.125
+        },
+        "/hub/": {
+          "desktop": 0.178,
+          "mobile": 0.224
+        }
+      },
+      "shots": [
+        {
+          "id": "home",
+          "label": "Home",
+          "kind": "page",
+          "path": "/",
+          "change": 0.166,
+          "show": true
+        },
+        {
+          "id": "about",
+          "label": "About",
+          "kind": "page",
+          "path": "/about/",
+          "change": 0.193,
+          "show": true
+        },
+        {
+          "id": "blog",
+          "label": "Blog",
+          "kind": "page",
+          "path": "/blog/",
+          "change": 0.133,
+          "show": true
+        },
+        {
+          "id": "projects",
+          "label": "Projects",
+          "kind": "page",
+          "path": "/projects/",
+          "change": 0.096,
+          "show": true
+        },
+        {
+          "id": "hub",
+          "label": "Hub",
+          "kind": "page",
+          "path": "/hub/",
+          "change": 0.201,
+          "show": true
+        },
+        {
+          "id": "blog-post",
+          "label": "Blog post",
+          "kind": "detail",
+          "path": "/blog/the-4-cs-of-data-governance-measurement/",
+          "change": 0.155,
+          "show": true
+        },
+        {
+          "id": "home-xanga",
+          "label": "Home (Xanga mode)",
+          "kind": "mode",
+          "path": "/",
+          "change": 0.334,
+          "show": true
+        }
+      ]
+    },
+    "2142e8a00199a551f8219663a4418128ee7eb085": {
+      "before": "130aa776e0e4aa946a38afc7ecec05d879e80105",
+      "pages": {
+        "/": {
+          "desktop": 0,
+          "mobile": 0
+        },
+        "/about/": {
+          "desktop": 0,
+          "mobile": 0
+        },
+        "/blog/": {
+          "desktop": 0.241,
+          "mobile": 0.294
+        },
+        "/projects/": {
+          "desktop": 0.068,
+          "mobile": 0.163
+        },
+        "/hub/": {
+          "desktop": 0,
+          "mobile": 0
+        }
+      },
+      "shots": [
+        {
+          "id": "home",
+          "label": "Home",
+          "kind": "page",
+          "path": "/",
+          "change": 0,
+          "show": false
+        },
+        {
+          "id": "about",
+          "label": "About",
+          "kind": "page",
+          "path": "/about/",
+          "change": 0,
+          "show": false
+        },
+        {
+          "id": "blog",
+          "label": "Blog",
+          "kind": "page",
+          "path": "/blog/",
+          "change": 0.267,
+          "show": true
+        },
+        {
+          "id": "projects",
+          "label": "Projects",
+          "kind": "page",
+          "path": "/projects/",
+          "change": 0.116,
+          "show": true
+        },
+        {
+          "id": "hub",
+          "label": "Hub",
+          "kind": "page",
+          "path": "/hub/",
+          "change": 0,
+          "show": false
+        },
+        {
+          "id": "blog-post",
+          "label": "Blog post",
+          "kind": "detail",
+          "path": "/blog/the-4-cs-of-data-governance-measurement/",
+          "change": 0.534,
+          "show": true
+        },
+        {
+          "id": "project-page",
+          "label": "Project page",
+          "kind": "detail",
+          "path": "/projects/customer-success-score/",
+          "change": 1,
+          "new": true,
+          "show": true
+        },
+        {
+          "id": "home-xanga",
+          "label": "Home (Xanga mode)",
+          "kind": "mode",
+          "path": "/",
+          "change": 0.013,
+          "show": false
+        }
+      ]
+    },
+    "57068019e27a872ad49cfc590814d4d46fd14508": {
+      "before": "2142e8a00199a551f8219663a4418128ee7eb085",
+      "pages": {
+        "/": {
+          "desktop": 0.144,
+          "mobile": 0.229
+        },
+        "/about/": {
+          "desktop": 0.15,
+          "mobile": 0.234
+        },
+        "/blog/": {
+          "desktop": 0.217,
+          "mobile": 0.415
+        },
+        "/projects/": {
+          "desktop": 0.709,
+          "mobile": 0.699
+        },
+        "/hub/": {
+          "desktop": 0.308,
+          "mobile": 0.2
+        }
+      },
+      "shots": [
+        {
+          "id": "home",
+          "label": "Home",
+          "kind": "page",
+          "path": "/",
+          "change": 0.187,
+          "show": true
+        },
+        {
+          "id": "about",
+          "label": "About",
+          "kind": "page",
+          "path": "/about/",
+          "change": 0.192,
+          "show": true
+        },
+        {
+          "id": "blog",
+          "label": "Blog",
+          "kind": "page",
+          "path": "/blog/",
+          "change": 0.316,
+          "show": true
+        },
+        {
+          "id": "projects",
+          "label": "Projects",
+          "kind": "page",
+          "path": "/projects/",
+          "change": 0.704,
+          "show": true
+        },
+        {
+          "id": "hub",
+          "label": "Hub",
+          "kind": "page",
+          "path": "/hub/",
+          "change": 0.254,
+          "show": true
+        },
+        {
+          "id": "blog-post",
+          "label": "Blog post",
+          "kind": "detail",
+          "path": "/blog/the-4-cs-of-data-governance-measurement/",
+          "change": 0.253,
+          "show": true
+        },
+        {
+          "id": "project-page",
+          "label": "Project page",
+          "kind": "detail",
+          "path": "/projects/customer-success-score/",
+          "change": 0.145,
+          "show": true
+        }
+      ]
+    },
+    "a3d0208893af872fa1544ba8a45c6f2427bf73c9": {
+      "before": "57068019e27a872ad49cfc590814d4d46fd14508",
+      "pages": {
+        "/": {
+          "desktop": 0,
+          "mobile": 0
+        },
+        "/about/": {
+          "desktop": 0,
+          "mobile": 0
+        },
+        "/blog/": {
+          "desktop": 0,
+          "mobile": 0.254
+        },
+        "/projects/": {
+          "desktop": 0.156,
+          "mobile": 0.233
+        },
+        "/hub/": {
+          "desktop": 0.002,
+          "mobile": 0.002
+        }
+      },
+      "shots": [
+        {
+          "id": "home",
+          "label": "Home",
+          "kind": "page",
+          "path": "/",
+          "change": 0,
+          "show": false
+        },
+        {
+          "id": "about",
+          "label": "About",
+          "kind": "page",
+          "path": "/about/",
+          "change": 0,
+          "show": false
+        },
+        {
+          "id": "blog",
+          "label": "Blog",
+          "kind": "page",
+          "path": "/blog/",
+          "change": 0.127,
+          "show": true
+        },
+        {
+          "id": "projects",
+          "label": "Projects",
+          "kind": "page",
+          "path": "/projects/",
+          "change": 0.195,
+          "show": true
+        },
+        {
+          "id": "hub",
+          "label": "Hub",
+          "kind": "page",
+          "path": "/hub/",
+          "change": 0.002,
+          "show": false
+        },
+        {
+          "id": "blog-post",
+          "label": "Blog post",
+          "kind": "detail",
+          "path": "/blog/the-4-cs-of-data-governance-measurement/",
+          "change": 0,
+          "show": false
+        },
+        {
+          "id": "project-page",
+          "label": "Project page",
+          "kind": "detail",
+          "path": "/projects/customer-success-score/",
+          "change": 0.074,
+          "show": true
+        },
+        {
+          "id": "projects-timeline",
+          "label": "Projects timeline",
+          "kind": "mode",
+          "path": "/projects/?view=timeline",
+          "change": 0.213,
+          "show": true
+        }
+      ]
+    },
+    "2f38101e70724c49e1474b223c4b70b861f7e437": {
+      "before": null,
+      "pages": {},
+      "shots": [
+        {
+          "id": "home",
+          "label": "Home",
+          "kind": "page",
+          "path": "/",
+          "change": 1,
+          "new": true,
+          "show": true
+        },
+        {
+          "id": "about",
+          "label": "About",
+          "kind": "page",
+          "path": "/about/",
+          "change": 1,
+          "new": true,
+          "show": true
+        },
+        {
+          "id": "blog",
+          "label": "Blog",
+          "kind": "page",
+          "path": "/blog/",
+          "change": 1,
+          "new": true,
+          "show": true
+        },
+        {
+          "id": "projects",
+          "label": "Projects",
+          "kind": "page",
+          "path": "/projects/",
+          "change": 1,
+          "new": true,
+          "show": true
+        },
+        {
+          "id": "hub",
+          "label": "Hub",
+          "kind": "page",
+          "path": "/hub/",
+          "change": 1,
+          "new": true,
+          "show": true
+        },
+        {
+          "id": "blog-post",
+          "label": "Blog post",
+          "kind": "detail",
+          "path": "/blog/the-4-cs-of-data-governance-measurement/",
+          "change": 1,
+          "new": true,
+          "show": true
+        },
+        {
+          "id": "home-xanga",
+          "label": "Home (Xanga mode)",
+          "kind": "mode",
+          "path": "/",
+          "change": 1,
+          "new": true,
+          "show": true
+        }
+      ]
+    }
+  },
+  "minPageChange": 0.05,
+  "thumbnails": [
+    "130aa77",
+    "2142e8a",
+    "2250038",
+    "2f38101",
+    "5706801",
+    "a3d0208",
+    "ada9d96",
+    "db961ef"
+  ]
+}

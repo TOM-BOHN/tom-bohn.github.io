@@ -9,7 +9,6 @@ import {
   type ReleasesData,
   type ReleaseTier,
 } from '@/lib/releaseModel'
-import { formatContentMonth } from '@/lib/dates'
 import { matchesSearch, useKeywordCounts, useListFilter } from '@/lib/useListFilter'
 import { replaceUrlParam, useUrlParam } from '@/lib/useUrlParam'
 import { ListFilter } from '@/components/ui/ListFilter'
@@ -202,7 +201,7 @@ export function ReleasesPageWrapper({ data }: { data: ReleasesData }) {
               <dl className="grid grid-cols-2 gap-3 @md:grid-cols-3 @3xl:grid-cols-6">
                 <Stat value={totals.prs} label="Pull requests" />
                 <Stat value={totals.releases} label="Releases" />
-                <Stat value={activeMonths} label={`Months active since ${formatContentMonth(totals.firstMerge)?.split(' ')[0]}`} />
+                <Stat value={activeMonths} label="Months active" />
                 <Stat value={latest.growth.routes} label="Pages" />
                 <Stat value={latest.growth.projects} label="Project pages" />
                 <Stat value={latest.growth.posts} label="Blog posts" />

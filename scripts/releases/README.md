@@ -39,6 +39,32 @@ wrong, and commit the JSON with any new notes.
 
 Tunables are in the `CONFIG` block at the top of `build-releases.js`.
 
+## Screenshots and visual change
+
+```bash
+npm run releases:shots                          # capture what's missing
+npm run releases:shots -- --release 2026-12-b   # one release
+npm run releases:shots -- --all                 # recapture every shot (cached builds)
+npm run releases:shots -- --rebuild             # rebuild the cached exports too
+npm run releases:shots -- --diff-only           # no captures: redo diffs + thumbnails
+npm run releases                                # fold the result into the scores
+```
+
+`capture-screenshots.js` builds each release's last commit once (the export
+is cached in the git-ignored `.cache/builds/`, about 30 MB each), then
+captures it in dark mode at desktop and phone widths: Home, About, Blog,
+Projects and Hub, a sample blog post and project page, Home in Xanga mode
+when the release touches Xanga, and any view toggles listed under `shots:` in
+`releases.yml`. Each release is compared with the one before. It writes
+`content/releases/visual.json` and thumbnails of the shots cards show (new
+page types, or 5%+ change, `MIN_PAGE_CHANGE`) to
+`public/images/releases/<short commit>/`; commit both.
+
+A build that finishes its export but exits 1 only because the old Next.js
+version has a security advisory is still used. A commit that really doesn't
+build is skipped with the build's error, and the release after it has no
+comparison.
+
 ## Notes
 
 Each Milestone or Major release gets a stub note,
