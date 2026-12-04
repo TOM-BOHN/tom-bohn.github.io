@@ -33,7 +33,9 @@
     "2f38101e70724c49e1474b223c4b70b861f7e437",
     "57068019e27a872ad49cfc590814d4d46fd14508",
     "a3d0208893af872fa1544ba8a45c6f2427bf73c9",
-    "ada9d968d389dbdce3bc03273d4d05057f5888e4"
+    "ada9d968d389dbdce3bc03273d4d05057f5888e4",
+    "db961ef2356d7d1ecf8da3c515439bd1b66d0657",
+    "e5fd4dc9fff95add9922d9fb771acf67d54cd307"
   ],
   "diffs": {
     "ada9d968d389dbdce3bc03273d4d05057f5888e4": {
@@ -160,13 +162,67 @@
           "mobile": 0.002
         }
       }
+    },
+    "db961ef2356d7d1ecf8da3c515439bd1b66d0657": {
+      "before": "e5fd4dc9fff95add9922d9fb771acf67d54cd307",
+      "pages": {
+        "/": {
+          "desktop": 0.001,
+          "mobile": 0
+        },
+        "/about/": {
+          "desktop": 0,
+          "mobile": 0
+        },
+        "/blog/": {
+          "desktop": 0,
+          "mobile": 0
+        },
+        "/projects/": {
+          "desktop": 0.002,
+          "mobile": 0.005
+        },
+        "/hub/": {
+          "desktop": 0.001,
+          "mobile": 0
+        }
+      }
+    },
+    "130aa776e0e4aa946a38afc7ecec05d879e80105": {
+      "before": "db961ef2356d7d1ecf8da3c515439bd1b66d0657",
+      "pages": {
+        "/": {
+          "desktop": 0.994,
+          "mobile": 0.914
+        },
+        "/about/": {
+          "desktop": 0.98,
+          "mobile": 0.966
+        },
+        "/blog/": {
+          "desktop": 0.996,
+          "mobile": 0.993
+        },
+        "/projects/": {
+          "desktop": 0.992,
+          "mobile": 0.976
+        },
+        "/hub/": {
+          "desktop": 0.992,
+          "mobile": 0.979
+        }
+      }
     }
   },
   "thumbnails": [
     "130aa77",
     "2142e8a",
+    "2250038",
+    "2f38101",
     "5706801",
-    "a3d0208"
+    "a3d0208",
+    "ada9d96",
+    "db961ef"
   ],
   "minPageChange": 0.05
 }

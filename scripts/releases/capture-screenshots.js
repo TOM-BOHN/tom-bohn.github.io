@@ -13,7 +13,7 @@
  * changed, per page and width. Results go to content/releases/visual.json
  * (committed; `npm run releases` folds them into the impact scores) and
  * desktop thumbnails go to public/images/releases/<commit>/ for the releases
- * that show before/after images (milestones, majors and the release before
+ * that show before/after images (every release card, and the release before
  * each).
  *
  * Usage:
@@ -90,8 +90,17 @@ function buildAt(commit) {
     console.log(`    installing…`)
     sh('npm', ['ci', '--ignore-scripts', '--no-audit', '--no-fund'], dir)
     console.log(`    building…`)
-    sh('npx', ['next', 'build'], dir)
     const out = path.join(dir, 'out')
+    try {
+      sh('npx', ['next', 'build'], dir)
+    } catch (error) {
+      // Older Next.js versions finish the export, then exit 1 because the
+      // version has a published security advisory. These builds are only
+      // screenshotted locally, never deployed, so a finished export is fine.
+      const log = `${error.stdout || ''}${error.stderr || ''}`
+      if (!/SecurityFatalError/.test(log) || !fs.existsSync(path.join(out, 'index.html'))) throw error
+      console.log('    (old Next.js version flagged by a security advisory; using the finished export)')
+    }
     if (!fs.existsSync(path.join(out, 'index.html'))) throw new Error('build produced no out/index.html')
     return { dir, out }
   } catch (error) {
@@ -285,13 +294,14 @@ async function main() {
     visual.diffs[after.commit] = { before: before.commit, pages }
   }
 
-  // Thumbnails only where the page shows them: milestones and majors (and the
-  // release before each), for pages that changed by at least MIN_PAGE_CHANGE.
+  // Thumbnails only where the page shows them: every release card (not the
+  // upkeep bands) and the release before each, for pages that changed by at
+  // least MIN_PAGE_CHANGE.
   // The folder is rebuilt from the cache each run, so stale images go away.
   const need = new Map()
   releases.forEach((r, i) => {
     const diff = visual.diffs[r.commit]
-    if (i === 0 || (r.tier !== 'milestone' && r.tier !== 'major')) return
+    if (i === 0 || r.tier === 'upkeep') return
     if (!diff || diff.before !== releases[i - 1].commit) return
     for (const p of PAGES) {
       const widths = Object.values(diff.pages[p.path] || {})

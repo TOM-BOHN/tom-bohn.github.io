@@ -458,11 +458,17 @@ Each phase is its own PR to `sandbox`.
 - `npm run releases` folds that into the impact score as the visual signal:
   `min(1, change / 0.35)`, applied to the release's non-upkeep initiatives;
   tiers are re-suggested but segmentation is unchanged. Each release gains
-  `commit`, `visual` (per-page change) and, for Milestone/Major releases,
-  `screenshots`.
+  `commit`, `visual` (per-page change) and, for every release card (not the
+  upkeep bands), `screenshots`.
 - Before/after thumbnails are 640×400 WebP crops of the desktop capture, in
   `public/images/releases/<short commit>/` (keyed by commit, not release id,
   so they survive a re-split). Only pages that changed by **5% or more**
   (mean of both widths) get images, so nearly identical pages aren't shown.
+  Older commits on a Next.js version with a published security advisory
+  finish the export and then exit 1; the script uses the finished export,
+  since these builds are only screenshotted locally. A commit that really
+  doesn't build (2026-08-a ends on the Tailwind 4 bump that broke `sandbox`
+  until the v4 migration) is skipped, so it and the release after it have no
+  visual score. The launch release has nothing to compare against.
   Release cards keep them in a collapsed "Before & after (N pages)" row, like
   the Pull requests row, with a page picker inside, biggest change first.

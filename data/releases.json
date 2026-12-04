@@ -853,8 +853,75 @@
       "to": "2026-12-01",
       "tier": "major",
       "investment": 0.815,
-      "impact": 0.5,
+      "impact": 0.625,
       "commit": "130aa776e0e4aa946a38afc7ecec05d879e80105",
+      "visual": {
+        "change": 0.978,
+        "pages": [
+          {
+            "page": "/",
+            "label": "Home",
+            "change": 0.954
+          },
+          {
+            "page": "/about/",
+            "label": "About",
+            "change": 0.973
+          },
+          {
+            "page": "/blog/",
+            "label": "Blog",
+            "change": 0.994
+          },
+          {
+            "page": "/projects/",
+            "label": "Projects",
+            "change": 0.984
+          },
+          {
+            "page": "/hub/",
+            "label": "Hub",
+            "change": 0.986
+          }
+        ]
+      },
+      "screenshots": [
+        {
+          "page": "/blog/",
+          "label": "Blog",
+          "change": 0.994,
+          "before": "/images/releases/db961ef/blog.webp",
+          "after": "/images/releases/130aa77/blog.webp"
+        },
+        {
+          "page": "/hub/",
+          "label": "Hub",
+          "change": 0.986,
+          "before": "/images/releases/db961ef/hub.webp",
+          "after": "/images/releases/130aa77/hub.webp"
+        },
+        {
+          "page": "/projects/",
+          "label": "Projects",
+          "change": 0.984,
+          "before": "/images/releases/db961ef/projects.webp",
+          "after": "/images/releases/130aa77/projects.webp"
+        },
+        {
+          "page": "/about/",
+          "label": "About",
+          "change": 0.973,
+          "before": "/images/releases/db961ef/about.webp",
+          "after": "/images/releases/130aa77/about.webp"
+        },
+        {
+          "page": "/",
+          "label": "Home",
+          "change": 0.954,
+          "before": "/images/releases/db961ef/home.webp",
+          "after": "/images/releases/130aa77/home.webp"
+        }
+      ],
       "growth": {
         "routes": 10,
         "projects": 0,
@@ -893,7 +960,7 @@
             "xanga"
           ],
           "investment": 0.571,
-          "impact": 0.267,
+          "impact": 0.45,
           "prs": [
             {
               "number": 125,
@@ -917,7 +984,7 @@
             "xanga"
           ],
           "investment": 0.759,
-          "impact": 0.5,
+          "impact": 0.625,
           "prs": [
             {
               "number": 127,
@@ -937,7 +1004,7 @@
             "xanga"
           ],
           "investment": 0.526,
-          "impact": 0.267,
+          "impact": 0.45,
           "prs": [
             {
               "number": 129,
@@ -956,7 +1023,7 @@
         {
           "id": "page-intros-132",
           "title": "Rewrite page intros with a shared template and rubric",
-          "tier": "polish",
+          "tier": "improvement",
           "kind": "content",
           "areas": [
             "blog",
@@ -967,7 +1034,7 @@
             "v2me"
           ],
           "investment": 0.483,
-          "impact": 0.144,
+          "impact": 0.358,
           "prs": [
             {
               "number": 132,
@@ -986,7 +1053,7 @@
             "hub"
           ],
           "investment": 0.445,
-          "impact": 0.267,
+          "impact": 0.45,
           "prs": [
             {
               "number": 133,
@@ -999,7 +1066,7 @@
         {
           "id": "open-hub-135",
           "title": "Open Hub/Links/Learning, regroup nav, dark default, home polish",
-          "tier": "improvement",
+          "tier": "major",
           "kind": "feature",
           "areas": [
             "blog",
@@ -1008,7 +1075,7 @@
             "home"
           ],
           "investment": 0.698,
-          "impact": 0.491,
+          "impact": 0.618,
           "prs": [
             {
               "number": 135,
@@ -1030,6 +1097,36 @@
       "investment": 0.647,
       "impact": 0.215,
       "commit": "db961ef2356d7d1ecf8da3c515439bd1b66d0657",
+      "visual": {
+        "change": 0.001,
+        "pages": [
+          {
+            "page": "/",
+            "label": "Home",
+            "change": 0.001
+          },
+          {
+            "page": "/about/",
+            "label": "About",
+            "change": 0
+          },
+          {
+            "page": "/blog/",
+            "label": "Blog",
+            "change": 0
+          },
+          {
+            "page": "/projects/",
+            "label": "Projects",
+            "change": 0.004
+          },
+          {
+            "page": "/hub/",
+            "label": "Hub",
+            "change": 0.001
+          }
+        ]
+      },
       "growth": {
         "routes": 10,
         "projects": 0,
@@ -1412,6 +1509,43 @@
           }
         ]
       },
+      "screenshots": [
+        {
+          "page": "/blog/",
+          "label": "Blog",
+          "change": 0.334,
+          "before": "/images/releases/ada9d96/blog.webp",
+          "after": "/images/releases/2250038/blog.webp"
+        },
+        {
+          "page": "/",
+          "label": "Home",
+          "change": 0.186,
+          "before": "/images/releases/ada9d96/home.webp",
+          "after": "/images/releases/2250038/home.webp"
+        },
+        {
+          "page": "/about/",
+          "label": "About",
+          "change": 0.163,
+          "before": "/images/releases/ada9d96/about.webp",
+          "after": "/images/releases/2250038/about.webp"
+        },
+        {
+          "page": "/projects/",
+          "label": "Projects",
+          "change": 0.147,
+          "before": "/images/releases/ada9d96/projects.webp",
+          "after": "/images/releases/2250038/projects.webp"
+        },
+        {
+          "page": "/hub/",
+          "label": "Hub",
+          "change": 0.059,
+          "before": "/images/releases/ada9d96/hub.webp",
+          "after": "/images/releases/2250038/hub.webp"
+        }
+      ],
       "growth": {
         "routes": 10,
         "projects": 0,
@@ -1588,6 +1722,43 @@
           }
         ]
       },
+      "screenshots": [
+        {
+          "page": "/",
+          "label": "Home",
+          "change": 0.297,
+          "before": "/images/releases/2f38101/home.webp",
+          "after": "/images/releases/ada9d96/home.webp"
+        },
+        {
+          "page": "/blog/",
+          "label": "Blog",
+          "change": 0.194,
+          "before": "/images/releases/2f38101/blog.webp",
+          "after": "/images/releases/ada9d96/blog.webp"
+        },
+        {
+          "page": "/about/",
+          "label": "About",
+          "change": 0.184,
+          "before": "/images/releases/2f38101/about.webp",
+          "after": "/images/releases/ada9d96/about.webp"
+        },
+        {
+          "page": "/projects/",
+          "label": "Projects",
+          "change": 0.08,
+          "before": "/images/releases/2f38101/projects.webp",
+          "after": "/images/releases/ada9d96/projects.webp"
+        },
+        {
+          "page": "/hub/",
+          "label": "Hub",
+          "change": 0.052,
+          "before": "/images/releases/2f38101/hub.webp",
+          "after": "/images/releases/ada9d96/hub.webp"
+        }
+      ],
       "growth": {
         "routes": 10,
         "projects": 0,

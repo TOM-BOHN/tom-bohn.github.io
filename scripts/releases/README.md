@@ -52,12 +52,13 @@ npm run releases                                # fold the result into the score
 `capture-screenshots.js` builds each release's last commit in a temporary
 worktree, screenshots Home, About, Blog, Projects and Hub at desktop and phone
 widths, and compares each release with the one before. It writes
-`content/releases/visual.json` and before/after thumbnails for Milestone and
-Major releases to `public/images/releases/<short commit>/`, only for pages
+`content/releases/visual.json` and before/after thumbnails for every release
+card (not the upkeep bands) to `public/images/releases/<short commit>/`, only for pages
 that changed by 5% or more (`MIN_PAGE_CHANGE`); commit both. Each
 build runs `npm ci`, so a full backfill takes a while; captures are cached in
-the git-ignored `.cache/shots/`. A commit that no longer builds in isolation (an old
-toolchain, a since-fixed build break) is skipped with the build's error, and
+the git-ignored `.cache/shots/`. A build that finishes its export but exits 1 only
+because the old Next.js version has a security advisory is still used. A
+commit that really doesn't build (a since-fixed build break) is skipped with the build's error, and
 that release and the next go without a visual score.
 
 ## Notes
