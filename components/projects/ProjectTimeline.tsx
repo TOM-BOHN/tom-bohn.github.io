@@ -170,20 +170,25 @@ function MajorItem({ entry, dotRef }: { entry: TimelineEntry; dotRef: (el: HTMLE
       />
       <Link
         href={`/projects/${page.slug}/`}
-        className="group flex min-w-0 items-start gap-3 sm:gap-4 rounded-lg border border-accent-orange/40 bg-bg-secondary/70 p-3 sm:p-4 hover:border-accent-orange transition-colors"
+        className="@container group block min-w-0 rounded-lg border border-accent-orange/40 bg-bg-secondary/70 p-3 sm:p-4 hover:border-accent-orange transition-colors"
       >
-        <span className="min-w-0 flex-1">
-          <span className="block font-mono text-[0.7rem] uppercase tracking-widest text-accent-orange">
-            {projectStatusLabel(page.status)}
-            {page.period && <span className="text-text-secondary"> · {page.period}</span>}
+        {/* Narrow card: thumbnail above the text. From 24rem up: text left, thumbnail right. */}
+        <span className="flex flex-col-reverse gap-3 @sm:flex-row @sm:items-start @lg:gap-4">
+          <span className="min-w-0 flex-1">
+            <span className="block font-mono text-[0.7rem] uppercase tracking-widest text-accent-orange">
+              {projectStatusLabel(page.status)}
+              {page.period && <span className="text-text-secondary"> · {page.period}</span>}
+            </span>
+            <span className="block text-balance text-base @xs:text-lg font-semibold leading-snug text-text-primary group-hover:text-accent-orange transition-colors">
+              {page.title}
+              {/* A no-break space keeps the arrow with the last word. */}
+              <span aria-hidden="true">{'\u00a0'}→</span>
+            </span>
+            <span className="mt-1 text-sm text-text-secondary line-clamp-2">{page.summary}</span>
+            <span className="mt-1 block text-xs uppercase tracking-wider text-text-secondary/80">{themeTitle}</span>
           </span>
-          <span className="block text-lg font-semibold leading-snug text-text-primary group-hover:text-accent-orange transition-colors">
-            {page.title} <span aria-hidden="true">→</span>
-          </span>
-          <span className="mt-1 text-sm text-text-secondary line-clamp-2">{page.summary}</span>
-          <span className="mt-1 block text-xs uppercase tracking-wider text-text-secondary/80">{themeTitle}</span>
+          {page.hero && <Thumbnail src={page.hero} className="h-16 w-28 @sm:h-14 @sm:w-20 @lg:h-20 @lg:w-32" />}
         </span>
-        {page.hero && <Thumbnail src={page.hero} className="h-12 w-16 sm:h-20 sm:w-32" />}
       </Link>
     </li>
   )
@@ -216,11 +221,13 @@ function MinorItem({ entry }: { entry: TimelineEntry }) {
 
 /**
  * Project pages on a vertical timeline, newest first and grouped by the year
- * each one started. From md up every year uses the same two fixed columns:
+ * each one started. When the timeline itself is at least 56rem wide (a
+ * container query, so the site sidebar counts), every year uses the same two
+ * fixed columns:
  * work projects on the left, anchoring the axis (with a bar for multi-year
  * spans), and data science and side projects on the right as compact rows.
- * An empty column stays blank, so the work column never changes width. Below
- * md the columns stack, work first. A sticky bar of year links jumps between years.
+ * An empty column stays blank, so the work column never changes width.
+ * Narrower, the columns stack, work first. A sticky bar of year links jumps between years.
  */
 export function ProjectTimeline({ entries }: { entries: TimelineEntry[] }) {
   const groups = useMemo(() => groupByYear(entries), [entries])
@@ -235,7 +242,7 @@ export function ProjectTimeline({ entries }: { entries: TimelineEntry[] }) {
       {groups.length > 1 && (
         <AboutJumpBar key={jumpItems.map((item) => item.href).join()} items={jumpItems} label="Jump to year" />
       )}
-      <div ref={containerRef} className="relative">
+      <div ref={containerRef} className="@container relative">
         {/* The axis. */}
         <span aria-hidden="true" className="absolute bottom-0 left-2 top-0 w-0.5 bg-border/70" />
         {bars.map((bar) => {
@@ -275,7 +282,7 @@ export function ProjectTimeline({ entries }: { entries: TimelineEntry[] }) {
                     .join(' · ')}
                 </p>
               </div>
-              <div className="grid gap-4 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:gap-6">
+              <div className="grid gap-4 @4xl:grid-cols-[minmax(26rem,3fr)_minmax(0,2fr)] @4xl:gap-6">
                 {major.length > 0 ? (
                   <ol className="flex flex-col gap-3" aria-label={`Work projects started in ${year}`}>
                     {major.map((entry) => (
@@ -284,10 +291,10 @@ export function ProjectTimeline({ entries }: { entries: TimelineEntry[] }) {
                   </ol>
                 ) : (
                   // Keeps the side projects in the right column on wide screens.
-                  <div aria-hidden="true" className="hidden md:block" />
+                  <div aria-hidden="true" className="hidden @4xl:block" />
                 )}
                 {minor.length > 0 && (
-                  <div className={`${GUTTER} md:pl-0`}>
+                  <div className={`${GUTTER} @4xl:pl-0`}>
                     <div className="rounded-lg border border-dashed border-border/80 p-2">
                       <h3 className="px-2 pb-1 pt-0.5 font-mono text-[0.7rem] uppercase tracking-widest text-text-secondary">
                         Side projects
