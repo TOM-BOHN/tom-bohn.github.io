@@ -81,6 +81,8 @@ export interface ProjectPage {
   repo?: string
   start?: string
   end?: string
+  /** Frontmatter `timeline: major|minor`, overriding the theme's default weight on the timeline. */
+  timeline?: 'major' | 'minor'
   stack: string[]
   links: ProjectLink[]
   related: { label: string; href: string }[]
@@ -236,6 +238,7 @@ async function parseProject(fileName: string): Promise<ProjectPage | null> {
     repo: typeof data.repo === 'string' && /^[\w.-]+\/[\w.-]+$/.test(data.repo) ? data.repo : undefined,
     start: data.start ? String(data.start) : undefined,
     end: data.end ? String(data.end) : undefined,
+    timeline: data.timeline === 'major' || data.timeline === 'minor' ? data.timeline : undefined,
     stack: Array.isArray(data.stack) ? data.stack.map(String) : [],
     links,
     related: asList(data.related, (r) =>

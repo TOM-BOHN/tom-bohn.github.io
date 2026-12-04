@@ -39,6 +39,22 @@ function useProjectsView() {
   return { view, setView }
 }
 
+/** Timeline only: side projects shown (default) or hidden, kept in ?side=hide. */
+function useShowSideProjects() {
+  const urlSide = useUrlParam('side')
+  const [picked, setPicked] = useState<boolean | null>(null)
+  const show = picked ?? urlSide !== 'hide'
+  const toggle = () => {
+    setPicked(!show)
+    replaceUrlParam('side', show ? 'hide' : null)
+  }
+  return { show, toggle }
+}
+
+const TOGGLE_BUTTON = 'rounded px-3 py-1 text-xs font-semibold tracking-wide transition-colors'
+const TOGGLE_ON = 'bg-accent-orange/15 text-accent-orange'
+const TOGGLE_OFF = 'text-text-secondary hover:text-accent-orange'
+
 function ViewToggle({ view, onChange }: { view: View; onChange: (next: View) => void }) {
   return (
     <div role="group" aria-label="Projects view" className="inline-flex shrink-0 rounded-md border border-border bg-bg-secondary p-0.5">
@@ -48,9 +64,7 @@ function ViewToggle({ view, onChange }: { view: View; onChange: (next: View) => 
           type="button"
           aria-pressed={view === id}
           onClick={() => onChange(id)}
-          className={`rounded px-3 py-1 text-xs font-semibold tracking-wide transition-colors ${
-            view === id ? 'bg-accent-orange/15 text-accent-orange' : 'text-text-secondary hover:text-accent-orange'
-          }`}
+          className={`${TOGGLE_BUTTON} ${view === id ? TOGGLE_ON : TOGGLE_OFF}`}
         >
           {label}
         </button>
@@ -94,15 +108,26 @@ export function ProjectsPageWrapper({ themes, pagesByTheme }: ProjectsPageWrappe
 
   const { view, setView } = useProjectsView()
   const timeline = view === 'timeline'
+  const side = useShowSideProjects()
   const timelineEntries = useMemo<TimelineEntry[]>(
-    () => visible.flatMap(({ theme, pages }) => pages.map((page) => ({ page, themeTitle: theme.title }))),
-    [visible],
+    () =>
+      visible.flatMap(({ theme, pages }) =>
+        pages.filter((page) => side.show || page.tier === 'major').map((page) => ({ page, themeTitle: theme.title })),
+      ),
+    [visible, side.show],
   )
   const years = allPages.map((page) => page.start?.slice(0, 4)).filter(Boolean).sort()
-  const idleStatus =
-    timeline && years.length > 0
-      ? `${total} projects, ${years[0]} to ${years[years.length - 1]}`
-      : `${total} projects in ${themes.length} themes`
+  const workCount = allPages.filter((page) => page.tier === 'major').length
+  const span = years.length > 0 ? `, ${years[0]} to ${years[years.length - 1]}` : ''
+  const idleStatus = timeline
+    ? side.show
+      ? `${workCount} work and ${total - workCount} side projects${span}`
+      : `${workCount} work projects (side projects hidden)`
+    : `${total} projects in ${themes.length} themes`
+  const filteredStatus =
+    timeline && !side.show
+      ? `${timelineEntries.length} of ${workCount} work projects match`
+      : `${shown} of ${total} projects match`
   const nothingShown = timeline ? timelineEntries.length === 0 : visible.length === 0
 
   return (
@@ -140,8 +165,22 @@ export function ProjectsPageWrapper({ themes, pagesByTheme }: ProjectsPageWrappe
             onKeyword={filter.toggleKeyword}
             active={filter.active}
             onClear={filter.clear}
-            status={filter.active ? `${shown} of ${total} projects match` : idleStatus}
-            controls={<ViewToggle view={view} onChange={setView} />}
+            status={filter.active ? filteredStatus : idleStatus}
+            controls={
+              <div className="flex flex-wrap items-center gap-2">
+                {timeline && (
+                  <button
+                    type="button"
+                    aria-pressed={side.show}
+                    onClick={side.toggle}
+                    className={`${TOGGLE_BUTTON} border border-border ${side.show ? TOGGLE_ON : TOGGLE_OFF}`}
+                  >
+                    Side projects
+                  </button>
+                )}
+                <ViewToggle view={view} onChange={setView} />
+              </div>
+            }
           />
           {nothingShown ? (
             <EmptyState title="No projects match.">

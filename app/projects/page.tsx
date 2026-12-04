@@ -15,6 +15,7 @@ export const metadata: Metadata = pageMetadata({
 export default async function Projects() {
   const [projectsData, pages] = await Promise.all([getProjects(), getProjectPages()])
 
+  const themeTier = new Map(projectsData.themes.map((theme) => [theme.id, theme.timeline ?? 'minor']))
   const pagesByTheme: Record<string, ProjectPageCard[]> = {}
   for (const page of pages) {
     const card: ProjectPageCard = {
@@ -27,6 +28,7 @@ export default async function Projects() {
       start: page.start,
       end: page.end,
       stack: page.stack,
+      tier: page.timeline ?? themeTier.get(page.theme) ?? 'minor',
     }
     ;(pagesByTheme[page.theme] ||= []).push(card)
   }

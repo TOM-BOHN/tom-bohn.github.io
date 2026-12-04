@@ -2,24 +2,28 @@
   "themes": [
     {
       "id": "customer-success-score",
+      "timeline": "major",
       "title": "Customer Success Score",
       "description": "Salesforce's 0–100 measure of customer success across product adoption, customer expertise, and technical health, delivered to Success Plan customers. I led the Technical Health and Product Adoption Depth components.",
       "artifacts": []
     },
     {
       "id": "agentic-workflow",
+      "timeline": "minor",
       "title": "Agentic Workflow",
       "description": "GenAI and agentic systems I build on my own: LLM pipelines that score and classify with explicit rubrics, and spec-driven workflows where AI agents work from written rules, checklists, and reviewable diffs.",
       "artifacts": []
     },
     {
       "id": "data-management-best-practices",
+      "timeline": "major",
       "title": "Data Management Best Practices",
       "description": "Programs that made data trustworthy and usable at Salesforce: founding Customer Success data governance, raising enterprise data management maturity across 13 business units, and a Tableau center of excellence that coached 200+ dashboard creators.",
       "artifacts": []
     },
     {
       "id": "data-science",
+      "timeline": "minor",
       "title": "Data Science",
       "description": "Coursework projects from my MS in Computer Science at CU Boulder (2023–2026), including the Graduate Certificate in Data Science, from statistics in R to deep learning. Each page says what the project set out to answer, how the model works, and what it found, with the notebook and data sources linked.",
       "artifacts": []
