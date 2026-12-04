@@ -5,6 +5,7 @@ import { PageShell } from '@/components/PageShell'
 import { ProfilePhoto } from '@/components/ProfilePhoto'
 import { ScrollReveal } from '@/components/ScrollReveal'
 import { AboutJumpBar } from '@/components/about/AboutJumpBar'
+import { JUMP_BAR_SCROLL_MT } from '@/components/ui/scrollOffsets'
 import { DRIVERS, EXPERTISE, EmojiList, HIGHLIGHTS, LINK_CLASS } from '@/components/about/aboutContent'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { KeyIcon, MailIcon } from '@/components/ui/icons'
@@ -17,9 +18,6 @@ export const metadata: Metadata = pageMetadata({
   description:
     'About Thomas Bohn, Senior Manager of AI Products at Salesforce: background, what drives him, technical expertise, and how this site is built with Next.js and AI coding agents.',
 })
-
-/** Anchored sections land below the sticky header + "On this page" bar. */
-const SCROLL_MT = 'scroll-mt-[calc(var(--site-header-h,69px)+4.5rem)]'
 
 /** Shared width for the page's two calls to action (Request VIP Access and
  *  Contact Me), which sit close together, so they read as a matched pair. */
@@ -72,7 +70,7 @@ export default function About() {
             {/* Right column - About content */}
             <div className="prose prose-lg max-w-none">
               <ScrollReveal>
-              <section id="about-me" className={`mb-10 ${SCROLL_MT}`}>
+              <section id="about-me" className={`mb-10 ${JUMP_BAR_SCROLL_MT}`}>
                 <SectionHeading className="mb-6">ABOUT ME</SectionHeading>
               <div className="text-text-secondary leading-loose space-y-5">
                 <p>
@@ -124,21 +122,21 @@ export default function About() {
               PageShell's bottom padding keeps Get in Touch clear of the footer. */}
           <div className="prose prose-lg max-w-none">
             <ScrollReveal>
-            <section id="highlights" className={`mb-10 ${SCROLL_MT}`}>
+            <section id="highlights" className={`mb-10 ${JUMP_BAR_SCROLL_MT}`}>
               <h3 className={SUBHEAD_CLASS}>Personal highlights</h3>
               <EmojiList items={HIGHLIGHTS} />
             </section>
             </ScrollReveal>
 
             <ScrollReveal>
-            <section id="what-drives-me" className={`mb-10 ${SCROLL_MT}`}>
+            <section id="what-drives-me" className={`mb-10 ${JUMP_BAR_SCROLL_MT}`}>
               <h3 className={SUBHEAD_CLASS}>What drives me</h3>
               <EmojiList items={DRIVERS} />
             </section>
             </ScrollReveal>
 
             <ScrollReveal>
-            <section id="expertise" className={`mb-10 ${SCROLL_MT}`}>
+            <section id="expertise" className={`mb-10 ${JUMP_BAR_SCROLL_MT}`}>
               <h3 className={SUBHEAD_CLASS}>Technical expertise</h3>
               <EmojiList items={EXPERTISE} />
             </section>
@@ -147,7 +145,7 @@ export default function About() {
             <hr className="gradient-divider" />
 
             <ScrollReveal>
-            <section id="about-this-page" className={`mb-10 ${SCROLL_MT}`}>
+            <section id="about-this-page" className={`mb-10 ${JUMP_BAR_SCROLL_MT}`}>
               <SectionHeading className="mb-6">ABOUT THIS PAGE</SectionHeading>
               <div className="text-text-secondary leading-loose space-y-8">
                 <p>
@@ -158,7 +156,7 @@ export default function About() {
                   </SmartLink>.
                 </p>
 
-                <div id="site-stack" className={SCROLL_MT}>
+                <div id="site-stack" className={JUMP_BAR_SCROLL_MT}>
                   <h3 className={SUBHEAD_CLASS}>The stack</h3>
                   <ul className="space-y-2">
                     <StackItem label="Framework">
@@ -181,7 +179,7 @@ export default function About() {
                   </ul>
                 </div>
 
-                <div id="site-ai-workflow" className={SCROLL_MT}>
+                <div id="site-ai-workflow" className={JUMP_BAR_SCROLL_MT}>
                   <h3 className={SUBHEAD_CLASS}>Built with AI agents</h3>
                   <p>
                     Changes start as a conversation with <strong className="text-text-primary">Claude Code</strong> or{' '}
@@ -193,7 +191,7 @@ export default function About() {
                   </p>
                 </div>
 
-                <div id="site-cicd" className={SCROLL_MT}>
+                <div id="site-cicd" className={JUMP_BAR_SCROLL_MT}>
                   <h3 className={SUBHEAD_CLASS}>CI/CD and staying current</h3>
                   <ul className="space-y-2">
                     <StackItem label="Pull requests">
@@ -214,7 +212,7 @@ export default function About() {
                   </ul>
                 </div>
 
-                <div id="site-integrations" className={SCROLL_MT}>
+                <div id="site-integrations" className={JUMP_BAR_SCROLL_MT}>
                   <h3 className={SUBHEAD_CLASS}>Integrations</h3>
                   <ul className="space-y-2">
                     <StackItem label="Medium">
@@ -238,7 +236,7 @@ export default function About() {
                   </ul>
                 </div>
 
-                <div id="site-history" className={SCROLL_MT}>
+                <div id="site-history" className={JUMP_BAR_SCROLL_MT}>
                   <h3 className={SUBHEAD_CLASS}>History</h3>
                   <ul className="space-y-2">
                     <StackItem label="January 2026">
@@ -274,7 +272,7 @@ export default function About() {
             <hr className="gradient-divider" />
 
             <ScrollReveal>
-            <section id="vip-beta" className={`mb-10 ${SCROLL_MT}`}>
+            <section id="vip-beta" className={`mb-10 ${JUMP_BAR_SCROLL_MT}`}>
               <SectionHeading className="mb-6">VIP + BETA PROGRAM</SectionHeading>
               <div className="text-text-secondary leading-loose space-y-8">
                 <p>
@@ -282,7 +280,7 @@ export default function About() {
                   with a few people and shape them with their feedback.
                 </p>
 
-                <div id="vip-whats-in-it" className={SCROLL_MT}>
+                <div id="vip-whats-in-it" className={JUMP_BAR_SCROLL_MT}>
                   <h3 className={SUBHEAD_CLASS}>What&apos;s in it</h3>
                   <ul className="space-y-2">
                     <StackItem label="V2ME">
@@ -295,7 +293,7 @@ export default function About() {
                   </ul>
                 </div>
 
-                <div id="vip-what-i-do" className={SCROLL_MT}>
+                <div id="vip-what-i-do" className={JUMP_BAR_SCROLL_MT}>
                   <h3 className={SUBHEAD_CLASS}>What I do</h3>
                   <p>
                     I share pages while they&apos;re still taking shape, ask what&apos;s useful and what&apos;s
@@ -304,7 +302,7 @@ export default function About() {
                   </p>
                 </div>
 
-                <div id="vip-access" className={SCROLL_MT}>
+                <div id="vip-access" className={JUMP_BAR_SCROLL_MT}>
                   <h3 className={SUBHEAD_CLASS}>How access works</h3>
                   <p className="mb-4">
                     VIP pages are moving behind <strong className="text-text-primary">Cloudflare Access</strong>,
@@ -325,7 +323,7 @@ export default function About() {
                   </ul>
                 </div>
 
-                <div id="vip-get-added" className={SCROLL_MT}>
+                <div id="vip-get-added" className={JUMP_BAR_SCROLL_MT}>
                   <h3 className={SUBHEAD_CLASS}>How to get added</h3>
                   <p className="mb-6">
                     Send me a short email with who you are, how we know each other, and what you&apos;d like to
@@ -344,7 +342,7 @@ export default function About() {
             <hr className="gradient-divider" />
 
             <ScrollReveal>
-            <section id="get-in-touch" className={SCROLL_MT}>
+            <section id="get-in-touch" className={JUMP_BAR_SCROLL_MT}>
               <SectionHeading className="mb-4">GET IN TOUCH</SectionHeading>
               <p className="text-text-secondary leading-relaxed mb-6">
                 I&apos;m always glad to meet fellow product managers, data professionals, and technical

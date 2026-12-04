@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import type { ProjectPageCard, ProjectTheme as ProjectThemeData } from '@/lib/projects'
 import { projectStatusLabel } from '@/lib/projectStatus'
+import { plural } from '@/lib/format'
 import { CollapsiblePanel } from '@/components/ui/CollapsiblePanel'
 import { ProjectArtifact } from './ProjectArtifact'
 
@@ -12,10 +13,6 @@ interface ProjectThemeProps {
   pages?: ProjectPageCard[]
   isExpanded: boolean
   onToggle: () => void
-}
-
-function plural(count: number, word: string) {
-  return `${count} ${word}${count === 1 ? '' : 's'}`
 }
 
 function ProjectCard({ page }: { page: ProjectPageCard }) {

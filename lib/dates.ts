@@ -64,3 +64,11 @@ export function formatDateRange(from: string, to?: string): string {
   if (sameYear) return `${part(start, { month: 'short', day: 'numeric' })} – ${formatContentDate(to as string, 'short')}`
   return `${formatContentDate(from, 'short')} – ${formatContentDate(to as string, 'short')}`
 }
+
+/** One day in milliseconds. */
+export const DAY_MS = 24 * 3600 * 1000
+
+/** `YYYY-MM-DD` plus `days` (UTC, like formatContentDate). */
+export function addDaysIso(date: string, days: number): string {
+  return new Date(Date.parse(date) + days * DAY_MS).toISOString().slice(0, 10)
+}

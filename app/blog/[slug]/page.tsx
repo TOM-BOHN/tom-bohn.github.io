@@ -13,6 +13,7 @@ import { primaryButtonClass, secondaryButtonClass } from '@/components/ui/button
 import { NewTabHint } from '@/components/ui/icons'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { absoluteUrl, pageMetadata, PERSON_JSON_LD } from '@/lib/site'
+import { plural } from '@/lib/format'
 
 export const dynamicParams = false
 
@@ -163,7 +164,7 @@ export default async function BlogPostPage({ params }: { params: Params }) {
                 </h2>
                 <p className="text-text-secondary text-sm mb-4">
                   {post.moreSections.length > 0
-                    ? `The full article${post.fullReadingTimeMinutes ? ` (${post.fullReadingTimeMinutes} min)` : ''} continues with ${post.moreSections.length} more section${post.moreSections.length === 1 ? '' : 's'}:`
+                    ? `The full article${post.fullReadingTimeMinutes ? ` (${post.fullReadingTimeMinutes} min)` : ''} continues with ${plural(post.moreSections.length, 'more section')}:`
                     : 'The full article continues with more detail, examples, and diagrams.'}
                 </p>
                 {post.moreSections.length > 0 && (

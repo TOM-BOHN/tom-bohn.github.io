@@ -42,9 +42,8 @@ const http = require('http')
 const { execFileSync } = require('child_process')
 const sharp = require('sharp')
 const { fromRoot, readJson, writeJson } = require('../_shared/fs-json')
-
-const RELEASES_FILE = fromRoot('data/releases.json')
-const VISUAL_FILE = fromRoot('content/releases/visual.json')
+const { flag, option } = require('../_shared/cli')
+const { RELEASES_FILE, VISUAL_FILE, readOverrides, round3, mean } = require('./shared')
 const CACHE_DIR = path.join(__dirname, '.cache/shots')
 const THUMB_DIR = fromRoot('public/images/releases')
 
@@ -67,12 +66,6 @@ const MAX_HEIGHT = 2400
 /** A pixel counts as changed when any channel differs by more than this (absorbs antialiasing). */
 const CHANNEL_TOLERANCE = 24
 
-const argv = process.argv.slice(2)
-const flag = (name) => argv.includes(name)
-const option = (name) => {
-  const i = argv.indexOf(name)
-  return i >= 0 ? argv[i + 1] : undefined
-}
 
 const sh = (cmd, args, cwd, quiet = true) =>
   execFileSync(cmd, args, {
@@ -208,11 +201,7 @@ function pickSamples(releases) {
 
 /** Configured toggle shots from releases.yml `shots:`. */
 function loadToggleShots() {
-  const file = fromRoot('content/releases/releases.yml')
-  if (!fs.existsSync(file)) return []
-  const matter = require('gray-matter')
-  const data = matter.engines.yaml.parse(fs.readFileSync(file, 'utf8')) || {}
-  return (data.shots || []).map((t) => ({
+  return (readOverrides().shots || []).map((t) => ({
     pr: t.pr,
     id: String(t.id || t.label).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
     label: t.label,
@@ -330,7 +319,7 @@ async function changedShare(fileA, fileB) {
         changed++
     }
   }
-  return Math.round((changed / (width * maxH)) * 1000) / 1000
+  return round3(changed / (width * maxH))
 }
 
 async function thumbnail(commit, slug) {
@@ -381,8 +370,6 @@ function exportFor(commit) {
   return cached
 }
 
-const mean = (values) => (values.length ? values.reduce((a, b) => a + b, 0) / values.length : 0)
-const round3 = (n) => Math.round(n * 1000) / 1000
 
 async function main() {
   const data = readJson(RELEASES_FILE)

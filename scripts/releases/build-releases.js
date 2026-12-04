@@ -28,6 +28,8 @@ const path = require('path')
 const { execFileSync } = require('child_process')
 const matter = require('gray-matter')
 const { fromRoot, readJson, writeJson } = require('../_shared/fs-json')
+const { flag, option } = require('../_shared/cli')
+const { RELEASES_FILE, VISUAL_FILE, readOverrides, round3, mean, repoUrl } = require('./shared')
 
 // ---------------------------------------------------------------------------
 // Tunables (see spec §3 and §4)
@@ -51,12 +53,9 @@ const CONFIG = {
   VISUAL_FULL_CHANGE: 0.35,
 }
 
-const REPO_URL = 'https://github.com/TOM-BOHN/tom-bohn.github.io'
-const OUT_FILE = fromRoot('data/releases.json')
-const OVERRIDES_FILE = fromRoot('content/releases/releases.yml')
+const OUT_FILE = RELEASES_FILE
 const NOTES_DIR = fromRoot('content/releases')
 const CACHE_FILE = path.join(__dirname, '.cache/pr-titles.json')
-const VISUAL_FILE = fromRoot('content/releases/visual.json')
 
 const TIER_ORDER = ['upkeep', 'polish', 'improvement', 'major', 'milestone']
 const TIER_LABEL = {
@@ -73,12 +72,6 @@ const VISITOR_AREAS = new Set(['projects', 'blog', 'xanga', 'hub', 'v2me', 'home
 // CLI
 // ---------------------------------------------------------------------------
 
-const argv = process.argv.slice(2)
-const flag = (name) => argv.includes(name)
-const option = (name, fallback) => {
-  const i = argv.indexOf(name)
-  return i >= 0 && argv[i + 1] ? argv[i + 1] : fallback
-}
 const DRY_RUN = flag('--dry-run')
 const REFRESH = flag('--refresh')
 const REF = option('--ref', 'origin/sandbox')
@@ -442,7 +435,7 @@ function impact(s, visual = null) {
     score += visual * w.visual
     available += w.visual
   }
-  return round(score / available)
+  return round3(score / available)
 }
 
 function suggestTier({ impact: imp, investment: inv, stats, prs }) {
@@ -455,14 +448,13 @@ function suggestTier({ impact: imp, investment: inv, stats, prs }) {
   return 'polish'
 }
 
-const round = (x) => Math.round(x * 1000) / 1000
 const maxTier = (tiers) => tiers.reduce((best, t) => (TIER_ORDER.indexOf(t) > TIER_ORDER.indexOf(best) ? t : best), 'upkeep')
 
 function scoreInitiatives(initiatives) {
   const raws = initiatives.map((i) => rawInvestment(i.stats))
   const max = Math.max(...raws, 1e-9)
   initiatives.forEach((i, idx) => {
-    i.investment = round(raws[idx] / max)
+    i.investment = round3(raws[idx] / max)
     i.impact = impact(i.stats)
     i.suggestedTier = suggestTier(i)
     i.tier = i.forcedTier || i.suggestedTier
@@ -567,9 +559,9 @@ function applyVisual(releases) {
     if (!prev || !diff || diff.before !== prev) return
     const pages = (visual.pages || []).map((p) => {
       const widths = Object.values(diff.pages[p.path] || {})
-      return { ...p, change: widths.length ? round(widths.reduce((a, b) => a + b, 0) / widths.length) : 0 }
+      return { ...p, change: round3(mean(widths)) }
     })
-    const change = round(pages.reduce((sum, p) => sum + p.change, 0) / Math.max(pages.length, 1))
+    const change = round3(mean(pages.map((p) => p.change)))
     const score = Math.min(1, change / CONFIG.VISUAL_FULL_CHANGE)
     r.visual = { change, pages }
     // Shots the capture marked to show (new page types, or 5%+ change), new first, then biggest change.
@@ -609,7 +601,7 @@ function scoreReleases(releases) {
   })
   const max = Math.max(...raws, 1e-9)
   releases.forEach((r, idx) => {
-    r.investment = round(raws[idx] / max)
+    r.investment = round3(raws[idx] / max)
     // Upkeep doesn't change what visitors see, even when it touches their code.
     r.impact = Math.max(0, ...r.initiatives.filter((i) => i.tier !== 'upkeep').map((i) => i.impact))
     r.suggestedTier = maxTier(r.initiatives.map((i) => i.tier))
@@ -634,8 +626,7 @@ function assignIds(releases) {
 const ymd = (v) => (v instanceof Date ? v.toISOString().slice(0, 10) : v == null ? '' : String(v))
 
 function loadOverrides() {
-  if (!fs.existsSync(OVERRIDES_FILE)) return { eras: [], initiatives: [], releases: [] }
-  const data = matter.engines.yaml.parse(fs.readFileSync(OVERRIDES_FILE, 'utf8')) || {}
+  const data = readOverrides()
   return {
     eras: (data.eras || []).map((e) => ({ id: e.id, title: e.title, from: ymd(e.from), to: ymd(e.to) })),
     initiatives: data.initiatives || [],
@@ -795,6 +786,7 @@ function main() {
     }
   }
 
+  const REPO = repoUrl()
   const output = {
     generatedAt: prs[prs.length - 1].mergedAt,
     totals: {
@@ -831,7 +823,7 @@ function main() {
           number: p.number,
           title: cleanTitle(p.title),
           mergedAt: p.mergedAt,
-          url: `${REPO_URL}/pull/${p.number}`,
+          url: `${REPO}/pull/${p.number}`,
         })),
       })),
     })),

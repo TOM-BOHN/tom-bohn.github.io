@@ -27,6 +27,21 @@ function readJson(filePath, fallback = null) {
 }
 
 /**
+ * A YAML file (gray-matter's parser, as for frontmatter), or `fallback` when
+ * the file is missing or empty.
+ * @param {string} filePath
+ * @param {*} fallback
+ * @returns {*}
+ */
+function readYaml(filePath, fallback = null) {
+  if (!fs.existsSync(filePath)) {
+    return fallback
+  }
+  const matter = require('gray-matter')
+  return matter.engines.yaml.parse(fs.readFileSync(filePath, 'utf8')) || fallback
+}
+
+/**
  * @param {string} filePath
  * @param {*} data
  * @param {{ pretty?: boolean }} [options]
@@ -44,5 +59,6 @@ module.exports = {
   workspaceRoot,
   fromRoot,
   readJson,
+  readYaml,
   writeJson,
 }

@@ -133,3 +133,13 @@ export const RELEASE_KIND_LABEL: Record<ReleaseKind, string> = {
   upkeep: 'Upkeep',
   docs: 'Docs',
 }
+
+/** Milestones and majors: the tiers a release is "about", labeled by tier rather than kind. */
+export const isHeadline = (tier: ReleaseTier) => tier === 'milestone' || tier === 'major'
+
+/** Areas that work is filtered and tagged by (dependency and docs work go by significance instead). */
+const FILTERABLE_AREAS = new Set<ReleaseArea>(['projects', 'blog', 'xanga', 'hub', 'v2me', 'home', 'design', 'pipeline'])
+
+/** The area labels an initiative counts under. */
+export const areaLabels = (it: ReleaseInitiative) =>
+  it.areas.filter((area) => FILTERABLE_AREAS.has(area)).map((area) => RELEASE_AREA_LABEL[area])
