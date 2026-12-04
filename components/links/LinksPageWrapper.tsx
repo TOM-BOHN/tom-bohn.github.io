@@ -66,6 +66,7 @@ export function LinksPageWrapper({ sections }: { sections: LinkSectionData[] }) 
         <>
           <ListFilter
             noun="links"
+            keywordNoun="groups"
             examples={['python', 'docs']}
             query={filter.query}
             onQueryChange={filter.setQuery}
