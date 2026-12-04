@@ -393,21 +393,25 @@ screen (pinned, centered) and slides away when Disco ends. It holds:
    plays (CSS animations, switched on by the widget's PLAY/PAUSE events).
 4. **Lights tray:** a bank of LED buttons (`LightButton` in `DjStand.tsx`),
    four to a row on desktop and two on phones, with free slots for more
-   lights. In order: the party lights, Max stars, Hide text. The party
+   lights. In order: Max stars, Hide text, then the party lights. The party
    lights are toggles (`aria-pressed`) for extra effects, from `PARTY_LIGHTS` in `components/starfield/party.ts`:
+   - **Spotlights:** two soft cones (warm and cool) from the top, crossing
+     over 9s.
+   - **Lasers:** two fans of thin green and pink beams from the bottom
+     corners, sweeping over 7s.
+   - **Dance floor:** big round pools of colored light (five at a time)
+     that fade up, linger and fade out over 6–9s at random spots in the
+     lower half of the screen, as if club lights were shining on the floor.
+     Each pool picks a new random spot, size and color while it's dark.
    - **Spaceship:** an SVG flying saucer (glass dome, metal hull, a ring of
      club lights that glow in turn, a colored beam) drifting on a 56s loop
      around the sky, bobbing as it goes.
-   - **Lasers:** two fans of thin green and pink beams from the bottom
-     corners, sweeping over 7s.
-   - **Spotlights:** two soft cones (warm and cool) from the top, crossing
-     over 9s.
 
    They sit behind the page content (z 3, under the ball), use only
    `translate` / `rotate` / `opacity`, and nothing changes brightness more
    than about once a second (WCAG 2.3.1). Under reduced motion they hold
-   still (the ship parks in the upper right). Measured at 60fps with all
-   three on. Adding one means a row in `PARTY_LIGHTS`, a component in
+   still (the ship parks in the upper right; the floor pools stay lit where
+   they are). Measured at 60fps with all four on. Adding one means a row in `PARTY_LIGHTS`, a component in
    `PartyLights.tsx` and its CSS in `app/party-lights.css`.
 5. **Max stars:** the last button in the Lights tray; pushes every slider to
    max (`MAX_STARS`). It's an action, not a toggle: its LED stays lit and it's
@@ -439,6 +443,9 @@ screen (pinned, centered) and slides away when Disco ends. It holds:
 #### Hide text
 
 - A toggle in the Lights tray (`aria-pressed`, label "Hide text").
+- With no text to keep clear of, the disco ball stays on screen: its stage
+  switches from scrolling with the page to fixed under the header
+  (`html[data-text-hidden] .disco` in `app/disco.css`).
 - When on, `StarfieldEffects` sets `html[data-text-hidden]` and makes the
   page content and footer `inert`. CSS fades out the content column
   (`[data-page-content]`, a new hook attribute on `PageShell`'s content
@@ -714,6 +721,9 @@ and DJ-stand call sites; Phase 2's single reset lives in `StarControls`.
 15d. ✅ Hide text moved into the Lights tray, which became a four-wide
      grid with room for more lights; "Party's over" moved to the bottom-right
      corner; rounder track picker and shuffle.
+15e. ✅ Dance floor light (random pools of colored light), tray order Max
+     stars, Hide text, Spotlights, Lasers, Dance floor, Spaceship; the ball
+     stays on screen while text is hidden; light toggles use state updaters so quick clicks all stick.
 16. ◐ Autoplay with the "Drop the beat" hint (after 2.5s with no PLAY
     event). **Built-in Chromium (2026-12-04):** "Dooh Dooh" autoplayed
     after a track pick; the Tiësto track is DRM-encrypted and that browser

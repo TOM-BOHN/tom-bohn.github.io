@@ -4,11 +4,12 @@
  * so no visitor lands on a page with its text hidden.
  */
 
-/** The party lights panel, one toggle per row (rendered by PartyLights). */
+/** The party lights, in Lights tray order after Max stars and Hide text (rendered by PartyLights). */
 export const PARTY_LIGHTS = [
-  { id: 'ship', label: 'Spaceship' },
-  { id: 'lasers', label: 'Lasers' },
   { id: 'spots', label: 'Spotlights' },
+  { id: 'lasers', label: 'Lasers' },
+  { id: 'floor', label: 'Dance floor' },
+  { id: 'ship', label: 'Spaceship' },
 ] as const
 
 export type PartyLightId = (typeof PARTY_LIGHTS)[number]['id']

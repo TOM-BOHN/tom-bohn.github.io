@@ -125,6 +125,45 @@
   animation-delay: -4.5s;
 }
 
+/* Dance floor: big round pools of colored light that fade up, linger and
+   fade out (over seconds, never a flash); each moves to a new random spot
+   while dark (PartyLights.tsx). */
+.party-floor {
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: screen;
+}
+
+.party-pool {
+  position: absolute;
+  width: var(--pool-size);
+  height: var(--pool-size);
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    hsl(var(--pool-hue) 100% 75% / 0.34),
+    hsl(var(--pool-hue) 100% 65% / 0.26) 50%,
+    hsl(var(--pool-hue) 100% 60% / 0.2) 64%,
+    transparent 70.5%
+  );
+  opacity: 0;
+  animation: party-pool 7s ease-in-out infinite;
+}
+
+@keyframes party-pool {
+  0%,
+  100% {
+    opacity: 0;
+    scale: 0.85;
+  }
+  35%,
+  65% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
 @keyframes party-ship-fly {
   0% {
     translate: -25vw 22vh;
@@ -185,8 +224,14 @@
   .party-ship-light,
   .party-ship-tip,
   .party-laser-fan,
-  .party-spot {
+  .party-spot,
+  .party-pool {
     animation: none;
+  }
+
+  /* Pools stay put, softly lit. */
+  .party-pool {
+    opacity: 0.6;
   }
 
   /* Parked in the upper right instead of flying. */

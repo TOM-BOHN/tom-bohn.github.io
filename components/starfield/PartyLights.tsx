@@ -1,6 +1,7 @@
 'use client'
 
-import { useId } from 'react'
+import { useId, useState } from 'react'
+import type { CSSProperties } from 'react'
 import type { PartyLightId } from './party'
 
 /** Club-light colors on the ship's rim, chasing around it. */
@@ -84,7 +85,58 @@ function Spotlights() {
   )
 }
 
-const EFFECTS: Record<PartyLightId, () => React.JSX.Element> = { ship: Spaceship, lasers: Lasers, spots: Spotlights }
+/** Dance-floor pools of light: how many at once, their colors (hues) and how long each one lasts. */
+const POOLS = 5
+const POOL_HUES = [330, 190, 50, 280, 140, 20]
+const POOL_SECONDS = [6, 7.5, 9, 6.5, 8]
+
+const pick = <T,>(items: readonly T[]) => items[Math.floor(Math.random() * items.length)]
+
+/** A pool somewhere on the floor: anywhere across, in the lower half of the screen above the DJ stand. */
+const randomPool = () => ({
+  x: 5 + Math.random() * 90,
+  y: 38 + Math.random() * 40,
+  size: 18 + Math.random() * 14,
+  hue: pick(POOL_HUES),
+})
+
+/**
+ * Big round pools of colored light fading up and away at random spots, as if
+ * club lights were shining on a dance floor. Each pool moves to a new random
+ * spot and color while it's dark, between fades (animationiteration).
+ */
+function DanceFloor() {
+  const [pools, setPools] = useState(() => Array.from({ length: POOLS }, randomPool))
+  const move = (index: number) => setPools((all) => all.map((pool, i) => (i === index ? randomPool() : pool)))
+  return (
+    <div className="party-floor">
+      {pools.map((pool, i) => (
+        <span
+          key={i}
+          className="party-pool"
+          onAnimationIteration={() => move(i)}
+          style={
+            {
+              left: `${pool.x}%`,
+              top: `${pool.y}%`,
+              '--pool-size': `${pool.size}vmax`,
+              '--pool-hue': pool.hue,
+              animationDuration: `${POOL_SECONDS[i % POOL_SECONDS.length]}s`,
+              animationDelay: `${-i * 1.7}s`,
+            } as CSSProperties
+          }
+        />
+      ))}
+    </div>
+  )
+}
+
+const EFFECTS: Record<PartyLightId, () => React.JSX.Element> = {
+  spots: Spotlights,
+  lasers: Lasers,
+  floor: DanceFloor,
+  ship: Spaceship,
+}
 
 /**
  * The party lights switched on from the DJ stand. Decorative: behind the

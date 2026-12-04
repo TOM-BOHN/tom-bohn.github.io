@@ -29,6 +29,12 @@
   pointer-events: none;
 }
 
+/* Hide text (DJ stand): with no text to stay clear of, the ball stays on
+   screen, pinned under the header, however far the page is scrolled. */
+html[data-text-hidden] .disco {
+  position: fixed;
+}
+
 /* Phones: smaller, and in the corner it hangs right at the header's edge,
    so it ends above the home page's role line and title. */
 @media (max-width: 639px) {

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useId, useState, type AnimationEvent } from 'react'
+import { useEffect, useId, useState, type AnimationEvent, type Dispatch, type SetStateAction } from 'react'
 import { SoundCloudPlayer } from '@/components/music/SoundCloudPlayer'
 import { TrackPicker } from '@/components/music/TrackPicker'
 import { focusRingClass } from '@/components/ui/buttonStyles'
@@ -148,7 +148,8 @@ function VuMeter() {
 interface DjStandProps {
   show: boolean
   party: PartyState
-  onPartyChange: (party: PartyState) => void
+  /** Takes a new state or an updater, so quick clicks never work from a stale one. */
+  onPartyChange: Dispatch<SetStateAction<PartyState>>
 }
 
 /**
@@ -241,21 +242,21 @@ function Deck({
             Lights
           </span>
           <div className="dj-light-bank">
-            {PARTY_LIGHTS.map((light) => (
-              <LightButton
-                key={light.id}
-                label={light.label}
-                pressed={party.lights.includes(light.id)}
-                onClick={() => onPartyChange(toggleLight(party, light.id))}
-              />
-            ))}
             {/* An action, not a toggle: its LED stays lit while every slider is maxed. */}
             <LightButton label="Max stars" lit={maxed} onClick={maxed ? undefined : () => setAll(MAX_STARS)} />
             <LightButton
               label="Hide text"
               pressed={party.hideText}
-              onClick={() => onPartyChange({ ...party, hideText: !party.hideText })}
+              onClick={() => onPartyChange((p) => ({ ...p, hideText: !p.hideText }))}
             />
+            {PARTY_LIGHTS.map((light) => (
+              <LightButton
+                key={light.id}
+                label={light.label}
+                pressed={party.lights.includes(light.id)}
+                onClick={() => onPartyChange((p) => toggleLight(p, light.id))}
+              />
+            ))}
           </div>
         </div>
       </div>
