@@ -526,7 +526,7 @@
         }
       ]
     },
-    "a3d0208893af872fa1544ba8a45c6f2427bf73c9": {
+    "8c97ba36c8688f60e223cb05655deade92ea03ea": {
       "before": "57068019e27a872ad49cfc590814d4d46fd14508",
       "pages": {
         "/": {
@@ -612,7 +612,7 @@
           "label": "Projects timeline",
           "kind": "mode",
           "path": "/projects/?view=timeline",
-          "change": 0.213,
+          "change": 0.211,
           "show": true
         }
       ]
@@ -694,7 +694,7 @@
     "2250038",
     "2f38101",
     "5706801",
-    "a3d0208",
+    "8c97ba3",
     "ada9d96",
     "db961ef"
   ]
