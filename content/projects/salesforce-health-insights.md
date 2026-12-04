@@ -2,10 +2,9 @@
 title: Salesforce Health Insights
 summary: An in-org, AI-powered app that scans a Salesforce org against Salesforce standards and turns the findings into ranked next best actions across Product Adoption and Implementation Health, the recommendations-first successor to the Customer Success Score.
 theme: customer-success-score
-status: shipped
+status: active
 role: Product manager for the data platform; led the integration of adoption data into the in-app experience
-start: '2026-08'
-end: '2026-11'
+start: '2026'
 heroFigure: home
 figures:
   - id: home

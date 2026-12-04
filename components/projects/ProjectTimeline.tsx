@@ -25,8 +25,23 @@ const MAX_LANES = 4
 const yearId = (year: string) => `year-${year.toLowerCase()}`
 const yearOf = (date?: string) => date?.slice(0, 4) || UNDATED
 
-/** Newest first by start, then by end (open-ended counts as latest); undated last. */
+const isYearOnly = (date?: string) => /^\d{4}$/.test(date ?? '')
+
+/**
+ * Newest year first; within a year, year-precision dates ('2024') before month
+ * dates, then newest start, then by end (open-ended counts as latest), then by
+ * title. Undated last.
+ */
 function compareEntries(a: TimelineEntry, b: TimelineEntry) {
+  const aYear = yearOf(a.page.start)
+  const bYear = yearOf(b.page.start)
+  if (aYear !== bYear) {
+    if (aYear === UNDATED) return 1
+    if (bYear === UNDATED) return -1
+    return aYear < bYear ? 1 : -1
+  }
+  const aYearOnly = isYearOnly(a.page.start)
+  if (aYearOnly !== isYearOnly(b.page.start)) return aYearOnly ? -1 : 1
   const aStart = a.page.start ?? ''
   const bStart = b.page.start ?? ''
   if (aStart !== bStart) return aStart < bStart ? 1 : -1
@@ -191,7 +206,7 @@ function MinorItem({ entry }: { entry: TimelineEntry }) {
           <span className="block text-xs text-text-secondary">
             {themeTitle}
             {page.period && <> · {page.period}</>}
-            {page.status !== 'completed' && <> · {projectStatusLabel(page.status)}</>}
+            {page.status === 'active' && <> · {projectStatusLabel(page.status)}</>}
           </span>
         </span>
       </Link>
@@ -201,9 +216,11 @@ function MinorItem({ entry }: { entry: TimelineEntry }) {
 
 /**
  * Project pages on a vertical timeline, newest first and grouped by the year
- * each one started. Work projects anchor the axis (with a bar for multi-year
- * spans); data science and side projects sit beside them as compact rows.
- * A sticky bar of year links jumps between years.
+ * each one started. From md up every year uses the same two fixed columns:
+ * work projects on the left, anchoring the axis (with a bar for multi-year
+ * spans), and data science and side projects on the right as compact rows.
+ * An empty column stays blank, so the work column never changes width. Below
+ * md the columns stack, work first. A sticky bar of year links jumps between years.
  */
 export function ProjectTimeline({ entries }: { entries: TimelineEntry[] }) {
   const groups = useMemo(() => groupByYear(entries), [entries])
@@ -258,22 +275,19 @@ export function ProjectTimeline({ entries }: { entries: TimelineEntry[] }) {
                     .join(' · ')}
                 </p>
               </div>
-              <div
-                className={
-                  major.length > 0 && minor.length > 0
-                    ? 'grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-6'
-                    : undefined
-                }
-              >
-                {major.length > 0 && (
+              <div className="grid gap-4 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:gap-6">
+                {major.length > 0 ? (
                   <ol className="flex flex-col gap-3" aria-label={`Work projects started in ${year}`}>
                     {major.map((entry) => (
                       <MajorItem key={entry.page.slug} entry={entry} dotRef={dotRef(entry.page.slug)} />
                     ))}
                   </ol>
+                ) : (
+                  // Keeps the side projects in the right column on wide screens.
+                  <div aria-hidden="true" className="hidden md:block" />
                 )}
                 {minor.length > 0 && (
-                  <div className={`${GUTTER} ${major.length > 0 ? 'lg:pl-0' : ''}`}>
+                  <div className={`${GUTTER} md:pl-0`}>
                     <div className="rounded-lg border border-dashed border-border/80 p-2">
                       <h3 className="px-2 pb-1 pt-0.5 font-mono text-[0.7rem] uppercase tracking-widest text-text-secondary">
                         Side projects

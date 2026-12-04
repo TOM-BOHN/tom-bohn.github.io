@@ -2,7 +2,7 @@
 title: 'Which U.S. States Fared Worst in COVID-19, and What the Data Explains'
 summary: 'A reproducible R analysis of Johns Hopkins COVID-19 data: U.S. and Illinois trends, states ranked by deaths per thousand (Arizona and Oklahoma highest, at about 4.5), and a model showing state-level data explains deaths only weakly (R² 0.27 at best).'
 theme: data-science
-status: completed
+status: shipped
 role: 'Sole author: analysis and write-up'
 repo: TOM-BOHN/MsDS-covid-19
 start: 2023-04

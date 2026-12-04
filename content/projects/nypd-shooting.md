@@ -2,7 +2,7 @@
 title: 'NYPD Shooting Incidents: When, Where, and Who'
 summary: 'A reproducible R analysis of New York City''s public shooting-incident data: about 5.7 shootings a day in 2021, with the Bronx and Brooklyn accounting for 66% of shootings since 2020, worst late at night and in summer.'
 theme: data-science
-status: completed
+status: shipped
 role: 'Sole author: analysis and write-up'
 repo: TOM-BOHN/MsDS-nypd-shooting
 start: 2023-04

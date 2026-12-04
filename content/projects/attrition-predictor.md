@@ -4,8 +4,8 @@ summary: 'An XGBoost model that forecast which Salesforce renewals were at risk,
 theme: customer-success-score
 status: shipped
 role: Led the front-end workstream that put the predictions in front of Renewal Managers
-start: '2016-01'
-end: '2018-06'
+start: '2016'
+end: '2018'
 hero: /images/projects/attrition-predictor/diagram.png
 heroAlt: 'Diagram: 195 attributes feed an XGBoost classifier; above 0.60 means full attrition, below 0.40 none, and the uncertain middle goes to a regressor that estimates the partial loss. All three paths become revenue at risk (probability times prior contract value), forecast 12, 9, 6, and 3–4 months ahead.'
 stack:

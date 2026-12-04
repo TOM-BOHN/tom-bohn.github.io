@@ -4,8 +4,8 @@ summary: 'The front end of Salesforce''s first customer health recommendation en
 theme: customer-success-score
 status: shipped
 role: Director, Solution Architecture; led the application design team and wrote the model explanations
-start: '2019-12'
-end: '2020-09'
+start: '2019'
+end: '2020'
 hero: /images/projects/customer-health-intelligence/diagram.png
 heroAlt: 'Diagram: clean program and customer data feed an XGBoost attrition model; its predictions become recommendations on programs and feature usage in the Recommendations App, explained in plain language with stencils (reusable sentence patterns) and tokens (the factors behind each prediction); CSAT rose 15%.'
 stack:

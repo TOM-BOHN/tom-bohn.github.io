@@ -2,7 +2,7 @@
 title: Sorting BBC News into Topics with and without Labels
 summary: 'Categorized 2,225 BBC News articles into five topics with unsupervised NMF and a supervised random forest; both scored 95.5% on the Kaggle test set, and the random forest needed about 75% of the labels to get there.'
 theme: data-science
-status: completed
+status: shipped
 role: 'Sole author: data preparation, modeling, and write-up'
 course: DTSA 5510 Unsupervised Algorithms in Machine Learning
 repo: TOM-BOHN/MsDS-news-articles-categorization

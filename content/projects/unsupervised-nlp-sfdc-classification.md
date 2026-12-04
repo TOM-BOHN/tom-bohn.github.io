@@ -2,7 +2,7 @@
 title: Clustering Salesforce Help Articles without Labels
 summary: 'Unsupervised models (KMeans and NMF) that group 1,498 Salesforce Help articles by their text alone; tuned NMF matched Salesforce''s own 11-category structure 62.6% of the time.'
 theme: data-science
-status: completed
+status: shipped
 role: 'Sole author: data preparation, modeling, and write-up'
 course: DTSA 5510 Unsupervised Algorithms in Machine Learning
 repo: TOM-BOHN/MsDS-unsupervised-nlp-sfdc-classification

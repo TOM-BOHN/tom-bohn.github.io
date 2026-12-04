@@ -26,8 +26,9 @@ const PROJECTS_DIR = path.join(ROOT, 'content', 'projects')
 const BLOG_DIR = path.join(ROOT, 'content', 'blog')
 const PUBLIC = path.join(ROOT, 'public')
 
-const STATUSES = ['active', 'shipped', 'archived', 'retired', 'completed']
-const MONTH = /^\d{4}-\d{2}(-\d{2})?$/
+const STATUSES = ['active', 'shipped']
+/** `YYYY` (year precision, for long-running work), `YYYY-MM`, or `YYYY-MM-DD`. */
+const DATE = /^\d{4}(-\d{2}(-\d{2})?)?$/
 const MAX_IMAGE_BYTES = 500 * 1024
 
 const DS = {
@@ -89,9 +90,11 @@ function checkPage(page, { themes, slugs }) {
   if (!STATUSES.includes(data.status)) error(`status "${data.status}" is not one of ${STATUSES.join(', ')}`)
   const start = asDate(data.start)
   const end = asDate(data.end)
-  if (data.start && !MONTH.test(start)) error(`start "${start}" is not YYYY-MM or YYYY-MM-DD`)
-  if (data.end && !MONTH.test(end)) error(`end "${end}" is not YYYY-MM or YYYY-MM-DD`)
-  if (data.start && data.end && end < start) error(`end ${end} is before start ${start}`)
+  if (data.start && !DATE.test(start)) error(`start "${start}" is not YYYY, YYYY-MM or YYYY-MM-DD`)
+  if (data.end && !DATE.test(end)) error(`end "${end}" is not YYYY, YYYY-MM or YYYY-MM-DD`)
+  // Compare at the coarser precision, so '2025' to '2025' or '2025-03' to '2025' is fine.
+  const precision = Math.min(start.length, end.length)
+  if (data.start && data.end && end.slice(0, precision) < start.slice(0, precision)) error(`end ${end} is before start ${start}`)
   if (data.timeline !== undefined && !['major', 'minor'].includes(data.timeline)) error(`timeline "${data.timeline}" is not major or minor`)
   if (data.end && data.status === 'active') warn('status is active but the page has an end date')
 
@@ -155,7 +158,7 @@ function checkDataSciencePage({ data, content, slug }, { error, warn }) {
     if (words(data.summary) > 45) warn(`summary is ${words(data.summary)} words (aim for 45 or fewer)`)
     if (!/\d/.test(data.summary)) warn('summary has no number: give the headline result')
   }
-  if (data.status !== 'completed') error(`status is "${data.status}", expected "completed"`)
+  if (data.status !== 'shipped') error(`status is "${data.status}", expected "shipped"`)
   if (!DS.roles.includes(data.role)) error(`role is not one of the standard roles: ${DS.roles.map((r) => `"${r}"`).join(', ')}`)
   if (!data.repo) error('repo is missing')
   if (!data.start) error('start is missing')

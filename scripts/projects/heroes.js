@@ -45,7 +45,7 @@ const C = {
 }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-const STATUS = { active: 'Active', shipped: 'Shipped', archived: 'Archived', retired: 'Retired', completed: 'Completed' }
+const STATUS = { active: 'Active', shipped: 'Shipped' }
 
 const xml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
@@ -55,6 +55,12 @@ function month(value) {
 }
 
 function period(data) {
+  // Year-precision dates ('2024') read as years: "2024", "2024 – 2026", "2026 – Present".
+  if (/^\d{4}$/.test(String(data.start ?? '')) || /^\d{4}$/.test(String(data.end ?? ''))) {
+    const from = String(data.start).slice(0, 4)
+    const to = data.end ? String(data.end).slice(0, 4) : 'Present'
+    return to === from ? from : `${from} – ${to}`
+  }
   const start = month(data.start)
   if (!start) return ''
   const end = data.end ? month(data.end) : 'Present'

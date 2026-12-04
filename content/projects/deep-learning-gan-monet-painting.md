@@ -2,7 +2,7 @@
 title: Turning Photos into Monet-Style Paintings with a CycleGAN
 summary: 'A CycleGAN that turns ordinary photos into Monet-style paintings, trained on unpaired images; its Kaggle score (lower is better) improved from 85.2 to 56.2 as training grew from 5 to 40 epochs.'
 theme: data-science
-status: completed
+status: shipped
 role: 'Sole author: data preparation, modeling, and write-up'
 repo: TOM-BOHN/MsDS-deep-learing-gan-monet-painting
 start: 2025-09

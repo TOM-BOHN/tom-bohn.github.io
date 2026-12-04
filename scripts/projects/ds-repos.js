@@ -504,7 +504,7 @@ function scaffoldPage(meta) {
     title: meta.description || meta.name,
     summary: 'TODO: one sentence on what was built and what it found.',
     theme: 'data-science',
-    status: 'completed',
+    status: 'shipped',
     draft: true,
     repo: `${OWNER}/${meta.name}`,
     start: meta.created_at.slice(0, 7),
