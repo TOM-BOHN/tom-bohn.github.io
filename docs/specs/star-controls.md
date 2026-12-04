@@ -1,14 +1,15 @@
 # Spec: Star controls and Disco mode (dark theme)
 
-Status: **Phases 1–3 implemented** (random star field; ✨ star controls; Disco mode) · Phase 4 proposed · Date: 2026-12-04 · Owner: Tom Bohn
+Status: **Phases 1–3 implemented** (random star field; ✨ star controls with presets; Disco mode) · Phase 4 proposed · Date: 2026-12-04 · Owner: Tom Bohn
 
 ## 1. Goal
 
 In the **dark** theme, visitors can tune the star background from a ✨ button
-next to the theme toggle: **brightness**, **twinkle speed**, **star size** and
-**color** (white → rainbow). If every slider is at its maximum, the site goes
-into **Disco mode**: a mirror ball drops from the header and throws colored
-light across the page. Pulling any slider back down ends the party.
+next to the theme toggle: **brightness**, **twinkle speed**, **star count**,
+**star size** and **color** (white → rainbow). Once the sliders together reach
+80% of their range, the site goes into **Disco mode**: a mirror ball drops
+from the header and throws colored light across the page. Pulling them back
+below 80% ends the party.
 A later phase adds a **DJ stand** pinned to the bottom of the screen, with a
 "Lights only" switch and its own SoundCloud Disco playlist (section 6b).
 
@@ -55,48 +56,51 @@ Three hard requirements:
 ### Decision: keep a pure-CSS layer, driven by custom properties
 
 Stars stay CSS `radial-gradient` dots (no canvas, no JS animation loop,
-rendered in the static HTML so there's no blank frame before hydration).
+rendered in the static HTML so there's no blank frame before hydration):
+one empty `<i>` per star, each on its own twinkle cycle (3a).
 Every value a slider changes is a CSS variable whose default is today's value:
 
 | Value | Written as | Default |
 |-------|-----------|---------|
-| Star radius | `calc(<r>px * var(--star-size))` | `--star-size: 1` |
-| Twinkle | `calc(8s / var(--star-speed))` | `--star-speed: 1` |
-| Twinkle keyframes 0.5 → 0.9 | `calc(0.5 * var(--star-brightness))` … | `--star-brightness: 1` |
-| Star colors | tone tokens `--star-tone-white / -blue / -orange` | today's three colors |
-| Glow | `html[data-star-glow] .star-layer { filter: drop-shadow(…) }` | off (no attribute) |
+| Star size | `calc(2px * var(--r) * var(--star-size))` square, gradient to `closest-side` | `--star-size: 1` |
+| Twinkle | `calc(var(--c) / var(--star-speed))`, each star's own 4–10s half-cycle | `--star-speed: 1` |
+| Star alpha (brightness) | `calc(var(--a) * var(--star-gain))` | `--star-brightness: 1` (gain 1) |
+| Twinkle keyframes 0.18 → 0.9 | `--star-lit` and `--star-dim` (dim = lit × 0.2) | `--star-brightness: 1` |
+| Star colors | tone tokens `--star-tone-white / -blue / -orange`, per star `--t` | today's three colors |
+| Glow | `html[data-star-glow] .stars-bg > i`: the box grows by `4px × (brightness − 1)` and a faint second gradient (35% of the star's alpha) fades out across it, in the star's tone. Not `box-shadow` or `drop-shadow` per star: those draw a ring around a hard dot | off (no attribute) |
 
 ### 3a. Random, non-repeating layout
 
-**Technique: several tiled layers at coprime sizes, with seeded-random
-stars** (the "cicada principle"). Each layer is a tile of randomly placed
-dots. Because the tiles have different prime dimensions, the combined
-pattern only lines up again at their least common multiple: thousands of
-pixels in each direction, so no repeat shows on any screen. Within a single
-layer the stars are random, so there's no grid to spot.
+**Technique (current): one element per star, each on its own cycle.**
+`StarField` renders an empty `<i>` per star inside `.stars-bg`. The
+generator writes one rule per star into `app/starfield-layers.css`, selected
+by position (`.stars-bg > i:nth-child(N)`): `left` / `top` as a % of the
+screen, `--r` radius, `--t` tone, `--a` alpha, `--h` rainbow hue, `--c`
+twinkle half-cycle (4–10s) and `--p` a negative start offset. Every star
+grows to full brightness and fades to a fifth of it on its own rhythm, so no
+two stars pulse together.
 
-| Layer | Tile (px) | Stars | Twinkle phase |
-|-------|-----------|-------|---------------|
-| 1 | 1291 × 887 | 33 | 0s |
-| 2 | 1031 × 743 | 22 | −2.1s |
-| 3 | 1427 × 967 | 39 | −4.3s |
-| 4 | 1187 × 811 | 28 | −6.2s |
+- **Density:** `data/starfield.json` `viewports` sets how many stars show at
+  each width (40 on phones, 110 under 1024px, 150 under 1600px, 240 under
+  2200px, 420 above), about one per 8,750 px² as before. Stars are generated
+  in random order, so each smaller screen shows the first N: an evenly spread
+  random subset. Positions are in %, so nothing tiles or repeats.
+- **Palette:** tones at 6 white : 1 blue : 1 orange; radius 1px or 2px
+  (50/50) with a rare 3px star (3%); alpha 0.35–0.85.
+- **Deterministic:** seeded PRNG (mulberry32), so every build and visitor
+  sees the same sky.
+- **Cost:** about 3 KB of `<i>` tags per page, and 42 KB of generated CSS
+  (8.5 KB gzipped) cached once for the whole site. Each star is a tiny
+  element whose opacity animates on the compositor. Measured in Chrome at
+  1255px (150 stars): a steady 16.7ms per frame, with no frames over 20ms,
+  both at defaults and with every setting maxed.
 
-- **Same density as today:** 1 star per 8,750 px² (8 stars per 350×200),
-  about 122 gradients in total.
-- **Same palette:** each star picks a tone at today's ratio (6 white : 1 blue :
-  1 orange). Radius is 1px or 2px (50/50 like today), with a rare 3px star
-  (3%). Alpha is random per star in 0.35–0.85 (today 0.4–0.8).
-- **Twinkle:** each layer runs today's 8s 0.5 → 0.9 fade, but at its own
-  phase, so different stars brighten at different moments instead of the whole
-  sky pulsing at once. That also replaces the separate "scatter" idea from the
-  first draft.
-- **Deterministic:** positions come from a seeded PRNG (mulberry32) at build
-  time, so every build and every visitor sees the same sky, and screenshots
-  and release notes stay stable. Changing the seed gives a new sky.
-- **Cost:** about 10 KB of gradient text per page before compression (≈3 KB
-  gzipped). Painted once and then only faded (opacity is GPU-composited),
-  the same rendering path as today.
+**History: tiled layers (Phase 1 to the twinkle fix).** The first version
+drew the stars as gradients on four tiled layers at prime tile sizes
+(1291×887, 1031×743, 1427×967, 1187×811: the "cicada principle"), each
+layer fading as a whole at its own phase. It removed the old grid, but about
+30 stars in a layer still brightened and dimmed together, so it was replaced
+with per-star elements.
 
 **Prototype result** (Chrome, 1156×1430 viewport, twinkle frozen): the
 current CSS shows an obvious 350×200 grid. The layered version with the table
@@ -123,14 +127,12 @@ triplets, with no `color-mix`: saturation and lightness move toward a vivid
 color and hue shifts, each scaled by `--star-color`, so at 0 every token is
 exactly its Phase 1 value.
 
-As built in Phase 2, see the `html[data-star-color] .star-layer` rule in
-`app/starfield.css`. Each tone is written once as hue, saturation and
-lightness parts (`--star-blue-h/-s/-l`). The rainbow rule moves saturation
-and lightness toward named targets (`--star-rainbow-s/-l`) and adds the
-layer's `--layer-hue`, all scaled by `--star-color`. The generator spreads
-`--layer-hue` evenly around the wheel (0, 90, 180, 270deg).
-
-Four layer hues × three tones give 12 hues scattered at random. Because
+See the `html[data-star-color] .stars-bg > i` rule in `app/starfield.css`.
+Each tone is written once as hue, saturation and lightness parts
+(`--star-blue-h/-s/-l`). The rainbow rule moves saturation and lightness
+toward named targets (`--star-rainbow-s/-l`) and adds the star's own random
+`--h`, all scaled by `--star-color`, so at full color every star has its own
+hue. Because
 nothing uses `color-mix`, there's no browser-support fallback to maintain.
 
 **Static, not rotating (changed in Phase 2):** the first draft rotated the
@@ -159,20 +161,23 @@ test carry over:
 
 Settings are defined in **one table**, and everything else is derived from
 it: slider UI, defaults, clamping, CSS variables, the "is default" check and
-the "is disco" check. Adding a fifth slider means adding one row.
+the "is disco" check. Adding a slider means adding one row (star count, the
+fifth, also needed generated CSS: see below).
 
 The table lives in `lib/starfieldModel.ts` (client-safe, no React, no DOM).
 Each row has `id`, `label`, `cssVar`, `min`/`max`/`step`, `default`, a
 read-out `unit` (`times` → "1.5×", `percent` → "40%") and an optional
-`attribute` (a data attribute on `<html>` while the setting is off its
-default, which switches on CSS that costs nothing at defaults):
+`attribute` (a data attribute on `<html>`, set to the setting's value while
+it's off its default, which switches on CSS that costs nothing at defaults
+or picks a generated level):
 
 | id | Label | CSS variable | Range | Default | Unit | Attribute |
 |----|-------|--------------|-------|---------|------|-----------|
-| brightness | Brightness | `--star-brightness` | 1–2 (step 0.2) | 1 | × | `data-star-glow` |
-| speed | Twinkle speed | `--star-speed` | 1–4 (step 0.2) | 1 | × | — |
-| size | Star size | `--star-size` | 1–4 (step 0.2) | 1 | × | — |
-| color | Color | `--star-color` | 0–1 (step 0.1) | 0 | % | `data-star-color` |
+| brightness | Brightness | `--star-brightness` | 1–2 (step 0.25) | 1 | × | `data-star-glow` |
+| speed | Twinkle speed | `--star-speed` | 1–4 (step 0.5) | 1 | × | — |
+| count | Star count | `--star-count` (unused by CSS) | 0.5–2 (step 0.25) | 1 | × | `data-star-count` |
+| size | Star size | `--star-size` | 1–4 (step 0.5) | 1 | × | — |
+| color | Color | `--star-color` | 0–1 (step 0.2) | 0 | % | `data-star-color` |
 
 Exports from the model (all pure functions, easy to check):
 
@@ -180,7 +185,9 @@ Exports from the model (all pure functions, easy to check):
 - `DEFAULT_STARS`: built from the table
 - `normalizeStars(raw: unknown): StarSettings | null`: clamps, fills gaps,
   drops unknown keys (like `normalizeV2Me`); null for non-objects
-- `isDefaultStars(s)`; Phase 3 adds `isDisco(s)` (every setting at `max`)
+- `isDefaultStars(s)`, `starIntensity(s)` (each slider's share of its range,
+  averaged: 0 at all-min, 1 at all-max) and `isDisco(s)` (intensity at or
+  above `DISCO_THRESHOLD`, 0.8)
 - `starCssVars(s): Record<string, string>`: the variables to set on `<html>`
 - `starAttributes(s)` and `STAR_ATTRIBUTE_NAMES`, derived from the
   `attribute` column (Phase 4 adds `data-disco`)
@@ -193,6 +200,43 @@ and effect.
 Ranges start at today's value, because the sliders "change it away" from the
 current look. Speed max 4× means one fade every 2s, a long way below the 3
 flashes per second limit (section 7).
+
+**Star count** can't be a CSS variable: `nth-child` takes no `var()`. Its
+range lives in `data/starfield.json` (`count`), which both the table and the
+generator read. The generator makes `widest viewport's stars × count.max`
+stars (840) and, per screen width and count level, one
+`html[data-star-count="1.5"] .stars-bg > i:nth-child(n + K) { display: none }`
+rule (`html:not([data-star-count])` at the default). Stars are in random
+order, so any first N are an even spread. Hidden stars cost nothing; the
+extra 420 `<i></i>` elements add about 3 KB of HTML per page (a few bytes gzipped).
+
+**Disco threshold.** Defaults sit at 7%. 80% is reached by, for example,
+every slider one step below max, or four maxed and one left alone, so the
+party needs a deliberate push but not every slider pinned.
+
+### 4a. Presets
+
+The popover opens with three one-click looks (`STAR_PRESETS` in
+`lib/starfieldModel.ts`), shown as a `SegmentedControl` above the sliders.
+Each slider moves toward max at its own pace, never in lockstep:
+
+| Preset | Brightness | Twinkle speed | Star count | Star size | Color | Intensity |
+|--------|-----------|---------------|------------|-----------|-------|-----------|
+| **Default**: a light business touch | 1× | 1× | 1× | 1× | 0% | 7% |
+| **Medium**: clearly noticeable | 1.25× | 2× | 1.25× | 2× | 40% | 36% |
+| **High**: as much as stays under Disco | 1.75× | 3.5× | 1.75× | 3× | 80% | 78% |
+
+**High's rule:** under the threshold, but maxing any one slider tips it into
+Disco. Disco needs the five slider shares (each 0–1) to sum to 4. High sums
+to 3.88, and no slider in it is past 0.83 of its range, so maxing any one
+adds at least 0.17. Both hold only if every share is at most (sum − 3), which
+forces the sum to at least 3.75. Changing a preset or the threshold means
+re-checking this.
+
+The preset the sliders match is shown pressed; moving a slider off it
+presses none. Default clears the saved settings (same as reset); the others
+save their values. Announced: "Stars set to Medium." (plus "Disco mode off."
+when leaving Disco), or the reset messages for Default.
 
 ## 5. Architecture
 
@@ -209,8 +253,8 @@ lib/useStarfield.ts        [settings, setSetting, reset] for key 'starfield'
 components/starfield/
   StarField.tsx            one div per layer in data/starfield.json (replaces the .stars-bg div in PageShell)
   StarfieldEffects.tsx     applies vars/attributes to <html>; mounts DiscoBall
-  StarControls.tsx         ✨ header button + popover of sliders + Reset
-  ResetStarsButton.tsx     one reset action; used in header (Disco only), popover, DJ stand
+  StarControls.tsx         ✨ header button + popover: presets, then sliders
+  ResetStarsButton.tsx     header power button (Disco only); the DJ stand will reuse it
   DiscoBall.tsx            presentational: ball, string, beams
 components/ui/
   RangeSlider.tsx          label + <input type=range> + value; reusable
@@ -242,19 +286,20 @@ localStorage 'starfield' ──useStoredJson──▶ useStarfield ──▶ Sta
   `FEATURES.starControls && theme === 'dark'`. When the flag is off it returns
   `null` and nothing is imported into the page beyond the flag check.
 - **Layout vs look:** `data/starfield.json` + `npm run stars` own *where*
-  stars are. The generator writes `app/starfield-layers.css`: one
-  `.star-layer-N` class per layer with its `background-image`,
-  `background-size`, `animation-delay` and `--layer-hue`. Its gradients only
-  reference tokens (`--star-r2`, `--star-tone-white`). `app/starfield.css`
-  owns *how* they look (tones, twinkle, size and brightness variables, later
-  rainbow and glow). Neither knows about settings or React state.
+  stars are and each one's own values. The generator writes
+  `app/starfield-layers.css`: one `nth-child` rule per star (position,
+  `--r`, `--t`, `--a`, `--h`, `--c`, `--p`) plus the per-width star limits.
+  `app/starfield.css` owns *how* they look (tones, gradient, twinkle, size,
+  brightness, rainbow and glow). Neither knows about settings or React
+  state.
 - **Generated CSS, not inline styles (changed during Phase 1):** inline
   `style` props would put ~10 KB of gradients in every page's HTML *and*
   again in its RSC payload. A generated stylesheet is downloaded once and
   cached. `npm run stars -- --check` fails if the file is stale.
 - **No client JS for the layout:** `StarField` is a server component that
-  renders a `.stars-bg` wrapper with one `.star-layer` per layer in
-  `data/starfield.json` (so the layer count lives in one place). Keeping the
+  renders a `.stars-bg` wrapper with one `<i>` per star (the largest
+  `viewports` count in `data/starfield.json`, so the count lives in one
+  place). Keeping the
   `.stars-bg` class means the Xanga boxing selector needs no change.
   Dark-only visibility stays in CSS. The nebula layer is unchanged.
 - **CSS split:** star rules move from `globals.css` to `app/starfield.css`
@@ -278,7 +323,8 @@ localStorage 'starfield' ──useStoredJson──▶ useStarfield ──▶ Sta
 
 ### 6a. Mirror ball
 
-- **Trigger:** `isDisco(settings)` (every slider at its max), exposed as
+- **Trigger:** `isDisco(settings)` (the sliders together at 80% or more of
+  their range), exposed as
   `disco` by `useStarControls`. `StarfieldEffects` mounts
   `<DiscoBall show={disco} />` (dark theme only). A visually hidden
   `role="status"` region beside ✨ (always mounted, so the change is
@@ -321,7 +367,7 @@ localStorage 'starfield' ──useStoredJson──▶ useStarfield ──▶ Sta
 - **Layering:** stars (z 1) < ball and beams (z 5) < page content
   (z 10) < header (z 50). The ball hangs from under the header and sits
   behind text and cards, so it never hides content.
-- **Exit:** when any slider drops below max, the ball plays `disco-rise`, then it unmounts on `animationend` (`lib/usePresence.ts`,
+- **Exit:** when the sliders drop below the threshold, the ball plays `disco-rise`, then it unmounts on `animationend` (`lib/usePresence.ts`,
   which Phase 4's stand reuses). Under reduced motion it unmounts at once.
   Leaving the dark theme unmounts it with no exit animation.
 - **Never in the way:** `aria-hidden`, no pointer events, never covers the
@@ -430,8 +476,8 @@ allows it).
 
 **Accessibility:** audio that starts on its own must be easy to stop (WCAG
 1.4.2). The widget's pause button is always visible, and exiting Disco stops
-it. Autoplay only happens after the visitor has deliberately maxed all four
-sliders.
+it. Autoplay only happens after the visitor has deliberately pushed the
+sliders to Disco's 80% threshold.
 
 #### Gate
 
@@ -461,15 +507,15 @@ There's no separate "stop music" or "show content" code path to keep in sync.
 If a later phase adds another effect, it only needs to derive from the
 settings to be covered by reset.
 
-**Where the button lives (one component, `ResetStarsButton`, used in
-three places):**
+**Where it lives (`ResetStarsButton` in the header and on the stand, and
+the Default preset in the popover):**
 
 1. **Header, during Disco only:** a power-off icon button appears right next
    to ✨ ("End disco and reset stars"), so it's one click with no menu to
    open. Shown only while `isDisco` or Lights only is on, so the header
    isn't crowded the rest of the time.
-2. **✨ popover:** "Reset to defaults" at the bottom, always shown and
-   disabled when already at defaults.
+2. **✨ popover:** the **Default** preset (section 4a), pressed when already
+   at defaults. It replaced a separate "Reset to defaults" button.
 3. **DJ stand:** "Party's over" on the mixer face, next to the Lights only
    switch.
 
@@ -484,7 +530,7 @@ three places):**
   saved Disco restored on page load.
 - Under reduced motion the ball and stand disappear instantly instead of
   animating out.
-- No confirmation dialog: the reset is cheap to redo (four sliders) and
+- No confirmation dialog: the reset is cheap to redo (five sliders) and
   should be instant when it's needed.
 
 ## 7. Accessibility and safety
@@ -500,7 +546,8 @@ three places):**
 - **Controls:** each slider is a labeled native `<input type="range">` with
   a visible value (`aria-valuetext` like "2×"). Keyboard: Tab into the
   popover, arrows adjust, Escape closes and returns focus to the ✨ button.
-  "Reset to defaults" restores defaults (section 6c).
+  The Default / Medium / High presets above them set every slider at once
+  (section 4a); Default restores defaults (section 6c).
 - **Button label:** "Star settings" (`aria-haspopup="dialog"`,
   `aria-expanded`). The popover is a small non-modal dialog, not a menu,
   because it holds sliders.
@@ -558,8 +605,12 @@ Each phase is one PR to `sandbox` and leaves the site shippable.
 7. ✅ `StarControls` in the header beside `ThemeMenu`, rendered from
    `STAR_SETTINGS`, with "Reset to defaults" (`aria-disabled` at defaults,
    so focus stays put after a reset).
-8. ✅ Brightness lifts the twinkle's low and high points (0.5→0.9 becomes
-   0.9→1 at 2×), then a per-layer `drop-shadow` glow. Static rainbow (3b).
+8. ✅ Brightness scales each star's alpha (`--star-gain`, 1× → 1.6×, in
+   every generated gradient) plus a per-layer `drop-shadow` glow. The
+   twinkle (layer opacity) keeps a fixed dim:lit ratio and only shifts up
+   (0.5→0.9 at 1×, 0.56→1 at 2×), so stars still twinkle at max brightness.
+   (The first version lifted the twinkle to 0.9→1, which flattened it.)
+   Static rainbow (3b).
 9. ✅ Flag on: `starControls: true`.
 
 The reusable `ResetStarsButton` waits for Phase 3, when it gets its header
@@ -618,11 +669,11 @@ and DJ-stand call sites; Phase 2's single reset lives in `StarControls`.
 | Item | Notes / proposal |
 |------|------------------|
 | Brief default-star flash on load for visitors with custom settings | Same as theme today (applied after hydration). Optional: a tiny inline pre-paint script in `app/layout.tsx` (CSP already allows inline scripts) that reads `starfield` and sets the variables before first paint. Recommend: skip at first, add if noticeable. |
-| Disco trigger is hidden | That's the fun. Optional hint: the ✨ icon glows a little when three of four sliders are at max. |
+| Disco trigger is hidden | That's the fun. Optional hint: the ✨ icon glows a little as the sliders near the threshold. |
 | ✨ icon | Use an inline SVG sparkle (matching `ThemeIcon` style), not an emoji, so it uses `currentColor` and matches the toggle. |
 | Header width on phones | One more 36px button. Check at 320px. |
 | Star field is new for everyone | Phase 1 changes the default sky (by design: the grid goes away). Size, palette and twinkle stay in today's range, so it reads as the same site. Pick the seed by eye. |
 | Music autoplay on Safari | Expect to need the fallback (one tap on the player). Fine for a party mode. |
 | Track availability | SoundCloud tracks can be removed or region-locked. The player shows SoundCloud's own error, and Shuffle moves on. Same risk Vibe Tunes has today. |
-| Sound at work | Autoplay only after all four sliders are maxed, which is a deliberate act, and `FEATURES.djStand` turns audio off site-wide. |
+| Sound at work | Autoplay only after the sliders reach the 80% threshold, which is a deliberate act, and `FEATURES.djStand` turns audio off site-wide. |
 | Release notes | New feature shows up via `npm run releases` at deploy (no hand edits). |

@@ -20,7 +20,10 @@ export function StarfieldEffects() {
     if (!active) return
     const root = document.documentElement
     for (const [name, value] of Object.entries(starCssVars(settings))) root.style.setProperty(name, value)
-    for (const [name, on] of Object.entries(starAttributes(settings))) root.toggleAttribute(name, on)
+    for (const [name, value] of Object.entries(starAttributes(settings))) {
+      if (value === null) root.removeAttribute(name)
+      else root.setAttribute(name, value)
+    }
 
     return () => {
       for (const setting of STAR_SETTINGS) root.style.removeProperty(setting.cssVar)

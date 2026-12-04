@@ -11,7 +11,8 @@ export interface SegmentedOption<T extends string> {
 /**
  * A row of mutually exclusive buttons (one pressed), for switching a view:
  * Projects Cards / Timeline, Release Notes Highlights / Notable / Everything,
- * a release card's screenshot pages.
+ * a release card's screenshot pages, star presets. `value` null presses none
+ * (e.g. star sliders moved off every preset).
  */
 export function SegmentedControl<T extends string>({
   options,
@@ -22,7 +23,7 @@ export function SegmentedControl<T extends string>({
   className = '',
 }: {
   options: SegmentedOption<T>[]
-  value: T
+  value: T | null
   onChange: (next: T) => void
   ariaLabel: string
   size?: ToggleSize

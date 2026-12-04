@@ -7,8 +7,8 @@ import { useStarfield } from '@/lib/useStarfield'
 
 /**
  * The visitor's star settings plus `enabled`: the feature is on and the dark
- * theme is active (the only theme with stars), and `disco`: enabled with every
- * slider maxed. Every star control and effect gates on these.
+ * theme is active (the only theme with stars), and `disco`: enabled with the
+ * sliders together at Disco's threshold (isDisco). Every star control and effect gates on these.
  */
 export function useStarControls() {
   const { theme } = useTheme()
