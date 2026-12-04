@@ -5,23 +5,27 @@
  * Screenshot the site as it stood at the end of each release and measure how
  * much each release changed what visitors see (spec §4.4, phase 4).
  *
- * For each release in data/releases.json (oldest first) it checks out the
- * release's last merge commit into a temporary git worktree, installs and
- * builds it, serves the static export locally, and captures a fixed set of
- * pages at desktop and phone widths with Playwright (the installed Chrome).
+ * For each release in data/releases.json (oldest first) it builds the
+ * release's last merge commit in a temporary git worktree (the export is then
+ * cached, so later runs never rebuild), serves it locally and captures it at
+ * desktop and phone widths with Playwright (the installed Chrome), in dark
+ * mode. Shots per release: the main pages below (they set the visual score),
+ * a sample blog post and project page (a type that didn't exist before shows
+ * as new), Home in Xanga mode when the release touches Xanga, and view
+ * toggles listed under `shots:` in content/releases/releases.yml.
  * Each release is compared with the one before it: the share of pixels that
- * changed, per page and width. Results go to content/releases/visual.json
+ * changed, per shot and width. Results go to content/releases/visual.json
  * (committed; `npm run releases` folds them into the impact scores) and
- * desktop thumbnails go to public/images/releases/<commit>/ for the releases
- * that show before/after images (every release card, and the release before
- * each).
+ * desktop thumbnails of the shots a release card shows (new, or changed by
+ * 5% or more) go to public/images/releases/<commit>/.
  *
  * Usage:
  *   npm run releases:shots                   # releases not captured yet
  *   npm run releases:shots -- --release 2026-12-b
  *   npm run releases:shots -- --all          # recapture everything
  *   npm run releases:shots -- --keep         # keep the temp worktrees
- *   npm run releases:shots -- --diff-only    # no builds: redo diffs + thumbnails from the cache
+ *   npm run releases:shots -- --diff-only    # no captures: redo diffs + thumbnails from the cache
+ *   npm run releases:shots -- --rebuild      # rebuild exports even if cached
  *
  * Then rerun `npm run releases`. Full-size captures are cached in the
  * git-ignored scripts/releases/.cache/shots/<commit>/.
@@ -149,8 +153,11 @@ function serve(root) {
 }
 
 // ---------------------------------------------------------------------------
-// Capture
+// Shots
 // ---------------------------------------------------------------------------
+
+/** Bump to recapture every cached shot (e.g. after changing how pages are set up). */
+const CAPTURE_VERSION = 2
 
 const FREEZE_CSS = `
   *, *::before, *::after {
@@ -160,32 +167,142 @@ const FREEZE_CSS = `
   .typewriter-cursor { visibility: hidden !important; }
 `
 
-async function capture(browser, origin, commitDir) {
-  fs.mkdirSync(commitDir, { recursive: true })
-  for (const viewport of VIEWPORTS) {
-    const context = await browser.newContext({
-      viewport: { width: viewport.width, height: viewport.height },
-      deviceScaleFactor: 1,
-      reducedMotion: 'reduce',
-    })
-    // Only the local export: no fonts, embeds, analytics or live widgets.
-    await context.route('**/*', (route) =>
-      route.request().url().startsWith(origin) ? route.continue() : route.abort(),
-    )
-    const page = await context.newPage()
-    for (const p of PAGES) {
-      await page.goto(origin + p.path, { waitUntil: 'load' })
-      await page.addStyleTag({ content: FREEZE_CSS })
-      await page.waitForTimeout(600)
-      const height = Math.min(MAX_HEIGHT, await page.evaluate(() => document.documentElement.scrollHeight))
-      await page.screenshot({
-        path: path.join(commitDir, `${p.slug}-${viewport.id}.png`),
-        fullPage: true,
-        clip: { x: 0, y: 0, width: viewport.width, height: Math.max(height, viewport.height) },
-      })
-    }
-    await context.close()
+/**
+ * Detail page types: one sample page each. The sample is the slug present at
+ * the most release commits (so most comparisons are the same page), falling
+ * back to the first one a commit has. A commit with none has no page of that
+ * type yet, so the next release shows it as new.
+ */
+const DETAIL_TYPES = [
+  { id: 'blog-post', label: 'Blog post', dir: 'content/blog', route: '/blog/' },
+  { id: 'project-page', label: 'Project page', dir: 'content/projects', route: '/projects/' },
+]
+
+function slugsAt(commit, dir) {
+  try {
+    return sh('git', ['ls-tree', '--name-only', commit, `${dir}/`], fromRoot())
+      .split('\n')
+      .map((f) => path.basename(f))
+      .filter((f) => f.endsWith('.md') && f !== 'README.md')
+      .map((f) => f.slice(0, -3))
+      .sort()
+  } catch {
+    return []
   }
+}
+
+function pickSamples(releases) {
+  return DETAIL_TYPES.map((type) => {
+    const counts = new Map()
+    const perCommit = new Map(releases.map((r) => [r.commit, slugsAt(r.commit, type.dir)]))
+    for (const slugs of perCommit.values()) for (const slug of slugs) counts.set(slug, (counts.get(slug) ?? 0) + 1)
+    const best = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0]
+    const pathAt = (commit) => {
+      const slugs = perCommit.get(commit) || []
+      const slug = slugs.includes(best) ? best : slugs[0]
+      return slug ? `${type.route}${slug}/` : null
+    }
+    return { ...type, pathAt }
+  })
+}
+
+/** Configured toggle shots from releases.yml `shots:`. */
+function loadToggleShots() {
+  const file = fromRoot('content/releases/releases.yml')
+  if (!fs.existsSync(file)) return []
+  const matter = require('gray-matter')
+  const data = matter.engines.yaml.parse(fs.readFileSync(file, 'utf8')) || {}
+  return (data.shots || []).map((t) => ({
+    pr: t.pr,
+    id: String(t.id || t.label).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
+    label: t.label,
+    path: t.path,
+    theme: t.theme || 'dark',
+  }))
+}
+
+/**
+ * The shots a release is compared on (resolved later per commit): the core
+ * pages, one sample per detail page type, Home in Xanga mode when the release
+ * touches Xanga, and configured toggles whose PR is in the release.
+ * kind: page (counts toward the visual score) | detail | mode.
+ */
+function shotsFor(release, samples, toggles) {
+  const prs = new Set(release.initiatives.flatMap((i) => i.prs.map((p) => p.number)))
+  const shots = PAGES.map((p) => ({ id: p.slug, label: p.label, kind: 'page', theme: 'dark', path: () => p.path }))
+  for (const s of samples) shots.push({ id: s.id, label: s.label, kind: 'detail', theme: 'dark', path: s.pathAt })
+  if (release.initiatives.some((i) => i.areas.includes('xanga')))
+    shots.push({ id: 'home-xanga', label: 'Home (Xanga mode)', kind: 'mode', theme: 'xanga', path: () => '/' })
+  for (const t of toggles)
+    if (prs.has(t.pr)) shots.push({ id: t.id, label: t.label, kind: 'mode', theme: t.theme, path: () => t.path })
+  return shots
+}
+
+// ---------------------------------------------------------------------------
+// Capture
+// ---------------------------------------------------------------------------
+
+const metaFile = (commit) => path.join(CACHE_DIR, commit, 'meta.json')
+const readMeta = (commit) => {
+  const meta = readJson(metaFile(commit), null)
+  return meta?.version === CAPTURE_VERSION ? meta : { version: CAPTURE_VERSION, shots: {} }
+}
+
+/** Does the export have this page? (A missing page would capture the 404 page.) */
+function existsIn(out, urlPath) {
+  const pathname = urlPath.split('?')[0]
+  return fs.existsSync(path.join(out, pathname, 'index.html'))
+}
+
+/** Capture the given shots of one commit's export into the cache, in the shot's theme. */
+async function capture(browser, out, commit, shots) {
+  const dir = path.join(CACHE_DIR, commit)
+  fs.mkdirSync(dir, { recursive: true })
+  const meta = readMeta(commit)
+  const server = await serve(out)
+  const origin = `http://127.0.0.1:${server.address().port}`
+  try {
+    for (const viewport of VIEWPORTS) {
+      for (const theme of [...new Set(shots.map((s) => s.theme))]) {
+        const context = await browser.newContext({
+          viewport: { width: viewport.width, height: viewport.height },
+          deviceScaleFactor: 1,
+          reducedMotion: 'reduce',
+          colorScheme: theme === 'light' ? 'light' : 'dark',
+        })
+        // The theme is a saved choice in localStorage across the whole history.
+        await context.addInitScript((t) => {
+          try {
+            localStorage.setItem('theme', t)
+          } catch {}
+        }, theme)
+        // Only the local export: no fonts, embeds, analytics or live widgets.
+        await context.route('**/*', (route) =>
+          route.request().url().startsWith(origin) ? route.continue() : route.abort(),
+        )
+        const page = await context.newPage()
+        for (const shot of shots.filter((s) => s.theme === theme)) {
+          await page.goto(origin + shot.path, { waitUntil: 'load' })
+          await page
+            .waitForFunction((t) => document.documentElement.getAttribute('data-theme') === t, theme, { timeout: 4000 })
+            .catch(() => {})
+          await page.addStyleTag({ content: FREEZE_CSS })
+          await page.waitForTimeout(600)
+          const height = Math.min(MAX_HEIGHT, await page.evaluate(() => document.documentElement.scrollHeight))
+          await page.screenshot({
+            path: path.join(dir, `${shot.id}-${viewport.id}.png`),
+            fullPage: true,
+            clip: { x: 0, y: 0, width: viewport.width, height: Math.max(height, viewport.height) },
+          })
+        }
+        await context.close()
+      }
+    }
+  } finally {
+    server.close()
+  }
+  for (const shot of shots) meta.shots[shot.id] = { path: shot.path, theme: shot.theme, exists: existsIn(out, shot.path) }
+  writeJson(metaFile(commit), meta)
 }
 
 // ---------------------------------------------------------------------------
@@ -230,97 +347,131 @@ async function thumbnail(commit, slug) {
 // Main
 // ---------------------------------------------------------------------------
 
+const BUILD_CACHE = path.join(__dirname, '.cache/builds')
+
+/** A commit's static export: from the build cache, or built now and cached. */
+function exportFor(commit) {
+  const cached = path.join(BUILD_CACHE, commit)
+  if (fs.existsSync(path.join(cached, 'index.html')) && !flag('--rebuild')) return cached
+  const built = buildAt(commit)
+  try {
+    fs.rmSync(cached, { recursive: true, force: true })
+    fs.mkdirSync(BUILD_CACHE, { recursive: true })
+    fs.cpSync(built.out, cached, { recursive: true })
+  } finally {
+    if (!flag('--keep')) removeWorktree(built.dir)
+  }
+  return cached
+}
+
+const mean = (values) => (values.length ? values.reduce((a, b) => a + b, 0) / values.length : 0)
+const round3 = (n) => Math.round(n * 1000) / 1000
+
 async function main() {
   const data = readJson(RELEASES_FILE)
   if (!data?.releases?.length) throw new Error('Run `npm run releases` first: data/releases.json is empty')
   const releases = [...data.releases].reverse() // oldest first
   if (releases.some((r) => !r.commit)) throw new Error('data/releases.json has no commits; rerun `npm run releases`')
-
-  const visual = readJson(VISUAL_FILE, { pages: [], captured: [], diffs: {} })
-  visual.pages = PAGES.map(({ path: p, slug, label }) => ({ path: p, slug, label }))
-  const captured = new Set(visual.captured)
   const onlyId = option('--release')
-  const hasCache = (commit) => fs.existsSync(path.join(CACHE_DIR, commit, `${PAGES[0].slug}-desktop.png`))
-
-  // Commits to capture: the requested ones, plus their predecessor if missing.
-  const want = new Set()
-  releases.forEach((r, i) => {
-    if (flag('--diff-only')) return
-    const selected = flag('--all') || (onlyId ? r.id === onlyId : !captured.has(r.commit) || !hasCache(r.commit))
-    if (!selected) return
-    want.add(r.commit)
-    if (i > 0 && !hasCache(releases[i - 1].commit)) want.add(releases[i - 1].commit)
-  })
   if (onlyId && !releases.some((r) => r.id === onlyId)) throw new Error(`No release ${onlyId}`)
 
-  const { chromium } = require('playwright-core')
-  const browser = await chromium.launch({ channel: 'chrome' })
-  try {
-    for (const r of releases.filter((r) => want.has(r.commit))) {
-      console.log(`\n${r.id}  ${r.title}  (${r.commit.slice(0, 7)})`)
-      let built
-      try {
-        built = buildAt(r.commit)
-        const server = await serve(built.out)
-        const origin = `http://127.0.0.1:${server.address().port}`
-        console.log('    capturing…')
-        await capture(browser, origin, path.join(CACHE_DIR, r.commit))
-        server.close()
-        captured.add(r.commit)
-      } catch (error) {
-        console.warn(`  ! ${r.id} skipped: ${String(error.message).replace(/\n/g, '\n      ')}`)
-      } finally {
-        if (built && !flag('--keep')) removeWorktree(built.dir)
+  const samples = pickSamples(releases)
+  const toggles = loadToggleShots()
+
+  // What each commit needs: its own release's shots and the next release's
+  // (as that release's "before"), resolved to this commit's paths.
+  const needs = new Map(releases.map((r) => [r.commit, new Map()]))
+  releases.forEach((r, i) => {
+    const commits = i > 0 ? [r.commit, releases[i - 1].commit] : [r.commit]
+    for (const shot of shotsFor(r, samples, toggles))
+      for (const commit of commits) {
+        const p = shot.path(commit)
+        if (p) needs.get(commit).set(shot.id, { ...shot, path: p })
       }
+  })
+
+  // Capture what's missing (or everything with --all), building only commits with no cached export.
+  if (!flag('--diff-only')) {
+    const { chromium } = require('playwright-core')
+    const browser = await chromium.launch({ channel: 'chrome' })
+    try {
+      for (const r of releases) {
+        if (onlyId && r.id !== onlyId) continue
+        const meta = readMeta(r.commit)
+        const missing = [...needs.get(r.commit).values()].filter(
+          (s) =>
+            flag('--all') ||
+            meta.shots[s.id]?.path !== s.path ||
+            meta.shots[s.id]?.theme !== s.theme ||
+            !VIEWPORTS.every((v) => fs.existsSync(path.join(CACHE_DIR, r.commit, `${s.id}-${v.id}.png`))),
+        )
+        if (missing.length === 0) continue
+        console.log(`\n${r.id}  ${r.title}  (${r.commit.slice(0, 7)}): ${missing.length} shot(s)`)
+        try {
+          const out = exportFor(r.commit)
+          console.log('    capturing…')
+          await capture(browser, out, r.commit, missing)
+        } catch (error) {
+          console.warn(`  ! ${r.id} skipped: ${String(error.message).replace(/\n/g, '\n      ')}`)
+        }
+      }
+    } finally {
+      await browser.close()
     }
-  } finally {
-    await browser.close()
   }
 
-  // Diffs between consecutive releases that both have captures.
+  // Compare each release with the one before, shot by shot.
+  const visual = { pages: PAGES.map(({ path: p, slug, label }) => ({ path: p, slug, label })), diffs: {} }
+  const png = (commit, id, v) => path.join(CACHE_DIR, commit, `${id}-${v}.png`)
+  const has = (commit, id) => VIEWPORTS.every((v) => fs.existsSync(png(commit, id, v.id)))
   for (let i = 1; i < releases.length; i++) {
     const [before, after] = [releases[i - 1], releases[i]]
-    if (!hasCache(before.commit) || !hasCache(after.commit)) continue
+    const [metaBefore, metaAfter] = [readMeta(before.commit), readMeta(after.commit)]
+    // No usable "before" capture at all (e.g. that commit doesn't build): no comparison.
+    if (!PAGES.every((p) => has(before.commit, p.slug) && has(after.commit, p.slug))) continue
     const pages = {}
-    for (const p of PAGES) {
-      pages[p.path] = {}
-      for (const v of VIEWPORTS) {
-        pages[p.path][v.id] = await changedShare(
-          path.join(CACHE_DIR, before.commit, `${p.slug}-${v.id}.png`),
-          path.join(CACHE_DIR, after.commit, `${p.slug}-${v.id}.png`),
-        )
-      }
+    const shots = []
+    for (const shot of shotsFor(after, samples, toggles)) {
+      const a = metaAfter.shots[shot.id]
+      if (!a?.exists || !has(after.commit, shot.id)) continue
+      const b = metaBefore.shots[shot.id]
+      const isNew = !b?.exists || !has(before.commit, shot.id)
+      const widths = {}
+      if (!isNew)
+        for (const v of VIEWPORTS) widths[v.id] = await changedShare(png(before.commit, shot.id, v.id), png(after.commit, shot.id, v.id))
+      if (shot.kind === 'page') pages[a.path] = widths
+      const change = isNew ? 1 : round3(mean(Object.values(widths)))
+      shots.push({
+        id: shot.id,
+        label: shot.label,
+        kind: shot.kind,
+        path: a.path,
+        change,
+        ...(isNew ? { new: true } : {}),
+        // Shown on the card when the page is new or changed by MIN_PAGE_CHANGE or more.
+        show: after.tier !== 'upkeep' && (isNew || change >= MIN_PAGE_CHANGE),
+      })
     }
-    visual.diffs[after.commit] = { before: before.commit, pages }
+    visual.diffs[after.commit] = { before: before.commit, pages, shots }
   }
 
-  // Thumbnails only where the page shows them: every release card (not the
-  // upkeep bands) and the release before each, for pages that changed by at
-  // least MIN_PAGE_CHANGE.
-  // The folder is rebuilt from the cache each run, so stale images go away.
-  const need = new Map()
-  releases.forEach((r, i) => {
-    const diff = visual.diffs[r.commit]
-    if (i === 0 || r.tier === 'upkeep') return
-    if (!diff || diff.before !== releases[i - 1].commit) return
-    for (const p of PAGES) {
-      const widths = Object.values(diff.pages[p.path] || {})
-      const change = widths.reduce((a, b) => a + b, 0) / Math.max(widths.length, 1)
-      if (change < MIN_PAGE_CHANGE) continue
-      for (const commit of [r.commit, diff.before]) {
-        if (!need.has(commit)) need.set(commit, new Set())
-        need.get(commit).add(p.slug)
+  // Thumbnails for exactly the shots shown; the folder is rebuilt each run.
+  fs.rmSync(THUMB_DIR, { recursive: true, force: true })
+  const thumbs = new Set()
+  for (const [commit, diff] of Object.entries(visual.diffs))
+    for (const shot of diff.shots.filter((s) => s.show)) {
+      for (const c of shot.new ? [commit] : [commit, diff.before]) {
+        const key = `${c}/${shot.id}`
+        if (thumbs.has(key)) continue
+        thumbs.add(key)
+        await thumbnail(c, shot.id)
       }
     }
-  })
-  fs.rmSync(THUMB_DIR, { recursive: true, force: true })
-  for (const [commit, slugs] of need) for (const slug of slugs) await thumbnail(commit, slug)
   visual.minPageChange = MIN_PAGE_CHANGE
-  visual.thumbnails = [...need.keys()].map((c) => c.slice(0, 7)).sort()
+  visual.thumbnails = [...new Set([...thumbs].map((k) => k.slice(0, 7)))].sort()
 
-  visual.captured = [...captured].filter(hasCache).sort()
   writeJson(VISUAL_FILE, visual)
-  console.log(`\nWrote ${path.relative(fromRoot(), VISUAL_FILE)} (${Object.keys(visual.diffs).length} comparisons)`)
+  console.log(`\nWrote ${path.relative(fromRoot(), VISUAL_FILE)} (${Object.keys(visual.diffs).length} comparisons, ${thumbs.size} thumbnails)`)
   console.log('Now rerun `npm run releases` to fold visual change into the scores.')
 }
 

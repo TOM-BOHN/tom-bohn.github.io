@@ -442,33 +442,42 @@ Each phase is its own PR to `sandbox`.
 
 - `npm run releases:shots` (`scripts/releases/capture-screenshots.js`) builds
   every release's last merge commit in a temporary git worktree (`npm ci
-  --ignore-scripts`, `next build`), serves `out/` locally and captures the five
-  pages at 1280×800 and 390×844 with `playwright-core` and the installed
-  Chrome. Off-site requests are blocked, animations frozen and the typewriter
-  cursor hidden, so only real changes register. Captures are cached by commit
-  in the git-ignored `scripts/releases/.cache/shots/`; reruns only capture new
-  releases. Backfill covers every release, not only Milestone/Major, since the
-  cache makes it cheap.
+  --ignore-scripts`, `next build`) and caches the export in the git-ignored
+  `scripts/releases/.cache/builds/`, so adding or changing shots later never
+  rebuilds. It serves the export locally and captures at 1280×800 and 390×844
+  with `playwright-core` and the installed Chrome. Off-site requests are
+  blocked, animations frozen and the typewriter cursor hidden, so only real
+  changes register.
+- **Everything is captured in dark mode** (the saved `theme` in localStorage,
+  the same key across the whole history, plus a dark color-scheme
+  preference), so a change of default theme doesn't read as a redesign.
+- Shots per release:
+  - the five main pages (Home, About, Blog, Projects, Hub), which set the
+    visual score;
+  - one sample **blog post** and **project page**: the slug present at the
+    most release commits, so most comparisons are the same page. A page type
+    with no pages before a release shows as **new** (after image only);
+  - **Home in Xanga mode** when any initiative in the release touches the
+    Xanga area;
+  - **view toggles** listed under `shots:` in `releases.yml` (PR + path, e.g.
+    `/projects/?view=timeline` for the projects timeline), captured for that
+    release and the one before.
 - Visual change = share of pixels that differ by more than a small channel
   tolerance (antialiasing), over the top 2,400 px; a height change counts the
-  extra rows as changed. A release's change is the **mean** over pages and
-  widths (the max saturated on nearly every release, since the home page
-  changes often). It is written to `content/releases/visual.json`
-  (committed), keyed by the release's last commit.
-- `npm run releases` folds that into the impact score as the visual signal:
-  `min(1, change / 0.35)`, applied to the release's non-upkeep initiatives;
-  tiers are re-suggested but segmentation is unchanged. Each release gains
-  `commit`, `visual` (per-page change) and, for every release card (not the
-  upkeep bands), `screenshots`.
-- Before/after thumbnails are 640×400 WebP crops of the desktop capture, in
-  `public/images/releases/<short commit>/` (keyed by commit, not release id,
-  so they survive a re-split). Only pages that changed by **5% or more**
-  (mean of both widths) get images, so nearly identical pages aren't shown.
-  Older commits on a Next.js version with a published security advisory
+  extra rows as changed. A release's visual score is the **mean** over the
+  main pages and both widths. Results go to `content/releases/visual.json`
+  (committed), keyed by the release's last commit, with a `show` flag per shot.
+- `npm run releases` folds the score into impact (`min(1, change / 0.35)`) for
+  the release's non-upkeep initiatives; tiers are re-suggested, segmentation
+  is unchanged. Each release gains `commit`, `visual` and `screenshots`.
+- A card shows a shot when it is new or changed by **5% or more** (mean of
+  both widths). Thumbnails are 640×400 WebP crops of the desktop capture in
+  `public/images/releases/<short commit>/`, written only for shown shots.
+  Cards keep them in a collapsed "Before & after (N pages)" row, like the
+  Pull requests row, with a picker inside: new first, then biggest change.
+- Older commits on a Next.js version with a published security advisory
   finish the export and then exit 1; the script uses the finished export,
   since these builds are only screenshotted locally. A commit that really
   doesn't build (2026-08-a ends on the Tailwind 4 bump that broke `sandbox`
-  until the v4 migration) is skipped, so it and the release after it have no
-  visual score. The launch release has nothing to compare against.
-  Release cards keep them in a collapsed "Before & after (N pages)" row, like
-  the Pull requests row, with a page picker inside, biggest change first.
+  until the v4 migration) is skipped, so the release after it has no
+  comparison. The launch release has nothing to compare against.

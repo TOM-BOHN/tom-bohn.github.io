@@ -71,9 +71,14 @@ export interface Release {
 export interface ReleaseScreenshot {
   page: string
   label: string
-  /** 0–1 share of pixels changed on this page, averaged over desktop and phone widths. */
+  /** page: a main page · detail: a sample blog post or project page · mode: Xanga mode or a view toggle. */
+  kind: 'page' | 'detail' | 'mode'
+  /** 0–1 share of pixels changed, averaged over desktop and phone widths (1 for a new page). */
   change: number
-  before: string
+  /** The page type didn't exist before this release. */
+  new?: boolean
+  /** Null when the page is new. */
+  before: string | null
   after: string
 }
 

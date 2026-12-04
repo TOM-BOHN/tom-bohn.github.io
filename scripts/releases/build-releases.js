@@ -556,17 +556,19 @@ function applyVisual(releases) {
     const change = round(pages.reduce((sum, p) => sum + p.change, 0) / Math.max(pages.length, 1))
     const score = Math.min(1, change / CONFIG.VISUAL_FULL_CHANGE)
     r.visual = { change, pages }
-    if (thumbs.has(sha.slice(0, 7)) && thumbs.has(prev.slice(0, 7))) {
-      // Nearly identical pages (under visual.minPageChange, 5%) get no images.
-      r.screenshots = pages
-        .filter((p) => p.change >= (visual.minPageChange ?? 0.05))
-        .sort((a, b) => b.change - a.change)
-        .map((p) => ({
-          page: p.path,
-          label: p.label,
-          change: p.change,
-          before: `/images/releases/${prev.slice(0, 7)}/${p.slug}.webp`,
-          after: `/images/releases/${sha.slice(0, 7)}/${p.slug}.webp`,
+    // Shots the capture marked to show (new page types, or 5%+ change), new first, then biggest change.
+    const shown = (diff.shots || []).filter((shot) => shot.show && thumbs.has(sha.slice(0, 7)))
+    if (shown.length) {
+      r.screenshots = shown
+        .sort((a, b) => Number(!!b.new) - Number(!!a.new) || b.change - a.change)
+        .map((shot) => ({
+          page: shot.path,
+          label: shot.label,
+          kind: shot.kind,
+          change: shot.change,
+          ...(shot.new ? { new: true } : {}),
+          before: shot.new ? null : `/images/releases/${prev.slice(0, 7)}/${shot.id}.webp`,
+          after: `/images/releases/${sha.slice(0, 7)}/${shot.id}.webp`,
         }))
     }
     for (const i of r.initiatives) {
