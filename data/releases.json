@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-03T23:00:18-06:00",
+  "generatedAt": "2026-12-03T23:36:36-06:00",
   "totals": {
-    "prs": 84,
+    "prs": 86,
     "releases": 10,
     "firstMerge": "2026-01-12",
     "lastMerge": "2026-12-03"
@@ -193,7 +193,7 @@
     },
     {
       "week": "2026-11-30",
-      "prs": 34
+      "prs": 36
     }
   ],
   "eras": [
@@ -230,9 +230,9 @@
       "from": "2026-12-03",
       "to": "2026-12-03",
       "tier": "major",
-      "investment": 0.884,
+      "investment": 0.919,
       "impact": 0.486,
-      "commit": "a3d0208893af872fa1544ba8a45c6f2427bf73c9",
+      "commit": "8c97ba36c8688f60e223cb05655deade92ea03ea",
       "visual": {
         "change": 0.065,
         "pages": [
@@ -268,9 +268,9 @@
           "page": "/projects/?view=timeline",
           "label": "Projects timeline",
           "kind": "mode",
-          "change": 0.213,
+          "change": 0.211,
           "before": "/images/releases/5706801/projects-timeline.webp",
-          "after": "/images/releases/a3d0208/projects-timeline.webp"
+          "after": "/images/releases/8c97ba3/projects-timeline.webp"
         },
         {
           "page": "/projects/",
@@ -278,7 +278,7 @@
           "kind": "page",
           "change": 0.195,
           "before": "/images/releases/5706801/projects.webp",
-          "after": "/images/releases/a3d0208/projects.webp"
+          "after": "/images/releases/8c97ba3/projects.webp"
         },
         {
           "page": "/blog/",
@@ -286,7 +286,7 @@
           "kind": "page",
           "change": 0.127,
           "before": "/images/releases/5706801/blog.webp",
-          "after": "/images/releases/a3d0208/blog.webp"
+          "after": "/images/releases/8c97ba3/blog.webp"
         },
         {
           "page": "/projects/customer-success-score/",
@@ -294,7 +294,7 @@
           "kind": "detail",
           "change": 0.074,
           "before": "/images/releases/5706801/project-page.webp",
-          "after": "/images/releases/a3d0208/project-page.webp"
+          "after": "/images/releases/8c97ba3/project-page.webp"
         }
       ],
       "growth": {
@@ -438,21 +438,49 @@
         },
         {
           "id": "release-notes-184",
-          "title": "Release Notes, phase 3: growth chart, effort vs. impact scatter, pipeline flows",
+          "title": "Release notes",
           "tier": "improvement",
-          "kind": "design",
+          "kind": "feature",
           "areas": [
+            "deps",
             "design",
-            "docs"
+            "docs",
+            "pipeline"
           ],
-          "investment": 0.636,
-          "impact": 0.414,
+          "investment": 0.813,
+          "impact": 0.294,
           "prs": [
             {
               "number": 184,
               "title": "Release Notes, phase 3: growth chart, effort vs. impact scatter, pipeline flows",
               "mergedAt": "2026-12-03T23:00:18-06:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/184"
+            },
+            {
+              "number": 185,
+              "title": "Release notes, phase 4: screenshot visual diff + before/after images",
+              "mergedAt": "2026-12-03T23:30:36-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/185"
+            }
+          ]
+        },
+        {
+          "id": "deploy-skill-186",
+          "title": "Deploy skill: refresh release notes, merge to sandbox, promote to main",
+          "tier": "upkeep",
+          "kind": "feature",
+          "areas": [
+            "docs",
+            "pipeline"
+          ],
+          "investment": 0.524,
+          "impact": 0,
+          "prs": [
+            {
+              "number": 186,
+              "title": "Deploy skill: refresh release notes, merge to sandbox, promote to main",
+              "mergedAt": "2026-12-03T23:36:36-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/186"
             }
           ]
         }
