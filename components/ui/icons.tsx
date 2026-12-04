@@ -22,6 +22,11 @@ export function ToggleIcon({ expanded, className = 'w-5 h-5 text-accent shrink-0
   return <Stroke className={className} d={expanded ? 'M20 12H4' : 'M12 4v16m8-8H4'} />
 }
 
+/** ⌄ chevron for dropdowns. */
+export function ChevronDownIcon({ className = 'w-4 h-4' }: IconProps) {
+  return <Stroke className={className} d="M19 9l-7 7-7-7" />
+}
+
 export function MailIcon({ className = 'w-5 h-5' }: IconProps) {
   return (
     <Stroke
