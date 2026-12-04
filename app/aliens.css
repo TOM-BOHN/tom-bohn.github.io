@@ -22,12 +22,12 @@
 
 /* Room for the crew: the page scrolls clear of their heads too. */
 html[data-disco] body:has(.dj-aliens) {
-  padding-bottom: calc(var(--dj-stand-h, 0px) + 56px);
+  padding-bottom: calc(var(--dj-stand-h, 0px) + 84px);
 }
 
 .dj-alien {
-  width: 40px;
-  height: 56px;
+  width: 60px;
+  height: 84px;
   overflow: visible;
   filter: drop-shadow(0 0 6px color-mix(in srgb, var(--alien) 45%, transparent));
   animation: alien-rise 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) both;
@@ -37,6 +37,14 @@ html[data-disco] body:has(.dj-aliens) {
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+/* Glides between poses: each move from a pose speeds up into an
+   in-between frame and slows down out of it (sine curves, so the speed
+   carries through the in-between with no hitch); body sway eases in and
+   out in one go. */
+.dj-alien {
+  --glide: cubic-bezier(0.37, 0, 0.63, 1); /* ease-in-out sine */
 }
 
 /* Pivots: the whole dancer turns on its feet, limbs on their joints. */
@@ -84,26 +92,27 @@ html[data-disco] body:has(.dj-aliens) {
 }
 
 /* The Robot: square elbows, popping smoothly from pose to pose and holding. */
+
 .dj-alien[data-move="robot"] .dj-alien-arm-left {
-  animation: alien-robot-arm 1.6s ease-in-out infinite;
+  animation: alien-robot-arm 2.4s linear infinite;
 }
 
 .dj-alien[data-move="robot"] .dj-alien-arm-right {
-  animation: alien-robot-arm 1.6s ease-in-out -0.8s infinite;
+  animation: alien-robot-arm 2.4s linear -1.2s infinite;
 }
 
 .dj-alien[data-move="robot"] .dj-alien-dancer {
-  animation: alien-robot-turn 1.6s ease-in-out infinite;
+  animation: alien-robot-turn 2.4s var(--glide) infinite;
 }
 
 /* The Sprinkler: hand behind the head, the other arm steps across in three
    short moves, then sweeps back in one. */
 .dj-alien[data-move="sprinkler"] .dj-alien-arm-right {
-  animation: alien-sprinkler 2.4s ease-in-out infinite;
+  animation: alien-sprinkler 3.6s linear infinite;
 }
 
 .dj-alien[data-move="sprinkler"] .dj-alien-dancer {
-  animation: alien-sprinkler-body 2.4s ease-in-out infinite;
+  animation: alien-sprinkler-body 3.6s var(--glide) infinite;
 }
 
 /* The Running Man: knees lift in turn, fists pumping, with a light bob. */
@@ -205,20 +214,36 @@ html[data-disco] body:has(.dj-aliens) {
   }
 }
 
-/* Pose, hold, pose, hold. */
+/* Pose, short hold, glide (about 0.45s, with in-between frames), pose. */
 @keyframes alien-robot-arm {
   0%,
-  20% {
+  8% {
     rotate: 0deg;
+    animation-timing-function: cubic-bezier(0.12, 0, 0.39, 0); /* ease-in sine */
   }
-  35%,
-  55% {
+  17% {
+    rotate: -12deg;
+    animation-timing-function: cubic-bezier(0.61, 1, 0.88, 1); /* ease-out sine */
+  }
+  26%,
+  36% {
     rotate: -25deg;
+    animation-timing-function: cubic-bezier(0.12, 0, 0.39, 0); /* ease-in sine */
   }
-  70%,
-  90% {
+  46% {
+    rotate: -6deg;
+    animation-timing-function: cubic-bezier(0.61, 1, 0.88, 1); /* ease-out sine */
+  }
+  56%,
+  66% {
     rotate: 15deg;
+    animation-timing-function: cubic-bezier(0.12, 0, 0.39, 0); /* ease-in sine */
   }
+  75% {
+    rotate: 8deg;
+    animation-timing-function: cubic-bezier(0.61, 1, 0.88, 1); /* ease-out sine */
+  }
+  84%,
   100% {
     rotate: 0deg;
   }
@@ -226,41 +251,63 @@ html[data-disco] body:has(.dj-aliens) {
 
 @keyframes alien-robot-turn {
   0%,
-  20% {
+  8% {
     rotate: 0deg;
   }
-  35%,
-  55% {
+  26%,
+  36% {
     rotate: 3deg;
   }
-  70%,
-  90% {
+  56%,
+  66% {
     rotate: -3deg;
   }
+  84%,
   100% {
     rotate: 0deg;
   }
 }
 
-/* Three short steps across, then one sweep back. */
+/* Three short steps across (about 0.45s each, with in-between frames),
+   then one long sweep back. */
 @keyframes alien-sprinkler {
   0%,
-  10% {
+  6% {
     rotate: -24deg;
+    animation-timing-function: cubic-bezier(0.12, 0, 0.39, 0); /* ease-in sine */
+  }
+  12% {
+    rotate: -16deg;
+    animation-timing-function: cubic-bezier(0.61, 1, 0.88, 1); /* ease-out sine */
   }
   18%,
-  28% {
+  23% {
     rotate: -8deg;
+    animation-timing-function: cubic-bezier(0.12, 0, 0.39, 0); /* ease-in sine */
   }
-  36%,
-  46% {
+  29% {
+    rotate: 0deg;
+    animation-timing-function: cubic-bezier(0.61, 1, 0.88, 1); /* ease-out sine */
+  }
+  35%,
+  40% {
     rotate: 8deg;
+    animation-timing-function: cubic-bezier(0.12, 0, 0.39, 0); /* ease-in sine */
   }
-  54%,
-  64% {
+  46% {
+    rotate: 16deg;
+    animation-timing-function: cubic-bezier(0.61, 1, 0.88, 1); /* ease-out sine */
+  }
+  52%,
+  58% {
     rotate: 24deg;
+    animation-timing-function: cubic-bezier(0.12, 0, 0.39, 0); /* ease-in sine */
   }
-  88%,
+  75% {
+    rotate: 0deg;
+    animation-timing-function: cubic-bezier(0.61, 1, 0.88, 1); /* ease-out sine */
+  }
+  92%,
   100% {
     rotate: -24deg;
   }
@@ -268,14 +315,14 @@ html[data-disco] body:has(.dj-aliens) {
 
 @keyframes alien-sprinkler-body {
   0%,
-  10% {
+  6% {
     rotate: -3deg;
   }
-  54%,
-  64% {
+  52%,
+  58% {
     rotate: 3deg;
   }
-  88%,
+  92%,
   100% {
     rotate: -3deg;
   }

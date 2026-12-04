@@ -748,6 +748,10 @@ and DJ-stand call sites; Phase 2's single reset lives in `StarControls`.
      legs pivot at the hips inside one group so they never detach; eased
      moves with holds instead of steps (≤5° a frame); back to the original
      40 × 56 size and easy tempo.
+15i. ✅ Smoother Robot (2.4s) and Sprinkler (3.6s): each glide gets an
+     in-between frame, with sine easing into and out of it so speed carries
+     through (Robot ≤2.3°, Sprinkler ≤1.1° a frame, no hitches); stand
+     aliens 50% larger (60 × 84).
 16. ◐ Autoplay with the "Drop the beat" hint (after 2.5s with no PLAY
     event). **Built-in Chromium (2026-12-04):** "Dooh Dooh" autoplayed
     after a track pick; the Tiësto track is DRM-encrypted and that browser
