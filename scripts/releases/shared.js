@@ -2,8 +2,8 @@
 
 /** Files and helpers shared by build-releases.js and capture-screenshots.js. */
 
-const { execFileSync } = require('child_process')
 const { fromRoot, readYaml } = require('../_shared/fs-json')
+const { git } = require('../_shared/sh')
 /** Tier and area names, shared with lib/releaseModel.ts. */
 const VOCAB = require('../../lib/releaseVocab.json')
 
@@ -21,7 +21,7 @@ const mean = (values) => (values.length ? values.reduce((a, b) => a + b, 0) / va
 
 /** The GitHub repository's web URL, from the `origin` remote (https or ssh form). */
 function repoUrl() {
-  const remote = execFileSync('git', ['remote', 'get-url', 'origin'], { cwd: fromRoot(), encoding: 'utf8' }).trim()
+  const remote = git('remote', 'get-url', 'origin').trim()
   return remote.replace(/^git@github\.com:/, 'https://github.com/').replace(/\.git$/, '')
 }
 

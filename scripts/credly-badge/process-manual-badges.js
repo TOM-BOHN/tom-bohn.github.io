@@ -1,158 +1,120 @@
+'use strict'
+
 /**
- * Process manually extracted badge data
- * 
- * This script helps process badge data that was manually extracted from Credly.
- * You can either:
- * 1. Paste JSON directly when running the script
- * 2. Save badge data to data/badges/credly/raw.json
- * 
- * Usage: node scripts/process-manual-badges.js
- * Or: node scripts/process-manual-badges.js "<json-data>"
+ * Credly step 2 (`npm run badges:credly`): read the badges extracted in the
+ * browser (`browser-extract-badges.js`), download their images to
+ * `public/badges/`, and write `data/badges/credly/cached.json`.
+ *
+ * Input: `data/badges/credly/raw.json`, or a JSON array passed as the
+ * argument: `npm run badges:credly -- '[{"name":"…","imageUrl":"…"}]'`.
  */
 
-const fs = require('fs');
-const path = require('path');
-const { fromRoot, readJson, writeJson } = require('../_shared/fs-json');
-const { downloadImage, sanitizeFilename } = require('../_shared/download-image');
+const fs = require('fs')
+const { fromRoot, readJson, writeJson } = require('../_shared/fs-json')
+const { sanitizeFilename } = require('../_shared/download-image')
+const { argv } = require('../_shared/cli')
+const { badgeFiles, groupBy, saveBadgeImage } = require('../_shared/badges')
 
-const badgesDir = fromRoot('public', 'badges');
-const rawDataFile = fromRoot('data', 'badges', 'credly', 'raw.json');
-const cachedDataFile = fromRoot('data', 'badges', 'credly', 'cached.json');
+const files = badgeFiles('credly')
+const badgesDir = fromRoot('public', 'badges')
 
-if (!fs.existsSync(badgesDir)) {
-  fs.mkdirSync(badgesDir, { recursive: true });
+/** The cached record for one raw badge; raw field names vary with the extraction method. */
+async function processBadge(badge, i) {
+  const name = badge.name || badge.title || `Badge ${i + 1}`
+  const id = badge.id || badge.badgeId || `badge-${i + 1}`
+  const imageUrl = badge.imageUrl || badge.image
+  const filename = `${sanitizeFilename(name)}.png`
+
+  if (imageUrl) await saveBadgeImage(imageUrl, `${badgesDir}/${filename}`, filename)
+  else console.log('  ⚠ No image URL provided')
+
+  return {
+    id,
+    credlyId: badge.credlyId || badge.id,
+    name,
+    issuer: badge.issuer || badge.organization || badge.issuedBy || '',
+    issueDate: badge.issueDate || badge.issuedOn || badge.date || '',
+    expiryDate: badge.expiryDate || badge.expiresOn || null,
+    description: badge.description || badge.criteria || '',
+    imageUrl: imageUrl || '',
+    localImagePath: `/badges/${filename}`,
+    tags: badge.tags || badge.skills || [],
+    category: badge.category || null,
+    bucket: null,
+    status: badge.expiryDate && new Date(badge.expiryDate) < new Date() ? 'expired' : 'active',
+    credlyUrl: badge.credlyUrl || badge.url || `https://www.credly.com/badges/${id}`,
+  }
 }
 
-async function processBadges(badges) {
-  console.log(`\nProcessing ${badges.length} badges...\n`);
-  const processed = [];
-  
-  for (let i = 0; i < badges.length; i++) {
-    const badge = badges[i];
-    const badgeName = badge.name || badge.title || `Badge ${i + 1}`;
-    console.log(`[${i + 1}/${badges.length}] Processing: ${badgeName}`);
-    
-    const badgeId = badge.id || badge.badgeId || `badge-${i + 1}`;
-    const filename = `${sanitizeFilename(badgeName)}.png`;
-    const localPath = path.join(badgesDir, filename);
-    const publicPath = `/badges/${filename}`;
-    
-    // Download image if URL provided
-    if (badge.imageUrl || badge.image) {
-      try {
-        const imageUrl = badge.imageUrl || badge.image;
-        await downloadImage(imageUrl, localPath);
-        console.log(`  ✓ Downloaded: ${filename}`);
-      } catch (error) {
-        console.log(`  ✗ Failed to download image: ${error.message}`);
-        // Continue without image - user can add manually
-      }
-    } else {
-      console.log(`  ⚠ No image URL provided`);
+/** Raw badges from the argument, else from raw.json; null when neither parses. */
+function readRawBadges() {
+  if (argv.length > 0) {
+    try {
+      const badges = JSON.parse(argv.join(' '))
+      console.log(`✓ Parsed ${badges.length} badges from command line`)
+      return badges
+    } catch (e) {
+      console.error('Failed to parse JSON from command line:', e.message)
+      return null
     }
-    
-    processed.push({
-      id: badgeId,
-      credlyId: badge.credlyId || badge.id,
-      name: badgeName,
-      issuer: badge.issuer || badge.organization || badge.issuedBy || '',
-      issueDate: badge.issueDate || badge.issuedOn || badge.date || '',
-      expiryDate: badge.expiryDate || badge.expiresOn || null,
-      description: badge.description || badge.criteria || '',
-      imageUrl: badge.imageUrl || badge.image || '',
-      localImagePath: publicPath,
-      tags: badge.tags || badge.skills || [],
-      category: badge.category || null,
-      bucket: null,
-      status: badge.expiryDate && new Date(badge.expiryDate) < new Date() ? 'expired' : 'active',
-      credlyUrl: badge.credlyUrl || badge.url || `https://www.credly.com/badges/${badgeId}`,
-    });
   }
-  
-  return processed;
+  try {
+    const badges = readJson(files.raw, null)
+    if (Array.isArray(badges) && badges.length > 0) {
+      console.log(`✓ Read ${badges.length} badges from ${files.raw}`)
+      return badges
+    }
+    return []
+  } catch (e) {
+    console.error('Failed to parse JSON from file:', e.message)
+    return null
+  }
+}
+
+function printSummary(processed) {
+  const count = (keyOf) => Object.entries(groupBy(processed, keyOf)).map(([k, v]) => [k, v.length])
+  console.log('\n' + '='.repeat(50))
+  console.log('SUMMARY')
+  console.log('='.repeat(50))
+  console.log(`Total Badges: ${processed.length}`)
+  console.log('\nBy Issuer:')
+  count((b) => b.issuer || 'Unknown')
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .forEach(([issuer, n]) => console.log(`  ${issuer}: ${n}`))
+  console.log('\nBy Status:')
+  count((b) => b.status).forEach(([status, n]) => console.log(`  ${status}: ${n}`))
+  console.log('='.repeat(50))
 }
 
 async function main() {
-  let badges = [];
-  
-  // Try command line argument
-  const args = process.argv.slice(2);
-  if (args.length > 0) {
-    try {
-      badges = JSON.parse(args.join(' '));
-      console.log(`✓ Parsed ${badges.length} badges from command line`);
-    } catch (e) {
-      console.error('Failed to parse JSON from command line:', e.message);
-      return;
-    }
-  }
-  
-  // Try reading from file
-  if (badges.length === 0) {
-    try {
-      const fromFile = readJson(rawDataFile, null);
-      if (Array.isArray(fromFile) && fromFile.length > 0) {
-        badges = fromFile;
-        console.log(`✓ Read ${badges.length} badges from ${rawDataFile}`);
-      }
-    } catch (e) {
-      console.error('Failed to parse JSON from file:', e.message);
-      return;
-    }
-  }
-  
+  fs.mkdirSync(badgesDir, { recursive: true })
+  const badges = readRawBadges()
+  if (!badges) return
   if (badges.length === 0) {
     console.log(`
-No badge data found. Please provide badge data in one of these ways:
+No badge data found. Provide it one of these ways:
 
-1. Save badge data to: ${rawDataFile}
+1. Save it to ${files.raw}
    Format: [{"name": "...", "imageUrl": "...", ...}, ...]
 
-2. Run with JSON as argument:
-   node scripts/credly-badge/process-manual-badges.js '[{"name":"Badge Name","imageUrl":"https://..."}]'
+2. Pass it as the argument:
+   npm run badges:credly -- '[{"name":"Badge Name","imageUrl":"https://..."}]'
 
-3. Extract from Credly using browser console:
-   - Visit https://www.credly.com/users/thomasbohn
-   - Open browser console (F12)
-   - Run the script from scripts/credly-badge/browser-extract-badges.js
-   - Copy the JSON output
-   - Paste into ${rawDataFile} or pass as argument
-`);
-    return;
+3. Extract it from Credly in the browser: see scripts/credly-badge/INSTRUCTIONS.md
+`)
+    return
   }
-  
-  const processed = await processBadges(badges);
-  
-  // Save cached data
-  writeJson(cachedDataFile, processed);
-  console.log(`\n✓ Cached ${processed.length} badges to ${cachedDataFile}`);
-  
-  // Generate summary
-  const summary = {
-    total: processed.length,
-    byIssuer: {},
-    byStatus: {},
-  };
-  
-  processed.forEach(badge => {
-    const issuer = badge.issuer || 'Unknown';
-    summary.byIssuer[issuer] = (summary.byIssuer[issuer] || 0) + 1;
-    summary.byStatus[badge.status] = (summary.byStatus[badge.status] || 0) + 1;
-  });
-  
-  console.log('\n' + '='.repeat(50));
-  console.log('SUMMARY');
-  console.log('='.repeat(50));
-  console.log(`Total Badges: ${summary.total}`);
-  console.log('\nBy Issuer:');
-  Object.keys(summary.byIssuer).sort().forEach(issuer => {
-    console.log(`  ${issuer}: ${summary.byIssuer[issuer]}`);
-  });
-  console.log('\nBy Status:');
-  Object.keys(summary.byStatus).forEach(status => {
-    console.log(`  ${status}: ${summary.byStatus[status]}`);
-  });
-  console.log('='.repeat(50));
+
+  console.log(`\nProcessing ${badges.length} badges...\n`)
+  const processed = []
+  for (const [i, badge] of badges.entries()) {
+    console.log(`[${i + 1}/${badges.length}] Processing: ${badge.name || badge.title || `Badge ${i + 1}`}`)
+    processed.push(await processBadge(badge, i))
+  }
+
+  writeJson(files.cached, processed)
+  console.log(`\n✓ Cached ${processed.length} badges to ${files.cached}`)
+  printSummary(processed)
 }
 
-main().catch(console.error);
+main().catch(console.error)
