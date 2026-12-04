@@ -1,6 +1,6 @@
 # Spec: Star controls and Disco mode (dark theme)
 
-Status: **Phases 1–3.5 implemented** (random star field; ✨ star controls with presets; Disco mode; per-star twinkle) · Phase 4 in progress · Date: 2026-12-04 · Owner: Tom Bohn
+Status: **Phases 1–4 implemented** (random star field; ✨ star controls with presets; Disco mode; per-star twinkle; DJ stand) · Date: 2026-12-04 · Owner: Tom Bohn
 
 ## 1. Goal
 
@@ -650,19 +650,32 @@ and DJ-stand call sites; Phase 2's single reset lives in `StarControls`.
 
 ### Phase 4: DJ stand
 
-12. Extract the music pieces (`lib/playlists.ts`, `lib/usePlaylist.ts`,
-    `SoundCloudPlayer`, `TrackPicker`). Move `data/music.json` to
-    `playlists.vibe` and put the Vibe Tunes applet on the shared pieces
-    (refactor only: the applet behaves the same).
-13. Add `playlists.disco` (your track list), `FEATURES.djStand`, and the CSP
-    `script-src` entry for the Widget API.
-14. `DjStand` (SVG art + player + picker + shuffle), mounted by
-    `StarfieldEffects` with the ball. Publish `--dj-stand-h`.
-15. "Lights only": the `data-page-content` hook in `PageShell`, the
-    `data-lights-only` CSS, and `inert` on content + footer.
-15b. Add `ResetStarsButton` ("Party's over") to the stand.
-16. Autoplay with the "Drop the beat" fallback. Verify in real Chrome,
-    Safari macOS and iOS Safari, and record the results here.
+12. ✅ Extracted the music pieces (`lib/playlists.ts`, `lib/usePlaylist.ts`,
+    `components/music/SoundCloudPlayer.tsx`, `TrackPicker.tsx`) and moved
+    `data/music.json` to `playlists.vibe`. Vibe Tunes runs on them unchanged
+    (same random pick, picker, shuffle, sizes; no autoplay, no Widget API).
+13. ✅ `playlists.disco`: Tiësto, "In The Dark (Dirty South Remix)" and
+    Barcode Brothers, "Dooh Dooh" (official upload), picked by Tom.
+    `FEATURES.djStand`, and `https://w.soundcloud.com` in the CSP's
+    `script-src`; the Widget API loads only when the stand mounts
+    (`lib/soundCloudWidget.ts`).
+14. ✅ `DjStand`: SVG turntables (spin while playing), mixer with picker,
+    player and LED meter (bounces while playing), mounted by
+    `StarfieldEffects` after the page (so it's last in the tab order). The
+    stand publishes `--dj-stand-h` through `usePublishedHeight` (shared with
+    the header's `--site-header-h`), and `html[data-disco]` pads the page
+    and lifts Back to top. On phones the turntables and meter hide. A single
+    track replays when it ends; with more, the stand shuffles on.
+15. ✅ "Lights only": `data-page-content` on `PageShell`'s column,
+    `data-back-to-top` on Back to top, `html[data-lights-only]` fades them and
+    the footer, and they're `inert`. Not saved; it turns off when Disco ends.
+15b. ✅ `ResetStarsButton` gets a `stand` variant ("Party's over"); both
+     variants move focus to ✨ after the reset.
+16. ◐ Autoplay with the "Drop the beat" hint (after 2.5s with no PLAY
+    event). **Built-in Chromium (2026-12-04):** "Dooh Dooh" autoplayed
+    after a track pick; the Tiësto track is DRM-encrypted and that browser
+    can't play it at all, so the hint showed (expected, see above). **Still
+    to verify:** real Chrome, Safari macOS and iOS Safari.
 
 ### Verification (each phase)
 

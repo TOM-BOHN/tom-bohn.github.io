@@ -15,11 +15,9 @@ import {
   type StarSettingId,
   type StarSettings,
 } from '@/lib/starfieldModel'
+import { STAR_TRIGGER_ID } from './ids'
 import { ResetStarsButton } from './ResetStarsButton'
 import { useStarControls } from './useStarControls'
-
-/** The ✨ trigger's id (StarControls mounts once, in the header), so a reset from a disappearing button can focus it. */
-const TRIGGER_ID = 'star-controls-trigger'
 
 const DISCO_LABEL = '🪩 Disco mode'
 
@@ -69,12 +67,7 @@ export function StarControls() {
         {announcement}
       </span>
       {disco && (
-        <ResetStarsButton
-          onReset={() => {
-            announceReset()
-            document.getElementById(TRIGGER_ID)?.focus()
-          }}
-        />
+        <ResetStarsButton variant="header" onReset={announceReset} />
       )}
       <HeaderPopover
         icon={<SparklesIcon />}
@@ -82,7 +75,7 @@ export function StarControls() {
         popupRole="dialog"
         popupLabel="Star settings"
         popupClassName="w-64 p-4"
-        triggerProps={{ id: TRIGGER_ID }}
+        triggerProps={{ id: STAR_TRIGGER_ID }}
       >
         {() => (
           <div className="space-y-4">

@@ -1,0 +1,284 @@
+/*
+  Disco mode's DJ stand (components/starfield/DjStand.tsx) and Lights only.
+  Spec: docs/specs/star-controls.md (section 6b).
+
+  Layering: ball (z 5) < page content (z 10) < Back to top (z 40) < stand
+  (z 45) < header (z 50). Motion: the stand rises in and drops out; the
+  platters spin and the meter bounces only while music plays; none of it
+  flashes. All still under reduced motion.
+*/
+
+.dj-stand {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 45;
+  width: min(760px, calc(100vw - 32px));
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr) 120px;
+  align-items: center;
+  gap: 20px;
+  padding: 16px 20px calc(14px + env(safe-area-inset-bottom));
+  border: 1px solid hsl(0 0% 100% / 0.12);
+  border-bottom: 0;
+  border-radius: 14px 14px 0 0;
+  background:
+    linear-gradient(hsl(0 0% 100% / 0.06), transparent 40%),
+    linear-gradient(160deg, #1b2433, #0d131d);
+  box-shadow:
+    0 -12px 40px hsl(0 0% 0% / 0.55),
+    inset 0 1px 0 hsl(0 0% 100% / 0.08);
+  animation: dj-rise 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+}
+
+.dj-stand[data-leaving] {
+  animation: dj-drop 0.5s ease-in forwards;
+}
+
+/* Room for the stand: the page scrolls clear of it, and Back to top sits above it. */
+html[data-disco] body {
+  padding-bottom: var(--dj-stand-h, 0px);
+}
+
+html[data-disco] [data-back-to-top] {
+  bottom: calc(var(--dj-stand-h, 0px) + 1.5rem);
+}
+
+/* Turntables */
+.dj-platter {
+  display: block;
+  width: 120px;
+  height: 120px;
+  filter: drop-shadow(0 4px 10px hsl(0 0% 0% / 0.6));
+}
+
+.dj-platter-rim {
+  fill: #2a3444;
+  stroke: hsl(0 0% 100% / 0.12);
+}
+
+.dj-platter-vinyl {
+  fill: #0a0d12;
+}
+
+.dj-platter-groove {
+  fill: none;
+  stroke: hsl(0 0% 100% / 0.07);
+}
+
+.dj-platter-blue .dj-platter-label {
+  fill: var(--accent, rgb(95 162 206));
+}
+
+.dj-platter-orange .dj-platter-label {
+  fill: var(--accent-orange, rgb(252 125 11));
+}
+
+.dj-platter-mark {
+  fill: hsl(0 0% 100% / 0.55);
+}
+
+.dj-platter-spindle {
+  fill: #cfd8e3;
+}
+
+.dj-platter > :not(.dj-platter-rim) {
+  transform-origin: 60px 60px;
+}
+
+.dj-stand[data-playing] .dj-platter > :not(.dj-platter-rim) {
+  animation: dj-spin 1.8s linear infinite;
+}
+
+/* Mixer: the track picker, the player in its screen, the switch and the way out. */
+.dj-mixer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.dj-screen {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 8px;
+  background: #05070a;
+  box-shadow: inset 0 0 0 1px hsl(0 0% 100% / 0.08);
+}
+
+.dj-screen > iframe {
+  flex: 1;
+  min-width: 0;
+  border-radius: 4px;
+}
+
+/* VU meter: five LED bars, low on the scale until the music plays. */
+.dj-vu {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  width: 26px;
+}
+
+.dj-vu > span {
+  flex: 1;
+  height: 100%;
+  border-radius: 2px;
+  background: linear-gradient(to top, #3ddc84 0 55%, #f5c542 55% 80%, var(--accent-orange, #fc7d0b) 80%);
+  transform-origin: bottom;
+  scale: 1 0.12;
+  opacity: 0.85;
+}
+
+.dj-stand[data-playing] .dj-vu > span {
+  animation: dj-vu 0.9s ease-in-out infinite alternate;
+}
+
+/* "Drop the beat": shown only when autoplay was blocked. */
+.dj-hint {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--accent-orange, #fc7d0b);
+}
+
+.dj-hint:empty {
+  display: none;
+}
+
+.dj-hint[data-show] {
+  animation: dj-hint 2s ease-in-out infinite alternate;
+}
+
+/* Lights only switch */
+.dj-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: hsl(0 0% 100% / 0.9);
+}
+
+.dj-switch-track {
+  position: relative;
+  width: 34px;
+  height: 20px;
+  border-radius: 999px;
+  background: hsl(0 0% 100% / 0.15);
+  transition: background-color 0.2s;
+}
+
+.dj-switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  transition: translate 0.2s;
+}
+
+.dj-switch[aria-checked="true"] .dj-switch-track {
+  background: var(--accent-orange, #fc7d0b);
+}
+
+.dj-switch[aria-checked="true"] .dj-switch-thumb {
+  translate: 14px 0;
+}
+
+/* Lights only: the page fades away, leaving the stars, nebula, ball, header
+   and stand. StarfieldEffects also makes the hidden parts inert. */
+[data-page-content],
+body footer,
+[data-back-to-top] {
+  transition: opacity 0.6s ease;
+}
+
+html[data-lights-only] [data-page-content],
+html[data-lights-only] body footer,
+html[data-lights-only] [data-back-to-top] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Phones: no turntables, just a bar with the player and controls. */
+@media (max-width: 639px) {
+  .dj-stand {
+    grid-template-columns: minmax(0, 1fr);
+    width: 100vw;
+    padding: 12px 12px calc(10px + env(safe-area-inset-bottom));
+    border-radius: 12px 12px 0 0;
+  }
+
+  .dj-platter,
+  .dj-vu {
+    display: none;
+  }
+
+  .dj-screen {
+    padding: 4px;
+  }
+}
+
+@keyframes dj-rise {
+  from {
+    translate: -50% 110%;
+  }
+}
+
+@keyframes dj-drop {
+  to {
+    translate: -50% 110%;
+  }
+}
+
+@keyframes dj-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes dj-vu {
+  from {
+    scale: 1 0.25;
+  }
+  to {
+    scale: 1 0.95;
+  }
+}
+
+@keyframes dj-hint {
+  from {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dj-stand,
+  .dj-stand[data-leaving],
+  .dj-stand[data-playing] .dj-platter > :not(.dj-platter-rim),
+  .dj-stand[data-playing] .dj-vu > span,
+  .dj-hint:empty {
+  display: none;
+}
+
+.dj-hint[data-show] {
+    animation: none;
+  }
+
+  .dj-stand[data-playing] .dj-vu > span {
+    scale: 1 0.6;
+  }
+}
+
+@media print {
+  .dj-stand {
+    display: none;
+  }
+}
