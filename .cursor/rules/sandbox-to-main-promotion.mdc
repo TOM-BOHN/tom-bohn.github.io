@@ -5,8 +5,12 @@ alwaysApply: false
 
 # Sandbox → Main Promotion
 
-Use this workflow when the user asks to ship/release/deploy to production, promote `sandbox` to `main`,
-or check whether recent `sandbox` changes (e.g. from the Medium blog sync flow) are ready for production.
+Use this workflow when the user asks to check whether recent `sandbox` changes (e.g. from the Medium
+blog sync flow) are ready for production, or about the promotion automation.
+
+**When the user asks to deploy / ship / release / push to prod, follow the deploy skill**
+(`.cursor/skills/deploy/SKILL.md`): refresh the Release Notes, merge that into `sandbox`, then merge
+the promotion PR this workflow opens.
 
 ## How this actually works (mostly automated)
 
@@ -79,9 +83,10 @@ CI/CD isn't available/didn't run:
 
 ## Guardrails
 
-- Never merge the promotion PR yourself, and never enable auto-merge on it —
-  promotion to production always requires a manual human merge, per explicit
-  user instruction.
+- Merge the promotion PR only when the user asks to deploy in that
+  conversation (the deploy skill), after the promotion build passes; that
+  request is the human approval, and it covers that one merge. Otherwise
+  leave it for the user. Never enable auto-merge on it.
 - Never push directly to `main`. All production changes go through a
   `sandbox → main` pull request.
 - Never force-push `sandbox` or `main`.

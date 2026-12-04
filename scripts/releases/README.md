@@ -10,9 +10,12 @@ npm run releases -- --dry-run   # print the release table only
 npm run releases -- --refresh   # re-fetch PR titles from GitHub
 ```
 
-Run it after a burst of merges (fetch `origin/sandbox` first), review the
-printed table, adjust `content/releases/releases.yml` if a split or tier is
-wrong, and commit the JSON with any new notes.
+Deploys run it for you: the deploy skill (`.cursor/skills/deploy/SKILL.md`)
+refreshes the notes, merges them to `sandbox`, then promotes to `main`. Its
+`*release-notes-refresh*` branches count as upkeep. By hand: fetch
+`origin/sandbox`, run it, review the printed table, adjust
+`content/releases/releases.yml` if a split or tier is wrong, and commit the
+JSON with any new notes.
 
 ## How it works
 
