@@ -17,6 +17,8 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import { PageShell } from '@/components/PageShell'
 import { PageHeader } from '@/components/PageHeader'
 import { ActivityStrip } from './ActivityStrip'
+import { GrowthChart, InvestmentImpactChart } from './ReleaseCharts'
+import { PipelineDiagrams } from './PipelineDiagrams'
 import { ReleaseTimeline, releaseAnchor, type VisibleRelease } from './ReleaseTimeline'
 
 /** How much to show: each level includes the tiers above it. */
@@ -158,6 +160,13 @@ export function ReleasesPageWrapper({ data }: { data: ReleasesData }) {
 
           <ActivityStrip activity={activity} eras={eras} releases={releases} onPick={jumpTo} />
 
+          <div className="@container mb-10">
+            <div className="grid gap-4 @3xl:grid-cols-2">
+              <GrowthChart releases={releases} />
+              <InvestmentImpactChart releases={releases} />
+            </div>
+          </div>
+
           <ListFilter
             noun="releases"
             examples={['xanga', 'timeline']}
@@ -182,6 +191,8 @@ export function ReleasesPageWrapper({ data }: { data: ReleasesData }) {
           ) : (
             <ReleaseTimeline items={visible} eras={eras} onArea={filter.toggleKeyword} activeArea={filter.keyword} />
           )}
+
+          <PipelineDiagrams />
         </>
       )}
     </PageShell>
