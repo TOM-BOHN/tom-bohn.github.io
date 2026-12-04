@@ -233,7 +233,13 @@ can confirm milestones by hand, since only a few should exist.
 
 `npm run releases` → `scripts/releases/build-releases.js` (Node, no new
 dependencies; uses `git` and `gh` via `child_process`, shared helpers from
-`scripts/_shared/`).
+`scripts/_shared/`). The entry point only orders the steps; each lives in
+`scripts/releases/lib/`: `git.js` (step 1–2 reads), `classify.js`,
+`cluster.js` (bursts, initiatives), `segment.js` (releases), `score.js`,
+`overrides.js` (`releases.yml` and notes), `activity.js` (activity, growth)
+and `output.js`; tunables in `config.js`. Tier and area names and labels are
+in `lib/releaseVocab.json`, read by both these scripts and
+`lib/releaseModel.ts`, so they can't drift.
 
 1. List first-parent merges into `origin/sandbox` (`git log --merges
    --first-parent`), parse PR numbers.
@@ -440,7 +446,8 @@ Each phase is its own PR to `sandbox`.
 
 ## Implementation notes (phase 4)
 
-- `npm run releases:shots` (`scripts/releases/capture-screenshots.js`) builds
+- `npm run releases:shots` (`scripts/releases/capture-screenshots.js`, with
+  building in `lib/export.js` and serving in `lib/serve.js`) builds
   every release's last merge commit in a temporary git worktree (`npm ci
   --ignore-scripts`, `next build`) and caches the export in the git-ignored
   `scripts/releases/.cache/builds/`, so adding or changing shots later never

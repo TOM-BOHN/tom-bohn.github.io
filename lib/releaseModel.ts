@@ -3,21 +3,16 @@
  * can use them. Data comes from data/releases.json, written by
  * `npm run releases` (scripts/releases/build-releases.js); the build-time
  * loader is lib/releases.ts. Spec: docs/specs/release-notes-timeline.md
+ *
+ * Tier and area names and labels live in lib/releaseVocab.json, which the
+ * generator scripts read too, so the two can't drift.
  */
 
-export type ReleaseTier = 'milestone' | 'major' | 'improvement' | 'polish' | 'upkeep'
+import vocab from './releaseVocab.json'
 
-export type ReleaseArea =
-  | 'projects'
-  | 'blog'
-  | 'xanga'
-  | 'hub'
-  | 'v2me'
-  | 'home'
-  | 'design'
-  | 'pipeline'
-  | 'deps'
-  | 'docs'
+export type ReleaseTier = keyof typeof vocab.tierLabel
+
+export type ReleaseArea = keyof typeof vocab.areaLabel
 
 export type ReleaseKind = 'feature' | 'fix' | 'content' | 'design' | 'upkeep' | 'docs'
 
@@ -99,31 +94,14 @@ export interface ReleasesData {
   releases: Release[]
 }
 
-export const RELEASE_TIER_LABEL: Record<ReleaseTier, string> = {
-  milestone: 'Milestone',
-  major: 'Major feature',
-  improvement: 'Improvement',
-  polish: 'Polish & fixes',
-  upkeep: 'Upkeep',
-}
+export const RELEASE_TIER_LABEL: Record<ReleaseTier, string> = vocab.tierLabel
 
 /** Low to high, for "this tier or above" filters. */
-export const RELEASE_TIER_ORDER: ReleaseTier[] = ['upkeep', 'polish', 'improvement', 'major', 'milestone']
+export const RELEASE_TIER_ORDER = vocab.tierOrder as ReleaseTier[]
 
 export const tierRank = (tier: ReleaseTier) => RELEASE_TIER_ORDER.indexOf(tier)
 
-export const RELEASE_AREA_LABEL: Record<ReleaseArea, string> = {
-  projects: 'Projects',
-  blog: 'Blog',
-  xanga: 'Xanga',
-  hub: 'Hub & Learning',
-  v2me: 'V2ME',
-  home: 'Home & About',
-  design: 'Design system',
-  pipeline: 'Pipeline',
-  deps: 'Dependencies',
-  docs: 'Docs',
-}
+export const RELEASE_AREA_LABEL: Record<ReleaseArea, string> = vocab.areaLabel
 
 export const RELEASE_KIND_LABEL: Record<ReleaseKind, string> = {
   feature: 'Feature',
@@ -135,10 +113,10 @@ export const RELEASE_KIND_LABEL: Record<ReleaseKind, string> = {
 }
 
 /** Milestones and majors: the tiers a release is "about", labeled by tier rather than kind. */
-export const isHeadline = (tier: ReleaseTier) => tier === 'milestone' || tier === 'major'
+export const isHeadline = (tier: ReleaseTier) => vocab.headlineTiers.includes(tier)
 
 /** Areas that work is filtered and tagged by (dependency and docs work go by significance instead). */
-const FILTERABLE_AREAS = new Set<ReleaseArea>(['projects', 'blog', 'xanga', 'hub', 'v2me', 'home', 'design', 'pipeline'])
+const FILTERABLE_AREAS = new Set([...vocab.visitorAreas, 'pipeline'] as ReleaseArea[])
 
 /** The area labels an initiative counts under. */
 export const areaLabels = (it: ReleaseInitiative) =>
