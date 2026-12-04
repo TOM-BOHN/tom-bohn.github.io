@@ -5,6 +5,9 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { ProjectPageCard } from '@/lib/projects'
 import { projectStatusLabel } from '@/lib/projectStatus'
 import { AboutJumpBar } from '@/components/about/AboutJumpBar'
+import { JUMP_BAR_SCROLL_MT as SCROLL_MT } from '@/components/ui/scrollOffsets'
+import { TimelineAxis, TimelineYear } from '@/components/ui/Timeline'
+import { groupBy } from '@/lib/collections'
 
 export interface TimelineEntry {
   page: ProjectPageCard
@@ -12,8 +15,6 @@ export interface TimelineEntry {
 }
 
 const UNDATED = 'Undated'
-/** Year sections clear the site header plus the sticky year bar on a jump. */
-const SCROLL_MT = 'scroll-mt-[calc(var(--site-header-h,69px)+4.5rem)]'
 /** Content starts right of the axis gutter, which holds the axis line and span bars. */
 const GUTTER = 'pl-12 sm:pl-14'
 /** Span bars: lane 0 starts just right of the axis; each further lane steps right. */
@@ -57,15 +58,12 @@ interface YearGroup {
   minor: TimelineEntry[]
 }
 
-function groupByYear(entries: TimelineEntry[]) {
-  const groups: YearGroup[] = []
-  for (const entry of [...entries].sort(compareEntries)) {
-    const year = yearOf(entry.page.start)
-    let group = groups[groups.length - 1]
-    if (group?.year !== year) groups.push((group = { year, major: [], minor: [] }))
-    group[entry.page.tier].push(entry)
-  }
-  return groups
+function groupByYear(entries: TimelineEntry[]): YearGroup[] {
+  return groupBy([...entries].sort(compareEntries), (entry) => yearOf(entry.page.start)).map(({ key, items }) => ({
+    year: key,
+    major: items.filter((entry) => entry.page.tier === 'major'),
+    minor: items.filter((entry) => entry.page.tier === 'minor'),
+  }))
 }
 
 /** A major page whose work runs past the year it started (or is still going). */
@@ -242,9 +240,7 @@ export function ProjectTimeline({ entries }: { entries: TimelineEntry[] }) {
       {groups.length > 1 && (
         <AboutJumpBar key={jumpItems.map((item) => item.href).join()} items={jumpItems} label="Jump to year" />
       )}
-      <div ref={containerRef} className="@container relative">
-        {/* The axis. */}
-        <span aria-hidden="true" className="absolute bottom-0 left-2 top-0 w-0.5 bg-border/70" />
+      <TimelineAxis ref={containerRef} className="@container">
         {bars.map((bar) => {
           const left = LANE_X + bar.lane * LANE_STEP
           return (
@@ -264,24 +260,17 @@ export function ProjectTimeline({ entries }: { entries: TimelineEntry[] }) {
         <ol className="relative">
           {groups.map(({ year, major, minor }) => (
             <li key={year} className="relative pb-10 last:pb-2">
-              <div className={`relative mb-4 flex items-baseline gap-3 ${GUTTER}`}>
-                {/* Year marker on the axis. */}
-                <span
-                  aria-hidden="true"
-                  className="absolute left-0.5 top-1.5 h-4 w-4 rounded-full bg-accent-orange ring-4 ring-bg-primary"
-                />
-                <h2 ref={yearRef(year)} id={yearId(year)} className={`${SCROLL_MT} font-mono text-xl font-bold text-text-primary`}>
-                  {year}
-                </h2>
-                <p className="text-xs uppercase tracking-wider text-text-secondary">
-                  {[
-                    major.length > 0 && `${major.length} work`,
-                    minor.length > 0 && `${minor.length} side`,
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </p>
-              </div>
+              <TimelineYear
+                year={year}
+                gutter={GUTTER}
+                level={2}
+                id={yearId(year)}
+                headingRef={yearRef(year)}
+                headingClassName={SCROLL_MT}
+                subtitle={[major.length > 0 && `${major.length} work`, minor.length > 0 && `${minor.length} side`]
+                  .filter(Boolean)
+                  .join(' · ')}
+              />
               <div className="grid gap-4 @4xl:grid-cols-[minmax(26rem,3fr)_minmax(0,2fr)] @4xl:gap-6">
                 {major.length > 0 ? (
                   <ol className="flex flex-col gap-3" aria-label={`Work projects started in ${year}`}>
@@ -311,7 +300,7 @@ export function ProjectTimeline({ entries }: { entries: TimelineEntry[] }) {
             </li>
           ))}
         </ol>
-      </div>
+      </TimelineAxis>
     </div>
   )
 }

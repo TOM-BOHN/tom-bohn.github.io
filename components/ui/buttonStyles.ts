@@ -18,3 +18,15 @@ export const primaryButtonClass = 'gradient-btn gradient-btn-compact whitespace-
 /** Trailing text link with an arrow ("More about me →", "How it works"). */
 export const textLinkClass =
   'inline-flex items-center gap-2 text-link hover:text-link-hover font-semibold group'
+
+const TOGGLE_SIZE = {
+  md: 'px-3 py-1 text-xs tracking-wide',
+  sm: 'px-2 py-0.5 text-[0.7rem]',
+} as const
+export type ToggleSize = keyof typeof TOGGLE_SIZE
+
+/** A pressable toggle (aria-pressed): one segment of a SegmentedControl, or a standalone on/off chip. */
+export const toggleButtonClass = (pressed: boolean, size: ToggleSize = 'md') =>
+  `rounded font-semibold transition-colors ${TOGGLE_SIZE[size]} ${
+    pressed ? 'bg-accent-orange/15 text-accent-orange' : 'text-text-secondary hover:text-accent-orange'
+  }`

@@ -40,7 +40,31 @@ JSON with any new notes.
 7. **Overrides** from `releases.yml`, then titles and summaries from
    `content/releases/<id>.md` notes.
 
-Tunables are in the `CONFIG` block at the top of `build-releases.js`.
+Tunables are in `CONFIG` in `lib/config.js`.
+
+## Code map
+
+`build-releases.js` and `capture-screenshots.js` are thin entry points; each
+step lives in `lib/`:
+
+| Module | Job |
+|--------|-----|
+| `lib/git.js` | Git and `gh` reads: merged PRs, each merge's files, cached PR titles |
+| `lib/classify.js` | Files → areas, branches and titles → kinds, per-PR stats |
+| `lib/cluster.js` | PRs → bursts → initiatives |
+| `lib/segment.js` | Initiatives → releases: split, fold, ids |
+| `lib/score.js` | Investment, impact, tiers, and visual change folded in |
+| `lib/overrides.js` | `releases.yml` overrides and `content/releases/<id>.md` notes |
+| `lib/activity.js` | Weekly activity and growth counters |
+| `lib/output.js` | The `data/releases.json` shape, summary table, note stubs |
+| `lib/config.js`, `lib/time.js` | Tunables; timestamp helpers |
+| `lib/export.js` | Build a commit's static export in a temp worktree, cached |
+| `lib/serve.js` | Local static server for an export |
+| `shared.js` | Files and helpers both entry points use |
+
+Tier and area names and labels come from the repo's `lib/releaseVocab.json`,
+which `lib/releaseModel.ts` (the site's types) reads too.
+Add a tier or area there, never in a script.
 
 ## Screenshots and visual change
 
@@ -48,13 +72,13 @@ Tunables are in the `CONFIG` block at the top of `build-releases.js`.
 npm run releases:shots                          # capture what's missing
 npm run releases:shots -- --release 2026-12-b   # one release
 npm run releases:shots -- --all                 # recapture every shot (cached builds)
-npm run releases:shots -- --rebuild             # rebuild the cached exports too
+npm run releases:shots -- --rebuild             # rebuild the cached exports, retry failed builds
 npm run releases:shots -- --diff-only           # no captures: redo diffs + thumbnails
 npm run releases                                # fold the result into the scores
 ```
 
-`capture-screenshots.js` builds each release's last commit once (the export
-is cached in the git-ignored `.cache/builds/`, about 30 MB each), then
+`capture-screenshots.js` builds each release's last commit once
+(`lib/export.js`; the export is cached in the git-ignored `.cache/builds/`, about 30 MB each), then
 captures it in dark mode at desktop and phone widths: Home, About, Blog,
 Projects and Hub, a sample blog post and project page, Home in Xanga mode
 when the release touches Xanga, and any view toggles listed under `shots:` in
@@ -66,7 +90,8 @@ page types, or 5%+ change, `MIN_PAGE_CHANGE`) to
 A build that finishes its export but exits 1 only because the old Next.js
 version has a security advisory is still used. A commit that really doesn't
 build is skipped with the build's error, and the release after it has no
-comparison.
+comparison. The failure is remembered (`.cache/builds/<commit>.failed`), so
+later runs skip that commit without rebuilding it; `--rebuild` retries.
 
 ## Notes
 

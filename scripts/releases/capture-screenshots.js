@@ -6,8 +6,8 @@
  * much each release changed what visitors see (spec §4.4, phase 4).
  *
  * For each release in data/releases.json (oldest first) it builds the
- * release's last merge commit in a temporary git worktree (the export is then
- * cached, so later runs never rebuild), serves it locally and captures it at
+ * release's last merge commit in a temporary git worktree (the export, or the
+ * build failure, is then cached, so later runs never rebuild), serves it locally and captures it at
  * desktop and phone widths with Playwright (the installed Chrome), in dark
  * mode. Shots per release: the main pages below (they set the visual score),
  * a sample blog post and project page (a type that didn't exist before shows
@@ -19,13 +19,15 @@
  * desktop thumbnails of the shots a release card shows (new, or changed by
  * 5% or more) go to public/images/releases/<commit>/.
  *
+ * Building and serving old commits: lib/export.js and lib/serve.js.
+ *
  * Usage:
  *   npm run releases:shots                   # releases not captured yet
  *   npm run releases:shots -- --release 2026-12-b
  *   npm run releases:shots -- --all          # recapture everything
  *   npm run releases:shots -- --keep         # keep the temp worktrees
  *   npm run releases:shots -- --diff-only    # no captures: redo diffs + thumbnails from the cache
- *   npm run releases:shots -- --rebuild      # rebuild exports even if cached
+ *   npm run releases:shots -- --rebuild      # rebuild exports even if cached (and retry failed builds)
  *
  * Then rerun `npm run releases`. Full-size captures are cached in the
  * git-ignored scripts/releases/.cache/shots/<commit>/.
@@ -36,15 +38,15 @@
  */
 
 const fs = require('fs')
-const os = require('os')
 const path = require('path')
-const http = require('http')
-const { execFileSync } = require('child_process')
 const sharp = require('sharp')
 const { fromRoot, readJson, writeJson } = require('../_shared/fs-json')
+const { flag, option } = require('../_shared/cli')
+const { RELEASES_FILE, VISUAL_FILE, readOverrides, round3, mean } = require('./shared')
+const { git } = require('./lib/git')
+const { exportFor } = require('./lib/export')
+const { serve } = require('./lib/serve')
 
-const RELEASES_FILE = fromRoot('data/releases.json')
-const VISUAL_FILE = fromRoot('content/releases/visual.json')
 const CACHE_DIR = path.join(__dirname, '.cache/shots')
 const THUMB_DIR = fromRoot('public/images/releases')
 
@@ -66,91 +68,6 @@ const MIN_PAGE_CHANGE = 0.05
 const MAX_HEIGHT = 2400
 /** A pixel counts as changed when any channel differs by more than this (absorbs antialiasing). */
 const CHANNEL_TOLERANCE = 24
-
-const argv = process.argv.slice(2)
-const flag = (name) => argv.includes(name)
-const option = (name) => {
-  const i = argv.indexOf(name)
-  return i >= 0 ? argv[i + 1] : undefined
-}
-
-const sh = (cmd, args, cwd, quiet = true) =>
-  execFileSync(cmd, args, {
-    cwd,
-    encoding: 'utf8',
-    stdio: quiet ? ['ignore', 'pipe', 'pipe'] : 'inherit',
-    env: { ...process.env, NEXT_TELEMETRY_DISABLED: '1', PUPPETEER_SKIP_DOWNLOAD: '1' },
-    maxBuffer: 64 * 1024 * 1024,
-  })
-
-// ---------------------------------------------------------------------------
-// Build a commit's static export in a temporary worktree
-// ---------------------------------------------------------------------------
-
-function buildAt(commit) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), `release-${commit.slice(0, 7)}-`))
-  sh('git', ['worktree', 'add', '--detach', dir, commit], fromRoot())
-  try {
-    console.log(`    installing…`)
-    sh('npm', ['ci', '--ignore-scripts', '--no-audit', '--no-fund'], dir)
-    console.log(`    building…`)
-    const out = path.join(dir, 'out')
-    try {
-      sh('npx', ['next', 'build'], dir)
-    } catch (error) {
-      // Older Next.js versions finish the export, then exit 1 because the
-      // version has a published security advisory. These builds are only
-      // screenshotted locally, never deployed, so a finished export is fine.
-      const log = `${error.stdout || ''}${error.stderr || ''}`
-      if (!/SecurityFatalError/.test(log) || !fs.existsSync(path.join(out, 'index.html'))) throw error
-      console.log('    (old Next.js version flagged by a security advisory; using the finished export)')
-    }
-    if (!fs.existsSync(path.join(out, 'index.html'))) throw new Error('build produced no out/index.html')
-    return { dir, out }
-  } catch (error) {
-    // Keep the build's own output for the warning, then clean up the worktree.
-    const output = `${error.stdout || ''}${error.stderr || ''}`.trim().split('\n').slice(-12).join('\n')
-    if (!flag('--keep')) removeWorktree(dir)
-    throw new Error(output ? `${error.message.split('\n')[0]}\n${output}` : error.message)
-  }
-}
-
-function removeWorktree(dir) {
-  try {
-    sh('git', ['worktree', 'remove', '--force', dir], fromRoot())
-  } catch {
-    fs.rmSync(dir, { recursive: true, force: true })
-    sh('git', ['worktree', 'prune'], fromRoot())
-  }
-}
-
-const TYPES = {
-  '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
-  '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml',
-  '.gif': 'image/gif', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.woff': 'font/woff', '.txt': 'text/plain', '.xml': 'application/xml',
-}
-
-/** Minimal static server for a Next.js export (trailingSlash: dir/index.html). */
-function serve(root) {
-  const server = http.createServer((req, res) => {
-    const urlPath = decodeURIComponent(new URL(req.url, 'http://x').pathname)
-    const candidates = [urlPath, path.join(urlPath, 'index.html'), `${urlPath.replace(/\/$/, '')}.html`]
-    for (const candidate of candidates) {
-      const file = path.join(root, candidate)
-      if (!file.startsWith(root)) break
-      if (fs.existsSync(file) && fs.statSync(file).isFile()) {
-        res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' })
-        fs.createReadStream(file).pipe(res)
-        return
-      }
-    }
-    const notFound = path.join(root, '404.html')
-    res.writeHead(404, { 'content-type': 'text/html' })
-    if (fs.existsSync(notFound)) fs.createReadStream(notFound).pipe(res)
-    else res.end('Not found')
-  })
-  return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(server)))
-}
 
 // ---------------------------------------------------------------------------
 // Shots
@@ -180,7 +97,7 @@ const DETAIL_TYPES = [
 
 function slugsAt(commit, dir) {
   try {
-    return sh('git', ['ls-tree', '--name-only', commit, `${dir}/`], fromRoot())
+    return git('ls-tree', '--name-only', commit, `${dir}/`)
       .split('\n')
       .map((f) => path.basename(f))
       .filter((f) => f.endsWith('.md') && f !== 'README.md')
@@ -208,11 +125,7 @@ function pickSamples(releases) {
 
 /** Configured toggle shots from releases.yml `shots:`. */
 function loadToggleShots() {
-  const file = fromRoot('content/releases/releases.yml')
-  if (!fs.existsSync(file)) return []
-  const matter = require('gray-matter')
-  const data = matter.engines.yaml.parse(fs.readFileSync(file, 'utf8')) || {}
-  return (data.shots || []).map((t) => ({
+  return (readOverrides().shots || []).map((t) => ({
     pr: t.pr,
     id: String(t.id || t.label).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
     label: t.label,
@@ -330,7 +243,7 @@ async function changedShare(fileA, fileB) {
         changed++
     }
   }
-  return Math.round((changed / (width * maxH)) * 1000) / 1000
+  return round3(changed / (width * maxH))
 }
 
 async function thumbnail(commit, slug) {
@@ -346,26 +259,6 @@ async function thumbnail(commit, slug) {
 // ---------------------------------------------------------------------------
 // Main
 // ---------------------------------------------------------------------------
-
-const BUILD_CACHE = path.join(__dirname, '.cache/builds')
-
-/** A commit's static export: from the build cache, or built now and cached. */
-function exportFor(commit) {
-  const cached = path.join(BUILD_CACHE, commit)
-  if (fs.existsSync(path.join(cached, 'index.html')) && !flag('--rebuild')) return cached
-  const built = buildAt(commit)
-  try {
-    fs.rmSync(cached, { recursive: true, force: true })
-    fs.mkdirSync(BUILD_CACHE, { recursive: true })
-    fs.cpSync(built.out, cached, { recursive: true })
-  } finally {
-    if (!flag('--keep')) removeWorktree(built.dir)
-  }
-  return cached
-}
-
-const mean = (values) => (values.length ? values.reduce((a, b) => a + b, 0) / values.length : 0)
-const round3 = (n) => Math.round(n * 1000) / 1000
 
 async function main() {
   const data = readJson(RELEASES_FILE)
@@ -408,7 +301,7 @@ async function main() {
         if (missing.length === 0) continue
         console.log(`\n${r.id}  ${r.title}  (${r.commit.slice(0, 7)}): ${missing.length} shot(s)`)
         try {
-          const out = exportFor(r.commit)
+          const out = exportFor(r.commit, { rebuild: flag('--rebuild'), keep: flag('--keep') })
           console.log('    capturing…')
           await capture(browser, out, r.commit, missing)
         } catch (error) {

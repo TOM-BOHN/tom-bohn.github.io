@@ -11,6 +11,7 @@ import { ScrollReveal } from '@/components/ScrollReveal'
 import { ArrowRightIcon } from '@/components/ui/icons'
 import { PostMeta } from './PostMeta'
 import { TagChip } from './TagChip'
+import { plural } from '@/lib/format'
 
 export type BlogCard = Pick<
   BlogPost,
@@ -27,7 +28,7 @@ export type BlogCard = Pick<
   | 'readingTimeMinutes'
 >
 
-const postCount = (count: number) => `${count} post${count === 1 ? '' : 's'}`
+const postCount = (count: number) => plural(count, 'post')
 const tagsOf = (post: BlogCard) => post.tags
 
 export function BlogIndex({ posts }: { posts: BlogCard[] }) {

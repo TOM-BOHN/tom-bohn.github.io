@@ -1,14 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import {
-  RELEASE_AREA_LABEL,
-  tierRank,
-  type Release,
-  type ReleaseInitiative,
-  type ReleasesData,
-  type ReleaseTier,
-} from '@/lib/releaseModel'
+import { areaLabels, tierRank, type Release, type ReleasesData, type ReleaseTier } from '@/lib/releaseModel'
 import { matchesSearch, useKeywordCounts, useListFilter } from '@/lib/useListFilter'
 import { replaceUrlParam, useUrlParam } from '@/lib/useUrlParam'
 import { ListFilter } from '@/components/ui/ListFilter'
@@ -19,7 +12,10 @@ import { ActivityStrip } from './ActivityStrip'
 import { GrowthChart, InvestmentImpactChart } from './ReleaseCharts'
 import { PipelineDiagrams } from './PipelineDiagrams'
 import { AboutJumpBar } from '@/components/about/AboutJumpBar'
+import { JUMP_BAR_SCROLL_MT } from '@/components/ui/scrollOffsets'
 import { SectionHeading } from '@/components/ui/SectionHeading'
+import { SegmentedControl } from '@/components/ui/SegmentedControl'
+import { ReleaseTimeline, releaseAnchor, type VisibleRelease } from './ReleaseTimeline'
 
 /** The page's three sections, in the sticky "On this page" bar (as on About). */
 const OUTLINE = [
@@ -27,10 +23,6 @@ const OUTLINE = [
   { href: '#by-the-numbers', label: 'By the Numbers' },
   { href: '#how-it-ships', label: 'How the Site Ships' },
 ]
-
-/** Section tops clear the site header plus the sticky jump bar. */
-const SCROLL_MT = 'scroll-mt-[calc(var(--site-header-h,69px)+4.5rem)]'
-import { ReleaseTimeline, releaseAnchor, type VisibleRelease } from './ReleaseTimeline'
 
 /** How much to show: each level includes the tiers above it. */
 type Show = 'highlights' | 'notable' | 'all'
@@ -51,32 +43,6 @@ function useShow() {
   }
   return { show, setShow }
 }
-
-const TOGGLE_BUTTON = 'rounded px-3 py-1 text-xs font-semibold tracking-wide transition-colors'
-const TOGGLE_ON = 'bg-accent-orange/15 text-accent-orange'
-const TOGGLE_OFF = 'text-text-secondary hover:text-accent-orange'
-
-function ShowToggle({ show, onChange }: { show: Show; onChange: (next: Show) => void }) {
-  return (
-    <div role="group" aria-label="Significance" className="inline-flex shrink-0 rounded-md border border-border bg-bg-secondary p-0.5">
-      {SHOWS.map(({ id, label }) => (
-        <button
-          key={id}
-          type="button"
-          aria-pressed={show === id}
-          onClick={() => onChange(id)}
-          className={`${TOGGLE_BUTTON} ${show === id ? TOGGLE_ON : TOGGLE_OFF}`}
-        >
-          {label}
-        </button>
-      ))}
-    </div>
-  )
-}
-
-/** Area labels an initiative counts under (dependency and docs work are filtered by significance instead). */
-const areaLabels = (it: ReleaseInitiative) =>
-  it.areas.filter((area) => area !== 'deps' && area !== 'docs').map((area) => RELEASE_AREA_LABEL[area])
 
 function Stat({ value, label }: { value: string | number; label: string }) {
   return (
@@ -160,7 +126,7 @@ export function ReleasesPageWrapper({ data }: { data: ReleasesData }) {
         <>
           <AboutJumpBar items={OUTLINE} />
 
-          <section id="releases" aria-labelledby="releases-heading" className={SCROLL_MT}>
+          <section id="releases" aria-labelledby="releases-heading" className={JUMP_BAR_SCROLL_MT}>
             <SectionHeading id="releases-heading" className="mb-6">
               RELEASES
             </SectionHeading>
@@ -178,7 +144,7 @@ export function ReleasesPageWrapper({ data }: { data: ReleasesData }) {
               active={filter.active}
               onClear={filter.clear}
               status={status}
-              controls={<ShowToggle show={show} onChange={setShow} />}
+              controls={<SegmentedControl options={SHOWS} value={show} onChange={setShow} ariaLabel="Significance" className="shrink-0" />}
             />
             {visible.length === 0 ? (
               <EmptyState title="No releases match.">
@@ -193,7 +159,7 @@ export function ReleasesPageWrapper({ data }: { data: ReleasesData }) {
 
           <hr className="gradient-divider" />
 
-          <section id="by-the-numbers" aria-labelledby="by-the-numbers-heading" className={SCROLL_MT}>
+          <section id="by-the-numbers" aria-labelledby="by-the-numbers-heading" className={JUMP_BAR_SCROLL_MT}>
             <SectionHeading id="by-the-numbers-heading" className="mb-6">
               BY THE NUMBERS
             </SectionHeading>
@@ -217,7 +183,7 @@ export function ReleasesPageWrapper({ data }: { data: ReleasesData }) {
 
           <hr className="gradient-divider" />
 
-          <section id="how-it-ships" aria-labelledby="how-it-ships-heading" className={SCROLL_MT}>
+          <section id="how-it-ships" aria-labelledby="how-it-ships-heading" className={JUMP_BAR_SCROLL_MT}>
             <SectionHeading id="how-it-ships-heading" className="mb-3">
               HOW THE SITE SHIPS
             </SectionHeading>

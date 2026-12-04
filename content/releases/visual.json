@@ -526,7 +526,7 @@
         }
       ]
     },
-    "8c97ba36c8688f60e223cb05655deade92ea03ea": {
+    "f2643ac83d7b2705b93d2c71fde7ea141c2187fd": {
       "before": "57068019e27a872ad49cfc590814d4d46fd14508",
       "pages": {
         "/": {
@@ -546,8 +546,8 @@
           "mobile": 0.233
         },
         "/hub/": {
-          "desktop": 0.002,
-          "mobile": 0.002
+          "desktop": 0,
+          "mobile": 0
         }
       },
       "shots": [
@@ -588,7 +588,7 @@
           "label": "Hub",
           "kind": "page",
           "path": "/hub/",
-          "change": 0.002,
+          "change": 0,
           "show": false
         },
         {
@@ -613,6 +613,98 @@
           "kind": "mode",
           "path": "/projects/?view=timeline",
           "change": 0.211,
+          "show": true
+        }
+      ]
+    },
+    "83a71734e8709f05fc47315f070ec4e73d69f202": {
+      "before": "f2643ac83d7b2705b93d2c71fde7ea141c2187fd",
+      "pages": {
+        "/": {
+          "desktop": 0,
+          "mobile": 0
+        },
+        "/about/": {
+          "desktop": 0,
+          "mobile": 0
+        },
+        "/blog/": {
+          "desktop": 0,
+          "mobile": 0
+        },
+        "/projects/": {
+          "desktop": 0,
+          "mobile": 0
+        },
+        "/hub/": {
+          "desktop": 0.002,
+          "mobile": 0.002
+        }
+      },
+      "shots": [
+        {
+          "id": "home",
+          "label": "Home",
+          "kind": "page",
+          "path": "/",
+          "change": 0,
+          "show": false
+        },
+        {
+          "id": "about",
+          "label": "About",
+          "kind": "page",
+          "path": "/about/",
+          "change": 0,
+          "show": false
+        },
+        {
+          "id": "blog",
+          "label": "Blog",
+          "kind": "page",
+          "path": "/blog/",
+          "change": 0,
+          "show": false
+        },
+        {
+          "id": "projects",
+          "label": "Projects",
+          "kind": "page",
+          "path": "/projects/",
+          "change": 0,
+          "show": false
+        },
+        {
+          "id": "hub",
+          "label": "Hub",
+          "kind": "page",
+          "path": "/hub/",
+          "change": 0.002,
+          "show": false
+        },
+        {
+          "id": "blog-post",
+          "label": "Blog post",
+          "kind": "detail",
+          "path": "/blog/the-4-cs-of-data-governance-measurement/",
+          "change": 0,
+          "show": false
+        },
+        {
+          "id": "project-page",
+          "label": "Project page",
+          "kind": "detail",
+          "path": "/projects/customer-success-score/",
+          "change": 0,
+          "show": false
+        },
+        {
+          "id": "release-notes",
+          "label": "Release Notes",
+          "kind": "mode",
+          "path": "/releases/",
+          "change": 1,
+          "new": true,
           "show": true
         }
       ]
@@ -694,8 +786,9 @@
     "2250038",
     "2f38101",
     "5706801",
-    "8c97ba3",
+    "83a7173",
     "ada9d96",
-    "db961ef"
+    "db961ef",
+    "f2643ac"
   ]
 }

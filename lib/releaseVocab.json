@@ -1,0 +1,24 @@
+{
+  "tierOrder": ["upkeep", "polish", "improvement", "major", "milestone"],
+  "tierLabel": {
+    "milestone": "Milestone",
+    "major": "Major feature",
+    "improvement": "Improvement",
+    "polish": "Polish & fixes",
+    "upkeep": "Upkeep"
+  },
+  "headlineTiers": ["milestone", "major"],
+  "areaLabel": {
+    "projects": "Projects",
+    "blog": "Blog",
+    "xanga": "Xanga",
+    "hub": "Hub & Learning",
+    "v2me": "V2ME",
+    "home": "Home & About",
+    "design": "Design system",
+    "pipeline": "Pipeline",
+    "deps": "Dependencies",
+    "docs": "Docs"
+  },
+  "visitorAreas": ["projects", "blog", "xanga", "hub", "v2me", "home", "design"]
+}

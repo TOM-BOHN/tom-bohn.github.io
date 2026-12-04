@@ -8,6 +8,7 @@ import { projectStatusLabel } from '@/lib/projectStatus'
 import { PageShell } from '@/components/PageShell'
 import { PageHeader } from '@/components/PageHeader'
 import { formatPeriod } from '@/lib/dates'
+import { plural } from '@/lib/format'
 import { absoluteUrl, pageMetadata, PERSON_JSON_LD } from '@/lib/site'
 import { FigureFallback } from '@/components/projects/FigureFallback'
 import { JsonLd } from '@/components/seo/JsonLd'
@@ -174,7 +175,7 @@ export default async function ProjectDetailPage({ params }: { params: Params }) 
                 href="#sources-heading"
                 className="block text-sm text-text-secondary hover:text-accent-orange transition-colors px-1"
               >
-                {page.links.length} external source{page.links.length === 1 ? '' : 's'}
+                {plural(page.links.length, 'external source')}
                 {page.links.some((link) => link.archived) ? ', with archived copies' : ''} ↓
               </a>
             )}

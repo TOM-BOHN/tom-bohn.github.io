@@ -2,9 +2,10 @@
 
 import { useState } from 'react'
 import {
-  RELEASE_AREA_LABEL,
   RELEASE_KIND_LABEL,
   RELEASE_TIER_LABEL,
+  areaLabels,
+  isHeadline,
   type Release,
   type ReleaseEra,
   type ReleaseInitiative,
@@ -12,10 +13,15 @@ import {
   tierRank,
 } from '@/lib/releaseModel'
 import { formatDateRange } from '@/lib/dates'
+import { plural } from '@/lib/format'
 import { CollapsiblePanel } from '@/components/ui/CollapsiblePanel'
 import { SmartLink } from '@/components/ui/SmartLink'
+import { JUMP_BAR_SCROLL_MT as SCROLL_MT } from '@/components/ui/scrollOffsets'
+import { TimelineAxis, TimelineYear } from '@/components/ui/Timeline'
+import { groupBy } from '@/lib/collections'
 import { TagChip } from '@/components/blog/TagChip'
 import { BeforeAfter } from './BeforeAfter'
+import { CardSection } from './CardSection'
 
 /** A release, with the initiatives that pass the current filter. */
 export interface VisibleRelease {
@@ -25,8 +31,6 @@ export interface VisibleRelease {
 
 export const releaseAnchor = (id: string) => `release-${id}`
 
-/** Release anchors clear the site header and the sticky jump bar. */
-const SCROLL_MT = 'scroll-mt-[calc(var(--site-header-h,69px)+4.5rem)]'
 /** Content starts right of the axis gutter. */
 const GUTTER = 'pl-10 sm:pl-12'
 /** Node centers sit on the axis line at left: 0.5rem + 1px. */
@@ -38,6 +42,24 @@ const TIER_TEXT: Record<ReleaseTier, string> = {
   improvement: 'text-accent',
   polish: 'text-text-secondary',
   upkeep: 'text-text-secondary',
+}
+
+/** The release's dot on the axis: filled for a milestone, ringed otherwise. */
+const NODE_STYLE: Record<ReleaseTier, string> = {
+  milestone: 'bg-accent-orange text-on-accent-orange',
+  major: 'border-[3px] border-accent-orange bg-bg-primary',
+  improvement: 'border-2 border-accent bg-bg-primary',
+  polish: 'border-2 border-border bg-bg-primary',
+  upkeep: 'border-2 border-border bg-bg-primary',
+}
+
+/** An initiative's bullet in a card. */
+const TIER_GLYPH: Record<ReleaseTier, string> = {
+  milestone: '★',
+  major: '◆',
+  improvement: '•',
+  polish: '•',
+  upkeep: '•',
 }
 
 const CARD_BORDER: Record<ReleaseTier, string> = {
@@ -54,22 +76,13 @@ const CARD_BORDER: Record<ReleaseTier, string> = {
  */
 function ReleaseNode({ release }: { release: Release }) {
   const size = Math.round(12 + release.investment * 14)
-  const tier = release.tier
-  const style =
-    tier === 'milestone'
-      ? 'bg-accent-orange text-on-accent-orange'
-      : tier === 'major'
-        ? 'border-[3px] border-accent-orange bg-bg-primary'
-        : tier === 'improvement'
-          ? 'border-2 border-accent bg-bg-primary'
-          : 'border-2 border-border bg-bg-primary'
   return (
     <span
       aria-hidden="true"
-      className={`absolute flex items-center justify-center rounded-full ring-4 ring-bg-primary ${style}`}
+      className={`absolute flex items-center justify-center rounded-full ring-4 ring-bg-primary ${NODE_STYLE[release.tier]}`}
       style={{ width: size, height: size, left: AXIS_CENTER - size / 2, top: 22 - size / 2 }}
     >
-      {tier === 'milestone' && <span className="text-[0.6rem] leading-none">★</span>}
+      {release.tier === 'milestone' && <span className="text-[0.6rem] leading-none">{TIER_GLYPH.milestone}</span>}
     </span>
   )
 }
@@ -93,14 +106,14 @@ function InitiativeList({ initiatives }: { initiatives: ReleaseInitiative[] }) {
       {sorted.map((it) => (
         <li key={it.id} className="flex items-baseline gap-2 text-sm">
           <span aria-hidden="true" className={`shrink-0 ${TIER_TEXT[it.tier]}`}>
-            {it.tier === 'milestone' ? '★' : it.tier === 'major' ? '◆' : '•'}
+            {TIER_GLYPH[it.tier]}
           </span>
           <span className="min-w-0 text-text-primary">
             {it.title}
             <span className="text-text-secondary">
               {' '}
-              · {it.tier === 'milestone' || it.tier === 'major' ? RELEASE_TIER_LABEL[it.tier] : RELEASE_KIND_LABEL[it.kind]}
-              {it.prs.length > 1 && ` · ${it.prs.length} PRs`}
+              · {isHeadline(it.tier) ? RELEASE_TIER_LABEL[it.tier] : RELEASE_KIND_LABEL[it.kind]}
+              {it.prs.length > 1 && ` · ${plural(it.prs.length, 'PR')}`}
             </span>
           </span>
         </li>
@@ -109,32 +122,22 @@ function InitiativeList({ initiatives }: { initiatives: ReleaseInitiative[] }) {
   )
 }
 
-/** Every PR in the release, including ones the current filter hides from the summary. */
-function PullRequests({ initiatives }: { initiatives: ReleaseInitiative[] }) {
-  const [open, setOpen] = useState(false)
-  const prs = initiatives.flatMap((it) => it.prs).sort((a, b) => a.number - b.number)
+/** A release's PRs, in number order. */
+const releasePRs = (release: Release) =>
+  release.initiatives.flatMap((it) => it.prs).sort((a, b) => a.number - b.number)
+
+function PRList({ release }: { release: Release }) {
   return (
-    <CollapsiblePanel
-      title={`Pull requests (${prs.length})`}
-      isExpanded={open}
-      onToggle={() => setOpen((v) => !v)}
-      headingLevel={5}
-      headingClassName="text-sm font-semibold text-text-secondary"
-      className="mt-3 border-t border-border/70"
-      headerClassName="pt-2"
-      bodyClassName="pb-1"
-    >
-      <ul className="space-y-1 pl-9 text-sm">
-        {prs.map((pr) => (
-          <li key={pr.number} className="flex gap-2">
-            <SmartLink href={pr.url} className="shrink-0 font-mono text-link hover:text-link-hover">
-              #{pr.number}
-            </SmartLink>
-            <span className="min-w-0 text-text-secondary">{pr.title}</span>
-          </li>
-        ))}
-      </ul>
-    </CollapsiblePanel>
+    <ul className="space-y-1 pl-9 text-sm">
+      {releasePRs(release).map((pr) => (
+        <li key={pr.number} className="flex gap-2">
+          <SmartLink href={pr.url} className="shrink-0 font-mono text-link hover:text-link-hover">
+            #{pr.number}
+          </SmartLink>
+          <span className="min-w-0 text-text-secondary">{pr.title}</span>
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -152,8 +155,7 @@ function ReleaseCard({ item, onArea, activeArea }: ReleaseItemProps) {
   // The areas the shown work touches most, at most four.
   const areaCounts = new Map<string, number>()
   for (const it of initiatives)
-    for (const area of it.areas)
-      if (area !== 'deps' && area !== 'docs') areaCounts.set(RELEASE_AREA_LABEL[area], (areaCounts.get(RELEASE_AREA_LABEL[area]) ?? 0) + it.prs.length)
+    for (const label of areaLabels(it)) areaCounts.set(label, (areaCounts.get(label) ?? 0) + it.prs.length)
   const areas = [...areaCounts]
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .slice(0, 4)
@@ -166,7 +168,7 @@ function ReleaseCard({ item, onArea, activeArea }: ReleaseItemProps) {
           <span className={TIER_TEXT[release.tier]}>{RELEASE_TIER_LABEL[release.tier]}</span>
           <span className="text-text-secondary">
             {' '}
-            · {formatDateRange(release.from, release.to)} · {totalPRs} PR{totalPRs === 1 ? '' : 's'}
+            · {formatDateRange(release.from, release.to)} · {plural(totalPRs, 'PR')}
           </span>
         </p>
         <h4 className="mt-1 text-balance text-lg font-semibold leading-snug text-text-primary">{release.title}</h4>
@@ -181,11 +183,13 @@ function ReleaseCard({ item, onArea, activeArea }: ReleaseItemProps) {
         <InitiativeList initiatives={initiatives} />
         {hidden > 0 && (
           <p className="mt-2 text-xs text-text-secondary">
-            + {hidden} smaller change{hidden === 1 ? '' : 's'} ({totalPRs - prCount} PR{totalPRs - prCount === 1 ? '' : 's'}) not shown
+            + {plural(hidden, 'smaller change')} ({plural(totalPRs - prCount, 'PR')}) not shown
           </p>
         )}
         {release.screenshots && <BeforeAfter shots={release.screenshots} />}
-        <PullRequests initiatives={release.initiatives} />
+        <CardSection title={`Pull requests (${totalPRs})`}>
+          <PRList release={release} />
+        </CardSection>
       </article>
     </li>
   )
@@ -195,14 +199,17 @@ function ReleaseCard({ item, onArea, activeArea }: ReleaseItemProps) {
 function UpkeepBand({ item }: { item: VisibleRelease }) {
   const [open, setOpen] = useState(false)
   const { release, initiatives } = item
-  const prs = initiatives.flatMap((it) => it.prs).sort((a, b) => a.number - b.number)
+  const prCount = release.initiatives.reduce((n, it) => n + it.prs.length, 0)
   return (
     <li id={releaseAnchor(release.id)} className={`relative ${GUTTER} ${SCROLL_MT}`}>
       <span aria-hidden="true" className="absolute left-[5px] top-2 bottom-2 w-2 rounded-full bg-border" />
       <CollapsiblePanel
         title={
           <>
-            Upkeep <span className="font-normal text-text-secondary">· {formatDateRange(release.from, release.to)} · {prs.length} PRs</span>
+            Upkeep{' '}
+            <span className="font-normal text-text-secondary">
+              · {formatDateRange(release.from, release.to)} · {plural(prCount, 'PR')}
+            </span>
           </>
         }
         subtitle={
@@ -220,16 +227,7 @@ function UpkeepBand({ item }: { item: VisibleRelease }) {
         headerClassName="px-3 py-2"
         bodyClassName="px-3 pb-3"
       >
-        <ul className="space-y-1 pl-9 text-sm">
-          {prs.map((pr) => (
-            <li key={pr.number} className="flex gap-2">
-              <SmartLink href={pr.url} className="shrink-0 font-mono text-link hover:text-link-hover">
-                #{pr.number}
-              </SmartLink>
-              <span className="min-w-0 text-text-secondary">{pr.title}</span>
-            </li>
-          ))}
-        </ul>
+        <PRList release={release} />
       </CollapsiblePanel>
     </li>
   )
@@ -248,27 +246,14 @@ interface ReleaseTimelineProps {
  */
 export function ReleaseTimeline({ items, eras, onArea, activeArea }: ReleaseTimelineProps) {
   const eraTitle = new Map(eras.map((era) => [era.id, era.title]))
-  const years: { year: string; items: VisibleRelease[] }[] = []
-  for (const item of items) {
-    const year = item.release.from.slice(0, 4)
-    const last = years[years.length - 1]
-    if (last?.year === year) last.items.push(item)
-    else years.push({ year, items: [item] })
-  }
+  const years = groupBy(items, (item) => item.release.from.slice(0, 4))
 
   return (
-    <div className="relative">
-      <span aria-hidden="true" className="absolute bottom-0 left-2 top-0 w-0.5 bg-border/70" />
+    <TimelineAxis>
       <ol className="relative">
-        {years.map(({ year, items: yearItems }) => (
+        {years.map(({ key: year, items: yearItems }) => (
           <li key={year} className="relative pb-8 last:pb-2">
-            <div className={`relative mb-4 ${GUTTER}`}>
-              <span
-                aria-hidden="true"
-                className="absolute left-0.5 top-1.5 h-4 w-4 rounded-full bg-accent-orange ring-4 ring-bg-primary"
-              />
-              <h3 className="font-mono text-xl font-bold text-text-primary">{year}</h3>
-            </div>
+            <TimelineYear year={year} gutter={GUTTER} level={3} />
             <ol className="flex flex-col gap-4">
               {yearItems.map((item, i) => {
                 const era = item.release.era
@@ -292,6 +277,6 @@ export function ReleaseTimeline({ items, eras, onArea, activeArea }: ReleaseTime
           </li>
         ))}
       </ol>
-    </div>
+    </TimelineAxis>
   )
 }
