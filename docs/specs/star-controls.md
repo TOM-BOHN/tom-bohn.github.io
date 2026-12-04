@@ -655,7 +655,13 @@ and DJ-stand call sites; Phase 2's single reset lives in `StarControls`.
     `data/music.json` to `playlists.vibe`. Vibe Tunes runs on them unchanged
     (same random pick, picker, shuffle, sizes; no autoplay, no Widget API).
 13. ✅ `playlists.disco`: Tiësto, "In The Dark (Dirty South Remix)" and
-    Barcode Brothers, "Dooh Dooh" (official upload), picked by Tom.
+    Barcode Brothers, "Dooh Dooh", picked by Tom. Every official "Dooh
+    Dooh" upload is Go+ (Widget API `policy: "SNIP"`), so visitors without
+    Go+ got a 30-second preview; it's now a full-play fan upload of the
+    original (2:24). The Tiësto track is ad-supported (`MONETIZE`), which
+    streams with DRM: it plays in regular browsers but not in the Claude
+    app's built-in browser. Check a new track's policy before adding it:
+    avoid `SNIP`.
     `FEATURES.djStand`, and `https://w.soundcloud.com` in the CSP's
     `script-src`; the Widget API loads only when the stand mounts
     (`lib/soundCloudWidget.ts`).

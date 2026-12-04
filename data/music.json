@@ -1,5 +1,5 @@
 {
-  "description": "SoundCloud playlists, keyed by id: `vibe` is the Xanga theme's Vibe Tunes sidebar applet, `disco` plays on the DJ stand in Disco mode (docs/specs/star-controls.md 6b). One track is picked at random per visit; visitors can switch tracks or reshuffle. `url` is any SoundCloud track URL the embed widget accepts (soundcloud.com permalink or api.soundcloud.com/tracks/<id>). `link` is the public page shown as the 'open on SoundCloud' link. Shared code: lib/playlists.ts.",
+  "description": "SoundCloud playlists, keyed by id: `vibe` is the Xanga theme's Vibe Tunes sidebar applet, `disco` plays on the DJ stand in Disco mode (docs/specs/star-controls.md 6b). One track is picked at random per visit; visitors can switch tracks or reshuffle. `url` is any SoundCloud track URL the embed widget accepts (soundcloud.com permalink or api.soundcloud.com/tracks/<id>). `link` is the public page shown as the 'open on SoundCloud' link. Shared code: lib/playlists.ts. Avoid SoundCloud Go+ tracks (many official label uploads): visitors without Go+ hear only a 30-second preview. Label tracks that are ad-supported stream with DRM: fine in Chrome, Edge, Firefox and Safari, but browsers without a DRM module (such as the Claude app's built-in browser) can't play them.",
   "playlists": {
     "vibe": {
       "tracks": [
@@ -53,8 +53,8 @@
           "id": "dooh-dooh",
           "title": "Dooh Dooh",
           "artist": "Barcode Brothers",
-          "url": "https://soundcloud.com/barcode-brothers-official/dooh-dooh-album-version",
-          "link": "https://soundcloud.com/barcode-brothers-official/dooh-dooh-album-version"
+          "url": "https://soundcloud.com/achmad666/barcode-brothers-dooh-dooh",
+          "link": "https://soundcloud.com/achmad666/barcode-brothers-dooh-dooh"
         }
       ]
     }
