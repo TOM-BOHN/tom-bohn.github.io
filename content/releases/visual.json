@@ -792,11 +792,11 @@
         }
       ]
     },
-    "2dfe7f7a3a2e0df59abede8dc50f40c60e5c329b": {
+    "631b1d1b4fd3b22de48f6a11c3837c4dce9c983f": {
       "before": "70c60388bb4f41906ec60ce6d79e2e81a2af7452",
       "pages": {
         "/": {
-          "desktop": 0,
+          "desktop": 0.016,
           "mobile": 0.002
         },
         "/about/": {
@@ -822,7 +822,7 @@
           "label": "Home",
           "kind": "page",
           "path": "/",
-          "change": 0.001,
+          "change": 0.009,
           "show": false
         },
         {
@@ -878,7 +878,7 @@
           "label": "Home (Xanga mode)",
           "kind": "mode",
           "path": "/",
-          "change": 0.001,
+          "change": 0.003,
           "show": false
         },
         {
@@ -886,7 +886,7 @@
           "label": "Disco mode",
           "kind": "mode",
           "path": "/",
-          "change": 0.014,
+          "change": 0.022,
           "show": true
         }
       ]
@@ -966,10 +966,10 @@
     "130aa77",
     "2142e8a",
     "2250038",
-    "2dfe7f7",
     "2f38101",
     "52c5977",
     "5706801",
+    "631b1d1",
     "70c6038",
     "ada9d96",
     "db961ef",

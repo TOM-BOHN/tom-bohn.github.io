@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-04T13:45:12-06:00",
+  "generatedAt": "2026-12-04T13:59:30-06:00",
   "totals": {
-    "prs": 102,
+    "prs": 103,
     "releases": 13,
     "firstMerge": "2026-01-12",
     "lastMerge": "2026-12-04"
@@ -193,7 +193,7 @@
     },
     {
       "week": "2026-11-30",
-      "prs": 52
+      "prs": 53
     }
   ],
   "eras": [
@@ -231,16 +231,16 @@
       "from": "2026-12-04",
       "to": "2026-12-04",
       "tier": "milestone",
-      "investment": 0.833,
-      "impact": 0.34,
-      "commit": "2dfe7f7a3a2e0df59abede8dc50f40c60e5c329b",
+      "investment": 0.854,
+      "impact": 0.341,
+      "commit": "631b1d1b4fd3b22de48f6a11c3837c4dce9c983f",
       "visual": {
-        "change": 0.001,
+        "change": 0.003,
         "pages": [
           {
             "page": "/",
             "label": "Home",
-            "change": 0.001
+            "change": 0.009
           },
           {
             "page": "/about/",
@@ -269,9 +269,9 @@
           "page": "/",
           "label": "Disco mode",
           "kind": "mode",
-          "change": 0.014,
+          "change": 0.022,
           "before": "/images/releases/70c6038/disco-mode.webp",
-          "after": "/images/releases/2dfe7f7/disco-mode.webp"
+          "after": "/images/releases/631b1d1/disco-mode.webp"
         }
       ],
       "growth": {
@@ -294,7 +294,7 @@
             "xanga"
           ],
           "investment": 1,
-          "impact": 0.34,
+          "impact": 0.341,
           "prs": [
             {
               "number": 199,
@@ -325,6 +325,28 @@
               "title": "Disco mode's DJ stand: Disco playlist, Lights only, Party's over",
               "mergedAt": "2026-12-04T13:45:12-06:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/204"
+            }
+          ]
+        },
+        {
+          "id": "disco-milestone-205",
+          "title": "Disco mode milestone in Release Notes; Explore the Site and Features on Home",
+          "tier": "improvement",
+          "kind": "feature",
+          "areas": [
+            "design",
+            "docs",
+            "home",
+            "pipeline"
+          ],
+          "investment": 0.596,
+          "impact": 0.26,
+          "prs": [
+            {
+              "number": 205,
+              "title": "Disco mode milestone in Release Notes; Explore the Site and Features on Home",
+              "mergedAt": "2026-12-04T13:59:30-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/205"
             }
           ]
         }
