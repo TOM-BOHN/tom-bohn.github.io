@@ -6,6 +6,8 @@ import { usePathname } from 'next/navigation'
 import { useTheme, type Theme } from './ThemeProvider'
 import { useXangaLayoutOptional } from '@/components/xanga/XangaLayoutContext'
 import { NAV_SECTIONS, isActivePath } from '@/lib/nav'
+import { HeaderPopover } from '@/components/ui/HeaderPopover'
+import { headerIconButtonClass } from '@/components/ui/buttonStyles'
 
 export function ThemeIcon({ theme }: { theme: Theme }) {
   if (theme === 'light') {
@@ -72,83 +74,42 @@ function themeLabel(theme: Theme) {
 // with all 3 theme options; picking one applies the theme, closes the tray,
 // and swaps the trigger icon to match.
 function ThemeMenu({ theme, setTheme }: { theme: Theme; setTheme: (t: Theme) => void }) {
-  const [open, setOpen] = useState(false)
-  const containerRef = useRef<HTMLDivElement>(null)
-  const triggerRef = useRef<HTMLButtonElement>(null)
-
-  useEffect(() => {
-    if (!open) return
-
-    function handlePointerDown(event: MouseEvent) {
-      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
-        setOpen(false)
-      }
-    }
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
-        setOpen(false)
-        triggerRef.current?.focus()
-      }
-    }
-
-    document.addEventListener('mousedown', handlePointerDown)
-    document.addEventListener('keydown', handleKeyDown)
-    return () => {
-      document.removeEventListener('mousedown', handlePointerDown)
-      document.removeEventListener('keydown', handleKeyDown)
-    }
-  }, [open])
-
   return (
-    <div className="relative" ref={containerRef}>
-      <button
-        ref={triggerRef}
-        type="button"
-        onClick={() => setOpen((isOpen) => !isOpen)}
-        aria-haspopup="menu"
-        data-theme-toggle
-        aria-expanded={open}
-        aria-label={`Theme: ${themeLabel(theme)}. Open theme menu`}
-        title={`Theme: ${themeLabel(theme)}`}
-        className="relative w-9 h-9 flex items-center justify-center rounded-sm text-accent hover:bg-bg-secondary transition-colors focus:outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-      >
-        <ThemeIcon theme={theme} />
-        <span className="sr-only">Theme: {themeLabel(theme)}. Open theme menu</span>
-      </button>
-
-      {open && (
-        <div
-          role="menu"
-          aria-label="Choose theme"
-          className="absolute right-0 top-full z-20 mt-2 min-w-[140px] overflow-hidden rounded-sm border border-border bg-bg-primary shadow-lg"
-        >
-          {THEME_OPTIONS.map((option) => {
-            const isActive = theme === option.value
-            return (
-              <button
-                key={option.value}
-                type="button"
-                role="menuitemradio"
-                aria-checked={isActive}
-                onClick={() => {
-                  setTheme(option.value)
-                  setOpen(false)
-                  triggerRef.current?.focus()
-                }}
-                className={`flex w-full items-center gap-2.5 px-3 py-2 text-sm transition-colors focus:outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${
-                  isActive
-                    ? 'bg-bg-secondary text-accent font-semibold'
-                    : 'text-text-primary hover:bg-bg-secondary'
-                }`}
-              >
-                <ThemeIcon theme={option.value} />
-                {option.label}
-              </button>
-            )
-          })}
-        </div>
-      )}
-    </div>
+    <HeaderPopover
+      icon={<ThemeIcon theme={theme} />}
+      label={`Theme: ${themeLabel(theme)}. Open theme menu`}
+      title={`Theme: ${themeLabel(theme)}`}
+      popupRole="menu"
+      popupLabel="Choose theme"
+      popupClassName="min-w-[140px]"
+      triggerProps={{ 'data-theme-toggle': true }}
+    >
+      {(close) =>
+        THEME_OPTIONS.map((option) => {
+          const isActive = theme === option.value
+          return (
+            <button
+              key={option.value}
+              type="button"
+              role="menuitemradio"
+              aria-checked={isActive}
+              onClick={() => {
+                setTheme(option.value)
+                close()
+              }}
+              className={`flex w-full items-center gap-2.5 px-3 py-2 text-sm transition-colors focus:outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${
+                isActive
+                  ? 'bg-bg-secondary text-accent font-semibold'
+                  : 'text-text-primary hover:bg-bg-secondary'
+              }`}
+            >
+              <ThemeIcon theme={option.value} />
+              {option.label}
+            </button>
+          )
+        })
+      }
+    </HeaderPopover>
   )
 }
 
@@ -305,7 +266,7 @@ export function Header() {
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-nav"
               aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
-              className="lg:hidden relative w-9 h-9 flex items-center justify-center rounded-sm text-text-primary hover:bg-bg-secondary transition-colors focus:outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className={`lg:hidden ${headerIconButtonClass} text-text-primary`}
             >
               <HamburgerIcon open={mobileMenuOpen} />
             </button>

@@ -1,0 +1,577 @@
+# Spec: Star controls and Disco mode (dark theme)
+
+Status: **Phase 1 implemented** (random star field + shared pieces) · Phases 2–4 proposed · Date: 2026-12-04 · Owner: Tom Bohn
+
+## 1. Goal
+
+In the **dark** theme, visitors can tune the star background from a ✨ button
+next to the theme toggle: **brightness**, **twinkle speed**, **star size** and
+**color** (white → rainbow). If every slider is at its maximum, the site goes
+into **Disco mode**: a mirror ball drops from the header and throws colored
+light across the page. Pulling any slider back down ends the party.
+A later phase adds a **DJ stand** pinned to the bottom of the screen, with a
+"Lights only" switch and its own SoundCloud Disco playlist (section 6b).
+
+Three hard requirements:
+
+1. **Default keeps today's character, without the grid.** Same star density,
+   palette (mostly white, some blue and orange), sizes, brightness range and
+   8s twinkle as today, but **randomly scattered with no visible repeat**
+   (section 3a). Settings change it from there. With the feature flag off,
+   visitors still get the new random field (it's an improvement, not part of
+   the toy), just without the controls.
+2. **Feature gated.** One switch turns the whole thing off (no button, no
+   saved settings applied, no disco). That's the "job hunting" mode.
+3. **Dark theme only.** The control is hidden in Light and Xanga, and the
+   settings don't apply there. Stars only render in dark mode anyway
+   (`[data-theme="dark"] .stars-bg`).
+
+### Non-goals
+
+- No canvas or WebGL rewrite. The current layer is pure CSS, and the plan
+  keeps it that way (section 3 explains why).
+- No server state. Settings live in the visitor's browser only.
+- No changes to the nebula layer, Light theme or Xanga theme.
+- No strobe effects (section 7).
+
+## 2. How the stars work today
+
+- `components/PageShell.tsx` (and the page wrappers that use it) renders
+  `<div class="stars-bg">` + `<div class="nebula-bg">` on every page.
+- `app/globals.css` → `[data-theme="dark"] .stars-bg`: **8 `radial-gradient`
+  dots** in a `350px × 200px` tile, repeated across the viewport. Six are
+  white, one is blue (`95,162,206`), one is orange (`252,125,11`), with
+  alpha 0.4 to 0.8 and radius 1px or 2px.
+- One animation, `twinkle`: the **whole layer** fades opacity 0.5 → 0.9 over
+  8s, `ease-in-out infinite alternate`. Stars don't twinkle on their own.
+- **Problem:** a 350×200 tile repeats about 4 times across and 5 times down
+  a laptop screen, so with the content out of the way you see an obvious
+  grid of the same 8 dots.
+- Theme lives in `components/ThemeProvider.tsx` as `data-theme` on `<html>`.
+  The header's `ThemeMenu` (in `components/Header.tsx`) is the icon + tray.
+
+## 3. Research
+
+### Decision: keep a pure-CSS layer, driven by custom properties
+
+Stars stay CSS `radial-gradient` dots (no canvas, no JS animation loop,
+rendered in the static HTML so there's no blank frame before hydration).
+Every value a slider changes is a CSS variable whose default is today's value:
+
+| Value | Written as | Default |
+|-------|-----------|---------|
+| Star radius | `calc(<r>px * var(--star-size))` | `--star-size: 1` |
+| Twinkle | `calc(8s / var(--star-speed))` | `--star-speed: 1` |
+| Twinkle keyframes 0.5 → 0.9 | `calc(0.5 * var(--star-brightness))` … | `--star-brightness: 1` |
+| Star colors | tone tokens `--star-tone-white / -blue / -orange` | today's three colors |
+| Glow | `filter: var(--star-glow, none)` | `none` |
+
+### 3a. Random, non-repeating layout
+
+**Technique: several tiled layers at coprime sizes, with seeded-random
+stars** (the "cicada principle"). Each layer is a tile of randomly placed
+dots. Because the tiles have different prime dimensions, the combined
+pattern only lines up again at their least common multiple: thousands of
+pixels in each direction, so no repeat shows on any screen. Within a single
+layer the stars are random, so there's no grid to spot.
+
+| Layer | Tile (px) | Stars | Twinkle phase |
+|-------|-----------|-------|---------------|
+| 1 | 1291 × 887 | 33 | 0s |
+| 2 | 1031 × 743 | 22 | −2.1s |
+| 3 | 1427 × 967 | 39 | −4.3s |
+| 4 | 1187 × 811 | 28 | −6.2s |
+
+- **Same density as today:** 1 star per 8,750 px² (8 stars per 350×200),
+  about 122 gradients in total.
+- **Same palette:** each star picks a tone at today's ratio (6 white : 1 blue :
+  1 orange). Radius is 1px or 2px (50/50 like today), with a rare 3px star
+  (3%). Alpha is random per star in 0.35–0.85 (today 0.4–0.8).
+- **Twinkle:** each layer runs today's 8s 0.5 → 0.9 fade, but at its own
+  phase, so different stars brighten at different moments instead of the whole
+  sky pulsing at once. That also replaces the separate "scatter" idea from the
+  first draft.
+- **Deterministic:** positions come from a seeded PRNG (mulberry32) at build
+  time, so every build and every visitor sees the same sky, and screenshots
+  and release notes stay stable. Changing the seed gives a new sky.
+- **Cost:** about 10 KB of gradient text per page before compression (≈3 KB
+  gzipped). Painted once and then only faded (opacity is GPU-composited),
+  the same rendering path as today.
+
+**Prototype result** (Chrome, 1156×1430 viewport, twinkle frozen): the
+current CSS shows an obvious 350×200 grid. The layered version with the table
+above reads as a random field. An earlier try with smaller tiles (~450–700 px)
+still showed faint bands, because a tile repeated inside the viewport, so
+**tiles must be larger than a typical laptop viewport.**
+
+Rejected options:
+
+- **Canvas:** fully random, but needs a JS loop, a frame of blank sky before
+  hydration, and a resize handler. Not worth it when CSS gets there.
+- **`box-shadow` star field** (1px element, hundreds of shadows over a fixed
+  2560×1600 area): no tiling at all, but about 4× the markup, and edges show on
+  very large screens.
+- **One big tile:** a single 1400px tile repeats visibly on 1440p+ screens.
+  Layering at coprime sizes is what removes the repeat.
+
+### 3b. Color (white → rainbow)
+
+Gradients reference **tone tokens** written as HSL components, and each star
+adds its own alpha: `hsl(var(--star-tone-white) / 0.62)` (as built in
+Phase 1). Rainbow therefore means redefining the three tokens as HSL
+triplets, with no `color-mix`: saturation and lightness move toward a vivid
+color and hue shifts, each scaled by `--star-color`, so at 0 every token is
+exactly its Phase 1 value.
+
+```css
+/* Phase 2. Per-layer hue offsets via :nth-child, like the generated layers. */
+.stars-bg > .star-layer:nth-child(2) { --layer-hue: 90deg; } /* 0, 90, 180, 270 */
+
+html[data-star-color] .star-layer {
+  --star-shift: calc((var(--star-hue) + var(--layer-hue)) * var(--star-color));
+  --star-tone-white: var(--star-shift) calc(100% * var(--star-color)) calc(100% - 35% * var(--star-color));
+  --star-tone-blue: calc(203.8deg + var(--star-shift)) calc(53.1% + 46.9% * var(--star-color)) 59%;
+  /* same shape for -orange */
+}
+```
+
+Four layer hues × three tones give 12 hues scattered at random, and a
+registered `@property --star-hue` slowly rotates them around the wheel.
+Because nothing uses `color-mix`, there's no browser-support fallback to
+maintain. `--layer-hue` is added in Phase 2, when it's first read.
+
+### 3c. Earlier finding (still applies)
+
+The first prototype rewrote today's rule with variables and pixel-diffed it
+against the original: **0 of 4,648 lit channels differed** at default
+settings, and keyframes, duration and live opacity matched. So the
+variable-driven approach itself adds no visual drift. Two details from that
+test carry over:
+
+- Rainbow overrides are only turned on (`html[data-star-color]`) when the
+  slider is above 0, so the default path never runs extra color math.
+- Lightning CSS (Tailwind 4's compiler) keeps `calc(var())`,
+  `hsl(var(…) / a)` and `@property` intact (confirmed again in the Phase 1
+  build output).
+
+**Support:** HSL with `calc()` and `var()` works in every current browser.
+`@property` is Baseline since mid-2024. Without it the hue doesn't rotate,
+but the rainbow still shows.
+
+## 4. Settings model
+
+Settings are defined in **one table**, and everything else is derived from
+it: slider UI, defaults, clamping, CSS variables, the "is default" check and
+the "is disco" check. Adding a fifth slider means adding one row.
+
+```ts
+// lib/starfieldModel.ts (client-safe, no React, no DOM)
+export const STAR_SETTINGS = [
+  { id: 'brightness', label: 'Brightness', cssVar: '--star-brightness', min: 1, max: 2,   step: 0.05, default: 1 },
+  { id: 'speed',      label: 'Twinkle',    cssVar: '--star-speed',      min: 1, max: 4,   step: 0.1,  default: 1 },
+  { id: 'size',       label: 'Size',       cssVar: '--star-size',       min: 1, max: 4,   step: 0.1,  default: 1 },
+  { id: 'color',      label: 'Color',      cssVar: '--star-color',      min: 0, max: 1,   step: 0.05, default: 0 },
+] as const
+```
+
+Exports from the model (all pure functions, easy to check):
+
+- `type StarSettings = Record<StarSettingId, number>`
+- `DEFAULT_STARS`: built from the table
+- `normalizeStars(raw: unknown): StarSettings`: clamps, fills gaps, drops
+  unknown keys (like `normalizeV2Me`)
+- `isDefaultStars(s)`, `isDisco(s)` (every setting at `max`)
+- `starCssVars(s): Record<string, string>`: the variables to set on `<html>`
+- `starAttributes(s): Record<string, boolean>`: `data-star-color` (color > 0),
+  `data-star-glow` (brightness > 1), `data-disco`
+
+Ranges start at today's value, because the sliders "change it away" from the
+current look. Speed max 4× means one fade every 2s, a long way below the 3
+flashes per second limit (section 7).
+
+## 5. Architecture
+
+Each module has one job. React state never touches CSS directly, and the CSS
+never knows about React.
+
+```
+lib/features.ts            FEATURES.starControls — the on/off switch
+lib/starfieldModel.ts      settings table + pure functions (section 4)
+data/starfield.json        star field config: seed, layer tiles, density, tone + size mix
+scripts/starfield/build-star-layers.js   `npm run stars`: seeded PRNG → app/starfield-layers.css
+lib/useStoredJson.ts       generic localStorage JSON hook (new, shared)
+lib/useStarfield.ts        [settings, setSetting, reset] for key 'starfield'
+components/starfield/
+  StarField.tsx            one div per layer in data/starfield.json (replaces the .stars-bg div in PageShell)
+  StarfieldEffects.tsx     applies vars/attributes to <html>; mounts DiscoBall
+  StarControls.tsx         ✨ header button + popover of sliders + Reset
+  ResetStarsButton.tsx     one reset action; used in header (Disco only), popover, DJ stand
+  DiscoBall.tsx            presentational: ball, string, light specks
+components/ui/
+  RangeSlider.tsx          label + <input type=range> + value; reusable
+  HeaderPopover.tsx        trigger + tray + outside-click/Escape (from ThemeMenu)
+app/starfield.css          layer rules, tone tokens, twinkle, rainbow, disco (imported by globals.css)
+```
+
+### Data flow
+
+```
+localStorage 'starfield' ──useStoredJson──▶ useStarfield ──▶ StarControls (sliders)
+                                                  │
+                                                  └──▶ StarfieldEffects ──▶ <html style="--star-*"
+                                                                              data-star-color data-disco>
+                                                                                   │
+                                                              app/starfield.css ◀──┘ (pure CSS reacts)
+```
+
+- **No new React context.** `useStarfield` reads through `lib/localStore.ts`
+  with `useSyncExternalStore`, so the header control and the effects component
+  stay in sync on their own, across tabs too, the same way `useLocalStorageChoice`
+  works.
+- **`StarfieldEffects`** is mounted once in `app/layout.tsx` inside
+  `ThemeProvider`. It applies settings only when
+  `FEATURES.starControls && theme === 'dark'`, and **removes every variable
+  and attribute** otherwise. It's the only code that writes to `<html>` for
+  this feature.
+- **`StarControls`** renders in the header next to `ThemeMenu` only when
+  `FEATURES.starControls && theme === 'dark'`. When the flag is off it returns
+  `null` and nothing is imported into the page beyond the flag check.
+- **Layout vs look:** `data/starfield.json` + `npm run stars` own *where*
+  stars are. The generator writes `app/starfield-layers.css`: one
+  `.star-layer-N` class per layer with its `background-image`,
+  `background-size`, `animation-delay` and `--layer-hue`. Its gradients only
+  reference tokens (`--star-r2`, `--star-tone-white`). `app/starfield.css`
+  owns *how* they look (tones, twinkle, size and brightness variables, later
+  rainbow and glow). Neither knows about settings or React state.
+- **Generated CSS, not inline styles (changed during Phase 1):** inline
+  `style` props would put ~10 KB of gradients in every page's HTML *and*
+  again in its RSC payload. A generated stylesheet is downloaded once and
+  cached. `npm run stars -- --check` fails if the file is stale.
+- **No client JS for the layout:** `StarField` is a server component that
+  renders a `.stars-bg` wrapper with one `.star-layer` per layer in
+  `data/starfield.json` (so the layer count lives in one place). Keeping the
+  `.stars-bg` class means the Xanga boxing selector needs no change.
+  Dark-only visibility stays in CSS. The nebula layer is unchanged.
+- **CSS split:** star rules move from `globals.css` to `app/starfield.css`
+  (imported at the same spot), so the feature's presentation lives in one
+  file.
+
+### DRY: shared pieces this creates or reuses
+
+| Need | Reuse / extract |
+|------|-----------------|
+| Popover with outside-click + Escape + focus return | **Extract** `HeaderPopover` from `ThemeMenu`; both menus use it |
+| Header icon button classes | **Extract** the repeated `w-9 h-9 … focus-visible:outline-accent` string to `buttonStyles.ts` (`headerIconButtonClass`), used by theme, stars and hamburger |
+| localStorage JSON + normalize | **Extract** `useStoredString(key)` (raw value) with `useStoredJson(key, normalize)` and `useLocalStorageChoice` built on it; `V2MePageWrapper` moves onto `useStoredJson` (callers fall back with `?? default`) |
+| Reduced motion | Reuse `usePrefersReducedMotion` |
+| Header height for the disco ball anchor | Reuse `--site-header-h`, which the header already publishes |
+| Slider rows | New `RangeSlider` primitive, mapped from `STAR_SETTINGS` (no per-slider JSX) |
+
+## 6. Disco mode
+
+- Sections 6a (ball), 6b (DJ stand) and 6c (one-click reset) below.
+
+### 6a. Mirror ball
+
+- **Trigger:** `isDisco(settings)`. `StarfieldEffects` sets `html[data-disco]`
+  and mounts `<DiscoBall />`. A `role="status"` line in the popover announces
+  "Disco mode on 🪩".
+- **Ball:** an inline SVG sphere with a grid of mirror facets (gradient
+  fills), hanging on a 1px string from `top: var(--site-header-h)`, centered.
+  Pure CSS animations: `disco-drop` (slides down with a small bounce over
+  ~1.2s), `disco-spin` (facet shimmer via a moving highlight, about 6s per
+  turn).
+- **Light specks:** a fixed, `pointer-events: none` layer of soft colored
+  dots (radial gradients) that slowly rotates around the ball, blended with
+  `mix-blend-mode: screen` so the content stays readable. It sits above the
+  stars and below the content (`z-index` between `.stars-bg` and `.container`).
+- **Exit:** when any slider drops below max, `data-disco` is removed. The
+  ball plays `disco-rise`, then unmounts on `animationend`.
+- **Never in the way:** `aria-hidden`, no pointer events, never covers the
+  header, hidden in print.
+
+### 6b. DJ stand (Phase 4)
+
+When Disco mode is on, an SVG **DJ stand** slides up from the bottom of the
+screen (pinned, centered) and slides away when Disco ends. It holds:
+
+1. **"Lights only" switch:** hides the page content so only the stars, the
+   disco ball and the header are left.
+2. **Embedded SoundCloud player:** plays a **Disco playlist**, separate from
+   Xanga's Vibe Tunes, using the same random-pick + track picker + shuffle
+   behavior as the Vibe Tunes applet.
+3. **Turntable art:** platters spin and a VU meter bounces while the music
+   plays (CSS animations, switched on by the widget's PLAY/PAUSE events).
+
+#### Look and layout
+
+- **Artwork:** an inline SVG deck (two platters, a mixer face, faders, LED
+  meter) drawn in the site palette (accent blue, accent orange). The working
+  controls are real HTML laid over slots in the art, not SVG shapes, so they
+  stay accessible and keyboard friendly. The iframe sits in the mixer's
+  "screen" slot.
+- **Position:** `position: fixed; bottom: 0`, centered,
+  `width: min(760px, 100vw − 32px)`, above the light specks and below the
+  header. While it's shown, `html[data-disco]` adds bottom padding equal to the
+  stand's height (`--dj-stand-h`, published like `--site-header-h`) so no
+  content is stuck behind it.
+- **Phones:** the platters are hidden and the stand shrinks to a bar holding
+  the player, track picker, shuffle and the switch.
+- **Motion:** `dj-rise` / `dj-drop` on enter and exit (none under reduced
+  motion), platters spin only while playing and not under reduced motion.
+
+#### "Lights only" switch
+
+- `role="switch"` with `aria-checked`, label "Lights only".
+- When on, `StarfieldEffects` sets `html[data-lights-only]` and makes the
+  page content and footer `inert`. CSS fades out the content column
+  (`[data-page-content]`, a new hook attribute on `PageShell`'s content
+  wrapper), the footer and Back to top. The stars and nebula live in
+  `PageShell` *outside* that wrapper, so they stay visible.
+- The header stays visible and usable (✨ and the theme menu still work), and
+  so does the stand, so there's always a way back.
+- **Not persisted.** It resets whenever Disco ends or the page reloads, so no
+  visitor ever lands on a blank site.
+
+#### Music: reuse the Vibe Tunes wiring
+
+Today the random-pick logic, embed URL builder and track type all live inside
+`MusicPlayerApplet.tsx`. Phase 4 starts by extracting them so the applet and
+the stand share one implementation:
+
+```
+data/music.json               { playlists: { vibe: {...tracks}, disco: {...tracks} } }
+lib/playlists.ts              MusicTrack type, getPlaylist(id), randomTrackIndex(), soundCloudEmbedSrc()
+lib/usePlaylist.ts            client pick after hydration, select(i), shuffle()  (from the applet's effect)
+components/music/
+  SoundCloudPlayer.tsx        iframe (allow="autoplay; encrypted-media"), autoPlay prop,
+                              onPlayingChange via the Widget API; remounts per track
+  TrackPicker.tsx             <select> + shuffle button (from the applet)
+components/xanga/applets/MusicPlayerApplet.tsx   thin: usePlaylist('vibe') + TrackPicker + SoundCloudPlayer
+components/starfield/DjStand.tsx                 art + usePlaylist('disco') + TrackPicker + SoundCloudPlayer + switch
+```
+
+- **One data owner:** `data/music.json` gains a `playlists` object (`vibe` =
+  today's tracks, `disco` = new ones) instead of a second music file
+  (AGENTS.md: don't invent parallel files). Update AGENTS.md and
+  `data/README.md` to match.
+- **Vibe Tunes behavior must not change:** same random pick per visit, same
+  picker, shuffle, height and "open on SoundCloud" link. Only its imports
+  change.
+- **Disco playlist:** you pick the tracks. Tracks that don't need DRM
+  (non-label uploads) are the most reliable for autoplay (see below).
+
+#### Autoplay: what's possible
+
+| Browser | Expected | Why |
+|---------|----------|-----|
+| Chrome / Edge / Firefox | Usually autoplays | Disco only starts after the visitor drags a slider, which counts as interacting with the page. Chrome lets a cross-origin iframe autoplay with sound when the page has been interacted with and the iframe has `allow="autoplay"`. |
+| Safari (macOS + iOS) | Often blocked | Safari wants the tap to be on the player itself and doesn't reliably pass the permission through to a cross-origin iframe. |
+
+**Research finding (2026-12-04):** in the app's built-in Chromium,
+`auto_play=true` plus a real slider click loaded the widget (READY fired)
+but never played. Even clicking the widget's own play button didn't play,
+so that browser can't play this DRM-encrypted label track at all. The test
+is **inconclusive**, and autoplay must be verified in real Chrome and Safari
+during Phase 4.
+
+**Design so it works either way:**
+
+1. Mount the player with `auto_play=true` *and* call `widget.play()` on
+   READY (SoundCloud Widget API).
+2. If no PLAY event arrives within ~2s, the stand shows a pulsing
+   **"▶ Drop the beat"** hint pointing at the player's own play button, which
+   always works because it's a direct tap on the iframe.
+3. Leaving Disco unmounts the player, so the music always stops with the party.
+
+**Widget API:** load `https://w.soundcloud.com/player/api.js` only when the
+stand mounts (never on normal page views). This needs `https://w.soundcloud.com`
+added to `script-src` in the CSP in `app/layout.tsx` (`frame-src` already
+allows it).
+
+**Accessibility:** audio that starts on its own must be easy to stop (WCAG
+1.4.2). The widget's pause button is always visible, and exiting Disco stops
+it. Autoplay only happens after the visitor has deliberately maxed all four
+sliders.
+
+#### Gate
+
+A second flag, `FEATURES.djStand`, which only applies when
+`FEATURES.starControls` is on. You can keep the ball and lights but turn off
+audio (or the whole stand) without touching the rest.
+
+### 6c. "Put it all away": one-click reset
+
+A single button returns the site to normal: default stars, no ball, no
+stand, music off, content back.
+
+**One action, everything else follows.** The button calls `useStarfield`'s
+`reset()`, which writes `DEFAULT_STARS` (and clears the saved key). Nothing
+else needs its own "off" code, because every effect is already derived from
+the settings:
+
+| Effect | Why it goes away |
+|--------|------------------|
+| Star look | Default settings mean no CSS variables differ and no `data-star-*` attributes are set |
+| Mirror ball | `isDisco()` is false, so `data-disco` is removed and the ball plays `disco-rise` and unmounts |
+| DJ stand + music | The stand unmounts with Disco, and unmounting the iframe stops the audio |
+| Lights only | It belongs to the Disco session and isn't saved, so it clears when Disco ends and content returns |
+| Other tabs | The storage write notifies every tab (same `localStore` path), so they reset too |
+
+There's no separate "stop music" or "show content" code path to keep in sync.
+If a later phase adds another effect, it only needs to derive from the
+settings to be covered by reset.
+
+**Where the button lives (one component, `ResetStarsButton`, used in
+three places):**
+
+1. **Header, during Disco only:** a power-off icon button appears right next
+   to ✨ ("End disco and reset stars"), so it's one click with no menu to
+   open. Shown only while `isDisco` or Lights only is on, so the header
+   isn't crowded the rest of the time.
+2. **✨ popover:** "Reset to defaults" at the bottom, always shown and
+   disabled when already at defaults.
+3. **DJ stand:** "Party's over" on the mixer face, next to the Lights only
+   switch.
+
+**Behavior details**
+
+- Focus: after reset from the header or stand, focus moves to the ✨ button
+  (the stand and header button are about to disappear). From the popover,
+  focus stays in the popover.
+- Announced through the popover's `role="status"`: "Stars reset. Disco off."
+- Under reduced motion the ball and stand disappear instantly instead of
+  animating out.
+- No confirmation dialog: the reset is cheap to redo (four sliders) and
+  should be instant when it's needed.
+
+## 7. Accessibility and safety
+
+- **Flashing:** no element changes brightness more than 3 times per second
+  (WCAG 2.3.1). Fastest twinkle is a 2s fade, the disco specks move smoothly
+  and never strobe, and the hue cycle is ≥ 5s.
+- **Reduced motion** (`prefers-reduced-motion: reduce`): stars stay still
+  at their brightness, size and color still apply, the hue doesn't rotate,
+  and the disco ball appears in place without dropping or spinning. Handled
+  in CSS (`@media`), with `usePrefersReducedMotion` only for the
+  drop/rise unmount timing.
+- **Controls:** each slider is a labeled native `<input type="range">` with
+  a visible value (`aria-valuetext` like "2×"). Keyboard: Tab into the
+  popover, arrows adjust, Escape closes and returns focus to the ✨ button.
+  "Reset to defaults" restores defaults (section 6c).
+- **Button label:** "Star settings" (`aria-haspopup="dialog"`,
+  `aria-expanded`). The popover is a small non-modal dialog, not a menu,
+  because it holds sliders.
+- **Contrast:** the content layer is unchanged. Specks use `screen` blending
+  at low alpha. The UX review checks every page with disco on.
+
+## 8. Feature gate
+
+```ts
+// lib/features.ts
+/** Site-wide feature switches. Static export: changing one needs a deploy. */
+export const FEATURES = {
+  /** ✨ star controls + Disco mode in the dark theme. Off = default random star field, no controls. */
+  starControls: true,
+  /** DJ stand (Lights only + Disco playlist) in Disco mode. Needs starControls. */
+  djStand: true,
+} as const
+```
+
+- **Off** means: no button, `StarfieldEffects` renders nothing and writes
+  nothing, and saved settings in visitors' browsers are ignored (not
+  deleted, so turning it back on restores them).
+- **Why a constant and not an env var:** the site is a static export to
+  GitHub Pages, so any switch is read at build time anyway. A constant is
+  visible in code review and needs no CI secret. Turning it off is a one-line
+  PR to `sandbox` → promotion to `main` (a few minutes).
+- `FEATURES` gives later toggles (Xanga extras, experiments) a home instead
+  of more one-off constants.
+
+## 9. Build plan
+
+Each phase is one PR to `sandbox` and leaves the site shippable.
+
+### Phase 1: random star field + groundwork (one visible change: no more grid)
+
+1. ✅ `data/starfield.json` + `npm run stars` → `app/starfield-layers.css`,
+   `StarField` swapped into `PageShell`. Star CSS moved to `app/starfield.css`,
+   written with variables and tone tokens at today's defaults (section 3).
+   Stars now hold still under reduced motion.
+2. ↪ Moved to Phase 2: `lib/features.ts` and `lib/starfieldModel.ts`. Phase 1
+   has nothing to gate or configure yet, so adding them now would be unused
+   code.
+3. ✅ Extract `HeaderPopover`, `headerIconButtonClass` and `useStoredJson`, and
+   move `ThemeMenu` and `V2MePageWrapper` onto them (refactor only, same
+   behavior).
+
+### Phase 2: star controls
+
+4b. `lib/features.ts` (`starControls`) and `lib/starfieldModel.ts` (moved
+    from Phase 1).
+5. `lib/useStarfield.ts`, `components/ui/RangeSlider.tsx`.
+6. `StarfieldEffects` (vars + attributes, dark only) mounted in `app/layout.tsx`.
+7. `StarControls` in the header beside `ThemeMenu`, rendered from
+   `STAR_SETTINGS`.
+8. Glow for brightness above 1.
+9. Turn the flag on: `starControls: true`.
+
+### Phase 3: Disco mode
+
+10. `DiscoBall` + disco CSS (drop, spin, specks, rise, reduced motion, print).
+11. Status announcement in the popover.
+11b. `ResetStarsButton` in the header (Disco only) and popover (section 6c).
+     It ships with Disco, so there's always a one-click way out from day one.
+
+### Phase 4: DJ stand
+
+12. Extract the music pieces (`lib/playlists.ts`, `lib/usePlaylist.ts`,
+    `SoundCloudPlayer`, `TrackPicker`). Move `data/music.json` to
+    `playlists.vibe` and put the Vibe Tunes applet on the shared pieces
+    (refactor only: the applet behaves the same).
+13. Add `playlists.disco` (your track list), `FEATURES.djStand`, and the CSP
+    `script-src` entry for the Widget API.
+14. `DjStand` (SVG art + player + picker + shuffle), mounted by
+    `StarfieldEffects` with the ball. Publish `--dj-stand-h`.
+15. "Lights only": the `data-page-content` hook in `PageShell`, the
+    `data-lights-only` CSS, and `inert` on content + footer.
+15b. Add `ResetStarsButton` ("Party's over") to the stand.
+16. Autoplay with the "Drop the beat" fallback. Verify in real Chrome,
+    Safari macOS and iOS Safari, and record the results here.
+
+### Verification (each phase)
+
+- `npm run build` (required gate) and `npm run lint`.
+- Star field: no visible repeat at the four desktop sizes above with the
+  twinkle frozen; same density, palette and twinkle range as before (side by
+  side with the old rule); two builds produce identical HTML (seeded).
+- Paint cost: Chrome Performance panel on the home page, dark theme, shows
+  no ongoing repaints of the star layers (only opacity changes).
+- In the browser: dark / light / Xanga (control only in dark), each slider
+  min→max, Reset, reload keeps the settings, two tabs stay in sync, flag off
+  shows today's site, phone width (header fits: theme + ✨ + hamburger),
+  reduced motion, keyboard only.
+- Phase 4: Vibe Tunes in Xanga unchanged (random pick, picker, shuffle);
+  the stand never covers content; Lights only hides content but not the header
+  or stand, and Tab can't reach hidden content; exiting Disco stops the
+  music and restores content; autoplay or the fallback works in each browser
+  listed in step 16.
+- Reset (Phase 3+): one click from max settings + Lights only + music
+  playing returns to defaults, stops audio, restores content, removes the
+  header reset button, and resets a second open tab.
+- Before each PR: `code-standards-reviewer` and `ux-design-reviewer`
+  subagents (AGENTS.md hard gate). Report findings fixed or deferred in the PR body.
+
+## 10. Risks and open questions
+
+| Item | Notes / proposal |
+|------|------------------|
+| Brief default-star flash on load for visitors with custom settings | Same as theme today (applied after hydration). Optional: a tiny inline pre-paint script in `app/layout.tsx` (CSP already allows inline scripts) that reads `starfield` and sets the variables before first paint. Recommend: skip at first, add if noticeable. |
+| Disco trigger is hidden | That's the fun. Optional hint: the ✨ icon glows a little when three of four sliders are at max. |
+| ✨ icon | Use an inline SVG sparkle (matching `ThemeIcon` style), not an emoji, so it uses `currentColor` and matches the toggle. |
+| Header width on phones | One more 36px button. Check at 320px. |
+| Star field is new for everyone | Phase 1 changes the default sky (by design: the grid goes away). Size, palette and twinkle stay in today's range, so it reads as the same site. Pick the seed by eye. |
+| Music autoplay on Safari | Expect to need the fallback (one tap on the player). Fine for a party mode. |
+| Track availability | SoundCloud tracks can be removed or region-locked. The player shows SoundCloud's own error, and Shuffle moves on. Same risk Vibe Tunes has today. |
+| Sound at work | Autoplay only after all four sliders are maxed, which is a deliberate act, and `FEATURES.djStand` turns audio off site-wide. |
+| Release notes | New feature shows up via `npm run releases` at deploy (no hand edits). |

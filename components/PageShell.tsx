@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { StarField } from '@/components/starfield/StarField'
 
 interface PageShellProps {
   children: ReactNode
@@ -10,7 +11,7 @@ interface PageShellProps {
 export function PageShell({ children }: PageShellProps) {
   return (
     <>
-      <div className="stars-bg" aria-hidden="true" />
+      <StarField />
       <div className="nebula-bg" aria-hidden="true" />
 
       {/* pb keeps the last card or line of text clear of the footer on every page. */}
