@@ -1,6 +1,6 @@
 # Spec: Star controls and Disco mode (dark theme)
 
-Status: **Phases 1–3 implemented** (random star field; ✨ star controls; Disco mode) · Phase 4 proposed · Date: 2026-12-04 · Owner: Tom Bohn
+Status: **Phases 1–3 implemented** (random star field; ✨ star controls with presets; Disco mode) · Phase 4 proposed · Date: 2026-12-04 · Owner: Tom Bohn
 
 ## 1. Goal
 
@@ -214,6 +214,30 @@ extra 420 `<i></i>` elements add about 3 KB of HTML per page (a few bytes gzippe
 every slider one step below max, or four maxed and one left alone, so the
 party needs a deliberate push but not every slider pinned.
 
+### 4a. Presets
+
+The popover opens with three one-click looks (`STAR_PRESETS` in
+`lib/starfieldModel.ts`), shown as a `SegmentedControl` above the sliders.
+Each slider moves toward max at its own pace, never in lockstep:
+
+| Preset | Brightness | Twinkle speed | Star count | Star size | Color | Intensity |
+|--------|-----------|---------------|------------|-----------|-------|-----------|
+| **Default**: a light business touch | 1× | 1× | 1× | 1× | 0% | 7% |
+| **Medium**: clearly noticeable | 1.25× | 2× | 1.25× | 2× | 40% | 36% |
+| **High**: as much as stays under Disco | 1.75× | 3.5× | 1.75× | 3× | 80% | 78% |
+
+**High's rule:** under the threshold, but maxing any one slider tips it into
+Disco. Disco needs the five slider shares (each 0–1) to sum to 4. High sums
+to 3.88, and no slider in it is past 0.83 of its range, so maxing any one
+adds at least 0.17. Both hold only if every share is at most (sum − 3), which
+forces the sum to at least 3.75. Changing a preset or the threshold means
+re-checking this.
+
+The preset the sliders match is shown pressed; moving a slider off it
+presses none. Default clears the saved settings (same as reset); the others
+save their values. Announced: "Stars set to Medium." (plus "Disco mode off."
+when leaving Disco), or the reset messages for Default.
+
 ## 5. Architecture
 
 Each module has one job. React state never touches CSS directly, and the CSS
@@ -229,8 +253,8 @@ lib/useStarfield.ts        [settings, setSetting, reset] for key 'starfield'
 components/starfield/
   StarField.tsx            one div per layer in data/starfield.json (replaces the .stars-bg div in PageShell)
   StarfieldEffects.tsx     applies vars/attributes to <html>; mounts DiscoBall
-  StarControls.tsx         ✨ header button + popover of sliders + Reset
-  ResetStarsButton.tsx     one reset action; used in header (Disco only), popover, DJ stand
+  StarControls.tsx         ✨ header button + popover: presets, then sliders
+  ResetStarsButton.tsx     header power button (Disco only); the DJ stand will reuse it
   DiscoBall.tsx            presentational: ball, string, beams
 components/ui/
   RangeSlider.tsx          label + <input type=range> + value; reusable
@@ -483,15 +507,15 @@ There's no separate "stop music" or "show content" code path to keep in sync.
 If a later phase adds another effect, it only needs to derive from the
 settings to be covered by reset.
 
-**Where the button lives (one component, `ResetStarsButton`, used in
-three places):**
+**Where it lives (`ResetStarsButton` in the header and on the stand, and
+the Default preset in the popover):**
 
 1. **Header, during Disco only:** a power-off icon button appears right next
    to ✨ ("End disco and reset stars"), so it's one click with no menu to
    open. Shown only while `isDisco` or Lights only is on, so the header
    isn't crowded the rest of the time.
-2. **✨ popover:** "Reset to defaults" at the bottom, always shown and
-   disabled when already at defaults.
+2. **✨ popover:** the **Default** preset (section 4a), pressed when already
+   at defaults. It replaced a separate "Reset to defaults" button.
 3. **DJ stand:** "Party's over" on the mixer face, next to the Lights only
    switch.
 
@@ -522,7 +546,8 @@ three places):**
 - **Controls:** each slider is a labeled native `<input type="range">` with
   a visible value (`aria-valuetext` like "2×"). Keyboard: Tab into the
   popover, arrows adjust, Escape closes and returns focus to the ✨ button.
-  "Reset to defaults" restores defaults (section 6c).
+  The Default / Medium / High presets above them set every slider at once
+  (section 4a); Default restores defaults (section 6c).
 - **Button label:** "Star settings" (`aria-haspopup="dialog"`,
   `aria-expanded`). The popover is a small non-modal dialog, not a menu,
   because it holds sliders.

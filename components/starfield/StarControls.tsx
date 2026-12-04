@@ -3,8 +3,18 @@
 import { useState } from 'react'
 import { HeaderPopover } from '@/components/ui/HeaderPopover'
 import { RangeSlider } from '@/components/ui/RangeSlider'
+import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { SparklesIcon } from '@/components/ui/icons'
-import { STAR_SETTINGS, formatStarSetting, isDisco, type StarSettingId } from '@/lib/starfieldModel'
+import {
+  STAR_PRESETS,
+  STAR_SETTINGS,
+  formatStarSetting,
+  isDisco,
+  matchingPreset,
+  type StarPresetId,
+  type StarSettingId,
+  type StarSettings,
+} from '@/lib/starfieldModel'
 import { ResetStarsButton } from './ResetStarsButton'
 import { useStarControls } from './useStarControls'
 
@@ -19,26 +29,39 @@ const MESSAGES = {
   discoOff: 'Disco mode off.',
   reset: 'Stars reset.',
   resetDisco: 'Stars reset. Disco off.',
+  preset: (label: string) => `Stars set to ${label}.`,
 } as const
 
+const PRESET_OPTIONS = STAR_PRESETS.map(({ id, label }) => ({ id, label }))
+
 /**
- * ✨ header button (dark theme only) opening the star sliders, one per row
- * of STAR_SETTINGS, plus Reset. During Disco a power button beside it ends
+ * ✨ header button (dark theme only) opening the star presets (Default /
+ * Medium / High, STAR_PRESETS) and the sliders, one per row of
+ * STAR_SETTINGS, for fine-tuning. During Disco a power button beside it ends
  * the party in one click. The sliders write settings; StarfieldEffects
  * applies them. The `.star-controls` wrapper is hidden by CSS outside the dark
  * theme, so the buttons never flash in light or Xanga before hydration.
  */
 export function StarControls() {
-  const { enabled, disco, settings, setSetting } = useStarControls()
+  const { enabled, disco, settings, setSetting, setAll } = useStarControls()
   const [announcement, setAnnouncement] = useState('')
   if (!enabled) return null
 
-  const change = (id: StarSettingId, value: number) => {
-    const nextDisco = isDisco({ ...settings, [id]: value })
+  const announceDiscoChange = (next: StarSettings) => {
+    const nextDisco = isDisco(next)
     if (nextDisco !== disco) setAnnouncement(nextDisco ? MESSAGES.discoOn : MESSAGES.discoOff)
+  }
+  const change = (id: StarSettingId, value: number) => {
+    announceDiscoChange({ ...settings, [id]: value })
     setSetting(id, value)
   }
   const announceReset = () => setAnnouncement(disco ? MESSAGES.resetDisco : MESSAGES.reset)
+  const choosePreset = (id: StarPresetId) => {
+    const preset = STAR_PRESETS.find((p) => p.id === id)!
+    if (id === 'default') announceReset()
+    else setAnnouncement(`${MESSAGES.preset(preset.label)}${disco ? ` ${MESSAGES.discoOff}` : ''}`)
+    setAll(preset.settings)
+  }
 
   return (
     <div className="star-controls">
@@ -47,7 +70,6 @@ export function StarControls() {
       </span>
       {disco && (
         <ResetStarsButton
-          variant="icon"
           onReset={() => {
             announceReset()
             document.getElementById(TRIGGER_ID)?.focus()
@@ -68,6 +90,13 @@ export function StarControls() {
               <p className="text-accent">Stars</p>
               {disco && <p className="text-accent-orange">{DISCO_LABEL}</p>}
             </div>
+            <SegmentedControl
+              options={PRESET_OPTIONS}
+              value={matchingPreset(settings)?.id ?? null}
+              onChange={choosePreset}
+              ariaLabel="Star presets"
+              className="w-full [&>button]:flex-1"
+            />
             {STAR_SETTINGS.map((setting) => (
               <RangeSlider
                 key={setting.id}
@@ -80,7 +109,6 @@ export function StarControls() {
                 onChange={(value) => change(setting.id, value)}
               />
             ))}
-            <ResetStarsButton variant="full" onReset={announceReset} />
           </div>
         )}
       </HeaderPopover>

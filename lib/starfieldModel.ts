@@ -66,6 +66,26 @@ export const DISCO_THRESHOLD = 0.8
 /** Disco mode: the sliders together at DISCO_THRESHOLD or more (a tiny tolerance absorbs float noise). */
 export const isDisco = (settings: StarSettings) => starIntensity(settings) >= DISCO_THRESHOLD - 1e-9
 
+/**
+ * One-click looks, each a step further toward max: Default (a light
+ * business touch), Medium (clearly noticeable) and High (as much as stays
+ * under Disco). Sliders move at their own pace, not in lockstep. High sits
+ * just under DISCO_THRESHOLD, and no slider in it is past 83% of its range,
+ * so maxing any one of them tips it into Disco (spec section 4a).
+ */
+export const STAR_PRESETS = [
+  { id: 'default', label: 'Default', settings: DEFAULT_STARS },
+  { id: 'medium', label: 'Medium', settings: { brightness: 1.25, speed: 2, count: 1.25, size: 2, color: 0.4 } },
+  { id: 'high', label: 'High', settings: { brightness: 1.75, speed: 3.5, count: 1.75, size: 3, color: 0.8 } },
+] as const satisfies readonly { id: string; label: string; settings: StarSettings }[]
+
+export type StarPreset = (typeof STAR_PRESETS)[number]
+export type StarPresetId = StarPreset['id']
+
+/** The preset the settings match exactly, or null once a slider has moved off it. */
+export const matchingPreset = (settings: StarSettings): StarPreset | null =>
+  STAR_PRESETS.find((preset) => STAR_SETTINGS.every((s) => preset.settings[s.id] === settings[s.id])) ?? null
+
 /** CSS custom properties for <html>, e.g. { '--star-size': '2' }. */
 export const starCssVars = (settings: StarSettings): Record<string, string> =>
   Object.fromEntries(STAR_SETTINGS.map((s) => [s.cssVar, String(settings[s.id])]))
