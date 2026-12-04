@@ -35,11 +35,15 @@ function Shot({ src, label, caption }: { src: string | null; label: string; capt
 
 /**
  * The site before and after a release, from `npm run releases:shots`, all in
- * dark mode except Xanga-mode shots: collapsed by default (a row like "Pull
- * requests"), then one shot at a time, new page types first, then biggest
- * change. Shots are main pages, a sample blog post and project page, Xanga
- * mode when the release touches it, and configured view toggles. Only new
- * pages and pages that changed by 5% or more are listed.
+ * dark mode except Xanga-mode shots. Every card follows the same pattern
+ * (spec: "Screenshot display rules"), whether its pages are all new, some
+ * new, or none:
+ * - one collapsed row, "Before & after (N pages[, K new])";
+ * - a page button for every shot, even a single one; new pages' buttons are
+ *   tagged "new"; new pages first, then biggest change;
+ * - Before | After side by side; a new page's Before is the dashed
+ *   "Didn't exist yet" box.
+ * Only new pages and pages that changed by 5% or more are listed.
  */
 export function BeforeAfter({ shots }: { shots: ReleaseScreenshot[] }) {
   const [open, setOpen] = useState(false)
@@ -47,12 +51,10 @@ export function BeforeAfter({ shots }: { shots: ReleaseScreenshot[] }) {
   const shot = shots[pick] ?? shots[0]
   if (!shot) return null
   const added = shots.filter((s) => s.new).length
-  // A first release (the launch): nothing to compare against, so just the pages.
-  const allNew = added === shots.length
   const count = `${shots.length} page${shots.length === 1 ? '' : 's'}`
   return (
     <CollapsiblePanel
-      title={allNew ? `Screenshots (${count}, all new)` : `Before & after (${count}${added ? `, ${added} new` : ''})`}
+      title={`Before & after (${count}${added ? `, ${added} new` : ''})`}
       isExpanded={open}
       onToggle={() => setOpen((v) => !v)}
       headingLevel={5}
@@ -67,34 +69,26 @@ export function BeforeAfter({ shots }: { shots: ReleaseScreenshot[] }) {
             <span className="font-semibold text-text-primary">{shot.label}</span>:{' '}
             {shot.new ? 'new in this release' : `${percent(shot.change)} of the page changed`}
           </p>
-          {shots.length > 1 && (
-            <div role="group" aria-label="Page" className="flex flex-wrap gap-0.5 rounded-md border border-border bg-bg-secondary p-0.5">
-              {shots.map((s, i) => (
-                <button
-                  key={s.after}
-                  type="button"
-                  aria-pressed={i === pick}
-                  onClick={() => setPick(i)}
-                  className={`rounded px-2 py-0.5 text-[0.7rem] font-semibold transition-colors ${
-                    i === pick ? 'bg-accent-orange/15 text-accent-orange' : 'text-text-secondary hover:text-accent-orange'
-                  }`}
-                >
-                  {s.label}
-                  {s.new && !allNew && <span className="ml-1 font-mono text-[0.6rem] uppercase text-accent">new</span>}
-                </button>
-              ))}
-            </div>
-          )}
+          <div role="group" aria-label="Page" className="flex flex-wrap gap-0.5 rounded-md border border-border bg-bg-secondary p-0.5">
+            {shots.map((s, i) => (
+              <button
+                key={s.after}
+                type="button"
+                aria-pressed={i === pick}
+                onClick={() => setPick(i)}
+                className={`rounded px-2 py-0.5 text-[0.7rem] font-semibold transition-colors ${
+                  i === pick ? 'bg-accent-orange/15 text-accent-orange' : 'text-text-secondary hover:text-accent-orange'
+                }`}
+              >
+                {s.label}
+                {s.new && <span className="ml-1 font-mono text-[0.6rem] uppercase text-accent">new</span>}
+              </button>
+            ))}
+          </div>
         </div>
         <div className="grid grid-cols-2 gap-2">
-          {allNew ? (
-            <Shot src={shot.after} label={shot.label} caption="New" />
-          ) : (
-            <>
-              <Shot src={shot.before} label={shot.label} caption="Before" />
-              <Shot src={shot.after} label={shot.label} caption="After" />
-            </>
-          )}
+          <Shot src={shot.new ? null : shot.before} label={shot.label} caption="Before" />
+          <Shot src={shot.after} label={shot.label} caption="After" />
         </div>
       </div>
     </CollapsiblePanel>
