@@ -1,5 +1,5 @@
 /*
-  Disco mode's DJ stand (components/starfield/DjStand.tsx) and Show text.
+  Disco mode's DJ stand (components/starfield/DjStand.tsx) and Hide text.
   Spec: docs/specs/star-controls.md (section 6b).
 
   Layering: ball (z 5) < page content (z 10) < Back to top (z 40) < stand
@@ -144,15 +144,36 @@ html[data-disco] [data-back-to-top] {
 }
 
 /* Party lights panel: one LED button per light. */
+/* Lights tray: a bank of LED buttons, four to a row on desktop, with free
+   slots for more. */
 .dj-lights {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.dj-light-bank {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
   gap: 6px;
 }
 
+/* Right deck column: turntable, then Party's over in the bottom-right corner. */
+.dj-side {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.dj-side > .dj-deck {
+  margin-block: auto;
+}
+
 .dj-lights-label {
-  margin-right: 2px;
+  line-height: 28px;
   font-family: var(--font-mono, ui-monospace, monospace);
   font-size: 0.65rem;
   font-weight: 700;
@@ -163,10 +184,12 @@ html[data-disco] [data-back-to-top] {
 
 .dj-light-button {
   display: inline-flex;
+  justify-content: center;
+  white-space: nowrap;
   align-items: center;
   gap: 6px;
   height: 28px;
-  padding: 0 10px;
+  padding: 0 8px;
   border: 1px solid hsl(0 0% 100% / 0.14);
   border-radius: 6px;
   background: linear-gradient(hsl(0 0% 100% / 0.08), hsl(0 0% 0% / 0.25));
@@ -204,46 +227,7 @@ html[data-disco] [data-back-to-top] {
   box-shadow: 0 0 6px var(--accent-orange, #fc7d0b);
 }
 
-/* Show text switch */
-.dj-switch {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  border-radius: 999px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: hsl(0 0% 100% / 0.9);
-}
-
-.dj-switch-track {
-  position: relative;
-  width: 34px;
-  height: 20px;
-  border-radius: 999px;
-  background: hsl(0 0% 100% / 0.15);
-  transition: background-color 0.2s;
-}
-
-.dj-switch-thumb {
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: #fff;
-  transition: translate 0.2s;
-}
-
-.dj-switch[aria-checked="true"] .dj-switch-track {
-  background: var(--accent-orange, #fc7d0b);
-}
-
-.dj-switch[aria-checked="true"] .dj-switch-thumb {
-  translate: 14px 0;
-}
-
-/* Show text off: the page fades away, leaving the stars, nebula, party
+/* Hide text: the page fades away, leaving the stars, nebula, party
    lights, ball, header and stand. StarfieldEffects also makes the hidden
    parts inert. */
 [data-page-content],

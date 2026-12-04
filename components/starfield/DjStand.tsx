@@ -18,7 +18,7 @@ const PLAYER_HEIGHT = 120
 /** How long to wait for the music to start before suggesting the player's own play button. */
 const AUTOPLAY_GRACE_MS = 2500
 
-const CONTROL_CLASS = `h-8 rounded border border-white/15 bg-black/40 text-xs text-white/90 ${focusRingClass}`
+const CONTROL_CLASS = `h-8 rounded-lg border border-white/15 bg-black/40 text-xs text-white/90 ${focusRingClass}`
 
 /** Groove radii on the record: fine rings, with wider gaps between "tracks". */
 const GROOVES = Array.from({ length: 22 }, (_, i) => 23 + i * 1.45)
@@ -109,6 +109,32 @@ function Turntable({ tone }: { tone: 'blue' | 'orange' }) {
 }
 
 /** LED meter beside the player: bars bounce while the music plays (CSS). */
+interface LightButtonProps {
+  label: string
+  /** A toggle's state (aria-pressed); leave out for an action button. */
+  pressed?: boolean
+  /** An action that's done: LED lit, button disabled. */
+  lit?: boolean
+  onClick?: () => void
+}
+
+/** One LED button in the Lights tray: a toggle (`pressed`) or an action (`lit` once done). */
+function LightButton({ label, pressed, lit, onClick }: LightButtonProps) {
+  return (
+    <button
+      type="button"
+      aria-pressed={pressed}
+      aria-disabled={lit || undefined}
+      data-on={lit || undefined}
+      onClick={onClick}
+      className={`dj-light-button ${focusRingClass}`}
+    >
+      <span className="dj-light-led" aria-hidden="true" />
+      {label}
+    </button>
+  )
+}
+
 function VuMeter() {
   return (
     <div className="dj-vu" aria-hidden="true">
@@ -129,8 +155,8 @@ interface DjStandProps {
  * Disco mode's DJ stand (spec section 6b): slides up from the bottom while
  * Disco is on, with the Disco playlist (it tries to start playing; if the
  * browser blocks that, a hint points at the player's play button), the
- * party lights panel, a Show text switch (off leaves only the sky), Max
- * stars and "Party's over". Leaving Disco unmounts the deck, which stops the
+ * Lights tray (party lights, Max stars, and Hide text, which leaves only the
+ * sky) and "Party's over" in the bottom-right corner. Leaving Disco unmounts the deck, which stops the
  * music.
  * Look: app/dj-stand.css.
  */
@@ -210,55 +236,35 @@ function Deck({
             </p>
           </>
         )}
-        <div role="group" aria-label="Party lights" className="dj-lights">
+        <div role="group" aria-label="Lights" className="dj-lights">
           <span className="dj-lights-label" aria-hidden="true">
             Lights
           </span>
-          {PARTY_LIGHTS.map((light) => {
-            const on = party.lights.includes(light.id)
-            return (
-              <button
+          <div className="dj-light-bank">
+            {PARTY_LIGHTS.map((light) => (
+              <LightButton
                 key={light.id}
-                type="button"
-                aria-pressed={on}
+                label={light.label}
+                pressed={party.lights.includes(light.id)}
                 onClick={() => onPartyChange(toggleLight(party, light.id))}
-                className={`dj-light-button ${focusRingClass}`}
-              >
-                <span className="dj-light-led" aria-hidden="true" />
-                {light.label}
-              </button>
-            )
-          })}
-          {/* An action, not a toggle: its LED stays lit while every slider is maxed. */}
-          <button
-            type="button"
-            onClick={maxed ? undefined : () => setAll(MAX_STARS)}
-            aria-disabled={maxed}
-            data-on={maxed || undefined}
-            className={`dj-light-button ${focusRingClass}`}
-          >
-            <span className="dj-light-led" aria-hidden="true" />
-            Max stars
-          </button>
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-          <button
-            type="button"
-            role="switch"
-            aria-checked={party.showText}
-            onClick={() => onPartyChange({ ...party, showText: !party.showText })}
-            className={`dj-switch ${focusRingClass}`}
-          >
-            <span className="dj-switch-track" aria-hidden="true">
-              <span className="dj-switch-thumb" />
-            </span>
-            Show text
-          </button>
-          <ResetStarsButton variant="stand" />
+              />
+            ))}
+            {/* An action, not a toggle: its LED stays lit while every slider is maxed. */}
+            <LightButton label="Max stars" lit={maxed} onClick={maxed ? undefined : () => setAll(MAX_STARS)} />
+            <LightButton
+              label="Hide text"
+              pressed={party.hideText}
+              onClick={() => onPartyChange({ ...party, hideText: !party.hideText })}
+            />
+          </div>
         </div>
       </div>
 
-      <Turntable tone="orange" />
+      {/* The right deck, with the way out in the stand's bottom-right corner. */}
+      <div className="dj-side">
+        <Turntable tone="orange" />
+        <ResetStarsButton variant="stand" />
+      </div>
     </aside>
   )
 }

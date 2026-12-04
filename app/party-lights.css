@@ -4,7 +4,7 @@
   (section 6b).
 
   Layering: stars (z 1) < party lights (z 3) < ball (z 5) < content (z 10),
-  so the lights play behind the page and fill the sky when Show text is off.
+  so the lights play behind the page and fill the sky when Hide text is on.
   Safety: everything moves slowly and nothing flashes (no light changes
   brightness more than about once a second, WCAG 2.3.1). Under reduced
   motion it all holds still.

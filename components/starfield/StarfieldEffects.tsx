@@ -10,7 +10,7 @@ import { PARTY_OFF } from './party'
 import { PartyLights } from './PartyLights'
 import { useStarControls } from './useStarControls'
 
-/** What turning Show text off hides and makes inert: the page content column, the footer and Back to top. */
+/** What Hide text hides and makes inert: the page content column, the footer and Back to top. */
 const TEXT_TARGETS = '[data-page-content], body footer, [data-back-to-top]'
 
 /**
@@ -19,7 +19,7 @@ const TEXT_TARGETS = '[data-page-content], body footer, [data-back-to-top]'
  * these: while star controls are enabled and the settings differ from the
  * defaults. Everything is removed otherwise. Also runs Disco mode (only in
  * the dark theme, so leaving it skips the exits): the mirror ball, the DJ
- * stand and its party state (Show text, party lights), which isn't saved and
+ * stand and its party state (party lights, Hide text), which isn't saved and
  * resets whenever Disco ends.
  */
 export function StarfieldEffects() {
@@ -52,9 +52,9 @@ export function StarfieldEffects() {
     return () => document.documentElement.removeAttribute('data-disco')
   }, [stand])
 
-  // Show text off: fade the page out and take it out of the tab order. Re-run
+  // Hide text: fade the page out and take it out of the tab order. Re-run
   // per page, since navigating swaps the content column.
-  const textHidden = !party.showText
+  const textHidden = party.hideText
   useEffect(() => {
     if (!textHidden) return
     const root = document.documentElement
