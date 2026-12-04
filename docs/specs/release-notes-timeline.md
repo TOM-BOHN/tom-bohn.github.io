@@ -1,6 +1,6 @@
 # Spec: Release Notes timeline (`/releases/`)
 
-Status: **Phase 1 implemented** (`npm run releases`) · Date: 2026-12-03 · Owner: Tom Bohn
+Status: **Phases 1–3 implemented** (`npm run releases`, `/releases/`) · Date: 2026-12-03 · Owner: Tom Bohn
 
 ## 1. Goal
 
@@ -364,9 +364,11 @@ are supported; otherwise add a footer-specific link.
 
 ## 7. Pipeline diagrams
 
-SVG files in `content/releases/diagrams/`, following the
-`content/projects/diagrams/` convention (theme-aware, readable at mobile
-width):
+Built as wrapping, ordered lists of step boxes in
+`components/releases/PipelineDiagrams.tsx` rather than fixed SVG files, so
+they reflow at phone width, follow every theme, and read as ordered lists to
+screen readers. Dashed boxes are automatic steps; the orange box is the one
+human approval:
 
 1. **How code ships**: idea → branch → PR → checks (`npm run build`,
    `projects:check`) → merge to `sandbox` → promotion PR → human review →
@@ -418,3 +420,19 @@ Each phase is its own PR to `sandbox`.
    they cluster into one "Launch" initiative by hand, or by area?
 5. **Refresh cadence**: run `npm run releases` manually after a burst, or add
    a scheduled workflow that opens a PR with the updated JSON?
+
+## Implementation notes (phase 3)
+
+- Growth is drawn as small multiples (Pages, Project pages, Blog posts,
+  Badges) sharing one hover crosshair, not one multi-series chart, since the
+  counts differ in scale and a single hue then suffices.
+- Chart colors are the `--chart-1` / `--chart-2` tokens in `app/globals.css`,
+  checked with the dataviz palette validator for light (`#fc7d0b`, `#1170aa`)
+  and for dark and Xanga (`#e8730c`, `#3d9be9`). Light orange is below 3:1
+  against white, so both charts ship visible labels and a table view.
+- The scatter never prints investment or impact numbers; its table shows
+  them as low / medium / high.
+- Page order (revised after review): **Releases** (weekly heatmap with eras,
+  which sets the time frame, then filters + timeline) first, then **By the
+  Numbers** (stats, growth, scatter), then **How the Site Ships**, separated by the site's gradient divider, with the About
+  page's sticky "On this page" jump bar.
