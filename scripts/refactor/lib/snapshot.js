@@ -47,8 +47,20 @@ function buildIdOf(out) {
   return fs.readdirSync(dir).find((name) => !['chunks', 'media'].includes(name)) || null
 }
 
-/** Inline scripts of the framework: the React payload and the bundler's chunk list. */
-const FRAMEWORK_SCRIPT = /__next_f|TURBOPACK/
+/** Scripts of the framework: its bundles, the React payload and the bundler's chunk list. */
+const FRAMEWORK_SCRIPT = /src="\/_next\/|__next_f|TURBOPACK/
+const SCRIPT_TAG = /<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi
+
+/** Drop the framework's script tags; repeated until stable, in case a removal joins the pieces of another. */
+function dropFrameworkScripts(html) {
+  let before
+  let s = html
+  do {
+    before = s
+    s = s.replace(SCRIPT_TAG, (tag, attrs, body) => (FRAMEWORK_SCRIPT.test(attrs + body) ? '' : tag))
+  } while (s !== before)
+  return s
+}
 
 /**
  * Markup with build noise removed: hashed asset names, the build id, script
@@ -57,9 +69,7 @@ const FRAMEWORK_SCRIPT = /__next_f|TURBOPACK/
  * already holds what it renders). One tag per line so diffs read well.
  */
 function normalize(text, buildId) {
-  let s = text
-    .replace(/<script\b[^>]*>([\s\S]*?)<\/script>/g, (tag, body) => (FRAMEWORK_SCRIPT.test(body) ? '' : tag))
-    .replace(/<script[^>]*src="\/_next\/[^"]*"[^>]*><\/script>/g, '')
+  let s = dropFrameworkScripts(text)
     .replace(/<link rel="preload" as="script"[^>]*\/>/g, '')
     .replace(/\/_next\/static\/(chunks|media)\/[^"'\s\\)]+?\.(css|js|woff2?|ttf|png|jpg|svg)/g, '/_next/static/$1/[hash].$2')
   if (buildId) s = s.split(buildId).join('[build]')
