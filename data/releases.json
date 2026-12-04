@@ -816,7 +816,7 @@
     },
     {
       "id": "2026-11-a",
-      "title": "Platform upgrade: Tailwind 4, react-icons 5.7, TypeScript 6 · Dependency & security upkeep",
+      "title": "Platform upgrade",
       "era": "upkeep",
       "from": "2026-11-02",
       "to": "2026-11-02",
@@ -893,7 +893,7 @@
     },
     {
       "id": "2026-10-a",
-      "title": "Agent-ready repo: AGENTS.md architecture · Dependency & security upkeep",
+      "title": "Agent-ready repo",
       "era": "upkeep",
       "from": "2026-10-26",
       "to": "2026-10-26",
@@ -1165,7 +1165,7 @@
     },
     {
       "id": "2026-07-a",
-      "title": "Theme pass: header tray, contrast, consistency · Blog content sync",
+      "title": "Theme pass & blog sync",
       "era": "pipeline",
       "from": "2026-07-03",
       "to": "2026-07-09",

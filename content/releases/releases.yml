@@ -57,3 +57,9 @@ releases:
     tier: milestone
   - pr: 23
     title: URL cleanup
+  - pr: 24
+    title: Theme pass & blog sync
+  - pr: 94
+    title: Agent-ready repo
+  - pr: 114
+    title: Platform upgrade

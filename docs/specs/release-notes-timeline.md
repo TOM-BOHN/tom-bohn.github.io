@@ -336,7 +336,7 @@ page-intro rubric, 11+/12).
    Optional second view: an **investment × impact** scatter of initiatives,
    labeled, which makes "big migration, little visible change" vs. "small PR,
    big UX change" obvious.
-4. **Filters**: tier chips (default: Milestone + Major on) and area chips,
+4. **Filters**: tier chips (default: Milestone, Major and Improvement ("Notable"; "Highlights" and "Everything" one click away)) and area chips,
    using `ListFilter` / `useListFilter` (`?tier=`, `?topic=` for area, `?q=`
    for text) so filtered views are linkable.
 5. **Timeline**: vertical, newest first, grouped by year with a sticky year
@@ -403,8 +403,8 @@ Each phase is its own PR to `sandbox`.
 - `/releases/` builds in the static export (`npm run build`), has its own
   canonical URL, a single `<h1>`, works at 375px with no horizontal scroll,
   and in light, dark, and Xanga themes.
-- Filters round-trip through the URL; default view shows only Milestone and
-  Major releases.
+- Filters round-trip through the URL; default view ("Notable") hides Polish and
+  Upkeep; "Highlights" shows only Milestone and Major.
 - Every chart has a text alternative; the timeline is navigable by keyboard.
 
 ## 10. Open questions
