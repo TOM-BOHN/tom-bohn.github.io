@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-04T06:59:39-06:00",
+  "generatedAt": "2026-12-04T08:17:16-06:00",
   "totals": {
-    "prs": 89,
+    "prs": 94,
     "releases": 11,
     "firstMerge": "2026-01-12",
     "lastMerge": "2026-12-04"
@@ -193,7 +193,7 @@
     },
     {
       "week": "2026-11-30",
-      "prs": 39
+      "prs": 44
     }
   ],
   "eras": [
@@ -230,9 +230,9 @@
       "from": "2026-12-03",
       "to": "2026-12-04",
       "tier": "milestone",
-      "investment": 0.824,
+      "investment": 0.922,
       "impact": 0.424,
-      "commit": "ceafe23c73c8299ed5de2da69697b8583e7b9f62",
+      "commit": "83a71734e8709f05fc47315f070ec4e73d69f202",
       "visual": {
         "change": 0,
         "pages": [
@@ -271,7 +271,7 @@
           "change": 1,
           "new": true,
           "before": null,
-          "after": "/images/releases/ceafe23/release-notes.webp"
+          "after": "/images/releases/83a7173/release-notes.webp"
         }
       ],
       "growth": {
@@ -365,6 +365,97 @@
               "title": "Release notes refresh",
               "mergedAt": "2026-12-03T23:39:01-06:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/187"
+            }
+          ]
+        },
+        {
+          "id": "release-notes-191",
+          "title": "Release Notes: its own Milestone on the timeline",
+          "tier": "upkeep",
+          "kind": "feature",
+          "areas": [
+            "design",
+            "docs"
+          ],
+          "investment": 0.49,
+          "impact": 0,
+          "prs": [
+            {
+              "number": 191,
+              "title": "Release Notes: its own Milestone on the timeline",
+              "mergedAt": "2026-12-04T07:25:58-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/191"
+            }
+          ]
+        },
+        {
+          "id": "release-shots-192",
+          "title": "Code-standards and UX review skills; Release Notes refactored to the standards",
+          "tier": "improvement",
+          "kind": "design",
+          "areas": [
+            "blog",
+            "design",
+            "docs",
+            "home",
+            "pipeline",
+            "projects"
+          ],
+          "investment": 0.785,
+          "impact": 0.286,
+          "prs": [
+            {
+              "number": 192,
+              "title": "Release notes: one screenshot pattern on every card",
+              "mergedAt": "2026-12-04T07:26:02-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/192"
+            },
+            {
+              "number": 193,
+              "title": "Code-standards and UX review skills; Release Notes refactored to the standards",
+              "mergedAt": "2026-12-04T08:08:28-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/193"
+            }
+          ]
+        },
+        {
+          "id": "releases-scripts-194",
+          "title": "Release Notes scripts: one vocabulary, split by responsibility",
+          "tier": "polish",
+          "kind": "feature",
+          "areas": [
+            "design",
+            "docs",
+            "pipeline"
+          ],
+          "investment": 0.755,
+          "impact": 0.007,
+          "prs": [
+            {
+              "number": 194,
+              "title": "Release Notes scripts: one vocabulary, split by responsibility",
+              "mergedAt": "2026-12-04T08:17:03-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/194"
+            }
+          ]
+        },
+        {
+          "id": "shared-timeline-195",
+          "title": "One timeline frame for Release Notes and Projects",
+          "tier": "improvement",
+          "kind": "design",
+          "areas": [
+            "design",
+            "projects"
+          ],
+          "investment": 0.51,
+          "impact": 0.375,
+          "prs": [
+            {
+              "number": 195,
+              "title": "One timeline frame for Release Notes and Projects",
+              "mergedAt": "2026-12-04T08:17:16-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/195"
             }
           ]
         }
