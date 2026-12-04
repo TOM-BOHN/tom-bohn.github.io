@@ -480,4 +480,6 @@ Each phase is its own PR to `sandbox`.
   since these builds are only screenshotted locally. A commit that really
   doesn't build (2026-08-a ends on the Tailwind 4 bump that broke `sandbox`
   until the v4 migration) is skipped, so the release after it has no
-  comparison. The launch release has nothing to compare against.
+  comparison. The launch release has nothing to compare against: every page
+  it captured is new, so its card shows the whole set ("Screenshots (N pages,
+  all new)", after images only) and it gets no visual score.

@@ -455,6 +455,15 @@ async function main() {
     visual.diffs[after.commit] = { before: before.commit, pages, shots }
   }
 
+  // The first release (the launch) has nothing before it: every page it
+  // captured is new, so its card shows the whole set (no visual score).
+  const first = releases[0]
+  const firstMeta = readMeta(first.commit)
+  const launchShots = shotsFor(first, samples, toggles)
+    .filter((shot) => firstMeta.shots[shot.id]?.exists && has(first.commit, shot.id))
+    .map((shot) => ({ id: shot.id, label: shot.label, kind: shot.kind, path: firstMeta.shots[shot.id].path, change: 1, new: true, show: true }))
+  if (launchShots.length) visual.diffs[first.commit] = { before: null, pages: {}, shots: launchShots }
+
   // Thumbnails for exactly the shots shown; the folder is rebuilt each run.
   fs.rmSync(THUMB_DIR, { recursive: true, force: true })
   const thumbs = new Set()

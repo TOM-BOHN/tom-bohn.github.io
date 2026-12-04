@@ -548,6 +548,21 @@ function applyVisual(releases) {
     const sha = r.prs[r.prs.length - 1].sha
     const prev = idx > 0 ? releases[idx - 1].prs[releases[idx - 1].prs.length - 1].sha : null
     const diff = visual.diffs?.[sha]
+    // The first release: every captured page is new; no score to fold in.
+    if (!prev && diff && diff.before === null) {
+      r.screenshots = (diff.shots || [])
+        .filter((shot) => shot.show)
+        .map((shot) => ({
+          page: shot.path,
+          label: shot.label,
+          kind: shot.kind,
+          change: 1,
+          new: true,
+          before: null,
+          after: `/images/releases/${sha.slice(0, 7)}/${shot.id}.webp`,
+        }))
+      return
+    }
     if (!prev || !diff || diff.before !== prev) return
     const pages = (visual.pages || []).map((p) => {
       const widths = Object.values(diff.pages[p.path] || {})

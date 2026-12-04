@@ -1935,6 +1935,71 @@
       "investment": 1,
       "impact": 0.756,
       "commit": "2f38101e70724c49e1474b223c4b70b861f7e437",
+      "screenshots": [
+        {
+          "page": "/",
+          "label": "Home",
+          "kind": "page",
+          "change": 1,
+          "new": true,
+          "before": null,
+          "after": "/images/releases/2f38101/home.webp"
+        },
+        {
+          "page": "/about/",
+          "label": "About",
+          "kind": "page",
+          "change": 1,
+          "new": true,
+          "before": null,
+          "after": "/images/releases/2f38101/about.webp"
+        },
+        {
+          "page": "/blog/",
+          "label": "Blog",
+          "kind": "page",
+          "change": 1,
+          "new": true,
+          "before": null,
+          "after": "/images/releases/2f38101/blog.webp"
+        },
+        {
+          "page": "/projects/",
+          "label": "Projects",
+          "kind": "page",
+          "change": 1,
+          "new": true,
+          "before": null,
+          "after": "/images/releases/2f38101/projects.webp"
+        },
+        {
+          "page": "/hub/",
+          "label": "Hub",
+          "kind": "page",
+          "change": 1,
+          "new": true,
+          "before": null,
+          "after": "/images/releases/2f38101/hub.webp"
+        },
+        {
+          "page": "/blog/the-4-cs-of-data-governance-measurement/",
+          "label": "Blog post",
+          "kind": "detail",
+          "change": 1,
+          "new": true,
+          "before": null,
+          "after": "/images/releases/2f38101/blog-post.webp"
+        },
+        {
+          "page": "/",
+          "label": "Home (Xanga mode)",
+          "kind": "mode",
+          "change": 1,
+          "new": true,
+          "before": null,
+          "after": "/images/releases/2f38101/home-xanga.webp"
+        }
+      ],
       "growth": {
         "routes": 10,
         "projects": 0,

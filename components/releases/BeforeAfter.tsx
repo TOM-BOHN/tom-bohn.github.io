@@ -47,9 +47,12 @@ export function BeforeAfter({ shots }: { shots: ReleaseScreenshot[] }) {
   const shot = shots[pick] ?? shots[0]
   if (!shot) return null
   const added = shots.filter((s) => s.new).length
+  // A first release (the launch): nothing to compare against, so just the pages.
+  const allNew = added === shots.length
+  const count = `${shots.length} page${shots.length === 1 ? '' : 's'}`
   return (
     <CollapsiblePanel
-      title={`Before & after (${shots.length} page${shots.length === 1 ? '' : 's'}${added ? `, ${added} new` : ''})`}
+      title={allNew ? `Screenshots (${count}, all new)` : `Before & after (${count}${added ? `, ${added} new` : ''})`}
       isExpanded={open}
       onToggle={() => setOpen((v) => !v)}
       headingLevel={5}
@@ -77,15 +80,21 @@ export function BeforeAfter({ shots }: { shots: ReleaseScreenshot[] }) {
                   }`}
                 >
                   {s.label}
-                  {s.new && <span className="ml-1 font-mono text-[0.6rem] uppercase text-accent">new</span>}
+                  {s.new && !allNew && <span className="ml-1 font-mono text-[0.6rem] uppercase text-accent">new</span>}
                 </button>
               ))}
             </div>
           )}
         </div>
         <div className="grid grid-cols-2 gap-2">
-          <Shot src={shot.before} label={shot.label} caption="Before" />
-          <Shot src={shot.after} label={shot.label} caption="After" />
+          {allNew ? (
+            <Shot src={shot.after} label={shot.label} caption="New" />
+          ) : (
+            <>
+              <Shot src={shot.before} label={shot.label} caption="Before" />
+              <Shot src={shot.after} label={shot.label} caption="After" />
+            </>
+          )}
         </div>
       </div>
     </CollapsiblePanel>
