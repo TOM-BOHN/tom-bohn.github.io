@@ -35,3 +35,6 @@ next-env.d.ts
 
 # private source archive (full-text copies of third-party pages; never publish)
 /archive/
+
+# release notes builder cache (PR titles from gh)
+/scripts/releases/.cache/

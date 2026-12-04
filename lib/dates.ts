@@ -46,3 +46,21 @@ export function formatPeriod(start?: string, end?: string): string | undefined {
   if (end && formatContentMonth(end) === formatContentMonth(start)) return formatContentMonth(start)
   return `${formatContentMonth(start)} – ${end ? formatContentMonth(end) : 'Present'}`
 }
+
+/**
+ * A compact day range in UTC, like formatContentDate: "Dec 2, 2026",
+ * "Dec 2 – 3, 2026", "Aug 3 – Oct 8, 2026", or "Dec 30, 2026 – Jan 2, 2027".
+ */
+export function formatDateRange(from: string, to?: string): string {
+  const start = new Date(from)
+  const end = new Date(to ?? from)
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return to ? `${from} – ${to}` : from
+  const part = (date: Date, options: Intl.DateTimeFormatOptions) =>
+    date.toLocaleDateString('en-US', { ...options, timeZone: 'UTC' })
+  const sameYear = start.getUTCFullYear() === end.getUTCFullYear()
+  const sameMonth = sameYear && start.getUTCMonth() === end.getUTCMonth()
+  if (sameMonth && start.getUTCDate() === end.getUTCDate()) return formatContentDate(from, 'short')
+  if (sameMonth) return `${part(start, { month: 'short', day: 'numeric' })} – ${end.getUTCDate()}, ${end.getUTCFullYear()}`
+  if (sameYear) return `${part(start, { month: 'short', day: 'numeric' })} – ${formatContentDate(to as string, 'short')}`
+  return `${formatContentDate(from, 'short')} – ${formatContentDate(to as string, 'short')}`
+}

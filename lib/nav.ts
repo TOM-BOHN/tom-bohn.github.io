@@ -44,6 +44,12 @@ export const NAV_SECTIONS: NavSection[] = [
   },
 ]
 
+/**
+ * Pages linked from the footer only (not the header): reference pages a
+ * visitor seldom needs from every page.
+ */
+export const FOOTER_ONLY_ITEMS: NavItem[] = [{ href: '/releases/', label: 'Release Notes' }]
+
 export function isActivePath(pathname: string | null, href: string) {
   return pathname === href || (href !== '/' && Boolean(pathname?.startsWith(href.replace(/\/$/, ''))))
 }
