@@ -19,6 +19,7 @@ data/
 ├── projects.json           # Projects themes + artifacts (case studies: content/projects/*.md)
 ├── v2me.json               # V2ME framework data
 ├── music.json              # Xanga "Vibe Tunes" SoundCloud playlist
+├── starfield.json          # Dark-theme star field config (npm run stars → app/starfield-layers.css)
 └── medium-homepage.json    # Featured Medium articles for the homepage (written by npm run sync:medium)
 ```
 

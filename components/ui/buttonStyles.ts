@@ -19,6 +19,10 @@ export const primaryButtonClass = 'gradient-btn gradient-btn-compact whitespace-
 export const textLinkClass =
   'inline-flex items-center gap-2 text-link hover:text-link-hover font-semibold group'
 
+/** Square 36px icon button in the site header (theme menu, mobile menu). Add a text color. */
+export const headerIconButtonClass =
+  'relative w-9 h-9 flex items-center justify-center rounded-sm hover:bg-bg-secondary transition-colors focus:outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
+
 const TOGGLE_SIZE = {
   md: 'px-3 py-1 text-xs tracking-wide',
   sm: 'px-2 py-0.5 text-[0.7rem]',

@@ -1,8 +1,8 @@
 'use client'
 
-import { useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { useRef, useState } from 'react'
 import { normalizeV2Me, type V2MeData } from '@/lib/v2meModel'
-import { readStorage, subscribeToStorage, writeStorage } from '@/lib/localStore'
+import { useStoredJson } from '@/lib/useStoredJson'
 import { useExpandedSet } from '@/lib/useExpandedSet'
 import { LearnMoreSection } from './LearnMoreSection'
 import { VisionSection } from './VisionSection'
@@ -27,14 +27,6 @@ const STORAGE_KEY = 'v2me-plan'
 
 type Notice = { tone: 'info' | 'error'; text: string } | null
 
-function parseSaved(raw: string | null): V2MeData | null {
-  if (!raw) return null
-  try {
-    return normalizeV2Me(JSON.parse(raw))
-  } catch {
-    return null
-  }
-}
 
 function progressOf(data: V2MeData): number {
   const items = [...data.methods, ...data.measures]
@@ -44,9 +36,8 @@ function progressOf(data: V2MeData): number {
 
 export function V2MePageWrapper({ initialData }: V2MePageWrapperProps) {
   // The plan is the copy saved in this browser, or the template from data/v2me.json.
-  const raw = useSyncExternalStore(subscribeToStorage, () => readStorage(STORAGE_KEY), () => null)
-  const saved = useMemo(() => parseSaved(raw), [raw])
-  const data = saved ?? initialData
+  const stored = useStoredJson(STORAGE_KEY, normalizeV2Me)
+  const data = stored.value ?? initialData
 
   const sections = useExpandedSet(SECTIONS, true)
   const [expandItemsToken, setExpandItemsToken] = useState(0)
@@ -56,7 +47,7 @@ export function V2MePageWrapper({ initialData }: V2MePageWrapperProps) {
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const save = (next: V2MeData) => {
-    if (!writeStorage(STORAGE_KEY, JSON.stringify(next))) {
+    if (!stored.save(next)) {
       setNotice({ tone: 'error', text: 'This browser is blocking storage, so edits will be lost on reload. Download to keep them.' })
     }
   }
@@ -120,7 +111,7 @@ export function V2MePageWrapper({ initialData }: V2MePageWrapperProps) {
 
   const startOver = () => {
     if (window.confirm('Clear your edits and start from the blank template? Download first if you want a copy.')) {
-      writeStorage(STORAGE_KEY, null)
+      stored.clear()
       setNotice({ tone: 'info', text: 'Started over from the template.' })
     }
   }
@@ -158,11 +149,11 @@ export function V2MePageWrapper({ initialData }: V2MePageWrapperProps) {
 
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-sm text-text-secondary">
           <p>
-            {saved
+            {stored.value
               ? 'Your edits are saved in this browser only. Download the plan to keep a copy or move it to another device.'
               : 'Edits are saved in this browser as you make them. Nothing is sent anywhere.'}
           </p>
-          {saved && (
+          {stored.value && (
             <button type="button" onClick={startOver} className="text-link hover:text-link-hover font-semibold">
               Start over
             </button>
