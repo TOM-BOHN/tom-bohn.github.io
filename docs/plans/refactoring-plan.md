@@ -1,6 +1,7 @@
 # Refactoring plan: code standards across the whole site
 
-Status: **planned** (Dec 4, 2026). Owner approves each phase's PR.
+Status: **in progress** (R0 in review, Dec 4, 2026). Owner approves each phase's PR.
+Safety net usage: [`scripts/refactor/README.md`](../../scripts/refactor/README.md).
 Release notes: every PR here joins the **Refactoring** milestone (2026-12-f).
 
 ## Why
@@ -122,7 +123,7 @@ The scanning session merges all reviewer reports into
 
 | Phase | Scope | Depends on | Parallel with | Status | PR |
 |---|---|---|---|---|---|
-| R0 | Safety net: `refactor:baseline` / `refactor:check`, shared build/serve/capture/diff in `scripts/_shared/` | — | — | todo | |
+| R0 | Safety net: `refactor:baseline` / `refactor:check`, shared build/serve/capture/diff in `scripts/_shared/` | — | — | in review | [#200](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/200) |
 | R1 | Scan all pillars, write the findings register (no code changes) | R0 | — | todo | |
 | R2 | Shared foundations: cross-pillar themes, `components/ui`, root chrome, `lib/` (P1, P2) | R1 | — | todo | |
 | R3 | Styling and theme tokens (P9) | R2 | R4–R7 | todo | |
