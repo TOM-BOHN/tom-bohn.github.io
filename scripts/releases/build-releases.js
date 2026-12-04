@@ -250,7 +250,8 @@ function classifyPR(pr) {
   const ranked = Object.entries(pr.areaChurn).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
   pr.primaryArea = ranked.length ? ranked[0][0] : 'design'
 
-  const isUpkeepBranch = prefix === 'dependabot' || /^alert-autofix/.test(stem)
+  // Dependabot, CodeQL autofixes and the deploy skill's release-notes refresh PRs.
+  const isUpkeepBranch = prefix === 'dependabot' || /^alert-autofix/.test(stem) || /release-notes-refresh/.test(pr.branch)
   const titleKind = /^(chore|fix)\(deps(-dev)?\)/i.test(pr.title)
     ? 'upkeep'
     : (/^(feat|fix|content|docs)\b/i.exec(pr.title) || [])[1]
