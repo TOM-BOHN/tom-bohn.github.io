@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-03T23:36:36-06:00",
+  "generatedAt": "2026-12-04T06:59:39-06:00",
   "totals": {
-    "prs": 86,
-    "releases": 10,
+    "prs": 89,
+    "releases": 11,
     "firstMerge": "2026-01-12",
-    "lastMerge": "2026-12-03"
+    "lastMerge": "2026-12-04"
   },
   "activity": [
     {
@@ -193,7 +193,7 @@
     },
     {
       "week": "2026-11-30",
-      "prs": 36
+      "prs": 39
     }
   ],
   "eras": [
@@ -224,17 +224,164 @@
   ],
   "releases": [
     {
+      "id": "2026-12-e",
+      "title": "Release Notes",
+      "era": "content",
+      "from": "2026-12-03",
+      "to": "2026-12-04",
+      "tier": "milestone",
+      "investment": 0.824,
+      "impact": 0.424,
+      "commit": "ceafe23c73c8299ed5de2da69697b8583e7b9f62",
+      "visual": {
+        "change": 0,
+        "pages": [
+          {
+            "page": "/",
+            "label": "Home",
+            "change": 0
+          },
+          {
+            "page": "/about/",
+            "label": "About",
+            "change": 0
+          },
+          {
+            "page": "/blog/",
+            "label": "Blog",
+            "change": 0
+          },
+          {
+            "page": "/projects/",
+            "label": "Projects",
+            "change": 0
+          },
+          {
+            "page": "/hub/",
+            "label": "Hub",
+            "change": 0.002
+          }
+        ]
+      },
+      "screenshots": [
+        {
+          "page": "/releases/",
+          "label": "Release Notes",
+          "kind": "mode",
+          "change": 1,
+          "new": true,
+          "before": null,
+          "after": "/images/releases/ceafe23/release-notes.webp"
+        }
+      ],
+      "growth": {
+        "routes": 12,
+        "projects": 26,
+        "posts": 7,
+        "badges": 41
+      },
+      "initiatives": [
+        {
+          "id": "release-notes",
+          "title": "Release Notes timeline",
+          "tier": "milestone",
+          "kind": "feature",
+          "areas": [
+            "deps",
+            "design",
+            "docs",
+            "home",
+            "pipeline"
+          ],
+          "investment": 0.985,
+          "impact": 0.424,
+          "prs": [
+            {
+              "number": 182,
+              "title": "Release Notes timeline (/releases/): data builder + page",
+              "mergedAt": "2026-12-03T22:49:12-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/182"
+            },
+            {
+              "number": 184,
+              "title": "Release Notes, phase 3: growth chart, effort vs. impact scatter, pipeline flows",
+              "mergedAt": "2026-12-03T23:00:18-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/184"
+            },
+            {
+              "number": 185,
+              "title": "Release notes, phase 4: screenshot visual diff + before/after images",
+              "mergedAt": "2026-12-03T23:30:36-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/185"
+            },
+            {
+              "number": 188,
+              "title": "Release shots: remember commits that fail to build",
+              "mergedAt": "2026-12-04T06:59:35-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/188"
+            },
+            {
+              "number": 189,
+              "title": "Home: link Release Notes from Behind This Site",
+              "mergedAt": "2026-12-04T06:59:39-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/189"
+            }
+          ]
+        },
+        {
+          "id": "deploy-skill-186",
+          "title": "Deploy skill: refresh release notes, merge to sandbox, promote to main",
+          "tier": "upkeep",
+          "kind": "feature",
+          "areas": [
+            "docs",
+            "pipeline"
+          ],
+          "investment": 0.524,
+          "impact": 0,
+          "prs": [
+            {
+              "number": 186,
+              "title": "Deploy skill: refresh release notes, merge to sandbox, promote to main",
+              "mergedAt": "2026-12-03T23:36:36-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/186"
+            }
+          ]
+        },
+        {
+          "id": "release-notes-187",
+          "title": "Dependency & security upkeep",
+          "tier": "upkeep",
+          "kind": "upkeep",
+          "areas": [
+            "design",
+            "docs"
+          ],
+          "investment": 0.26,
+          "impact": 0,
+          "prs": [
+            {
+              "number": 187,
+              "title": "Release notes refresh",
+              "mergedAt": "2026-12-03T23:39:01-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/187"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "2026-12-d",
       "title": "Projects timeline & new project pages",
       "era": "content",
       "from": "2026-12-03",
       "to": "2026-12-03",
       "tier": "major",
-      "investment": 0.919,
-      "impact": 0.486,
-      "commit": "8c97ba36c8688f60e223cb05655deade92ea03ea",
+      "investment": 0.814,
+      "impact": 0.485,
+      "commit": "f2643ac83d7b2705b93d2c71fde7ea141c2187fd",
       "visual": {
-        "change": 0.065,
+        "change": 0.064,
         "pages": [
           {
             "page": "/",
@@ -259,7 +406,7 @@
           {
             "page": "/hub/",
             "label": "Hub",
-            "change": 0.002
+            "change": 0
           }
         ]
       },
@@ -270,7 +417,7 @@
           "kind": "mode",
           "change": 0.211,
           "before": "/images/releases/5706801/projects-timeline.webp",
-          "after": "/images/releases/8c97ba3/projects-timeline.webp"
+          "after": "/images/releases/f2643ac/projects-timeline.webp"
         },
         {
           "page": "/projects/",
@@ -278,7 +425,7 @@
           "kind": "page",
           "change": 0.195,
           "before": "/images/releases/5706801/projects.webp",
-          "after": "/images/releases/8c97ba3/projects.webp"
+          "after": "/images/releases/f2643ac/projects.webp"
         },
         {
           "page": "/blog/",
@@ -286,7 +433,7 @@
           "kind": "page",
           "change": 0.127,
           "before": "/images/releases/5706801/blog.webp",
-          "after": "/images/releases/8c97ba3/blog.webp"
+          "after": "/images/releases/f2643ac/blog.webp"
         },
         {
           "page": "/projects/customer-success-score/",
@@ -294,11 +441,11 @@
           "kind": "detail",
           "change": 0.074,
           "before": "/images/releases/5706801/project-page.webp",
-          "after": "/images/releases/8c97ba3/project-page.webp"
+          "after": "/images/releases/f2643ac/project-page.webp"
         }
       ],
       "growth": {
-        "routes": 12,
+        "routes": 11,
         "projects": 26,
         "posts": 7,
         "badges": 41
@@ -337,7 +484,7 @@
             "projects"
           ],
           "investment": 0.783,
-          "impact": 0.443,
+          "impact": 0.442,
           "prs": [
             {
               "number": 168,
@@ -365,7 +512,7 @@
             "projects"
           ],
           "investment": 0.851,
-          "impact": 0.486,
+          "impact": 0.485,
           "prs": [
             {
               "number": 172,
@@ -410,77 +557,6 @@
               "title": "Tag filters: one row + \"more\" on desktop, dropdown on mobile",
               "mergedAt": "2026-12-03T22:00:30-06:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/180"
-            }
-          ]
-        },
-        {
-          "id": "site-innovation-182",
-          "title": "Release Notes timeline (/releases/): data builder + page",
-          "tier": "major",
-          "kind": "feature",
-          "areas": [
-            "deps",
-            "design",
-            "docs",
-            "home",
-            "pipeline"
-          ],
-          "investment": 0.781,
-          "impact": 0.473,
-          "prs": [
-            {
-              "number": 182,
-              "title": "Release Notes timeline (/releases/): data builder + page",
-              "mergedAt": "2026-12-03T22:49:12-06:00",
-              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/182"
-            }
-          ]
-        },
-        {
-          "id": "release-notes-184",
-          "title": "Release notes",
-          "tier": "improvement",
-          "kind": "feature",
-          "areas": [
-            "deps",
-            "design",
-            "docs",
-            "pipeline"
-          ],
-          "investment": 0.813,
-          "impact": 0.294,
-          "prs": [
-            {
-              "number": 184,
-              "title": "Release Notes, phase 3: growth chart, effort vs. impact scatter, pipeline flows",
-              "mergedAt": "2026-12-03T23:00:18-06:00",
-              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/184"
-            },
-            {
-              "number": 185,
-              "title": "Release notes, phase 4: screenshot visual diff + before/after images",
-              "mergedAt": "2026-12-03T23:30:36-06:00",
-              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/185"
-            }
-          ]
-        },
-        {
-          "id": "deploy-skill-186",
-          "title": "Deploy skill: refresh release notes, merge to sandbox, promote to main",
-          "tier": "upkeep",
-          "kind": "feature",
-          "areas": [
-            "docs",
-            "pipeline"
-          ],
-          "investment": 0.524,
-          "impact": 0,
-          "prs": [
-            {
-              "number": 186,
-              "title": "Deploy skill: refresh release notes, merge to sandbox, promote to main",
-              "mergedAt": "2026-12-03T23:36:36-06:00",
-              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/186"
             }
           ]
         }
