@@ -617,7 +617,7 @@
         }
       ]
     },
-    "83a71734e8709f05fc47315f070ec4e73d69f202": {
+    "52c5977620eaebeb73991799a1e2466a26f2e056": {
       "before": "f2643ac83d7b2705b93d2c71fde7ea141c2187fd",
       "pages": {
         "/": {
@@ -709,6 +709,89 @@
         }
       ]
     },
+    "8148e7af4e21f836690106b4ccce86e4bb03ed16": {
+      "before": "52c5977620eaebeb73991799a1e2466a26f2e056",
+      "pages": {
+        "/": {
+          "desktop": 0,
+          "mobile": 0
+        },
+        "/about/": {
+          "desktop": 0,
+          "mobile": 0
+        },
+        "/blog/": {
+          "desktop": 0,
+          "mobile": 0
+        },
+        "/projects/": {
+          "desktop": 0,
+          "mobile": 0
+        },
+        "/hub/": {
+          "desktop": 0,
+          "mobile": 0
+        }
+      },
+      "shots": [
+        {
+          "id": "home",
+          "label": "Home",
+          "kind": "page",
+          "path": "/",
+          "change": 0,
+          "show": false
+        },
+        {
+          "id": "about",
+          "label": "About",
+          "kind": "page",
+          "path": "/about/",
+          "change": 0,
+          "show": false
+        },
+        {
+          "id": "blog",
+          "label": "Blog",
+          "kind": "page",
+          "path": "/blog/",
+          "change": 0,
+          "show": false
+        },
+        {
+          "id": "projects",
+          "label": "Projects",
+          "kind": "page",
+          "path": "/projects/",
+          "change": 0,
+          "show": false
+        },
+        {
+          "id": "hub",
+          "label": "Hub",
+          "kind": "page",
+          "path": "/hub/",
+          "change": 0,
+          "show": false
+        },
+        {
+          "id": "blog-post",
+          "label": "Blog post",
+          "kind": "detail",
+          "path": "/blog/the-4-cs-of-data-governance-measurement/",
+          "change": 0,
+          "show": false
+        },
+        {
+          "id": "project-page",
+          "label": "Project page",
+          "kind": "detail",
+          "path": "/projects/customer-success-score/",
+          "change": 0,
+          "show": false
+        }
+      ]
+    },
     "2f38101e70724c49e1474b223c4b70b861f7e437": {
       "before": null,
       "pages": {},
@@ -785,8 +868,8 @@
     "2142e8a",
     "2250038",
     "2f38101",
+    "52c5977",
     "5706801",
-    "83a7173",
     "ada9d96",
     "db961ef",
     "f2643ac"

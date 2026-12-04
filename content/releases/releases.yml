@@ -56,10 +56,17 @@ initiatives:
   - pr: 135
     tier: major
   # The Release Notes build-out (phases 1-4, the home link, failed-build
-  # cache) is one initiative; the deploy skill and refreshes stay upkeep.
+  # cache, its own milestone, one screenshot pattern) is one initiative; the
+  # deploy skill and refreshes stay upkeep.
   - id: release-notes
     title: Release Notes timeline
-    prs: [182, 184, 185, 188, 189]
+    prs: [182, 184, 185, 188, 189, 191, 192]
+    tier: milestone
+  # Review skills and the refactors they drive: one initiative in the
+  # Refactoring milestone. Add each refactor PR here as it merges.
+  - id: refactoring
+    title: Code standards & refactoring
+    prs: [193, 194, 195]
     tier: milestone
 
 releases:
@@ -82,6 +89,11 @@ releases:
   # Release Notes is its own milestone, not part of the Dec 3 projects release.
   - split_before_pr: 182
     title: Release Notes
+    tier: milestone
+  # Refactoring is its own milestone: the review skills and the refactors
+  # they drive, starting with #193.
+  - split_before_pr: 193
+    title: Refactoring
     tier: milestone
 
 # Extra screenshots for `npm run releases:shots`: views a page only shows
