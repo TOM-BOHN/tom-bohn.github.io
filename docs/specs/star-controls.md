@@ -406,12 +406,21 @@ screen (pinned, centered) and slides away when Disco ends. It holds:
    - **Spaceship:** an SVG flying saucer (glass dome, metal hull, a ring of
      club lights that glow in turn, a colored beam) drifting on a 56s loop
      around the sky, bobbing as it goes.
+   - **Aliens:** four little aliens (green, violet, cyan, pink, each with
+     its own move: bounce, sway, arm pump, twist) dance along the stand's
+     top edge; the page's bottom padding grows to keep them clear of
+     content. The payoff: now and then (first after 6–14s, then every
+     25–55s) a bigger alien in a bubble helmet, with one big eye, waving
+     tentacles and a disco-pointing arm, floats across the sky in a 24s
+     pass. Under reduced motion the crew stands still and the space alien
+     stays parked in the upper left. `components/starfield/Aliens.tsx`,
+     `app/aliens.css`.
 
    They sit behind the page content (z 3, under the ball), use only
    `translate` / `rotate` / `opacity`, and nothing changes brightness more
    than about once a second (WCAG 2.3.1). Under reduced motion they hold
    still (the ship parks in the upper right; the floor pools stay lit where
-   they are). Measured at 60fps with all four on. Adding one means a row in `PARTY_LIGHTS`, a component in
+   they are). Measured at 60fps with all five on. Adding one means a row in `PARTY_LIGHTS`, a component in
    `PartyLights.tsx` and its CSS in `app/party-lights.css`.
 5. **Max stars:** the last button in the Lights tray; pushes every slider to
    max (`MAX_STARS`). It's an action, not a toggle: its LED stays lit and it's
@@ -724,6 +733,8 @@ and DJ-stand call sites; Phase 2's single reset lives in `StarControls`.
 15e. ✅ Dance floor light (random pools of colored light), tray order Max
      stars, Hide text, Spotlights, Lasers, Dance floor, Spaceship; the ball
      stays on screen while text is hidden; light toggles use state updaters so quick clicks all stick.
+15f. ✅ Aliens light: a dancing crew of four on the stand's top edge and a
+     rare floating space alien (6b item 4).
 16. ◐ Autoplay with the "Drop the beat" hint (after 2.5s with no PLAY
     event). **Built-in Chromium (2026-12-04):** "Dooh Dooh" autoplayed
     after a track pick; the Tiësto track is DRM-encrypted and that browser

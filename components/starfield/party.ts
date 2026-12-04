@@ -10,6 +10,7 @@ export const PARTY_LIGHTS = [
   { id: 'lasers', label: 'Lasers' },
   { id: 'floor', label: 'Dance floor' },
   { id: 'ship', label: 'Spaceship' },
+  { id: 'aliens', label: 'Aliens' },
 ] as const
 
 export type PartyLightId = (typeof PARTY_LIGHTS)[number]['id']

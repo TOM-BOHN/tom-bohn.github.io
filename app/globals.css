@@ -4,6 +4,7 @@
 @import './disco.css';
 @import './dj-stand.css';
 @import './party-lights.css';
+@import './aliens.css';
 
 /*
   Theme colors are plain CSS custom properties (e.g. `var(--accent)`) whose

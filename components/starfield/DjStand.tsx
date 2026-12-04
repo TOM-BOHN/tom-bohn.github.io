@@ -10,6 +10,7 @@ import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion'
 import { usePresence } from '@/lib/usePresence'
 import { usePublishedHeight } from '@/lib/usePublishedHeight'
 import { PARTY_LIGHTS, toggleLight, type PartyState } from './party'
+import { StandAliens } from './Aliens'
 import { ResetStarsButton } from './ResetStarsButton'
 import { useStarControls } from './useStarControls'
 
@@ -208,6 +209,7 @@ function Deck({
       data-playing={playing || undefined}
       onAnimationEnd={onAnimationEnd}
     >
+      {party.lights.includes('aliens') && <StandAliens />}
       <Turntable tone="blue" />
 
       <div className="dj-mixer">

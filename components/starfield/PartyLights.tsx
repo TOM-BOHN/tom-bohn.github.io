@@ -2,6 +2,7 @@
 
 import { useId, useState } from 'react'
 import type { CSSProperties } from 'react'
+import { SpaceAlien } from './Aliens'
 import type { PartyLightId } from './party'
 
 /** Club-light colors on the ship's rim, chasing around it. */
@@ -131,11 +132,12 @@ function DanceFloor() {
   )
 }
 
-const EFFECTS: Record<PartyLightId, () => React.JSX.Element> = {
+const EFFECTS: Record<PartyLightId, () => React.JSX.Element | null> = {
   spots: Spotlights,
   lasers: Lasers,
   floor: DanceFloor,
   ship: Spaceship,
+  aliens: SpaceAlien,
 }
 
 /**
