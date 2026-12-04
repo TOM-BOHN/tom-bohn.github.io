@@ -1,7 +1,7 @@
 'use client'
 
-import { useCallback, useSyncExternalStore } from 'react'
-import { readStorage, subscribeToStorage, writeStorage } from '@/lib/localStore'
+import { useCallback } from 'react'
+import { useStoredString } from '@/lib/useStoredString'
 
 /**
  * A string choice persisted in localStorage, limited to `allowed` values.
@@ -12,14 +12,10 @@ export function useLocalStorageChoice<T extends string>(
   allowed: readonly T[],
   fallback: T
 ): [T, (value: T) => void] {
-  const raw = useSyncExternalStore(
-    subscribeToStorage,
-    () => readStorage(key),
-    () => null
-  )
+  const [raw, write] = useStoredString(key)
   const value = raw !== null && (allowed as readonly string[]).includes(raw) ? (raw as T) : fallback
 
-  const setValue = useCallback((next: T) => void writeStorage(key, next), [key])
+  const setValue = useCallback((next: T) => void write(next), [write])
 
   return [value, setValue]
 }

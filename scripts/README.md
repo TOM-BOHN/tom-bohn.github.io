@@ -10,6 +10,7 @@ Build and data scripts for content sync and badge/credential processing.
 | `projects/` | Archive images/screenshots for `content/projects/*.md` into `public/images/projects/` (`npm run projects:archive`); private full-text backups of cited sources into git-ignored `archive/sources/` plus Internet Archive snapshots (`npm run projects:sources`) |
 | `releases/` | Git history → `data/releases.json` for the Release Notes timeline: PRs grouped into initiatives and releases, scored for investment and visitor impact, with overrides from `content/releases/releases.yml` (`npm run releases`; see `scripts/releases/README.md`) |
 | `refactor/` | Refactoring safety net: snapshot a ref's markup and screenshots of every route, then check the working tree against it (`npm run refactor:baseline`, `npm run refactor:check`; see `scripts/refactor/README.md`) |
+| `starfield/` | `data/starfield.json` → `app/starfield-layers.css`: seeded random star layers for the dark theme (`npm run stars`, `--check` to verify it's current) |
 | `icons/` | Favicon / PWA PNG generation (`npm run generate:icons`) |
 | `og-image/` | Open Graph image generation (`npm run generate:og-image`) |
 | `credly-badge/` | Credly badge extract / process / organize (`npm run badges:credly`) |

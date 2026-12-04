@@ -7,6 +7,7 @@
   },
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/starfield/build-star-layers.js --check",
     "build": "next build",
     "start": "next start",
     "export": "next build",
@@ -25,7 +26,8 @@
     "releases": "node scripts/releases/build-releases.js",
     "releases:shots": "node scripts/releases/capture-screenshots.js",
     "refactor:baseline": "node scripts/refactor/baseline.js",
-    "refactor:check": "node scripts/refactor/check.js"
+    "refactor:check": "node scripts/refactor/check.js",
+    "stars": "node scripts/starfield/build-star-layers.js"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

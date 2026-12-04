@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+@import './starfield.css';
+@import './starfield-layers.css';
 
 /*
   Theme colors are plain CSS custom properties (e.g. `var(--accent)`) whose
@@ -1375,34 +1377,6 @@ html[data-theme="xanga"] body ::-webkit-scrollbar-thumb:hover {
   to {
     opacity: 1;
     transform: translateY(0);
-  }
-}
-
-/* Star Background for Dark Mode (above nebula so stars stay visible) */
-[data-theme="dark"] .stars-bg {
-  position: fixed;
-  inset: 0;
-  background-image: 
-    radial-gradient(2px 2px at 20px 30px, rgba(255, 255, 255, 0.8), transparent),
-    radial-gradient(2px 2px at 40px 70px, rgba(255, 255, 255, 0.5), transparent),
-    radial-gradient(1px 1px at 90px 40px, rgba(255, 255, 255, 0.6), transparent),
-    radial-gradient(2px 2px at 130px 80px, rgba(255, 255, 255, 0.4), transparent),
-    radial-gradient(1px 1px at 160px 120px, rgba(255, 255, 255, 0.7), transparent),
-    radial-gradient(2px 2px at 200px 60px, rgba(95, 162, 206, 0.6), transparent),
-    radial-gradient(1px 1px at 250px 150px, rgba(255, 255, 255, 0.5), transparent),
-    radial-gradient(2px 2px at 300px 40px, rgba(252, 125, 11, 0.4), transparent);
-  background-size: 350px 200px;
-  animation: twinkle 8s ease-in-out infinite alternate;
-  pointer-events: none;
-  z-index: 1;
-}
-
-@keyframes twinkle {
-  0% {
-    opacity: 0.5;
-  }
-  100% {
-    opacity: 0.9;
   }
 }
 
