@@ -10,6 +10,7 @@ import { RoleTypewriter } from '@/components/RoleTypewriter'
 import { PageShell } from '@/components/PageShell'
 import { ProfilePhoto } from '@/components/ProfilePhoto'
 import { ScrollReveal } from '@/components/ScrollReveal'
+import { DiscoModeCard } from '@/components/home/DiscoModeCard'
 import { ThemeModeCard } from '@/components/home/ThemeModeCard'
 import { WorkCard, type WorkCardItem } from '@/components/home/WorkCard'
 import { SectionHeading } from '@/components/ui/SectionHeading'
@@ -199,7 +200,16 @@ export default async function Home() {
                 </Link>
               </div>
             </div>
+          </div>
+        </ScrollReveal>
 
+        {/* Gradient Divider */}
+        <hr className="gradient-divider" />
+
+        {/* Explore the Site and Features: how the site is built, and its two playful modes */}
+        <ScrollReveal className="mb-8">
+          <SectionHeading>EXPLORE THE SITE AND FEATURES</SectionHeading>
+          <div className="grid md:grid-cols-2 gap-8">
             {/* Behind the site: points to the About page's "About This Page" write-up and the Release Notes */}
             <div className="glass-card rounded-xl p-8 border-l-4 border-l-accent-orange md:col-span-2">
               <IconHeading tone="orange" icon={<CodeIcon className="w-7 h-7 text-accent-orange" />}>
@@ -224,6 +234,9 @@ export default async function Home() {
 
             {/* Theme modes: intro to Xanga mode + a switcher that also points at the header toggle */}
             <ThemeModeCard />
+
+            {/* Disco mode: what it is, a button to start it, and a pointer to the ✨ header button */}
+            <DiscoModeCard />
           </div>
         </ScrollReveal>
     </PageShell>

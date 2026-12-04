@@ -1,7 +1,7 @@
 'use client'
 
 import { PowerIcon } from '@/components/ui/icons'
-import { headerIconButtonClass, secondaryButtonSmClass } from '@/components/ui/buttonStyles'
+import { focusRingClass, headerIconButtonClass, secondaryButtonClass, secondaryButtonSmClass } from '@/components/ui/buttonStyles'
 import { STAR_TRIGGER_ID } from './ids'
 import { useStarControls } from './useStarControls'
 
@@ -10,6 +10,8 @@ const VARIANTS = {
   header: { label: 'End disco and reset stars', className: `${headerIconButtonClass} text-accent-orange`, iconOnly: true, iconClassName: undefined },
   /** On the DJ stand's mixer. */
   stand: { label: 'Party’s over', className: `${secondaryButtonSmClass} gap-1.5`, iconOnly: false, iconClassName: 'block h-3.5 w-3.5' },
+  /** On the home page's Disco mode card, in place of "Start the party". */
+  card: { label: 'Party’s over', className: `${secondaryButtonClass} ${focusRingClass}`, iconOnly: false, iconClassName: 'block h-3.5 w-3.5' },
 } as const
 
 interface ResetStarsButtonProps {
