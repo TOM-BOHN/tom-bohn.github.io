@@ -33,6 +33,8 @@ npm run build
 
 ## Code conventions
 
+Every PR is reviewed against the code standards (`.cursor/skills/code-standards-review/SKILL.md`) and, when it changes what visitors see, the UX rules (`.cursor/skills/ux-design-review/SKILL.md`). The short version:
+
 - Reuse `PageShell` + `PageHeader` for page chrome and `ExpandCollapseControls` for expand/collapse pairs.
 - Detail pages (blog post, project) pass `titleAsLabel` to `PageHeader` so their own title is the only `<h1>`.
 - Format content dates with `formatContentDate` (`lib/dates.ts`); `new Date('YYYY-MM-DD').toLocaleDateString()` shows the previous day in US time zones.
