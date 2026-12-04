@@ -456,7 +456,7 @@ Each phase is its own PR to `sandbox`.
     visual score;
   - one sample **blog post** and **project page**: the slug present at the
     most release commits, so most comparisons are the same page. A page type
-    with no pages before a release shows as **new** (after image only);
+    with no pages before a release shows as **new**;
   - **Home in Xanga mode** when any initiative in the release touches the
     Xanga area;
   - **view toggles** listed under `shots:` in `releases.yml` (PR + path, e.g.
@@ -473,8 +473,7 @@ Each phase is its own PR to `sandbox`.
 - A card shows a shot when it is new or changed by **5% or more** (mean of
   both widths). Thumbnails are 640×400 WebP crops of the desktop capture in
   `public/images/releases/<short commit>/`, written only for shown shots.
-  Cards keep them in a collapsed "Before & after (N pages)" row, like the
-  Pull requests row, with a picker inside: new first, then biggest change.
+  Cards show them by the display rules below.
 - Older commits on a Next.js version with a published security advisory
   finish the export and then exit 1; the script uses the finished export,
   since these builds are only screenshotted locally. A commit that really
@@ -482,5 +481,30 @@ Each phase is its own PR to `sandbox`.
   until the v4 migration) is skipped, so the release after it has no
   comparison; the failure is cached (`<commit>.failed`) so later runs don't
   rebuild it. The launch release has nothing to compare against: every page
-  it captured is new, so its card shows the whole set ("Screenshots (N pages,
-  all new)", after images only) and it gets no visual score.
+  it captured is new, so its card lists the whole set (all tagged new) and
+  it gets no visual score.
+
+### Screenshot display rules
+
+Every release card shows its screenshots the same way, whether its pages are
+all new (the launch, a release that adds a page), some new, or none
+(`components/releases/BeforeAfter.tsx`):
+
+1. **One row, one title.** A collapsed row under the initiatives, above
+   "Pull requests", titled `Before & after (N pages)` or
+   `Before & after (N pages, K new)`. No other title (no "Screenshots",
+   no "all new").
+2. **A page button for every shot**, even when there's only one. A page that
+   didn't exist before has a `new` tag on its button. Order: new pages
+   first, then biggest change.
+3. **Before | After, side by side, for every shot.** A new page's Before is
+   the dashed "Didn't exist yet" box; never a lone image.
+4. **One status line:** `<Page>: new in this release` or
+   `<Page>: N% of the page changed`.
+5. **What's listed:** pages that are new or changed by 5% or more
+   (`MIN_PAGE_CHANGE`), in dark mode (Xanga-mode shots in Xanga mode). A
+   card with nothing to list has no row.
+
+A release that adds a page no main shot covers (e.g. a new route) lists it
+under `shots:` in `releases.yml` so its card has a screenshot.
+
