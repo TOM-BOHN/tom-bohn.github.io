@@ -45,6 +45,7 @@ Tunables are in the `CONFIG` block at the top of `build-releases.js`.
 npm run releases:shots                          # capture releases not captured yet
 npm run releases:shots -- --release 2026-12-b   # one release
 npm run releases:shots -- --all                 # recapture everything
+npm run releases:shots -- --diff-only           # no builds: redo diffs + thumbnails from the cache
 npm run releases                                # fold the result into the scores
 ```
 
@@ -52,7 +53,8 @@ npm run releases                                # fold the result into the score
 worktree, screenshots Home, About, Blog, Projects and Hub at desktop and phone
 widths, and compares each release with the one before. It writes
 `content/releases/visual.json` and before/after thumbnails for Milestone and
-Major releases to `public/images/releases/<short commit>/`; commit both. Each
+Major releases to `public/images/releases/<short commit>/`, only for pages
+that changed by 5% or more (`MIN_PAGE_CHANGE`); commit both. Each
 build runs `npm ci`, so a full backfill takes a while; captures are cached in
 the git-ignored `.cache/shots/`. A commit that no longer builds in isolation (an old
 toolchain, a since-fixed build break) is skipped with the build's error, and

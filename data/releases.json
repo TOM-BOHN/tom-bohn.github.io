@@ -277,13 +277,6 @@
           "change": 0.127,
           "before": "/images/releases/5706801/blog.webp",
           "after": "/images/releases/a3d0208/blog.webp"
-        },
-        {
-          "page": "/hub/",
-          "label": "Hub",
-          "change": 0.002,
-          "before": "/images/releases/5706801/hub.webp",
-          "after": "/images/releases/a3d0208/hub.webp"
         }
       ],
       "growth": {

@@ -178,13 +178,13 @@ function ReleaseCard({ item, onArea, activeArea }: ReleaseItemProps) {
             ))}
           </div>
         )}
-        {release.screenshots && <BeforeAfter shots={release.screenshots} />}
         <InitiativeList initiatives={initiatives} />
         {hidden > 0 && (
           <p className="mt-2 text-xs text-text-secondary">
             + {hidden} smaller change{hidden === 1 ? '' : 's'} ({totalPRs - prCount} PR{totalPRs - prCount === 1 ? '' : 's'}) not shown
           </p>
         )}
+        {release.screenshots && <BeforeAfter shots={release.screenshots} />}
         <PullRequests initiatives={release.initiatives} />
       </article>
     </li>

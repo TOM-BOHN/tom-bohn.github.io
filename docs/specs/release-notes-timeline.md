@@ -462,5 +462,7 @@ Each phase is its own PR to `sandbox`.
   `screenshots`.
 - Before/after thumbnails are 640×400 WebP crops of the desktop capture, in
   `public/images/releases/<short commit>/` (keyed by commit, not release id,
-  so they survive a re-split). Release cards show them with a page picker,
-  biggest change first.
+  so they survive a re-split). Only pages that changed by **5% or more**
+  (mean of both widths) get images, so nearly identical pages aren't shown.
+  Release cards keep them in a collapsed "Before & after (N pages)" row, like
+  the Pull requests row, with a page picker inside, biggest change first.

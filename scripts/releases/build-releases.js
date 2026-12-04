@@ -557,8 +557,9 @@ function applyVisual(releases) {
     const score = Math.min(1, change / CONFIG.VISUAL_FULL_CHANGE)
     r.visual = { change, pages }
     if (thumbs.has(sha.slice(0, 7)) && thumbs.has(prev.slice(0, 7))) {
+      // Nearly identical pages (under visual.minPageChange, 5%) get no images.
       r.screenshots = pages
-        .filter((p) => p.change > 0)
+        .filter((p) => p.change >= (visual.minPageChange ?? 0.05))
         .sort((a, b) => b.change - a.change)
         .map((p) => ({
           page: p.path,

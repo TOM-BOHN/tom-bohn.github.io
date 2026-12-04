@@ -21,6 +21,7 @@
  *   npm run releases:shots -- --release 2026-12-b
  *   npm run releases:shots -- --all          # recapture everything
  *   npm run releases:shots -- --keep         # keep the temp worktrees
+ *   npm run releases:shots -- --diff-only    # no builds: redo diffs + thumbnails from the cache
  *
  * Then rerun `npm run releases`. Full-size captures are cached in the
  * git-ignored scripts/releases/.cache/shots/<commit>/.
@@ -55,6 +56,8 @@ const VIEWPORTS = [
   { id: 'desktop', width: 1280, height: 800 },
   { id: 'mobile', width: 390, height: 844 },
 ]
+/** A page shows before/after images only when at least this share of it changed (mean of both widths). */
+const MIN_PAGE_CHANGE = 0.05
 /** Compare at most this much of each page, from the top. */
 const MAX_HEIGHT = 2400
 /** A pixel counts as changed when any channel differs by more than this (absorbs antialiasing). */
@@ -233,6 +236,7 @@ async function main() {
   // Commits to capture: the requested ones, plus their predecessor if missing.
   const want = new Set()
   releases.forEach((r, i) => {
+    if (flag('--diff-only')) return
     const selected = flag('--all') || (onlyId ? r.id === onlyId : !captured.has(r.commit) || !hasCache(r.commit))
     if (!selected) return
     want.add(r.commit)
@@ -281,19 +285,28 @@ async function main() {
     visual.diffs[after.commit] = { before: before.commit, pages }
   }
 
-  // Thumbnails for releases that show before/after: milestones, majors and the release before each.
-  const showcase = new Set()
+  // Thumbnails only where the page shows them: milestones and majors (and the
+  // release before each), for pages that changed by at least MIN_PAGE_CHANGE.
+  // The folder is rebuilt from the cache each run, so stale images go away.
+  const need = new Map()
   releases.forEach((r, i) => {
-    if ((r.tier === 'milestone' || r.tier === 'major') && i > 0) {
-      showcase.add(r.commit)
-      showcase.add(releases[i - 1].commit)
+    const diff = visual.diffs[r.commit]
+    if (i === 0 || (r.tier !== 'milestone' && r.tier !== 'major')) return
+    if (!diff || diff.before !== releases[i - 1].commit) return
+    for (const p of PAGES) {
+      const widths = Object.values(diff.pages[p.path] || {})
+      const change = widths.reduce((a, b) => a + b, 0) / Math.max(widths.length, 1)
+      if (change < MIN_PAGE_CHANGE) continue
+      for (const commit of [r.commit, diff.before]) {
+        if (!need.has(commit)) need.set(commit, new Set())
+        need.get(commit).add(p.slug)
+      }
     }
   })
-  for (const commit of showcase) {
-    if (!hasCache(commit)) continue
-    for (const p of PAGES) await thumbnail(commit, p.slug)
-  }
-  visual.thumbnails = [...showcase].filter(hasCache).map((c) => c.slice(0, 7)).sort()
+  fs.rmSync(THUMB_DIR, { recursive: true, force: true })
+  for (const [commit, slugs] of need) for (const slug of slugs) await thumbnail(commit, slug)
+  visual.minPageChange = MIN_PAGE_CHANGE
+  visual.thumbnails = [...need.keys()].map((c) => c.slice(0, 7)).sort()
 
   visual.captured = [...captured].filter(hasCache).sort()
   writeJson(VISUAL_FILE, visual)
