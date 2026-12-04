@@ -4,6 +4,8 @@
 
 const { execFileSync } = require('child_process')
 const { fromRoot, readYaml } = require('../_shared/fs-json')
+/** Tier and area names, shared with lib/releaseModel.ts. */
+const VOCAB = require('../../lib/releaseVocab.json')
 
 const RELEASES_FILE = fromRoot('data/releases.json')
 const OVERRIDES_FILE = fromRoot('content/releases/releases.yml')
@@ -23,4 +25,4 @@ function repoUrl() {
   return remote.replace(/^git@github\.com:/, 'https://github.com/').replace(/\.git$/, '')
 }
 
-module.exports = { RELEASES_FILE, OVERRIDES_FILE, VISUAL_FILE, readOverrides, round3, mean, repoUrl }
+module.exports = { VOCAB, RELEASES_FILE, OVERRIDES_FILE, VISUAL_FILE, readOverrides, round3, mean, repoUrl }
