@@ -17,6 +17,8 @@ import { plural } from '@/lib/format'
 import { CollapsiblePanel } from '@/components/ui/CollapsiblePanel'
 import { SmartLink } from '@/components/ui/SmartLink'
 import { JUMP_BAR_SCROLL_MT as SCROLL_MT } from '@/components/ui/scrollOffsets'
+import { TimelineAxis, TimelineYear } from '@/components/ui/Timeline'
+import { groupBy } from '@/lib/collections'
 import { TagChip } from '@/components/blog/TagChip'
 import { BeforeAfter } from './BeforeAfter'
 import { CardSection } from './CardSection'
@@ -244,27 +246,14 @@ interface ReleaseTimelineProps {
  */
 export function ReleaseTimeline({ items, eras, onArea, activeArea }: ReleaseTimelineProps) {
   const eraTitle = new Map(eras.map((era) => [era.id, era.title]))
-  const years: { year: string; items: VisibleRelease[] }[] = []
-  for (const item of items) {
-    const year = item.release.from.slice(0, 4)
-    const last = years[years.length - 1]
-    if (last?.year === year) last.items.push(item)
-    else years.push({ year, items: [item] })
-  }
+  const years = groupBy(items, (item) => item.release.from.slice(0, 4))
 
   return (
-    <div className="relative">
-      <span aria-hidden="true" className="absolute bottom-0 left-2 top-0 w-0.5 bg-border/70" />
+    <TimelineAxis>
       <ol className="relative">
-        {years.map(({ year, items: yearItems }) => (
+        {years.map(({ key: year, items: yearItems }) => (
           <li key={year} className="relative pb-8 last:pb-2">
-            <div className={`relative mb-4 ${GUTTER}`}>
-              <span
-                aria-hidden="true"
-                className="absolute left-0.5 top-1.5 h-4 w-4 rounded-full bg-accent-orange ring-4 ring-bg-primary"
-              />
-              <h3 className="font-mono text-xl font-bold text-text-primary">{year}</h3>
-            </div>
+            <TimelineYear year={year} gutter={GUTTER} level={3} />
             <ol className="flex flex-col gap-4">
               {yearItems.map((item, i) => {
                 const era = item.release.era
@@ -288,6 +277,6 @@ export function ReleaseTimeline({ items, eras, onArea, activeArea }: ReleaseTime
           </li>
         ))}
       </ol>
-    </div>
+    </TimelineAxis>
   )
 }
