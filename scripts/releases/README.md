@@ -48,7 +48,7 @@ Tunables are in the `CONFIG` block at the top of `build-releases.js`.
 npm run releases:shots                          # capture what's missing
 npm run releases:shots -- --release 2026-12-b   # one release
 npm run releases:shots -- --all                 # recapture every shot (cached builds)
-npm run releases:shots -- --rebuild             # rebuild the cached exports too
+npm run releases:shots -- --rebuild             # rebuild the cached exports, retry failed builds
 npm run releases:shots -- --diff-only           # no captures: redo diffs + thumbnails
 npm run releases                                # fold the result into the scores
 ```
@@ -66,7 +66,8 @@ page types, or 5%+ change, `MIN_PAGE_CHANGE`) to
 A build that finishes its export but exits 1 only because the old Next.js
 version has a security advisory is still used. A commit that really doesn't
 build is skipped with the build's error, and the release after it has no
-comparison.
+comparison. The failure is remembered (`.cache/builds/<commit>.failed`), so
+later runs skip that commit without rebuilding it; `--rebuild` retries.
 
 ## Notes
 

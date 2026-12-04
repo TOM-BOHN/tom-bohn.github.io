@@ -6,8 +6,8 @@
  * much each release changed what visitors see (spec §4.4, phase 4).
  *
  * For each release in data/releases.json (oldest first) it builds the
- * release's last merge commit in a temporary git worktree (the export is then
- * cached, so later runs never rebuild), serves it locally and captures it at
+ * release's last merge commit in a temporary git worktree (the export, or the
+ * build failure, is then cached, so later runs never rebuild), serves it locally and captures it at
  * desktop and phone widths with Playwright (the installed Chrome), in dark
  * mode. Shots per release: the main pages below (they set the visual score),
  * a sample blog post and project page (a type that didn't exist before shows
@@ -25,7 +25,7 @@
  *   npm run releases:shots -- --all          # recapture everything
  *   npm run releases:shots -- --keep         # keep the temp worktrees
  *   npm run releases:shots -- --diff-only    # no captures: redo diffs + thumbnails from the cache
- *   npm run releases:shots -- --rebuild      # rebuild exports even if cached
+ *   npm run releases:shots -- --rebuild      # rebuild exports even if cached (and retry failed builds)
  *
  * Then rerun `npm run releases`. Full-size captures are cached in the
  * git-ignored scripts/releases/.cache/shots/<commit>/.
@@ -349,11 +349,28 @@ async function thumbnail(commit, slug) {
 
 const BUILD_CACHE = path.join(__dirname, '.cache/builds')
 
-/** A commit's static export: from the build cache, or built now and cached. */
+/**
+ * A commit's static export: from the build cache, or built now and cached.
+ * A commit that failed to build is remembered too (`<commit>.failed`, holding
+ * the error), so later runs skip it instead of rebuilding; `--rebuild` retries.
+ */
 function exportFor(commit) {
   const cached = path.join(BUILD_CACHE, commit)
-  if (fs.existsSync(path.join(cached, 'index.html')) && !flag('--rebuild')) return cached
-  const built = buildAt(commit)
+  const failed = `${cached}.failed`
+  if (!flag('--rebuild')) {
+    if (fs.existsSync(path.join(cached, 'index.html'))) return cached
+    if (fs.existsSync(failed))
+      throw new Error(`build failed on an earlier run (--rebuild to retry):\n${fs.readFileSync(failed, 'utf8').trim()}`)
+  }
+  let built
+  try {
+    built = buildAt(commit)
+  } catch (error) {
+    fs.mkdirSync(BUILD_CACHE, { recursive: true })
+    fs.writeFileSync(failed, `${String(error.message).trim()}\n`)
+    throw error
+  }
+  fs.rmSync(failed, { force: true })
   try {
     fs.rmSync(cached, { recursive: true, force: true })
     fs.mkdirSync(BUILD_CACHE, { recursive: true })
