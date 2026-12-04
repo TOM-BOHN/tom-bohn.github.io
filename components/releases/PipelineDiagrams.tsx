@@ -25,14 +25,17 @@ function Arrow() {
   )
 }
 
-function StepBox({ step }: { step: Step }) {
+/** Box height for a flow whose steps have a detail line: label + detail, so every box matches. */
+const TALL = 'min-h-[3.25rem]'
+
+function StepBox({ step, tall }: { step: Step; tall: boolean }) {
   const style = step.gate
     ? 'border-accent-orange bg-accent-orange/10'
     : step.auto
       ? 'border-dashed border-border'
       : 'border-border bg-bg-secondary/70'
   return (
-    <span className={`inline-flex flex-col rounded-md border px-2.5 py-1.5 ${style}`}>
+    <span className={`inline-flex flex-col justify-center rounded-md border px-2.5 py-1.5 ${tall ? TALL : ''} ${style}`}>
       <span className="text-sm font-semibold text-text-primary">
         {step.gate && <span className="sr-only">Approval step: </span>}
         {step.label}
@@ -43,6 +46,8 @@ function StepBox({ step }: { step: Step }) {
 }
 
 function Flow({ label, steps }: { label?: string; steps: Step[] }) {
+  // Every box in a flow is the same height, even on wrapped rows.
+  const tall = steps.some((step) => step.detail)
   return (
     <div>
       {label && <p className="mb-1.5 font-mono text-[0.7rem] uppercase tracking-widest text-text-secondary">{label}</p>}
@@ -50,7 +55,7 @@ function Flow({ label, steps }: { label?: string; steps: Step[] }) {
         {steps.map((step, i) => (
           <li key={step.label} className="inline-flex items-center">
             {i > 0 && <Arrow />}
-            <StepBox step={step} />
+            <StepBox step={step} tall={tall} />
           </li>
         ))}
       </ol>
