@@ -1,6 +1,6 @@
 # Spec: Star controls and Disco mode (dark theme)
 
-Status: **Phases 1–3 implemented** (random star field; ✨ star controls with presets; Disco mode) · Phase 4 proposed · Date: 2026-12-04 · Owner: Tom Bohn
+Status: **Phases 1–3.5 implemented** (random star field; ✨ star controls with presets; Disco mode; per-star twinkle) · Phase 4 in progress · Date: 2026-12-04 · Owner: Tom Bohn
 
 ## 1. Goal
 
@@ -246,20 +246,22 @@ never knows about React.
 ```
 lib/features.ts            FEATURES.starControls — the on/off switch
 lib/starfieldModel.ts      settings table + pure functions (section 4)
-data/starfield.json        star field config: seed, layer tiles, density, tone + size mix
+data/starfield.json        star field config: seed, stars per viewport, Star count range, tone + size mix
 scripts/starfield/build-star-layers.js   `npm run stars`: seeded PRNG → app/starfield-layers.css
 lib/useStoredJson.ts       generic localStorage JSON hook (new, shared)
-lib/useStarfield.ts        [settings, setSetting, reset] for key 'starfield'
+lib/useStarfield.ts        { settings, setSetting, setAll, reset } for key 'starfield'
 components/starfield/
-  StarField.tsx            one div per layer in data/starfield.json (replaces the .stars-bg div in PageShell)
-  StarfieldEffects.tsx     applies vars/attributes to <html>; mounts DiscoBall
+  StarField.tsx            one <i> per star (840) inside .stars-bg, in PageShell
+  StarfieldEffects.tsx     applies vars/attributes to <html>; mounts DiscoBall (and, Phase 4, DjStand)
   StarControls.tsx         ✨ header button + popover: presets, then sliders
   ResetStarsButton.tsx     header power button (Disco only); the DJ stand will reuse it
   DiscoBall.tsx            presentational: ball, string, beams
+  useDiscoPlacement.ts     hangs the ball beside the page title, clear of nearby content
 components/ui/
   RangeSlider.tsx          label + <input type=range> + value; reusable
   HeaderPopover.tsx        trigger + tray + outside-click/Escape (from ThemeMenu)
-app/starfield.css          layer rules, tone tokens, twinkle, rainbow, disco (imported by globals.css)
+app/starfield.css          star look: tone tokens, gradient + glow, twinkle, rainbow (imported by globals.css)
+app/disco.css              mirror ball, beams, enter/exit
 ```
 
 ### Data flow
@@ -268,7 +270,7 @@ app/starfield.css          layer rules, tone tokens, twinkle, rainbow, disco (im
 localStorage 'starfield' ──useStoredJson──▶ useStarfield ──▶ StarControls (sliders)
                                                   │
                                                   └──▶ StarfieldEffects ──▶ <html style="--star-*"
-                                                                              data-star-color>
+                                                                              data-star-*>
                                                                                    │
                                                               app/starfield.css ◀──┘ (pure CSS reacts)
 ```
@@ -298,8 +300,8 @@ localStorage 'starfield' ──useStoredJson──▶ useStarfield ──▶ Sta
   cached. `npm run stars -- --check` fails if the file is stale.
 - **No client JS for the layout:** `StarField` is a server component that
   renders a `.stars-bg` wrapper with one `<i>` per star (the largest
-  `viewports` count in `data/starfield.json`, so the count lives in one
-  place). Keeping the
+  `viewports` count × `count.max` in `data/starfield.json`, so the count
+  lives in one place). Keeping the
   `.stars-bg` class means the Xanga boxing selector needs no change.
   Dark-only visibility stays in CSS. The nebula layer is unchanged.
 - **CSS split:** star rules move from `globals.css` to `app/starfield.css`
@@ -621,9 +623,30 @@ and DJ-stand call sites; Phase 2's single reset lives in `StarControls`.
 10. ✅ `DiscoBall` + `app/disco.css` (drop, sway, spin, beams, rise, reduced
     motion, print), `lib/usePresence.ts` for the exit.
 11. ✅ Status announcement (hidden `role="status"` beside ✨) and the popover badge.
-11b. ✅ `ResetStarsButton` (`icon` variant in the header during Disco, which
-     moves focus to ✨; `full` variant in the popover, section 6c).
-     It ships with Disco, so there's always a one-click way out from day one.
+11b. ✅ `ResetStarsButton` in the header during Disco, which moves focus to
+     ✨ (section 6c). It ships with Disco, so there's always a one-click way
+     out from day one. (Its popover variant was later replaced by the
+     Default preset.)
+
+### Phase 3.5: star field polish (PR #203, after Disco)
+
+11c. ✅ **Every star on its own twinkle cycle.** The four tiled layers
+     pulsed in groups of about 30, so each star became its own `<i>` with a
+     generated rule (section 3a). Brightness and twinkle moved to separate
+     channels (alpha gain vs. per-star opacity, dim = lit × 0.2), so a bright
+     sky still twinkles.
+11d. ✅ **Soft glow.** A per-star `box-shadow` drew a hard dot inside a ring;
+     the glow is now a second, fainter gradient filling a larger box, so
+     stars blur outward like the old layer-wide `drop-shadow` did.
+11e. ✅ **Coarser sliders.** Brightness steps 0.25×, speed and size 0.5×,
+     color 20%.
+11f. ✅ **Star count slider** (0.5×–2×), via generated per-level
+     `data-star-count` rules (section 4).
+11g. ✅ **Disco at 80%** of the sliders' combined range (`starIntensity`,
+     `DISCO_THRESHOLD`) instead of every slider maxed.
+11h. ✅ **Presets** Default / Medium / High (section 4a); Default replaced
+     the popover's Reset button. High sits just under Disco, and maxing any
+     one slider tips it over.
 
 ### Phase 4: DJ stand
 
