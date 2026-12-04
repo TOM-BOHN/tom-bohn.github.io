@@ -8,9 +8,26 @@
  * button: see textLinkClass.
  */
 
+/** Keyboard focus ring shared by buttons and controls (accent outline, keyboard only). */
+export const focusRingClass =
+  'focus:outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
+
+/**
+ * Dims a control that can't act right now. Covers `disabled` and
+ * `aria-disabled` (used where focus must stay on the control, e.g. right after
+ * a reset); the aria variant also drops hover so it doesn't look clickable.
+ */
+export const disabledControlClass =
+  'disabled:opacity-40 disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:pointer-events-none'
+
+const SECONDARY_BASE =
+  'inline-flex items-center gap-2 whitespace-nowrap rounded-xl border border-btn-secondary-border bg-btn-secondary text-btn-secondary-text font-semibold transition-colors hover:border-btn-secondary-hover hover:bg-btn-secondary-hover hover:text-btn-secondary-hover-text'
+
 /** Quiet outline button (theme tokens): Back, Share, RSS, Copy, and similar secondary actions. */
-export const secondaryButtonClass =
-  'inline-flex h-10 items-center gap-2 px-4 whitespace-nowrap rounded-xl border border-btn-secondary-border bg-btn-secondary text-btn-secondary-text text-sm font-semibold transition-colors hover:border-btn-secondary-hover hover:bg-btn-secondary-hover hover:text-btn-secondary-hover-text'
+export const secondaryButtonClass = `${SECONDARY_BASE} h-10 px-4 text-sm`
+
+/** Compact secondary button for tight spaces such as header trays. */
+export const secondaryButtonSmClass = `${SECONDARY_BASE} h-8 px-3 text-xs`
 
 /** Filled call-to-action button (theme tokens), e.g. "Read on Medium": the compact gradient CTA. */
 export const primaryButtonClass = 'gradient-btn gradient-btn-compact whitespace-nowrap'
@@ -20,8 +37,7 @@ export const textLinkClass =
   'inline-flex items-center gap-2 text-link hover:text-link-hover font-semibold group'
 
 /** Square 36px icon button in the site header (theme menu, mobile menu). Add a text color. */
-export const headerIconButtonClass =
-  'relative w-9 h-9 flex items-center justify-center rounded-sm hover:bg-bg-secondary transition-colors focus:outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
+export const headerIconButtonClass = `relative w-9 h-9 flex items-center justify-center rounded-sm hover:bg-bg-secondary transition-colors ${focusRingClass}`
 
 const TOGGLE_SIZE = {
   md: 'px-3 py-1 text-xs tracking-wide',

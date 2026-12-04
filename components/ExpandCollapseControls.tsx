@@ -1,5 +1,7 @@
 'use client'
 
+import { disabledControlClass, focusRingClass } from '@/components/ui/buttonStyles'
+
 interface ExpandCollapseControlsProps {
   onExpandAll: () => void
   onCollapseAll: () => void
@@ -49,7 +51,7 @@ export function ExpandCollapseControls({
   disabled = false,
   disabledReason,
 }: ExpandCollapseControlsProps) {
-  const base = `inline-flex h-8 w-8 items-center justify-center border transition-colors disabled:opacity-40 disabled:cursor-not-allowed focus:outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${VARIANT_CLASSES[variant]}`
+  const base = `inline-flex h-8 w-8 items-center justify-center border transition-colors ${disabledControlClass} ${focusRingClass} ${VARIANT_CLASSES[variant]}`
 
   return (
     <div role="group" aria-label="Expand or collapse" className="inline-flex shrink-0">

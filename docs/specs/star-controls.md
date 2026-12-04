@@ -1,6 +1,6 @@
 # Spec: Star controls and Disco mode (dark theme)
 
-Status: **Phase 1 implemented** (random star field + shared pieces) · Phases 2–4 proposed · Date: 2026-12-04 · Owner: Tom Bohn
+Status: **Phases 1–2 implemented** (random star field; ✨ star controls) · Phases 3–4 proposed · Date: 2026-12-04 · Owner: Tom Bohn
 
 ## 1. Goal
 
@@ -64,7 +64,7 @@ Every value a slider changes is a CSS variable whose default is today's value:
 | Twinkle | `calc(8s / var(--star-speed))` | `--star-speed: 1` |
 | Twinkle keyframes 0.5 → 0.9 | `calc(0.5 * var(--star-brightness))` … | `--star-brightness: 1` |
 | Star colors | tone tokens `--star-tone-white / -blue / -orange` | today's three colors |
-| Glow | `filter: var(--star-glow, none)` | `none` |
+| Glow | `html[data-star-glow] .star-layer { filter: drop-shadow(…) }` | off (no attribute) |
 
 ### 3a. Random, non-repeating layout
 
@@ -123,22 +123,21 @@ triplets, with no `color-mix`: saturation and lightness move toward a vivid
 color and hue shifts, each scaled by `--star-color`, so at 0 every token is
 exactly its Phase 1 value.
 
-```css
-/* Phase 2. Per-layer hue offsets via :nth-child, like the generated layers. */
-.stars-bg > .star-layer:nth-child(2) { --layer-hue: 90deg; } /* 0, 90, 180, 270 */
+As built in Phase 2, see the `html[data-star-color] .star-layer` rule in
+`app/starfield.css`. Each tone is written once as hue, saturation and
+lightness parts (`--star-blue-h/-s/-l`). The rainbow rule moves saturation
+and lightness toward named targets (`--star-rainbow-s/-l`) and adds the
+layer's `--layer-hue`, all scaled by `--star-color`. The generator spreads
+`--layer-hue` evenly around the wheel (0, 90, 180, 270deg).
 
-html[data-star-color] .star-layer {
-  --star-shift: calc((var(--star-hue) + var(--layer-hue)) * var(--star-color));
-  --star-tone-white: var(--star-shift) calc(100% * var(--star-color)) calc(100% - 35% * var(--star-color));
-  --star-tone-blue: calc(203.8deg + var(--star-shift)) calc(53.1% + 46.9% * var(--star-color)) 59%;
-  /* same shape for -orange */
-}
-```
+Four layer hues × three tones give 12 hues scattered at random. Because
+nothing uses `color-mix`, there's no browser-support fallback to maintain.
 
-Four layer hues × three tones give 12 hues scattered at random, and a
-registered `@property --star-hue` slowly rotates them around the wheel.
-Because nothing uses `color-mix`, there's no browser-support fallback to
-maintain. `--layer-hue` is added in Phase 2, when it's first read.
+**Static, not rotating (changed in Phase 2):** the first draft rotated the
+hues with an animated `@property --star-hue`. That changes the gradients
+every frame, which repaints four full-screen layers continuously. The
+rainbow is static instead. Motion belongs to Disco mode (Phase 3), which can
+use cheap transforms and opacity.
 
 ### 3c. Earlier finding (still applies)
 
@@ -155,8 +154,6 @@ test carry over:
   build output).
 
 **Support:** HSL with `calc()` and `var()` works in every current browser.
-`@property` is Baseline since mid-2024. Without it the hue doesn't rotate,
-but the rainbow still shows.
 
 ## 4. Settings model
 
@@ -164,26 +161,34 @@ Settings are defined in **one table**, and everything else is derived from
 it: slider UI, defaults, clamping, CSS variables, the "is default" check and
 the "is disco" check. Adding a fifth slider means adding one row.
 
-```ts
-// lib/starfieldModel.ts (client-safe, no React, no DOM)
-export const STAR_SETTINGS = [
-  { id: 'brightness', label: 'Brightness', cssVar: '--star-brightness', min: 1, max: 2,   step: 0.05, default: 1 },
-  { id: 'speed',      label: 'Twinkle',    cssVar: '--star-speed',      min: 1, max: 4,   step: 0.1,  default: 1 },
-  { id: 'size',       label: 'Size',       cssVar: '--star-size',       min: 1, max: 4,   step: 0.1,  default: 1 },
-  { id: 'color',      label: 'Color',      cssVar: '--star-color',      min: 0, max: 1,   step: 0.05, default: 0 },
-] as const
-```
+The table lives in `lib/starfieldModel.ts` (client-safe, no React, no DOM).
+Each row has `id`, `label`, `cssVar`, `min`/`max`/`step`, `default`, a
+read-out `unit` (`times` → "1.5×", `percent` → "40%") and an optional
+`attribute` (a data attribute on `<html>` while the setting is off its
+default, which switches on CSS that costs nothing at defaults):
+
+| id | Label | CSS variable | Range | Default | Unit | Attribute |
+|----|-------|--------------|-------|---------|------|-----------|
+| brightness | Brightness | `--star-brightness` | 1–2 (step 0.2) | 1 | × | `data-star-glow` |
+| speed | Twinkle speed | `--star-speed` | 1–4 (step 0.2) | 1 | × | — |
+| size | Star size | `--star-size` | 1–4 (step 0.2) | 1 | × | — |
+| color | Color | `--star-color` | 0–1 (step 0.1) | 0 | % | `data-star-color` |
 
 Exports from the model (all pure functions, easy to check):
 
 - `type StarSettings = Record<StarSettingId, number>`
 - `DEFAULT_STARS`: built from the table
-- `normalizeStars(raw: unknown): StarSettings`: clamps, fills gaps, drops
-  unknown keys (like `normalizeV2Me`)
-- `isDefaultStars(s)`, `isDisco(s)` (every setting at `max`)
+- `normalizeStars(raw: unknown): StarSettings | null`: clamps, fills gaps,
+  drops unknown keys (like `normalizeV2Me`); null for non-objects
+- `isDefaultStars(s)`; Phase 3 adds `isDisco(s)` (every setting at `max`)
 - `starCssVars(s): Record<string, string>`: the variables to set on `<html>`
-- `starAttributes(s): Record<string, boolean>`: `data-star-color` (color > 0),
-  `data-star-glow` (brightness > 1), `data-disco`
+- `starAttributes(s)` and `STAR_ATTRIBUTE_NAMES`, derived from the
+  `attribute` column (Phase 3 adds `data-disco`)
+- `formatStarSetting(setting, value)`: the read-out, from the `unit` column
+
+The "enabled" gate (feature flag on and dark theme) is one hook,
+`useStarControls()` in `components/starfield/`, used by every star control
+and effect.
 
 Ranges start at today's value, because the sliders "change it away" from the
 current look. Speed max 4× means one fade every 2s, a long way below the 3
@@ -449,9 +454,9 @@ three places):**
 
 - **Flashing:** no element changes brightness more than 3 times per second
   (WCAG 2.3.1). Fastest twinkle is a 2s fade, the disco specks move smoothly
-  and never strobe, and the hue cycle is ≥ 5s.
+  and never strobe, and the rainbow is static (no hue animation).
 - **Reduced motion** (`prefers-reduced-motion: reduce`): stars stay still
-  at their brightness, size and color still apply, the hue doesn't rotate,
+  at the midpoint of their twinkle, size, color and glow still apply,
   and the disco ball appears in place without dropping or spinning. Handled
   in CSS (`@media`), with `usePrefersReducedMotion` only for the
   drop/rise unmount timing.
@@ -507,14 +512,21 @@ Each phase is one PR to `sandbox` and leaves the site shippable.
 
 ### Phase 2: star controls
 
-4b. `lib/features.ts` (`starControls`) and `lib/starfieldModel.ts` (moved
+4b. ✅ `lib/features.ts` (`starControls`) and `lib/starfieldModel.ts` (moved
     from Phase 1).
-5. `lib/useStarfield.ts`, `components/ui/RangeSlider.tsx`.
-6. `StarfieldEffects` (vars + attributes, dark only) mounted in `app/layout.tsx`.
-7. `StarControls` in the header beside `ThemeMenu`, rendered from
-   `STAR_SETTINGS`.
-8. Glow for brightness above 1.
-9. Turn the flag on: `starControls: true`.
+5. ✅ `lib/useStarfield.ts`, `components/ui/RangeSlider.tsx`.
+6. ✅ `StarfieldEffects` mounted in `app/layout.tsx`. It writes variables and
+   attributes only in dark, with the flag on and non-default settings, and
+   removes them otherwise.
+7. ✅ `StarControls` in the header beside `ThemeMenu`, rendered from
+   `STAR_SETTINGS`, with "Reset to defaults" (`aria-disabled` at defaults,
+   so focus stays put after a reset).
+8. ✅ Brightness lifts the twinkle's low and high points (0.5→0.9 becomes
+   0.9→1 at 2×), then a per-layer `drop-shadow` glow. Static rainbow (3b).
+9. ✅ Flag on: `starControls: true`.
+
+The reusable `ResetStarsButton` waits for Phase 3, when it gets its header
+and DJ-stand call sites; Phase 2's single reset lives in `StarControls`.
 
 ### Phase 3: Disco mode
 
