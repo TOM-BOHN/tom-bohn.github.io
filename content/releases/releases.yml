@@ -55,6 +55,12 @@ initiatives:
     tier: major
   - pr: 135
     tier: major
+  # The Release Notes build-out (phases 1-4, the home link, failed-build
+  # cache) is one initiative; the deploy skill and refreshes stay upkeep.
+  - id: release-notes
+    title: Release Notes timeline
+    prs: [182, 184, 185, 188, 189]
+    tier: milestone
 
 releases:
   # The January sandbox merges were one launch, not several releases.
@@ -69,6 +75,14 @@ releases:
     title: Agent-ready repo
   - pr: 114
     title: Platform upgrade
+  # Seven project pages and the Projects timeline: Major on its own, after
+  # the Release Notes work moved out to its own release.
+  - pr: 172
+    tier: major
+  # Release Notes is its own milestone, not part of the Dec 3 projects release.
+  - split_before_pr: 182
+    title: Release Notes
+    tier: milestone
 
 # Extra screenshots for `npm run releases:shots`: views a page only shows
 # after a toggle. Each is captured for the release holding the PR and the
@@ -78,3 +92,6 @@ shots:
   - pr: 172
     label: Projects timeline
     path: /projects/?view=timeline
+  - pr: 182
+    label: Release Notes
+    path: /releases/
