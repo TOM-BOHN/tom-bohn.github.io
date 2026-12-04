@@ -2,7 +2,7 @@
 title: What Amazon Reviews Say about Nike's Shoes and Clothing
 summary: 'Topic modeling of 21,570 Amazon reviews for Nike products: an LDA model found 30 topics, and sentiment scoring showed the clearest product complaint is sizing, with buyers advising each other to go a half size up.'
 theme: data-science
-status: completed
+status: shipped
 role: 'Sole author: data preparation, modeling, and write-up'
 course: DTSA 5799 Unsupervised Text Classification for Marketing Analytics
 repo: TOM-BOHN/MsDS-product-review-topic-modeling

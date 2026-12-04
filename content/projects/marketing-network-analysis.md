@@ -2,7 +2,7 @@
 title: 'Mapping the Conversation around Nike, Adidas, and Lululemon'
 summary: 'Network analysis of about 150,000 tweets mentioning Nike, Adidas, and Lululemon: who the brand ambassadors and cross-brand influencers are, and which topics each brand owns. Nike''s LeBron launch and shoe technologies stood out; the words all three shared were generic.'
 theme: data-science
-status: completed
+status: shipped
 role: 'Sole author: data preparation, modeling, and write-up'
 course: DTSA 5800 Network Analysis for Marketing Analytics
 repo: TOM-BOHN/MsDS-marketing-network-analysis

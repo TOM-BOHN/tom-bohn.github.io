@@ -129,7 +129,7 @@ notebookFigures:
 title: Detecting metastatic cancer with CNNs
 summary: One or two sentences: what it does and the headline result.
 theme: data-science
-status: completed
+status: shipped
 role: 'Sole author: data preparation, modeling, and write-up'   # or one of the other standard roles below
 course: DTSA 5509 Supervised Learning   # only when the repo names it
 repo: TOM-BOHN/MsDS-deep-learing-cnn-cancer-detection
@@ -185,7 +185,7 @@ are zeros); the rest need a read with `brief.md` open next to the page.
 | 8 | Figures ⚙ | A hero on every page that shows a result (the data only for a descriptive analysis) and reads at card size; 1–3 figures total, each opened at full size and matching its alt text; each under 300 KB; nothing from the "never publish" list. |
 | 9 | Sources and facts ⚙ | Links to the repo, the notebook or report, the dataset or competition, and the slides when the README has them; `course` when the repo names it; `start`/`end`; 3–7 concrete stack items; the education link in `related`. |
 | 10 | Voice and mechanics ⚙ | First person for what I did ("I scraped…"), third person for the model ("The model finds…"); present tense for what it does and past for what it found; no em or en dashes; no "this notebook" or "the assignment"; 250–650 words. |
-| 11 | Consistency ⚙ | Same four sections in the same order, `status: completed`, a standard `role` ("Sole author: data preparation, modeling, and write-up"; "Sole author: analysis and write-up" for analysis with no trained model; "Sole author: chart design, user testing, and write-up" for visualization work), and the link-label pattern in Step 4. |
+| 11 | Consistency ⚙ | Same four sections in the same order, `status: shipped`, a standard `role` ("Sole author: data preparation, modeling, and write-up"; "Sole author: analysis and write-up" for analysis with no trained model; "Sole author: chart design, user testing, and write-up" for visualization work), and the link-label pattern in Step 4. |
 
 When a repo changes (a new commit is captured), re-check criteria 6–8.
 

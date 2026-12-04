@@ -2,9 +2,10 @@
 title: Product Feature Hierarchy and Product Adoption Depth
 summary: 'A taxonomy that maps every Salesforce product feature to the customer job it serves, and the Adoption Depth score built on it, which measures how deeply a customer uses Sales Cloud and Service Cloud against similar customers.'
 theme: customer-success-score
-status: active
+status: shipped
 role: Architected the Product Feature Hierarchy; led Product Adoption Depth from solution architecture to production
-start: 2023-10
+start: '2023'
+end: '2023'
 stack:
   - Snowflake
   - dbt

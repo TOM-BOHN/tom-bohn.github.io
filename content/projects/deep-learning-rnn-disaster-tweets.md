@@ -2,7 +2,7 @@
 title: Spotting Real Disasters in Tweets with an LSTM
 summary: 'A bidirectional LSTM with GloVe embeddings that sorts tweets about real disasters from ones that only sound like it, reaching 80.6% validation accuracy and a Kaggle public score of 0.801.'
 theme: data-science
-status: completed
+status: shipped
 role: 'Sole author: data preparation, modeling, and write-up'
 repo: TOM-BOHN/MsDS-deep-learing-rnn-disaster-tweets
 start: 2025-09

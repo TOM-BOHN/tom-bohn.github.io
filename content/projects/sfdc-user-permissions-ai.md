@@ -2,9 +2,10 @@
 title: Rating the Risk of Every Salesforce User Permission with an LLM
 summary: 'A Gemini pipeline that reads each of the 866 user permissions in a Salesforce org, writes a grounded plain-language description, rates its risk on a weighted eight-criterion rubric, and maps it to an admin category and a cloud, with the reasoning behind every score.'
 theme: agentic-workflow
-status: active
+status: shipped
 role: 'Sole author; design, prompts, and code'
 start: 2025-04
+end: '2025-05'
 repo: TOM-BOHN/SFDC-User-Permissions-AI
 hero: /images/projects/sfdc-user-permissions-ai/diagram.png
 heroAlt: 'Diagram: 866 permissions pass through four Gemini prompts (description, risk rating, category, cloud) to produce one enriched row per permission, rated on five risk tiers from General to Mission Critical.'
