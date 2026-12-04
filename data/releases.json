@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-03T22:00:30-06:00",
+  "generatedAt": "2026-12-03T23:00:18-06:00",
   "totals": {
-    "prs": 82,
+    "prs": 84,
     "releases": 10,
     "firstMerge": "2026-01-12",
     "lastMerge": "2026-12-03"
@@ -193,7 +193,7 @@
     },
     {
       "week": "2026-11-30",
-      "prs": 32
+      "prs": 34
     }
   ],
   "eras": [
@@ -230,10 +230,64 @@
       "from": "2026-12-03",
       "to": "2026-12-03",
       "tier": "major",
-      "investment": 0.814,
-      "impact": 0.586,
+      "investment": 0.884,
+      "impact": 0.486,
+      "commit": "a3d0208893af872fa1544ba8a45c6f2427bf73c9",
+      "visual": {
+        "change": 0.065,
+        "pages": [
+          {
+            "page": "/",
+            "label": "Home",
+            "change": 0
+          },
+          {
+            "page": "/about/",
+            "label": "About",
+            "change": 0
+          },
+          {
+            "page": "/blog/",
+            "label": "Blog",
+            "change": 0.127
+          },
+          {
+            "page": "/projects/",
+            "label": "Projects",
+            "change": 0.195
+          },
+          {
+            "page": "/hub/",
+            "label": "Hub",
+            "change": 0.002
+          }
+        ]
+      },
+      "screenshots": [
+        {
+          "page": "/projects/",
+          "label": "Projects",
+          "change": 0.195,
+          "before": "/images/releases/5706801/projects.webp",
+          "after": "/images/releases/a3d0208/projects.webp"
+        },
+        {
+          "page": "/blog/",
+          "label": "Blog",
+          "change": 0.127,
+          "before": "/images/releases/5706801/blog.webp",
+          "after": "/images/releases/a3d0208/blog.webp"
+        },
+        {
+          "page": "/hub/",
+          "label": "Hub",
+          "change": 0.002,
+          "before": "/images/releases/5706801/hub.webp",
+          "after": "/images/releases/a3d0208/hub.webp"
+        }
+      ],
       "growth": {
-        "routes": 11,
+        "routes": 12,
         "projects": 26,
         "posts": 7,
         "badges": 41
@@ -250,7 +304,7 @@
             "projects"
           ],
           "investment": 0.515,
-          "impact": 0.267,
+          "impact": 0.246,
           "prs": [
             {
               "number": 166,
@@ -263,7 +317,7 @@
         {
           "id": "portfolio-project-168",
           "title": "Seven new project pages",
-          "tier": "major",
+          "tier": "improvement",
           "kind": "feature",
           "areas": [
             "deps",
@@ -272,7 +326,7 @@
             "projects"
           ],
           "investment": 0.783,
-          "impact": 0.529,
+          "impact": 0.443,
           "prs": [
             {
               "number": 168,
@@ -291,7 +345,7 @@
         {
           "id": "projects-timeline-172",
           "title": "Projects timeline",
-          "tier": "major",
+          "tier": "improvement",
           "kind": "feature",
           "areas": [
             "design",
@@ -300,7 +354,7 @@
             "projects"
           ],
           "investment": 0.851,
-          "impact": 0.586,
+          "impact": 0.486,
           "prs": [
             {
               "number": 172,
@@ -338,13 +392,56 @@
             "hub"
           ],
           "investment": 0.508,
-          "impact": 0.267,
+          "impact": 0.246,
           "prs": [
             {
               "number": 180,
               "title": "Tag filters: one row + \"more\" on desktop, dropdown on mobile",
               "mergedAt": "2026-12-03T22:00:30-06:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/180"
+            }
+          ]
+        },
+        {
+          "id": "site-innovation-182",
+          "title": "Release Notes timeline (/releases/): data builder + page",
+          "tier": "major",
+          "kind": "feature",
+          "areas": [
+            "deps",
+            "design",
+            "docs",
+            "home",
+            "pipeline"
+          ],
+          "investment": 0.781,
+          "impact": 0.473,
+          "prs": [
+            {
+              "number": 182,
+              "title": "Release Notes timeline (/releases/): data builder + page",
+              "mergedAt": "2026-12-03T22:49:12-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/182"
+            }
+          ]
+        },
+        {
+          "id": "release-notes-184",
+          "title": "Release Notes, phase 3: growth chart, effort vs. impact scatter, pipeline flows",
+          "tier": "improvement",
+          "kind": "design",
+          "areas": [
+            "design",
+            "docs"
+          ],
+          "investment": 0.636,
+          "impact": 0.414,
+          "prs": [
+            {
+              "number": 184,
+              "title": "Release Notes, phase 3: growth chart, effort vs. impact scatter, pipeline flows",
+              "mergedAt": "2026-12-03T23:00:18-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/184"
             }
           ]
         }
@@ -358,7 +455,75 @@
       "to": "2026-12-03",
       "tier": "major",
       "investment": 0.901,
-      "impact": 0.499,
+      "impact": 0.611,
+      "commit": "57068019e27a872ad49cfc590814d4d46fd14508",
+      "visual": {
+        "change": 0.331,
+        "pages": [
+          {
+            "page": "/",
+            "label": "Home",
+            "change": 0.187
+          },
+          {
+            "page": "/about/",
+            "label": "About",
+            "change": 0.192
+          },
+          {
+            "page": "/blog/",
+            "label": "Blog",
+            "change": 0.316
+          },
+          {
+            "page": "/projects/",
+            "label": "Projects",
+            "change": 0.704
+          },
+          {
+            "page": "/hub/",
+            "label": "Hub",
+            "change": 0.254
+          }
+        ]
+      },
+      "screenshots": [
+        {
+          "page": "/projects/",
+          "label": "Projects",
+          "change": 0.704,
+          "before": "/images/releases/2142e8a/projects.webp",
+          "after": "/images/releases/5706801/projects.webp"
+        },
+        {
+          "page": "/blog/",
+          "label": "Blog",
+          "change": 0.316,
+          "before": "/images/releases/2142e8a/blog.webp",
+          "after": "/images/releases/5706801/blog.webp"
+        },
+        {
+          "page": "/hub/",
+          "label": "Hub",
+          "change": 0.254,
+          "before": "/images/releases/2142e8a/hub.webp",
+          "after": "/images/releases/5706801/hub.webp"
+        },
+        {
+          "page": "/about/",
+          "label": "About",
+          "change": 0.192,
+          "before": "/images/releases/2142e8a/about.webp",
+          "after": "/images/releases/5706801/about.webp"
+        },
+        {
+          "page": "/",
+          "label": "Home",
+          "change": 0.187,
+          "before": "/images/releases/2142e8a/home.webp",
+          "after": "/images/releases/5706801/home.webp"
+        }
+      ],
       "growth": {
         "routes": 11,
         "projects": 17,
@@ -369,7 +534,7 @@
         {
           "id": "site-audit-155",
           "title": "Site audit",
-          "tier": "improvement",
+          "tier": "major",
           "kind": "feature",
           "areas": [
             "blog",
@@ -381,7 +546,7 @@
             "v2me"
           ],
           "investment": 1,
-          "impact": 0.499,
+          "impact": 0.611,
           "prs": [
             {
               "number": 155,
@@ -412,7 +577,7 @@
             "home"
           ],
           "investment": 0.37,
-          "impact": 0.267,
+          "impact": 0.436,
           "prs": [
             {
               "number": 159,
@@ -437,7 +602,7 @@
             "projects"
           ],
           "investment": 0.808,
-          "impact": 0.497,
+          "impact": 0.609,
           "prs": [
             {
               "number": 161,
@@ -461,7 +626,7 @@
             "projects"
           ],
           "investment": 0.719,
-          "impact": 0.499,
+          "impact": 0.611,
           "prs": [
             {
               "number": 162,
@@ -485,9 +650,56 @@
       "era": "content",
       "from": "2026-12-02",
       "to": "2026-12-02",
-      "tier": "milestone",
+      "tier": "major",
       "investment": 0.871,
-      "impact": 0.814,
+      "impact": 0.666,
+      "commit": "2142e8a00199a551f8219663a4418128ee7eb085",
+      "visual": {
+        "change": 0.077,
+        "pages": [
+          {
+            "page": "/",
+            "label": "Home",
+            "change": 0
+          },
+          {
+            "page": "/about/",
+            "label": "About",
+            "change": 0
+          },
+          {
+            "page": "/blog/",
+            "label": "Blog",
+            "change": 0.267
+          },
+          {
+            "page": "/projects/",
+            "label": "Projects",
+            "change": 0.116
+          },
+          {
+            "page": "/hub/",
+            "label": "Hub",
+            "change": 0
+          }
+        ]
+      },
+      "screenshots": [
+        {
+          "page": "/blog/",
+          "label": "Blog",
+          "change": 0.267,
+          "before": "/images/releases/130aa77/blog.webp",
+          "after": "/images/releases/2142e8a/blog.webp"
+        },
+        {
+          "page": "/projects/",
+          "label": "Projects",
+          "change": 0.116,
+          "before": "/images/releases/130aa77/projects.webp",
+          "after": "/images/releases/2142e8a/projects.webp"
+        }
+      ],
       "growth": {
         "routes": 11,
         "projects": 3,
@@ -498,7 +710,7 @@
         {
           "id": "site-polish-137",
           "title": "Site polish, structured Medium sync, and archived project pages",
-          "tier": "milestone",
+          "tier": "major",
           "kind": "feature",
           "areas": [
             "blog",
@@ -508,7 +720,7 @@
             "projects"
           ],
           "investment": 0.862,
-          "impact": 0.814,
+          "impact": 0.666,
           "prs": [
             {
               "number": 137,
@@ -534,7 +746,7 @@
             "xanga"
           ],
           "investment": 0.634,
-          "impact": 0.267,
+          "impact": 0.255,
           "prs": [
             {
               "number": 142,
@@ -559,7 +771,7 @@
             "xanga"
           ],
           "investment": 0.356,
-          "impact": 0.267,
+          "impact": 0.255,
           "prs": [
             {
               "number": 146,
@@ -572,7 +784,7 @@
         {
           "id": "ths-project-141",
           "title": "Project pages: THS + Customer Success Score, with automated source backups",
-          "tier": "major",
+          "tier": "improvement",
           "kind": "content",
           "areas": [
             "deps",
@@ -582,7 +794,7 @@
             "projects"
           ],
           "investment": 0.74,
-          "impact": 0.576,
+          "impact": 0.487,
           "prs": [
             {
               "number": 141,
@@ -628,7 +840,7 @@
             "projects"
           ],
           "investment": 0.651,
-          "impact": 0.319,
+          "impact": 0.294,
           "prs": [
             {
               "number": 153,
@@ -649,6 +861,7 @@
       "tier": "major",
       "investment": 0.815,
       "impact": 0.5,
+      "commit": "130aa776e0e4aa946a38afc7ecec05d879e80105",
       "growth": {
         "routes": 10,
         "projects": 0,
@@ -823,6 +1036,7 @@
       "tier": "improvement",
       "investment": 0.647,
       "impact": 0.215,
+      "commit": "db961ef2356d7d1ecf8da3c515439bd1b66d0657",
       "growth": {
         "routes": 10,
         "projects": 0,
@@ -900,6 +1114,7 @@
       "tier": "improvement",
       "investment": 0.511,
       "impact": 0,
+      "commit": "e5fd4dc9fff95add9922d9fb771acf67d54cd307",
       "growth": {
         "routes": 10,
         "projects": 0,
@@ -976,6 +1191,7 @@
       "tier": "upkeep",
       "investment": 0.671,
       "impact": 0,
+      "commit": "0717a3f84739fab26843e693ece871869df31440",
       "growth": {
         "routes": 10,
         "projects": 0,
@@ -1171,7 +1387,38 @@
       "to": "2026-07-09",
       "tier": "improvement",
       "investment": 0.815,
-      "impact": 0.4,
+      "impact": 0.427,
+      "commit": "2250038ea7725617ba818feba2d9fbe4f492fa11",
+      "visual": {
+        "change": 0.178,
+        "pages": [
+          {
+            "page": "/",
+            "label": "Home",
+            "change": 0.186
+          },
+          {
+            "page": "/about/",
+            "label": "About",
+            "change": 0.163
+          },
+          {
+            "page": "/blog/",
+            "label": "Blog",
+            "change": 0.334
+          },
+          {
+            "page": "/projects/",
+            "label": "Projects",
+            "change": 0.147
+          },
+          {
+            "page": "/hub/",
+            "label": "Hub",
+            "change": 0.059
+          }
+        ]
+      },
       "growth": {
         "routes": 10,
         "projects": 0,
@@ -1192,7 +1439,7 @@
             "home"
           ],
           "investment": 0.669,
-          "impact": 0.4,
+          "impact": 0.427,
           "prs": [
             {
               "number": 24,
@@ -1266,7 +1513,7 @@
             "xanga"
           ],
           "investment": 0.849,
-          "impact": 0.267,
+          "impact": 0.327,
           "prs": [
             {
               "number": 39,
@@ -1316,7 +1563,38 @@
       "to": "2026-01-30",
       "tier": "improvement",
       "investment": 0.637,
-      "impact": 0.267,
+      "impact": 0.315,
+      "commit": "ada9d968d389dbdce3bc03273d4d05057f5888e4",
+      "visual": {
+        "change": 0.161,
+        "pages": [
+          {
+            "page": "/",
+            "label": "Home",
+            "change": 0.297
+          },
+          {
+            "page": "/about/",
+            "label": "About",
+            "change": 0.184
+          },
+          {
+            "page": "/blog/",
+            "label": "Blog",
+            "change": 0.194
+          },
+          {
+            "page": "/projects/",
+            "label": "Projects",
+            "change": 0.08
+          },
+          {
+            "page": "/hub/",
+            "label": "Hub",
+            "change": 0.052
+          }
+        ]
+      },
       "growth": {
         "routes": 10,
         "projects": 0,
@@ -1339,7 +1617,7 @@
             "v2me"
           ],
           "investment": 0.738,
-          "impact": 0.202,
+          "impact": 0.266,
           "prs": [
             {
               "number": 20,
@@ -1358,7 +1636,7 @@
             "hub"
           ],
           "investment": 0.243,
-          "impact": 0.267,
+          "impact": 0.315,
           "prs": [
             {
               "number": 23,
@@ -1379,6 +1657,7 @@
       "tier": "milestone",
       "investment": 1,
       "impact": 0.756,
+      "commit": "2f38101e70724c49e1474b223c4b70b861f7e437",
       "growth": {
         "routes": 10,
         "projects": 0,

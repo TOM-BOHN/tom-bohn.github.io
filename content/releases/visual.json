@@ -1,0 +1,171 @@
+{
+  "pages": [
+    {
+      "path": "/",
+      "slug": "home",
+      "label": "Home"
+    },
+    {
+      "path": "/about/",
+      "slug": "about",
+      "label": "About"
+    },
+    {
+      "path": "/blog/",
+      "slug": "blog",
+      "label": "Blog"
+    },
+    {
+      "path": "/projects/",
+      "slug": "projects",
+      "label": "Projects"
+    },
+    {
+      "path": "/hub/",
+      "slug": "hub",
+      "label": "Hub"
+    }
+  ],
+  "captured": [
+    "130aa776e0e4aa946a38afc7ecec05d879e80105",
+    "2142e8a00199a551f8219663a4418128ee7eb085",
+    "2250038ea7725617ba818feba2d9fbe4f492fa11",
+    "2f38101e70724c49e1474b223c4b70b861f7e437",
+    "57068019e27a872ad49cfc590814d4d46fd14508",
+    "a3d0208893af872fa1544ba8a45c6f2427bf73c9",
+    "ada9d968d389dbdce3bc03273d4d05057f5888e4"
+  ],
+  "diffs": {
+    "ada9d968d389dbdce3bc03273d4d05057f5888e4": {
+      "before": "2f38101e70724c49e1474b223c4b70b861f7e437",
+      "pages": {
+        "/": {
+          "desktop": 0.292,
+          "mobile": 0.301
+        },
+        "/about/": {
+          "desktop": 0.128,
+          "mobile": 0.239
+        },
+        "/blog/": {
+          "desktop": 0.143,
+          "mobile": 0.245
+        },
+        "/projects/": {
+          "desktop": 0.003,
+          "mobile": 0.156
+        },
+        "/hub/": {
+          "desktop": 0.001,
+          "mobile": 0.103
+        }
+      }
+    },
+    "2250038ea7725617ba818feba2d9fbe4f492fa11": {
+      "before": "ada9d968d389dbdce3bc03273d4d05057f5888e4",
+      "pages": {
+        "/": {
+          "desktop": 0.072,
+          "mobile": 0.3
+        },
+        "/about/": {
+          "desktop": 0.001,
+          "mobile": 0.325
+        },
+        "/blog/": {
+          "desktop": 0.507,
+          "mobile": 0.16
+        },
+        "/projects/": {
+          "desktop": 0.003,
+          "mobile": 0.29
+        },
+        "/hub/": {
+          "desktop": 0.001,
+          "mobile": 0.116
+        }
+      }
+    },
+    "2142e8a00199a551f8219663a4418128ee7eb085": {
+      "before": "130aa776e0e4aa946a38afc7ecec05d879e80105",
+      "pages": {
+        "/": {
+          "desktop": 0,
+          "mobile": 0
+        },
+        "/about/": {
+          "desktop": 0,
+          "mobile": 0
+        },
+        "/blog/": {
+          "desktop": 0.241,
+          "mobile": 0.294
+        },
+        "/projects/": {
+          "desktop": 0.068,
+          "mobile": 0.163
+        },
+        "/hub/": {
+          "desktop": 0,
+          "mobile": 0
+        }
+      }
+    },
+    "57068019e27a872ad49cfc590814d4d46fd14508": {
+      "before": "2142e8a00199a551f8219663a4418128ee7eb085",
+      "pages": {
+        "/": {
+          "desktop": 0.144,
+          "mobile": 0.229
+        },
+        "/about/": {
+          "desktop": 0.15,
+          "mobile": 0.234
+        },
+        "/blog/": {
+          "desktop": 0.217,
+          "mobile": 0.415
+        },
+        "/projects/": {
+          "desktop": 0.709,
+          "mobile": 0.699
+        },
+        "/hub/": {
+          "desktop": 0.308,
+          "mobile": 0.2
+        }
+      }
+    },
+    "a3d0208893af872fa1544ba8a45c6f2427bf73c9": {
+      "before": "57068019e27a872ad49cfc590814d4d46fd14508",
+      "pages": {
+        "/": {
+          "desktop": 0,
+          "mobile": 0
+        },
+        "/about/": {
+          "desktop": 0,
+          "mobile": 0
+        },
+        "/blog/": {
+          "desktop": 0,
+          "mobile": 0.254
+        },
+        "/projects/": {
+          "desktop": 0.156,
+          "mobile": 0.233
+        },
+        "/hub/": {
+          "desktop": 0.002,
+          "mobile": 0.002
+        }
+      }
+    }
+  },
+  "thumbnails": [
+    "130aa77",
+    "2142e8a",
+    "5706801",
+    "a3d0208"
+  ]
+}

@@ -59,7 +59,22 @@ export interface Release {
   investment: number
   impact: number
   growth: ReleaseGrowth
+  /** The release's last merge commit (on sandbox). */
+  commit: string
+  /** Measured by `npm run releases:shots`: share of pixels changed since the previous release. */
+  visual?: { change: number; pages: { page: string; label: string; change: number }[] }
+  /** Before/after desktop thumbnails, biggest change first (milestones and majors only). */
+  screenshots?: ReleaseScreenshot[]
   initiatives: ReleaseInitiative[]
+}
+
+export interface ReleaseScreenshot {
+  page: string
+  label: string
+  /** 0–1 share of pixels changed on this page, averaged over desktop and phone widths. */
+  change: number
+  before: string
+  after: string
 }
 
 export interface ReleaseEra {

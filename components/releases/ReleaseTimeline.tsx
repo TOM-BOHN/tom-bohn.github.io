@@ -15,6 +15,7 @@ import { formatDateRange } from '@/lib/dates'
 import { CollapsiblePanel } from '@/components/ui/CollapsiblePanel'
 import { SmartLink } from '@/components/ui/SmartLink'
 import { TagChip } from '@/components/blog/TagChip'
+import { BeforeAfter } from './BeforeAfter'
 
 /** A release, with the initiatives that pass the current filter. */
 export interface VisibleRelease {
@@ -177,6 +178,7 @@ function ReleaseCard({ item, onArea, activeArea }: ReleaseItemProps) {
             ))}
           </div>
         )}
+        {release.screenshots && <BeforeAfter shots={release.screenshots} />}
         <InitiativeList initiatives={initiatives} />
         {hidden > 0 && (
           <p className="mt-2 text-xs text-text-secondary">

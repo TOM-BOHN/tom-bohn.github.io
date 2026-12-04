@@ -47,6 +47,8 @@ const CONFIG = {
   AREA_JOIN_HOURS: 12,
   INVESTMENT_WEIGHTS: { churn: 0.4, files: 0.2, prs: 0.2, span: 0.1, areas: 0.1 },
   IMPACT_WEIGHTS: { route: 0.35, content: 0.2, visitor: 0.2, visual: 0.25 },
+  /** Average share of pixels changed (pages × widths) that counts as a full visual signal. */
+  VISUAL_FULL_CHANGE: 0.35,
 }
 
 const REPO_URL = 'https://github.com/TOM-BOHN/tom-bohn.github.io'
@@ -54,6 +56,7 @@ const OUT_FILE = fromRoot('data/releases.json')
 const OVERRIDES_FILE = fromRoot('content/releases/releases.yml')
 const NOTES_DIR = fromRoot('content/releases')
 const CACHE_FILE = path.join(__dirname, '.cache/pr-titles.json')
+const VISUAL_FILE = fromRoot('content/releases/visual.json')
 
 const TIER_ORDER = ['upkeep', 'polish', 'improvement', 'major', 'milestone']
 const TIER_LABEL = {
@@ -531,6 +534,49 @@ function foldReleases(releases) {
   return out
 }
 
+/**
+ * Fold measured visual change (from `npm run releases:shots`) into each
+ * release's initiatives: a release's change is compared with the release
+ * before it, and every initiative that touches visitor-facing code gets it as
+ * the impact's visual signal. Tiers are re-suggested; segmentation stays as is.
+ */
+function applyVisual(releases) {
+  const visual = readJson(VISUAL_FILE, null)
+  if (!visual) return
+  const thumbs = new Set(visual.thumbnails || [])
+  releases.forEach((r, idx) => {
+    const sha = r.prs[r.prs.length - 1].sha
+    const prev = idx > 0 ? releases[idx - 1].prs[releases[idx - 1].prs.length - 1].sha : null
+    const diff = visual.diffs?.[sha]
+    if (!prev || !diff || diff.before !== prev) return
+    const pages = (visual.pages || []).map((p) => {
+      const widths = Object.values(diff.pages[p.path] || {})
+      return { ...p, change: widths.length ? round(widths.reduce((a, b) => a + b, 0) / widths.length) : 0 }
+    })
+    const change = round(pages.reduce((sum, p) => sum + p.change, 0) / Math.max(pages.length, 1))
+    const score = Math.min(1, change / CONFIG.VISUAL_FULL_CHANGE)
+    r.visual = { change, pages }
+    if (thumbs.has(sha.slice(0, 7)) && thumbs.has(prev.slice(0, 7))) {
+      r.screenshots = pages
+        .filter((p) => p.change > 0)
+        .sort((a, b) => b.change - a.change)
+        .map((p) => ({
+          page: p.path,
+          label: p.label,
+          change: p.change,
+          before: `/images/releases/${prev.slice(0, 7)}/${p.slug}.webp`,
+          after: `/images/releases/${sha.slice(0, 7)}/${p.slug}.webp`,
+        }))
+    }
+    for (const i of r.initiatives) {
+      if (i.prs.every((p) => p.kind === 'upkeep')) continue
+      i.impact = impact(i.stats, score)
+      i.suggestedTier = suggestTier(i)
+      i.tier = i.forcedTier || i.suggestedTier
+    }
+  })
+}
+
 function scoreReleases(releases) {
   const raws = releases.map((r) => {
     const s = {
@@ -690,6 +736,7 @@ function main() {
   let releases = burstInits.flatMap((inits) => splitByScope(inits, forcedCuts).map(releaseOf))
   releases = foldReleases(releases)
   releases = applyReleaseMerges(releases, overrides)
+  applyVisual(releases)
   scoreReleases(releases)
   assignIds(releases)
 
@@ -749,6 +796,9 @@ function main() {
       tier: r.tier,
       investment: r.investment,
       impact: r.impact,
+      commit: r.prs[r.prs.length - 1].sha,
+      ...(r.visual ? { visual: { change: r.visual.change, pages: r.visual.pages.map(({ path: page, label, change }) => ({ page, label, change })) } } : {}),
+      ...(r.screenshots?.length ? { screenshots: r.screenshots } : {}),
       growth: growthAt(r.prs[r.prs.length - 1].sha),
       initiatives: r.initiatives.map((i) => ({
         id: i.id,

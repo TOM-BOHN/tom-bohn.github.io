@@ -1,6 +1,6 @@
 # Spec: Release Notes timeline (`/releases/`)
 
-Status: **Phases 1–3 implemented** (`npm run releases`, `/releases/`) · Date: 2026-12-03 · Owner: Tom Bohn
+Status: **Phases 1–4 implemented** (`npm run releases`, `npm run releases:shots`, `/releases/`) · Date: 2026-12-03 · Owner: Tom Bohn
 
 ## 1. Goal
 
@@ -198,13 +198,14 @@ Normalized to 0–1. An initiative touching only Pipeline/Dependencies/Docs
 scores 0 here regardless of investment. That is the point: a Tailwind
 migration is high investment and low impact, and the page can show that.
 
-### 4.4 Visual diff (phase 2)
+### 4.4 Visual diff (phase 4)
 
 - At each release cut, Playwright (`playwright-core`, already a dev dep)
   screenshots a fixed page set (`/`, `/projects/`, `/blog/`, `/hub/`,
   `/about/`) at desktop and mobile widths from the built `out/` folder.
 - Visual change = percent of pixels that differ from the previous release's
-  captures, per page; the initiative inherits the release's max.
+  captures, per page; the release's initiatives take the mean over pages and
+  widths (see the phase 4 notes).
 - Screenshots are saved as WebP thumbnails in
   `public/images/releases/<release-id>/` and double as the before/after images
   on the page.
@@ -250,8 +251,8 @@ dependencies; uses `git` and `gh` via `child_process`, shared helpers from
    warnings (id changes, unclustered PRs, missing overrides for milestones).
 
 Flags: `--dry-run` (print, don't write), `--refresh` (ignore cache),
-`--screenshots` (phase 2 capture for the newest release), `--backfill
-<release-id>`.
+and the separate `npm run releases:shots` (phase 4 capture, see §4.4 and
+the phase 4 notes).
 
 Why committed JSON: the deploy workflow checks out with the default shallow
 depth and has no `gh` auth for PR metadata, so the build can't compute this.
@@ -436,3 +437,30 @@ Each phase is its own PR to `sandbox`.
   which sets the time frame, then filters + timeline) first, then **By the
   Numbers** (stats, growth, scatter), then **How the Site Ships**, separated by the site's gradient divider, with the About
   page's sticky "On this page" jump bar.
+
+## Implementation notes (phase 4)
+
+- `npm run releases:shots` (`scripts/releases/capture-screenshots.js`) builds
+  every release's last merge commit in a temporary git worktree (`npm ci
+  --ignore-scripts`, `next build`), serves `out/` locally and captures the five
+  pages at 1280×800 and 390×844 with `playwright-core` and the installed
+  Chrome. Off-site requests are blocked, animations frozen and the typewriter
+  cursor hidden, so only real changes register. Captures are cached by commit
+  in the git-ignored `scripts/releases/.cache/shots/`; reruns only capture new
+  releases. Backfill covers every release, not only Milestone/Major, since the
+  cache makes it cheap.
+- Visual change = share of pixels that differ by more than a small channel
+  tolerance (antialiasing), over the top 2,400 px; a height change counts the
+  extra rows as changed. A release's change is the **mean** over pages and
+  widths (the max saturated on nearly every release, since the home page
+  changes often). It is written to `content/releases/visual.json`
+  (committed), keyed by the release's last commit.
+- `npm run releases` folds that into the impact score as the visual signal:
+  `min(1, change / 0.35)`, applied to the release's non-upkeep initiatives;
+  tiers are re-suggested but segmentation is unchanged. Each release gains
+  `commit`, `visual` (per-page change) and, for Milestone/Major releases,
+  `screenshots`.
+- Before/after thumbnails are 640×400 WebP crops of the desktop capture, in
+  `public/images/releases/<short commit>/` (keyed by commit, not release id,
+  so they survive a re-split). Release cards show them with a page picker,
+  biggest change first.
