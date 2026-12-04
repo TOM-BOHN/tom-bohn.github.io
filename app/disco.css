@@ -5,8 +5,9 @@
 
   Layering: stars (z 1) < ball (z 5) < page content (z 10) < header (z 50),
   so the ball hangs from under the header and never covers text or
-  controls. It hangs at the top right of the page, clear of the
-  left-aligned page titles, and scrolls away with the page. Motion stays modest: the ball sways, its facets slide and a few
+  controls. It hangs just right of the home page's name when there's room
+  (beams may fall across the name, behind its text), else in the top-right
+  corner, and scrolls away with the page. Motion stays modest: the ball sways, its facets slide and a few
   faint beams turn slowly; nothing flashes or moves across the background.
 */
 
@@ -17,30 +18,33 @@
   --disco-ball-size: 56px;
   --disco-string: 32px;
   --disco-beams: 360px;
-  --disco-inset: 2rem;
+  --disco-inset: 32px; /* px: read by useTitleAnchor */
   position: absolute;
   top: var(--site-header-h, 69px);
   left: 0;
   right: 0;
   z-index: 5;
-  height: 320px;
+  height: 480px;
   overflow: clip;
   pointer-events: none;
 }
 
-/* Phones: smaller and on a shorter string, so it ends above the page title. */
+/* Phones: smaller and on a shorter string, so in the corner it ends above
+   the page title. */
 @media (max-width: 639px) {
   .disco {
     --disco-ball-size: 44px;
     --disco-string: 12px;
     --disco-beams: 240px;
-    --disco-inset: 1.25rem;
+    --disco-inset: 20px;
   }
 }
 
-/* The ball on its string, at the right edge of the content column (page
-   titles are left-aligned, so it stays clear of them). The drop moves
-   `translate` and the sway `rotate`, so the two never fight. */
+/* The ball on its string. Its resting place is the top-right corner of the
+   content column; when there's room, useTitleAnchor (data-anchored) moves it
+   just right of the marked title (the home page's name), level with it, and sets --disco-left and a
+   longer --disco-string. The drop moves `translate` and the sway `rotate`, so
+   the two never fight. */
 .disco-ball {
   position: absolute;
   top: 0;
@@ -52,6 +56,11 @@
   animation:
     disco-drop 1.2s cubic-bezier(0.3, 1.4, 0.5, 1) both,
     disco-sway 5s ease-in-out 1.2s infinite alternate;
+}
+
+.disco[data-anchored] .disco-ball {
+  left: var(--disco-left);
+  right: auto;
 }
 
 .disco-ball-string {

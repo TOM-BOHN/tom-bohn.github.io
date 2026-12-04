@@ -295,13 +295,21 @@ localStorage 'starfield' ──useStoredJson──▶ useStarfield ──▶ Sta
   `repeating-conic-gradient`, faded out with distance by a radial mask,
   `mix-blend-mode: screen`), turning once per 30s. The ball throws no
   specks across the background: that was tried and moved too much.
-- **Placement:** top right, at the right edge of the content column. Page
-  titles (including the home page's name) are left-aligned, so the ball
-  stays clear of them at every width: 56px on a 32px string, and 44px on a
-  12px string on phones (< 640px), so it ends above the title. It hangs in a
-  320px-tall `.disco` strip under the header that's `position: absolute`, so
-  it scrolls away with the page instead of sitting behind body text, and
-  `overflow: clip` keeps the beams from widening the page.
+- **Placement:** on the home page the ball hangs just right of the name
+  (20px past its last letter), level with it, with some beams falling
+  across the name behind its text. `useTitleAnchor`
+  (`components/starfield/useTitleAnchor.ts`) measures the title marked
+  `data-disco-anchor` and sets `--disco-left` / `--disco-string` on the
+  stage (no React re-render). It re-measures on resize, title reflow,
+  web-font load and navigation. When the ball no longer fits before the
+  corner (narrow phones), or on any page without a marked title, it rests
+  in its fallback spot: the top-right corner of the content column, 56px on
+  a 32px string (44px on a 12px string below 640px). Other pages' titles
+  are small with intro text right below, so the corner keeps the ball off
+  their text.
+- **Stage:** a 480px-tall `.disco` strip under the header, `position:
+  absolute`, so the ball scrolls away with the page instead of sitting
+  behind body text, with `overflow: clip` so the beams can't widen the page.
 - **Layering:** stars (z 1) < ball and beams (z 5) < page content
   (z 10) < header (z 50). The ball hangs from under the header and sits
   behind text and cards, so it never hides content.
