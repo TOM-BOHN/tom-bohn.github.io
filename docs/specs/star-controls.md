@@ -170,7 +170,7 @@ default, which switches on CSS that costs nothing at defaults):
 
 | id | Label | CSS variable | Range | Default | Unit | Attribute |
 |----|-------|--------------|-------|---------|------|-----------|
-| brightness | Brightness | `--star-brightness` | 1–2 (step 0.5) | 1 | × | `data-star-glow` |
+| brightness | Brightness | `--star-brightness` | 1–2 (step 0.25) | 1 | × | `data-star-glow` |
 | speed | Twinkle speed | `--star-speed` | 1–4 (step 0.5) | 1 | × | — |
 | size | Star size | `--star-size` | 1–4 (step 0.5) | 1 | × | — |
 | color | Color | `--star-color` | 0–1 (step 0.2) | 0 | % | `data-star-color` |

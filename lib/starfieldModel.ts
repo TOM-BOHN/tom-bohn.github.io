@@ -18,7 +18,7 @@ const UNIT_FORMAT = {
  * nothing at defaults (rainbow tones, glow).
  */
 export const STAR_SETTINGS = [
-  { id: 'brightness', label: 'Brightness', cssVar: '--star-brightness', min: 1, max: 2, step: 0.5, default: 1, unit: 'times', attribute: 'data-star-glow' },
+  { id: 'brightness', label: 'Brightness', cssVar: '--star-brightness', min: 1, max: 2, step: 0.25, default: 1, unit: 'times', attribute: 'data-star-glow' },
   { id: 'speed', label: 'Twinkle speed', cssVar: '--star-speed', min: 1, max: 4, step: 0.5, default: 1, unit: 'times' },
   { id: 'size', label: 'Star size', cssVar: '--star-size', min: 1, max: 4, step: 0.5, default: 1, unit: 'times' },
   { id: 'color', label: 'Color', cssVar: '--star-color', min: 0, max: 1, step: 0.2, default: 0, unit: 'percent', attribute: 'data-star-color' },
