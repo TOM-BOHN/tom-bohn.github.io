@@ -11,40 +11,74 @@ import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion'
 
 /**
  * The stand crew: each does a real (family-friendly) dance move, with its
- * own starting arm pose; app/aliens.css animates the move. Shoulders sit at
- * (21, 46) and (39, 46) in the alien's 60 × 84 box.
+ * own starting arm pose; app/aliens.css animates the move. In the alien's
+ * 60 × 84 box the shoulders sit at (21, 46) and (39, 46), the hips at
+ * (26, 62) and (34, 62), and the feet on the floor at y 80.
  */
 const CREW = [
   {
     // The Floss: straight arms swing together side to side while the hips swing the other way.
     move: 'floss',
     color: '#7cff6b',
-    arms: ['M21 46 L16 57 L14 67', 'M39 46 L44 57 L46 67'],
+    arms: ['M21 46 L17 56 L15 65', 'M39 46 L43 56 L45 65'],
   },
   {
-    // The Robot: elbows bent square, moving in stiff ticks.
+    // The Robot: elbows bent square, popping smoothly from pose to pose.
     move: 'robot',
     color: '#b06bff',
-    arms: ['M21 46 L11 46 L11 36', 'M39 46 L49 46 L49 56'],
+    arms: ['M21 46 L12 47 L12 38', 'M39 46 L48 47 L48 56'],
   },
   {
-    // The Sprinkler: one hand behind the head, the other arm out, ticking across and sweeping back.
+    // The Sprinkler: one hand behind the head, the other arm out, stepping across and sweeping back.
     move: 'sprinkler',
     color: '#3ddcff',
-    arms: ['M21 46 L13 36 L22 22', 'M39 46 L51 44 L59 42'],
+    arms: ['M21 46 L14 37 L21 25', 'M39 46 L50 44 L57 42'],
   },
   {
-    // The Running Man: knees lift in turn as the feet slide back, fists pumping.
+    // The Running Man: knees lift in turn, fists pumping.
     move: 'running-man',
     color: '#ff4fa3',
-    arms: ['M21 46 L15 53 L19 59', 'M39 46 L45 53 L41 59'],
+    arms: ['M21 46 L15 52 L18 58', 'M39 46 L45 52 L42 58'],
   },
 ] as const
 
-/** A little alien: big head, two antennae, round eyes, waving arms. */
+const OUTLINE = '#0b0f16'
+
+/** The last point of a limb path ("M21 46 L17 56 L15 65" → [15, 65]), where the hand goes. */
+const endOf = (path: string) => path.trim().split(/[\sML]+/).filter(Boolean).slice(-2).map(Number) as [number, number]
+
+/** An arm or leg: a dark outline under the colored limb, ending in a hand. */
+function Limb({ d, color, className }: { d: string; color: string; className: string }) {
+  const [x, y] = endOf(d)
+  return (
+    <g className={className}>
+      <path d={d} stroke={OUTLINE} strokeOpacity="0.45" strokeWidth="5.6" />
+      <path d={d} stroke={color} strokeWidth="3.6" />
+      <circle cx={x} cy={y} r="2.9" fill={color} stroke={OUTLINE} strokeOpacity="0.45" strokeWidth="1" />
+    </g>
+  )
+}
+
+/** A leg from the hip, with a rounded foot. */
+function Leg({ side, color, skin }: { side: 'left' | 'right'; color: string; skin: string }) {
+  const hip = side === 'left' ? 26 : 34
+  const ankle = side === 'left' ? 25 : 35
+  const toe = side === 'left' ? -2.5 : 2.5
+  const d = `M${hip} 60 L${ankle} 75`
+  return (
+    <g className={`dj-alien-leg dj-alien-leg-${side}`}>
+      <path d={d} stroke={OUTLINE} strokeOpacity="0.45" strokeWidth="5.6" />
+      <path d={d} stroke={color} strokeWidth="3.6" />
+      <ellipse cx={ankle + toe} cy="77.5" rx="4.8" ry="2.6" fill={skin} stroke={OUTLINE} strokeOpacity="0.45" strokeWidth="1" />
+    </g>
+  )
+}
+
+/** A little alien: big head, antennae, shiny eyes, rosy cheeks, hands and feet. */
 function Alien({ color, move, arms, index }: { color: string; move: string; arms: readonly [string, string]; index: number }) {
   const id = useId()
   const skin = `${id}-skin`
+  const fill = `url(#${skin})`
   return (
     <svg
       viewBox="0 0 60 84"
@@ -54,31 +88,36 @@ function Alien({ color, move, arms, index }: { color: string; move: string; arms
     >
       <defs>
         <radialGradient id={skin} cx="0.38" cy="0.3" r="0.85">
-          <stop offset="0" stopColor="#fff" stopOpacity="0.55" />
+          <stop offset="0" stopColor="#fff" stopOpacity="0.6" />
           <stop offset="0.35" stopColor={color} />
-          <stop offset="1" stopColor={color} stopOpacity="0.7" />
+          <stop offset="1" stopColor={color} stopOpacity="0.75" />
         </radialGradient>
       </defs>
-      <g className="dj-alien-body">
+      {/* One group, so every part moves together and nothing comes loose. */}
+      <g className="dj-alien-dancer">
+        <Leg side="left" color={color} skin={fill} />
+        <Leg side="right" color={color} skin={fill} />
+        <Limb d={arms[0]} color={color} className="dj-alien-arm dj-alien-arm-left" />
+        <Limb d={arms[1]} color={color} className="dj-alien-arm dj-alien-arm-right" />
+        <ellipse cx="30" cy="52" rx="10.5" ry="12" fill={fill} stroke={OUTLINE} strokeOpacity="0.45" />
+        <ellipse cx="30" cy="54" rx="5.5" ry="7" fill="#fff" fillOpacity="0.25" />
         <g className="dj-alien-antennae">
-          <path d="M23 16 Q19 8 15 4" stroke={color} strokeWidth="2" fill="none" strokeLinecap="round" />
-          <path d="M37 16 Q41 8 45 4" stroke={color} strokeWidth="2" fill="none" strokeLinecap="round" />
-          <circle cx="15" cy="4" r="3" fill="#fff" className="dj-alien-tip" />
-          <circle cx="45" cy="4" r="3" fill="#fff" className="dj-alien-tip" />
+          <path d="M23 16 Q19 8 15 4.5" stroke={color} strokeWidth="2" fill="none" strokeLinecap="round" />
+          <path d="M37 16 Q41 8 45 4.5" stroke={color} strokeWidth="2" fill="none" strokeLinecap="round" />
+          <circle cx="15" cy="4.5" r="3" fill="#fff" stroke={color} className="dj-alien-tip" />
+          <circle cx="45" cy="4.5" r="3" fill="#fff" stroke={color} className="dj-alien-tip" />
         </g>
-        <path d={arms[0]} className="dj-alien-arm dj-alien-arm-left" stroke={color} />
-        <path d={arms[1]} className="dj-alien-arm dj-alien-arm-right" stroke={color} />
-        <ellipse cx="30" cy="53" rx="10" ry="12" fill={`url(#${skin})`} />
-        <ellipse cx="30" cy="55" rx="5.5" ry="7" fill="#fff" fillOpacity="0.22" />
-        <ellipse cx="30" cy="26" rx="18" ry="15" fill={`url(#${skin})`} />
-        <ellipse cx="23" cy="25" rx="5" ry="6" fill="#fff" />
-        <ellipse cx="37" cy="25" rx="5" ry="6" fill="#fff" />
-        <circle cx="24" cy="26" r="2.7" fill="#10141b" className="dj-alien-pupil" />
-        <circle cx="36" cy="26" r="2.7" fill="#10141b" className="dj-alien-pupil" />
+        <ellipse cx="30" cy="26" rx="18" ry="15" fill={fill} stroke={OUTLINE} strokeOpacity="0.45" />
+        <ellipse cx="23" cy="25" rx="5" ry="6" fill="#fff" stroke={OUTLINE} strokeOpacity="0.3" strokeWidth="0.8" />
+        <ellipse cx="37" cy="25" rx="5" ry="6" fill="#fff" stroke={OUTLINE} strokeOpacity="0.3" strokeWidth="0.8" />
+        <circle cx="24" cy="26" r="2.8" fill="#10141b" />
+        <circle cx="36" cy="26" r="2.8" fill="#10141b" />
+        <circle cx="25" cy="24.8" r="1" fill="#fff" />
+        <circle cx="37" cy="24.8" r="1" fill="#fff" />
+        <ellipse cx="17.5" cy="31" rx="2.6" ry="1.6" fill="#ff6fa8" fillOpacity="0.45" />
+        <ellipse cx="42.5" cy="31" rx="2.6" ry="1.6" fill="#ff6fa8" fillOpacity="0.45" />
         <path d="M25 33 Q30 37.5 35 33" stroke="#10141b" strokeWidth="1.6" fill="none" strokeLinecap="round" />
       </g>
-      <path d="M26 64 L24 77 L19 79" className="dj-alien-leg dj-alien-leg-left" stroke={color} />
-      <path d="M34 64 L36 77 L41 79" className="dj-alien-leg dj-alien-leg-right" stroke={color} />
     </svg>
   )
 }

@@ -409,9 +409,13 @@ screen (pinned, centered) and slides away when Disco ends. It holds:
    - **Aliens:** four little aliens dance along the stand's top edge, each
      doing a real, family-friendly dance move: the **Floss** (green: straight
      arms swing side to side, hips the other way), the **Robot** (violet:
-     square elbows, stiff ticks), the **Sprinkler** (cyan: hand behind the
-     head, the other arm ticks across and sweeps back) and the **Running
-     Man** (pink: knees lift in turn, fists pumping); the page's bottom padding grows to keep them clear of
+     square elbows, popping pose to pose and holding), the **Sprinkler**
+     (cyan: hand behind the head, the other arm steps across in three short
+     moves and sweeps back) and the **Running
+     Man** (pink: knees lift in turn, fists pumping). Each alien has outlined
+     limbs with hands and feet, shiny eyes and rosy cheeks, and is drawn as
+     one group: limbs only turn on their joints, so nothing comes loose, and
+     every move eases (no stepped jumps); the page's bottom padding grows to keep them clear of
      content. The payoff: now and then (first after 6–14s, then every
      25–55s) a bigger alien in a bubble helmet, with one big eye, waving
      tentacles, doing the Disco Point, floats across the sky in a 24s
@@ -740,6 +744,10 @@ and DJ-stand call sites; Phase 2's single reset lives in `StarControls`.
      rare floating space alien (6b item 4).
 15g. ✅ The crew's moves became real dances: the Floss, the Robot, the
      Sprinkler and the Running Man.
+15h. ✅ Alien model upgrade (hands, feet, outlines, eye glints, cheeks);
+     legs pivot at the hips inside one group so they never detach; eased
+     moves with holds instead of steps (≤5° a frame); back to the original
+     40 × 56 size and easy tempo.
 16. ◐ Autoplay with the "Drop the beat" hint (after 2.5s with no PLAY
     event). **Built-in Chromium (2026-12-04):** "Dooh Dooh" autoplayed
     after a track pick; the Tiësto track is DRM-encrypted and that browser
