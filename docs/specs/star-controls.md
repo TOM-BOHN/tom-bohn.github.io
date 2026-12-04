@@ -1,6 +1,6 @@
 # Spec: Star controls and Disco mode (dark theme)
 
-Status: **Phases 1–4 implemented** (random star field; ✨ star controls with presets; Disco mode; per-star twinkle; DJ stand) · Date: 2026-12-04 · Owner: Tom Bohn
+Status: **Phases 1–4 deployed** (random star field; ✨ star controls with presets; Disco mode; per-star twinkle; DJ stand) · Date: 2026-12-04 · Owner: Tom Bohn · Open items: [`docs/plans/star-controls-closeout.md`](../plans/star-controls-closeout.md)
 
 ## 1. Goal
 
