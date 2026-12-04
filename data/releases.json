@@ -909,7 +909,7 @@
       "era": "content",
       "from": "2026-12-01",
       "to": "2026-12-01",
-      "tier": "improvement",
+      "tier": "major",
       "investment": 0.815,
       "impact": 0.488,
       "commit": "130aa776e0e4aa946a38afc7ecec05d879e80105",
@@ -1052,7 +1052,7 @@
         {
           "id": "xanga-layout-127",
           "title": "Xanga layout rework, tighter containers, consistent buttons, content updates",
-          "tier": "improvement",
+          "tier": "major",
           "kind": "feature",
           "areas": [
             "blog",
@@ -1145,7 +1145,7 @@
         {
           "id": "open-hub-135",
           "title": "Open Hub/Links/Learning, regroup nav, dark default, home polish",
-          "tier": "improvement",
+          "tier": "major",
           "kind": "feature",
           "areas": [
             "blog",
