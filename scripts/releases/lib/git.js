@@ -8,12 +8,9 @@
 const path = require('path')
 const { execFileSync } = require('child_process')
 const { fromRoot, readJson, writeJson } = require('../../_shared/fs-json')
+const { git } = require('../../_shared/sh')
 
 const TITLE_CACHE = path.join(__dirname, '../.cache/pr-titles.json')
-
-function git(...args) {
-  return execFileSync('git', args, { cwd: fromRoot(), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
-}
 
 // Field and record separators no commit message contains.
 const SEP = '\x1f'

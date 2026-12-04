@@ -58,9 +58,11 @@ step lives in `lib/`:
 | `lib/activity.js` | Weekly activity and growth counters |
 | `lib/output.js` | The `data/releases.json` shape, summary table, note stubs |
 | `lib/config.js`, `lib/time.js` | Tunables; timestamp helpers |
-| `lib/export.js` | Build a commit's static export in a temp worktree, cached |
-| `lib/serve.js` | Local static server for an export |
 | `shared.js` | Files and helpers both entry points use |
+
+Building old commits, the capture setup and the pixel diff are shared with
+`refactor:check` in `scripts/_shared/` (`static-export.js`, `static-server.js`,
+`capture.js`, `pixel-diff.js`).
 
 Tier and area names and labels come from the repo's `lib/releaseVocab.json`,
 which `lib/releaseModel.ts` (the site's types) reads too.
@@ -78,7 +80,7 @@ npm run releases                                # fold the result into the score
 ```
 
 `capture-screenshots.js` builds each release's last commit once
-(`lib/export.js`; the export is cached in the git-ignored `.cache/builds/`, about 30 MB each), then
+(`../_shared/static-export.js`; the export is cached in the git-ignored `.cache/builds/`, about 30 MB each), then
 captures it in dark mode at desktop and phone widths: Home, About, Blog,
 Projects and Hub, a sample blog post and project page, Home in Xanga mode
 when the release touches Xanga, and any view toggles listed under `shots:` in

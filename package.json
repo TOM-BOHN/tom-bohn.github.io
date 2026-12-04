@@ -25,6 +25,8 @@
     "projects:heroes": "node scripts/projects/heroes.js",
     "releases": "node scripts/releases/build-releases.js",
     "releases:shots": "node scripts/releases/capture-screenshots.js",
+    "refactor:baseline": "node scripts/refactor/baseline.js",
+    "refactor:check": "node scripts/refactor/check.js",
     "stars": "node scripts/starfield/build-star-layers.js"
   },
   "dependencies": {
