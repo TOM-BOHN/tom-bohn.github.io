@@ -132,8 +132,8 @@ The scanning session merges all reviewer reports into
 | Phase | Scope | Depends on | Parallel with | Size | Status | PR |
 |---|---|---|---|---|---|---|
 | R0 | Safety net: `refactor:baseline` / `refactor:check`, shared build/serve/capture/diff in `scripts/_shared/` | — | — | — | done | [#200](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/200) |
-| R1 | Scan all pillars, write the findings register (no code changes) | R0 | — | — | in review | this PR |
-| hotfix | `app/dj-stand.css` reduced-motion block hides the DJ stand (P8-01, live bug) | — | anything | S | todo | |
+| R1 | Scan all pillars, write the findings register (no code changes) | R0 | — | — | done | [#210](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/210) |
+| hotfix | `app/dj-stand.css` reduced-motion block hides the DJ stand (P8-01, live bug) | — | anything | S | in review | [#211](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/211) |
 | R2a | Shared UI themes T1–T8, T12 (`components/ui`, `buttonStyles`, and every call site they replace), plus P1 primitives (PageHeader wrap, heading scale) and lint guard P12-13a | R1 | R2b, R3a | L (2–3 PRs: T1–T4, T5–T6, T7–T8) | todo | |
 | R2b | `lib/` models and helpers: T9 client-safe `*Model.ts`, T10 one Markdown pipeline, P2 cleanups, lint guard P12-13b | R1 | R2a\*, R3a | M | todo | |
 | R2c | Root chrome: T11 theme module + Header split, T13 component motion, T14 icons, T15 `SITE`, popover/tray/footer/BackToTop a11y | R2a | R2b, R3a | M | todo | |
@@ -145,7 +145,7 @@ The scanning session merges all reviewer reports into
 | R7 | Hub, Links, Learning (P6) | R2 | R3b, R4–R6 | S | todo | |
 | R8a | V2ME (P7) | R2 | R8b, R4–R7 | M | todo | |
 | R8b | Site modes: Xanga applets, Disco/star field (P8) | R2 | R8a, R4–R7 | M | todo | |
-| R9 | Badge and asset pipelines (P10); owns `scripts/_shared` while it runs | R0 | everything | M | in progress (own session) | |
+| R9 | Badge and asset pipelines (P10); owns `scripts/_shared` while it runs | R0 | everything | M | done | [#209](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/209) |
 | R9b | Other scripts and Release Notes: T16 `_shared` helpers for blog/projects scripts, P11 recheck findings, `heroes.js` parity | R9 | R3–R8 | M | todo | |
 | R10 | Build, CI, config, docs (P12); refresh `AGENTS.md` architecture map; final metrics | all | — | M | todo | |
 

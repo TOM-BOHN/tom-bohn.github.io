@@ -66,7 +66,7 @@ initiatives:
   # Refactoring milestone. Add each refactor PR here as it merges.
   - id: refactoring
     title: Code standards & refactoring
-    prs: [193, 194, 195, 200]
+    prs: [193, 194, 195, 200, 209, 210]
     tier: milestone
   # The dark-theme star field, its controls, Disco mode and the DJ stand
   # (spec docs/specs/star-controls.md): one initiative, its own milestone.
