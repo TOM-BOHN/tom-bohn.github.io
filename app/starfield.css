@@ -68,7 +68,7 @@
 
   /* Brightness and twinkle use separate channels, so a bright sky still
      twinkles. Brightness scales each star's alpha (--star-gain, 1× → 1.6×;
-     CSS clamps alpha at 1) and data-star-glow adds a halo. The twinkle is
+     CSS clamps alpha at 1) and data-star-glow blurs it outward. The twinkle is
      each star's opacity on its own cycle: it grows to --star-lit, then fades
      to --star-dim (a fixed fraction of it, so the swing never flattens),
      rising a little with brightness (0.9 at 1×, 1 at 2×). */
@@ -76,12 +76,20 @@
   --star-lit: calc(0.9 + 0.1 * (var(--star-brightness) - 1));
   --star-dim: calc(var(--star-lit) * 0.2);
 
+  /* The star's own soft dot (--star-core, radius --r × size), inside a box
+     that grows by the glow's reach (0 at default brightness). */
+  --star-radius: calc(1px * var(--r, 1) * var(--star-size));
+  --star-glow: 0px;
+  --star-alpha: calc(var(--a) * var(--star-gain));
+  --star-core: radial-gradient(closest-side, hsl(var(--t) / var(--star-alpha)), transparent) center /
+    calc(2 * var(--star-radius)) calc(2 * var(--star-radius)) no-repeat;
+
   position: absolute;
-  width: calc(2px * var(--r, 1) * var(--star-size));
-  height: calc(2px * var(--r, 1) * var(--star-size));
+  width: calc(2 * (var(--star-radius) + var(--star-glow)));
+  height: calc(2 * (var(--star-radius) + var(--star-glow)));
   translate: -50% -50%;
   border-radius: 50%;
-  background: radial-gradient(closest-side, hsl(var(--t) / calc(var(--a) * var(--star-gain))), transparent);
+  background: var(--star-core);
   animation: twinkle calc(var(--c) / var(--star-speed)) ease-in-out var(--p) infinite alternate;
 }
 
@@ -94,10 +102,15 @@
   }
 }
 
-/* Glow: a soft halo in the star's own color. */
+/* Glow: the star blurs outward into a soft blob, in its own color. A second,
+   fainter gradient fills the larger box and fades from the center, so the
+   dot melts into its glow (no ring, unlike box-shadow or drop-shadow on
+   each star) and twinkles with it. */
 html[data-star-glow] .stars-bg > i {
-  box-shadow: 0 0 calc(4px * (var(--star-brightness) - 1)) calc(1px * (var(--star-brightness) - 1))
-    hsl(var(--t) / 0.5);
+  --star-glow: calc(4px * (var(--star-brightness) - 1));
+  background:
+    var(--star-core),
+    radial-gradient(closest-side, hsl(var(--t) / calc(var(--star-alpha) * 0.35)), transparent);
 }
 
 /* Rainbow: saturation and lightness move toward a vivid color and each

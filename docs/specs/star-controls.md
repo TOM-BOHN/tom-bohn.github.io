@@ -66,7 +66,7 @@ Every value a slider changes is a CSS variable whose default is today's value:
 | Star alpha (brightness) | `calc(var(--a) * var(--star-gain))` | `--star-brightness: 1` (gain 1) |
 | Twinkle keyframes 0.18 → 0.9 | `--star-lit` and `--star-dim` (dim = lit × 0.2) | `--star-brightness: 1` |
 | Star colors | tone tokens `--star-tone-white / -blue / -orange`, per star `--t` | today's three colors |
-| Glow | `html[data-star-glow] .stars-bg > i { box-shadow: … }` in the star's tone | off (no attribute) |
+| Glow | `html[data-star-glow] .stars-bg > i`: the box grows by `4px × (brightness − 1)` and a faint second gradient (35% of the star's alpha) fades out across it, in the star's tone. Not `box-shadow` or `drop-shadow` per star: those draw a ring around a hard dot | off (no attribute) |
 
 ### 3a. Random, non-repeating layout
 
