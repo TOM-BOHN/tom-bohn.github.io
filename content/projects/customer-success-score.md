@@ -2,7 +2,9 @@
 title: Customer Success Score
 summary: Salesforce's 0–100 measure of how well a customer is succeeding on the platform, combining product adoption, customer expertise, and technical health into one self-service score.
 theme: customer-success-score
-status: active
+status: shipped
+start: '2024-01'
+end: '2026-07'
 role: Led the Technical Health and Product Adoption Depth components; consolidated the score's data pipelines
 heroFigure: dashboard
 figures:
@@ -59,6 +61,8 @@ links:
     url: 'https://www.youtube.com/watch?v=grMiFOg-HRw'
     archived: 'https://web.archive.org/web/20261202153714/https://www.youtube.com/watch?v=grMiFOg-HRw'
 related:
+  - label: Salesforce Health Insights (project)
+    href: /projects/salesforce-health-insights/
   - label: Technical Health Score (project)
     href: /projects/technical-health-score/
   - label: Measuring Value for Data Products
@@ -187,3 +191,10 @@ Adoption Depth, and consolidated the score's separate data pipelines into one
 platform. How I approached building and valuing them is in
 [Measuring Value for Data Products](/blog/measuring-value-for-data-products/)
 and [My Background](/blog/my-background-ten-years-at-the-intersection-of-product-architecture-and-engineering/).
+
+## What came next
+
+In 2026 the score evolved into
+[Salesforce Health Insights](/projects/salesforce-health-insights/), which
+builds on the same telemetry but leads with ranked recommendations instead of a
+score.
