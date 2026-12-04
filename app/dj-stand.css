@@ -300,11 +300,7 @@ html[data-text-hidden] [data-back-to-top] {
   .dj-stand[data-leaving],
   .dj-stand[data-playing] .dj-spin,
   .dj-stand[data-playing] .dj-vu > span,
-  .dj-hint:empty {
-  display: none;
-}
-
-.dj-hint[data-show] {
+  .dj-hint[data-show] {
     animation: none;
   }
 
