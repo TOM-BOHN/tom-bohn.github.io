@@ -13,7 +13,7 @@ interface HeaderPopoverProps {
   /** `menu` for a list of choices, `dialog` for controls such as sliders. */
   popupRole: 'menu' | 'dialog'
   popupLabel: string
-  /** Extra trigger attributes (e.g. a data hook other components look for). */
+  /** Extra trigger attributes (e.g. a data hook other components look for, or an `id`, which must be unique on the page). */
   triggerProps?: ButtonHTMLAttributes<HTMLButtonElement> & Record<`data-${string}`, string | boolean>
   popupClassName?: string
   /** Tray content; `close()` closes it and returns focus to the trigger. */
@@ -36,7 +36,9 @@ export function HeaderPopover({
 }: HeaderPopoverProps) {
   const [open, setOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
-  const triggerId = useId()
+  const generatedId = useId()
+  /** A caller-supplied id lets other controls hand focus back to this trigger. */
+  const triggerId = triggerProps?.id ?? generatedId
   const popupId = useId()
 
   /** Close and hand focus back to the trigger (found by id, so render never reads a ref). */

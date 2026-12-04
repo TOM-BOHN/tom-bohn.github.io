@@ -17,6 +17,9 @@ const ROLES = [
 
 const FINAL_ROLE = ROLES[ROLES.length - 1]
 
+/** The widest the line gets, so Disco's mirror ball can stay clear of it (components/starfield/useDiscoPlacement.ts). */
+const LONGEST_ROLE = ROLES.reduce((longest, role) => (role.length > longest.length ? role : longest))
+
 const TYPE_SPEED_MS = 55
 const DELETE_SPEED_MS = 32
 const PAUSE_AFTER_TYPE_MS = 1400
@@ -68,11 +71,11 @@ export function RoleTypewriter() {
   }, [text, phase, roleIndex, reducedMotion])
 
   if (reducedMotion) {
-    return <span>{FINAL_ROLE}</span>
+    return <span data-disco-clear={LONGEST_ROLE}>{FINAL_ROLE}</span>
   }
 
   return (
-    <span>
+    <span data-disco-clear={LONGEST_ROLE}>
       {/* Animated text is decorative; screen readers get the stable final role below. */}
       <span aria-hidden="true">{text}</span>
       <span className="sr-only">{FINAL_ROLE}</span>

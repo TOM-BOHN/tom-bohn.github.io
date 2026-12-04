@@ -90,3 +90,8 @@ export function SparklesIcon({ className }: IconProps) {
     />
   )
 }
+
+/** ⏻ power: ends Disco mode and resets the stars. */
+export function PowerIcon({ className = 'block w-[18px] h-[18px]' }: IconProps) {
+  return <Stroke className={className} d="M12 3v8M6.34 6.34a8 8 0 1 0 11.32 0" />
+}

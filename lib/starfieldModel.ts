@@ -48,7 +48,14 @@ export function normalizeStars(input: unknown): StarSettings | null {
   ) as StarSettings
 }
 
-export const isDefaultStars = (settings: StarSettings) => STAR_SETTINGS.every((s) => settings[s.id] === s.default)
+/** True when every setting sits at the given column's value. */
+const allAt = (column: 'default' | 'max') => (settings: StarSettings) =>
+  STAR_SETTINGS.every((s) => settings[s.id] === s[column])
+
+export const isDefaultStars = allAt('default')
+
+/** Disco mode: every slider at its max. */
+export const isDisco = allAt('max')
 
 /** CSS custom properties for <html>, e.g. { '--star-size': '2' }. */
 export const starCssVars = (settings: StarSettings): Record<string, string> =>
