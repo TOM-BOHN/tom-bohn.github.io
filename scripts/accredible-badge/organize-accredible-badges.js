@@ -1,140 +1,64 @@
+'use strict'
+
 /**
- * Organize Accredible Badges into Learning Groups
- * 
- * This script takes processed Accredible credential data and organizes it
- * into the appropriate groups in learning.json based on issuer/category.
- * 
+ * Accredible step 3: add the credentials in `data/badges/accredible/cached.json`
+ * to their existing groups in `data/learning/learning.json` (CATEGORY_RULES
+ * names the group), skipping images a group already shows.
+ *
  * Usage: node scripts/accredible-badge/organize-accredible-badges.js
  */
 
-const fs = require('fs');
-const path = require('path');
+const { badgeFiles, readRequired, categorize, groupBy, readLearning, writeLearning } = require('../_shared/badges')
 
-const CACHED_DATA_PATH = path.join(__dirname, '../../data/badges/accredible/cached.json');
-const LEARNING_DATA_PATH = path.join(__dirname, '../../data/learning/learning.json');
+const files = badgeFiles('accredible')
+const WALLET_URL = 'https://www.credential.net/profile/thomasbohn/wallet'
+const UNMATCHED = 'other'
 
-function categorizeCredential(cred) {
-  const name = cred.name.toLowerCase();
-  const issuer = (cred.issuer || '').toLowerCase();
-  
-  // Map credentials to existing groups or create new ones
-  // This is a starting point - you may need to adjust based on actual data
-  
-  // CIMP credentials - check for CIMP, information management, data steward
-  if (name.includes('cimp') || 
-      name.includes('certified information management professional') ||
-      name.includes('certified data steward') ||
-      issuer.includes('elearningcurve') ||
-      issuer.includes('arma') || 
-      issuer.includes('cimp')) {
-    return 'cimp';
-  }
-  
-  if (name.includes('tableau') || issuer.includes('tableau')) {
-    return 'tableau';
-  }
-  
-  if (name.includes('salesforce') || issuer.includes('salesforce')) {
-    return 'salesforce-core';
-  }
-  
-  if (name.includes('safe') || issuer.includes('scaled agile')) {
-    return 'professional-agile';
-  }
-  
-  if (name.includes('scrum') || issuer.includes('scrum')) {
-    return 'professional-agile';
-  }
-  
-  if (name.includes('data governance') || issuer.includes('edm') || issuer.includes('alation')) {
-    return 'data-governance';
-  }
-  
-  // Default: could create a new "Other Certifications" group or skip
-  return null;
-}
+/** First match wins; the category is the learning.json group id. */
+const CATEGORY_RULES = [
+  {
+    category: 'cimp',
+    name: ['cimp', 'certified information management professional', 'certified data steward'],
+    issuer: ['elearningcurve', 'arma', 'cimp'],
+  },
+  { category: 'tableau', name: ['tableau'], issuer: ['tableau'] },
+  { category: 'salesforce-core', name: ['salesforce'], issuer: ['salesforce'] },
+  { category: 'professional-agile', name: ['safe', 'scrum'], issuer: ['scaled agile', 'scrum'] },
+  { category: 'data-governance', name: ['data governance'], issuer: ['edm', 'alation'] },
+]
 
-function organizeBadges() {
-  console.log('Organizing Accredible credentials...\n');
-  
-  // Read cached credential data
-  if (!fs.existsSync(CACHED_DATA_PATH)) {
-    console.error(`Error: Cached data file not found at ${CACHED_DATA_PATH}`);
-    console.error('Please run process-accredible-badges.js first.');
-    process.exit(1);
-  }
-  
-  const cachedData = JSON.parse(fs.readFileSync(CACHED_DATA_PATH, 'utf8'));
-  console.log(`Found ${cachedData.credentials.length} credentials in cached data`);
-  
-  // Read learning data
-  if (!fs.existsSync(LEARNING_DATA_PATH)) {
-    console.error(`Error: Learning data file not found at ${LEARNING_DATA_PATH}`);
-    process.exit(1);
-  }
-  
-  const learningData = JSON.parse(fs.readFileSync(LEARNING_DATA_PATH, 'utf8'));
-  
-  // Categorize and organize credentials
-  const categorized = {};
-  cachedData.credentials.forEach(cred => {
-    const category = categorizeCredential(cred);
-    if (category) {
-      if (!categorized[category]) {
-        categorized[category] = [];
-      }
-      categorized[category].push(cred);
-    } else {
-      if (!categorized['other']) {
-        categorized['other'] = [];
-      }
-      categorized['other'].push(cred);
+function main() {
+  console.log('Organizing Accredible credentials...\n')
+  const { credentials } = readRequired(files.cached, 'Cached data', 'Please run process-accredible-badges.js first.')
+  console.log(`Found ${credentials.length} credentials in cached data`)
+  const learning = readLearning()
+
+  const categorized = groupBy(credentials, (cred) => categorize(cred, CATEGORY_RULES, UNMATCHED))
+  console.log('\nCategorized credentials:')
+  Object.entries(categorized).forEach(([category, creds]) => console.log(`  ${category}: ${creds.length} credentials`))
+
+  for (const [category, creds] of Object.entries(categorized)) {
+    if (category === UNMATCHED) {
+      console.log(`\n⚠ ${creds.length} credentials could not be categorized. Review manually.`)
+      continue
     }
-  });
-  
-  console.log('\nCategorized credentials:');
-  Object.entries(categorized).forEach(([category, creds]) => {
-    console.log(`  ${category}: ${creds.length} credentials`);
-  });
-  
-  // Add credentials to appropriate groups
-  Object.entries(categorized).forEach(([category, creds]) => {
-    if (category === 'other') {
-      console.log(`\n⚠ ${creds.length} credentials could not be categorized. Review manually.`);
-      return;
-    }
-    
-    const group = learningData.accomplished.find(g => g.id === category);
-    
+    const group = learning.accomplished.find((g) => g.id === category)
     if (!group) {
-      console.log(`\n⚠ Group '${category}' not found. Skipping ${creds.length} credentials.`);
-      return;
+      console.log(`\n⚠ Group '${category}' not found. Skipping ${creds.length} credentials.`)
+      continue
     }
-    
-    console.log(`\nUpdating ${group.title} group...`);
-    
-    // Convert credentials to BadgeImage format
-    const badgeImages = creds.map(cred => ({
-      src: cred.imageUrl,
-      alt: cred.cleanName || cred.name,
-      url: cred.url || `https://www.credential.net/profile/thomasbohn/wallet`
-    }));
-    
-    // Remove duplicates based on image URL
-    const existingUrls = new Set(group.badgeImages.map(b => b.src));
-    const newBadges = badgeImages.filter(b => !existingUrls.has(b.src));
-    
-    if (newBadges.length > 0) {
-      group.badgeImages.push(...newBadges);
-      console.log(`  ✓ Added ${newBadges.length} new credentials`);
-    } else {
-      console.log(`  No new credentials to add (all already exist)`);
-    }
-  });
-  
-  // Write updated learning data
-  fs.writeFileSync(LEARNING_DATA_PATH, JSON.stringify(learningData, null, 2));
-  console.log(`\n✓ Updated learning.json with Accredible credential data`);
+
+    console.log(`\nUpdating ${group.title} group...`)
+    const existing = new Set(group.badgeImages.map((b) => b.src))
+    const newBadges = creds
+      .map((cred) => ({ src: cred.imageUrl, alt: cred.cleanName || cred.name, url: cred.url || WALLET_URL }))
+      .filter((b) => !existing.has(b.src))
+    group.badgeImages.push(...newBadges)
+    console.log(newBadges.length > 0 ? `  ✓ Added ${newBadges.length} new credentials` : '  No new credentials to add (all already exist)')
+  }
+
+  writeLearning(learning)
+  console.log('\n✓ Updated learning.json with Accredible credential data')
 }
 
-organizeBadges();
+main()

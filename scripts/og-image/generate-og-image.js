@@ -3,15 +3,15 @@
  * public/images/og-image.png, composed from the site's profile photo and
  * brand colors (Tableau Color Blind palette, dark theme background).
  *
- * Run: node scripts/og-image/generate-og-image.js
- * Requires: npm install sharp (devDependency)
+ * Run: npm run generate:og-image
  */
-const path = require('path')
-const fs = require('fs')
+'use strict'
 
-const projectRoot = path.resolve(__dirname, '../..')
-const profilePath = path.join(projectRoot, 'public', 'images', 'profile.jpg')
-const outPath = path.join(projectRoot, 'public', 'images', 'og-image.png')
+const sharp = require('sharp')
+const { fromRoot } = require('../_shared/fs-json')
+
+const profilePath = fromRoot('public', 'images', 'profile.jpg')
+const outPath = fromRoot('public', 'images', 'og-image.png')
 
 const WIDTH = 1200
 const HEIGHT = 630
@@ -98,19 +98,6 @@ function buildBackgroundSvg() {
 }
 
 async function main() {
-  let sharp
-  try {
-    sharp = require('sharp')
-  } catch {
-    console.error('sharp is required. Run: npm install sharp --save-dev')
-    process.exit(1)
-  }
-
-  if (!fs.existsSync(profilePath)) {
-    console.error('Profile photo not found at', profilePath)
-    process.exit(1)
-  }
-
   const backgroundSvg = Buffer.from(buildBackgroundSvg())
   const background = await sharp(backgroundSvg).png().toBuffer()
 

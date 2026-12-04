@@ -6,9 +6,8 @@
  */
 
 const path = require('path')
-const { execFileSync } = require('child_process')
 const { fromRoot, readJson, writeJson } = require('../../_shared/fs-json')
-const { git } = require('../../_shared/sh')
+const { sh, git } = require('../../_shared/sh')
 
 const TITLE_CACHE = path.join(__dirname, '../.cache/pr-titles.json')
 
@@ -69,11 +68,7 @@ function prTitles(prs, { refresh, save }) {
   const missing = prs.filter((pr) => !pr.title && !cache[pr.number])
   if (missing.length) {
     try {
-      const out = execFileSync(
-        'gh',
-        ['pr', 'list', '--state', 'merged', '--limit', '1000', '--json', 'number,title'],
-        { cwd: fromRoot(), encoding: 'utf8' },
-      )
+      const out = sh('gh', ['pr', 'list', '--state', 'merged', '--limit', '1000', '--json', 'number,title'], fromRoot())
       for (const { number, title } of JSON.parse(out)) cache[number] = title
       if (save) writeJson(TITLE_CACHE, cache)
     } catch {
@@ -83,4 +78,4 @@ function prTitles(prs, { refresh, save }) {
   return cache
 }
 
-module.exports = { git, readMergedPRs, readFiles, prTitles }
+module.exports = { readMergedPRs, readFiles, prTitles }
