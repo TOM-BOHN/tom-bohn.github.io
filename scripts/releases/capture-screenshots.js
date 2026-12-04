@@ -115,13 +115,15 @@ function loadToggleShots() {
     label: t.label,
     path: t.path,
     theme: t.theme || 'dark',
+    storage: t.storage && Object.fromEntries(Object.entries(t.storage).map(([k, v]) => [k, typeof v === 'string' ? v : JSON.stringify(v)])),
   }))
 }
 
 /**
  * The shots a release is compared on (resolved later per commit): the core
  * pages, one sample per detail page type, Home in Xanga mode when the release
- * touches Xanga, and configured toggles whose PR is in the release.
+ * touches Xanga, and configured toggles whose PR is in the release (featured:
+ * the release introduced that view, so its card always shows it).
  * kind: page (counts toward the visual score) | detail | mode.
  */
 function shotsFor(release, samples, toggles) {
@@ -131,7 +133,7 @@ function shotsFor(release, samples, toggles) {
   if (release.initiatives.some((i) => i.areas.includes('xanga')))
     shots.push({ id: 'home-xanga', label: 'Home (Xanga mode)', kind: 'mode', theme: 'xanga', path: () => '/' })
   for (const t of toggles)
-    if (prs.has(t.pr)) shots.push({ id: t.id, label: t.label, kind: 'mode', theme: t.theme, path: () => t.path })
+    if (prs.has(t.pr)) shots.push({ id: t.id, label: t.label, kind: 'mode', theme: t.theme, storage: t.storage, path: () => t.path, featured: true })
   return shots
 }
 
@@ -259,8 +261,8 @@ async function main() {
         path: a.path,
         change,
         ...(isNew ? { new: true } : {}),
-        // Shown on the card when the page is new or changed by MIN_PAGE_CHANGE or more.
-        show: after.tier !== 'upkeep' && (isNew || change >= MIN_PAGE_CHANGE),
+        // Shown on the card when the page is new, a featured toggle, or changed by MIN_PAGE_CHANGE or more.
+        show: after.tier !== 'upkeep' && (isNew || shot.featured || change >= MIN_PAGE_CHANGE),
       })
     }
     visual.diffs[after.commit] = { before: before.commit, pages, shots }

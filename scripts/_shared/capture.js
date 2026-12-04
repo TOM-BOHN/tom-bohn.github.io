@@ -4,8 +4,9 @@
  * Screenshots of a static export with Playwright and the installed Chrome,
  * used by `releases:shots` and `refactor:baseline` / `refactor:check`.
  *
- * Each shot is { path, theme } (theme: dark | light | xanga, saved in
- * localStorage as the site does). Captures block every request that isn't to
+ * Each shot is { path, theme, storage? } (theme: dark | light | xanga, saved
+ * in localStorage as the site does; storage: other saved settings to start
+ * from, e.g. maxed star settings for Disco mode). Captures block every request that isn't to
  * the local server (fonts, embeds, live widgets), turn animations off, hide
  * the role typewriter, seed Math.random (random picks, like the Xanga song,
  * repeat) and wait for every image, so only real design and content changes
@@ -92,7 +93,10 @@ async function captureShots(browser, root, shots, { fileFor, onShot = () => {} }
   const origin = `http://127.0.0.1:${server.address().port}`
   try {
     for (const viewport of VIEWPORTS) {
-      for (const theme of [...new Set(shots.map((s) => s.theme))]) {
+      // One browser context per theme + saved-settings combination.
+      const setupOf = (shot) => JSON.stringify({ theme: shot.theme, storage: shot.storage || {} })
+      for (const setup of [...new Set(shots.map(setupOf))]) {
+        const { theme, storage } = JSON.parse(setup)
         const context = await browser.newContext({
           viewport: { width: viewport.width, height: viewport.height },
           deviceScaleFactor: 1,
@@ -100,17 +104,21 @@ async function captureShots(browser, root, shots, { fileFor, onShot = () => {} }
           colorScheme: theme === 'light' ? 'light' : 'dark',
         })
         // The theme is a saved choice in localStorage across the whole history.
-        await context.addInitScript((t) => {
-          try {
-            localStorage.setItem('theme', t)
-          } catch {}
-        }, theme)
+        await context.addInitScript(
+          ({ t, saved }) => {
+            try {
+              localStorage.setItem('theme', t)
+              for (const [key, value] of Object.entries(saved)) localStorage.setItem(key, value)
+            } catch {}
+          },
+          { t: theme, saved: storage },
+        )
         await context.addInitScript(seedRandom)
         // Only the local export: no fonts, embeds, analytics or live widgets.
         await context.route('**/*', (route) =>
           route.request().url().startsWith(origin) ? route.continue() : route.abort(),
         )
-        const queue = shots.filter((s) => s.theme === theme)
+        const queue = shots.filter((s) => setupOf(s) === setup)
         const worker = async () => {
           const page = await context.newPage()
           for (let shot = queue.shift(); shot; shot = queue.shift()) {

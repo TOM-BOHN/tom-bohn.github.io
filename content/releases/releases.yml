@@ -68,6 +68,12 @@ initiatives:
     title: Code standards & refactoring
     prs: [193, 194, 195, 200]
     tier: milestone
+  # The dark-theme star field, its controls, Disco mode and the DJ stand
+  # (spec docs/specs/star-controls.md): one initiative, its own milestone.
+  - id: disco-mode
+    title: Star controls & Disco mode
+    prs: [199, 201, 202, 203, 204]
+    tier: milestone
 
 releases:
   # The January sandbox merges were one launch, not several releases.
@@ -95,6 +101,11 @@ releases:
   - split_before_pr: 193
     title: Refactoring
     tier: milestone
+  # Disco mode is its own milestone: the random star field (#199) through
+  # the DJ stand (#204).
+  - split_before_pr: 199
+    title: Disco mode
+    tier: milestone
 
 # Extra screenshots for `npm run releases:shots`: views a page only shows
 # after a toggle. Each is captured for the release holding the PR and the
@@ -107,3 +118,9 @@ shots:
   - pr: 182
     label: Release Notes
     path: /releases/
+  # Disco mode: the star settings at max (saved as the site saves them).
+  - pr: 204
+    label: Disco mode
+    path: /
+    storage:
+      starfield: { brightness: 2, speed: 4, count: 2, size: 4, color: 1 }

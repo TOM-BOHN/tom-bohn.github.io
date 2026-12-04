@@ -111,7 +111,7 @@
         },
         "/about/": {
           "desktop": 0.002,
-          "mobile": 0.317
+          "mobile": 0.316
         },
         "/blog/": {
           "desktop": 0.506,
@@ -140,7 +140,7 @@
           "label": "About",
           "kind": "page",
           "path": "/about/",
-          "change": 0.16,
+          "change": 0.159,
           "show": true
         },
         {
@@ -363,8 +363,8 @@
           "mobile": 0
         },
         "/blog/": {
-          "desktop": 0.241,
-          "mobile": 0.294
+          "desktop": 0.264,
+          "mobile": 0.351
         },
         "/projects/": {
           "desktop": 0.068,
@@ -397,7 +397,7 @@
           "label": "Blog",
           "kind": "page",
           "path": "/blog/",
-          "change": 0.267,
+          "change": 0.308,
           "show": true
         },
         {
@@ -456,7 +456,7 @@
         },
         "/blog/": {
           "desktop": 0.217,
-          "mobile": 0.415
+          "mobile": 0.476
         },
         "/projects/": {
           "desktop": 0.709,
@@ -489,7 +489,7 @@
           "label": "Blog",
           "kind": "page",
           "path": "/blog/",
-          "change": 0.316,
+          "change": 0.347,
           "show": true
         },
         {
@@ -539,11 +539,11 @@
         },
         "/blog/": {
           "desktop": 0,
-          "mobile": 0.254
+          "mobile": 0.269
         },
         "/projects/": {
-          "desktop": 0.156,
-          "mobile": 0.233
+          "desktop": 0.167,
+          "mobile": 0.25
         },
         "/hub/": {
           "desktop": 0,
@@ -572,7 +572,7 @@
           "label": "Blog",
           "kind": "page",
           "path": "/blog/",
-          "change": 0.127,
+          "change": 0.135,
           "show": true
         },
         {
@@ -580,7 +580,7 @@
           "label": "Projects",
           "kind": "page",
           "path": "/projects/",
-          "change": 0.195,
+          "change": 0.209,
           "show": true
         },
         {
@@ -612,7 +612,7 @@
           "label": "Projects timeline",
           "kind": "mode",
           "path": "/projects/?view=timeline",
-          "change": 0.211,
+          "change": 0.223,
           "show": true
         }
       ]
@@ -709,7 +709,7 @@
         }
       ]
     },
-    "8148e7af4e21f836690106b4ccce86e4bb03ed16": {
+    "70c60388bb4f41906ec60ce6d79e2e81a2af7452": {
       "before": "52c5977620eaebeb73991799a1e2466a26f2e056",
       "pages": {
         "/": {
@@ -725,8 +725,8 @@
           "mobile": 0
         },
         "/projects/": {
-          "desktop": 0,
-          "mobile": 0
+          "desktop": 0.001,
+          "mobile": 0.001
         },
         "/hub/": {
           "desktop": 0,
@@ -763,7 +763,7 @@
           "label": "Projects",
           "kind": "page",
           "path": "/projects/",
-          "change": 0,
+          "change": 0.001,
           "show": false
         },
         {
@@ -789,6 +789,105 @@
           "path": "/projects/customer-success-score/",
           "change": 0,
           "show": false
+        }
+      ]
+    },
+    "2dfe7f7a3a2e0df59abede8dc50f40c60e5c329b": {
+      "before": "70c60388bb4f41906ec60ce6d79e2e81a2af7452",
+      "pages": {
+        "/": {
+          "desktop": 0,
+          "mobile": 0.002
+        },
+        "/about/": {
+          "desktop": 0,
+          "mobile": 0.002
+        },
+        "/blog/": {
+          "desktop": 0,
+          "mobile": 0.002
+        },
+        "/projects/": {
+          "desktop": 0,
+          "mobile": 0.002
+        },
+        "/hub/": {
+          "desktop": 0,
+          "mobile": 0.002
+        }
+      },
+      "shots": [
+        {
+          "id": "home",
+          "label": "Home",
+          "kind": "page",
+          "path": "/",
+          "change": 0.001,
+          "show": false
+        },
+        {
+          "id": "about",
+          "label": "About",
+          "kind": "page",
+          "path": "/about/",
+          "change": 0.001,
+          "show": false
+        },
+        {
+          "id": "blog",
+          "label": "Blog",
+          "kind": "page",
+          "path": "/blog/",
+          "change": 0.001,
+          "show": false
+        },
+        {
+          "id": "projects",
+          "label": "Projects",
+          "kind": "page",
+          "path": "/projects/",
+          "change": 0.001,
+          "show": false
+        },
+        {
+          "id": "hub",
+          "label": "Hub",
+          "kind": "page",
+          "path": "/hub/",
+          "change": 0.001,
+          "show": false
+        },
+        {
+          "id": "blog-post",
+          "label": "Blog post",
+          "kind": "detail",
+          "path": "/blog/the-4-cs-of-data-governance-measurement/",
+          "change": 0.001,
+          "show": false
+        },
+        {
+          "id": "project-page",
+          "label": "Project page",
+          "kind": "detail",
+          "path": "/projects/customer-success-score/",
+          "change": 0.001,
+          "show": false
+        },
+        {
+          "id": "home-xanga",
+          "label": "Home (Xanga mode)",
+          "kind": "mode",
+          "path": "/",
+          "change": 0.001,
+          "show": false
+        },
+        {
+          "id": "disco-mode",
+          "label": "Disco mode",
+          "kind": "mode",
+          "path": "/",
+          "change": 0.014,
+          "show": true
         }
       ]
     },
@@ -867,9 +966,11 @@
     "130aa77",
     "2142e8a",
     "2250038",
+    "2dfe7f7",
     "2f38101",
     "52c5977",
     "5706801",
+    "70c6038",
     "ada9d96",
     "db961ef",
     "f2643ac"
