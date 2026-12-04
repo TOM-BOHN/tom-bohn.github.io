@@ -55,49 +55,51 @@ Three hard requirements:
 ### Decision: keep a pure-CSS layer, driven by custom properties
 
 Stars stay CSS `radial-gradient` dots (no canvas, no JS animation loop,
-rendered in the static HTML so there's no blank frame before hydration).
+rendered in the static HTML so there's no blank frame before hydration):
+one empty `<i>` per star, each on its own twinkle cycle (3a).
 Every value a slider changes is a CSS variable whose default is today's value:
 
 | Value | Written as | Default |
 |-------|-----------|---------|
-| Star radius | `calc(<r>px * var(--star-size))` | `--star-size: 1` |
-| Twinkle | `calc(8s / var(--star-speed))` | `--star-speed: 1` |
-| Star alpha (brightness) | `calc(<alpha> * var(--star-gain))` in every generated gradient | `--star-brightness: 1` (gain 1) |
-| Twinkle keyframes 0.5 → 0.9 | `--star-lit` and `--star-dim` (dim = lit × 5/9) | `--star-brightness: 1` |
-| Star colors | tone tokens `--star-tone-white / -blue / -orange` | today's three colors |
-| Glow | `html[data-star-glow] .star-layer { filter: drop-shadow(…) }` | off (no attribute) |
+| Star size | `calc(2px * var(--r) * var(--star-size))` square, gradient to `closest-side` | `--star-size: 1` |
+| Twinkle | `calc(var(--c) / var(--star-speed))`, each star's own 4–10s half-cycle | `--star-speed: 1` |
+| Star alpha (brightness) | `calc(var(--a) * var(--star-gain))` | `--star-brightness: 1` (gain 1) |
+| Twinkle keyframes 0.18 → 0.9 | `--star-lit` and `--star-dim` (dim = lit × 0.2) | `--star-brightness: 1` |
+| Star colors | tone tokens `--star-tone-white / -blue / -orange`, per star `--t` | today's three colors |
+| Glow | `html[data-star-glow] .stars-bg > i { box-shadow: … }` in the star's tone | off (no attribute) |
 
 ### 3a. Random, non-repeating layout
 
-**Technique: several tiled layers at coprime sizes, with seeded-random
-stars** (the "cicada principle"). Each layer is a tile of randomly placed
-dots. Because the tiles have different prime dimensions, the combined
-pattern only lines up again at their least common multiple: thousands of
-pixels in each direction, so no repeat shows on any screen. Within a single
-layer the stars are random, so there's no grid to spot.
+**Technique (current): one element per star, each on its own cycle.**
+`StarField` renders an empty `<i>` per star inside `.stars-bg`. The
+generator writes one rule per star into `app/starfield-layers.css`, selected
+by position (`.stars-bg > i:nth-child(N)`): `left` / `top` as a % of the
+screen, `--r` radius, `--t` tone, `--a` alpha, `--h` rainbow hue, `--c`
+twinkle half-cycle (4–10s) and `--p` a negative start offset. Every star
+grows to full brightness and fades to a fifth of it on its own rhythm, so no
+two stars pulse together.
 
-| Layer | Tile (px) | Stars | Twinkle phase |
-|-------|-----------|-------|---------------|
-| 1 | 1291 × 887 | 33 | 0s |
-| 2 | 1031 × 743 | 22 | −2.1s |
-| 3 | 1427 × 967 | 39 | −4.3s |
-| 4 | 1187 × 811 | 28 | −6.2s |
+- **Density:** `data/starfield.json` `viewports` sets how many stars show at
+  each width (40 on phones, 110 under 1024px, 150 under 1600px, 240 under
+  2200px, 420 above), about one per 8,750 px² as before. Stars are generated
+  in random order, so each smaller screen shows the first N: an evenly spread
+  random subset. Positions are in %, so nothing tiles or repeats.
+- **Palette:** tones at 6 white : 1 blue : 1 orange; radius 1px or 2px
+  (50/50) with a rare 3px star (3%); alpha 0.35–0.85.
+- **Deterministic:** seeded PRNG (mulberry32), so every build and visitor
+  sees the same sky.
+- **Cost:** about 3 KB of `<i>` tags per page, and 42 KB of generated CSS
+  (8.5 KB gzipped) cached once for the whole site. Each star is a tiny
+  element whose opacity animates on the compositor. Measured in Chrome at
+  1255px (150 stars): a steady 16.7ms per frame, with no frames over 20ms,
+  both at defaults and with every setting maxed.
 
-- **Same density as today:** 1 star per 8,750 px² (8 stars per 350×200),
-  about 122 gradients in total.
-- **Same palette:** each star picks a tone at today's ratio (6 white : 1 blue :
-  1 orange). Radius is 1px or 2px (50/50 like today), with a rare 3px star
-  (3%). Alpha is random per star in 0.35–0.85 (today 0.4–0.8).
-- **Twinkle:** each layer runs today's 8s 0.5 → 0.9 fade, but at its own
-  phase, so different stars brighten at different moments instead of the whole
-  sky pulsing at once. That also replaces the separate "scatter" idea from the
-  first draft.
-- **Deterministic:** positions come from a seeded PRNG (mulberry32) at build
-  time, so every build and every visitor sees the same sky, and screenshots
-  and release notes stay stable. Changing the seed gives a new sky.
-- **Cost:** about 10 KB of gradient text per page before compression (≈3 KB
-  gzipped). Painted once and then only faded (opacity is GPU-composited),
-  the same rendering path as today.
+**History: tiled layers (Phase 1 to the twinkle fix).** The first version
+drew the stars as gradients on four tiled layers at prime tile sizes
+(1291×887, 1031×743, 1427×967, 1187×811: the "cicada principle"), each
+layer fading as a whole at its own phase. It removed the old grid, but about
+30 stars in a layer still brightened and dimmed together, so it was replaced
+with per-star elements.
 
 **Prototype result** (Chrome, 1156×1430 viewport, twinkle frozen): the
 current CSS shows an obvious 350×200 grid. The layered version with the table
@@ -124,14 +126,12 @@ triplets, with no `color-mix`: saturation and lightness move toward a vivid
 color and hue shifts, each scaled by `--star-color`, so at 0 every token is
 exactly its Phase 1 value.
 
-As built in Phase 2, see the `html[data-star-color] .star-layer` rule in
-`app/starfield.css`. Each tone is written once as hue, saturation and
-lightness parts (`--star-blue-h/-s/-l`). The rainbow rule moves saturation
-and lightness toward named targets (`--star-rainbow-s/-l`) and adds the
-layer's `--layer-hue`, all scaled by `--star-color`. The generator spreads
-`--layer-hue` evenly around the wheel (0, 90, 180, 270deg).
-
-Four layer hues × three tones give 12 hues scattered at random. Because
+See the `html[data-star-color] .stars-bg > i` rule in `app/starfield.css`.
+Each tone is written once as hue, saturation and lightness parts
+(`--star-blue-h/-s/-l`). The rainbow rule moves saturation and lightness
+toward named targets (`--star-rainbow-s/-l`) and adds the star's own random
+`--h`, all scaled by `--star-color`, so at full color every star has its own
+hue. Because
 nothing uses `color-mix`, there's no browser-support fallback to maintain.
 
 **Static, not rotating (changed in Phase 2):** the first draft rotated the
@@ -243,19 +243,20 @@ localStorage 'starfield' ──useStoredJson──▶ useStarfield ──▶ Sta
   `FEATURES.starControls && theme === 'dark'`. When the flag is off it returns
   `null` and nothing is imported into the page beyond the flag check.
 - **Layout vs look:** `data/starfield.json` + `npm run stars` own *where*
-  stars are. The generator writes `app/starfield-layers.css`: one
-  `.star-layer-N` class per layer with its `background-image`,
-  `background-size`, `animation-delay` and `--layer-hue`. Its gradients only
-  reference tokens (`--star-r2`, `--star-tone-white`). `app/starfield.css`
-  owns *how* they look (tones, twinkle, size and brightness variables, later
-  rainbow and glow). Neither knows about settings or React state.
+  stars are and each one's own values. The generator writes
+  `app/starfield-layers.css`: one `nth-child` rule per star (position,
+  `--r`, `--t`, `--a`, `--h`, `--c`, `--p`) plus the per-width star limits.
+  `app/starfield.css` owns *how* they look (tones, gradient, twinkle, size,
+  brightness, rainbow and glow). Neither knows about settings or React
+  state.
 - **Generated CSS, not inline styles (changed during Phase 1):** inline
   `style` props would put ~10 KB of gradients in every page's HTML *and*
   again in its RSC payload. A generated stylesheet is downloaded once and
   cached. `npm run stars -- --check` fails if the file is stale.
 - **No client JS for the layout:** `StarField` is a server component that
-  renders a `.stars-bg` wrapper with one `.star-layer` per layer in
-  `data/starfield.json` (so the layer count lives in one place). Keeping the
+  renders a `.stars-bg` wrapper with one `<i>` per star (the largest
+  `viewports` count in `data/starfield.json`, so the count lives in one
+  place). Keeping the
   `.stars-bg` class means the Xanga boxing selector needs no change.
   Dark-only visibility stays in CSS. The nebula layer is unchanged.
 - **CSS split:** star rules move from `globals.css` to `app/starfield.css`

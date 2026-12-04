@@ -1,9 +1,16 @@
 {
-  "description": "Dark-theme star field. `npm run stars` turns this into app/starfield-layers.css (seeded, so the same sky every build). Each layer is a tile of randomly placed stars; tile sizes are primes, so the layers only line up again thousands of pixels apart and no grid shows. Density, tones and sizes match the original 350x200 tile (8 stars, 6 white : 1 blue : 1 orange, 1px or 2px). Tone colors live in app/starfield.css. Spec: docs/specs/star-controls.md.",
+  "description": "Dark-theme star field. `npm run stars` turns this into app/starfield-layers.css (seeded, so the same sky every build): one rule per star with its position (% of the screen), size, tone, brightness, rainbow hue and its own twinkle cycle, so no two stars pulse together. `viewports` sets how many stars show at each screen width (about one per 8,750 px², the original density); the extras hide on smaller screens. Tone colors and the look live in app/starfield.css. Spec: docs/specs/star-controls.md.",
   "seed": 20261204,
-  "pxPerStar": 8750,
-  "edgeMarginPx": 3,
+  "viewports": [
+    { "maxWidth": 639, "stars": 40 },
+    { "maxWidth": 1023, "stars": 110 },
+    { "maxWidth": 1599, "stars": 150 },
+    { "maxWidth": 2199, "stars": 240 },
+    { "stars": 420 }
+  ],
+  "edgeMarginPct": 0.5,
   "alpha": { "min": 0.35, "max": 0.85 },
+  "twinkleS": { "min": 4, "max": 10 },
   "tones": [
     { "id": "white", "weight": 6 },
     { "id": "blue", "weight": 1 },
@@ -13,11 +20,5 @@
     { "px": 1, "weight": 50 },
     { "px": 2, "weight": 47 },
     { "px": 3, "weight": 3 }
-  ],
-  "layers": [
-    { "tile": [1291, 887], "phaseS": 0 },
-    { "tile": [1031, 743], "phaseS": -2.1 },
-    { "tile": [1427, 967], "phaseS": -4.3 },
-    { "tile": [1187, 811], "phaseS": -6.2 }
   ]
 }

@@ -2,10 +2,11 @@
 'use strict'
 
 /**
- * Build app/starfield-layers.css from data/starfield.json: the radius tokens
- * plus each layer's randomly placed stars and rainbow hue offset. Layer N is
- * the Nth `.star-layer` that components/starfield/StarField.tsx renders (one
- * per config layer).
+ * Build app/starfield-layers.css from data/starfield.json: one rule per star
+ * (position, size, tone, brightness, rainbow hue and its own twinkle cycle),
+ * selected by position: star N is the Nth `<i>` that
+ * components/starfield/StarField.tsx renders. Plus the media queries that
+ * show fewer stars on smaller screens.
  *
  * Spec: docs/specs/star-controls.md (section 3a)
  *
@@ -14,8 +15,8 @@
  *   npm run stars -- --check   # exit 1 if the committed file is out of date
  *
  * The PRNG is seeded, so the output only changes when data/starfield.json
- * does. Layout only: colors, sizes, twinkle and settings variables live in
- * app/starfield.css, which this file's gradients reference.
+ * does. Per-star values only: colors, the gradient, the twinkle keyframes and
+ * the settings variables live in app/starfield.css.
  */
 
 const fs = require('fs')
@@ -51,24 +52,39 @@ function weightedPick(items, random) {
 }
 
 const round = (value, places) => Number(value.toFixed(places))
+const between = (range, random) => range.min + random() * (range.max - range.min)
 
-/** Stars for one layer tile, at the configured overall density split across layers. */
-function layerStars(config, [width, height], random) {
-  const count = Math.round((width * height) / config.pxPerStar / config.layers.length)
-  const margin = config.edgeMarginPx
-  return Array.from({ length: count }, () => ({
-    x: Math.round(margin + random() * (width - 2 * margin)),
-    y: Math.round(margin + random() * (height - 2 * margin)),
+/** Every star, in a random order, so any first N of them are an evenly spread random subset. */
+function makeStars(config, random) {
+  const total = Math.max(...config.viewports.map((viewport) => viewport.stars))
+  const span = 100 - 2 * config.edgeMarginPct
+  return Array.from({ length: total }, () => ({
+    x: round(config.edgeMarginPct + random() * span, 2),
+    y: round(config.edgeMarginPct + random() * span, 2),
     radius: weightedPick(config.radii, random).px,
     tone: weightedPick(config.tones, random).id,
-    alpha: round(config.alpha.min + random() * (config.alpha.max - config.alpha.min), 2),
+    alpha: round(between(config.alpha, random), 2),
+    hue: Math.round(random() * 360),
+    cycle: round(between(config.twinkleS, random), 1),
   }))
 }
 
-// Radius and tone are tokens (--star-r2, --star-tone-white), so the settings
-// can resize and recolor every star without regenerating this file.
-const starGradient = ({ x, y, radius, tone, alpha }) =>
-  `radial-gradient(var(--star-r${radius}) var(--star-r${radius}) at ${x}px ${y}px, hsl(var(--star-tone-${tone}) / calc(${alpha} * var(--star-gain))), transparent)`
+// White tone and the 1px radius are the defaults in app/starfield.css, so
+// their rules leave them out. Each star starts partway through its own cycle
+// (negative delay), so the sky is already twinkling on load.
+function starRule(star, index, random) {
+  const props = [
+    `left:${star.x}%`,
+    `top:${star.y}%`,
+    star.radius !== 1 && `--r:${star.radius}`,
+    star.tone !== 'white' && `--t:var(--star-tone-${star.tone})`,
+    `--a:${star.alpha}`,
+    `--h:${star.hue}deg`,
+    `--c:${star.cycle}s`,
+    `--p:-${round(random() * star.cycle * 2, 1)}s`,
+  ].filter(Boolean)
+  return `.stars-bg > i:nth-child(${index + 1}){${props.join(';')}}`
+}
 
 function buildCss(config) {
   const unknownTones = config.tones.map((tone) => tone.id).filter((id) => !TONE_IDS.includes(id))
@@ -76,34 +92,24 @@ function buildCss(config) {
     throw new Error(`data/starfield.json: no --star-tone-* color for ${unknownTones.join(', ')} (add it to app/starfield.css and TONE_IDS)`)
   }
 
-  const radiusTokens = [
-    '/* Star radii, scaled by the size setting (--star-size, app/starfield.css). */',
-    '.star-layer {',
-    ...config.radii.map(({ px }) => `  --star-r${px}: calc(${px}px * var(--star-size));`),
-    '}',
-  ].join('\n')
-
   const random = seededRandom(config.seed)
-  const blocks = config.layers.map((layer, index) => {
-    const stars = layerStars(config, layer.tile, random)
-    return [
-      `/* Layer ${index + 1}: ${stars.length} stars in a ${layer.tile[0]}×${layer.tile[1]} tile */`,
-      `.stars-bg > .star-layer:nth-child(${index + 1}) {`,
-      // Rainbow hue offsets spread evenly around the color wheel (app/starfield.css).
-      `  --layer-hue: ${round((360 / config.layers.length) * index, 1)}deg;`,
-      `  background-size: ${layer.tile[0]}px ${layer.tile[1]}px;`,
-      `  animation-delay: ${layer.phaseS}s;`,
-      `  background-image:`,
-      stars.map((star) => `    ${starGradient(star)}`).join(',\n') + ';',
-      `}`,
-    ].join('\n')
-  })
+  const stars = makeStars(config, random)
+  const rules = stars.map((star, index) => starRule(star, index, random))
+
+  // Smaller screens show only the first N stars, keeping the density even.
+  const limits = config.viewports
+    .filter((viewport) => viewport.maxWidth)
+    .sort((a, b) => b.maxWidth - a.maxWidth)
+    .map(({ maxWidth, stars: shown }) => `@media (max-width: ${maxWidth}px) { .stars-bg > i:nth-child(n + ${shown + 1}) { display: none; } }`)
+
   return [
     '/* GENERATED by `npm run stars` from data/starfield.json. Do not edit by hand. */',
+    `/* ${stars.length} stars, each on its own twinkle cycle; look and settings in app/starfield.css. */`,
     '',
-    radiusTokens,
+    rules.join('\n'),
     '',
-    blocks.join('\n\n'),
+    '/* Fewer stars on smaller screens (data/starfield.json viewports). */',
+    limits.join('\n'),
     '',
   ].join('\n')
 }
