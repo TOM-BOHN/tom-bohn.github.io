@@ -13,12 +13,14 @@ const CLEAR_SELECTOR = '[data-disco-clear]'
 const SOLID_SELECTOR = 'img, svg, button, input, select, textarea, video, iframe'
 /** Space between the title's last letter and the ball. */
 const TITLE_GAP = 20
-/** Space the ball keeps from anything else. */
+/** Space the ball keeps from anything beside it. */
 const PAD = 12
+/** Space the ball keeps above whatever comes after the title (e.g. an intro paragraph). */
+const CLEAR_BELOW = 24
 /** Half the content column (.container: 1200px less 2rem padding each side). Matches app/disco.css. */
 const CONTENT_HALF = 568
 
-type Span = { left: number; right: number }
+type Span = { left: number; right: number; top: number }
 
 const px = (style: CSSStyleDeclaration, name: string) => parseFloat(style.getPropertyValue(name))
 
@@ -43,7 +45,7 @@ function obstacles(root: Element, top: number, bottom: number): Span[] {
   const spans: Span[] = []
   const inBand = (r: DOMRect) => r.bottom > top && r.top < bottom
   const add = (r: DOMRect) => {
-    if (r.width > 0 && inBand(r)) spans.push({ left: r.left, right: r.right })
+    if (r.width > 0 && inBand(r)) spans.push({ left: r.left, right: r.right, top: r.top })
   }
 
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
@@ -70,7 +72,7 @@ function obstacles(root: Element, top: number, bottom: number): Span[] {
     const box = marked.getBoundingClientRect()
     const block = marked.parentElement?.getBoundingClientRect() ?? box
     const right = Math.min(box.left + textWidth(marked, marked.getAttribute('data-disco-clear') ?? ''), block.right)
-    if (inBand(block)) spans.push({ left: box.left, right })
+    if (inBand(block)) spans.push({ left: box.left, right, top: block.top })
   }
   return spans
 }
@@ -86,7 +88,8 @@ function firstGap(spans: Span[], start: number, size: number) {
 
 /**
  * Hang the ball beside the page's title (the first heading in <main>), level
- * with it, at the first spot right of it where the ball and its string touch
+ * with it (raised for short titles so it never hangs below the title's
+ * line, and kept CLEAR_BELOW above what follows), at the first spot right of it where the ball and its string touch
  * no text or controls. If that spot is past the top-right corner (or there's
  * no title), clear the overrides so app/disco.css's corner spot applies.
  * Writes CSS variables on the stage, so placing never re-renders React.
@@ -106,8 +109,21 @@ function place(stage: HTMLElement) {
     range.selectNodeContents(title) // the text's own box, not the full-width block
     const text = range.getBoundingClientRect()
     const top = stage.getBoundingClientRect().top
-    string = (text.top + text.bottom) / 2 - top - size / 2
+    // Level with the title, but never hanging below its line, so short
+    // titles keep the gap above the text that follows them.
+    string = Math.min((text.top + text.bottom) / 2, text.bottom - size / 2) - top - size / 2
     left = firstGap(obstacles(main, top, top + string + size), text.right + TITLE_GAP, size)
+
+    // Raise it if whatever follows the title, under the ball, is closer than
+    // CLEAR_BELOW. Raising only shrinks the band, so the spot stays clear.
+    const bottom = top + string + size
+    const under = obstacles(main, bottom, bottom + CLEAR_BELOW).filter(
+      (span) => span.top >= text.bottom && span.left < left + size + PAD && span.right > left - PAD
+    )
+    if (under.length && string >= 0) {
+      const nextTop = Math.min(...under.map((span) => span.top))
+      string = Math.max(0, Math.min(string, nextTop - CLEAR_BELOW - size - top))
+    }
   }
 
   if (left <= cornerLeft && string >= 0) {

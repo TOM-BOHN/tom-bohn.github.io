@@ -298,7 +298,9 @@ localStorage 'starfield' ──useStoredJson──▶ useStarfield ──▶ Sta
 - **Placement:** on every page the ball hangs beside the page title (the
   first `<h1>` in `<main>`: the name on Home and About, "⟩ BLOG" and the
   like elsewhere, a post's title on detail pages), level with it, with some
-  beams falling across the title behind its text.
+  beams falling across the title behind its text. Vertically it never hangs
+  below the title's line and keeps 24px above whatever follows the title
+  (an intro paragraph, a filter bar), so short section titles raise it.
   `components/starfield/useDiscoPlacement.ts` starts 20px past the title's
   last letter and slides right to the first spot where the ball and its
   string touch nothing: every line of text, images, icons, buttons and
