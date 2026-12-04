@@ -165,6 +165,8 @@ export function ReleasesPageWrapper({ data }: { data: ReleasesData }) {
             <SectionHeading id="releases-heading" className="mb-6">
               RELEASES
             </SectionHeading>
+            {/* The weeks and eras first: they set the time frame for the releases below. */}
+            <ActivityStrip activity={activity} eras={eras} releases={releases} onPick={jumpTo} />
             <ListFilter
               noun="releases"
               examples={['xanga', 'timeline']}
@@ -206,7 +208,6 @@ export function ReleasesPageWrapper({ data }: { data: ReleasesData }) {
                 <Stat value={latest.growth.posts} label="Blog posts" />
               </dl>
             </div>
-            <ActivityStrip activity={activity} eras={eras} releases={releases} onPick={jumpTo} />
             <div className="@container">
               <div className="grid gap-4 @3xl:grid-cols-2">
                 <GrowthChart releases={releases} />

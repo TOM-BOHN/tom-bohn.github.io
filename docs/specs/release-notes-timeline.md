@@ -432,7 +432,7 @@ Each phase is its own PR to `sandbox`.
   against white, so both charts ship visible labels and a table view.
 - The scatter never prints investment or impact numbers; its table shows
   them as low / medium / high.
-- Page order (revised after review): **Releases** (filters + timeline) first,
-  then **By the Numbers** (stats, heatmap, growth, scatter), then **How the
-  Site Ships**, separated by the site's gradient divider, with the About
+- Page order (revised after review): **Releases** (weekly heatmap with eras,
+  which sets the time frame, then filters + timeline) first, then **By the
+  Numbers** (stats, growth, scatter), then **How the Site Ships**, separated by the site's gradient divider, with the About
   page's sticky "On this page" jump bar.
