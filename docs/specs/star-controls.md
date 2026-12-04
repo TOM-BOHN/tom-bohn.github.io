@@ -1,6 +1,6 @@
 # Spec: Star controls and Disco mode (dark theme)
 
-Status: **Phases 1–2 implemented** (random star field; ✨ star controls) · Phases 3–4 proposed · Date: 2026-12-04 · Owner: Tom Bohn
+Status: **Phases 1–3 implemented** (random star field; ✨ star controls; Disco mode) · Phase 4 proposed · Date: 2026-12-04 · Owner: Tom Bohn
 
 ## 1. Goal
 
@@ -183,7 +183,7 @@ Exports from the model (all pure functions, easy to check):
 - `isDefaultStars(s)`; Phase 3 adds `isDisco(s)` (every setting at `max`)
 - `starCssVars(s): Record<string, string>`: the variables to set on `<html>`
 - `starAttributes(s)` and `STAR_ATTRIBUTE_NAMES`, derived from the
-  `attribute` column (Phase 3 adds `data-disco`)
+  `attribute` column (Phase 4 adds `data-disco`)
 - `formatStarSetting(setting, value)`: the read-out, from the `unit` column
 
 The "enabled" gate (feature flag on and dark theme) is one hook,
@@ -211,7 +211,7 @@ components/starfield/
   StarfieldEffects.tsx     applies vars/attributes to <html>; mounts DiscoBall
   StarControls.tsx         ✨ header button + popover of sliders + Reset
   ResetStarsButton.tsx     one reset action; used in header (Disco only), popover, DJ stand
-  DiscoBall.tsx            presentational: ball, string, light specks
+  DiscoBall.tsx            presentational: ball, string, beams
 components/ui/
   RangeSlider.tsx          label + <input type=range> + value; reusable
   HeaderPopover.tsx        trigger + tray + outside-click/Escape (from ThemeMenu)
@@ -224,7 +224,7 @@ app/starfield.css          layer rules, tone tokens, twinkle, rainbow, disco (im
 localStorage 'starfield' ──useStoredJson──▶ useStarfield ──▶ StarControls (sliders)
                                                   │
                                                   └──▶ StarfieldEffects ──▶ <html style="--star-*"
-                                                                              data-star-color data-disco>
+                                                                              data-star-color>
                                                                                    │
                                                               app/starfield.css ◀──┘ (pure CSS reacts)
 ```
@@ -278,22 +278,40 @@ localStorage 'starfield' ──useStoredJson──▶ useStarfield ──▶ Sta
 
 ### 6a. Mirror ball
 
-- **Trigger:** `isDisco(settings)`. `StarfieldEffects` sets `html[data-disco]`
-  and mounts `<DiscoBall />`. A `role="status"` line in the popover announces
-  "Disco mode on 🪩".
-- **Ball:** an inline SVG sphere with a grid of mirror facets (gradient
-  fills), hanging on a 1px string from `top: var(--site-header-h)`, centered.
-  Pure CSS animations: `disco-drop` (slides down with a small bounce over
-  ~1.2s), `disco-spin` (facet shimmer via a moving highlight, about 6s per
-  turn).
-- **Light specks:** a fixed, `pointer-events: none` layer of soft colored
-  dots (radial gradients) that slowly rotates around the ball, blended with
-  `mix-blend-mode: screen` so the content stays readable. It sits above the
-  stars and below the content (`z-index` between `.stars-bg` and `.container`).
-- **Exit:** when any slider drops below max, `data-disco` is removed. The
-  ball plays `disco-rise`, then unmounts on `animationend`.
+- **Trigger:** `isDisco(settings)` (every slider at its max), exposed as
+  `disco` by `useStarControls`. `StarfieldEffects` mounts
+  `<DiscoBall show={disco} />` (dark theme only). A visually hidden
+  `role="status"` region beside ✨ (always mounted, so the change is
+  announced even with the popover closed) says "Disco mode on." (no emoji, which
+  screen readers read aloud) when a slider change starts it, and the popover shows a "🪩 Disco mode" badge.
+- **Ball:** an inline SVG sphere (`components/starfield/DiscoBall.tsx`): a
+  strip of square facets behind a round mask, with a highlight/shadow
+  gradient on top, hanging on a 1px string from the header's bottom edge.
+  CSS in `app/disco.css`: `disco-drop` (slides down with a small
+  bounce over 1.2s, on `translate`), `disco-sway` (±3°, on `rotate`, so the two
+  never fight) and `disco-spin` (the facet strip slides one shading period
+  per 6s loop, so the ball looks like it turns).
+- **Beams:** a few faint colored rays from the ball's center (one
+  `repeating-conic-gradient`, faded out with distance by a radial mask,
+  `mix-blend-mode: screen`), turning once per 30s. The ball throws no
+  specks across the background: that was tried and moved too much.
+- **Placement:** top right, at the right edge of the content column. Page
+  titles (including the home page's name) are left-aligned, so the ball
+  stays clear of them at every width: 56px on a 32px string, and 44px on a
+  12px string on phones (< 640px), so it ends above the title. It hangs in a
+  320px-tall `.disco` strip under the header that's `position: absolute`, so
+  it scrolls away with the page instead of sitting behind body text, and
+  `overflow: clip` keeps the beams from widening the page.
+- **Layering:** stars (z 1) < ball and beams (z 5) < page content
+  (z 10) < header (z 50). The ball hangs from under the header and sits
+  behind text and cards, so it never hides content.
+- **Exit:** when any slider drops below max, the ball plays `disco-rise`, then it unmounts on `animationend` (`lib/usePresence.ts`,
+  which Phase 4's stand reuses). Under reduced motion it unmounts at once.
+  Leaving the dark theme unmounts it with no exit animation.
 - **Never in the way:** `aria-hidden`, no pointer events, never covers the
   header, hidden in print.
+- **`html[data-disco]`** is deferred to Phase 4, its first CSS user (the
+  stand's bottom padding). Phase 3's CSS keys off the ball's own classes.
 
 ### 6b. DJ stand (Phase 4)
 
@@ -316,7 +334,7 @@ screen (pinned, centered) and slides away when Disco ends. It holds:
   stay accessible and keyboard friendly. The iframe sits in the mixer's
   "screen" slot.
 - **Position:** `position: fixed; bottom: 0`, centered,
-  `width: min(760px, 100vw − 32px)`, above the light specks and below the
+  `width: min(760px, 100vw − 32px)`, above the disco ball and below the
   header. While it's shown, `html[data-disco]` adds bottom padding equal to the
   stand's height (`--dj-stand-h`, published like `--site-header-h`) so no
   content is stuck behind it.
@@ -418,7 +436,7 @@ the settings:
 | Effect | Why it goes away |
 |--------|------------------|
 | Star look | Default settings mean no CSS variables differ and no `data-star-*` attributes are set |
-| Mirror ball | `isDisco()` is false, so `data-disco` is removed and the ball plays `disco-rise` and unmounts |
+| Mirror ball | `isDisco()` is false, so the ball plays `disco-rise` and unmounts |
 | DJ stand + music | The stand unmounts with Disco, and unmounting the iframe stops the audio |
 | Lights only | It belongs to the Disco session and isn't saved, so it clears when Disco ends and content returns |
 | Other tabs | The storage write notifies every tab (same `localStore` path), so they reset too |
@@ -444,7 +462,10 @@ three places):**
 - Focus: after reset from the header or stand, focus moves to the ✨ button
   (the stand and header button are about to disappear). From the popover,
   focus stays in the popover.
-- Announced through the popover's `role="status"`: "Stars reset. Disco off."
+- Announced through the status region beside ✨: "Stars reset. Disco off."
+  (or "Stars reset." outside Disco, and "Disco mode off." when a slider is
+  lowered instead). Only the visitor's own changes are announced, never a
+  saved Disco restored on page load.
 - Under reduced motion the ball and stand disappear instantly instead of
   animating out.
 - No confirmation dialog: the reset is cheap to redo (four sliders) and
@@ -453,7 +474,7 @@ three places):**
 ## 7. Accessibility and safety
 
 - **Flashing:** no element changes brightness more than 3 times per second
-  (WCAG 2.3.1). Fastest twinkle is a 2s fade, the disco specks move smoothly
+  (WCAG 2.3.1). Fastest twinkle is a 2s fade, the disco beams turn slowly
   and never strobe, and the rainbow is static (no hue animation).
 - **Reduced motion** (`prefers-reduced-motion: reduce`): stars stay still
   at the midpoint of their twinkle, size, color and glow still apply,
@@ -467,7 +488,7 @@ three places):**
 - **Button label:** "Star settings" (`aria-haspopup="dialog"`,
   `aria-expanded`). The popover is a small non-modal dialog, not a menu,
   because it holds sliders.
-- **Contrast:** the content layer is unchanged. Specks use `screen` blending
+- **Contrast:** the content layer is unchanged. The ball's beams use `screen` blending
   at low alpha. The UX review checks every page with disco on.
 
 ## 8. Feature gate
@@ -530,9 +551,11 @@ and DJ-stand call sites; Phase 2's single reset lives in `StarControls`.
 
 ### Phase 3: Disco mode
 
-10. `DiscoBall` + disco CSS (drop, spin, specks, rise, reduced motion, print).
-11. Status announcement in the popover.
-11b. `ResetStarsButton` in the header (Disco only) and popover (section 6c).
+10. ✅ `DiscoBall` + `app/disco.css` (drop, sway, spin, beams, rise, reduced
+    motion, print), `lib/usePresence.ts` for the exit.
+11. ✅ Status announcement (hidden `role="status"` beside ✨) and the popover badge.
+11b. ✅ `ResetStarsButton` (`icon` variant in the header during Disco, which
+     moves focus to ✨; `full` variant in the popover, section 6c).
      It ships with Disco, so there's always a one-click way out from day one.
 
 ### Phase 4: DJ stand

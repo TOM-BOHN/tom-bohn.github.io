@@ -238,7 +238,7 @@ export function Header() {
       <div className="container mx-auto px-4 py-4">
         <nav className="flex items-center justify-between">
           <div className="flex items-center space-x-6">
-            <Link href="/" className="text-xl font-bold text-accent hover:text-accent-orange transition-colors font-mono tracking-wider">
+            <Link href="/" className="text-sm min-[375px]:text-lg sm:text-xl font-bold text-accent hover:text-accent-orange transition-colors font-mono tracking-wide sm:tracking-wider">
               THOMASLBOHN.COM
             </Link>
             <div className="hidden lg:flex items-center space-x-5 xl:space-x-6">

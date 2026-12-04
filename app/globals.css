@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import './starfield.css';
 @import './starfield-layers.css';
+@import './disco.css';
 
 /*
   Theme colors are plain CSS custom properties (e.g. `var(--accent)`) whose
