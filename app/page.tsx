@@ -71,8 +71,7 @@ export default async function Home() {
           <div className="grid md:grid-cols-2 gap-12 mb-16">
             {/* Left column - Name and bio */}
             <div className="fade-in-up fade-in-up-delay-1">
-              {/* data-disco-anchor: Disco mode hangs its mirror ball beside the name (components/starfield/useTitleAnchor.ts). */}
-              <h1 data-disco-anchor className="text-6xl md:text-7xl font-bold mb-6">
+              <h1 className="text-6xl md:text-7xl font-bold mb-6">
                 <span className="gradient-text">
                   Thomas Bohn
                 </span>

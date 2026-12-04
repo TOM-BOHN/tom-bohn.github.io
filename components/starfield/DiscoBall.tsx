@@ -3,7 +3,7 @@
 import type { AnimationEvent, CSSProperties } from 'react'
 import { usePresence } from '@/lib/usePresence'
 import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion'
-import { useTitleAnchor } from './useTitleAnchor'
+import { useDiscoPlacement } from './useDiscoPlacement'
 
 /* Mirror-ball art. A strip of square facets slides behind a round mask, so the
    ball looks like it turns; the strip's shading repeats every FACET_PERIOD
@@ -49,16 +49,16 @@ function MirrorBall() {
 /**
  * Disco mode's mirror ball, with a few soft beams of light turning around it.
  * Drops from under the header when `show` turns on and rises away when it
- * turns off (instantly under reduced motion). Hangs just right of the home
- * page's name when there's room, else in the top-right corner, and scrolls
- * away with the page. Decorative only:
+ * turns off (instantly under reduced motion). Hangs beside the page title,
+ * clear of the text around it, when there's room, else in the top-right
+ * corner, and scrolls away with the page. Decorative only:
  * hidden from assistive tech, no pointer events, below the page content.
  * Look: app/disco.css.
  */
 export function DiscoBall({ show }: { show: boolean }) {
   const reducedMotion = usePrefersReducedMotion()
   const { rendered, leaving, done } = usePresence(show, reducedMotion)
-  const stageRef = useTitleAnchor()
+  const stageRef = useDiscoPlacement()
   if (!rendered) return null
 
   const onAnimationEnd = (event: AnimationEvent) => {

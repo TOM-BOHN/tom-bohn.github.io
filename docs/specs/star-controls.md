@@ -295,18 +295,24 @@ localStorage 'starfield' ──useStoredJson──▶ useStarfield ──▶ Sta
   `repeating-conic-gradient`, faded out with distance by a radial mask,
   `mix-blend-mode: screen`), turning once per 30s. The ball throws no
   specks across the background: that was tried and moved too much.
-- **Placement:** on the home page the ball hangs just right of the name
-  (20px past its last letter), level with it, with some beams falling
-  across the name behind its text. `useTitleAnchor`
-  (`components/starfield/useTitleAnchor.ts`) measures the title marked
-  `data-disco-anchor` and sets `--disco-left` / `--disco-string` on the
-  stage (no React re-render). It re-measures on resize, title reflow,
-  web-font load and navigation. When the ball no longer fits before the
-  corner (narrow phones), or on any page without a marked title, it rests
-  in its fallback spot: the top-right corner of the content column, 56px on
-  a 32px string (44px on a 12px string below 640px). Other pages' titles
-  are small with intro text right below, so the corner keeps the ball off
-  their text.
+- **Placement:** on every page the ball hangs beside the page title (the
+  first `<h1>` in `<main>`: the name on Home and About, "⟩ BLOG" and the
+  like elsewhere, a post's title on detail pages), level with it, with some
+  beams falling across the title behind its text.
+  `components/starfield/useDiscoPlacement.ts` starts 20px past the title's
+  last letter and slides right to the first spot where the ball and its
+  string touch nothing: every line of text, images, icons, buttons and
+  inputs in the band from the header down to the ball's bottom, with 12px to
+  spare. Text that types (the role typewriter) is marked
+  `data-disco-clear="<longest role>"` and counts at its widest, so the ball
+  doesn't shift as letters appear. It writes `--disco-left` /
+  `--disco-string` on the stage (no React re-render) and re-places (at most
+  once a frame) on resize, page reflow, entrance animations, web-font load
+  and navigation.
+- **Fallback:** when that spot is past the top-right corner (or a page has
+  no title), the ball rests in the corner of the content column: 56px on a
+  32px string, or below 640px a 36px ball right at the header's edge, so it
+  ends above the role line and title.
 - **Stage:** a 480px-tall `.disco` strip under the header, `position:
   absolute`, so the ball scrolls away with the page instead of sitting
   behind body text, with `overflow: clip` so the beams can't widen the page.

@@ -5,9 +5,9 @@
 
   Layering: stars (z 1) < ball (z 5) < page content (z 10) < header (z 50),
   so the ball hangs from under the header and never covers text or
-  controls. It hangs just right of the home page's name when there's room
-  (beams may fall across the name, behind its text), else in the top-right
-  corner, and scrolls away with the page. Motion stays modest: the ball sways, its facets slide and a few
+  controls. It hangs beside the page title, clear of the text and controls
+  around it, when there's room (beams may fall across the title, behind its
+  text), else in the top-right corner, and scrolls away with the page. Motion stays modest: the ball sways, its facets slide and a few
   faint beams turn slowly; nothing flashes or moves across the background.
 */
 
@@ -18,7 +18,7 @@
   --disco-ball-size: 56px;
   --disco-string: 32px;
   --disco-beams: 360px;
-  --disco-inset: 32px; /* px: read by useTitleAnchor */
+  --disco-inset: 32px; /* px: read by useDiscoPlacement */
   position: absolute;
   top: var(--site-header-h, 69px);
   left: 0;
@@ -29,20 +29,20 @@
   pointer-events: none;
 }
 
-/* Phones: smaller and on a shorter string, so in the corner it ends above
-   the page title. */
+/* Phones: smaller, and in the corner it hangs right at the header's edge,
+   so it ends above the home page's role line and title. */
 @media (max-width: 639px) {
   .disco {
-    --disco-ball-size: 44px;
-    --disco-string: 12px;
+    --disco-ball-size: 36px;
+    --disco-string: 0px;
     --disco-beams: 240px;
     --disco-inset: 20px;
   }
 }
 
 /* The ball on its string. Its resting place is the top-right corner of the
-   content column; when there's room, useTitleAnchor (data-anchored) moves it
-   just right of the marked title (the home page's name), level with it, and sets --disco-left and a
+   content column; when there's room, useDiscoPlacement (data-anchored) moves
+   it beside the page title, level with it and clear of nearby content, and sets --disco-left and a
    longer --disco-string. The drop moves `translate` and the sway `rotate`, so
    the two never fight. */
 .disco-ball {
