@@ -21,7 +21,8 @@
     "projects:sources": "node scripts/projects/archive-sources.js",
     "projects:ds": "node scripts/projects/ds-repos.js",
     "projects:check": "node scripts/projects/check-pages.js",
-    "projects:heroes": "node scripts/projects/heroes.js"
+    "projects:heroes": "node scripts/projects/heroes.js",
+    "releases": "node scripts/releases/build-releases.js"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

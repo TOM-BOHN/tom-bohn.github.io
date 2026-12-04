@@ -1,0 +1,59 @@
+# Hand-written overrides for `npm run releases` (scripts/releases/build-releases.js).
+# The script proposes eras, initiatives, release splits and tiers from git
+# history; anything set here wins, and reruns never undo it.
+# Spec: docs/specs/release-notes-timeline.md
+#
+# Matching: initiatives and releases are found by `pr:` (any PR they contain),
+# which stays stable when splits move. `id:` also works but can change.
+# Tiers: milestone | major | improvement | polish | upkeep
+
+eras:
+  - id: launch
+    title: Launch
+    from: 2026-01-12
+    to: 2026-01-31
+  - id: pipeline
+    title: Pipeline & theme
+    from: 2026-07-01
+    to: 2026-07-31
+  - id: upkeep
+    title: Upkeep & upgrades
+    from: 2026-08-01
+    to: 2026-11-30
+  - id: content
+    title: Content & projects
+    from: 2026-12-01
+
+initiatives:
+  # Group PRs the script can't connect, name the group, set its tier.
+  - id: platform-upgrade
+    title: "Platform upgrade: Tailwind 4, react-icons 5.7, TypeScript 6"
+    prs: [110, 112, 114]
+    tier: improvement
+  # Retitle or re-tier an initiative found by one of its PRs.
+  - pr: 2
+    title: First build of the site
+  - pr: 28
+    title: Sandbox → main promotion workflow
+    tier: improvement
+  - pr: 39
+    title: "Theme pass: header tray, contrast, consistency"
+  - pr: 94
+    title: "Agent-ready repo: AGENTS.md architecture"
+    tier: improvement
+  - pr: 161
+    title: Data Science project pages
+    tier: major
+  - pr: 164
+    title: Shared filters for Blog, Links and Projects
+    tier: major
+  - pr: 168
+    title: Seven new project pages
+
+releases:
+  # The January sandbox merges were one launch, not several releases.
+  - merge_prs: [2, 18]
+    title: Launch
+    tier: milestone
+  - pr: 23
+    title: URL cleanup
