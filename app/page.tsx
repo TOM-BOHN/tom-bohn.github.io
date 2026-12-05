@@ -7,7 +7,7 @@ import { getBlogPosts } from '@/lib/blog'
 import { splitTitle } from '@/lib/blogModel'
 import { navItems } from '@/lib/nav'
 import { getProjectPages } from '@/lib/projectPages'
-import { SITE, VIP_MAILTO, pageMetadata } from '@/lib/site'
+import { SITE, pageMetadata } from '@/lib/site'
 import { PageShell } from '@/components/PageShell'
 import { ScrollReveal } from '@/components/ScrollReveal'
 import { DiscoModeCard } from '@/components/home/DiscoModeCard'
@@ -19,7 +19,8 @@ import { LabeledList, type LabeledItem } from '@/components/ui/LabeledList'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { IconHeading } from '@/components/ui/IconBadge'
 import { textLinkClass } from '@/components/ui/buttonStyles'
-import { ArrowRightIcon, CodeIcon, KeyIcon, LockIcon, LockOpenIcon } from '@/components/ui/icons'
+import { RequestVipButton } from '@/components/ui/ctaButtons'
+import { ArrowRightIcon, CodeIcon, LockIcon, LockOpenIcon } from '@/components/ui/icons'
 
 export const metadata: Metadata = pageMetadata({ description: SITE.description, path: '/' })
 
@@ -28,7 +29,7 @@ export default function Home() {
   // been synced into content/blog, so visitors stay on the site to skim first.
   // Like the repos below: a short name as the link, the rest as its description.
   const postsBySlug = new Map(getBlogPosts().map((post) => [post.slug, post]))
-  const articles: LabeledItem[] = (mediumHomepage.featuredArticles ?? []).slice(0, 3).map((article) => {
+  const articles: LabeledItem[] = (mediumHomepage.featuredArticles ?? []).map((article) => {
     const post = postsBySlug.get(article.slug)
     const { title, subtitle } = splitTitle(article.title)
     return { href: post ? `/blog/${article.slug}/` : article.url, label: title, body: subtitle ?? post?.subtitle }
@@ -106,7 +107,7 @@ export default function Home() {
           {/* VIP + Beta: the pages still in limited release */}
           <AccentCard tone="orange" className="flex flex-col">
             <IconHeading tone="orange" icon={<LockIcon className="w-7 h-7 text-accent-orange" />}>
-              VIP + Beta Program
+              VIP + Beta program
             </IconHeading>
             <p className="text-text-secondary mb-4 leading-relaxed">
               {vipPages.map((page, index) => (
@@ -122,10 +123,7 @@ export default function Home() {
               Interested in early access? Email me with the Google or GitHub address you&apos;ll sign in with.
             </p>
             <div className="mt-auto flex flex-wrap items-center gap-4">
-              <a href={VIP_MAILTO} className="gradient-btn">
-                <KeyIcon />
-                Request VIP access
-              </a>
+              <RequestVipButton />
               <Link href="/about/#vip-beta" className={textLinkClass}>
                 How it works
                 <ArrowRightIcon />
@@ -143,7 +141,7 @@ export default function Home() {
         <div className="grid md:grid-cols-2 gap-8">
           <AccentCard tone="orange" wide>
             <IconHeading tone="orange" icon={<CodeIcon className="w-7 h-7 text-accent-orange" />}>
-              Behind This Site
+              Behind this site
             </IconHeading>
             <p className="text-text-secondary leading-relaxed mb-4">
               This site is a bio and a working sample of how I build. Read how it&apos;s made with Next.js and AI

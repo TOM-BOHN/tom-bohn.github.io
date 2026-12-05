@@ -40,7 +40,7 @@ export function DiscoModeCard() {
       <div className={EXPLORE_CARD_GRID}>
         <div>
           <IconHeading tone="orange" icon={<SparklesIcon className="w-7 h-7 text-accent-orange" />}>
-            Try Disco Mode
+            Try Disco mode
           </IconHeading>
           <p className="text-text-secondary leading-relaxed mb-3">
             In the dark theme, the ✨ button in the header tunes the night sky: brightness, twinkle, star count, size

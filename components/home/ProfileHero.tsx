@@ -2,7 +2,8 @@ import Link from 'next/link'
 import { ProfilePhoto } from '@/components/ProfilePhoto'
 import { RoleLine } from '@/components/RoleTypewriter'
 import { textLinkClass } from '@/components/ui/buttonStyles'
-import { ArrowRightIcon, MailIcon } from '@/components/ui/icons'
+import { GetInTouchButton } from '@/components/ui/ctaButtons'
+import { ArrowRightIcon } from '@/components/ui/icons'
 import { SITE } from '@/lib/site'
 
 /** Home's first screen: role line, name and short bio with its calls to action, beside the photo. */
@@ -27,10 +28,7 @@ export function ProfileHero() {
             product strategy, data governance, and technical leadership.
           </p>
           <div className="flex flex-wrap items-center gap-4">
-            <Link href="/contact/" className="gradient-btn">
-              <MailIcon />
-              Get in touch
-            </Link>
+            <GetInTouchButton />
             <Link href="/about/" className={textLinkClass}>
               More about me
               <ArrowRightIcon />

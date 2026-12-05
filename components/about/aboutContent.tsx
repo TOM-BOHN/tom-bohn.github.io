@@ -15,7 +15,7 @@ const code = (text: string): ReactNode => <code className="text-text-primary">{t
 export const HIGHLIGHTS: LabeledItem[] = [
   {
     marker: '🎓',
-    label: 'Lifelong Learner',
+    label: 'Lifelong learner',
     body: (
       <>
         An MS in Computer Science, 40+ certifications, and hands-on experiments with new tools. See the{' '}
@@ -25,7 +25,7 @@ export const HIGHLIGHTS: LabeledItem[] = [
   },
   {
     marker: '📚',
-    label: 'Knowledge Sharing',
+    label: 'Knowledge sharing',
     body: (
       <>
         Articles on data governance, technical writing, and engineering leadership, summarized on the{' '}
@@ -33,24 +33,24 @@ export const HIGHLIGHTS: LabeledItem[] = [
       </>
     ),
   },
-  { marker: '🌱', label: 'Growth Mindset', body: 'Always exploring new technologies, methods, and approaches to hard problems.' },
+  { marker: '🌱', label: 'Growth mindset', body: 'Always exploring new technologies, methods, and approaches to hard problems.' },
   { marker: '💡', label: 'Innovation', body: 'Bridging academic research and practical business applications to deliver real-world value.' },
 ]
 
 export const DRIVERS: LabeledItem[] = [
-  { marker: '🧩', label: 'Solving Complex Problems', body: 'Using data to uncover insights that drive business value and inform strategic decisions.' },
-  { marker: '👥', label: 'Building Teams', body: 'Creating environments where data professionals can thrive, grow, and do their best work.' },
-  { marker: '🚀', label: 'Continuous Innovation', body: 'Staying current with AI/ML developments and applying them to real business challenges.' },
-  { marker: '💼', label: 'Making Impact', body: 'Contributing to projects that improve decisions, outcomes, and the effectiveness of data-driven organizations.' },
+  { marker: '🧩', label: 'Solving complex problems', body: 'Using data to uncover insights that drive business value and inform strategic decisions.' },
+  { marker: '👥', label: 'Building teams', body: 'Creating environments where data professionals can thrive, grow, and do their best work.' },
+  { marker: '🚀', label: 'Continuous innovation', body: 'Staying current with AI/ML developments and applying them to real business challenges.' },
+  { marker: '💼', label: 'Making impact', body: 'Contributing to projects that improve decisions, outcomes, and the effectiveness of data-driven organizations.' },
 ]
 
 export const EXPERTISE: LabeledItem[] = [
-  { marker: '🤖', label: 'AI & Machine Learning', body: 'Large Language Models (LLM), Prompt Engineering, GenAI, Agentforce, Metadata AI, Model Interpretability' },
-  { marker: '📊', label: 'Data Management & Analytics', body: 'Data Management Maturity (DMM), Data Governance, Data Architecture, Metadata Management, Data Quality, dbt, Spark, Trino, Snowflake, Data Warehousing, ETL/ELT Pipelines' },
-  { marker: '☁️', label: 'Salesforce Platform', body: 'Sales Cloud, Service Cloud, CRM Analytics (Einstein Analytics), Platform Development, Apex, Lightning Web Components, Flows, Salesforce DX, Integration Patterns' },
-  { marker: '📈', label: 'Data Visualization & BI', body: 'Tableau, Qlikview, MicroStrategy, Business Intelligence, Dashboard Design, Analytics Strategy' },
-  { marker: '💻', label: 'Programming & Languages', body: 'Python, R, SQL (PostgreSQL, Teradata, Oracle, HiveQL, SOQL), JavaScript, TypeScript, Bash, Java, C++' },
-  { marker: '⚙️', label: 'Product & Process', body: 'Product Strategy, Program Management, Solution Architecture, SDLC, Agile Methodologies, Change Management, Organizational Transformation' },
+  { marker: '🤖', label: 'AI & machine learning', body: 'Large Language Models (LLM), Prompt Engineering, GenAI, Agentforce, Metadata AI, Model Interpretability' },
+  { marker: '📊', label: 'Data management & analytics', body: 'Data Management Maturity (DMM), Data Governance, Data Architecture, Metadata Management, Data Quality, dbt, Spark, Trino, Snowflake, Data Warehousing, ETL/ELT Pipelines' },
+  { marker: '☁️', label: 'Salesforce platform', body: 'Sales Cloud, Service Cloud, CRM Analytics (Einstein Analytics), Platform Development, Apex, Lightning Web Components, Flows, Salesforce DX, Integration Patterns' },
+  { marker: '📈', label: 'Data visualization & BI', body: 'Tableau, Qlikview, MicroStrategy, Business Intelligence, Dashboard Design, Analytics Strategy' },
+  { marker: '💻', label: 'Programming & languages', body: 'Python, R, SQL (PostgreSQL, Teradata, Oracle, HiveQL, SOQL), JavaScript, TypeScript, Bash, Java, C++' },
+  { marker: '⚙️', label: 'Product & process', body: 'Product Strategy, Program Management, Solution Architecture, SDLC, Agile Methodologies, Change Management, Organizational Transformation' },
 ]
 
 export const STACK: LabeledItem[] = [

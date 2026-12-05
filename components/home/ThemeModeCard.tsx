@@ -41,7 +41,7 @@ export function ThemeModeCard() {
               </span>
             }
           >
-            Try Xanga Mode
+            Try Xanga mode
           </IconHeading>
           <p className="text-text-secondary leading-relaxed mb-3">
             Xanga was a blogging community from 1999 that peaked in the mid-2000s, known for loud custom

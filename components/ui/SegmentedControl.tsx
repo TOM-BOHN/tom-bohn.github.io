@@ -21,7 +21,7 @@ const VARIANTS: Record<Variant, { group: string; button: (pressed: boolean, size
     button: toggleButtonClass,
   },
   prominent: {
-    group: 'gap-1 rounded-xl border border-border/60 bg-bg-secondary/40 p-1',
+    group: 'flex-wrap gap-1 rounded-xl border border-border/60 bg-bg-secondary/40 p-1',
     button: (pressed: boolean) =>
       `inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-semibold transition-colors ${focusRingClass} ${
         pressed
