@@ -1,5 +1,5 @@
 import { getBlogPosts } from '@/lib/blog'
-import { fullPostTitle } from '@/lib/blogModel'
+import { blogPostPath, fullPostTitle } from '@/lib/blogModel'
 import { escapeMarkup } from '@/lib/format'
 import { SITE } from '@/lib/site'
 
@@ -11,7 +11,7 @@ export function GET() {
   const posts = getBlogPosts()
   const items = posts
     .map((post) => {
-      const url = `${SITE.url}/blog/${post.slug}/`
+      const url = `${SITE.url}${blogPostPath(post.slug)}`
       const categories = post.tags.map((tag) => `      <category>${escapeMarkup(tag)}</category>`).join('\n')
       return `    <item>
       <title>${escapeMarkup(fullPostTitle(post))}</title>

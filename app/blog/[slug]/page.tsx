@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { getBlogPost, getBlogPosts } from '@/lib/blog'
-import { fullPostTitle, relatedPosts } from '@/lib/blogModel'
+import { blogPostPath, fullPostTitle, relatedPosts, type BlogPost } from '@/lib/blogModel'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { FaMedium } from 'react-icons/fa'
@@ -13,12 +13,16 @@ import { TagChip } from '@/components/ui/TagChip'
 import { focusRingClass, primaryButtonClass, secondaryButtonClass } from '@/components/ui/buttonStyles'
 import { DetailColumns, DetailHeader, HeroFigure, RelatedLinkList } from '@/components/ui/DetailPage'
 import { TitledCard } from '@/components/ui/TitledCard'
+import { eyebrowClass } from '@/components/ui/textStyles'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { absoluteUrl, pageMetadata, PERSON_JSON_LD } from '@/lib/site'
 import { plural } from '@/lib/format'
 import { SmartLink } from '@/components/ui/SmartLink'
 
 export const dynamicParams = false
+
+/** The article element the reading progress bar measures. */
+const ARTICLE_ID = 'post'
 
 type Params = Promise<{ slug: string }> | { slug: string }
 
@@ -35,12 +39,28 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   return pageMetadata({
     title: fullPostTitle(post),
     description: post.excerpt,
-    path: `/blog/${post.slug}/`,
+    path: blogPostPath(post.slug),
     type: 'article',
     publishedTime: post.date,
     tags: post.tags,
     ...(post.heroImage ? { image: { url: post.heroImage, alt: post.heroAlt || post.title } } : {}),
   })
+}
+
+/**
+ * A newer/older post link in the sidebar's "More posts" nav. `post-nav-card`
+ * has no CSS of its own: app/xanga.css styles every class containing "card".
+ */
+function PostNavCard({ label, post }: { label: string; post: Pick<BlogPost, 'slug' | 'title'> }) {
+  return (
+    <Link
+      href={blogPostPath(post.slug)}
+      className={`post-nav-card flex flex-col gap-[0.35rem] rounded-xl border border-border bg-bg-secondary px-5 py-4 hover:border-accent motion-safe:transition motion-safe:duration-200 motion-safe:hover:-translate-y-0.5 ${focusRingClass}`}
+    >
+      <span className={`${eyebrowClass} text-accent-orange-text`}>{label}</span>
+      <span className="font-semibold text-text-primary">{post.title}</span>
+    </Link>
+  )
 }
 
 export default async function BlogPostPage({ params }: { params: Params }) {
@@ -62,15 +82,15 @@ export default async function BlogPostPage({ params }: { params: Params }) {
 
   return (
     <PageShell>
-      <ReadingProgressBar />
+      <ReadingProgressBar targetId={ARTICLE_ID} />
       <JsonLd
         data={{
           '@type': 'BlogPosting',
           headline: fullPostTitle(post),
           description: post.excerpt,
           datePublished: post.date,
-          url: absoluteUrl(`/blog/${post.slug}/`),
-          mainEntityOfPage: absoluteUrl(`/blog/${post.slug}/`),
+          url: absoluteUrl(blogPostPath(post.slug)),
+          mainEntityOfPage: absoluteUrl(blogPostPath(post.slug)),
           ...(post.heroImage ? { image: absoluteUrl(post.heroImage) } : {}),
           keywords: post.tags.join(', '),
           author: PERSON_JSON_LD,
@@ -88,7 +108,7 @@ export default async function BlogPostPage({ params }: { params: Params }) {
         }
       />
 
-      <article className="blog-article fade-in-up fade-in-up-delay-1">
+      <article id={ARTICLE_ID} className="fade-in-up fade-in-up-delay-1">
         <DetailHeader
           title={post.title}
           lead={post.subtitle}
@@ -136,9 +156,14 @@ export default async function BlogPostPage({ params }: { params: Params }) {
                       : 'The full article continues with more detail, examples, and diagrams.'}
                   </p>
                   {post.moreSections.length > 0 && (
-                    <ol className="blog-outline blog-outline-compact mb-5">
-                      {post.moreSections.map((section) => (
-                        <li key={section}>{section}</li>
+                    <ol className="mb-5 grid gap-2 text-sm leading-[1.4] text-text-primary">
+                      {post.moreSections.map((section, index) => (
+                        <li key={section} className="flex gap-3">
+                          <span aria-hidden="true" className="pt-[0.1rem] font-mono text-[0.75rem] text-accent-orange-text">
+                            {String(index + 1).padStart(2, '0')}
+                          </span>
+                          {section}
+                        </li>
                       ))}
                     </ol>
                   )}
@@ -153,7 +178,7 @@ export default async function BlogPostPage({ params }: { params: Params }) {
                 <TitledCard id="related-posts" title="On similar topics">
                   <RelatedLinkList
                     links={related.map((other) => ({
-                      href: `/blog/${other.slug}/`,
+                      href: blogPostPath(other.slug),
                       label: other.title,
                       meta: other.tags.filter((tag) => post.tags.includes(tag)).join(' · '),
                     }))}
@@ -163,18 +188,8 @@ export default async function BlogPostPage({ params }: { params: Params }) {
 
               {(newer || older) && (
                 <nav className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1" aria-label="More posts">
-                  {newer && (
-                    <Link href={`/blog/${newer.slug}/`} className={`post-nav-card group ${focusRingClass}`}>
-                      <span className="post-nav-label">Newer →</span>
-                      <span className="post-nav-title">{newer.title}</span>
-                    </Link>
-                  )}
-                  {older && (
-                    <Link href={`/blog/${older.slug}/`} className={`post-nav-card group ${focusRingClass}`}>
-                      <span className="post-nav-label">← Older</span>
-                      <span className="post-nav-title">{older.title}</span>
-                    </Link>
-                  )}
+                  {newer && <PostNavCard label="Newer →" post={newer} />}
+                  {older && <PostNavCard label="← Older" post={older} />}
                 </nav>
               )}
             </>
@@ -182,7 +197,11 @@ export default async function BlogPostPage({ params }: { params: Params }) {
         >
           {post.heroImage && <HeroFigure src={post.heroImage} alt={post.heroAlt} />}
 
-          {post.dek && <p className="blog-dek mb-8">{post.dek}</p>}
+          {post.dek && (
+            <p className="mb-8 border-l-3 border-accent-orange pl-4 text-[1.2rem] leading-[1.6] italic text-text-secondary">
+              {post.dek}
+            </p>
+          )}
 
           <div className="blog-content text-text-primary" dangerouslySetInnerHTML={{ __html: post.content }} />
         </DetailColumns>

@@ -356,104 +356,6 @@ html[data-theme] body header nav a:is(:hover, :focus-visible) * {
   cursor: default;
 }
 
-.blog-dek {
-  font-size: 1.2rem;
-  line-height: 1.6;
-  color: var(--text-secondary);
-  border-left: 3px solid var(--accent-orange);
-  padding-left: 1rem;
-  font-style: italic;
-}
-
-.blog-outline {
-  counter-reset: outline;
-  display: grid;
-  gap: 0.35rem;
-  font-size: 0.925rem;
-  color: var(--text-primary);
-}
-
-.blog-outline li {
-  counter-increment: outline;
-  display: flex;
-  gap: 0.75rem;
-}
-
-.blog-outline li::before {
-  content: counter(outline, decimal-leading-zero);
-  font-family: var(--font-mono);
-  color: var(--accent-orange-text);
-  font-size: 0.8rem;
-  padding-top: 0.15rem;
-}
-
-.blog-outline-compact {
-  gap: 0.5rem;
-  font-size: 0.875rem;
-  line-height: 1.4;
-}
-
-.blog-outline-compact li::before {
-  font-size: 0.75rem;
-  padding-top: 0.1rem;
-}
-
-.post-nav-card {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  padding: 1rem 1.25rem;
-  border: 1px solid var(--border);
-  border-radius: 0.75rem;
-  background: var(--bg-secondary);
-  transition: border-color 0.2s ease, transform 0.2s ease;
-}
-
-.post-nav-card:hover {
-  border-color: var(--accent);
-  transform: translateY(-2px);
-}
-
-.post-nav-label {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--accent-orange-text);
-}
-
-.post-nav-title {
-  font-weight: 600;
-  color: var(--text-primary);
-}
-
-.blog-card-thumb {
-  display: block;
-  aspect-ratio: 2 / 1;
-  overflow: hidden;
-  border-bottom: 1px solid var(--border);
-  background: var(--bg-secondary);
-}
-
-.blog-card-thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.4s ease;
-}
-
-.blog-card:hover .blog-card-thumb img {
-  transform: scale(1.04);
-}
-
-@media (min-width: 768px) {
-  .blog-card-thumb {
-    aspect-ratio: auto;
-    border-bottom: 0;
-    border-left: 1px solid var(--border);
-  }
-}
-
 /* ============================================
    CLAWD.BOT INSPIRED ANIMATIONS & EFFECTS
    ============================================ */
@@ -658,14 +560,8 @@ html[data-theme] body header nav a:is(:hover, :focus-visible) * {
     animation: none;
   }
   .glass-card:hover,
-  .gradient-btn:hover,
-  .post-nav-card:hover,
-  .blog-card:hover .blog-card-thumb img {
+  .gradient-btn:hover {
     transform: none;
-  }
-  .blog-card-thumb img,
-  .post-nav-card {
-    transition: none;
   }
   .theme-toggle-highlight {
     animation: none;

@@ -3,7 +3,7 @@
 import { useMemo, useRef } from 'react'
 import Link from 'next/link'
 import { FaMedium } from 'react-icons/fa'
-import type { BlogPost } from '@/lib/blogModel'
+import { blogPostPath, type BlogCard } from '@/lib/blogModel'
 import { matchesSearch, useKeywordCounts, useListFilter } from '@/lib/useListFilter'
 import { ListFilter } from '@/components/ui/ListFilter'
 import { NoMatches } from '@/components/ui/NoMatches'
@@ -15,21 +15,6 @@ import { plural } from '@/lib/format'
 import { focusRingClass, textLinkClass } from '@/components/ui/buttonStyles'
 import { SmartLink } from '@/components/ui/SmartLink'
 import { scrollBehavior } from '@/lib/usePrefersReducedMotion'
-
-export type BlogCard = Pick<
-  BlogPost,
-  | 'slug'
-  | 'title'
-  | 'subtitle'
-  | 'date'
-  | 'excerpt'
-  | 'mediumUrl'
-  | 'heroImage'
-  | 'heroAlt'
-  | 'tags'
-  | 'fullReadingTimeMinutes'
-  | 'readingTimeMinutes'
->
 
 const postCount = (count: number) => plural(count, 'post')
 const tagsOf = (post: BlogCard) => post.tags
@@ -74,22 +59,29 @@ export function BlogIndex({ posts }: { posts: BlogCard[] }) {
       <div className="space-y-6">
         {visible.map((post, index) => (
           <ScrollReveal key={post.slug} staggerIndex={index}>
-            <article className="blog-card glass-card rounded-xl overflow-hidden hover:border-accent transition-all">
+            <article className="group/card glass-card rounded-xl overflow-hidden hover:border-accent transition-all">
               <div className="flex flex-col md:flex-row">
                 {post.heroImage && (
+                  // blog-card-thumb is only a hook: app/xanga.css frames every class containing "card".
                   <Link
-                    href={`/blog/${post.slug}/`}
-                    className="blog-card-thumb md:order-2 md:w-64 lg:w-72 shrink-0"
+                    href={blogPostPath(post.slug)}
+                    className="blog-card-thumb block aspect-2/1 shrink-0 overflow-hidden border-b border-border bg-bg-secondary md:order-2 md:aspect-auto md:w-64 md:border-b-0 md:border-l lg:w-72"
                     tabIndex={-1}
                     aria-hidden="true"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={post.heroImage} alt="" loading="lazy" decoding="async" />
+                    <img
+                      src={post.heroImage}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-400 motion-safe:group-hover/card:scale-[1.04]"
+                    />
                   </Link>
                 )}
                 <div className="flex-1 min-w-0 p-6">
                   <div className="flex items-start justify-between gap-4">
-                    <Link href={`/blog/${post.slug}/`} className={`flex-1 group/title rounded-sm ${focusRingClass}`}>
+                    <Link href={blogPostPath(post.slug)} className={`flex-1 group/title rounded-sm ${focusRingClass}`}>
                       <h2 className="text-xl sm:text-2xl font-semibold leading-snug text-text-primary group-hover/title:text-accent transition-colors text-balance">
                         {post.title}
                       </h2>
@@ -133,7 +125,7 @@ export function BlogIndex({ posts }: { posts: BlogCard[] }) {
                       <span />
                     )}
                     <Link
-                      href={`/blog/${post.slug}/`}
+                      href={blogPostPath(post.slug)}
                       className={textLinkClass}
                     >
                       Read summary

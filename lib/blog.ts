@@ -1,6 +1,6 @@
 import fs from 'fs'
 import matter from 'gray-matter'
-import { splitTitle, type BlogPost } from '@/lib/blogModel'
+import { readingMinutes, splitTitle, type BlogPost } from '@/lib/blogModel'
 import { newestFirst } from '@/lib/collections'
 import { repoPath, listMarkdownSlugs, resolveContentFile } from '@/lib/content'
 import { renderMarkdown } from '@/lib/markdown'
@@ -12,22 +12,26 @@ function stringList(value: unknown): string[] {
   return Array.isArray(value) ? value.map(String).filter(Boolean) : []
 }
 
-// Average adult silent-reading speed. Used to estimate a "X min read" label
-// from the rendered HTML content (tags stripped before counting words).
-const WORDS_PER_MINUTE = 225
-
 function estimateReadingTimeMinutes(htmlContent: string): number {
   const text = htmlContent.replace(/<[^>]*>/g, ' ')
-  const wordCount = text.split(/\s+/).filter(Boolean).length
-  return Math.max(1, Math.round(wordCount / WORDS_PER_MINUTE))
+  return readingMinutes(text.split(/\s+/).filter(Boolean).length)
+}
+
+const EXCERPT_FALLBACK_CHARS = 200
+
+/** The frontmatter excerpt, else the first paragraph (cut, with an ellipsis only when it was cut). */
+function excerptOf(data: Record<string, unknown>, content: string): string {
+  if (data.excerpt) return String(data.excerpt)
+  const first = content.trim().split('\n\n')[0]
+  return first.length > EXCERPT_FALLBACK_CHARS ? `${first.slice(0, EXCERPT_FALLBACK_CHARS).trimEnd()}...` : first
 }
 
 function parsePostFile(slug: string, fullPath: string): BlogPost {
   const { data, content } = matter(fs.readFileSync(fullPath, 'utf8'))
   const contentHtml = renderMarkdown(content)
 
-  const excerpt =
-    data.excerpt || content.split('\n\n')[0].substring(0, 200) + '...'
+  // A post without a date would sort and render differently on every build.
+  if (!data.date) throw new Error(`content/blog/${slug}.md: frontmatter needs a date`)
 
   const raw = String(data.title || slug)
   const { title, subtitle } = data.subtitle ? { title: raw, subtitle: data.subtitle } : splitTitle(raw)
@@ -38,8 +42,8 @@ function parsePostFile(slug: string, fullPath: string): BlogPost {
     title,
     subtitle,
     dek: data.dek ? String(data.dek) : undefined,
-    date: String(data.date || new Date().toISOString().slice(0, 10)),
-    excerpt,
+    date: String(data.date),
+    excerpt: excerptOf(data, content),
     content: contentHtml,
     mediumUrl: data.mediumUrl,
     heroImage: data.heroImage ? String(data.heroImage) : undefined,
