@@ -4,6 +4,7 @@ import { useMemo } from 'react'
 import type { Release, ReleaseEra, ReleasesData } from '@/lib/releaseModel'
 import { DAY_MS, addDaysIso, formatContentDate } from '@/lib/dates'
 import { plural } from '@/lib/format'
+import { eyebrowClass } from '@/components/ui/textStyles'
 
 /** Index of the week (Monday start) a YYYY-MM-DD date falls in, relative to the first week. */
 function weekIndex(weeks: ReleasesData['activity'], date: string) {
@@ -91,7 +92,7 @@ export function ActivityStrip({ activity, eras, releases, onPick }: ActivityStri
   return (
     <figure className="mb-10 fade-in-up fade-in-up-delay-1">
       <figcaption className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-        <span className="font-mono text-xs uppercase tracking-widest text-text-secondary">Pull requests per week</span>
+        <span className={`${eyebrowClass} text-text-secondary`}>Pull requests per week</span>
         <span className="flex items-center gap-1.5 text-xs text-text-secondary" aria-hidden="true">
           Fewer
           {LEVEL_CLASS.map((cls) => (
@@ -153,7 +154,7 @@ export function ActivityStrip({ activity, eras, releases, onPick }: ActivityStri
               />
             ))}
           </div>
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[0.7rem] uppercase tracking-wider" aria-label="Eras">
+          <ul className={`mt-2 flex flex-wrap gap-x-4 gap-y-1 ${eyebrowClass}`} aria-label="Eras">
             {bands.map((band, i) => (
               <li key={band.id} className={`flex items-center gap-1.5 ${ERA_COLOR[i % ERA_COLOR.length].text}`}>
                 <span aria-hidden="true" className={`h-1 w-4 rounded-full ${ERA_COLOR[i % ERA_COLOR.length].bar}`} />

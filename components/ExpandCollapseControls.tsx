@@ -40,7 +40,7 @@ const VARIANT_CLASSES = {
 
 /**
  * Segmented "expand all / collapse all" button pair. Sized to sit next to the
- * site's other small secondary buttons (h-8, rounded-lg).
+ * site's other small secondary buttons (h-8, rounded-xl like every button).
  */
 export function ExpandCollapseControls({
   onExpandAll,
@@ -59,7 +59,7 @@ export function ExpandCollapseControls({
         type="button"
         onClick={onExpandAll}
         disabled={disabled}
-        className={`${base} rounded-l-lg rounded-r-none`}
+        className={`${base} rounded-l-xl rounded-r-none`}
         aria-label={expandLabel}
         title={disabled && disabledReason ? disabledReason : expandLabel}
       >
@@ -69,7 +69,7 @@ export function ExpandCollapseControls({
         type="button"
         onClick={onCollapseAll}
         disabled={disabled}
-        className={`${base} -ml-px rounded-r-lg rounded-l-none`}
+        className={`${base} -ml-px rounded-r-xl rounded-l-none`}
         aria-label={collapseLabel}
         title={disabled && disabledReason ? disabledReason : collapseLabel}
       >

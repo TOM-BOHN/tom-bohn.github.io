@@ -4,9 +4,11 @@ import { useId, useRef, type ReactNode } from 'react'
 import { useCollapsibleHeight } from '@/lib/useCollapsibleHeight'
 import { ToggleIcon } from '@/components/ui/icons'
 import { focusRingClass } from './buttonStyles'
+import { cardFrameClass } from './cardStyles'
+import { eyebrowClass } from './textStyles'
 
 const ITEM = {
-  frame: 'border border-border/60 rounded-lg bg-bg-primary overflow-hidden',
+  frame: `${cardFrameClass} overflow-hidden`,
   heading: 'text-xl font-semibold text-text-primary',
   header: 'px-4 py-3',
   body: 'pr-4 pb-4 pl-12',
@@ -106,7 +108,7 @@ export function CollapsiblePanel({
               <span className={`block ${look.heading} ${headingClassName}`}>
                 {title}
                 {count && (
-                  <span className="ml-2 inline-block align-middle font-mono text-xs font-normal uppercase tracking-wider text-text-secondary tabular-nums">
+                  <span className={`ml-2 inline-block align-middle ${eyebrowClass} font-normal text-text-secondary tabular-nums`}>
                     {count}
                   </span>
                 )}

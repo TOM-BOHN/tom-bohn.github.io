@@ -8,6 +8,10 @@ import { JumpBar } from '@/components/ui/JumpBar'
 import { JUMP_BAR_SCROLL_MT as SCROLL_MT } from '@/components/ui/scrollOffsets'
 import { TimelineAxis, TimelineYear } from '@/components/ui/Timeline'
 import { groupBy } from '@/lib/collections'
+import { eyebrowClass } from '@/components/ui/textStyles'
+import { focusRingClass } from '@/components/ui/buttonStyles'
+import { cardLinkClass } from '@/components/ui/cardStyles'
+import { ProjectStatusLine } from './ProjectStatusLine'
 
 export interface TimelineEntry {
   page: ProjectPageCard
@@ -168,22 +172,19 @@ function MajorItem({ entry, dotRef }: { entry: TimelineEntry; dotRef: (el: HTMLE
       />
       <Link
         href={`/projects/${page.slug}/`}
-        className="@container group block min-w-0 rounded-lg border border-accent-orange/40 bg-bg-secondary/70 p-3 sm:p-4 hover:border-accent-orange transition-colors"
+        className={`${cardLinkClass} @container block min-w-0 sm:p-4`}
       >
         {/* Narrow card: thumbnail above the text. From 24rem up: text left, thumbnail right. */}
         <span className="flex flex-col-reverse gap-3 @sm:flex-row @sm:items-start @lg:gap-4">
           <span className="min-w-0 flex-1">
-            <span className="block font-mono text-[0.7rem] uppercase tracking-widest text-accent-orange">
-              {projectStatusLabel(page.status)}
-              {page.period && <span className="text-text-secondary"> · {page.period}</span>}
-            </span>
-            <span className="block text-balance text-base @xs:text-lg font-semibold leading-snug text-text-primary group-hover:text-accent-orange transition-colors">
+            <ProjectStatusLine status={page.status} period={page.period} />
+            <span className="mt-1 block text-balance text-base @xs:text-lg font-semibold leading-snug text-text-primary group-hover:text-accent transition-colors">
               {page.title}
               {/* A no-break space keeps the arrow with the last word. */}
               <span aria-hidden="true">{'\u00a0'}→</span>
             </span>
             <span className="mt-1 text-sm text-text-secondary line-clamp-2">{page.summary}</span>
-            <span className="mt-1 block text-xs uppercase tracking-wider text-text-secondary/80">{themeTitle}</span>
+            <span className={`mt-1 block ${eyebrowClass} text-text-secondary/80`}>{themeTitle}</span>
           </span>
           {page.hero && <Thumbnail src={page.hero} className="h-16 w-28 @sm:h-14 @sm:w-20 @lg:h-20 @lg:w-32" />}
         </span>
@@ -199,7 +200,7 @@ function MinorItem({ entry }: { entry: TimelineEntry }) {
     <li>
       <Link
         href={`/projects/${page.slug}/`}
-        className="group flex min-w-0 items-center gap-3 rounded-md px-2 py-1.5 hover:bg-bg-secondary/70 transition-colors"
+        className={`group flex min-w-0 items-center gap-3 rounded-md px-2 py-1.5 hover:bg-bg-secondary/70 transition-colors ${focusRingClass}`}
       >
         {page.hero && <Thumbnail src={page.hero} className="h-8 w-12" />}
         <span className="min-w-0 flex-1">
@@ -285,7 +286,7 @@ export function ProjectTimeline({ entries }: { entries: TimelineEntry[] }) {
                 {minor.length > 0 && (
                   <div className={`${GUTTER} @4xl:pl-0`}>
                     <div className="rounded-lg border border-dashed border-border/80 p-2">
-                      <h3 className="px-2 pb-1 pt-0.5 font-mono text-[0.7rem] uppercase tracking-widest text-text-secondary">
+                      <h3 className={`px-2 pb-1 pt-0.5 ${eyebrowClass} text-text-secondary`}>
                         Side projects
                       </h3>
                       <ol className="flex flex-col">

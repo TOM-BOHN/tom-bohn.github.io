@@ -10,7 +10,7 @@ import { ValuesSection } from './ValuesSection'
 import { MethodsSection } from './MethodsSection'
 import { ObstaclesSection } from './ObstaclesSection'
 import { MeasuresSection } from './MeasuresSection'
-import { ProgressBar } from './ProgressBar'
+import { V2MeProgress } from './V2MeProgress'
 import { DownloadUploadControls } from './DownloadUploadControls'
 import { ExpandCollapseControls } from '@/components/ExpandCollapseControls'
 import { PageShell } from '@/components/PageShell'
@@ -168,7 +168,7 @@ export function V2MePageWrapper({ initialData }: V2MePageWrapperProps) {
           {notice?.text}
         </p>
 
-        <ProgressBar progress={progressOf(data)} />
+        <V2MeProgress progress={progressOf(data)} />
 
         <div className="space-y-4">
           <VisionSection

@@ -41,8 +41,8 @@ no copy is left behind. Area phases (R4–R8) don't redo these.
 | **T4** External links bypass `SmartLink` | 11 components write `target="_blank"` and `NewTabHint` by hand: ProjectFacts, ProjectArtifact, ArchiveGallery, SourceList, BlogIndex, `blog/[slug]`, CertificationGroup, LearnMoreSection, and the XangaHistory, NowListening and MusicPlayer applets. ProjectArtifact's "View" has no new-tab hint and no context. | `SmartLink` accepts `aria-label`/`title` for icon-only links. Switch all 11. Add the lint rule in P12-13a so it stays fixed. | P5U-01, P6-06, P4U-09, P1-05 (links), P7U-13, P8U-06 | R2a · fixed (#213) | M | low |
 | **T5** List-page pieces | Repeated on Links, Projects, Releases and Blog: the "No X match. Clear the filter" block (4× verbatim ✓); `ListFilter` wired with 6 props from `useListFilter`; `ScrollReveal delayMs={Math.min(i,4)*80}`; expand/collapse disabled while filtering (Links, Projects); "URL param with a local override" (`ProjectsPageWrapper:33-54`, `ReleasesPageWrapper:36-45`). | `components/ui/NoMatches.tsx` (`noun`, `onClear`); `ListFilter filter={filter}`; `staggerDelay(i, step?)` in ScrollReveal; `useFilteredExpand(ids, filter)`; `useUrlState<T>(name, {parse, default})` in `lib/useUrlParam.ts`. **A full list-page frame component was rejected** (see the end of this file). | P6-10, P6-11, P6-12, P6-13, P1-09, P5-10 | R2a · fixed (#215) | M | low |
 | **T6** Accordion variants and compact empty states | Top-level group accordions have three looks (Learning `LearningPageWrapper:50`, Links `LinksSection:26-27`, Projects `ProjectTheme:60-76`), with counts shown in two formats. Nested item panels copy one class string and drift in title size (CertificationGroup, Education, LearningGoals). `V2MeSection` re-implements `CollapsiblePanel`. In-panel empty states are bare italic `<p>`s (Learning ×2, CertificationGroup, ProjectTheme:99). | Add `CollapsiblePanel variant="section" \| "item"` (one border, title size, count format), plus a `bodyOverflow="visible-when-open"` option so `V2MeSection` becomes a thin wrapper. Add `EmptyState variant="inline"`. | P6U-01, P6U-02, P6-05, P5U-08, P1-04, P1U-13, P6-09, P6U-04, P5U-09 | R2a · fixed (#215) | M | med |
-| **T7** Cards, tiles, labels | The brand-avatar link tile is built twice and has drifted (`HubSection:16-31`, `LinksSection:32-46`). There are three list-card frames (Blog glass, Project orange, Links bordered) and two card styles inside one Projects panel. Status and type labels use four patterns (Hub "On this site" at `text-[10px]`, Learning goal pills, Project mono orange, Artifact badge). The mono eyebrow label (`font-mono text-[0.7rem] uppercase tracking-…`) appears about 9 times. There are two `role="progressbar"` bars. Card links have no focus ring. | `components/ui/LinkTile.tsx` (`size` table, `badge` slot, ring); a card-frame class constant; `StatusBadge` (tones) fed by `lib/projectStatus`; an `EYEBROW` constant; `components/ui/ProgressBar.tsx` (`useId`, `fillClassName`). | P6-01, P6U-07, P6U-08, P5U-03, P4U-07, P6U-09, P5U-04, P5U-14, P11-15, P6-04, P7 (ProgressBar id) | R2a | M | med |
-| **T8** Detail-page chrome (blog post, project) | The two detail pages copy each other's hero `<figure>` (three max-heights, and the project hero has two render paths), sidebar cards (heading class 4×, link-list markup), and header (title, lead, gap). Only Projects caps the sticky sidebar height, so the blog sidebar can run off-screen. The project hero repeats `heroAlt` as both alt and caption. | `components/ui/DetailHeader`, `HeroFigure` (caption separate from alt), `SidebarCard` + `RelatedLinkList`, one sticky-sidebar class with `max-h`. | P4-08, P4U-02, P4U-03, P4U-10, P5-09, P5U-07 | R2a | M | med |
+| **T7** Cards, tiles, labels | The brand-avatar link tile is built twice and has drifted (`HubSection:16-31`, `LinksSection:32-46`). There are three list-card frames (Blog glass, Project orange, Links bordered) and two card styles inside one Projects panel. Status and type labels use four patterns (Hub "On this site" at `text-[10px]`, Learning goal pills, Project mono orange, Artifact badge). The mono eyebrow label (`font-mono text-[0.7rem] uppercase tracking-…`) appears about 9 times. There are two `role="progressbar"` bars. Card links have no focus ring. | `components/ui/LinkTile.tsx` (`size` table, `badge` slot, ring); a card-frame class constant; `StatusBadge` (tones) fed by `lib/projectStatus`; an `EYEBROW` constant; `components/ui/ProgressBar.tsx` (`useId`, `fillClassName`). | P6-01, P6U-07, P6U-08, P5U-03, P4U-07, P6U-09, P5U-04, P5U-14, P11-15, P6-04, P7 (ProgressBar id) | R2a | M | med · fixed (#216); Xanga hover colour handed to R3a |
+| **T8** Detail-page chrome (blog post, project) | The two detail pages copy each other's hero `<figure>` (three max-heights, and the project hero has two render paths), sidebar cards (heading class 4×, link-list markup), and header (title, lead, gap). Only Projects caps the sticky sidebar height, so the blog sidebar can run off-screen. The project hero repeats `heroAlt` as both alt and caption. | `components/ui/DetailHeader`, `HeroFigure` (caption separate from alt), `SidebarCard` + `RelatedLinkList`, one sticky-sidebar class with `max-h`. | P4-08, P4U-02, P4U-03, P4U-10, P5-09, P5U-07 | R2a | M | med · fixed (#216) |
 | **T9** Client-safe models | Types that client components need live in `fs` loaders: blog, projects, projectPages, hub, links, v2me (v2me components import `@/lib/v2me` even though `v2meModel` exists). Every such import is type-only today ✓, so nothing leaks, but the boundary rests on that alone. Project status is defined three ways. | Add `lib/blogModel.ts`, `projectModel.ts` (fold in `projectStatus`, `FIGURE_HOSTS`, `figureHtml`, a single `PROJECT_STATUSES`), `hubModel.ts`/`linkModel.ts` (one `LinkItem`), and point the v2me imports at `v2meModel`. Loaders keep only file reading. Then turn on the lint guard (P12-13b). | P2-06, P2-04, P4-03, P5-06, P5-07, P2-02, P2-03, P2-07, P6-02 | R2b | M | low |
 | **T10** One Markdown pipeline | `lib/blog.ts:93-98` and `lib/projectPages.ts:176-190` each run remark + sanitize ✓, and they've drifted: blog has no gfm, while projects lacks `rel`/`decoding` and doesn't allow `h1`. There are two escape helpers (`feed.xml/route.ts:7`, `projectPages:130`). | `lib/markdown.ts` `renderMarkdown(md, {extraTags})` with one allowlist plus gfm; one `escapeMarkup` in `lib/format.ts`. Diff `out/blog/**` (blog gains tables and strikethrough). | P2-01, P4-01, P4U-11, P4-11 | R2b | M | med |
 | **T11** Theme module and Header split | The theme list is written 4 times (`ThemeProvider:5,27`, the inline script at `layout.tsx:101`, `THEME_OPTIONS`); `themeLabel` is a ternary chain; `ThemeModeCard` imports from `Header`; `ThemeProvider` calls `localStorage` directly and its `setTheme` is a no-op before mount. `Header.tsx` (318 lines) holds theme data, icons, `ThemeMenu`, desktop nav and the mobile tray. | `lib/theme.ts` (`THEMES`, `THEME_LABEL`, `isTheme`, storage key; the inline script is built from it); `ThemeProvider` on `useLocalStorageChoice`; split into `components/header/{ThemeMenu,DesktopNav,MobileNav}.tsx`. | P1-01, P1-02, P1-03, P2-11, P3-12 | R2c | M | med (first paint) |
@@ -88,9 +88,9 @@ Rows that a theme absorbs say so in the phase column (for example `R2a·T5`).
 | P1U-11 | (= P1-08) | | | | | | R2a·T2 · fixed (#213) |
 | P1U-12 | (= P1-05) | | | | | | R8a |
 | P1U-13 | (= P1-04) frame drift (border, `text-xl`) | | | | | | R2a·T6 · fixed (#215) |
-| P1U-14 | `components/PageHeader.tsx:44` | UX-layout | Title and actions row doesn't wrap at 375px | `flex-wrap gap-3` | S | med | R2a |
-| P1U-15 | `PageHeader.tsx:46` vs `ui/SectionHeading.tsx:6` | UX-1 | h1 `font-semibold`, but section h2 is `font-bold` (and card titles come in 3 sizes, P3U-10) | One heading-scale constant; h1 ≥ h2 | S | med | R2a |
-| P1U-16 | `ExpandCollapseControls.tsx:62,72` | UX-1 | `rounded-lg` beside `rounded-xl` buttons | `rounded-l-xl`/`rounded-r-xl` | S | low | R2a |
+| P1U-14 | `components/PageHeader.tsx:44` | UX-layout | Title and actions row doesn't wrap at 375px | `flex-wrap gap-3` | S | med | R2a · fixed (#216) |
+| P1U-15 | `PageHeader.tsx:46` vs `ui/SectionHeading.tsx:6` | UX-1 | h1 `font-semibold`, but section h2 is `font-bold` (and card titles come in 3 sizes, P3U-10) | One heading-scale constant; h1 ≥ h2 | S | med | R2a · fixed (#216) |
+| P1U-16 | `ExpandCollapseControls.tsx:62,72` | UX-1 | `rounded-lg` beside `rounded-xl` buttons | `rounded-l-xl`/`rounded-r-xl` | S | low | R2a · fixed (#216) |
 | P1U-17 | `Header.tsx:163` | UX-a11y | VIP badge shows on hover only | `group-focus-visible:opacity-100` | S | low | R2c |
 | P1U-18 | `lib/nav.ts:10` vs `Footer.tsx:24` | Less | Comment says the footer shows labels; it doesn't | Fix the comment (or render the groups) | S | low | R2c |
 | P1U-19 | `components/ui/IconBadge.tsx:11` | UX-1 | `dark` tone uses raw `gray-700/900` | Token (P9U-08) | S | low | deferred: brand near-black is theme-independent on purpose; a token would belong with `lib/brands` (R2a) |
@@ -158,21 +158,21 @@ Rows that a theme absorbs say so in the phase column (for example `R2a·T5`).
 | P4-05 | `sync-medium-content.js:339-362` (+ projects ×3) | DRY | Image fetch and extension table duplicated | T16 | M | low | R9b·T16 |
 | P4-06 | `sync-medium-content.js:43,518-527` | Reuse | Re-derives root, hand-writes JSON | `_shared/fs-json` | S | low | R9b·T16 |
 | P4-07 | `lib/blog.ts:85`, `sync-medium-content.js:62` | DRY | `WORDS_PER_MINUTE = 225` 2× | One constant (the script writes `readingTimeMinutes`, or both read a JSON constant) | S | low | R5 |
-| P4-08 | `blog/[slug]:135-146,156-211` vs `projects/[slug]:109-121,137-172` | Reuse | Hero, sidebar cards and metadata scaffolding copied | T8 | M | med | R2a·T8 |
+| P4-08 | `blog/[slug]:135-146,156-211` vs `projects/[slug]:109-121,137-172` | Reuse | Hero, sidebar cards and metadata scaffolding copied | T8 | M | med | R2a·T8 · fixed (#216) |
 | P4-09 | `app/blog/page.tsx:22-34`, `BlogIndex.tsx:16-29` | DRY | BlogCard fields listed twice | `toBlogCard` in the model | S | low | R5 |
 | P4-10 ✓ | `lib/blog.ts:100-101,111` | Bug | Ellipsis always added; date falls back to today | Ellipsis only when cut; a missing date is a content error | S | low | R5 |
 | P4-11 | `feed.xml/route.ts:7`, `projectPages.ts:130` | DRY | Two escape helpers | T10 | S | low | R2b·T10 |
 | P4-12 | `sync-medium-content.js:66-87` | SoC | `TOPICS`/`RELEVANCE_KEYWORDS` config in code | Move to `data/` | S | low | deferred: low value |
 | P4U-01 | (T13 `.fade-in-up`) | | | | | | R3a·T13 fixed (#214) |
-| P4U-02 | `blog/[slug]/page.tsx:156` | UX-layout | Sticky aside has no `max-h` | T8 | S | low | R2a·T8 |
-| P4U-03 | blog:88-129 vs projects:90-98 | UX-1 | Detail headers drift | T8 `DetailHeader` | M | med | R2a·T8 |
+| P4U-02 | `blog/[slug]/page.tsx:156` | UX-layout | Sticky aside has no `max-h` | T8 | S | low | R2a·T8 · fixed (#216) |
+| P4U-03 | blog:88-129 vs projects:90-98 | UX-1 | Detail headers drift | T8 `DetailHeader` | M | med | R2a·T8 · fixed (#216) |
 | P4U-04 | (TagChip about 26px) | | | | | | R2a·T2 · fixed (#213) |
 | P4U-05 | `ShareButton` in `blog/` | SoC | | T1 | S | low | R2a·T1 · fixed (#213) |
 | P4U-06 | `components/blog/ReadingProgressBar.tsx:40` | UX-a11y | No `motion-reduce`; covers the header edge; measures the whole document, including the footer | `motion-reduce:transition-none`; fix the comment or measure `<article>` | S | low | R5 |
-| P4U-07 | BlogIndex:83, ProjectTheme:22, LinksSection:36 | UX-1 | Three list-card frames | T7 | M | med | R2a·T7 |
+| P4U-07 | BlogIndex:83, ProjectTheme:22, LinksSection:36 | UX-1 | Three list-card frames | T7 | M | med | R2a·T7 · fixed (#216) |
 | P4U-08 | (= P3-07) | | | | | | R2a·T3 · fixed (#213) |
 | P4U-09 | `blog/[slug]:116-126,177-186`, `BlogIndex:109-118` | UX-1 | Hand-built Medium links | T4 | S | low | R2a·T4 · fixed (#213) |
-| P4U-10 | (= P4-08 sidebar heading 4×) | | | | | | R2a·T8 |
+| P4U-10 | (= P4-08 sidebar heading 4×) | | | | | | R2a·T8 · fixed (#216) |
 | P4U-11 | (= P2-01 gfm) | | | | | | R2b·T10 |
 
 ### P5 Projects (code + UX)
@@ -187,7 +187,7 @@ Rows that a theme absorbs say so in the phase column (for example `R2a·T5`).
 | P5-06 | `projectPages.ts:1-102,130-166`, `projects.ts` | SoC | Model inside the loader (hypothesis ✓) | T9 `projectModel.ts` | M | low | R2b·T9 |
 | P5-07 | (= P2-02) | | | | | | R2b·T9 |
 | P5-08 | `app/projects/[slug]/page.tsx:105-123` | Structure | Hero has two render paths | `HeroFigure` (T8); one normalized hero object | M | med | R6 |
-| P5-09 | `projects/[slug]:137-172,148` | DRY | Sidebar navs copied; `formatPeriod` called twice | T8 `RelatedLinkList`; `period` on related items | S | low | R2a·T8 |
+| P5-09 | `projects/[slug]:137-172,148` | DRY | Sidebar navs copied; `formatPeriod` called twice | T8 `RelatedLinkList`; `period` on related items | S | low | R2a·T8 · fixed (#216) |
 | P5-10 | ProjectsPageWrapper:33-54, ReleasesPageWrapper:36-45 | DRY | URL-state hook written 3× | T5 `useUrlState` | S | low | R2a·T5 · fixed (#215) |
 | P5-11 | `ProjectTimeline.tsx:112,118,255` | Structure | Magic numbers | `MIN_BAR_PX`, `LANE_GAP_PX`, `AXIS_X`, `TICK_OVERLAP` | S | low | R6 |
 | P5-12 | `ProjectTimeline.tsx:7` | SoC | Imports AboutJumpBar | T1 | S | low | R2a·T1 · fixed (#213) |
@@ -195,28 +195,28 @@ Rows that a theme absorbs say so in the phase column (for example `R2a·T5`).
 | P5-14 ✓ | `lib/relatedProjects.ts:87,95` | Less | Cache keyed on array identity never hits | Drop it, or memoize `getProjectPages` | S | low | R6 |
 | P5U-01 | `ProjectArtifact.tsx:58-66` | UX-a11y | "View" has no new-tab hint and no context | T4 + sr-only title | S | low | R2a·T4 · fixed (#213) |
 | P5U-02 | `ProjectArtifact.tsx:54,63` | UX-1 | `text-accent underline` links | T3 `textLinkClass` + `ArrowRightIcon` | S | low | R2a·T3 · fixed (#213) |
-| P5U-03 | ProjectTheme:22 vs ProjectArtifact:36 | UX-1 | Two card styles in one panel | T7 | M | med | R2a·T7 |
-| P5U-04 | ProjectTheme:38, ProjectTimeline:176,212, ProjectArtifact:37-40, `[slug]:58` | UX-1 | Four status-label patterns | T7 `StatusBadge` | M | low | R2a·T7 |
+| P5U-03 | ProjectTheme:22 vs ProjectArtifact:36 | UX-1 | Two card styles in one panel | T7 | M | med | R2a·T7 · fixed (#216) |
+| P5U-04 | ProjectTheme:38, ProjectTimeline:176,212, ProjectArtifact:37-40, `[slug]:58` | UX-1 | Four status-label patterns | T7 `StatusBadge` | M | low | R2a·T7 · fixed (#216) |
 | P5U-05 | `ProjectFacts.tsx:28-32`, `[slug]:91-92` | UX-nav | Stack is plain text, though it's what `/projects/` filters by; the theme isn't a link | `TagChip href="/projects/?topic=…"`; link the theme | S | low | R6 |
 | P5U-06 | `SourceList.tsx`, `globals.css:1166-1206` | UX-1 | `.source-btn` is a third button family; no focus style | Rebuild on `secondaryButtonSmClass`, delete `.source-btn*` (P9-08) | M | med | R6 |
-| P5U-07 | `[slug]:105-122` | UX-a11y | Three hero heights; alt repeated as caption | T8 `HeroFigure` | M | low | R2a·T8 |
+| P5U-07 | `[slug]:105-122` | UX-a11y | Three hero heights; alt repeated as caption | T8 `HeroFigure` | M | low | R2a·T8 · fixed (#216); separate `heroCaption` field deferred (content) |
 | P5U-08 | (accordion preset) | | | | | | R2a·T6 · fixed (#215) |
 | P5U-09 | `ProjectTheme.tsx:99` | UX-1 | Italic empty state | T6 | S | low | R2a·T6 · fixed (#215) |
 | P5U-10 | `SourceList:10`, `ArchiveGallery:11`, `ProjectFacts:30`, `[slug]:139,159` | UX-1 | Section headings mismatch; sidebar labels are h2 | One detail-section heading; sidebar labels become non-heading or h3 | S | low | R6 |
 | P5U-11 | ProjectTheme:59, SourceList:10 | UX-layout | `scroll-mt-24` | T12 | S | low | R2a·T12 · fixed (#213) |
 | P5U-12 | ProjectsPageWrapper:152-159 | UX-layout | Toggle about 26px | T2 | S | med | R2a·T2 · fixed (#213) |
 | P5U-13 | `[slug]/page.tsx:173-180` | UX-1 | Sources link isn't `text-link`; ↓ is read aloud | `textLinkClass`; `aria-hidden` | S | low | R6 |
-| P5U-14 | ProjectTheme:38, ProjectTimeline:176,288, `.source-publisher` | UX-1 | `text-[0.7rem]` eyebrow | T7 `EYEBROW` | S | low | R2a·T7 |
+| P5U-14 | ProjectTheme:38, ProjectTimeline:176,288, `.source-publisher` | UX-1 | `text-[0.7rem]` eyebrow | T7 `EYEBROW` | S | low | R2a·T7 · fixed (#216) |
 | P5U-15 | (= P5-12) | | | | | | R2a·T1 · fixed (#213) |
 
 ### P6 Hub, Links, Learning (code + UX)
 
 | id | file:line | standard | problem | fix | size | risk | phase |
 |---|---|---|---|---|---|---|---|
-| P6-01 | `HubSection.tsx:16-31`, `LinksSection.tsx:32-46` | Reuse | Link tile built twice | T7 `LinkTile` | S | med | R2a·T7 |
+| P6-01 | `HubSection.tsx:16-31`, `LinksSection.tsx:32-46` | Reuse | Link tile built twice | T7 `LinkTile` | S | med | R2a·T7 · fixed (#216) |
 | P6-02 | `hub.ts:4-9`, `links.ts:4-9`, `LinksPageWrapper.tsx:15-19`, `app/links/page.tsx:15` | DRY | Link type 2×; section type in a component; reshape in the route | T9 + `getLinkSections()` | S | low | R2b·T9 |
 | P6-03 | `lib/hub.ts:15`, `data/hub/hub.json:72` | Less | `section.type` unused | Delete the field and the JSON key | S | low | R7 |
-| P6-04 | `LearningGoals.tsx:19-33` vs `v2me/ProgressBar.tsx:17-29` | Reuse | Two progress bars | T7 `ui/ProgressBar` | S | low | R2a·T7 |
+| P6-04 | `LearningGoals.tsx:19-33` vs `v2me/ProgressBar.tsx:17-29` | Reuse | Two progress bars | T7 `ui/ProgressBar` | S | low | R2a·T7 · fixed (#216) |
 | P6-05 | Education:32-34, CertificationGroup:81-83, LearningGoals:73 | DRY | Nested-panel classes repeated | T6 `variant="item"` | S | low | R2a·T6 · fixed (#215) |
 | P6-06 | `CertificationGroup.tsx:42,62,67` | Reuse | Hand `<a target=_blank>` 3× | T4 | S | low | R2a·T4 · fixed (#213) |
 | P6-07 | `LearningPageWrapper.tsx:45` | Structure | Scroll-margin calc inline | T12 | S | low | R2a·T12 · fixed (#213) |
@@ -232,9 +232,9 @@ Rows that a theme absorbs say so in the phase column (for example `R2a·T5`).
 | P6U-04 | (= P6-09) | | | | | | R2a·T6 · fixed (#215) |
 | P6U-05 | `CertificationGroup.tsx:42,49,62-70` | UX-1 | Hand links; `ACTION_LINK` is a 4th link style | T4 + T3 | S | low | R2a·T4 · fixed (#213) |
 | P6U-06 | `CertificationGroup.tsx:60-71` + `CollapsiblePanel.tsx:68` | UX-layout | Actions squeeze the title at 375px; about 20px links | Below `sm`, actions wrap under the title (a CollapsiblePanel option); `py-1` | M | med | R7 |
-| P6U-07 | (= P6-01, drift) | | | | | | R2a·T7 |
-| P6U-08 | HubSection:18, LinksSection:36, ProjectTheme:22 | UX-a11y | Card links have no ring | T7 | S | low | R2a·T7 |
-| P6U-09 | HubSection:25, LearningGoals:4-16, ProjectTheme:38 | UX-1 | Three pill styles; `text-[10px]` | T7 `StatusBadge` | M | low | R2a·T7 |
+| P6U-07 | (= P6-01, drift) | | | | | | R2a·T7 · fixed (#216) |
+| P6U-08 | HubSection:18, LinksSection:36, ProjectTheme:22 | UX-a11y | Card links have no ring | T7 | S | low | R2a·T7 · fixed (#216) |
+| P6U-09 | HubSection:25, LearningGoals:4-16, ProjectTheme:38 | UX-1 | Three pill styles; `text-[10px]` | T7 `StatusBadge` | M | low | R2a·T7 · fixed (#216) |
 | P6U-10 | `HubSection.tsx:10` | UX-1 | Tiny grey "eyebrow" h2 | Use `SectionHeading` (small size), or document the card-eyebrow pattern | S | low | R7 |
 | P6U-11 | `LearningPageWrapper.tsx:52` | UX-layout | Section expand/collapse appears only when the section is open (reflow) | Always render; `disabled` + reason | S | low | R7 |
 | P6U-12 | `CertificationGroup.tsx:22` | UX-a11y | `scale-[0.8]` makes the ring overshoot the tile | Size the tile with gap or padding | S | low | R7 |
@@ -362,7 +362,7 @@ Hand-over note for that session: `side-session-notes/…/R1-P10-findings-for-R9.
 | P11-12 | `refactor/lib/snapshot.js:110`, `compare.js:56` | DRY | Shot path built 2× | `shotFile()` | S | low | R9b |
 | P11-13 | `releases/shared.js:23-26`, `refactor/lib/compare.js:18`, `releases/lib/git.js:72,86` | Reuse | Raw `execFileSync`; re-export indirection | T16 `_shared/sh` | S | low | R9b·T16 |
 | P11-14 | `releases/lib/score.js:19-20,33` | Structure | Inline caps | Into `CONFIG` | S | low | R9b |
-| P11-15 | ReleaseTimeline:167,264, PipelineDiagrams:52 | DRY | Eyebrow class | T7 | S | low | R2a·T7 |
+| P11-15 | ReleaseTimeline:167,264, PipelineDiagrams:52 | DRY | Eyebrow class | T7 | S | low | R2a·T7 · fixed (#216) |
 
 ### P12 Build, CI, config, docs (code)
 

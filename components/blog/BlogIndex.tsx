@@ -12,7 +12,7 @@ import { ArrowRightIcon } from '@/components/ui/icons'
 import { PostMeta } from './PostMeta'
 import { TagChip } from '@/components/ui/TagChip'
 import { plural } from '@/lib/format'
-import { textLinkClass } from '@/components/ui/buttonStyles'
+import { focusRingClass, textLinkClass } from '@/components/ui/buttonStyles'
 import { SmartLink } from '@/components/ui/SmartLink'
 
 export type BlogCard = Pick<
@@ -88,7 +88,7 @@ export function BlogIndex({ posts }: { posts: BlogCard[] }) {
                 )}
                 <div className="flex-1 min-w-0 p-6">
                   <div className="flex items-start justify-between gap-4">
-                    <Link href={`/blog/${post.slug}/`} className="flex-1 group/title">
+                    <Link href={`/blog/${post.slug}/`} className={`flex-1 group/title rounded-sm ${focusRingClass}`}>
                       <h2 className="text-xl sm:text-2xl font-semibold leading-snug text-text-primary group-hover/title:text-accent transition-colors text-balance">
                         {post.title}
                       </h2>
@@ -101,7 +101,7 @@ export function BlogIndex({ posts }: { posts: BlogCard[] }) {
                     {post.mediumUrl && (
                       <SmartLink
                         href={post.mediumUrl}
-                        className="shrink-0 p-2 -m-1 hover:bg-bg-primary rounded-sm transition-colors"
+                        className={`shrink-0 p-2 -m-1 hover:bg-bg-primary rounded-sm transition-colors ${focusRingClass}`}
                         title="Read on Medium"
                         aria-label={`Read “${post.title}” on Medium`}
                       >

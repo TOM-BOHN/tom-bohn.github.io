@@ -23,6 +23,7 @@ import { TagChip } from '@/components/ui/TagChip'
 import { BeforeAfter } from './BeforeAfter'
 import { CardSection } from './CardSection'
 import { listLinkClass } from '@/components/ui/buttonStyles'
+import { eyebrowClass } from '@/components/ui/textStyles'
 
 /** A release, with the initiatives that pass the current filter. */
 export interface VisibleRelease {
@@ -165,7 +166,7 @@ function ReleaseCard({ item, onArea, activeArea }: ReleaseItemProps) {
     <li id={releaseAnchor(release.id)} className={`relative ${GUTTER} ${SCROLL_MT}`}>
       <ReleaseNode release={release} />
       <article className={`rounded-lg border bg-bg-secondary/70 p-3 sm:p-4 ${CARD_BORDER[release.tier]}`}>
-        <p className="font-mono text-[0.7rem] uppercase tracking-widest">
+        <p className={eyebrowClass}>
           <span className={TIER_TEXT[release.tier]}>{RELEASE_TIER_LABEL[release.tier]}</span>
           <span className="text-text-secondary">
             {' '}
@@ -263,7 +264,7 @@ export function ReleaseTimeline({ items, eras, onArea, activeArea }: ReleaseTime
                 return [
                   showEra && (
                     <li key={`era-${era}`} className={`${GUTTER} pt-1`}>
-                      <p className="font-mono text-[0.7rem] uppercase tracking-widest text-text-secondary">
+                      <p className={`${eyebrowClass} text-text-secondary`}>
                         Era · <span className="text-text-primary">{eraTitle.get(era) ?? era}</span>
                       </p>
                     </li>
