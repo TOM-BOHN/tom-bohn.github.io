@@ -130,7 +130,7 @@ export function CollapsiblePanel({
             </span>
           </button>
         </Heading>
-        {actions && <div className={`flex shrink-0 items-center gap-3 pt-1 ${ACTIONS_PLACEMENT[actionsPlacement]}`}>{actions}</div>}
+        {actions && <div className={`${ACTIONS_PLACEMENT[actionsPlacement]} flex shrink-0 items-center gap-3 pt-1`}>{actions}</div>}
       </div>
       <div
         id={panelId}

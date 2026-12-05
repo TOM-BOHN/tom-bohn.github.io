@@ -49,6 +49,12 @@ function BadgeImageView({ badge }: { badge: BadgeImage }) {
 }
 
 
+/** A program's outbound links, in display order; the screen-reader suffix names the program. */
+const GROUP_LINKS = [
+  { key: 'learnMoreUrl', label: 'Learn more', srPrefix: 'about' },
+  { key: 'viewCertsUrl', label: 'View certifications', srPrefix: 'for' },
+] as const
+
 interface CertificationGroupProps {
   group: CertificationGroupData
   isExpanded: boolean
@@ -56,23 +62,20 @@ interface CertificationGroupProps {
 }
 
 export function CertificationGroup({ group, isExpanded, onToggle }: CertificationGroupProps) {
+  const links = GROUP_LINKS.flatMap(({ key, label, srPrefix }) => {
+    const href = group[key]
+    return href ? [{ href, label, srPrefix }] : []
+  })
   const actions =
-    group.learnMoreUrl || group.viewCertsUrl ? (
+    links.length > 0 ? (
       <span className="flex flex-wrap gap-x-4 sm:flex-col sm:items-end">
-        {group.learnMoreUrl && (
-          <SmartLink href={group.learnMoreUrl} className={`${textLinkSmClass} whitespace-nowrap py-1`}>
-            Learn more
-            <span className="sr-only"> about {group.title}</span>
+        {links.map(({ href, label, srPrefix }) => (
+          <SmartLink key={label} href={href} className={`${textLinkSmClass} whitespace-nowrap py-1.5`}>
+            {label}
+            <span className="sr-only">{` ${srPrefix} ${group.title}`}</span>
             <ArrowRightIcon />
           </SmartLink>
-        )}
-        {group.viewCertsUrl && (
-          <SmartLink href={group.viewCertsUrl} className={`${textLinkSmClass} whitespace-nowrap py-1`}>
-            View certifications
-            <span className="sr-only"> for {group.title}</span>
-            <ArrowRightIcon />
-          </SmartLink>
-        )}
+        ))}
       </span>
     ) : undefined
 
@@ -103,6 +106,7 @@ export function CertificationGroup({ group, isExpanded, onToggle }: Certificatio
       {group.badgeImages.length > 0 ? (
         <ul className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 gap-2">
           {sortBadges(group.badgeImages).map((badge) => (
+            // The padding insets each badge to 80% of its cell, so the hover border and focus ring stay inside it.
             <li key={badge.src} className="p-[10%]">
               <BadgeImageView badge={badge} />
             </li>

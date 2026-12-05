@@ -69,16 +69,23 @@ export interface LearningSummary {
   goalCount: number
   /** The one year every dated goal targets ("2026-Q3" → "2026"), if they share one. */
   goalYear?: string
+  /** "2026", or "this year" when goals span years or carry no date. */
+  goalPeriod: string
+  /** The goals section's title: "2026 goals" or "This year’s goals". */
+  goalsTitle: string
 }
 
 /** Counts and the goal year shown in the Learning page's titles, jump bar and intro. */
 export function summarizeLearning({ accomplished, planning }: Pick<LearningData, 'accomplished' | 'planning'>): LearningSummary {
   const goalYears = [...new Set(planning.flatMap((goal) => (goal.targetDate ? [goal.targetDate.slice(0, 4)] : [])))]
+  const goalYear = goalYears.length === 1 ? goalYears[0] : undefined
   return {
     badgeCount: accomplished.reduce((sum, group) => sum + group.badgeImages.length, 0),
     programCount: accomplished.length,
     goalsDone: planning.filter((goal) => goal.completed).length,
     goalCount: planning.length,
-    goalYear: goalYears.length === 1 ? goalYears[0] : undefined,
+    goalYear,
+    goalPeriod: goalYear ?? 'this year',
+    goalsTitle: goalYear ? `${goalYear} goals` : 'This year’s goals',
   }
 }
