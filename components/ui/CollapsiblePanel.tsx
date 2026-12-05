@@ -33,10 +33,17 @@ const VARIANTS = {
   plain: { frame: '', heading: '', header: '', body: '' },
 } as const
 
-/** `pl-8` lines a phone-width actions row up with the item body (header px-4 + pl-8 = the body's pl-12). */
+/**
+ * Header row, heading and actions classes per placement. `beside` keeps the
+ * title at least 12rem wide and wraps the actions under it past that;
+ * `inline` never wraps (a small icon action beside a short title in a narrow
+ * card); `below-on-phone`'s `pl-8` lines its phone-width actions row up with
+ * the item body (header px-4 + pl-8 = the body's pl-12).
+ */
 const ACTIONS_PLACEMENT = {
-  beside: 'ml-auto',
-  'below-on-phone': 'w-full pl-8 sm:ml-auto sm:w-auto sm:pl-0',
+  beside: { row: 'flex-wrap', heading: 'min-w-[min(100%,12rem)]', actions: 'ml-auto' },
+  inline: { row: '', heading: 'min-w-0', actions: '' },
+  'below-on-phone': { row: 'flex-wrap', heading: 'min-w-[min(100%,12rem)]', actions: 'w-full pl-8 sm:ml-auto sm:w-auto sm:pl-0' },
 } as const
 
 interface CollapsiblePanelProps {
@@ -50,14 +57,12 @@ interface CollapsiblePanelProps {
   count?: string
   /** Heading level for the title (keeps the page outline correct). */
   headingLevel?: 2 | 3 | 4 | 5
-  /** Rendered beside the toggle, outside the button (links, expand/collapse controls). Wraps under a long title. */
+  /** Rendered beside the toggle, outside the button (links, expand/collapse controls). Where it goes: `actionsPlacement`. */
   actions?: ReactNode
-  /**
-   * `below-on-phone` puts the actions on their own row under the title below
-   * the `sm` breakpoint, lined up with the body, so wide actions (stacked
-   * links) never squeeze the title at phone width.
-   */
-  actionsPlacement?: 'beside' | 'below-on-phone'
+  /** Where the actions sit; see ACTIONS_PLACEMENT. */
+  actionsPlacement?: keyof typeof ACTIONS_PLACEMENT
+  /** Controls before the toggle, outside the button (a drag handle, a checkbox). */
+  leading?: ReactNode
   /** Extra content under the title, inside the toggle button (metadata, progress). */
   subtitle?: ReactNode
   /**
@@ -87,6 +92,7 @@ export function CollapsiblePanel({
   headingLevel = 2,
   actions,
   actionsPlacement = 'beside',
+  leading,
   subtitle,
   bodyOverflow = 'hidden',
   className = '',
@@ -95,6 +101,7 @@ export function CollapsiblePanel({
   bodyClassName = '',
 }: CollapsiblePanelProps) {
   const look = VARIANTS[variant]
+  const placement = ACTIONS_PLACEMENT[actionsPlacement]
   const panelId = useId()
   const contentRef = useRef<HTMLDivElement>(null)
   const height = useCollapsibleHeight(contentRef, isExpanded, 'auto')
@@ -104,9 +111,9 @@ export function CollapsiblePanel({
 
   return (
     <div className={`${look.frame} ${className}`}>
-      {/* The title keeps at least 12rem; past that, the actions wrap under it (still right-aligned) instead of crowding it. */}
-      <div className={`flex flex-wrap items-start justify-between gap-x-4 gap-y-2 ${look.header} ${headerClassName}`}>
-        <Heading className="min-w-[min(100%,12rem)] flex-1">
+      <div className={`flex ${placement.row} items-start justify-between gap-x-4 gap-y-2 ${look.header} ${headerClassName}`}>
+        {leading && <div className="flex shrink-0 items-center gap-1">{leading}</div>}
+        <Heading className={`${placement.heading} flex-1`}>
           <button
             type="button"
             onClick={onToggle}
@@ -130,7 +137,7 @@ export function CollapsiblePanel({
             </span>
           </button>
         </Heading>
-        {actions && <div className={`${ACTIONS_PLACEMENT[actionsPlacement]} flex shrink-0 items-center gap-3 pt-1`}>{actions}</div>}
+        {actions && <div className={`${placement.actions} flex shrink-0 items-center gap-3 pt-1`}>{actions}</div>}
       </div>
       <div
         id={panelId}

@@ -1,6 +1,7 @@
 'use client'
 
 import { FaDownload, FaUpload } from 'react-icons/fa'
+import { secondaryButtonSmClass } from '@/components/ui/buttonStyles'
 
 interface DownloadUploadControlsProps {
   onDownload: () => void
@@ -16,7 +17,7 @@ export function DownloadUploadControls({
       <button
         type="button"
         onClick={onDownload}
-        className="flex h-8 items-center gap-2 px-3 text-sm font-semibold bg-btn-secondary text-btn-secondary-text border border-btn-secondary-border hover:bg-btn-secondary-hover hover:text-btn-secondary-hover-text hover:border-btn-secondary-hover rounded-sm transition-colors"
+        className={secondaryButtonSmClass}
         title="Download the plan as JSON"
       >
         <FaDownload className="w-3.5 h-3.5" aria-hidden="true" />
@@ -26,7 +27,7 @@ export function DownloadUploadControls({
       <button
         type="button"
         onClick={onUpload}
-        className="flex h-8 items-center gap-2 px-3 text-sm font-semibold bg-btn-secondary text-btn-secondary-text border border-btn-secondary-border hover:bg-btn-secondary-hover hover:text-btn-secondary-hover-text hover:border-btn-secondary-hover rounded-sm transition-colors"
+        className={secondaryButtonSmClass}
         title="Upload a plan (JSON)"
       >
         <FaUpload className="w-3.5 h-3.5" aria-hidden="true" />

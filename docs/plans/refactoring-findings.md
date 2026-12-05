@@ -22,7 +22,7 @@ UX-a11y, UX-layout (phone width, tap targets), UX-nav, Bug.
 |---|---|---|---|
 | P8-01 ✓ | `app/dj-stand.css:298-305` | The reduced-motion block merged its selector list with `.dj-hint:empty { display: none }`. As a result, **visitors with reduced motion get no DJ stand in Disco mode**: no track picker, no Lights, no "Party's over", while the SoundCloud iframe still mounts with autoplay. This is live on sandbox and main. | R8, **ship as a standalone hotfix now** |
 | P10-01 ✓ | `scripts/credly-badge/organize-badges.js:221-317` | Running it would damage `data/learning/learning.json`. It writes `safe`/`scrum` groups (the file now has `professional-agile`), and `updateOrAddGroup` replaces the whole `tableau`/`data-governance` groups, wiping their curated `url`, `metadata` and badges from other sources. | R9 (in progress) |
-| P7-09 | `components/v2me/SortableMarkdownListSection.tsx:371-380` | `removeItem` never clears the id from `editingItems`. | R8 |
+| P7-09 ✓ | `components/v2me/SortableMarkdownListSection.tsx:371-380` | `removeItem` never clears the id from `editingItems`. | R8a · fixed (#227) |
 | P4-10 ✓ | `lib/blog.ts:100-101,111` | The excerpt fallback always appends `...`, even when nothing was cut. A missing date falls back to today, so builds aren't deterministic. | R5 · fixed (#223) |
 | P5-03 ✓ | `scripts/projects/heroes.js:45-66` | `period()` reimplements `formatPeriod` without the Jan→Dec "years only" rule, so a title card or OG image can disagree with the page. | R9b |
 | T13 ✓ | `app/globals.css:1355,1600` + others | `.fade-in-up` (every `PageHeader`) and the typewriter cursor have no reduced-motion override (theme T13). | R3a fixed (#214) (CSS) + R2c fixed (#219) (utilities) |
@@ -64,7 +64,7 @@ Rows that a theme absorbs say so in the phase column (for example `R2a·T5`).
 | P1-02 | `ThemeProvider.tsx:5,27`, `layout.tsx:101`, `Header.tsx:65-73` | DRY | Theme list 4×; `themeLabel` ternary | `lib/theme.ts` | S | low | R2c·T11 · fixed (#219) |
 | P1-03 | `components/ThemeProvider.tsx:22-41` | Conv | Direct localStorage; no-op `setTheme` before mount | `useLocalStorageChoice` | S | med | R2c·T11 · fixed (#219) |
 | P1-04 | `components/v2me/V2MeSection.tsx:25-60` | Reuse | Second copy of CollapsiblePanel | `bodyOverflow` option, thin wrapper | M | med | R2a·T6 · fixed (#215) |
-| P1-05 | `components/v2me/LearnMoreSection.tsx:12-23,56-86` | Reuse | Hand-rolled ▼/▶ accordion, fixed id, no ring, hand `<a>` | CollapsiblePanel + SmartLink | S | low | R8a · links fixed (#213); accordion R8a |
+| P1-05 | `components/v2me/LearnMoreSection.tsx:12-23,56-86` | Reuse | Hand-rolled ▼/▶ accordion, fixed id, no ring, hand `<a>` | CollapsiblePanel + SmartLink | S | low | R8a · links fixed (#213); accordion fixed (#227) |
 | P1-06 | `components/home/ThemeModeCard.tsx:57-89` | Reuse | Hand-rolled segmented control (see P3-05) | — | — | — | R4 (P3-05) · fixed (#222) |
 | P1-07 | `app/page.tsx:67-79`, `app/about/page.tsx:50-59` | Reuse | Hero copied (see P3-09) | — | — | — | R4 (P3-09) · fixed (#222) |
 | P1-08 | Header:102,154,296; CollapsiblePanel:57; BackToTop:33; ThemeModeCard:79; V2MeSection:39 | DRY | Focus-ring literal retyped | T2 | S | low | R2a·T2 · fixed (#213) |
@@ -86,7 +86,7 @@ Rows that a theme absorbs say so in the phase column (for example `R2a·T5`).
 | P1U-09 | `Header.tsx:285` | UX-a11y | `text-text-secondary/60` divider labels are likely below AA | Plain `text-text-secondary` | S | low | R2c · fixed (#219) |
 | P1U-10 | `ListFilter.tsx:69,76,109,198`, `ReleaseCharts.tsx:15-26` | UX-a11y | Fields show only a border change; text buttons have no ring | T2 `textButtonClass` + visible field ring | S | low | R2a·T2 · fixed (#213) |
 | P1U-11 | (= P1-08) | | | | | | R2a·T2 · fixed (#213) |
-| P1U-12 | (= P1-05) | | | | | | R8a |
+| P1U-12 | (= P1-05) | | | | | | R8a · fixed (#227) |
 | P1U-13 | (= P1-04) frame drift (border, `text-xl`) | | | | | | R2a·T6 · fixed (#215) |
 | P1U-14 | `components/PageHeader.tsx:44` | UX-layout | Title and actions row doesn't wrap at 375px | `flex-wrap gap-3` | S | med | R2a · fixed (#216) |
 | P1U-15 | `PageHeader.tsx:46` vs `ui/SectionHeading.tsx:6` | UX-1 | h1 `font-semibold`, but section h2 is `font-bold` (and card titles come in 3 sizes, P3U-10) | One heading-scale constant; h1 ≥ h2 | S | med | R2a · fixed (#216) |
@@ -245,28 +245,28 @@ Rows that a theme absorbs say so in the phase column (for example `R2a·T5`).
 
 | id | file:line | standard | problem | fix | size | risk | phase |
 |---|---|---|---|---|---|---|---|
-| P7-01 | `VisionSection.tsx:27-171` vs `SortableMarkdownListSection.tsx:86-267` | DRY | Item card (edit, preview, collapse) copied, about 100 lines | `MarkdownItemCard` with a `leading` slot | M | med | R8a |
-| P7-02 | SortableMarkdownListSection:289-330,375-397, VisionSection:31-57 | DRY | Token handling 2×; hand-rolled expand set | `useExpandCollapseTokens` + `useExpandedSet` (keeps the AGENTS.md token rule) | S | low | R8a |
-| P7-03 | Values/Methods/Obstacles/MeasuresSection.tsx, `V2MePageWrapper.tsx:181-212` | Less | Four config-only wrappers | `LIST_SECTIONS` table; delete the 4 files; update the AGENTS.md V2ME bullet | S | low | R8a |
-| P7-04 | `DownloadUploadControls.tsx:19,29` | Reuse | Rebuilt secondary button with `rounded-sm` (P7U-07) | `secondaryButtonSmClass` | S | low | R8a |
-| P7-05 | SortableMarkdownListSection:165,173, VisionSection:90,97 | DRY | Field classes 4× | Gone after P7-01; else `fieldClass` | S | low | R8a |
-| P7-06 | `V2MePageWrapper.tsx:31-35,71-110` | SoC | Download/upload logic and `progressOf` inside the view | `lib/v2meFile.ts`; `progressOf` → `v2meModel` | S | low | R8a |
-| P7-07 | `lib/v2meModel.ts:6-36`, `SortableMarkdownListSection.tsx:27-32` | DRY | Item shape declared 4× | `V2MeItem`, `V2MeTrackedItem` | S | low | R8a |
-| P7-08 | `v2meModel.ts:48,51`, `v2me.ts:17-21` | Structure | `'vision-1'`/`'Vision'` 3× | `DEFAULT_VISION` | S | low | R8a |
-| P7-09 | `SortableMarkdownListSection.tsx:371-380` | Bug | `removeItem` leaks `editingItems` | Clean up on remove | S | low | R8a |
-| P7-10 | `SortableMarkdownListSection.tsx:181,210,248` | Structure | Flag branch; raw `text-red-500` | Compute once; danger token (P9U-08) | S | low | R8a |
-| P7U-01 | SortableMarkdownListSection:154-267, VisionSection:80-170 | UX-a11y | Focus is lost when buttons swap; new items don't focus their input; marker sits after the label; the heading exists only when expanded | Items as `CollapsiblePanel` h3 (with P7-01); manage focus on edit, apply and cancel | M | med | R8a |
-| P7U-02 | SortableMarkdownListSection:225, VisionSection:130 | UX-a11y | `prose prose-sm` does nothing; lists lose bullets; a user `#` renders an `<h1>` | Compact markdown class; ReactMarkdown `components` map headings to h4 | S | low | R8a |
-| P7U-03 | `SortableMarkdownListSection.tsx:140` | UX-layout | Drag handle has no `touch-none` | Add `touch-none` (+ activation constraint) | S | low | R8a |
-| P7U-04 | `SortableMarkdownListSection.tsx:404` | UX-a11y | dnd announcements use raw ids | Title-based `announcements` | S | low | R8a |
-| P7U-05 | SortableMarkdownListSection:135-239, VisionSection:100-141, V2MePageWrapper:157 | UX-layout | Targets 16–26px | `h-8 min-w-8`, `secondaryButtonSmClass` | S | low | R8a |
-| P7U-06 | same + `DownloadUploadControls.tsx` | UX-a11y | No ring on any item control | `focusRingClass` (most comes with T2) | S | low | R8a |
-| P7U-07 | (= P7-04) | | | | | | R8a |
-| P7U-08 | `SortableMarkdownListSection.tsx:176-203` | UX-a11y | "Remove" name lacks the item; raw red (3.76:1); missing `type="button"` | sr-only item title; danger token; `type="button"` | S | low | R8a |
-| P7U-09 | `SortableMarkdownListSection.tsx:146-152` | UX-1 | Checkbox classes need the forms plugin (not installed) | `accent-accent` + ring | S | low | R8a |
-| P7U-10 | `SortableMarkdownListSection.tsx:393,406` | UX-1 | Empty list shows no message; "+ Add Value" in Title Case | One-line empty text; "Add a value" | S | low | R8a |
+| P7-01 | `VisionSection.tsx:27-171` vs `SortableMarkdownListSection.tsx:86-267` | DRY | Item card (edit, preview, collapse) copied, about 100 lines | `MarkdownItemCard` with a `leading` slot | M | med | R8a · fixed (#227) |
+| P7-02 | SortableMarkdownListSection:289-330,375-397, VisionSection:31-57 | DRY | Token handling 2×; hand-rolled expand set | `useExpandCollapseTokens` + `useExpandedSet` (keeps the AGENTS.md token rule) | S | low | R8a · fixed (#227) |
+| P7-03 | Values/Methods/Obstacles/MeasuresSection.tsx, `V2MePageWrapper.tsx:181-212` | Less | Four config-only wrappers | `LIST_SECTIONS` table; delete the 4 files; update the AGENTS.md V2ME bullet | S | low | R8a · fixed (#227) |
+| P7-04 | `DownloadUploadControls.tsx:19,29` | Reuse | Rebuilt secondary button with `rounded-sm` (P7U-07) | `secondaryButtonSmClass` | S | low | R8a · fixed (#227) |
+| P7-05 | SortableMarkdownListSection:165,173, VisionSection:90,97 | DRY | Field classes 4× | Gone after P7-01; else `fieldClass` | S | low | R8a · fixed (#227) |
+| P7-06 | `V2MePageWrapper.tsx:31-35,71-110` | SoC | Download/upload logic and `progressOf` inside the view | `lib/v2meFile.ts`; `progressOf` → `v2meModel` | S | low | R8a · fixed (#227) |
+| P7-07 | `lib/v2meModel.ts:6-36`, `SortableMarkdownListSection.tsx:27-32` | DRY | Item shape declared 4× | `V2MeItem`, `V2MeTrackedItem` | S | low | R8a · fixed (#227) |
+| P7-08 | `v2meModel.ts:48,51`, `v2me.ts:17-21` | Structure | `'vision-1'`/`'Vision'` 3× | `DEFAULT_VISION` | S | low | R8a · fixed (#227) |
+| P7-09 | `SortableMarkdownListSection.tsx:371-380` | Bug | `removeItem` leaks `editingItems` | Clean up on remove | S | low | R8a · fixed (#227) |
+| P7-10 | `SortableMarkdownListSection.tsx:181,210,248` | Structure | Flag branch; raw `text-red-500` | Compute once; danger token (P9U-08) | S | low | R8a · fixed (#227) |
+| P7U-01 | SortableMarkdownListSection:154-267, VisionSection:80-170 | UX-a11y | Focus is lost when buttons swap; new items don't focus their input; marker sits after the label; the heading exists only when expanded | Items as `CollapsiblePanel` h3 (with P7-01); manage focus on edit, apply and cancel | M | med | R8a · fixed (#227) |
+| P7U-02 | SortableMarkdownListSection:225, VisionSection:130 | UX-a11y | `prose prose-sm` does nothing; lists lose bullets; a user `#` renders an `<h1>` | Compact markdown class; ReactMarkdown `components` map headings to h4 | S | low | R8a · fixed (#227) |
+| P7U-03 | `SortableMarkdownListSection.tsx:140` | UX-layout | Drag handle has no `touch-none` | Add `touch-none` (+ activation constraint) | S | low | R8a · fixed (#227) |
+| P7U-04 | `SortableMarkdownListSection.tsx:404` | UX-a11y | dnd announcements use raw ids | Title-based `announcements` | S | low | R8a · fixed (#227) |
+| P7U-05 | SortableMarkdownListSection:135-239, VisionSection:100-141, V2MePageWrapper:157 | UX-layout | Targets 16–26px | `h-8 min-w-8`, `secondaryButtonSmClass` | S | low | R8a · fixed (#227) |
+| P7U-06 | same + `DownloadUploadControls.tsx` | UX-a11y | No ring on any item control | `focusRingClass` (most comes with T2) | S | low | R8a · fixed (#227) |
+| P7U-07 | (= P7-04) | | | | | | R8a · fixed (#227) |
+| P7U-08 | `SortableMarkdownListSection.tsx:176-203` | UX-a11y | "Remove" name lacks the item; raw red (3.76:1); missing `type="button"` | sr-only item title; danger token; `type="button"` | S | low | R8a · fixed (#227) |
+| P7U-09 | `SortableMarkdownListSection.tsx:146-152` | UX-1 | Checkbox classes need the forms plugin (not installed) | `accent-accent` + ring | S | low | R8a · fixed (#227) |
+| P7U-10 | `SortableMarkdownListSection.tsx:393,406` | UX-1 | Empty list shows no message; "+ Add Value" in Title Case | One-line empty text; "Add a value" | S | low | R8a · fixed (#227) |
 | P7U-11 | ProgressBar:26, V2MeSection:52 | UX-a11y | No `motion-reduce` | T13 | S | low | R2c·T13 · fixed (#219) |
-| P7U-12 | `V2MePageWrapper.tsx:163-168` | UX-1 | Status message never clears | Clear on the next save or after a timeout | S | low | R8a |
+| P7U-12 | `V2MePageWrapper.tsx:163-168` | UX-1 | Status message never clears | Clear on the next save or after a timeout | S | low | R8a · fixed (#227) |
 | P7U-13 | `LearnMoreSection.tsx:56-86` | UX-1 | Hand links | T4 | S | low | R2a·T4 · fixed (#213) |
 
 ### P8 Site modes: Xanga and Disco/star field (code + UX)

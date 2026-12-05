@@ -47,9 +47,9 @@ Personal site: Next.js 16 App Router, React 19, TypeScript, Tailwind CSS **4**, 
 
 ### V2ME
 
-- List sections (Values / Methods / Obstacles / Measures) share `components/v2me/SortableMarkdownListSection.tsx`; keep wrappers thin. All five sections use the `V2MeSection` frame (h2 > button with `aria-expanded`, inert body).
+- The four list sections (Values / Methods / Obstacles / Measures) are rows of `LIST_SECTIONS` in `lib/v2meModel.ts` (title, subtitle, noun, `tracked`), rendered by `components/v2me/SortableMarkdownListSection.tsx`; add a section there, not as a wrapper file. Every entry, the vision included, is a `MarkdownItemCard` (h3 accordion, edit / preview). All five sections use the `V2MeSection` frame (h2 > button with `aria-expanded`, inert body).
 - `lib/v2meModel.ts` holds the types and validation with no Node imports, so client code can use it; `lib/v2me.ts` is the build-time loader.
-- Page-level expand/collapse uses **React state + incrementing tokens** (`expandItemsToken` / `collapseItemsToken`) — do not reintroduce `window` CustomEvents.
+- Page-level expand/collapse uses **React state + incrementing tokens** (`itemTokens`, read with `useExpandCollapseTokens` in `lib/useExpandCollapseTokens.ts`) — do not reintroduce `window` CustomEvents.
 - JSON upload must accept object-shaped `vision`, not only legacy strings.
 
 ## Dependency upgrades
