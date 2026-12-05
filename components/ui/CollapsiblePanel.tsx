@@ -89,9 +89,9 @@ export function CollapsiblePanel({
 
   return (
     <div className={`${look.frame} ${className}`}>
-      {/* The title keeps at least 16rem; past that, the actions wrap under it instead of crowding it. */}
+      {/* The title keeps at least 12rem; past that, the actions wrap under it (still right-aligned) instead of crowding it. */}
       <div className={`flex flex-wrap items-start justify-between gap-x-4 gap-y-2 ${look.header} ${headerClassName}`}>
-        <Heading className="min-w-[min(100%,16rem)] flex-1">
+        <Heading className="min-w-[min(100%,12rem)] flex-1">
           <button
             type="button"
             onClick={onToggle}
@@ -106,7 +106,7 @@ export function CollapsiblePanel({
               <span className={`block ${look.heading} ${headingClassName}`}>
                 {title}
                 {count && (
-                  <span className="ml-2 align-middle font-mono text-xs font-normal uppercase tracking-wider text-text-secondary tabular-nums">
+                  <span className="ml-2 whitespace-nowrap align-middle font-mono text-xs font-normal uppercase tracking-wider text-text-secondary tabular-nums">
                     {count}
                   </span>
                 )}
@@ -115,7 +115,7 @@ export function CollapsiblePanel({
             </span>
           </button>
         </Heading>
-        {actions && <div className="flex shrink-0 items-center gap-3 pt-1">{actions}</div>}
+        {actions && <div className="ml-auto flex shrink-0 items-center gap-3 pt-1">{actions}</div>}
       </div>
       <div
         id={panelId}

@@ -3,6 +3,7 @@
 import { useMemo, type ReactNode } from 'react'
 import type { CertificationGroupData, EducationEntry, LearningGoal } from '@/lib/hub'
 import { useExpandedSet } from '@/lib/useExpandedSet'
+import { plural } from '@/lib/format'
 import { EducationCard } from './Education'
 import { CertificationGroup } from './CertificationGroup'
 import { LearningGoals } from './LearningGoals'
@@ -28,6 +29,7 @@ const ids = (items: { id: string }[]) => items.map((item) => item.id)
 function LearningPanel({
   id,
   title,
+  count,
   isExpanded,
   onToggle,
   onExpandItems,
@@ -37,6 +39,7 @@ function LearningPanel({
 }: {
   id: string
   title: string
+  count: string
   isExpanded: boolean
   onToggle: () => void
   onExpandItems: () => void
@@ -49,6 +52,7 @@ function LearningPanel({
       <CollapsiblePanel
         bodyClassName="space-y-3"
         title={title}
+        count={count}
         isExpanded={isExpanded}
         onToggle={onToggle}
         actions={
@@ -86,6 +90,7 @@ export function LearningPageWrapper({ education, accomplished, planning }: Learn
   const expandEverything = () => [panels, entries, groups, goals].forEach((set) => set.expandAll())
   const collapseEverything = () => [panels, entries, groups, goals].forEach((set) => set.collapseAll())
 
+  const certCount = accomplished.length
   const badgeCount = accomplished.reduce((sum, group) => sum + group.badgeImages.length, 0)
   const goalsDone = planning.filter((goal) => goal.completed).length
   // Goals carry target dates like "2026-Q3"; name the year instead of "this year".
@@ -134,6 +139,7 @@ export function LearningPageWrapper({ education, accomplished, planning }: Learn
             <LearningPanel
               id="education"
               title="Education"
+              count={plural(education.length, 'degree')}
               isExpanded={panels.isExpanded('education')}
               onToggle={() => panels.toggle('education')}
               onExpandItems={entries.expandAll}
@@ -154,6 +160,7 @@ export function LearningPageWrapper({ education, accomplished, planning }: Learn
           <LearningPanel
             id="accomplished"
             title="What I've Accomplished"
+            count={`${plural(badgeCount, 'badge')} · ${plural(certCount, 'program')}`}
             isExpanded={panels.isExpanded('accomplished')}
             onToggle={() => panels.toggle('accomplished')}
             onExpandItems={groups.expandAll}
@@ -177,6 +184,7 @@ export function LearningPageWrapper({ education, accomplished, planning }: Learn
           <LearningPanel
             id="planning"
             title={planningTitle}
+            count={`${goalsDone}/${planning.length} done`}
             isExpanded={panels.isExpanded('planning')}
             onToggle={() => panels.toggle('planning')}
             onExpandItems={goals.expandAll}

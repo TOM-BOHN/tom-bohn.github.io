@@ -25,7 +25,7 @@ export function V2MeSection({ title, subtitle, progress, isExpanded, onToggle, a
     <CollapsiblePanel
       title={title}
       count={progress && `${progress} done`}
-      subtitle={<span className="text-xs text-text-secondary">{subtitle}</span>}
+      subtitle={<span className="text-sm text-text-secondary">{subtitle}</span>}
       isExpanded={isExpanded}
       onToggle={onToggle}
       actions={isExpanded && actions}
