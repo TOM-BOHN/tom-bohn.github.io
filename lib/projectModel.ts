@@ -1,3 +1,4 @@
+import { formatPeriod } from '@/lib/dates'
 import { escapeMarkup, NEW_TAB_LABEL } from '@/lib/format'
 
 // No Node imports: project types, labels, validation and markup shared by
@@ -18,6 +19,28 @@ const PROJECT_STATUS_LABEL: Partial<Record<ProjectStatus, string>> = {
 }
 
 export const projectStatusLabel = (status: ProjectStatus) => PROJECT_STATUS_LABEL[status] ?? status
+
+/** Work that is still going (the timeline's compact rows name only these). */
+export const isOngoing = (status: ProjectStatus) => status === 'active'
+
+/** A stack item becomes a filter keyword on /projects/ once this many pages share it. */
+export const STACK_KEYWORD_MIN_PAGES = 2
+
+/** The /projects/ index filtered to one stack keyword. */
+export const projectTopicPath = (keyword: string) => `/projects/?topic=${encodeURIComponent(keyword)}`
+
+/** A theme's section on the /projects/ index. */
+export const projectThemePath = (themeId: string) => `/projects/#${themeId}`
+
+const GITHUB = 'https://github.com/'
+
+/** The GitHub URL of a repository given as "owner/name". */
+export const githubRepoUrl = (repo: string) => `${GITHUB}${repo}`
+
+/** "owner/name" (lowercased, for matching) from a GitHub repository URL; undefined for any other URL. */
+export function repoSlugFromUrl(url: string): string | undefined {
+  return url.startsWith(GITHUB) ? url.slice(GITHUB.length).replace(/\/+$/, '').toLowerCase() : undefined
+}
 
 /**
  * A page's weight on the /projects/ timeline: work projects ("major") anchor the
@@ -65,6 +88,22 @@ export interface ProjectPageCard {
   stack: string[]
   /** Timeline weight: the page's `timeline:` override, else its theme's default. */
   tier: TimelineTier
+}
+
+/** The /projects/ card for a page: its tier is the page's override, else its theme's default, else minor. */
+export function toProjectCard(page: ProjectPage, themeTier?: TimelineTier): ProjectPageCard {
+  return {
+    slug: page.slug,
+    title: page.title,
+    summary: page.summary,
+    status: page.status,
+    hero: page.hero?.src,
+    period: formatPeriod(page.start, page.end),
+    start: page.start,
+    end: page.end,
+    stack: page.stack,
+    tier: page.timeline ?? themeTier ?? 'minor',
+  }
 }
 
 export interface ProjectLink {
@@ -120,6 +159,20 @@ export interface ArchivedAsset {
   bytes: number
 }
 
+/** A page's lead image, resolved once by the loader. */
+export interface ProjectHero {
+  src: string
+  /** Its description: the share image's alt, and a plain hero's caption. */
+  alt?: string
+  /** Set when the hero is an embedded publisher figure (credited on the page). */
+  figure?: ProjectFigure
+  /**
+   * True when it is the generated title card (`npm run projects:heroes`):
+   * used as the list thumbnail and share image, but not shown on the page.
+   */
+  isCard?: boolean
+}
+
 export interface ProjectPage {
   slug: string
   title: string
@@ -138,15 +191,8 @@ export interface ProjectPage {
   stack: string[]
   links: ProjectLink[]
   related: { label: string; href: string }[]
-  hero?: string
-  heroAlt?: string
-  /** Set when the hero is an embedded publisher figure (credited on the page). */
-  heroFigure?: ProjectFigure
-  /**
-   * True when `hero` is the generated title card (`npm run projects:heroes`):
-   * used as the list thumbnail and share image, but not shown on the page.
-   */
-  heroIsCard?: boolean
+  /** The lead image: list thumbnail, share image, and (unless it's the title card) the page's first figure. */
+  hero?: ProjectHero
   figures: ProjectFigure[]
   /** Archived images and screenshots, newest capture first. */
   archive: ArchivedAsset[]

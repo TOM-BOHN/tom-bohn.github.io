@@ -84,16 +84,13 @@ function cosine(a: Vector, b: Vector): number {
   return dot
 }
 
-let cache: { pages: ProjectPage[]; vectors: Map<string, Vector> } | null = null
-
 /** The `limit` pages most similar to `page`, best first, excluding `page` itself and any `exclude` slugs. */
 export function relatedProjects(
   page: ProjectPage,
   pages: ProjectPage[],
   { limit = 5, exclude = [] }: { limit?: number; exclude?: string[] } = {}
 ): ProjectPage[] {
-  if (cache?.pages !== pages) cache = { pages, vectors: buildVectors(pages) }
-  const { vectors } = cache
+  const vectors = buildVectors(pages)
   const target = vectors.get(page.slug)
   if (!target) return []
   const skip = new Set([page.slug, ...exclude])

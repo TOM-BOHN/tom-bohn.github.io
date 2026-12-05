@@ -6,6 +6,7 @@ import featuredRepos from '@/data/featured-repos.json'
 import { getBlogPosts } from '@/lib/blog'
 import { blogPostPath, splitTitle } from '@/lib/blogModel'
 import { navItems } from '@/lib/nav'
+import { repoSlugFromUrl } from '@/lib/projectModel'
 import { getProjectPages } from '@/lib/projectPages'
 import { SITE, pageMetadata } from '@/lib/site'
 import { PageShell } from '@/components/PageShell'
@@ -40,7 +41,7 @@ export default function Home() {
     getProjectPages().filter((page) => page.repo).map((page) => [page.repo!.toLowerCase(), `/projects/${page.slug}/`]),
   )
   const repos: LabeledItem[] = featuredRepos.repos.map((repo) => ({
-    href: pageByRepo.get(repo.url.replace('https://github.com/', '').toLowerCase()) ?? repo.url,
+    href: pageByRepo.get(repoSlugFromUrl(repo.url) ?? '') ?? repo.url,
     label: repo.title,
     body: repo.description,
   }))

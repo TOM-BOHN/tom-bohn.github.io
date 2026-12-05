@@ -12,13 +12,15 @@ interface TagChipProps {
 
 // At least 32px tall so a chip is an easy tap target.
 const base = `inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold tracking-wide transition-colors whitespace-nowrap ${focusRingClass}`
-const idle =
-  'border-border text-text-secondary hover:border-accent-orange hover:text-accent-orange'
+const idle = 'border-border text-text-secondary'
+/** Only a chip that links or filters lights up on hover; a plain label stays still. */
+const hover = 'hover:border-accent-orange hover:text-accent-orange'
 const on = 'border-accent-orange bg-accent-orange/15 text-accent-orange'
 
 /** Small pill for a topic or area (Blog, Release Notes, ListFilter), as a link, a filter button, or a label. */
 export function TagChip({ tag, href, active = false, count, onClick }: TagChipProps) {
-  const className = `${base} ${active ? on : idle}`
+  const interactive = Boolean(href || onClick)
+  const className = `${base} ${active ? on : `${idle} ${interactive ? hover : ''}`}`
   const content = (
     <>
       {tag}

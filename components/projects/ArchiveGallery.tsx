@@ -1,19 +1,18 @@
 import type { ArchivedAsset } from '@/lib/projectModel'
 import { formatContentDate } from '@/lib/dates'
 import { hostOf } from '@/lib/sources'
+import { DetailSection } from '@/components/ui/DetailPage'
 import { SmartLink } from '@/components/ui/SmartLink'
 
 /** Images and screenshots captured into the repo by `npm run projects:archive`. */
 export function ArchiveGallery({ assets, title }: { assets: ArchivedAsset[]; title: string }) {
   if (assets.length === 0) return null
   return (
-    <section className="mt-12" aria-labelledby="archive-heading">
-      <h2 id="archive-heading" className="text-xl font-semibold text-text-primary mb-1">
-        Archive
-      </h2>
-      <p className="text-sm text-text-secondary mb-4">
-        Images and screenshots captured into this site, so they outlive the original source.
-      </p>
+    <DetailSection
+      id="archive-heading"
+      title="Archive"
+      intro="Images and screenshots captured into this site, so they outlive the original source."
+    >
       <ul className="grid gap-4 sm:grid-cols-2">
         {assets.map((asset) => (
           <li key={asset.sha256}>
@@ -39,6 +38,6 @@ export function ArchiveGallery({ assets, title }: { assets: ArchivedAsset[]; tit
           </li>
         ))}
       </ul>
-    </section>
+    </DetailSection>
   )
 }

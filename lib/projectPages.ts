@@ -11,6 +11,7 @@ import {
   isTimelineTier,
   type ArchivedAsset,
   type ProjectFigure,
+  type ProjectHero,
   type ProjectLink,
   type ProjectPage,
 } from '@/lib/projectModel'
@@ -75,14 +76,19 @@ function parseProject(slug: string, file: string): ProjectPage | null {
       archived: links.find((l) => l.url === source)?.archived,
     }
   })
+  const title = String(data.title || slug)
   const heroFigure = data.heroFigure ? figures.find((f) => f.id === String(data.heroFigure)) : undefined
-  const hero = heroFigure?.src ?? (data.hero ? String(data.hero) : firstImage?.src)
+  const heroSrc = heroFigure?.src ?? (data.hero ? String(data.hero) : firstImage?.src)
   const card = `/images/projects/cards/${slug}.png`
-  const heroIsCard = !hero && fs.existsSync(repoPath('public', card))
+  const hero: ProjectHero | undefined = heroSrc
+    ? { src: heroSrc, alt: heroFigure?.alt ?? (data.heroAlt ? String(data.heroAlt) : firstImage?.caption), figure: heroFigure }
+    : fs.existsSync(repoPath('public', card))
+      ? { src: card, alt: `Title card for ${title}`, isCard: true }
+      : undefined
 
   return {
     slug,
-    title: String(data.title || slug),
+    title,
     summary: String(data.summary || ''),
     theme: String(data.theme || ''),
     status: isProjectStatus(data.status) ? data.status : 'active',
@@ -97,12 +103,7 @@ function parseProject(slug: string, file: string): ProjectPage | null {
     related: asList(data.related, (r) =>
       r.href ? { label: String(r.label || r.href), href: String(r.href) } : null
     ),
-    hero: heroIsCard ? card : hero,
-    heroAlt: heroIsCard
-      ? `Title card for ${String(data.title || slug)}`
-      : heroFigure?.alt ?? (data.heroAlt ? String(data.heroAlt) : firstImage?.caption),
-    heroFigure,
-    heroIsCard,
+    hero,
     figures,
     archive,
     contentHtml: insertFigures(renderMarkdown(content), figures),

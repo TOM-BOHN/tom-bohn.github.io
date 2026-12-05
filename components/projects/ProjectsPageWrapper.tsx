@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo } from 'react'
-import type { ProjectPageCard, ProjectTheme as ProjectThemeData } from '@/lib/projectModel'
+import { STACK_KEYWORD_MIN_PAGES, type ProjectPageCard, type ProjectTheme as ProjectThemeData } from '@/lib/projectModel'
 import { useFilteredExpand } from '@/lib/useExpandedSet'
 import { matchesSearch, useKeywordCounts, useListFilter } from '@/lib/useListFilter'
 import { useUrlState } from '@/lib/useUrlParam'
@@ -39,7 +39,7 @@ export function ProjectsPageWrapper({ themes, pagesByTheme }: ProjectsPageWrappe
 
   const allPages = useMemo(() => themes.flatMap((theme) => pagesByTheme[theme.id] || []), [themes, pagesByTheme])
   // Keywords are the tools and methods (each page's stack) shared by at least two projects.
-  const keywords = useKeywordCounts(allPages, stackOf, 2)
+  const keywords = useKeywordCounts(allPages, stackOf, STACK_KEYWORD_MIN_PAGES)
   const filter = useListFilter(useMemo(() => keywords.map(([keyword]) => keyword), [keywords]))
   // Open by default; every theme shows open while filtering.
   const open = useFilteredExpand(themeIds, filter.active)

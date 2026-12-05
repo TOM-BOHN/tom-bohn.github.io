@@ -2,7 +2,14 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getProjectPage, getProjectPages } from '@/lib/projectPages'
-import { figureHtml, projectStatusLabel } from '@/lib/projectModel'
+import {
+  figureHtml,
+  projectStatusLabel,
+  projectThemePath,
+  STACK_KEYWORD_MIN_PAGES,
+  type ProjectHero,
+} from '@/lib/projectModel'
+import { countKeywords } from '@/lib/collections'
 import { getProjects } from '@/lib/projects'
 import { relatedProjects } from '@/lib/relatedProjects'
 import { PageShell } from '@/components/PageShell'
@@ -12,12 +19,12 @@ import { plural } from '@/lib/format'
 import { absoluteUrl, pageMetadata, PERSON_JSON_LD } from '@/lib/site'
 import { FigureFallback } from '@/components/projects/FigureFallback'
 import { JsonLd } from '@/components/seo/JsonLd'
-import { listLinkClass, secondaryButtonClass } from '@/components/ui/buttonStyles'
+import { focusRingClass, secondaryButtonClass, textLinkClass } from '@/components/ui/buttonStyles'
 import { DetailColumns, DetailHeader, HeroFigure, RelatedLinkList } from '@/components/ui/DetailPage'
 import { TitledCard } from '@/components/ui/TitledCard'
 import { eyebrowClass } from '@/components/ui/textStyles'
 import { ArchiveGallery } from '@/components/projects/ArchiveGallery'
-import { ProjectFacts } from '@/components/projects/ProjectFacts'
+import { ProjectFacts, type ProjectFact } from '@/components/projects/ProjectFacts'
 import { SourceList } from '@/components/projects/SourceList'
 
 export const dynamicParams = false
@@ -38,8 +45,17 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     description: page.summary,
     path: `/projects/${page.slug}/`,
     type: 'article',
-    ...(page.hero ? { image: { url: page.hero, alt: page.heroAlt || page.title } } : {}),
+    ...(page.hero ? { image: { url: page.hero.src, alt: page.hero.alt || page.title } } : {}),
   })
+}
+
+/**
+ * The lead image: a publisher figure carries its own credit; a plain hero shows
+ * its description as the caption; the generated title card isn't shown here.
+ */
+function ProjectHeroFigure({ hero }: { hero: ProjectHero }) {
+  if (hero.figure) return <div dangerouslySetInnerHTML={{ __html: figureHtml(hero.figure, { hero: true }) }} />
+  return hero.isCard ? null : <HeroFigure src={hero.src} caption={hero.alt} />
 }
 
 export default async function ProjectDetailPage({ params }: { params: Params }) {
@@ -57,14 +73,20 @@ export default async function ProjectDetailPage({ params }: { params: Params }) 
     .map((link) => link.href.match(/^\/projects\/([^/]+)\/?$/)?.[1])
     .filter((slug): slug is string => Boolean(slug))
   const siblings = relatedProjects(page, allPages, { limit: 5, exclude: linkedSlugs })
-  const gallery = page.archive.filter((asset) => asset.src !== page.hero)
+  const gallery = page.archive.filter((asset) => asset.src !== page.hero?.src)
+  // Stack chips link to /projects/ filtered by that item, when the filter offers it.
+  const stackKeywords = new Set(
+    [...countKeywords(allPages, (other) => other.stack)]
+      .filter(([, count]) => count >= STACK_KEYWORD_MIN_PAGES)
+      .map(([keyword]) => keyword),
+  )
 
-  const facts: { label: string; value: string }[] = [
+  const facts: ProjectFact[] = [
     { label: 'Status', value: projectStatusLabel(page.status) },
     ...(period ? [{ label: 'Period', value: period }] : []),
     ...(page.role ? [{ label: 'Role', value: page.role }] : []),
     ...(page.course ? [{ label: 'Course', value: page.course }] : []),
-    ...(theme ? [{ label: 'Theme', value: theme.title }] : []),
+    ...(theme ? [{ label: 'Theme', value: theme.title, href: projectThemePath(theme.id) }] : []),
   ]
 
   return (
@@ -76,7 +98,7 @@ export default async function ProjectDetailPage({ params }: { params: Params }) 
           name: page.title,
           description: page.summary,
           url: absoluteUrl(`/projects/${page.slug}/`),
-          ...(page.hero ? { image: absoluteUrl(page.hero) } : {}),
+          ...(page.hero ? { image: absoluteUrl(page.hero.src) } : {}),
           author: PERSON_JSON_LD,
         }}
       />
@@ -95,14 +117,28 @@ export default async function ProjectDetailPage({ params }: { params: Params }) 
         <DetailHeader
           title={page.title}
           lead={page.summary}
-          eyebrow={theme && <p className={`${eyebrowClass} text-accent-orange`}>{theme.title}</p>}
+          eyebrow={
+            theme && (
+              <p className={`${eyebrowClass} text-accent-orange`}>
+                <Link href={projectThemePath(theme.id)} className={`rounded-sm hover:underline ${focusRingClass}`}>
+                  {theme.title}
+                </Link>
+              </p>
+            )
+          }
         />
 
         <DetailColumns
           sidebarLabel="Project sidebar"
           sidebar={
             <>
-              <ProjectFacts facts={facts} stack={page.stack} repo={page.repo} className="hidden lg:block" />
+              <ProjectFacts
+                facts={facts}
+                stack={page.stack}
+                stackKeywords={stackKeywords}
+                repo={page.repo}
+                className="hidden lg:block"
+              />
 
               {siblings.length > 0 && (
                 <TitledCard id="siblings-heading" title="Related projects">
@@ -122,26 +158,27 @@ export default async function ProjectDetailPage({ params }: { params: Params }) 
                 </TitledCard>
               )}
               {page.links.length > 0 && (
-                <a
-                  href="#sources-heading"
-                  className={`${listLinkClass} block px-1 text-sm`}
-                >
-                  {plural(page.links.length, 'external source')}
-                  {page.links.some((link) => link.archived) ? ', with archived copies' : ''} ↓
+                <a href="#sources-heading" className={`${textLinkClass} px-1 text-sm`}>
+                  <span>
+                    {plural(page.links.length, 'external source')}
+                    {page.links.some((link) => link.archived) ? ', with archived copies' : ''}
+                  </span>
+                  <span aria-hidden="true">↓</span>
                 </a>
               )}
             </>
           }
         >
           {/* On small screens the sidebar falls below the whole write-up, so show the key facts up front. */}
-          <ProjectFacts facts={facts} stack={page.stack} repo={page.repo} className="mb-8 lg:hidden" />
+          <ProjectFacts
+            facts={facts}
+            stack={page.stack}
+            stackKeywords={stackKeywords}
+            repo={page.repo}
+            className="mb-8 lg:hidden"
+          />
 
-          {/* A publisher figure carries its own credit; a plain hero shows its description as the caption. */}
-          {page.heroFigure ? (
-            <div dangerouslySetInnerHTML={{ __html: figureHtml(page.heroFigure, { hero: true }) }} />
-          ) : (
-            page.hero && !page.heroIsCard && <HeroFigure src={page.hero} caption={page.heroAlt} />
-          )}
+          {page.hero && <ProjectHeroFigure hero={page.hero} />}
 
           <div className="blog-content text-text-primary" dangerouslySetInnerHTML={{ __html: page.contentHtml }} />
 
