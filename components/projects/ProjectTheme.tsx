@@ -5,6 +5,7 @@ import type { ProjectPageCard, ProjectTheme as ProjectThemeData } from '@/lib/pr
 import { projectStatusLabel } from '@/lib/projectStatus'
 import { plural } from '@/lib/format'
 import { CollapsiblePanel } from '@/components/ui/CollapsiblePanel'
+import { EmptyState } from '@/components/ui/EmptyState'
 import { ProjectArtifact } from './ProjectArtifact'
 import { HEADER_SCROLL_MT } from '@/components/ui/scrollOffsets'
 
@@ -62,19 +63,12 @@ export function ProjectTheme({ theme, pages = [], isExpanded, onToggle }: Projec
         title={theme.title}
         isExpanded={isExpanded}
         onToggle={onToggle}
+        count={counts.join(' · ') || undefined}
         subtitle={
-          <span className="flex flex-col gap-1">
-            {counts.length > 0 && (
-              <span className="font-mono text-xs uppercase tracking-wider text-text-secondary">{counts.join(' · ')}</span>
-            )}
-            {/* Collapsed: a one-line preview so the page isn't a list of bare titles. */}
-            {theme.description && !isExpanded && (
-              <span className="text-sm text-text-secondary line-clamp-1">{theme.description}</span>
-            )}
-          </span>
+          // Collapsed: a one-line preview so the page isn't a list of bare titles.
+          theme.description &&
+          !isExpanded && <span className="text-sm text-text-secondary line-clamp-1">{theme.description}</span>
         }
-        headerClassName="px-4 py-4"
-        bodyClassName="pr-4 pb-4 pl-4 sm:pl-12"
       >
         {theme.description && <p className="text-text-secondary mb-4 leading-relaxed">{theme.description}</p>}
 
@@ -97,7 +91,7 @@ export function ProjectTheme({ theme, pages = [], isExpanded, onToggle }: Projec
             ))}
           </ul>
         ) : (
-          pages.length === 0 && <p className="text-text-secondary italic text-sm">No artifacts available yet.</p>
+          pages.length === 0 && <EmptyState variant="inline" title="No artifacts available yet." />
         )}
       </CollapsiblePanel>
     </section>

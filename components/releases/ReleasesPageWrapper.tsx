@@ -1,11 +1,12 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { areaLabels, tierRank, type Release, type ReleasesData, type ReleaseTier } from '@/lib/releaseModel'
 import { matchesSearch, useKeywordCounts, useListFilter } from '@/lib/useListFilter'
-import { replaceUrlParam, useUrlParam } from '@/lib/useUrlParam'
+import { useUrlState } from '@/lib/useUrlParam'
 import { ListFilter } from '@/components/ui/ListFilter'
 import { EmptyState } from '@/components/ui/EmptyState'
+import { NoMatches } from '@/components/ui/NoMatches'
 import { PageShell } from '@/components/PageShell'
 import { PageHeader } from '@/components/PageHeader'
 import { ActivityStrip } from './ActivityStrip'
@@ -16,7 +17,6 @@ import { JUMP_BAR_SCROLL_MT } from '@/components/ui/scrollOffsets'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { ReleaseTimeline, releaseAnchor, type VisibleRelease } from './ReleaseTimeline'
-import { textButtonClass } from '@/components/ui/buttonStyles'
 
 /** The page's three sections, in the sticky "On this page" bar (as on About). */
 const OUTLINE = [
@@ -33,17 +33,7 @@ const SHOWS: { id: Show; label: string; min: ReleaseTier }[] = [
   { id: 'all', label: 'Everything', min: 'upkeep' },
 ]
 
-/** Significance level, kept in ?show= (default: notable, which tells the whole story without upkeep). */
-function useShow() {
-  const urlShow = useUrlParam('show')
-  const [picked, setPicked] = useState<Show | null>(null)
-  const show: Show = picked ?? (SHOWS.some((s) => s.id === urlShow) ? (urlShow as Show) : 'notable')
-  const setShow = (next: Show) => {
-    setPicked(next)
-    replaceUrlParam('show', next === 'notable' ? null : next)
-  }
-  return { show, setShow }
-}
+const SHOW_IDS = SHOWS.map((s) => s.id)
 
 function Stat({ value, label }: { value: string | number; label: string }) {
   return (
@@ -57,7 +47,8 @@ function Stat({ value, label }: { value: string | number; label: string }) {
 
 export function ReleasesPageWrapper({ data }: { data: ReleasesData }) {
   const { releases, activity, eras, totals } = data
-  const { show, setShow } = useShow()
+  // Significance level, in ?show= (default: notable, which tells the whole story without upkeep).
+  const [show, setShow] = useUrlState('show', SHOW_IDS, 'notable')
   const minRank = tierRank(SHOWS.find((s) => s.id === show)!.min)
 
   const shownByTier = useMemo(
@@ -135,24 +126,15 @@ export function ReleasesPageWrapper({ data }: { data: ReleasesData }) {
             <ActivityStrip activity={activity} eras={eras} releases={releases} onPick={jumpTo} />
             <ListFilter
               noun="releases"
+              filter={filter}
               examples={['xanga', 'timeline']}
               keywordNoun="areas"
-              query={filter.query}
-              onQueryChange={filter.setQuery}
               keywords={keywords}
-              keyword={filter.keyword}
-              onKeyword={filter.toggleKeyword}
-              active={filter.active}
-              onClear={filter.clear}
               status={status}
               controls={<SegmentedControl options={SHOWS} value={show} onChange={setShow} ariaLabel="Significance" className="shrink-0" />}
             />
             {visible.length === 0 ? (
-              <EmptyState title="No releases match.">
-                <button type="button" onClick={filter.clear} className={textButtonClass}>
-                  Clear the filter
-                </button>
-              </EmptyState>
+              <NoMatches noun="releases" onClear={filter.clear} />
             ) : (
               <ReleaseTimeline items={visible} eras={eras} onArea={filter.toggleKeyword} activeArea={filter.keyword} />
             )}

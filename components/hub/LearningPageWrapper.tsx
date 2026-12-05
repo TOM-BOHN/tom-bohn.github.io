@@ -8,6 +8,7 @@ import { CertificationGroup } from './CertificationGroup'
 import { LearningGoals } from './LearningGoals'
 import { ExpandCollapseControls } from '@/components/ExpandCollapseControls'
 import { CollapsiblePanel } from '@/components/ui/CollapsiblePanel'
+import { EmptyState } from '@/components/ui/EmptyState'
 import { PageShell } from '@/components/PageShell'
 import { PageHeader } from '@/components/PageHeader'
 import { ScrollReveal } from '@/components/ScrollReveal'
@@ -49,7 +50,6 @@ function LearningPanel({
         title={title}
         isExpanded={isExpanded}
         onToggle={onToggle}
-        headingClassName="text-2xl font-bold text-accent"
         actions={
           isExpanded && (
             <ExpandCollapseControls
@@ -62,7 +62,7 @@ function LearningPanel({
           )
         }
       >
-        {children}
+        <div className="space-y-3">{children}</div>
       </CollapsiblePanel>
     </section>
   )
@@ -169,7 +169,7 @@ export function LearningPageWrapper({ education, accomplished, planning }: Learn
                 />
               ))
             ) : (
-              <p className="text-text-secondary italic">No certifications to show yet.</p>
+              <EmptyState variant="inline" title="No certifications to show yet." />
             )}
           </LearningPanel>
 
@@ -185,7 +185,7 @@ export function LearningPageWrapper({ education, accomplished, planning }: Learn
             {planning.length > 0 ? (
               <LearningGoals goals={planning} isExpanded={goals.isExpanded} onToggle={goals.toggle} />
             ) : (
-              <p className="text-text-secondary italic">No learning goals set yet.</p>
+              <EmptyState variant="inline" title="No learning goals set yet." />
             )}
           </LearningPanel>
         </div>

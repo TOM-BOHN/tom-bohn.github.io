@@ -39,6 +39,9 @@ export function useListFilter(keywords: readonly string[]) {
   return { query, setQuery, search, keyword, toggleKeyword, clear, active: Boolean(search || keyword) }
 }
 
+/** What useListFilter returns; ListFilter takes it whole. */
+export type ListFilterState = ReturnType<typeof useListFilter>
+
 /** True when every word of the search appears somewhere in the text. */
 export function matchesSearch(text: string, search: string) {
   if (!search) return true
