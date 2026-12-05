@@ -43,7 +43,7 @@ export function ThemeModeCard() {
             <button
               type="button"
               onClick={highlightHeaderToggle}
-              className={`${inlineLinkClass} ${focusRingClass}`}
+              className={inlineLinkClass}
             >
               Show me
             </button>

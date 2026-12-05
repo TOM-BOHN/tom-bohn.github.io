@@ -4,7 +4,7 @@ import { forwardRef, useLayoutEffect, useRef, useState, type ReactNode } from 'r
 import { TagChip } from './TagChip'
 import { ChevronDownIcon } from '@/components/ui/icons'
 import { HEADER_SCROLL_MT } from './scrollOffsets'
-import { focusRingClass, textButtonClass } from './buttonStyles'
+import { fieldFocusClass, textButtonClass } from './buttonStyles'
 
 interface ListFilterProps {
   /** What's being filtered, for labels: "posts", "links", "projects". */
@@ -68,14 +68,14 @@ export const ListFilter = forwardRef<HTMLDivElement, ListFilterProps>(function L
               }
             }}
             placeholder={`Filter ${noun}${examples.length ? `, e.g. ${examples.map((e) => `“${e}”`).join(' or ')}` : ''}`}
-            className={`w-full rounded-md border border-border bg-bg-secondary px-3 py-2 text-sm text-text-primary placeholder:text-text-secondary/70 focus:border-accent ${focusRingClass}`}
+            className={`w-full rounded-md border border-border bg-bg-secondary px-3 py-2 text-sm text-text-primary placeholder:text-text-secondary/70 ${fieldFocusClass}`}
           />
         </label>
         <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-end">
           <p className="flex items-center gap-3 text-sm text-text-secondary" aria-live="polite">
             <span>{status}</span>
             {active && (
-              <button type="button" onClick={onClear} className={`min-h-8 px-1 ${textButtonClass}`}>
+              <button type="button" onClick={onClear} className={`px-1 ${textButtonClass}`}>
                 Clear
               </button>
             )}
@@ -108,7 +108,7 @@ function KeywordSelect({ chips, keyword, onKeyword, keywordNoun }: KeywordProps)
       <select
         value={keyword ?? ''}
         onChange={(event) => onKeyword(event.target.value || null)}
-        className={`w-full appearance-none rounded-md border bg-bg-secondary py-2 pl-3 pr-9 text-sm focus:border-accent ${focusRingClass} ${
+        className={`w-full appearance-none rounded-md border bg-bg-secondary py-2 pl-3 pr-9 text-sm ${fieldFocusClass} ${
           keyword ? 'border-accent-orange text-accent-orange' : 'border-border text-text-secondary'
         }`}
       >
@@ -197,7 +197,7 @@ function KeywordRow({ chips, keyword, onKeyword, noun, keywordNoun }: KeywordPro
           type="button"
           onClick={() => setExpanded((open) => !open)}
           aria-expanded={expanded}
-          className={`min-h-8 shrink-0 whitespace-nowrap px-2 text-xs ${textButtonClass}`}
+          className={`shrink-0 whitespace-nowrap px-2 text-xs ${textButtonClass}`}
         >
           {expanded ? 'Show fewer' : `+${more} more`}
           <span className="sr-only"> {keywordNoun}</span>

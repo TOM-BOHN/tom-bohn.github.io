@@ -12,10 +12,13 @@ const config = [
     rules: {
       'no-restricted-syntax': [
         'error',
-        {
-          selector: "JSXAttribute[name.name='target'][value.value='_blank']",
+        ...[
+          "JSXAttribute[name.name='target'][value.value='_blank']",
+          "JSXAttribute[name.name='target'] > JSXExpressionContainer > Literal[value='_blank']",
+        ].map((selector) => ({
+          selector,
           message: 'Use SmartLink (components/ui/SmartLink.tsx) for links that open a new tab.',
-        },
+        })),
       ],
     },
   },

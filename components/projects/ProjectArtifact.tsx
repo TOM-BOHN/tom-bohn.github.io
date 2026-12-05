@@ -5,7 +5,7 @@ import { formatContentDate } from '@/lib/dates'
 import { isRealUrl } from '@/lib/urls'
 import { SmartLink } from '@/components/ui/SmartLink'
 import { ArrowRightIcon } from '@/components/ui/icons'
-import { textLinkClass } from '@/components/ui/buttonStyles'
+import { textLinkSmClass } from '@/components/ui/buttonStyles'
 
 interface ProjectArtifactProps {
   artifact: ProjectArtifactType
@@ -56,7 +56,7 @@ export function ProjectArtifact({ artifact }: ProjectArtifactProps) {
             <span />
           )}
           {link && (
-            <SmartLink href={link.href} className={`${textLinkClass} text-sm`}>
+            <SmartLink href={link.href} className={textLinkSmClass}>
               {link.label}
               <span className="sr-only">: {artifact.title}</span>
               <ArrowRightIcon />

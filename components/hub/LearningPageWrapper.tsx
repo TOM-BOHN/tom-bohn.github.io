@@ -93,13 +93,17 @@ export function LearningPageWrapper({ education, accomplished, planning }: Learn
   const goalYear = goalYears.length === 1 ? goalYears[0] : undefined
   const planningTitle = goalYear ? `What I'm Planning in ${goalYear}` : "What I'm Planning This Year"
 
-  const outline: JumpItem[] = [
-    ...(education.length > 0 ? [{ href: '#education', label: `Education (${education.length})` }] : []),
-    { href: '#accomplished', label: `Certifications (${badgeCount} badges in ${certCount} programs)` },
-    { href: '#planning', label: `${goalYear ? `${goalYear} goals` : 'This year’s goals'} (${goalsDone}/${planning.length} done)` },
-  ]
+  const sectionLabels: Record<(typeof PANELS)[number], string | null> = {
+    education: education.length > 0 ? `Education (${education.length})` : null,
+    accomplished: `Certifications (${badgeCount} badges in ${certCount} programs)`,
+    planning: `${goalYear ? `${goalYear} goals` : 'This year’s goals'} (${goalsDone}/${planning.length} done)`,
+  }
+  const outline: JumpItem[] = PANELS.flatMap((id) => (sectionLabels[id] ? [{ href: `#${id}`, label: sectionLabels[id] }] : []))
   /** Jump links open their section if it was collapsed, so they never land on a closed panel. */
-  const openSection = (href: string) => panels.expand(href.slice(1) as (typeof PANELS)[number])
+  const openSection = (href: string) => {
+    const id = PANELS.find((panel) => `#${panel}` === href)
+    if (id) panels.expand(id)
+  }
 
   return (
     <PageShell>

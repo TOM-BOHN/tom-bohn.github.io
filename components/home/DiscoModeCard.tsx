@@ -5,7 +5,7 @@ import { STAR_TRIGGER_ID } from '@/components/starfield/ids'
 import { ResetStarsButton } from '@/components/starfield/ResetStarsButton'
 import { useStarControls } from '@/components/starfield/useStarControls'
 import { IconHeading } from '@/components/ui/IconBadge'
-import { focusRingClass, inlineLinkClass, secondaryButtonClass } from '@/components/ui/buttonStyles'
+import { inlineLinkClass, secondaryButtonClass } from '@/components/ui/buttonStyles'
 import { SparklesIcon } from '@/components/ui/icons'
 import { FEATURES } from '@/lib/features'
 import { MAX_STARS } from '@/lib/starfieldModel'
@@ -51,7 +51,7 @@ export function DiscoModeCard() {
             <button
               type="button"
               onClick={showStarButton}
-              className={`${inlineLinkClass} ${focusRingClass}`}
+              className={inlineLinkClass}
             >
               Show me
             </button>

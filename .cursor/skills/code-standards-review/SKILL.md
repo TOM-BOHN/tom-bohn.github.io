@@ -49,8 +49,10 @@ The UX side (does it look and behave like the rest of the site?) is
 
 - Before writing a component, hook or helper, search for one: shared UI is
   in `components/ui/` (`CollapsiblePanel`, `SmartLink`, `ListFilter`,
-  `EmptyState`, `IconBadge`/`IconHeading`, `SectionHeading`, `BrandAvatar`,
-  `buttonStyles.ts`, `icons.tsx`), page chrome in `PageShell` /
+  `TagChip`, `JumpBar`, `ShareButton`, `EmptyState`,
+  `IconBadge`/`IconHeading`, `SectionHeading`, `BrandAvatar`,
+  `buttonStyles.ts` for buttons, link styles and focus rings,
+  `scrollOffsets.ts`, `icons.tsx`), page chrome in `PageShell` /
   `PageHeader` / `ExpandCollapseControls`, hooks and helpers in `lib/`
   (`useListFilter`, `useUrlParam`, `useExpandedSet`, `localStore`,
   `dates`, `json`), script helpers in `scripts/_shared/`.

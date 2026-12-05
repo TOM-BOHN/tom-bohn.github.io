@@ -6,7 +6,7 @@ import type { BadgeImage, CertificationGroupData } from '@/lib/hub'
 import { CollapsiblePanel } from '@/components/ui/CollapsiblePanel'
 import { SmartLink } from '@/components/ui/SmartLink'
 import { ArrowRightIcon } from '@/components/ui/icons'
-import { focusRingClass, textLinkClass } from '@/components/ui/buttonStyles'
+import { focusRingClass, textLinkSmClass } from '@/components/ui/buttonStyles'
 
 const CERTIFICATION_KEYWORDS = ['CERTIFIED', 'CERTIFICATE', 'SPECIALIST', 'ARCHITECT', 'CONSULTANT', 'ASSOCIATE', 'CERTIFICATION']
 const isCertification = (badge: BadgeImage) => CERTIFICATION_KEYWORDS.some((keyword) => badge.alt.toUpperCase().includes(keyword))
@@ -47,7 +47,6 @@ function BadgeImageView({ badge }: { badge: BadgeImage }) {
   )
 }
 
-const ACTION_LINK = `${textLinkClass} text-sm whitespace-nowrap`
 
 interface CertificationGroupProps {
   group: CertificationGroupData
@@ -60,14 +59,14 @@ export function CertificationGroup({ group, isExpanded, onToggle }: Certificatio
     group.learnMoreUrl || group.viewCertsUrl ? (
       <span className="flex flex-col items-end gap-1">
         {group.learnMoreUrl && (
-          <SmartLink href={group.learnMoreUrl} className={ACTION_LINK}>
+          <SmartLink href={group.learnMoreUrl} className={`${textLinkSmClass} whitespace-nowrap`}>
             Learn more
             <span className="sr-only"> about {group.title}</span>
             <ArrowRightIcon />
           </SmartLink>
         )}
         {group.viewCertsUrl && (
-          <SmartLink href={group.viewCertsUrl} className={ACTION_LINK}>
+          <SmartLink href={group.viewCertsUrl} className={`${textLinkSmClass} whitespace-nowrap`}>
             View certifications
             <span className="sr-only"> for {group.title}</span>
             <ArrowRightIcon />

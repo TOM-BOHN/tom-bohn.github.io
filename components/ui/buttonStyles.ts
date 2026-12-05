@@ -6,8 +6,8 @@
  *     Full-size hero CTAs ("Get in touch") use plain `gradient-btn`.
  *   - secondary: quiet outline for Back, Share, RSS, Copy, and similar.
  * Navigation that isn't an action ("More about me →") is a text link, not a
- * button: see textLinkClass. Every interactive style here carries the focus
- * ring, so call sites never add it.
+ * button: see textLinkClass. Every interactive style here (except the bare
+ * linkColorClass) carries the focus ring, so call sites never add it.
  */
 
 /** Keyboard focus ring shared by buttons and controls (accent outline, keyboard only). */
@@ -37,19 +37,23 @@ export const secondaryButtonSmClass = `${SECONDARY_BASE} h-8 px-3 text-xs`
 /** Filled call-to-action button (theme tokens), e.g. "Read on Medium": the compact gradient CTA. */
 export const primaryButtonClass = `gradient-btn gradient-btn-compact whitespace-nowrap ${focusRingClass}`
 
-const LINK_COLOR = 'text-link hover:text-link-hover'
-
-/** Link colors alone, for links whose size and weight come from their context (sidebar lists, PR numbers). */
-export const linkColorClass = LINK_COLOR
+/** Link colors alone, for links whose size, weight and ring come from their context (sidebar lists, PR numbers). */
+export const linkColorClass = 'text-link hover:text-link-hover'
 
 /** A link inside a sentence: underlined so it reads as a link without relying on color. */
-export const inlineLinkClass = `${LINK_COLOR} font-semibold underline underline-offset-2`
+export const inlineLinkClass = `rounded-sm ${linkColorClass} font-semibold underline underline-offset-2 ${focusRingClass}`
 
 /** Trailing text link with an arrow ("More about me →", "How it works"). */
-export const textLinkClass = `inline-flex items-center gap-2 ${LINK_COLOR} font-semibold group`
+export const textLinkClass = `inline-flex items-center gap-2 rounded-sm ${linkColorClass} font-semibold group ${focusRingClass}`
 
-/** A button that looks like a link: "Clear", "Show as table", "+3 more". */
-export const textButtonClass = `rounded-sm ${LINK_COLOR} font-semibold ${focusRingClass}`
+/** The arrow text link at card-footer size ("Learn more →", "Open project →"). */
+export const textLinkSmClass = `${textLinkClass} text-sm`
+
+/** A button that looks like a link ("Clear", "Show as table", "+3 more"), 32px tall so it's easy to tap. */
+export const textButtonClass = `inline-flex min-h-8 items-center rounded-sm ${linkColorClass} font-semibold ${focusRingClass}`
+
+/** Focus for text fields and selects: an accent border and a soft ring (no offset outline, which clicks would also show). */
+export const fieldFocusClass = 'focus:outline-hidden focus:border-accent focus:ring-2 focus:ring-accent/30'
 
 /** Square 36px icon button in the site header (theme menu, mobile menu). Add a text color. */
 export const headerIconButtonClass = `relative w-9 h-9 flex items-center justify-center rounded-sm hover:bg-bg-secondary transition-colors ${focusRingClass}`

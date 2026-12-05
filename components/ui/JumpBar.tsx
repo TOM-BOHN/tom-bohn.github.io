@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { focusRingClass, linkColorClass } from './buttonStyles'
 import { JUMP_BAR_STICKY_TOP } from './scrollOffsets'
+import { usePublishedHeight } from '@/lib/usePublishedHeight'
 
 export type JumpItem = { href: string; label: string }
 
@@ -14,7 +15,7 @@ const LINK_PAD_BOTTOM_PX = 8
 
 /**
  * How far below the bar a section's top may sit and still count as "in
- * focus". Anchor jumps land headings ~12-27px below the bar (scroll-margin),
+ * focus". Anchor jumps land headings ~28px below the bar (scroll-margin),
  * so this must be larger than that for a click to stay underlined.
  */
 const FOCUS_SLACK_PX = 48
@@ -50,7 +51,8 @@ export function JumpBar({
   label?: string
   onNavigate?: (href: string) => void
 }) {
-  const navRef = useRef<HTMLElement>(null)
+  // Published so anchors and sticky columns clear the bar, even when it wraps to two rows.
+  const navRef = usePublishedHeight<HTMLElement>('--jump-bar-h', { removeOnUnmount: true })
   const linkRefs = useRef<Map<string, HTMLAnchorElement>>(new Map())
   const [activeHref, setActiveHref] = useState(items[0]?.href ?? '')
   const [indicator, setIndicator] = useState<{ left: number; top: number; width: number } | null>(null)
@@ -76,7 +78,7 @@ export function JumpBar({
       if (section && layoutTop(section) <= line) current = item.href
     }
     setActiveHref(current)
-  }, [items])
+  }, [items, navRef])
 
   useEffect(() => {
     let frame = 0
@@ -115,7 +117,7 @@ export function JumpBar({
     const observer = new ResizeObserver(place)
     observer.observe(nav)
     return () => observer.disconnect()
-  }, [activeHref])
+  }, [activeHref, navRef])
 
   return (
     <nav
