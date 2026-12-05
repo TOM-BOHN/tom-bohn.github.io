@@ -2,6 +2,7 @@ import { FaGithub } from 'react-icons/fa'
 import { secondaryButtonClass } from '@/components/ui/buttonStyles'
 import { SmartLink } from '@/components/ui/SmartLink'
 import { eyebrowClass } from '@/components/ui/textStyles'
+import { glassCardClass } from '@/components/ui/TitledCard'
 
 /** Status / Period / Role / Theme facts, the Stack, and a link to the code, for a project page. */
 export function ProjectFacts({
@@ -17,7 +18,7 @@ export function ProjectFacts({
   className?: string
 }) {
   return (
-    <div className={`glass-card rounded-xl p-5 space-y-4 ${className}`}>
+    <div className={`${glassCardClass} space-y-4 ${className}`}>
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
         {facts.map((fact) => (
           <div key={fact.label} className="contents">

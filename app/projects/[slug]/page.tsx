@@ -12,8 +12,9 @@ import { plural } from '@/lib/format'
 import { absoluteUrl, pageMetadata, PERSON_JSON_LD } from '@/lib/site'
 import { FigureFallback } from '@/components/projects/FigureFallback'
 import { JsonLd } from '@/components/seo/JsonLd'
-import { secondaryButtonClass } from '@/components/ui/buttonStyles'
-import { DetailColumns, DetailHeader, HeroFigure, RelatedLinkList, SidebarCard } from '@/components/ui/DetailPage'
+import { listLinkClass, secondaryButtonClass } from '@/components/ui/buttonStyles'
+import { DetailColumns, DetailHeader, HeroFigure, RelatedLinkList } from '@/components/ui/DetailPage'
+import { TitledCard } from '@/components/ui/TitledCard'
 import { eyebrowClass } from '@/components/ui/textStyles'
 import { ArchiveGallery } from '@/components/projects/ArchiveGallery'
 import { ProjectFacts } from '@/components/projects/ProjectFacts'
@@ -102,7 +103,7 @@ export default async function ProjectDetailPage({ params }: { params: Params }) 
               <ProjectFacts facts={facts} stack={page.stack} repo={page.repo} className="hidden lg:block" />
 
               {siblings.length > 0 && (
-                <SidebarCard id="siblings-heading" title="Related projects">
+                <TitledCard id="siblings-heading" title="Related projects">
                   <RelatedLinkList
                     links={siblings.map((other) => ({
                       href: `/projects/${other.slug}/`,
@@ -110,18 +111,18 @@ export default async function ProjectDetailPage({ params }: { params: Params }) 
                       meta: formatPeriod(other.start, other.end),
                     }))}
                   />
-                </SidebarCard>
+                </TitledCard>
               )}
 
               {page.related.length > 0 && (
-                <SidebarCard id="related-heading" title="On this site">
+                <TitledCard id="related-heading" title="On this site">
                   <RelatedLinkList links={page.related} />
-                </SidebarCard>
+                </TitledCard>
               )}
               {page.links.length > 0 && (
                 <a
                   href="#sources-heading"
-                  className="block text-sm text-text-secondary hover:text-accent-orange transition-colors px-1"
+                  className={`${listLinkClass} block px-1 text-sm`}
                 >
                   {plural(page.links.length, 'external source')}
                   {page.links.some((link) => link.archived) ? ', with archived copies' : ''} ↓
@@ -133,7 +134,7 @@ export default async function ProjectDetailPage({ params }: { params: Params }) 
           {/* On small screens the sidebar falls below the whole write-up, so show the key facts up front. */}
           <ProjectFacts facts={facts} stack={page.stack} repo={page.repo} className="mb-8 lg:hidden" />
 
-          {/* A publisher figure carries its own credit; a plain hero has none (its alt text is not repeated as a caption). */}
+          {/* A publisher figure carries its own credit; a plain hero has none. */}
           {page.heroFigure ? (
             <div dangerouslySetInnerHTML={{ __html: figureHtml(page.heroFigure, { hero: true }) }} />
           ) : (

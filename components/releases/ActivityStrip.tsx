@@ -154,7 +154,7 @@ export function ActivityStrip({ activity, eras, releases, onPick }: ActivityStri
               />
             ))}
           </div>
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[0.7rem] uppercase tracking-wider" aria-label="Eras">
+          <ul className={`mt-2 flex flex-wrap gap-x-4 gap-y-1 ${eyebrowClass}`} aria-label="Eras">
             {bands.map((band, i) => (
               <li key={band.id} className={`flex items-center gap-1.5 ${ERA_COLOR[i % ERA_COLOR.length].text}`}>
                 <span aria-hidden="true" className={`h-1 w-4 rounded-full ${ERA_COLOR[i % ERA_COLOR.length].bar}`} />

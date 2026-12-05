@@ -1,15 +1,12 @@
 import type { HubSectionData } from '@/lib/hub'
 import { LinkTile } from '@/components/ui/LinkTile'
 import { StatusBadge } from '@/components/ui/StatusBadge'
+import { TitledCard } from '@/components/ui/TitledCard'
 
 /** One group of profiles (e.g. Writing), as a card of link tiles. */
 export function HubSection({ section }: { section: HubSectionData }) {
-  const headingId = `hub-${section.id}`
   return (
-    <section aria-labelledby={headingId} className="glass-card rounded-xl p-5 h-full">
-      <h2 id={headingId} className="font-mono text-sm uppercase tracking-wider text-text-secondary mb-4">
-        {section.title}
-      </h2>
+    <TitledCard id={`hub-${section.id}`} title={section.title} as="section" className="h-full">
       <ul className="space-y-3">
         {section.links.map((link) => (
           <li key={link.id}>
@@ -24,6 +21,6 @@ export function HubSection({ section }: { section: HubSectionData }) {
           </li>
         ))}
       </ul>
-    </section>
+    </TitledCard>
   )
 }

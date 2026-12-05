@@ -10,7 +10,8 @@ import { PostMeta } from '@/components/blog/PostMeta'
 import { ShareButton } from '@/components/ui/ShareButton'
 import { TagChip } from '@/components/ui/TagChip'
 import { primaryButtonClass, secondaryButtonClass } from '@/components/ui/buttonStyles'
-import { DetailColumns, DetailHeader, HeroFigure, RelatedLinkList, SidebarCard } from '@/components/ui/DetailPage'
+import { DetailColumns, DetailHeader, HeroFigure, RelatedLinkList } from '@/components/ui/DetailPage'
+import { TitledCard } from '@/components/ui/TitledCard'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { absoluteUrl, pageMetadata, PERSON_JSON_LD } from '@/lib/site'
 import { plural } from '@/lib/format'
@@ -126,7 +127,7 @@ export default async function BlogPostPage({ params }: { params: Params }) {
           sidebar={
             <>
               {post.mediumUrl && (
-                <SidebarCard id="continue-reading" title="Keep reading on Medium" as="section">
+                <TitledCard id="continue-reading" title="Keep reading on Medium" as="section">
                   <p className="text-text-secondary text-sm mb-4">
                     {post.moreSections.length > 0
                       ? `The full article${post.fullReadingTimeMinutes ? ` (${post.fullReadingTimeMinutes} min)` : ''} continues with ${plural(post.moreSections.length, 'more section')}:`
@@ -143,11 +144,11 @@ export default async function BlogPostPage({ params }: { params: Params }) {
                     <FaMedium className="w-4 h-4" aria-hidden="true" />
                     Continue on Medium
                   </SmartLink>
-                </SidebarCard>
+                </TitledCard>
               )}
 
               {related.length > 0 && (
-                <SidebarCard id="related-posts" title="On similar topics">
+                <TitledCard id="related-posts" title="On similar topics">
                   <RelatedLinkList
                     links={related.map((other) => ({
                       href: `/blog/${other.slug}/`,
@@ -155,7 +156,7 @@ export default async function BlogPostPage({ params }: { params: Params }) {
                       meta: other.tags.filter((tag) => post.tags.includes(tag)).join(' · '),
                     }))}
                   />
-                </SidebarCard>
+                </TitledCard>
               )}
 
               {(newer || older) && (

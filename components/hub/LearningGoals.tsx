@@ -2,6 +2,7 @@ import type { LearningGoal } from '@/lib/hub'
 import { CollapsiblePanel } from '@/components/ui/CollapsiblePanel'
 import { ProgressBar } from '@/components/ui/ProgressBar'
 import { StatusBadge } from '@/components/ui/StatusBadge'
+import { cardFrameClass } from '@/components/ui/cardStyles'
 
 function GoalStatus({ goal }: { goal: LearningGoal }) {
   return goal.completed ? (
@@ -29,7 +30,7 @@ export function LearningGoals({ goals, isExpanded, onToggle }: LearningGoalsProp
   const percent = goals.length > 0 ? (completedCount / goals.length) * 100 : 0
 
   return (
-    <div className="border border-border/60 rounded-lg p-4 bg-bg-primary">
+    <div className={`${cardFrameClass} p-4`}>
       <div className="mb-4">
         <div className="flex items-center justify-between mb-2">
           <h3 className="text-xl font-semibold text-accent">Progress</h3>

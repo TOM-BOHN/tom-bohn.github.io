@@ -4,6 +4,7 @@ import { PageShell } from '@/components/PageShell'
 import { SmartLink } from '@/components/ui/SmartLink'
 import { SITE } from '@/lib/site'
 import { inlineLinkClass } from '@/components/ui/buttonStyles'
+import { cardLinkClass } from '@/components/ui/cardStyles'
 
 export const metadata: Metadata = {
   title: 'Page not found',
@@ -47,9 +48,9 @@ export default function NotFound() {
             <li key={item.href}>
               <Link
                 href={item.href}
-                className="group flex h-full flex-col rounded-lg border border-border bg-bg-secondary px-4 py-3 hover:border-accent-orange transition-colors"
+                className={`${cardLinkClass} flex h-full flex-col`}
               >
-                <span className="font-semibold text-text-primary group-hover:text-accent-orange transition-colors">
+                <span className="font-semibold text-text-primary group-hover:text-accent transition-colors">
                   <span className="font-mono text-accent-orange" aria-hidden="true">⟩ </span>
                   {item.label}
                 </span>

@@ -10,6 +10,7 @@ import { TimelineAxis, TimelineYear } from '@/components/ui/Timeline'
 import { groupBy } from '@/lib/collections'
 import { eyebrowClass } from '@/components/ui/textStyles'
 import { focusRingClass } from '@/components/ui/buttonStyles'
+import { cardLinkClass } from '@/components/ui/cardStyles'
 import { ProjectStatusLine } from './ProjectStatusLine'
 
 export interface TimelineEntry {
@@ -171,19 +172,19 @@ function MajorItem({ entry, dotRef }: { entry: TimelineEntry; dotRef: (el: HTMLE
       />
       <Link
         href={`/projects/${page.slug}/`}
-        className={`@container group block min-w-0 rounded-lg border border-accent-orange/40 bg-bg-secondary/70 p-3 sm:p-4 hover:border-accent-orange transition-colors ${focusRingClass}`}
+        className={`${cardLinkClass} @container block min-w-0 sm:p-4`}
       >
         {/* Narrow card: thumbnail above the text. From 24rem up: text left, thumbnail right. */}
         <span className="flex flex-col-reverse gap-3 @sm:flex-row @sm:items-start @lg:gap-4">
           <span className="min-w-0 flex-1">
             <ProjectStatusLine status={page.status} period={page.period} />
-            <span className="mt-1 block text-balance text-base @xs:text-lg font-semibold leading-snug text-text-primary group-hover:text-accent-orange transition-colors">
+            <span className="mt-1 block text-balance text-base @xs:text-lg font-semibold leading-snug text-text-primary group-hover:text-accent transition-colors">
               {page.title}
               {/* A no-break space keeps the arrow with the last word. */}
               <span aria-hidden="true">{'\u00a0'}→</span>
             </span>
             <span className="mt-1 text-sm text-text-secondary line-clamp-2">{page.summary}</span>
-            <span className="mt-1 block text-xs uppercase tracking-wider text-text-secondary/80">{themeTitle}</span>
+            <span className={`mt-1 block ${eyebrowClass} text-text-secondary/80`}>{themeTitle}</span>
           </span>
           {page.hero && <Thumbnail src={page.hero} className="h-16 w-28 @sm:h-14 @sm:w-20 @lg:h-20 @lg:w-32" />}
         </span>

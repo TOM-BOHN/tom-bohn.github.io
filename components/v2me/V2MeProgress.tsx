@@ -1,14 +1,14 @@
 'use client'
 
 import { useId } from 'react'
-import { ProgressBar as Bar } from '@/components/ui/ProgressBar'
+import { ProgressBar } from '@/components/ui/ProgressBar'
 
-interface ProgressBarProps {
+interface V2MeProgressProps {
   progress: number
 }
 
 /** Share of Methods and Measures checked off. */
-export function ProgressBar({ progress }: ProgressBarProps) {
+export function V2MeProgress({ progress }: V2MeProgressProps) {
   const labelId = useId()
   return (
     <div className="mb-6">
@@ -20,7 +20,7 @@ export function ProgressBar({ progress }: ProgressBarProps) {
           {progress}%
         </span>
       </div>
-      <Bar
+      <ProgressBar
         value={progress}
         labelledBy={labelId}
         className="w-full h-3 border border-border"

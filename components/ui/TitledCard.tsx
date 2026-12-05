@@ -1,0 +1,32 @@
+import type { ReactNode } from 'react'
+import { eyebrowClass } from './textStyles'
+
+/** The glass card frame on its own (cards whose heading isn't an eyebrow, like project facts). */
+export const glassCardClass = 'glass-card rounded-xl p-5'
+
+/**
+ * A glass card under a small eyebrow heading: detail-page sidebar cards, Hub
+ * groups. A list of links is a `nav`; anything else a `section`.
+ */
+export function TitledCard({
+  id,
+  title,
+  as: Tag = 'nav',
+  className = '',
+  children,
+}: {
+  id: string
+  title: string
+  as?: 'nav' | 'section'
+  className?: string
+  children: ReactNode
+}) {
+  return (
+    <Tag className={`${glassCardClass} ${className}`} aria-labelledby={id}>
+      <h2 id={id} className={`${eyebrowClass} text-text-secondary mb-3`}>
+        {title}
+      </h2>
+      {children}
+    </Tag>
+  )
+}
