@@ -1,6 +1,6 @@
 # Refactoring plan: code standards across the whole site
 
-Status: **in progress** (R0, R1, R2, R3a, R4, R5 and R9 done; R3b deferred by the owner; Dec 5, 2026).
+Status: **in progress** (R0, R1, R2, R3a, R4, R5, R7 and R9 done; R3b deferred by the owner; Dec 5, 2026).
 Owner approves each phase's PR.
 Findings register: [`refactoring-findings.md`](refactoring-findings.md).
 Safety net usage: [`scripts/refactor/README.md`](../../scripts/refactor/README.md).
@@ -142,7 +142,7 @@ The scanning session merges all reviewer reports into
 | R4 | Home, About, Contact (P3) | R2 | R3b, R5–R7 | M | done | [#222](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/222) |
 | R5 | Blog (P4) | R2 | R3b, R4, R6, R7 | S | done | [#223](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/223) |
 | R6 | Projects (P5) | R2 | R3b, R4, R5, R7 | M | todo | |
-| R7 | Hub, Links, Learning (P6) | R2 | R3b, R4–R6 | S | todo | |
+| R7 | Hub, Links, Learning (P6) | R2 | R3b, R4–R6 | S | done | [#225](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/225) |
 | R8a | V2ME (P7) | R2 | R8b, R4–R7 | M | todo | |
 | R8b | Site modes: Xanga applets, Disco/star field (P8) | R2 | R8a, R4–R7 | M | todo | |
 | R9 | Badge and asset pipelines (P10); owns `scripts/_shared` while it runs | R0 | everything | M | done | [#209](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/209) |
