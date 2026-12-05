@@ -19,11 +19,12 @@
  */
 const fs = require('fs')
 const path = require('path')
-const { readPages, loadThemes, period } = require('./_pages')
+const { fromRoot } = require('../_shared/fs-json')
+const { readPages, loadThemes, asDate, period } = require('./_pages')
 
-const ROOT = path.join(__dirname, '..', '..')
-const BLOG_DIR = path.join(ROOT, 'content', 'blog')
-const PUBLIC = path.join(ROOT, 'public')
+const ROOT = fromRoot()
+const BLOG_DIR = fromRoot('content/blog')
+const PUBLIC = fromRoot('public')
 
 const STATUSES = ['active', 'shipped']
 /** `YYYY` (year precision, for long-running work), `YYYY-MM`, or `YYYY-MM-DD`. */
@@ -44,7 +45,6 @@ const DS = {
 const words = (text) => String(text || '').split(/\s+/).filter(Boolean).length
 const exists = (publicPath) => fs.existsSync(path.join(PUBLIC, decodeURI(publicPath.split(/[?#]/)[0])))
 const sizeOf = (publicPath) => fs.statSync(path.join(PUBLIC, decodeURI(publicPath.split(/[?#]/)[0]))).size
-const asDate = (value) => (value instanceof Date ? value.toISOString().slice(0, 10) : String(value ?? ''))
 
 /** Period cases with the label lib/dates.ts formatPeriod gives (heroes.js title cards must agree). */
 const PERIOD_CASES = [
@@ -69,12 +69,12 @@ function tsFormatPeriod() {
 /**
  * Title cards (heroes.js) label the period with _pages.js `period`, a port of
  * formatPeriod. Errors where the two disagree on the cases above or, where
- * the TypeScript loads, on any page's dates.
+ * the TypeScript loads, on the checked pages' dates.
  */
 function periodParity(pages) {
   const ts = tsFormatPeriod()
   const cases = PERIOD_CASES.map(([args, want]) => ({ args, want }))
-  if (ts) for (const { data } of pages) if (data.start) cases.push({ args: [asDate(data.start), data.end && asDate(data.end)].filter(Boolean) })
+  if (ts) for (const { data } of pages) if (data.start) cases.push({ args: [data.start, data.end].filter(Boolean).map(asDate) })
   return cases
     .map(({ args, want = ts(...args) }) => ({ args, want, got: period(...args) }))
     .filter(({ want, got }) => (want ?? '') !== got)
@@ -230,7 +230,7 @@ function run(only = []) {
       if (annotate) console.log(`::${problem.level} file=${path.relative(ROOT, page.file)}::${problem.message}`)
     }
   }
-  const parity = periodParity(all)
+  const parity = periodParity(pages)
   for (const message of parity) console.log(`✗ ${message}`)
   errors += parity.length
   console.log(`\n${pages.length} page(s): ${errors} error(s), ${warnings} warning(s).`)

@@ -74,14 +74,12 @@ const SKIP = new Set(['MsDS-Thomas-Bohn', 'MsDS-Thomas-Bohn-Private'])
 /** Repo-name typos that shouldn't become URLs. */
 const SLUG_FIXES = { 'deep-learing': 'deep-learning' }
 
-
 const ARCHIVE_DIR = path.join(mainCheckoutRoot(), 'archive', 'repos')
 const PUBLIC_DIR = path.join(ROOT, 'public', 'images', 'projects')
 
 const args = process.argv.slice(2)
 const flag = (name) => args.includes(`--${name}`)
 const only = args.filter((a) => !a.startsWith('--'))
-
 
 function slugFor(repo) {
   let slug = repo.replace(new RegExp(`^${PREFIX}`), '').toLowerCase()

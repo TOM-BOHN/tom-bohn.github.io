@@ -50,7 +50,7 @@ const path = require('path')
 const matter = require('gray-matter')
 const { PROJECTS_DIR, pageSlugs } = require('./_pages')
 const { sha256, today, mainCheckoutRoot } = require('../_shared/archive')
-const { IMAGE_EXT_BY_TYPE } = require('../_shared/download-image')
+const { IMAGE_EXT_BY_TYPE, mediaType } = require('../_shared/download-image')
 const { sh } = require('../_shared/sh')
 
 const ROOT = path.join(__dirname, '..', '..')
@@ -67,7 +67,6 @@ const only = args.filter((a) => !a.startsWith('--'))
 
 // Request a fresh Internet Archive snapshot when the newest is older than this.
 const MAX_SNAPSHOT_AGE_DAYS = 180
-
 
 function sourceSlug(url) {
   const u = new URL(url)
@@ -552,7 +551,7 @@ async function capture(browser, project, source) {
       if (!res) res = await context.request.get(img.src, { timeout: 30000 })
       if (!res.ok()) throw new Error(`HTTP ${res.status()}`)
       const buf = await res.body()
-      const type = (res.headers()['content-type'] || '').split(';')[0]
+      const type = mediaType(res.headers()['content-type'])
       const ext = IMAGE_EXT_BY_TYPE[type] || 'bin'
       const name = `${sha256(buf).slice(0, 12)}.${ext}`
       fs.writeFileSync(path.join(dir, 'images', name), buf)

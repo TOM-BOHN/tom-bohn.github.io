@@ -18,8 +18,8 @@ const IMAGE_EXT_BY_TYPE = {
   'image/svg+xml': 'svg',
 }
 
-/** A response's content type, without parameters ('' when missing). */
-const contentType = (response) => (response.headers.get('content-type') || '').split(';')[0].trim()
+/** A Content-Type header's media type, without parameters ('' when missing). */
+const mediaType = (header) => (header || '').split(';')[0].trim()
 
 /**
  * Fetch a remote image into memory: { buffer, type, ext } (ext from
@@ -28,7 +28,7 @@ const contentType = (response) => (response.headers.get('content-type') || '').s
 async function fetchImage(url, { userAgent, ...init } = {}) {
   const response = await fetch(url, { ...init, headers: userAgent ? { 'user-agent': userAgent } : undefined })
   if (!response.ok) throw new Error(`HTTP ${response.status} for ${url}`)
-  const type = contentType(response)
+  const type = mediaType(response.headers.get('content-type'))
   return { buffer: Buffer.from(await response.arrayBuffer()), type, ext: IMAGE_EXT_BY_TYPE[type] }
 }
 
@@ -98,6 +98,7 @@ function sanitizeFilename(name, options = {}) {
 
 module.exports = {
   IMAGE_EXT_BY_TYPE,
+  mediaType,
   fetchImage,
   downloadImage,
   sanitizeFilename,

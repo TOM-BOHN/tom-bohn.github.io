@@ -38,9 +38,10 @@ const matter = require('gray-matter')
 const { PROJECTS_DIR, pageSlugs } = require('./_pages')
 const { fetchImage } = require('../_shared/download-image')
 const { sha256, today: todayDate } = require('../_shared/archive')
+const { fromRoot, writeJson } = require('../_shared/fs-json')
 
-const ROOT = path.resolve(__dirname, '..', '..')
-const ARCHIVE_DIR = path.join(ROOT, 'public', 'images', 'projects')
+const ROOT = fromRoot()
+const ARCHIVE_DIR = fromRoot('public/images/projects')
 
 const args = process.argv.slice(2)
 const refresh = args.includes('--refresh')
@@ -54,7 +55,7 @@ function readManifest(dir) {
 }
 
 function writeManifest(dir, manifest) {
-  fs.writeFileSync(path.join(dir, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`)
+  writeJson(path.join(dir, 'manifest.json'), manifest)
 }
 
 async function fetchArchiveImage(url) {

@@ -37,6 +37,9 @@ const SHOWS: { id: Show; label: string; min: ReleaseTier }[] = [
 
 const SHOW_IDS = SHOWS.map((s) => s.id)
 
+/** Growth counts shown as stats (badges belong to the Hub). */
+const LATEST_STATS = ['routes', 'projects', 'posts'] as const
+
 function Stat({ value, label }: { value: string | number; label: string }) {
   return (
     // Label first in the markup (dt before dd), number first on screen.
@@ -153,9 +156,9 @@ export function ReleasesPageWrapper({ data }: { data: ReleasesData }) {
                 <Stat value={totals.prs} label="Pull requests" />
                 <Stat value={totals.releases} label="Releases" />
                 <Stat value={activeMonths} label="Months active" />
-                <Stat value={latest.growth.routes} label={RELEASE_GROWTH_LABEL.routes} />
-                <Stat value={latest.growth.projects} label={RELEASE_GROWTH_LABEL.projects} />
-                <Stat value={latest.growth.posts} label={RELEASE_GROWTH_LABEL.posts} />
+                {LATEST_STATS.map((key) => (
+                  <Stat key={key} value={latest.growth[key]} label={RELEASE_GROWTH_LABEL[key]} />
+                ))}
               </dl>
             </div>
             <div className="@container">

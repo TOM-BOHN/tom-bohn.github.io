@@ -31,6 +31,9 @@ const readPages = () =>
 /** data/projects.json themes by id. */
 const loadThemes = () => new Map((readJson(fromRoot('data/projects.json')).themes || []).map((theme) => [theme.id, theme]))
 
+/** A frontmatter date as text: YAML reads an unquoted `2026-08-20` as a Date. */
+const asDate = (value) => (value instanceof Date ? value.toISOString().slice(0, 10) : String(value ?? ''))
+
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const YEAR_ONLY = /^\d{4}$/
 const month = (value) => {
@@ -45,8 +48,8 @@ const month = (value) => {
  * and January-to-December spans read as years: "2024", "2024 – 2026".
  */
 function period(start, end) {
-  start = start == null || start === '' ? undefined : String(start)
-  end = end == null || end === '' ? undefined : String(end)
+  start = asDate(start) || undefined
+  end = asDate(end) || undefined
   if (!start) return ''
   const yearOnly = YEAR_ONLY.test(start) || (end !== undefined && YEAR_ONLY.test(end))
   if (yearOnly || (end && /^\d{4}-01$/.test(start) && /^\d{4}-12$/.test(end))) {
@@ -57,4 +60,4 @@ function period(start, end) {
   return `${month(start)} – ${end ? month(end) : 'Present'}`
 }
 
-module.exports = { PROJECTS_DIR, pageSlugs, readPages, loadThemes, period }
+module.exports = { PROJECTS_DIR, pageSlugs, readPages, loadThemes, asDate, period }

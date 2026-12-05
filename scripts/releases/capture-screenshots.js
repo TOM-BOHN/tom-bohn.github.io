@@ -177,6 +177,8 @@ async function capture(browser, out, commit, shots) {
 
 /** The card thumbnail: the top of the desktop capture (one viewport), scaled to the card's size. */
 const DESKTOP = VIEWPORTS.find((v) => v.id === 'desktop')
+if (DESKTOP.width * VOCAB.thumbnail.height !== DESKTOP.height * VOCAB.thumbnail.width)
+  throw new Error('lib/releaseVocab.json thumbnail must have the desktop viewport\'s shape, or thumbnails stretch')
 
 async function thumbnail(commit, slug) {
   const file = thumbFile(commit, slug)
