@@ -7,13 +7,13 @@ import { PageShell } from '@/components/PageShell'
 import { PageHeader } from '@/components/PageHeader'
 import { ReadingProgressBar } from '@/components/blog/ReadingProgressBar'
 import { PostMeta } from '@/components/blog/PostMeta'
-import { ShareButton } from '@/components/blog/ShareButton'
-import { TagChip } from '@/components/blog/TagChip'
-import { primaryButtonClass, secondaryButtonClass } from '@/components/ui/buttonStyles'
-import { NewTabHint } from '@/components/ui/icons'
+import { ShareButton } from '@/components/ui/ShareButton'
+import { TagChip } from '@/components/ui/TagChip'
+import { linkColorClass, primaryButtonClass, secondaryButtonClass } from '@/components/ui/buttonStyles'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { absoluteUrl, pageMetadata, PERSON_JSON_LD } from '@/lib/site'
 import { plural } from '@/lib/format'
+import { SmartLink } from '@/components/ui/SmartLink'
 
 export const dynamicParams = false
 
@@ -113,17 +113,11 @@ export default async function BlogPostPage({ params }: { params: Params }) {
             <div className="flex items-center gap-2">
               <ShareButton title={fullPostTitle(post)} />
               {post.mediumUrl && (
-                <a
-                  href={post.mediumUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={primaryButtonClass}
-                >
+                <SmartLink href={post.mediumUrl} className={primaryButtonClass}>
                   <FaMedium className="w-4 h-4" aria-hidden="true" />
                   <span className="sm:hidden">Medium</span>
                   <span className="hidden sm:inline">Read on Medium</span>
-                  <NewTabHint />
-                </a>
+                </SmartLink>
               )}
             </div>
           </div>
@@ -174,16 +168,10 @@ export default async function BlogPostPage({ params }: { params: Params }) {
                     ))}
                   </ol>
                 )}
-                <a
-                  href={post.mediumUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`${primaryButtonClass} w-full justify-center`}
-                >
+                <SmartLink href={post.mediumUrl} className={`${primaryButtonClass} w-full justify-center`}>
                   <FaMedium className="w-4 h-4" aria-hidden="true" />
                   Continue on Medium
-                  <NewTabHint />
-                </a>
+                </SmartLink>
               </section>
             )}
 
@@ -198,7 +186,7 @@ export default async function BlogPostPage({ params }: { params: Params }) {
                 <ul className="space-y-3 text-sm">
                   {related.map((other) => (
                     <li key={other.slug}>
-                      <Link href={`/blog/${other.slug}/`} className="text-link hover:text-link-hover font-medium">
+                      <Link href={`/blog/${other.slug}/`} className={`${linkColorClass} font-medium`}>
                         {other.title}
                       </Link>
                       <span className="block text-xs text-text-secondary">

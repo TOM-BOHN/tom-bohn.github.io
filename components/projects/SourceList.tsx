@@ -1,13 +1,15 @@
 import type { ProjectLink } from '@/lib/projectPages'
 import { publisherOf, waybackDate } from '@/lib/sources'
-import { ArchiveIcon, ExternalIcon, NewTabHint } from '@/components/ui/icons'
+import { ArchiveIcon, ExternalIcon } from '@/components/ui/icons'
+import { HEADER_SCROLL_MT } from '@/components/ui/scrollOffsets'
+import { SmartLink } from '@/components/ui/SmartLink'
 
 /** A project page's Sources: each link with its publisher, the original, and an archived copy. */
 export function SourceList({ links }: { links: ProjectLink[] }) {
   if (links.length === 0) return null
   return (
     <section className="mt-14" aria-labelledby="sources-heading">
-      <h2 id="sources-heading" className="text-2xl font-semibold text-text-primary mb-1 scroll-mt-24">
+      <h2 id="sources-heading" className={`text-2xl font-semibold text-text-primary mb-1 ${HEADER_SCROLL_MT}`}>
         Sources
       </h2>
       <p className="text-sm text-text-secondary mb-5">
@@ -28,25 +30,21 @@ export function SourceList({ links }: { links: ProjectLink[] }) {
                 {link.offline ? (
                   <span className="source-btn source-btn-disabled">Original offline</span>
                 ) : (
-                  <a href={link.url} target="_blank" rel="noopener noreferrer" className="source-btn">
+                  <SmartLink href={link.url} className="source-btn">
                     Read original<span className="sr-only">: {link.label}</span>
                     <ExternalIcon />
-                    <NewTabHint />
-                  </a>
+                  </SmartLink>
                 )}
                 {link.archived && (
-                  <a
+                  <SmartLink
                     href={link.archived}
-                    target="_blank"
-                    rel="noopener noreferrer"
                     className="source-btn source-btn-archive"
                     title="Saved copy on the Internet Archive (web.archive.org)"
                   >
                     <ArchiveIcon />
                     {archivedOn ? `Archived ${archivedOn}` : 'Archived copy'}
                     <span className="sr-only"> of {link.label} on the Internet Archive</span>
-                    <NewTabHint />
-                  </a>
+                  </SmartLink>
                 )}
               </div>
             </li>

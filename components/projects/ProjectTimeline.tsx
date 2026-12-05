@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { ProjectPageCard } from '@/lib/projects'
 import { projectStatusLabel } from '@/lib/projectStatus'
-import { AboutJumpBar } from '@/components/about/AboutJumpBar'
+import { JumpBar } from '@/components/ui/JumpBar'
 import { JUMP_BAR_SCROLL_MT as SCROLL_MT } from '@/components/ui/scrollOffsets'
 import { TimelineAxis, TimelineYear } from '@/components/ui/Timeline'
 import { groupBy } from '@/lib/collections'
@@ -238,7 +238,7 @@ export function ProjectTimeline({ entries }: { entries: TimelineEntry[] }) {
   return (
     <div>
       {groups.length > 1 && (
-        <AboutJumpBar key={jumpItems.map((item) => item.href).join()} items={jumpItems} label="Jump to year" />
+        <JumpBar key={jumpItems.map((item) => item.href).join()} items={jumpItems} label="Jump to year" />
       )}
       <TimelineAxis ref={containerRef} className="@container">
         {bars.map((bar) => {

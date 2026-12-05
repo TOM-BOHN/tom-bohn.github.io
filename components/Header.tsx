@@ -7,7 +7,7 @@ import { useTheme, type Theme } from './ThemeProvider'
 import { useXangaLayoutOptional } from '@/components/xanga/XangaLayoutContext'
 import { NAV_SECTIONS, isActivePath } from '@/lib/nav'
 import { HeaderPopover } from '@/components/ui/HeaderPopover'
-import { headerIconButtonClass } from '@/components/ui/buttonStyles'
+import { focusRingClass, focusRingInsetClass, headerIconButtonClass } from '@/components/ui/buttonStyles'
 import { StarControls } from '@/components/starfield/StarControls'
 import { usePublishedHeight } from '@/lib/usePublishedHeight'
 
@@ -99,7 +99,7 @@ function ThemeMenu({ theme, setTheme }: { theme: Theme; setTheme: (t: Theme) => 
                 setTheme(option.value)
                 close()
               }}
-              className={`flex w-full items-center gap-2.5 px-3 py-2 text-sm transition-colors focus:outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${
+              className={`flex w-full items-center gap-2.5 px-3 py-2 text-sm transition-colors ${focusRingInsetClass} ${
                 isActive
                   ? 'bg-bg-secondary text-accent font-semibold'
                   : 'text-text-primary hover:bg-bg-secondary'
@@ -151,7 +151,7 @@ function DesktopNavLink({
   return (
     <Link
       href={href}
-      className={`group relative flex items-center gap-1.5 pb-1 rounded transition-colors focus:outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+      className={`group relative flex items-center gap-1.5 pb-1 rounded transition-colors ${focusRingClass} ${
         isActive ? 'text-accent font-semibold' : 'text-text-secondary hover:text-accent-orange'
       }`}
       title={vip ? VIP_TITLE : undefined}
@@ -293,7 +293,7 @@ export function Header() {
                         <Link
                           key={item.href}
                           href={item.href}
-                          className={`px-3 py-1.5 rounded text-sm transition-colors flex items-center justify-center gap-1.5 flex-1 min-w-[70px] focus:outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                          className={`px-3 py-1.5 rounded text-sm transition-colors flex items-center justify-center gap-1.5 flex-1 min-w-[70px] ${focusRingClass} ${
                           isActive
                             ? 'bg-accent text-on-accent'
                             : 'bg-bg-secondary text-text-secondary hover:bg-accent-orange hover:text-on-accent-orange'

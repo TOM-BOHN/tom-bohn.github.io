@@ -11,6 +11,7 @@ import { PageShell } from '@/components/PageShell'
 import { PageHeader } from '@/components/PageHeader'
 import { ScrollReveal } from '@/components/ScrollReveal'
 import { EmptyState } from '@/components/ui/EmptyState'
+import { textButtonClass } from '@/components/ui/buttonStyles'
 
 export interface LinkSectionData {
   id: string
@@ -80,7 +81,7 @@ export function LinksPageWrapper({ sections }: { sections: LinkSectionData[] }) 
 
           {visible.length === 0 ? (
             <EmptyState title="No links match.">
-              <button type="button" onClick={filter.clear} className="text-link hover:text-link-hover font-semibold">
+              <button type="button" onClick={filter.clear} className={textButtonClass}>
                 Clear the filter
               </button>
             </EmptyState>

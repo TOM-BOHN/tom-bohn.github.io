@@ -6,6 +6,7 @@ import { THEME_OPTIONS, ThemeIcon } from '@/components/Header'
 import { IconHeading } from '@/components/ui/IconBadge'
 import { EXPLORE_CARD_CONTROL, EXPLORE_CARD_GRID } from './exploreCard'
 import { highlightHeaderControl } from './highlightHeaderControl'
+import { focusRingClass, inlineLinkClass } from '@/components/ui/buttonStyles'
 
 /** Pulses the header's theme toggle. */
 const highlightHeaderToggle = () => highlightHeaderControl('[data-theme-toggle]')
@@ -42,7 +43,7 @@ export function ThemeModeCard() {
             <button
               type="button"
               onClick={highlightHeaderToggle}
-              className="text-link hover:text-link-hover font-semibold underline underline-offset-2"
+              className={`${inlineLinkClass} ${focusRingClass}`}
             >
               Show me
             </button>
@@ -74,7 +75,7 @@ export function ThemeModeCard() {
                       highlightHeaderToggle()
                     }
                   }}
-                  className={`theme-mode-option inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-semibold transition-colors focus:outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                  className={`theme-mode-option inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-semibold transition-colors ${focusRingClass} ${
                     isActive
                       ? 'bg-btn-primary text-btn-primary-text shadow-sm'
                       : 'text-text-secondary hover:bg-bg-secondary hover:text-text-primary'

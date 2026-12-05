@@ -3,6 +3,7 @@
 import { SoundCloudPlayer } from '@/components/music/SoundCloudPlayer'
 import { TrackPicker } from '@/components/music/TrackPicker'
 import { usePlaylist } from '@/lib/usePlaylist'
+import { SmartLink } from '@/components/ui/SmartLink'
 import { APPLET_LINK_CLASS } from './linkStyles'
 
 const PLAYER_HEIGHT = 120
@@ -31,9 +32,9 @@ export function MusicPlayerApplet() {
       {track && (
         <p className="text-xs text-text-secondary">
           {track.artist} {'·'}{' '}
-          <a href={track.link} target="_blank" rel="noopener noreferrer" className={APPLET_LINK_CLASS}>
+          <SmartLink href={track.link} className={APPLET_LINK_CLASS}>
             open on SoundCloud
-          </a>
+          </SmartLink>
         </p>
       )}
     </div>

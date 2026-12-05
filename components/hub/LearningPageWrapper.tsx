@@ -11,6 +11,8 @@ import { CollapsiblePanel } from '@/components/ui/CollapsiblePanel'
 import { PageShell } from '@/components/PageShell'
 import { PageHeader } from '@/components/PageHeader'
 import { ScrollReveal } from '@/components/ScrollReveal'
+import { JumpBar, type JumpItem } from '@/components/ui/JumpBar'
+import { JUMP_BAR_SCROLL_MT } from '@/components/ui/scrollOffsets'
 
 interface LearningPageWrapperProps {
   education: EducationEntry[]
@@ -42,7 +44,7 @@ function LearningPanel({
   children: ReactNode
 }) {
   return (
-    <section id={id} className="scroll-mt-[calc(var(--site-header-h,69px)+1rem)]">
+    <section id={id} className={JUMP_BAR_SCROLL_MT}>
       <CollapsiblePanel
         title={title}
         isExpanded={isExpanded}
@@ -91,8 +93,13 @@ export function LearningPageWrapper({ education, accomplished, planning }: Learn
   const goalYear = goalYears.length === 1 ? goalYears[0] : undefined
   const planningTitle = goalYear ? `What I'm Planning in ${goalYear}` : "What I'm Planning This Year"
 
+  const outline: JumpItem[] = [
+    ...(education.length > 0 ? [{ href: '#education', label: `Education (${education.length})` }] : []),
+    { href: '#accomplished', label: `Certifications (${badgeCount} badges in ${certCount} programs)` },
+    { href: '#planning', label: `${goalYear ? `${goalYear} goals` : 'This year’s goals'} (${goalsDone}/${planning.length} done)` },
+  ]
   /** Jump links open their section if it was collapsed, so they never land on a closed panel. */
-  const jumpTo = (id: (typeof PANELS)[number]) => () => panels.expand(id)
+  const openSection = (href: string) => panels.expand(href.slice(1) as (typeof PANELS)[number])
 
   return (
     <PageShell>
@@ -108,27 +115,14 @@ export function LearningPageWrapper({ education, accomplished, planning }: Learn
           />
         }
         description={
-          <>
-            <p>
-              My degrees, certifications, and learning goals for {goalYear ?? 'this year'}. Open a program to see its badges, each
-              linking to the issuer&apos;s verification page.
-            </p>
-            <nav aria-label="Sections" className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm font-mono">
-              {education.length > 0 && (
-                <a href="#education" onClick={jumpTo('education')} className="text-link hover:text-link-hover">
-                  Education ({education.length})
-                </a>
-              )}
-              <a href="#accomplished" onClick={jumpTo('accomplished')} className="text-link hover:text-link-hover">
-                Certifications ({badgeCount} badges in {certCount} programs)
-              </a>
-              <a href="#planning" onClick={jumpTo('planning')} className="text-link hover:text-link-hover">
-                {goalYear ? `${goalYear} goals` : 'This year’s goals'} ({goalsDone}/{planning.length} done)
-              </a>
-            </nav>
-          </>
+          <p>
+            My degrees, certifications, and learning goals for {goalYear ?? 'this year'}. Open a program to see its badges, each
+            linking to the issuer&apos;s verification page.
+          </p>
         }
       />
+
+      <JumpBar items={outline} onNavigate={openSection} />
 
       <ScrollReveal>
         <div className="space-y-5">

@@ -10,8 +10,10 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import { ScrollReveal } from '@/components/ScrollReveal'
 import { ArrowRightIcon } from '@/components/ui/icons'
 import { PostMeta } from './PostMeta'
-import { TagChip } from './TagChip'
+import { TagChip } from '@/components/ui/TagChip'
 import { plural } from '@/lib/format'
+import { textButtonClass, textLinkClass } from '@/components/ui/buttonStyles'
+import { SmartLink } from '@/components/ui/SmartLink'
 
 export type BlogCard = Pick<
   BlogPost,
@@ -71,7 +73,7 @@ export function BlogIndex({ posts }: { posts: BlogCard[] }) {
 
       {visible.length === 0 && (
         <EmptyState title="No posts match.">
-          <button type="button" onClick={filter.clear} className="text-link hover:text-link-hover font-semibold">
+          <button type="button" onClick={filter.clear} className={textButtonClass}>
             Clear the filter
           </button>
         </EmptyState>
@@ -106,16 +108,14 @@ export function BlogIndex({ posts }: { posts: BlogCard[] }) {
                       )}
                     </Link>
                     {post.mediumUrl && (
-                      <a
+                      <SmartLink
                         href={post.mediumUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
                         className="shrink-0 p-2 -m-1 hover:bg-bg-primary rounded-sm transition-colors"
                         title="Read on Medium"
-                        aria-label={`Read “${post.title}” on Medium (opens in a new tab)`}
+                        aria-label={`Read “${post.title}” on Medium`}
                       >
                         <FaMedium className="w-5 h-5 text-text-secondary hover:text-accent-orange transition-colors" aria-hidden="true" />
-                      </a>
+                      </SmartLink>
                     )}
                   </div>
 
@@ -142,7 +142,7 @@ export function BlogIndex({ posts }: { posts: BlogCard[] }) {
                     )}
                     <Link
                       href={`/blog/${post.slug}/`}
-                      className="inline-flex items-center gap-2 text-link hover:text-link-hover font-semibold group"
+                      className={textLinkClass}
                     >
                       Read summary
                       <span className="sr-only">: {post.title}</span>

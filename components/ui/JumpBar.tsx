@@ -1,10 +1,16 @@
 'use client'
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { focusRingClass, linkColorClass } from './buttonStyles'
+import { JUMP_BAR_STICKY_TOP } from './scrollOffsets'
 
 export type JumpItem = { href: string; label: string }
 
-const LINK_CLASS = 'relative text-link hover:text-link-hover font-semibold'
+// py-2 makes each link a ~36px tap target; the bar's own padding is trimmed to match.
+const LINK_CLASS = `relative rounded-sm py-2 ${linkColorClass} font-semibold ${focusRingClass}`
+/** The underline sits this far below the link's text (inside the link's bottom padding). */
+const INDICATOR_GAP_PX = 2
+const LINK_PAD_BOTTOM_PX = 8
 
 /**
  * How far below the bar a section's top may sit and still count as "in
@@ -29,12 +35,21 @@ function layoutTop(el: HTMLElement) {
 }
 
 /**
- * Sticky "On this page" bar for the About page. It sits just under the site
- * header (Header publishes its height as --site-header-h) and slides an orange
+ * Sticky "On this page" bar (About, Release Notes, the Projects timeline,
+ * Learning). It sits just under the site header and slides an orange
  * underline to the section in focus: it follows the page as you scroll and
- * jumps straight to a link when you click it.
+ * jumps straight to a link when you click it. `onNavigate` runs on a click,
+ * e.g. to open a collapsed section before the page jumps to it.
  */
-export function AboutJumpBar({ items, label = 'On this page' }: { items: JumpItem[]; label?: string }) {
+export function JumpBar({
+  items,
+  label = 'On this page',
+  onNavigate,
+}: {
+  items: JumpItem[]
+  label?: string
+  onNavigate?: (href: string) => void
+}) {
   const navRef = useRef<HTMLElement>(null)
   const linkRefs = useRef<Map<string, HTMLAnchorElement>>(new Map())
   const [activeHref, setActiveHref] = useState(items[0]?.href ?? '')
@@ -87,7 +102,11 @@ export function AboutJumpBar({ items, label = 'On this page' }: { items: JumpIte
     const link = linkRefs.current.get(activeHref)
     if (!nav || !link) return
     const place = () =>
-      setIndicator({ left: link.offsetLeft, top: link.offsetTop + link.offsetHeight + 2, width: link.offsetWidth })
+      setIndicator({
+        left: link.offsetLeft,
+        top: link.offsetTop + link.offsetHeight - LINK_PAD_BOTTOM_PX + INDICATOR_GAP_PX,
+        width: link.offsetWidth,
+      })
     place()
     if (nav.scrollWidth > nav.clientWidth) {
       const target = link.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2
@@ -102,7 +121,8 @@ export function AboutJumpBar({ items, label = 'On this page' }: { items: JumpIte
     <nav
       ref={navRef}
       aria-label={label}
-      className="about-jump-bar sticky top-[var(--site-header-h,69px)] z-40 -mx-2 mb-10 flex items-center gap-x-5 gap-y-2 overflow-x-auto whitespace-nowrap border-b border-border/60 bg-bg-primary/90 px-2 py-3 text-sm font-mono backdrop-blur-xs md:flex-wrap md:overflow-visible md:whitespace-normal"
+      // about-jump-bar: the Xanga theme's hook in globals.css until R3a renames it to jump-bar.
+      className={`jump-bar about-jump-bar sticky ${JUMP_BAR_STICKY_TOP} z-40 -mx-2 mb-10 flex items-center gap-x-5 overflow-x-auto whitespace-nowrap border-b border-border/60 bg-bg-primary/90 px-2 py-1 text-sm font-mono backdrop-blur-xs md:flex-wrap md:overflow-visible md:whitespace-normal`}
     >
       <span className="hidden sm:inline text-text-secondary uppercase tracking-wider text-xs">{label}</span>
       {items.map((item) => (
@@ -116,6 +136,7 @@ export function AboutJumpBar({ items, label = 'On this page' }: { items: JumpIte
           onClick={() => {
             clickLockUntil.current = performance.now() + 700
             setActiveHref(item.href)
+            onNavigate?.(item.href)
           }}
           aria-current={activeHref === item.href ? 'location' : undefined}
           className={LINK_CLASS}
@@ -126,7 +147,7 @@ export function AboutJumpBar({ items, label = 'On this page' }: { items: JumpIte
       {indicator && (
         <span
           aria-hidden="true"
-          className="about-jump-indicator pointer-events-none absolute h-0.5 rounded-full bg-accent-orange transition-all duration-300 ease-out motion-reduce:transition-none"
+          className="jump-indicator pointer-events-none absolute h-0.5 rounded-full bg-accent-orange transition-all duration-300 ease-out motion-reduce:transition-none"
           style={{ left: indicator.left, top: indicator.top, width: indicator.width }}
         />
       )}

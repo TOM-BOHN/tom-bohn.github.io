@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import { SmartLink } from '@/components/ui/SmartLink'
 import { APPLET_LINK_CLASS } from './linkStyles'
 
 type NowListeningShow = {
@@ -226,9 +227,9 @@ export function NowListeningApplet() {
                 {link === '#' ? (
                   <span>{title}</span>
                 ) : (
-                  <a href={link} target="_blank" rel="noopener noreferrer" className={APPLET_LINK_CLASS}>
+                  <SmartLink href={link} className={APPLET_LINK_CLASS}>
                     {title}
-                  </a>
+                  </SmartLink>
                 )}
                 {date ? <span className="text-xs"> {' — '} {date}</span> : null}
               </p>

@@ -1,8 +1,10 @@
 'use client'
 
 import { forwardRef, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { TagChip } from '@/components/blog/TagChip'
+import { TagChip } from './TagChip'
 import { ChevronDownIcon } from '@/components/ui/icons'
+import { HEADER_SCROLL_MT } from './scrollOffsets'
+import { focusRingClass, textButtonClass } from './buttonStyles'
 
 interface ListFilterProps {
   /** What's being filtered, for labels: "posts", "links", "projects". */
@@ -51,7 +53,7 @@ export const ListFilter = forwardRef<HTMLDivElement, ListFilterProps>(function L
   // A keyword picked from a card may not be in the bar (too rare); show it anyway.
   const chips = keyword && !keywords.some(([k]) => k === keyword) ? [...keywords, [keyword, 0] as [string, number]] : keywords
   return (
-    <div ref={ref} className="mb-8 space-y-3 scroll-mt-24 fade-in-up fade-in-up-delay-1">
+    <div ref={ref} className={`mb-8 space-y-3 ${HEADER_SCROLL_MT} fade-in-up fade-in-up-delay-1`}>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <label className="relative block w-full sm:max-w-sm">
           <span className="sr-only">Filter {noun}</span>
@@ -66,14 +68,14 @@ export const ListFilter = forwardRef<HTMLDivElement, ListFilterProps>(function L
               }
             }}
             placeholder={`Filter ${noun}${examples.length ? `, e.g. ${examples.map((e) => `“${e}”`).join(' or ')}` : ''}`}
-            className="w-full rounded-md border border-border bg-bg-secondary px-3 py-2 text-sm text-text-primary placeholder:text-text-secondary/70 focus:border-accent focus:outline-hidden"
+            className={`w-full rounded-md border border-border bg-bg-secondary px-3 py-2 text-sm text-text-primary placeholder:text-text-secondary/70 focus:border-accent ${focusRingClass}`}
           />
         </label>
         <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-end">
           <p className="flex items-center gap-3 text-sm text-text-secondary" aria-live="polite">
             <span>{status}</span>
             {active && (
-              <button type="button" onClick={onClear} className="text-link hover:text-link-hover font-semibold">
+              <button type="button" onClick={onClear} className={`min-h-8 px-1 ${textButtonClass}`}>
                 Clear
               </button>
             )}
@@ -106,7 +108,7 @@ function KeywordSelect({ chips, keyword, onKeyword, keywordNoun }: KeywordProps)
       <select
         value={keyword ?? ''}
         onChange={(event) => onKeyword(event.target.value || null)}
-        className={`w-full appearance-none rounded-md border bg-bg-secondary py-2 pl-3 pr-9 text-sm focus:border-accent focus:outline-hidden ${
+        className={`w-full appearance-none rounded-md border bg-bg-secondary py-2 pl-3 pr-9 text-sm focus:border-accent ${focusRingClass} ${
           keyword ? 'border-accent-orange text-accent-orange' : 'border-border text-text-secondary'
         }`}
       >
@@ -195,7 +197,7 @@ function KeywordRow({ chips, keyword, onKeyword, noun, keywordNoun }: KeywordPro
           type="button"
           onClick={() => setExpanded((open) => !open)}
           aria-expanded={expanded}
-          className="shrink-0 whitespace-nowrap rounded-full px-2 py-1 text-xs font-semibold text-link hover:text-link-hover"
+          className={`min-h-8 shrink-0 whitespace-nowrap px-2 text-xs ${textButtonClass}`}
         >
           {expanded ? 'Show fewer' : `+${more} more`}
           <span className="sr-only"> {keywordNoun}</span>

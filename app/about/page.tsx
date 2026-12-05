@@ -4,13 +4,14 @@ import { RoleTypewriter } from '@/components/RoleTypewriter'
 import { PageShell } from '@/components/PageShell'
 import { ProfilePhoto } from '@/components/ProfilePhoto'
 import { ScrollReveal } from '@/components/ScrollReveal'
-import { AboutJumpBar } from '@/components/about/AboutJumpBar'
-import { JUMP_BAR_SCROLL_MT } from '@/components/ui/scrollOffsets'
-import { DRIVERS, EXPERTISE, EmojiList, HIGHLIGHTS, LINK_CLASS } from '@/components/about/aboutContent'
+import { JumpBar } from '@/components/ui/JumpBar'
+import { JUMP_BAR_SCROLL_MT, MD_STICKY_BELOW_JUMP_BAR } from '@/components/ui/scrollOffsets'
+import { DRIVERS, EXPERTISE, EmojiList, HIGHLIGHTS } from '@/components/about/aboutContent'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { KeyIcon, MailIcon } from '@/components/ui/icons'
 import { SmartLink } from '@/components/ui/SmartLink'
 import { SITE, VIP_MAILTO, pageMetadata } from '@/lib/site'
+import { inlineLinkClass } from '@/components/ui/buttonStyles'
 
 export const metadata: Metadata = pageMetadata({
   title: 'About',
@@ -58,12 +59,12 @@ export default function About() {
             </h1>
           </div>
 
-          <AboutJumpBar items={OUTLINE} />
+          <JumpBar items={OUTLINE} />
 
           {/* Two column layout - Picture beside the About Me bio */}
           <div className="grid md:grid-cols-[auto_1fr] gap-6 md:gap-8 mb-6">
             {/* Left column - Profile picture */}
-            <div className="flex justify-center md:justify-start md:self-start md:sticky md:top-[calc(var(--site-header-h,69px)+4.5rem)] fade-in-up fade-in-up-delay-1">
+            <div className={`flex justify-center md:justify-start md:self-start ${MD_STICKY_BELOW_JUMP_BAR} fade-in-up fade-in-up-delay-1`}>
               <ProfilePhoto />
             </div>
 
@@ -104,7 +105,7 @@ export default function About() {
                 <p>
                   When I&apos;m not building products, I&apos;m learning and writing. I recently finished
                   an{' '}
-                  <Link href="/certifications/#education" className={LINK_CLASS}>
+                  <Link href="/certifications/#education" className={inlineLinkClass}>
                     MS in Computer Science at CU Boulder
                   </Link>
                   , and I write about data governance, product
@@ -151,7 +152,7 @@ export default function About() {
                 <p>
                   This site is two things at once: my bio, and a working sample of how I build software.
                   I design it myself, build it with AI coding agents, and keep the full source public on{' '}
-                  <SmartLink href={SITE.repoUrl} className={LINK_CLASS}>
+                  <SmartLink href={SITE.repoUrl} className={inlineLinkClass}>
                     GitHub
                   </SmartLink>.
                 </p>
@@ -259,7 +260,7 @@ export default function About() {
                   </ul>
                   <p className="mt-4">
                     Every release since launch, with the pull requests behind it, is on the{' '}
-                    <Link href="/releases/" className={LINK_CLASS}>
+                    <Link href="/releases/" className={inlineLinkClass}>
                       Release Notes
                     </Link>{' '}
                     timeline.
@@ -347,7 +348,7 @@ export default function About() {
               <p className="text-text-secondary leading-relaxed mb-6">
                 I&apos;m always glad to meet fellow product managers, data professionals, and technical
                 leaders, whether it&apos;s about data products, AI strategy, or working together. The Contact page has my email and LinkedIn, and the{' '}
-                <Link href="/hub/" className={LINK_CLASS}>Hub</Link> lists every other profile.
+                <Link href="/hub/" className={inlineLinkClass}>Hub</Link> lists every other profile.
               </p>
               <Link href="/contact/" className={`gradient-btn ${ABOUT_CTA_CLASS}`}>
                 <MailIcon />

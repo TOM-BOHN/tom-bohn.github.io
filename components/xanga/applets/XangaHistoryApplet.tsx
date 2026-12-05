@@ -1,5 +1,6 @@
 'use client'
 
+import { SmartLink } from '@/components/ui/SmartLink'
 import { APPLET_LINK_CLASS } from './linkStyles'
 
 const LINKS = [
@@ -21,14 +22,9 @@ export function XangaHistoryApplet() {
       <ul className="list-disc space-y-1 pl-5 text-xs marker:text-text-secondary">
         {LINKS.map((link) => (
           <li key={link.href}>
-            <a
-              href={link.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={APPLET_LINK_CLASS}
-            >
+            <SmartLink href={link.href} className={APPLET_LINK_CLASS}>
               {link.label}
-            </a>
+            </SmartLink>
           </li>
         ))}
       </ul>

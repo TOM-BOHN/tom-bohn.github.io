@@ -19,9 +19,10 @@ import { SmartLink } from '@/components/ui/SmartLink'
 import { JUMP_BAR_SCROLL_MT as SCROLL_MT } from '@/components/ui/scrollOffsets'
 import { TimelineAxis, TimelineYear } from '@/components/ui/Timeline'
 import { groupBy } from '@/lib/collections'
-import { TagChip } from '@/components/blog/TagChip'
+import { TagChip } from '@/components/ui/TagChip'
 import { BeforeAfter } from './BeforeAfter'
 import { CardSection } from './CardSection'
+import { linkColorClass } from '@/components/ui/buttonStyles'
 
 /** A release, with the initiatives that pass the current filter. */
 export interface VisibleRelease {
@@ -131,7 +132,7 @@ function PRList({ release }: { release: Release }) {
     <ul className="space-y-1 pl-9 text-sm">
       {releasePRs(release).map((pr) => (
         <li key={pr.number} className="flex gap-2">
-          <SmartLink href={pr.url} className="shrink-0 font-mono text-link hover:text-link-hover">
+          <SmartLink href={pr.url} className={`shrink-0 font-mono ${linkColorClass}`}>
             #{pr.number}
           </SmartLink>
           <span className="min-w-0 text-text-secondary">{pr.title}</span>

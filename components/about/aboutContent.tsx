@@ -1,11 +1,11 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
+import { inlineLinkClass } from '@/components/ui/buttonStyles'
 
 /**
  * About page copy for the Personal highlights, What drives me, and Technical
  * expertise lists, kept apart from the page layout in app/about/page.tsx.
  */
-export const LINK_CLASS = 'text-link hover:text-link-hover underline font-semibold'
 
 export type EmojiItem = { emoji: string; label: string; body: ReactNode }
 
@@ -16,7 +16,7 @@ export const HIGHLIGHTS: EmojiItem[] = [
     body: (
       <>
         An MS in Computer Science, 40+ certifications, and hands-on experiments with new tools. See the{' '}
-        <Link href="/certifications/" className={LINK_CLASS}>Learning page</Link>.
+        <Link href="/certifications/" className={inlineLinkClass}>Learning page</Link>.
       </>
     ),
   },
@@ -26,7 +26,7 @@ export const HIGHLIGHTS: EmojiItem[] = [
     body: (
       <>
         Articles on data governance, technical writing, and engineering leadership, summarized on the{' '}
-        <Link href="/blog/" className={LINK_CLASS}>blog</Link>.
+        <Link href="/blog/" className={inlineLinkClass}>blog</Link>.
       </>
     ),
   },
