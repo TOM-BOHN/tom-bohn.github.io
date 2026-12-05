@@ -5,7 +5,10 @@
   globals.css.
 */
 
+/* Article typography: a readable measure, a clear heading scale, and
+   figures that sit inside the column. */
 .blog-content {
+  font-size: 1.0625rem;
   line-height: 1.75;
   word-wrap: break-word;
   overflow-wrap: break-word;
@@ -97,7 +100,7 @@
   padding: 0.125em 0.375em;
   border-radius: 0.25rem;
   font-size: 0.875em;
-  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+  font-family: var(--font-mono);
 }
 
 .blog-content pre {
@@ -115,24 +118,18 @@
 }
 
 .blog-content blockquote {
-  border-left: 2px solid var(--accent);
+  border-left: 3px solid var(--accent-orange);
   padding-left: 1em;
   margin: 1.5em 0;
+  font-size: 1.1rem;
   font-style: italic;
   color: var(--text-secondary);
 }
-
 
 .blog-content hr {
   margin: 2em 0;
   border: none;
   border-top: 1px solid var(--border);
-}
-
-/* Article typography: a readable measure, a clear heading scale, and
-   figures that sit inside the column. */
-.blog-content {
-  font-size: 1.0625rem;
 }
 
 .blog-content h2 {
@@ -145,7 +142,7 @@
 .blog-content h2::before {
   content: '⟩ ';
   color: var(--accent-orange);
-  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
 }
 
 .blog-content h3 {
@@ -186,12 +183,6 @@
   color: var(--text-secondary);
 }
 
-.blog-content blockquote {
-  border-left-width: 3px;
-  border-left-color: var(--accent-orange);
-  font-size: 1.1rem;
-}
-
 .blog-content table {
   width: 100%;
   margin: 1.5rem 0;
@@ -210,7 +201,7 @@
 }
 
 .blog-content th {
-  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.05em;
@@ -288,7 +279,7 @@
 }
 
 .project-figure-credit {
-  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 0.75rem;
 }
 
@@ -299,7 +290,7 @@
 }
 
 .project-figure-credit a:hover {
-  color: var(--accent-orange);
+  color: var(--accent-orange-text);
 }
 
 .project-figure-missing {

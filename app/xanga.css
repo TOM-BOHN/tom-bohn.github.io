@@ -111,12 +111,12 @@ html[data-theme="xanga"] body .xanga-shell {
    spacing - the tray already frames them, so they don't need the heavy
    2px card border + 20px padding + 16px margin that every <section> gets. */
 html[data-theme="xanga"] body .xanga-shell .xanga-sidebar .xanga-applet {
-  border: 1px solid rgba(95, 162, 206, 0.35) !important;
+  border: 1px solid var(--xanga-hairline) !important;
   padding: 0 !important;
   margin: 0 !important;
 }
 html[data-theme="xanga"] body .xanga-shell .xanga-sidebar .xanga-applet:hover {
-  border-color: rgba(95, 162, 206, 0.6) !important;
+  border-color: var(--xanga-hairline-hover) !important;
 }
 
 /* Vibe Tunes picker + shuffle: same height, and no heavier than the applet's
@@ -224,9 +224,6 @@ html[data-theme="xanga"] body .xanga-sidebar [class*="border"] {
 html[data-theme="xanga"] body .xanga-sidebar button {
   border-color: var(--border-navy) !important;
 }
-html[data-theme="xanga"] body .xanga-sidebar button:hover {
-  border-color: var(--border-navy) !important;
-}
 
 html[data-theme="xanga"] body header {
   background-color: var(--bg-tertiary) !important;
@@ -244,16 +241,10 @@ html[data-theme="xanga"] body header nav a[class*="text-accent"] {
   color: var(--link) !important;
 }
 
-/* Header nav hover in Xanga: same as light/dark (transparent, orange text) */
-html[data-theme="xanga"] body header nav a:hover,
-html[data-theme="xanga"] body header nav a:focus-visible {
-  background-color: transparent !important;
-  color: var(--accent-orange) !important;
+/* Header nav hover: the color is the shared rule in globals.css; Xanga
+   also drops the box. */
+html[data-theme="xanga"] body header nav a:is(:hover, :focus-visible) {
   box-shadow: none;
-}
-html[data-theme="xanga"] body header nav a:hover *,
-html[data-theme="xanga"] body header nav a:focus-visible * {
-  color: var(--accent-orange) !important;
 }
 
 /* Any link with its own bg-accent background (active mobile-nav items, the
@@ -289,12 +280,12 @@ html[data-theme="xanga"] body a[class*="bg-accent"]:not([class*="hover:bg-accent
 html[data-theme="xanga"] .page-header-actions {
   --btn-secondary-bg: transparent;
   --btn-secondary-text: var(--accent);
-  --btn-secondary-border: rgba(95, 162, 206, 0.35);
-  --btn-secondary-hover-bg: #121a2c;
+  --btn-secondary-border: var(--xanga-hairline);
+  --btn-secondary-hover-bg: var(--xanga-hover-bg);
   --btn-secondary-hover-text: var(--accent);
 }
 html[data-theme="xanga"] body .xanga-shell .page-header-actions :is(a, button)[class*="bg-btn-secondary"]:is(:hover, :focus-visible) {
-  border-color: rgba(95, 162, 206, 0.6) !important;
+  border-color: var(--xanga-hairline-hover) !important;
 }
 
 /* Secondary buttons (bg-btn-secondary): opt out of Xanga's blanket button
@@ -398,12 +389,12 @@ html[data-theme="xanga"] body [class*="card"]:hover {
    a little breathing room. The page-level box (.container > div) keeps its
    stronger frame. Hover still lights the border up orange. */
 html[data-theme="xanga"] body .xanga-main-content :is([class*="rounded-lg"], [class*="card"]):not([class*="bg-accent"]):not([class*="bg-btn-"]) {
-  border: 1px solid rgba(95, 162, 206, 0.35) !important;
+  border: 1px solid var(--xanga-hairline) !important;
   padding: revert-layer !important;
   margin: revert-layer !important;
 }
 html[data-theme="xanga"] body .xanga-main-content :is(article, section) {
-  border: 1px solid rgba(95, 162, 206, 0.35) !important;
+  border: 1px solid var(--xanga-hairline) !important;
   padding: 12px 14px !important;
   margin: 8px 0 !important;
 }
@@ -413,7 +404,7 @@ html[data-theme="xanga"] body .xanga-main-content :is(article, section) {
    pure black for bg-bg-primary. Dashed borders stay dashed. */
 html[data-theme="xanga"] body .xanga-shell .xanga-main-content :is([class*="rounded-sm"], [class*="rounded-full"])[class*="border"]:not([class*="bg-btn-"]):not([class*="bg-accent"]):not([class*="border-accent"]) {
   border-width: 1px !important;
-  border-color: rgba(95, 162, 206, 0.35) !important;
+  border-color: var(--xanga-hairline) !important;
 }
 html[data-theme="xanga"] body .xanga-shell .xanga-main-content [class*="rounded-sm"][class*="border-dashed"] {
   border-style: dashed !important;
@@ -425,20 +416,20 @@ html[data-theme="xanga"] body .xanga-shell .xanga-main-content [class*="rounded-
 /* Subtle (section-level) expand/collapse pair: muted hairline outline like
    the other in-content controls; chevrons keep the bright orange accent. */
 html[data-theme="xanga"] body .xanga-shell .xanga-main-content [role="group"][aria-label="Expand or collapse"] > button:not([class*="bg-btn-"]) {
-  border: 1px solid rgba(95, 162, 206, 0.35) !important;
+  border: 1px solid var(--xanga-hairline) !important;
 }
 
 /* Home theme card switcher: muted outline on the unselected modes (the
    selected one keeps its primary fill). */
 html[data-theme="xanga"] body .xanga-shell .xanga-main-content .theme-mode-group {
-  border: 1px solid rgba(95, 162, 206, 0.35) !important;
+  border: 1px solid var(--xanga-hairline) !important;
 }
 
 /* About page sticky "On this page" bar: hairline bottom rule only (Xanga's
    blanket border rule would otherwise box it in 2px orange). */
 html[data-theme="xanga"] body .xanga-shell .about-jump-bar {
   border-width: 0 0 1px 0 !important;
-  border-color: rgba(95, 162, 206, 0.35) !important;
+  border-color: var(--xanga-hairline) !important;
   background-color: rgba(26, 26, 46, 0.94) !important;
 }
 
@@ -446,7 +437,7 @@ html[data-theme="xanga"] body .xanga-shell .about-jump-bar {
    card) match the hairline card borders instead of Xanga's 2px orange. */
 html[data-theme="xanga"] body .xanga-shell .xanga-main-content [class~="border-t"]:not([class*="rounded"]) {
   border-width: 1px 0 0 0 !important;
-  border-color: rgba(95, 162, 206, 0.35) !important;
+  border-color: var(--xanga-hairline) !important;
 }
 
 /* Only clickable cards (links) light up orange on hover. Containers -
@@ -462,7 +453,7 @@ html[data-theme="xanga"] body .xanga-main-content a:is([class*="rounded-lg"], [c
    darker navy, text color unchanged (only for elements with no resting bg
    of their own). */
 html[data-theme="xanga"] body .xanga-main-content :is([class*="hover:bg-bg-primary"], [class*="hover:bg-bg-secondary"]):not([class*=" bg-bg-"]):not([class^="bg-bg-"]):hover {
-  background-color: #121a2c !important;
+  background-color: var(--xanga-hover-bg) !important;
 }
 
 /* Section headings that use the accent (e.g. Learning: "Education",

@@ -24,6 +24,10 @@
   --color-accent-hover: var(--accent-hover);
   --color-accent-orange: var(--accent-orange);
   --color-accent-orange-hover: var(--accent-orange-hover);
+  /* Orange for text: --accent-orange is a fill color and too light to read
+     as text on light backgrounds (2.6:1). Text uses this one. */
+  --color-accent-orange-text: var(--accent-orange-text);
+  --color-danger: var(--danger);
   --color-on-accent: var(--on-accent);
   --color-on-accent-orange: var(--on-accent-orange);
   /* Same "one hue per theme" tokens .gradient-btn uses (blue in light,
@@ -49,7 +53,8 @@
 /*
   v4 Preflight / cascade compatibility (visual no-op with v3):
 
-  1) Border color default is now currentcolor (was gray-200).
+  1) Border color default is now currentcolor (was gray-200); we use the
+     theme's --border so a bare `border` matches every theme.
   2) Buttons use cursor: default (was pointer).
   3) Our legacy universal margin/padding reset MUST live in @layer base.
      In v4, unlayered CSS beats @layer utilities, so an unlayered
@@ -62,7 +67,7 @@
   ::before,
   ::backdrop,
   ::file-selector-button {
-    border-color: var(--color-gray-200, currentcolor);
+    border-color: var(--border, currentcolor);
   }
 
   *,
@@ -90,6 +95,8 @@
   --accent-hover: #0d5a88; /* Darker blue for hover */
   --accent-orange: #fc7d0b; /* Bright Orange */
   --accent-orange-hover: #c85200; /* Dark Orange/Brown for hover */
+  --accent-orange-text: #b04800; /* 5.6:1 on white */
+  --danger: #c62828; /* destructive actions, 5.6:1 on white */
   /* Text/icon color to use ON TOP OF an --accent or --accent-orange
      background. --accent is dark enough here for white to read clearly;
      dark and Xanga themes use a lighter --accent, so they need dark text
@@ -108,7 +115,6 @@
   --btn-primary-from: var(--accent);
   --btn-primary-to: var(--accent-hover);
   --btn-primary-text: var(--on-accent);
-  --btn-primary-shadow-rgb: 17, 112, 170;
   --btn-secondary-bg: var(--bg-secondary);
   --btn-secondary-text: var(--text-primary);
   --btn-secondary-border: var(--border);
@@ -116,18 +122,17 @@
   --btn-secondary-hover-text: var(--on-accent);
   --border: #c8d0d9; /* Very Light Gray from palette */
   --link: #1170aa; /* Dark Blue for links */
-  --link-hover: #fc7d0b; /* Bright Orange for link hover */
+  --link-hover: var(--accent-orange-text);
   /* Chart series (Release Notes charts). Validated with the dataviz palette
      checks: CVD-separated, inside each mode's lightness band. */
   --chart-1: #fc7d0b;
   --chart-2: #1170aa;
-  
-  /* Additional palette colors available */
-  --tableau-blue-light: #5fa2ce; /* Medium Blue */
-  --tableau-blue-pale: #a3cce9; /* Very Light Blue */
-  --tableau-gray-light: #a3acb9; /* Light Gray */
-  --tableau-gray-medium: #7b848f; /* Medium Dark Gray */
-  --tableau-peach: #ffbc79; /* Light Peach */
+  /* .glass-card surface */
+  --glass-bg: rgba(255, 255, 255, 0.95);
+  --glass-border: var(--border);
+  --glass-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  --glass-hover-border: var(--accent);
+  --glass-hover-shadow: 0 16px 48px rgba(17, 112, 170, 0.12);
 }
 
 [data-theme="dark"] {
@@ -135,11 +140,14 @@
   --bg-primary: #0b1220;
   --bg-secondary: #111a2e;
   --text-primary: #e5e7eb;
-  --text-secondary: #a3acb9; /* Light Gray from palette */
+  --text-secondary: #a8b4c4;
   --accent: #5fa2ce; /* Medium Blue - lighter for dark theme */
-  --accent-hover: #1170aa; /* Dark Blue */
+  /* Hovers lighten on a dark background; also used as text (8+:1). */
+  --accent-hover: #a3cce9; /* Very Light Blue */
   --accent-orange: #fc7d0b; /* Bright Orange */
   --accent-orange-hover: #ffbc79; /* Light Peach for hover */
+  --accent-orange-text: var(--accent-orange);
+  --danger: #f87171;
   /* --accent is a light medium-blue here, so white text on it fails
      contrast - use dark text instead. */
   --on-accent: #0b1220;
@@ -149,19 +157,16 @@
   --btn-primary-from: var(--accent-orange);
   --btn-primary-to: var(--accent-orange-hover);
   --btn-primary-text: var(--on-accent-orange);
-  --btn-primary-shadow-rgb: 252, 125, 11;
   --border: #57606c; /* Dark Gray from palette */
   --link: #5fa2ce; /* Medium Blue for links */
   --link-hover: #fc7d0b; /* Bright Orange for link hover */
   --chart-1: #e8730c;
   --chart-2: #3d9be9;
-  
-  /* Additional palette colors available */
-  --tableau-blue-light: #a3cce9; /* Very Light Blue - lighter for dark theme */
-  --tableau-blue-pale: #5fa2ce; /* Medium Blue */
-  --tableau-gray-light: #7b848f; /* Medium Dark Gray */
-  --tableau-gray-medium: #a3acb9; /* Light Gray */
-  --tableau-peach: #ffbc79; /* Light Peach */
+  --glass-bg: rgba(17, 26, 46, 0.8);
+  --glass-border: rgba(95, 162, 206, 0.15);
+  --glass-shadow: none;
+  --glass-hover-border: var(--accent-orange);
+  --glass-hover-shadow: 0 16px 48px rgba(252, 125, 11, 0.25);
 }
 
 [data-theme="xanga"] {
@@ -173,6 +178,10 @@
   --text-secondary: #5fa2ce; /* Tableau Medium Blue */
   --accent: #fc7d0b; /* Tableau Bright Orange */
   --accent-hover: #ffbc79; /* Tableau Light Peach */
+  --accent-orange: #fc7d0b;
+  --accent-orange-hover: #c85200;
+  --accent-orange-text: var(--accent-orange);
+  --danger: #f87171;
   --accent-light: #ffbc79; /* Tableau Light Peach */
   --accent-navy: #1170aa; /* Tableau Dark Blue */
   --accent-navy-light: #5fa2ce; /* Tableau Medium Blue */
@@ -185,7 +194,6 @@
   --btn-primary-from: var(--accent);
   --btn-primary-to: var(--accent-hover);
   --btn-primary-text: var(--on-accent-orange);
-  --btn-primary-shadow-rgb: 252, 125, 11;
   /* Secondary buttons are solid blue in Xanga - the theme's second color -
      so they read as buttons next to the orange primary instead of as
      orange-outlined boxes. */
@@ -200,6 +208,17 @@
   --link-hover: #ffbc79; /* Tableau Light Peach */
   --chart-1: #e8730c;
   --chart-2: #3d9be9;
+  /* Muted hairline borders and hover well for content inside the shell
+     (app/xanga.css). */
+  --xanga-hairline: rgba(95, 162, 206, 0.35);
+  --xanga-hairline-hover: rgba(95, 162, 206, 0.6);
+  --xanga-hover-bg: #121a2c;
+  /* .glass-card: app/xanga.css restyles cards; these keep the base look. */
+  --glass-bg: rgba(255, 255, 255, 0.03);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-shadow: none;
+  --glass-hover-border: var(--glass-border);
+  --glass-hover-shadow: 0 16px 48px rgba(252, 125, 11, 0.18);
 }
 
 body {
@@ -221,19 +240,14 @@ html[data-theme="dark"] body {
   line-height: 1.6;
 }
 
-/* Light and dark: same nav hover (text color change, no box) */
-html[data-theme="light"] body header nav a:hover,
-html[data-theme="light"] body header nav a:focus-visible,
-html[data-theme="dark"] body header nav a:hover,
-html[data-theme="dark"] body header nav a:focus-visible {
-  background-color: transparent;
-  color: var(--accent-orange) !important;
+/* Header nav hover, every theme: orange text, no box. Specificity matches
+   Xanga's nav link color rule (app/xanga.css), and this one comes later. */
+html[data-theme] body header nav a:is(:hover, :focus-visible) {
+  background-color: transparent !important;
+  color: var(--accent-orange-text) !important;
 }
-html[data-theme="light"] body header nav a:hover *,
-html[data-theme="light"] body header nav a:focus-visible *,
-html[data-theme="dark"] body header nav a:hover *,
-html[data-theme="dark"] body header nav a:focus-visible * {
-  color: var(--accent-orange) !important;
+html[data-theme] body header nav a:is(:hover, :focus-visible) * {
+  color: var(--accent-orange-text) !important;
 }
 
 /* Utility classes. Only the side padding is set here: this rule is
@@ -272,11 +286,11 @@ html[data-theme="dark"] body header nav a:focus-visible * {
 }
 
 .source-publisher {
-  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 0.7rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--accent-orange);
+  color: var(--accent-orange-text);
 }
 
 .source-title {
@@ -371,7 +385,7 @@ html[data-theme="dark"] body header nav a:focus-visible * {
 
 .blog-outline li::before {
   content: counter(outline, decimal-leading-zero);
-  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   color: var(--accent-orange);
   font-size: 0.8rem;
   padding-top: 0.15rem;
@@ -405,11 +419,11 @@ html[data-theme="dark"] body header nav a:focus-visible * {
 }
 
 .post-nav-label {
-  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 0.75rem;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--accent-orange);
+  color: var(--accent-orange-text);
 }
 
 .post-nav-title {
@@ -441,17 +455,6 @@ html[data-theme="dark"] body header nav a:focus-visible * {
     aspect-ratio: auto;
     border-bottom: 0;
     border-left: 1px solid var(--border);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .blog-card-thumb img,
-  .post-nav-card {
-    transition: none;
-  }
-  .blog-card:hover .blog-card-thumb img,
-  .post-nav-card:hover {
-    transform: none;
   }
 }
 
@@ -506,14 +509,6 @@ html[data-theme="dark"] body header nav a:focus-visible * {
   animation-delay: 0.3s;
 }
 
-.fade-in-up-delay-3 {
-  animation-delay: 0.45s;
-}
-
-.fade-in-up-delay-4 {
-  animation-delay: 0.6s;
-}
-
 @keyframes fadeInUp {
   from {
     opacity: 0;
@@ -537,38 +532,19 @@ html[data-theme="dark"] body header nav a:focus-visible * {
   z-index: 0;
 }
 
-/* Glassmorphism Card Styles */
+/* Glassmorphism card; colors are the --glass-* tokens of each theme. */
 .glass-card {
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--glass-bg);
   backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-[data-theme="light"] .glass-card {
-  background: rgba(255, 255, 255, 0.95);
-  border: 1px solid var(--border);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-}
-
-[data-theme="dark"] .glass-card {
-  background: rgba(17, 26, 46, 0.8);
-  border: 1px solid rgba(95, 162, 206, 0.15);
 }
 
 .glass-card:hover {
   transform: translateY(-6px);
-  box-shadow: 0 16px 48px rgba(252, 125, 11, 0.18);
-}
-
-[data-theme="light"] .glass-card:hover {
-  border-color: var(--accent);
-  box-shadow: 0 16px 48px rgba(17, 112, 170, 0.12);
-}
-
-[data-theme="dark"] .glass-card:hover {
-  border-color: var(--accent-orange);
-  box-shadow: 0 16px 48px rgba(252, 125, 11, 0.25);
+  border-color: var(--glass-hover-border);
+  box-shadow: var(--glass-hover-shadow);
 }
 
 /* Gradient Button Style. All solid CTA buttons share this one style so they
@@ -594,7 +570,7 @@ html[data-theme="dark"] body header nav a:focus-visible * {
   font-weight: 600;
   cursor: pointer;
   transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 4px 20px rgba(var(--btn-primary-shadow-rgb), 0.4);
+  box-shadow: 0 4px 20px color-mix(in srgb, var(--btn-primary-from) 40%, transparent);
   text-decoration: none;
 }
 
@@ -603,12 +579,12 @@ html[data-theme="dark"] body header nav a:focus-visible * {
 .gradient-btn.gradient-btn-compact {
   padding: 8px 16px;
   font-size: 0.875rem;
-  box-shadow: 0 2px 12px rgba(var(--btn-primary-shadow-rgb), 0.3);
+  box-shadow: 0 2px 12px color-mix(in srgb, var(--btn-primary-from) 30%, transparent);
 }
 
 .gradient-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 30px rgba(var(--btn-primary-shadow-rgb), 0.5);
+  box-shadow: 0 8px 30px color-mix(in srgb, var(--btn-primary-from) 50%, transparent);
 }
 
 /* Glow Effect */
@@ -621,29 +597,6 @@ html[data-theme="dark"] body header nav a:focus-visible * {
   filter: drop-shadow(0 0 30px rgba(252, 125, 11, 0.6));
 }
 
-.glow-blue {
-  filter: drop-shadow(0 0 20px rgba(17, 112, 170, 0.4));
-  transition: filter 0.3s ease;
-}
-
-.glow-blue:hover {
-  filter: drop-shadow(0 0 30px rgba(95, 162, 206, 0.6));
-}
-
-/* Pulse Animation */
-.pulse {
-  animation: pulse 2s ease-in-out infinite;
-}
-
-@keyframes pulse {
-  0%, 100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.7;
-  }
-}
-
 /* Pulse on the header theme toggle, triggered from the home page's theme
    card ("Show me" / first pick) so visitors learn where the toggle lives. */
 @keyframes theme-toggle-pulse {
@@ -654,12 +607,6 @@ html[data-theme="dark"] body header nav a:focus-visible * {
 .theme-toggle-highlight {
   animation: theme-toggle-pulse 0.8s ease-out 3;
   border-radius: 0.375rem;
-}
-@media (prefers-reduced-motion: reduce) {
-  .theme-toggle-highlight {
-    animation: none;
-    box-shadow: 0 0 0 3px rgba(252, 125, 11, 0.85);
-  }
 }
 
 /* Feature Icon Bounce */
@@ -684,59 +631,6 @@ html[data-theme="dark"] body header nav a:focus-visible * {
   margin: 3rem 0;
 }
 
-/* Improved Typography for Readability */
-.prose-readable {
-  line-height: 1.8;
-  letter-spacing: 0.01em;
-}
-
-.prose-readable p {
-  margin-bottom: 1.5em;
-}
-
-/* Section Spacing */
-.section-spacing {
-  margin-bottom: 4rem;
-}
-
-.section-spacing-sm {
-  margin-bottom: 2.5rem;
-}
-
-/* Enhanced Text Contrast for Dark Mode */
-[data-theme="dark"] .text-text-secondary {
-  color: #a8b4c4 !important;
-}
-
-/* Same escape hatch as Xanga above: elements that keep a permanent
-   text-text-secondary class but switch their own background to --accent or
-   --accent-orange on hover/focus (e.g. inactive mobile-nav links) need this
-   dark-mode contrast override to step aside once that happens, or the text
-   stays a light blue-gray on top of a bright orange hover background. */
-[data-theme="dark"] [class*="hover:bg-accent-orange"]:hover,
-[data-theme="dark"] [class*="hover:bg-accent-orange"]:focus-visible {
-  color: var(--on-accent-orange) !important;
-}
-[data-theme="dark"] [class*="hover:bg-accent"]:not([class*="hover:bg-accent-orange"]):hover,
-[data-theme="dark"] [class*="hover:bg-accent"]:not([class*="hover:bg-accent-orange"]):focus-visible {
-  color: var(--on-accent) !important;
-}
-
-/* Subtle Section Background */
-.section-highlight {
-  position: relative;
-  padding: 2rem;
-  border-radius: 1rem;
-}
-
-[data-theme="dark"] .section-highlight {
-  background: linear-gradient(135deg, rgba(17, 112, 170, 0.05), rgba(252, 125, 11, 0.03));
-}
-
-[data-theme="light"] .section-highlight {
-  background: linear-gradient(135deg, rgba(17, 112, 170, 0.03), rgba(252, 125, 11, 0.02));
-}
-
 /* Typewriter cursor effect */
 .typewriter-cursor::after {
   content: '|';
@@ -750,5 +644,35 @@ html[data-theme="dark"] body header nav a:focus-visible * {
   }
   50% {
     opacity: 0;
+  }
+}
+
+/* Reduced motion: every animation and hover movement above stops, and each
+   element shows its end state (entrances fully visible, no lift). Component
+   utilities use Tailwind's motion-reduce: variant instead. */
+@media (prefers-reduced-motion: reduce) {
+  .fade-in-up {
+    animation: none;
+    opacity: 1;
+  }
+  .gradient-text,
+  .float-animation,
+  .icon-bounce:hover,
+  .typewriter-cursor::after {
+    animation: none;
+  }
+  .glass-card:hover,
+  .gradient-btn:hover,
+  .post-nav-card:hover,
+  .blog-card:hover .blog-card-thumb img {
+    transform: none;
+  }
+  .blog-card-thumb img,
+  .post-nav-card {
+    transition: none;
+  }
+  .theme-toggle-highlight {
+    animation: none;
+    box-shadow: 0 0 0 3px rgba(252, 125, 11, 0.85);
   }
 }
