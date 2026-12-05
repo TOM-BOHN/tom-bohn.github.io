@@ -4,7 +4,7 @@ import { FaGithub, FaMedium } from 'react-icons/fa'
 import mediumHomepage from '@/data/medium-homepage.json'
 import featuredRepos from '@/data/featured-repos.json'
 import { getBlogPosts } from '@/lib/blog'
-import { splitTitle } from '@/lib/blogModel'
+import { blogPostPath, splitTitle } from '@/lib/blogModel'
 import { navItems } from '@/lib/nav'
 import { getProjectPages } from '@/lib/projectPages'
 import { SITE, pageMetadata } from '@/lib/site'
@@ -32,7 +32,7 @@ export default function Home() {
   const articles: LabeledItem[] = (mediumHomepage.featuredArticles ?? []).map((article) => {
     const post = postsBySlug.get(article.slug)
     const { title, subtitle } = splitTitle(article.title)
-    return { href: post ? `/blog/${article.slug}/` : article.url, label: title, body: subtitle ?? post?.subtitle }
+    return { href: post ? blogPostPath(article.slug) : article.url, label: title, body: subtitle ?? post?.subtitle }
   })
   const mediumProfileUrl = mediumHomepage.profileUrl || SITE.mediumUrl
   // Featured repos link to their project write-up when one exists, the same way.

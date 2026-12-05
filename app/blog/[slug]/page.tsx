@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { getBlogPost, getBlogPosts } from '@/lib/blog'
-import { fullPostTitle, relatedPosts, type BlogPost } from '@/lib/blogModel'
+import { blogPostPath, fullPostTitle, relatedPosts, type BlogPost } from '@/lib/blogModel'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { FaMedium } from 'react-icons/fa'
@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   return pageMetadata({
     title: fullPostTitle(post),
     description: post.excerpt,
-    path: `/blog/${post.slug}/`,
+    path: blogPostPath(post.slug),
     type: 'article',
     publishedTime: post.date,
     tags: post.tags,
@@ -54,7 +54,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 function PostNavCard({ label, post }: { label: string; post: Pick<BlogPost, 'slug' | 'title'> }) {
   return (
     <Link
-      href={`/blog/${post.slug}/`}
+      href={blogPostPath(post.slug)}
       className={`post-nav-card flex flex-col gap-[0.35rem] rounded-xl border border-border bg-bg-secondary px-5 py-4 hover:border-accent motion-safe:transition motion-safe:duration-200 motion-safe:hover:-translate-y-0.5 ${focusRingClass}`}
     >
       <span className={`${eyebrowClass} text-accent-orange-text`}>{label}</span>
@@ -89,8 +89,8 @@ export default async function BlogPostPage({ params }: { params: Params }) {
           headline: fullPostTitle(post),
           description: post.excerpt,
           datePublished: post.date,
-          url: absoluteUrl(`/blog/${post.slug}/`),
-          mainEntityOfPage: absoluteUrl(`/blog/${post.slug}/`),
+          url: absoluteUrl(blogPostPath(post.slug)),
+          mainEntityOfPage: absoluteUrl(blogPostPath(post.slug)),
           ...(post.heroImage ? { image: absoluteUrl(post.heroImage) } : {}),
           keywords: post.tags.join(', '),
           author: PERSON_JSON_LD,
@@ -178,7 +178,7 @@ export default async function BlogPostPage({ params }: { params: Params }) {
                 <TitledCard id="related-posts" title="On similar topics">
                   <RelatedLinkList
                     links={related.map((other) => ({
-                      href: `/blog/${other.slug}/`,
+                      href: blogPostPath(other.slug),
                       label: other.title,
                       meta: other.tags.filter((tag) => post.tags.includes(tag)).join(' · '),
                     }))}

@@ -33,6 +33,13 @@ export interface BlogPost {
  * "Short name: longer description" → { title: 'Short name', subtitle: 'Longer description' }
  * (the inverse of fullPostTitle). A title with no colon has no subtitle.
  */
+/**
+ * The on-site path of a post: the one place post URLs are built. Slugs are
+ * kebab-case file names, so encoding changes nothing today, but it keeps any
+ * other character in a file name from changing what the link points to.
+ */
+export const blogPostPath = (slug: string) => `/blog/${encodeURIComponent(slug)}/`
+
 export function splitTitle(raw: string): { title: string; subtitle?: string } {
   const at = raw.indexOf(TITLE_SEPARATOR)
   if (at <= 0) return { title: raw }
