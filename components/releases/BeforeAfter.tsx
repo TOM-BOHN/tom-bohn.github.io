@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import type { ReleaseScreenshot } from '@/lib/releaseModel'
+import { THUMB_SIZE, type ReleaseScreenshot } from '@/lib/releaseModel'
 import { plural } from '@/lib/format'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { CardSection } from './CardSection'
@@ -9,7 +9,9 @@ import { eyebrowClass } from '@/components/ui/textStyles'
 
 const percent = (share: number) => `${Math.max(1, Math.round(share * 100))}%`
 
-const FRAME = 'aspect-[8/5] w-full rounded-md border border-border'
+const FRAME = 'w-full rounded-md border border-border'
+/** Both frames keep the thumbnails' shape, so a missing Before lines up with its After. */
+const FRAME_STYLE = { aspectRatio: `${THUMB_SIZE.width} / ${THUMB_SIZE.height}` }
 const CAPTION = `mt-1 ${eyebrowClass} text-text-secondary`
 
 function Shot({ src, label, caption }: { src: string | null; label: string; caption: string }) {
@@ -20,14 +22,15 @@ function Shot({ src, label, caption }: { src: string | null; label: string; capt
         <img
           src={src}
           alt={`${label}, ${caption.toLowerCase()} this release`}
-          width={640}
-          height={400}
+          width={THUMB_SIZE.width}
+          height={THUMB_SIZE.height}
           loading="lazy"
           decoding="async"
           className={`${FRAME} bg-bg-primary object-cover object-top`}
+          style={FRAME_STYLE}
         />
       ) : (
-        <div className={`${FRAME} flex items-center justify-center border-dashed text-xs text-text-secondary`}>
+        <div className={`${FRAME} flex items-center justify-center border-dashed text-xs text-text-secondary`} style={FRAME_STYLE}>
           Didn&apos;t exist yet
         </div>
       )}

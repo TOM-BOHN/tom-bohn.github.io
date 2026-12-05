@@ -44,11 +44,15 @@ const { git } = require('../_shared/sh')
 const { exportFor } = require('../_shared/static-export')
 const { VIEWPORTS, launchBrowser, captureShots } = require('../_shared/capture')
 const { changedShare } = require('../_shared/pixel-diff')
-const { RELEASES_FILE, VISUAL_FILE, readOverrides, round3, mean } = require('./shared')
+const { VOCAB, RELEASES_FILE, VISUAL_FILE, readOverrides, round3, mean, shortSha, thumbFile } = require('./shared')
 
 const CACHE_DIR = path.join(__dirname, '.cache/shots')
 const BUILD_CACHE = path.join(__dirname, '.cache/builds')
 const THUMB_DIR = fromRoot('public/images/releases')
+
+/** Cached full-size capture of one shot at one viewport, and whether a shot has both widths. */
+const png = (commit, id, viewportId) => path.join(CACHE_DIR, commit, `${id}-${viewportId}.png`)
+const has = (commit, id) => VIEWPORTS.every((v) => fs.existsSync(png(commit, id, v.id)))
 
 /** Pages compared at every release. A page that didn't exist yet captures the 404 page. */
 const PAGES = [
@@ -58,7 +62,11 @@ const PAGES = [
   { path: '/projects/', slug: 'projects', label: 'Projects' },
   { path: '/hub/', slug: 'hub', label: 'Hub' },
 ]
-/** A page shows before/after images only when at least this share of it changed (mean of both widths). */
+/**
+ * A page shows before/after images only when at least this share of it
+ * changed (mean of both widths). Not written to visual.json: `show` on each
+ * shot already applies it.
+ */
 const MIN_PAGE_CHANGE = 0.05
 
 // ---------------------------------------------------------------------------
@@ -158,7 +166,7 @@ async function capture(browser, out, commit, shots) {
   const dir = path.join(CACHE_DIR, commit)
   fs.mkdirSync(dir, { recursive: true })
   const meta = readMeta(commit)
-  await captureShots(browser, out, shots, { fileFor: (shot, viewport) => path.join(dir, `${shot.id}-${viewport.id}.png`) })
+  await captureShots(browser, out, shots, { fileFor: (shot, viewport) => png(commit, shot.id, viewport.id) })
   for (const shot of shots) meta.shots[shot.id] = { path: shot.path, theme: shot.theme, exists: existsIn(out, shot.path) }
   writeJson(metaFile(commit), meta)
 }
@@ -167,14 +175,17 @@ async function capture(browser, out, commit, shots) {
 // Diff and thumbnails
 // ---------------------------------------------------------------------------
 
+/** The card thumbnail: the top of the desktop capture (one viewport), scaled to the card's size. */
+const DESKTOP = VIEWPORTS.find((v) => v.id === 'desktop')
+
 async function thumbnail(commit, slug) {
-  const dir = path.join(THUMB_DIR, commit.slice(0, 7))
-  fs.mkdirSync(dir, { recursive: true })
-  await sharp(path.join(CACHE_DIR, commit, `${slug}-desktop.png`))
-    .extract({ left: 0, top: 0, width: 1280, height: 800 })
-    .resize(640, 400)
+  const file = thumbFile(commit, slug)
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  await sharp(png(commit, slug, DESKTOP.id))
+    .extract({ left: 0, top: 0, width: DESKTOP.width, height: DESKTOP.height })
+    .resize(VOCAB.thumbnail.width, VOCAB.thumbnail.height)
     .webp({ quality: 70 })
-    .toFile(path.join(dir, `${slug}.webp`))
+    .toFile(file)
 }
 
 // ---------------------------------------------------------------------------
@@ -216,10 +227,10 @@ async function main() {
             flag('--all') ||
             meta.shots[s.id]?.path !== s.path ||
             meta.shots[s.id]?.theme !== s.theme ||
-            !VIEWPORTS.every((v) => fs.existsSync(path.join(CACHE_DIR, r.commit, `${s.id}-${v.id}.png`))),
+            !has(r.commit, s.id),
         )
         if (missing.length === 0) continue
-        console.log(`\n${r.id}  ${r.title}  (${r.commit.slice(0, 7)}): ${missing.length} shot(s)`)
+        console.log(`\n${r.id}  ${r.title}  (${shortSha(r.commit)}): ${missing.length} shot(s)`)
         try {
           const out = exportFor(r.commit, { dest: path.join(BUILD_CACHE, r.commit), rebuild: flag('--rebuild'), keep: flag('--keep') })
           console.log('    capturing…')
@@ -233,26 +244,26 @@ async function main() {
     }
   }
 
-  // Compare each release with the one before, shot by shot.
+  // Compare each release with the one before, shot by shot. The first
+  // release (the launch) has nothing before it: every page it captured is new,
+  // so its card shows the whole set (and it gets no visual score).
   const visual = { pages: PAGES.map(({ path: p, slug, label }) => ({ path: p, slug, label })), diffs: {} }
-  const png = (commit, id, v) => path.join(CACHE_DIR, commit, `${id}-${v}.png`)
-  const has = (commit, id) => VIEWPORTS.every((v) => fs.existsSync(png(commit, id, v.id)))
-  for (let i = 1; i < releases.length; i++) {
-    const [before, after] = [releases[i - 1], releases[i]]
-    const [metaBefore, metaAfter] = [readMeta(before.commit), readMeta(after.commit)]
+  for (let i = 0; i < releases.length; i++) {
+    const [before, after] = [releases[i - 1] ?? null, releases[i]]
+    const [metaBefore, metaAfter] = [before && readMeta(before.commit), readMeta(after.commit)]
     // No usable "before" capture at all (e.g. that commit doesn't build): no comparison.
-    if (!PAGES.every((p) => has(before.commit, p.slug) && has(after.commit, p.slug))) continue
+    if (before && !PAGES.every((p) => has(before.commit, p.slug) && has(after.commit, p.slug))) continue
     const pages = {}
     const shots = []
     for (const shot of shotsFor(after, samples, toggles)) {
       const a = metaAfter.shots[shot.id]
       if (!a?.exists || !has(after.commit, shot.id)) continue
-      const b = metaBefore.shots[shot.id]
+      const b = metaBefore?.shots[shot.id]
       const isNew = !b?.exists || !has(before.commit, shot.id)
       const widths = {}
       if (!isNew)
         for (const v of VIEWPORTS) widths[v.id] = round3(await changedShare(png(before.commit, shot.id, v.id), png(after.commit, shot.id, v.id)))
-      if (shot.kind === 'page') pages[a.path] = widths
+      if (shot.kind === 'page' && before) pages[a.path] = widths
       const change = isNew ? 1 : round3(mean(Object.values(widths)))
       shots.push({
         id: shot.id,
@@ -262,20 +273,11 @@ async function main() {
         change,
         ...(isNew ? { new: true } : {}),
         // Shown on the card when the page is new, a featured toggle, or changed by MIN_PAGE_CHANGE or more.
-        show: after.tier !== 'upkeep' && (isNew || shot.featured || change >= MIN_PAGE_CHANGE),
+        show: !before || (after.tier !== 'upkeep' && (isNew || shot.featured || change >= MIN_PAGE_CHANGE)),
       })
     }
-    visual.diffs[after.commit] = { before: before.commit, pages, shots }
+    if (before || shots.length) visual.diffs[after.commit] = { before: before?.commit ?? null, pages, shots }
   }
-
-  // The first release (the launch) has nothing before it: every page it
-  // captured is new, so its card shows the whole set (no visual score).
-  const first = releases[0]
-  const firstMeta = readMeta(first.commit)
-  const launchShots = shotsFor(first, samples, toggles)
-    .filter((shot) => firstMeta.shots[shot.id]?.exists && has(first.commit, shot.id))
-    .map((shot) => ({ id: shot.id, label: shot.label, kind: shot.kind, path: firstMeta.shots[shot.id].path, change: 1, new: true, show: true }))
-  if (launchShots.length) visual.diffs[first.commit] = { before: null, pages: {}, shots: launchShots }
 
   // Thumbnails for exactly the shots shown; the folder is rebuilt each run.
   fs.rmSync(THUMB_DIR, { recursive: true, force: true })
@@ -289,8 +291,7 @@ async function main() {
         await thumbnail(c, shot.id)
       }
     }
-  visual.minPageChange = MIN_PAGE_CHANGE
-  visual.thumbnails = [...new Set([...thumbs].map((k) => k.slice(0, 7)))].sort()
+  visual.thumbnails = [...new Set([...thumbs].map(shortSha))].sort()
 
   writeJson(VISUAL_FILE, visual)
   console.log(`\nWrote ${path.relative(fromRoot(), VISUAL_FILE)} (${Object.keys(visual.diffs).length} comparisons, ${thumbs.size} thumbnails)`)
