@@ -65,8 +65,8 @@ Rows that a theme absorbs say so in the phase column (for example `R2a·T5`).
 | P1-03 | `components/ThemeProvider.tsx:22-41` | Conv | Direct localStorage; no-op `setTheme` before mount | `useLocalStorageChoice` | S | med | R2c·T11 · fixed (#219) |
 | P1-04 | `components/v2me/V2MeSection.tsx:25-60` | Reuse | Second copy of CollapsiblePanel | `bodyOverflow` option, thin wrapper | M | med | R2a·T6 · fixed (#215) |
 | P1-05 | `components/v2me/LearnMoreSection.tsx:12-23,56-86` | Reuse | Hand-rolled ▼/▶ accordion, fixed id, no ring, hand `<a>` | CollapsiblePanel + SmartLink | S | low | R8a · links fixed (#213); accordion R8a |
-| P1-06 | `components/home/ThemeModeCard.tsx:57-89` | Reuse | Hand-rolled segmented control (see P3-05) | — | — | — | R4 (P3-05) |
-| P1-07 | `app/page.tsx:67-79`, `app/about/page.tsx:50-59` | Reuse | Hero copied (see P3-09) | — | — | — | R4 (P3-09) |
+| P1-06 | `components/home/ThemeModeCard.tsx:57-89` | Reuse | Hand-rolled segmented control (see P3-05) | — | — | — | R4 (P3-05) · fixed (#222) |
+| P1-07 | `app/page.tsx:67-79`, `app/about/page.tsx:50-59` | Reuse | Hero copied (see P3-09) | — | — | — | R4 (P3-09) · fixed (#222) |
 | P1-08 | Header:102,154,296; CollapsiblePanel:57; BackToTop:33; ThemeModeCard:79; V2MeSection:39 | DRY | Focus-ring literal retyped | T2 | S | low | R2a·T2 · fixed (#213) |
 | P1-09 | Releases:150, Projects:166, BlogIndex:73, Links:82 | DRY | NoMatches 4× | T5 | S | low | R2a·T5 · fixed (#215) |
 | P1-10 | `components/ui/ListFilter.tsx:4` | SoC | ui imports `blog/TagChip` | T1 | S | low | R2a·T1 · fixed (#213) |
@@ -120,32 +120,32 @@ Rows that a theme absorbs say so in the phase column (for example `R2a·T5`).
 | id | file:line | standard | problem | fix | size | risk | phase |
 |---|---|---|---|---|---|---|---|
 | P3-01 | `components/about/AboutJumpBar.tsx:37` ✓ | SoC | Shared jump bar lives in `about/` | T1 | S | low | R2a·T1 · fixed (#213) |
-| P3-02 | `app/page.tsx:24-28,185-186`, `about/page.tsx:286-289` | DRY | `OPEN_PAGES` repeats nav `explore`; VIP page names hardcoded | `blurb` on `NavItem`; derive both from `NAV_SECTIONS` | S | low | R4 |
-| P3-03 | `about/page.tsx:27-36,161-259,286-323`, `aboutContent.tsx:53-66`, `app/page.tsx:165-173`, `WorkCard.tsx:37-44` | DRY | `StackItem` ≈ `EmojiList`; arrow-bullet row 3×; six About lists written out as JSX (hypothesis, partly ✓) | `components/ui/LabeledList` (`marker`, `{label, body}`), fed by ReactNode arrays (about −60–80 lines); arrow `aria-hidden` (P3U-09) | M | low | R4 |
-| P3-04 | `app/page.tsx:157,180,214`, `ThemeModeCard:22`, `DiscoModeCard:36`, `WorkCard:28` | Reuse | `glass-card … border-l-4` frame 5× | `AccentCard` (`tone`, `wide`) | S | low | R4 |
-| P3-05 | `components/home/ThemeModeCard.tsx:57-88` | Reuse | Hand-rolled radiogroup with no arrow keys (P3U-07, P1-06) | Build on `SegmentedControl` (add `variant`, icon labels) | M | med (Xanga `.theme-mode-group`) | R4 |
-| P3-06 | `DiscoModeCard:51-57`, `ThemeModeCard:42-48` | DRY | "Show me" button 2×; no ring, about 20px (P3U-06) | `ShowMeButton` with `textButtonClass` (T2) | S | low | R4 |
+| P3-02 | `app/page.tsx:24-28,185-186`, `about/page.tsx:286-289` | DRY | `OPEN_PAGES` repeats nav `explore`; VIP page names hardcoded | `blurb` on `NavItem`; derive both from `NAV_SECTIONS` | S | low | R4 · fixed (#222) |
+| P3-03 | `about/page.tsx:27-36,161-259,286-323`, `aboutContent.tsx:53-66`, `app/page.tsx:165-173`, `WorkCard.tsx:37-44` | DRY | `StackItem` ≈ `EmojiList`; arrow-bullet row 3×; six About lists written out as JSX (hypothesis, partly ✓) | `components/ui/LabeledList` (`marker`, `{label, body}`), fed by ReactNode arrays (about −60–80 lines); arrow `aria-hidden` (P3U-09) | M | low | R4 · fixed (#222) |
+| P3-04 | `app/page.tsx:157,180,214`, `ThemeModeCard:22`, `DiscoModeCard:36`, `WorkCard:28` | Reuse | `glass-card … border-l-4` frame 5× | `AccentCard` (`tone`, `wide`) | S | low | R4 · fixed (#222) |
+| P3-05 | `components/home/ThemeModeCard.tsx:57-88` | Reuse | Hand-rolled radiogroup with no arrow keys (P3U-07, P1-06) | Build on `SegmentedControl` (add `variant`, icon labels) | M | med (Xanga `.theme-mode-group`) | R4 · fixed (#222) |
+| P3-06 | `DiscoModeCard:51-57`, `ThemeModeCard:42-48` | DRY | "Show me" button 2×; no ring, about 20px (P3U-06) | `ShowMeButton` with `textButtonClass` (T2) | S | low | R4 · fixed (#222) |
 | P3-07 | WorkCard:54, ContactCard:31, BlogIndex:145 | DRY | `textLinkClass` retyped | T3 | S | low | R2a·T3 · fixed (#213) |
 | P3-08 | aboutContent:8, AboutJumpBar:7, WorkCard:40, CertificationGroup:49, LearnMoreSection:60,71,82 | DRY | Inline link style about 6×; two `LINK_CLASS` constants | T3 | S | low | R2a·T3 · fixed (#213) |
-| P3-09 | `app/page.tsx:66-110`, `about/page.tsx:50-59` | Reuse | Hero copied; name hardcoded | `ProfileHero` with `SITE.name` (Home only, once About uses PageHeader, P3U-01) | S | low | R4 |
-| P3-10 | `app/page.tsx:64-113` | Conv | Broken indentation and trailing whitespace | Re-indent by hand | S | low | R4 |
-| P3-11 | `app/page.tsx:34-41` | SoC | Third `splitTitle` copy | Import from `blogModel` (T9) | S | low | R4 |
+| P3-09 | `app/page.tsx:66-110`, `about/page.tsx:50-59` | Reuse | Hero copied; name hardcoded | `ProfileHero` with `SITE.name` (Home only, once About uses PageHeader, P3U-01) | S | low | R4 · fixed (#222) |
+| P3-10 | `app/page.tsx:64-113` | Conv | Broken indentation and trailing whitespace | Re-indent by hand | S | low | R4 · fixed (#222) |
+| P3-11 | `app/page.tsx:34-41` | SoC | Third `splitTitle` copy | Import from `blogModel` (T9) | S | low | R4 · fixed (#222) |
 | P3-12 | `ThemeModeCard.tsx:5` | SoC | Imports theme data from Header | T11 | S | low | R2c·T11 · fixed (#219) |
 | P3-13 | `components/RoleTypewriter.tsx:10-16` | SoC | Roles list in the component | Leave it | — | — | deferred: bio copy stays in code |
-| P3U-01 | `app/about/page.tsx:50-58` | UX-nav | About has no PageHeader; its first screen looks like Home | `<PageHeader title="ABOUT">` with an intro per the rubric | M | med (sticky photo and jump-bar offsets) | R4 |
+| P3U-01 | `app/about/page.tsx:50-58` | UX-nav | About has no PageHeader; its first screen looks like Home | `<PageHeader title="ABOUT">` with an intro per the rubric | M | med (sticky photo and jump-bar offsets) | R4 · fixed (#222) |
 | P3U-02 | `AboutJumpBar.tsx:7,105-124` | UX-layout | about 20px links; label hidden on phones | `py-2` in `ui/JumpBar` (T1) | S | med | R2a·T1 · fixed (#213) |
-| P3U-03 | `app/page.tsx:95,195`, `about/page.tsx:335,354` | UX-1 | "Request VIP Access", "Contact Me" (Title Case, and a different word from "Get in touch") | "Request VIP access", "Get in touch" | S | low | R4 |
+| P3U-03 | `app/page.tsx:95,195`, `about/page.tsx:335,354` | UX-1 | "Request VIP Access", "Contact Me" (Title Case, and a different word from "Get in touch") | "Request VIP access", "Get in touch" | S | low | R4 · fixed (#222) |
 | P3U-04 | (= P3-07, plus WorkCard `uppercase`) | | | | | | R2a·T3 · fixed (#213) |
 | P3U-05 | (= P3-08) | | | | | | R2a·T3 · fixed (#213) |
-| P3U-06 | (= P3-06) | | | | | | R4 |
-| P3U-07 | (= P3-05) | | | | | | R4 |
+| P3U-06 | (= P3-06) | | | | | | R4 · fixed (#222) |
+| P3U-07 | (= P3-05) | | | | | | R4 · fixed (#222) |
 | P3U-08 | `CopyEmailButton.tsx:19` | UX-a11y | No ring | T2 (ring in the base) | S | low | R2a·T2 · fixed (#213) |
-| P3U-09 | `app/page.tsx:166` | UX-a11y | "→" bullet is read aloud | P3-03 `LabeledList` | S | low | R4 |
-| P3U-10 | WorkCard:29, IconHeading default, ContactCard:26 | UX-1 | Card titles in 3 sizes; Contact h2 is the size of the h1 | One IconHeading size; heading scale (P1U-15) | S | med | R4 |
-| P3U-11 ✓ | `about/page.tsx:71,123` | Less | `prose prose-lg` does nothing (typography plugin not installed) | Remove | S | low | R4 |
+| P3U-09 | `app/page.tsx:166` | UX-a11y | "→" bullet is read aloud | P3-03 `LabeledList` | S | low | R4 · fixed (#222) |
+| P3U-10 | WorkCard:29, IconHeading default, ContactCard:26 | UX-1 | Card titles in 3 sizes; Contact h2 is the size of the h1 | One IconHeading size; heading scale (P1U-15) | S | med | R4 · fixed (#222) |
+| P3U-11 ✓ | `about/page.tsx:71,123` | Less | `prose prose-lg` does nothing (typography plugin not installed) | Remove | S | low | R4 · fixed (#222) |
 | P3U-12 | `about/page.tsx:66` | DRY | Sticky top calc | T12 | S | low | R2a·T12 · fixed (#213) |
-| P3U-13 | `app/page.tsx:66-69` | Reuse | RoleTypewriter line hand-built | P3-09 | S | low | R4 |
-| P3U-14 | `about/page.tsx:39-44` | UX-1 | Title Case jump labels | Sentence case | S | low | R4 |
+| P3U-13 | `app/page.tsx:66-69` | Reuse | RoleTypewriter line hand-built | P3-09 | S | low | R4 · fixed (#222) |
+| P3U-14 | `about/page.tsx:39-44` | UX-1 | Title Case jump labels | Sentence case | S | low | R4 · fixed (#222) |
 
 ### P4 Blog (code + UX)
 

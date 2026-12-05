@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { RoleTypewriter } from '@/components/RoleTypewriter'
+import { RoleLine } from '@/components/RoleTypewriter'
 import { chevronTitleClass } from '@/components/ui/textStyles'
 
 interface PageHeaderProps {
@@ -8,8 +8,6 @@ interface PageHeaderProps {
   actions?: ReactNode
   /** Extra bottom margin; content pages use mb-12, hub-style pages use mb-8. */
   spacing?: 'default' | 'compact'
-  /** When false, skip the monospace RoleTypewriter line (rare). */
-  showRoleTypewriter?: boolean
   /**
    * Render the ⟩ TITLE as a non-heading label. Use on detail pages (a blog
    * post, a project) whose own title should be the page's single <h1>.
@@ -27,7 +25,6 @@ export function PageHeader({
   description,
   actions,
   spacing = 'default',
-  showRoleTypewriter = true,
   titleAsLabel = false,
   children,
 }: PageHeaderProps) {
@@ -36,11 +33,7 @@ export function PageHeader({
 
   return (
     <div className={`${marginClass} fade-in-up`}>
-      {showRoleTypewriter && (
-        <p className="text-sm text-accent mb-4 font-mono typewriter-cursor">
-          <RoleTypewriter />
-        </p>
-      )}
+      <RoleLine />
       {/* Wraps on phones so long titles and their actions never collide. */}
       <div className={`flex flex-wrap items-center gap-3 ${actions ? 'justify-between mb-3' : 'mb-4'}`}>
         <TitleTag className={chevronTitleClass}>
