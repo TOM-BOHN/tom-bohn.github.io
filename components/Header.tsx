@@ -4,7 +4,7 @@ import { useCallback, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useTheme } from './ThemeProvider'
-import { useXangaLayoutOptional } from '@/components/xanga/XangaLayoutContext'
+import { sidebarState, useXangaLayoutOptional } from '@/components/xanga/XangaLayoutContext'
 import { focusRingClass } from '@/components/ui/buttonStyles'
 import { StarControls } from '@/components/starfield/StarControls'
 import { ThemeMenu } from '@/components/header/ThemeMenu'
@@ -27,7 +27,7 @@ export function Header() {
   // centered content shell, whose width depends on the sidebar (see
   // globals.css). Undefined outside Xanga, so the attribute isn't rendered.
   const xangaSidebar =
-    theme === 'xanga' && xangaLayout ? (xangaLayout.collapsed ? 'collapsed' : 'expanded') : undefined
+    theme === 'xanga' && xangaLayout ? sidebarState(xangaLayout.collapsed) : undefined
 
   // Close the mobile menu whenever the route changes (e.g. after tapping a link).
   // Adjusting state during render avoids an extra effect-driven re-render.

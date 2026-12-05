@@ -2,21 +2,26 @@
 
 import { SmartLink } from '@/components/ui/SmartLink'
 import { formatTimestamp } from '@/lib/dates'
-import { loadPodcasts, toSafeHttpUrl, type ShowStatus } from '@/lib/podcasts'
+import { loadPodcasts, type ShowStatus } from '@/lib/podcasts'
 import { useFetched } from '@/lib/useFetched'
-import { APPLET_LABEL_CLASS, APPLET_LINK_CLASS, APPLET_NOTE_CLASS } from './appletStyles'
+import {
+  APPLET_LABEL_CLASS,
+  APPLET_LINK_CLASS,
+  APPLET_NOTE_CLASS,
+  APPLET_TEXT_CLASS,
+  couldNotLoad,
+} from './appletStyles'
 
 /** One show: its name, then its latest episode (linked when there's a safe link) and date. */
-function ShowRow({ show, latest, failed }: ShowStatus) {
+function ShowRow({ show, latest, link, failed }: ShowStatus) {
   const title = latest?.title ?? 'Latest episode'
-  const link = latest ? latest.link : toSafeHttpUrl(show.siteUrl)
   const date = formatTimestamp(latest?.pubDate)
   return (
     <div className="space-y-1">
       <p className={APPLET_LABEL_CLASS}>{show.name}</p>
-      <p className="text-sm text-text-secondary">
+      <p className={APPLET_TEXT_CLASS}>
         {failed ? (
-          'Couldn’t load the latest episode.'
+          couldNotLoad('the latest episode')
         ) : (
           <>
             {link ? (
@@ -40,8 +45,8 @@ export function NowListeningApplet() {
 
   if (!data) {
     return (
-      <p className="text-sm text-text-secondary">
-        {failed ? 'Couldn’t load podcasts right now.' : 'Loading latest episodes…'}
+      <p role="status" className={APPLET_TEXT_CLASS}>
+        {failed ? couldNotLoad('podcasts') : 'Loading latest episodes…'}
       </p>
     )
   }

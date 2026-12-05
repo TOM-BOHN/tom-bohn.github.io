@@ -332,7 +332,7 @@ localStorage 'starfield' ──useStoredJson──▶ useStarfield ──▶ Sta
   `role="status"` region beside ✨ (always mounted, so the change is
   announced even with the popover closed) says "Disco mode on." (no emoji, which
   screen readers read aloud) when a slider change starts it, and the popover shows a "🪩 Disco mode" badge.
-  A one-line note under the sliders says what 80% does (a mirror ball and a
+  A one-line note under the sliders says what 80% of their range, on average, does (a mirror ball and a
   DJ stand that plays music), so the music never comes as a surprise.
 - **Ball:** an inline SVG sphere (`components/starfield/DiscoBall.tsx`): a
   strip of square facets behind a round mask, with a highlight/shadow

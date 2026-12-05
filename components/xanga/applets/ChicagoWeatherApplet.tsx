@@ -1,6 +1,7 @@
 'use client'
 
 import { useFetched } from '@/lib/useFetched'
+import { APPLET_TEXT_CLASS, couldNotLoad } from './appletStyles'
 
 /** Where the weather is for. */
 const LOCATION = { name: 'Chicago', label: 'Chicago, IL', latitude: 41.8781, longitude: -87.6298, timezone: 'America/Chicago' }
@@ -59,7 +60,7 @@ export function ChicagoWeatherApplet() {
   const { data, failed } = useFetched(loadWeather)
 
   return (
-    <div className={`text-sm text-text-secondary ${data ? 'space-y-1' : ''}`}>
+    <div className={`${APPLET_TEXT_CLASS} ${data ? 'space-y-1' : ''}`}>
       <p className="font-bold text-text-primary">{data ? LOCATION.label : LOCATION.name}</p>
       {data ? (
         <>
@@ -72,7 +73,7 @@ export function ChicagoWeatherApplet() {
           </p>
         </>
       ) : (
-        <p>{failed ? 'Weather is unavailable right now.' : 'Loading current conditions…'}</p>
+        <p role="status">{failed ? couldNotLoad('the weather') : 'Loading current conditions…'}</p>
       )}
     </div>
   )

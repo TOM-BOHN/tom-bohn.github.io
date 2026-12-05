@@ -5,6 +5,12 @@ import { createContext, useContext } from 'react'
 export type SidebarSide = 'left' | 'right' | 'hide'
 export type VisibleSidebarSide = 'left' | 'right'
 
+/** The other side: where the swap button moves the sidebar, and where the chevrons point to bring it back. */
+export const oppositeSide = (side: VisibleSidebarSide): VisibleSidebarSide => (side === 'left' ? 'right' : 'left')
+
+/** The sidebar state as a data attribute value (`data-sidebar`, `data-xanga-sidebar`), read by app/xanga.css. */
+export const sidebarState = (collapsed: boolean) => (collapsed ? 'collapsed' : 'expanded')
+
 type XangaLayoutContextValue = {
   sidebarSide: SidebarSide
   setSidebarSide: (side: SidebarSide) => void

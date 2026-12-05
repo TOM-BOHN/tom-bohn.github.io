@@ -1,7 +1,7 @@
 'use client'
 
 import { useFetched } from '@/lib/useFetched'
-import { APPLET_NOTE_CLASS } from './appletStyles'
+import { APPLET_NOTE_CLASS, couldNotLoad } from './appletStyles'
 
 // Abacus is a free, keyless, CORS-enabled drop-in replacement for CountAPI
 // (api.countapi.xyz shut down, which broke this counter). Same API shape:
@@ -62,8 +62,8 @@ export function HitCounterApplet() {
           <span aria-hidden="true">{count === null ? '-'.repeat(DIGITS) : padCounter(count)}</span>
         </p>
       </div>
-      <p className={APPLET_NOTE_CLASS}>
-        {failed ? 'Counter unavailable right now.' : 'Real hits (per session).'}
+      <p role="status" className={APPLET_NOTE_CLASS}>
+        {failed ? couldNotLoad('the hit count') : 'Real hits (per session).'}
       </p>
     </div>
   )

@@ -9,6 +9,8 @@
 */
 
 .dj-stand {
+  /* Lights buttons and their label: TrackPicker's h-8, so every control on the stand is one height. */
+  --dj-control-h: 32px;
   /* Brushed-metal finish: fine grain (an SVG noise tile), vertical brushing,
      a lit top edge and a cool steel base. */
   --dj-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -173,7 +175,7 @@ html[data-disco] [data-back-to-top] {
 }
 
 .dj-lights-label {
-  line-height: 32px;
+  line-height: var(--dj-control-h);
   font-family: var(--font-mono, ui-monospace, monospace);
   font-size: 0.65rem;
   font-weight: 700;
@@ -188,7 +190,7 @@ html[data-disco] [data-back-to-top] {
   white-space: nowrap;
   align-items: center;
   gap: 6px;
-  height: 32px;
+  height: var(--dj-control-h);
   padding: 0 8px;
   border: 1px solid hsl(0 0% 100% / 0.14);
   border-radius: 6px;

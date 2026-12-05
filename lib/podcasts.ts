@@ -7,9 +7,9 @@ import podcastData from '@/data/podcasts.json'
 
 export type PodcastShow = (typeof podcastData.shows)[number]
 
-export interface PodcastEpisode {
+/** An episode as a feed returned it: every field untrusted, the link unchecked. */
+interface RawEpisode {
   title?: string
-  /** A safe http(s) link: the episode, else the show's site. Undefined when neither is usable. */
   link?: string
   pubDate?: string
 }
@@ -17,12 +17,12 @@ export interface PodcastEpisode {
 export interface ShowStatus {
   show: PodcastShow
   /** The latest episode; undefined when none came back. */
-  latest?: PodcastEpisode
+  latest?: { title?: string; pubDate?: string }
+  /** A safe http(s) link: the latest episode's, else the show's site. Undefined when neither is usable. */
+  link?: string
   /** The show's lookup failed (details went to the console). */
   failed?: boolean
 }
-
-export const PODCAST_SHOWS: readonly PodcastShow[] = podcastData.shows
 
 const JSONP_TIMEOUT_MS = 10000
 
@@ -64,7 +64,7 @@ function jsonp<T>(url: string): Promise<T> {
  * public proxy), so they're untrusted: only http(s) URLs reach an href, never
  * a javascript: or data: URL from a compromised feed.
  */
-export function toSafeHttpUrl(url: string | undefined): string | undefined {
+function toSafeHttpUrl(url: string | undefined): string | undefined {
   if (!url) return undefined
   try {
     const parsed = new URL(url)
@@ -87,7 +87,7 @@ type ItunesLookup = {
 }
 
 /** iTunes lookup over JSONP: fast and CORS-free. Undefined when it fails or has no episode. */
-async function fromItunes(show: PodcastShow): Promise<PodcastEpisode | undefined> {
+async function fromItunes(show: PodcastShow): Promise<RawEpisode | undefined> {
   try {
     const url = `https://itunes.apple.com/lookup?id=${show.collectionId}&entity=podcastEpisode&limit=1`
     const { results } = await jsonp<ItunesLookup>(url)
@@ -102,7 +102,7 @@ async function fromItunes(show: PodcastShow): Promise<PodcastEpisode | undefined
 }
 
 /** The RSS feed's first item through AllOrigins, for when JSONP is blocked (extensions, CSP). */
-async function fromRss(show: PodcastShow, signal: AbortSignal): Promise<PodcastEpisode | undefined> {
+async function fromRss(show: PodcastShow, signal: AbortSignal): Promise<RawEpisode | undefined> {
   const res = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(show.feedUrl)}`, { signal })
   if (!res.ok) return undefined
   const item = new DOMParser().parseFromString(await res.text(), 'text/xml').querySelector('item')
@@ -114,8 +114,8 @@ async function fromRss(show: PodcastShow, signal: AbortSignal): Promise<PodcastE
 async function latestFor(show: PodcastShow, signal: AbortSignal): Promise<ShowStatus> {
   try {
     const episode = (await fromItunes(show)) ?? (await fromRss(show, signal))
-    if (!episode) return { show }
-    return { show, latest: { ...episode, link: toSafeHttpUrl(episode.link) ?? toSafeHttpUrl(show.siteUrl) } }
+    const link = toSafeHttpUrl(episode?.link) ?? toSafeHttpUrl(show.siteUrl)
+    return { show, link, latest: episode && { title: episode.title, pubDate: episode.pubDate } }
   } catch (error) {
     if (signal.aborted) throw error
     console.error(`${show.name}:`, error)
@@ -123,8 +123,13 @@ async function latestFor(show: PodcastShow, signal: AbortSignal): Promise<ShowSt
   }
 }
 
-/** Every show's latest episode, plus when they were fetched (ISO). One show failing never fails the rest. */
+/**
+ * Every show's latest episode, plus when they were fetched (ISO). One show
+ * failing never fails the rest; every show failing (offline, both sources
+ * blocked) rejects, so the applet shows one message instead of one per show.
+ */
 export async function loadPodcasts(signal: AbortSignal) {
-  const shows = await Promise.all(PODCAST_SHOWS.map((show) => latestFor(show, signal)))
+  const shows = await Promise.all(podcastData.shows.map((show) => latestFor(show, signal)))
+  if (shows.every((status) => status.failed)) throw new Error('Every podcast lookup failed')
   return { shows, updatedAt: new Date().toISOString() }
 }
