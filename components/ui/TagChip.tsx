@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { focusRingClass } from './buttonStyles'
 
 interface TagChipProps {
   tag: string
@@ -9,13 +10,13 @@ interface TagChipProps {
   onClick?: () => void
 }
 
-const base =
-  'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold tracking-wide transition-colors whitespace-nowrap'
+// At least 32px tall so a chip is an easy tap target.
+const base = `inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold tracking-wide transition-colors whitespace-nowrap ${focusRingClass}`
 const idle =
   'border-border text-text-secondary hover:border-accent-orange hover:text-accent-orange'
 const on = 'border-accent-orange bg-accent-orange/15 text-accent-orange'
 
-/** Small pill used for blog topics, as a link, a filter button, or a label. */
+/** Small pill for a topic or area (Blog, Release Notes, ListFilter), as a link, a filter button, or a label. */
 export function TagChip({ tag, href, active = false, count, onClick }: TagChipProps) {
   const className = `${base} ${active ? on : idle}`
   const content = (

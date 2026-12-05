@@ -1,9 +1,11 @@
 'use client'
 
-import Link from 'next/link'
 import type { ProjectArtifact as ProjectArtifactType } from '@/lib/projects'
 import { formatContentDate } from '@/lib/dates'
 import { isRealUrl } from '@/lib/urls'
+import { SmartLink } from '@/components/ui/SmartLink'
+import { ArrowRightIcon } from '@/components/ui/icons'
+import { textLinkSmClass } from '@/components/ui/buttonStyles'
 
 interface ProjectArtifactProps {
   artifact: ProjectArtifactType
@@ -29,8 +31,11 @@ const typeColors: Record<ProjectArtifactType['type'], string> = {
 export function ProjectArtifact({ artifact }: ProjectArtifactProps) {
   // Prefer the on-site child page; fall back to a real external URL. "#"
   // placeholders render no link at all instead of a dead "View →".
-  const projectHref = artifact.project ? `/projects/${artifact.project}/` : undefined
-  const externalHref = !projectHref && isRealUrl(artifact.url) ? artifact.url : undefined
+  const link = artifact.project
+    ? { href: `/projects/${artifact.project}/`, label: 'Open project' }
+    : isRealUrl(artifact.url)
+      ? { href: artifact.url, label: 'View' }
+      : undefined
 
   return (
     <div className="border border-border/60 rounded-lg p-3 hover:border-accent hover:shadow-lg transition-all bg-bg-primary h-full flex flex-col">
@@ -43,27 +48,19 @@ export function ProjectArtifact({ artifact }: ProjectArtifactProps) {
       {artifact.description && (
         <p className="text-text-secondary text-sm mb-3 flex-1">{artifact.description}</p>
       )}
-      {(artifact.date || projectHref || externalHref) && (
+      {(artifact.date || link) && (
         <div className="flex items-center justify-between mt-auto pt-2 border-t border-border/60">
           {artifact.date ? (
             <span className="text-text-secondary text-xs">{formatContentDate(artifact.date, 'short')}</span>
           ) : (
             <span />
           )}
-          {projectHref && (
-            <Link href={projectHref} className="text-accent hover:text-accent-hover underline text-sm font-medium">
-              Open project →
-            </Link>
-          )}
-          {externalHref && (
-            <a
-              href={externalHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-accent hover:text-accent-hover underline text-sm font-medium"
-            >
-              View <span aria-hidden="true">↗</span>
-            </a>
+          {link && (
+            <SmartLink href={link.href} className={textLinkSmClass}>
+              {link.label}
+              <span className="sr-only">: {artifact.title}</span>
+              <ArrowRightIcon />
+            </SmartLink>
           )}
         </div>
       )}

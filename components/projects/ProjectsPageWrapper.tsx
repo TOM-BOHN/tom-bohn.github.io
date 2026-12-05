@@ -14,7 +14,7 @@ import { PageHeader } from '@/components/PageHeader'
 import { ScrollReveal } from '@/components/ScrollReveal'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
-import { toggleButtonClass } from '@/components/ui/buttonStyles'
+import { textButtonClass, toggleButtonClass } from '@/components/ui/buttonStyles'
 
 interface ProjectsPageWrapperProps {
   themes: ProjectThemeData[]
@@ -164,7 +164,7 @@ export function ProjectsPageWrapper({ themes, pagesByTheme }: ProjectsPageWrappe
           />
           {nothingShown ? (
             <EmptyState title="No projects match.">
-              <button type="button" onClick={filter.clear} className="text-link hover:text-link-hover font-semibold">
+              <button type="button" onClick={filter.clear} className={textButtonClass}>
                 Clear the filter
               </button>
             </EmptyState>

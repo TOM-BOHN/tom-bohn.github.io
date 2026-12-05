@@ -15,7 +15,7 @@ import { ThemeModeCard } from '@/components/home/ThemeModeCard'
 import { WorkCard, type WorkCardItem } from '@/components/home/WorkCard'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { IconHeading } from '@/components/ui/IconBadge'
-import { textLinkClass } from '@/components/ui/buttonStyles'
+import { inlineLinkClass, textLinkClass } from '@/components/ui/buttonStyles'
 import { ArrowRightIcon, CodeIcon, KeyIcon, LockIcon, LockOpenIcon, MailIcon } from '@/components/ui/icons'
 
 export const metadata: Metadata = pageMetadata({ description: SITE.description, path: '/' })
@@ -165,7 +165,7 @@ export default async function Home() {
                   <li key={page.href} className="flex items-start gap-2">
                     <span className="text-accent-orange mt-0.5">→</span>
                     <span>
-                      <Link href={page.href} className="text-link hover:text-link-hover font-semibold">
+                      <Link href={page.href} className={inlineLinkClass}>
                         {page.label}
                       </Link>
                       {': '}

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { SmartLink } from '@/components/ui/SmartLink'
 import { ArrowRightIcon } from '@/components/ui/icons'
 import { IconHeading } from '@/components/ui/IconBadge'
+import { inlineLinkClass, textLinkClass } from '@/components/ui/buttonStyles'
 
 export interface WorkCardItem {
   href: string
@@ -37,7 +38,7 @@ export function WorkCard({ icon, iconTone, title, blurb, listLabel, items, empty
             <li key={item.href} className="flex items-start gap-2">
               <span className="text-accent-orange mt-0.5" aria-hidden="true">→</span>
               <span>
-                <SmartLink href={item.href} className="text-link hover:text-link-hover underline">
+                <SmartLink href={item.href} className={inlineLinkClass}>
                   {item.label}
                 </SmartLink>
                 {item.hint && <span className="block text-sm text-text-secondary">{item.hint}</span>}
@@ -48,11 +49,7 @@ export function WorkCard({ icon, iconTone, title, blurb, listLabel, items, empty
       </div>
       <div className="mt-auto flex flex-wrap gap-x-6 gap-y-2">
         {ctas.map((cta) => (
-          <SmartLink
-            key={cta.href}
-            href={cta.href}
-            className="inline-flex items-center gap-2 text-link hover:text-link-hover font-semibold group uppercase"
-          >
+          <SmartLink key={cta.href} href={cta.href} className={textLinkClass}>
             {cta.label}
             <ArrowRightIcon />
           </SmartLink>

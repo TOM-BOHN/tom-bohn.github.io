@@ -4,6 +4,7 @@ import { useId, useMemo, useState } from 'react'
 import { RELEASE_TIER_LABEL, type Release, type ReleaseGrowth, type ReleaseTier } from '@/lib/releaseModel'
 import { DAY_MS, formatContentDate, formatDateRange } from '@/lib/dates'
 import { plural } from '@/lib/format'
+import { textButtonClass } from '@/components/ui/buttonStyles'
 
 /*
   Hand-rolled SVG charts for the Release Notes page, colored with the
@@ -19,7 +20,7 @@ function TableToggle({ open, onToggle, controls }: { open: boolean; onToggle: ()
       aria-expanded={open}
       aria-controls={controls}
       onClick={onToggle}
-      className="text-xs font-semibold text-link hover:text-link-hover"
+      className={`text-xs ${textButtonClass}`}
     >
       {open ? 'Hide table' : 'Show as table'}
     </button>

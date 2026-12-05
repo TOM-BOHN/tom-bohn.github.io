@@ -4,7 +4,9 @@ import Image from 'next/image'
 import { useState } from 'react'
 import type { BadgeImage, CertificationGroupData } from '@/lib/hub'
 import { CollapsiblePanel } from '@/components/ui/CollapsiblePanel'
-import { NewTabHint } from '@/components/ui/icons'
+import { SmartLink } from '@/components/ui/SmartLink'
+import { ArrowRightIcon } from '@/components/ui/icons'
+import { focusRingClass, textLinkSmClass } from '@/components/ui/buttonStyles'
 
 const CERTIFICATION_KEYWORDS = ['CERTIFIED', 'CERTIFICATE', 'SPECIALIST', 'ARCHITECT', 'CONSULTANT', 'ASSOCIATE', 'CERTIFICATION']
 const isCertification = (badge: BadgeImage) => CERTIFICATION_KEYWORDS.some((keyword) => badge.alt.toUpperCase().includes(keyword))
@@ -39,14 +41,12 @@ function BadgeImageView({ badge }: { badge: BadgeImage }) {
 
   if (!badge.url) return content
   return (
-    <a href={badge.url} target="_blank" rel="noopener noreferrer" className="block rounded-lg focus:outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-accent">
+    <SmartLink href={badge.url} className={`block rounded-lg ${focusRingClass}`}>
       {content}
-      <NewTabHint />
-    </a>
+    </SmartLink>
   )
 }
 
-const ACTION_LINK = 'text-link hover:text-link-hover underline text-sm font-medium whitespace-nowrap'
 
 interface CertificationGroupProps {
   group: CertificationGroupData
@@ -59,14 +59,18 @@ export function CertificationGroup({ group, isExpanded, onToggle }: Certificatio
     group.learnMoreUrl || group.viewCertsUrl ? (
       <span className="flex flex-col items-end gap-1">
         {group.learnMoreUrl && (
-          <a href={group.learnMoreUrl} target="_blank" rel="noopener noreferrer" className={ACTION_LINK}>
-            Learn more<span className="sr-only"> about {group.title}</span> →<NewTabHint />
-          </a>
+          <SmartLink href={group.learnMoreUrl} className={`${textLinkSmClass} whitespace-nowrap`}>
+            Learn more
+            <span className="sr-only"> about {group.title}</span>
+            <ArrowRightIcon />
+          </SmartLink>
         )}
         {group.viewCertsUrl && (
-          <a href={group.viewCertsUrl} target="_blank" rel="noopener noreferrer" className={ACTION_LINK}>
-            View certifications<span className="sr-only"> for {group.title}</span> →<NewTabHint />
-          </a>
+          <SmartLink href={group.viewCertsUrl} className={`${textLinkSmClass} whitespace-nowrap`}>
+            View certifications
+            <span className="sr-only"> for {group.title}</span>
+            <ArrowRightIcon />
+          </SmartLink>
         )}
       </span>
     ) : undefined

@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { PageShell } from '@/components/PageShell'
 import { SmartLink } from '@/components/ui/SmartLink'
 import { SITE } from '@/lib/site'
+import { inlineLinkClass } from '@/components/ui/buttonStyles'
 
 export const metadata: Metadata = {
   title: 'Page not found',
@@ -60,10 +61,10 @@ export default function NotFound() {
 
         <p className="mt-6 text-sm text-text-secondary">
           Followed a link here from somewhere on this site?{' '}
-          <SmartLink href={SITE.issuesUrl} className="text-link hover:text-link-hover font-semibold">
+          <SmartLink href={SITE.issuesUrl} className={inlineLinkClass}>
             Report the broken link
           </SmartLink>{' '}
-          or <Link href="/contact/" className="text-link hover:text-link-hover font-semibold">get in touch</Link>.
+          or <Link href="/contact/" className={inlineLinkClass}>get in touch</Link>.
         </p>
       </div>
     </PageShell>

@@ -3,6 +3,7 @@ import { ScrollReveal } from '@/components/ScrollReveal'
 import { SmartLink } from '@/components/ui/SmartLink'
 import { ArrowRightIcon } from '@/components/ui/icons'
 import { IconHeading } from '@/components/ui/IconBadge'
+import { textLinkClass } from '@/components/ui/buttonStyles'
 
 interface ContactCardProps {
   icon: ComponentType<{ className?: string }>
@@ -28,7 +29,7 @@ export function ContactCard({ icon: Icon, title, children, cta, delayMs }: Conta
           {title}
         </IconHeading>
         <div className="text-text-secondary mb-4 space-y-3">{children}</div>
-        <SmartLink href={cta.href} className="inline-flex items-center gap-2 text-link hover:text-link-hover font-semibold group">
+        <SmartLink href={cta.href} className={textLinkClass}>
           {cta.label}
           <ArrowRightIcon />
         </SmartLink>
