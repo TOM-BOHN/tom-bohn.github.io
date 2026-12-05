@@ -47,22 +47,14 @@
  */
 const fs = require('fs')
 const path = require('path')
-const crypto = require('crypto')
 const matter = require('gray-matter')
+const { PROJECTS_DIR, pageSlugs } = require('./_pages')
+const { sha256, today, mainCheckoutRoot } = require('../_shared/archive')
+const { IMAGE_EXT_BY_TYPE } = require('../_shared/download-image')
+const { sh } = require('../_shared/sh')
 
 const ROOT = path.join(__dirname, '..', '..')
 
-/** The main checkout, so captures made from a git worktree land in one place. */
-function mainCheckoutRoot() {
-  try {
-    const common = require('child_process')
-      .execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { cwd: ROOT, encoding: 'utf8' })
-      .trim()
-    if (path.basename(common) === '.git') return path.dirname(common)
-  } catch {}
-  return ROOT
-}
-const PROJECTS_DIR = path.join(ROOT, 'content', 'projects')
 const ARCHIVE_DIR = path.join(mainCheckoutRoot(), 'archive', 'sources')
 const CHROME_UA =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
@@ -76,8 +68,6 @@ const only = args.filter((a) => !a.startsWith('--'))
 // Request a fresh Internet Archive snapshot when the newest is older than this.
 const MAX_SNAPSHOT_AGE_DAYS = 180
 
-const sha256 = (buf) => crypto.createHash('sha256').update(buf).digest('hex')
-const today = () => new Date().toISOString().slice(0, 10)
 
 function sourceSlug(url) {
   const u = new URL(url)
@@ -563,7 +553,7 @@ async function capture(browser, project, source) {
       if (!res.ok()) throw new Error(`HTTP ${res.status()}`)
       const buf = await res.body()
       const type = (res.headers()['content-type'] || '').split(';')[0]
-      const ext = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/gif': 'gif', 'image/webp': 'webp', 'image/svg+xml': 'svg' }[type] || 'bin'
+      const ext = IMAGE_EXT_BY_TYPE[type] || 'bin'
       const name = `${sha256(buf).slice(0, 12)}.${ext}`
       fs.writeFileSync(path.join(dir, 'images', name), buf)
       images.push({
@@ -617,7 +607,7 @@ async function main() {
     console.error('playwright-core is not installed. Run: npm i -D playwright-core')
     process.exit(1)
   }
-  const projects = (only.length ? only : fs.readdirSync(PROJECTS_DIR).filter((f) => f.endsWith('.md') && f !== 'README.md').map((f) => f.slice(0, -3)))
+  const projects = (only.length ? only : pageSlugs())
   const browser = await chromium.launch({ channel: 'chrome', headless: true })
   const summary = []
   try {
@@ -648,12 +638,11 @@ async function main() {
 /** Remind to commit new captures in the private archive repo. */
 function archiveRepoHint() {
   const archiveRoot = path.dirname(ARCHIVE_DIR)
-  const { execFileSync } = require('child_process')
   try {
-    const status = execFileSync('git', ['status', '--porcelain'], { cwd: archiveRoot, encoding: 'utf8' })
+    const status = sh('git', ['status', '--porcelain'], archiveRoot)
     if (!status.trim()) return
     // Only when archive/ is its own repo, not the site repo it sits in.
-    const top = execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd: archiveRoot, encoding: 'utf8' }).trim()
+    const top = sh('git', ['rev-parse', '--show-toplevel'], archiveRoot).trim()
     if (path.resolve(top) !== path.resolve(archiveRoot)) throw new Error('not its own repo')
     console.log(`\nNew captures in ${archiveRoot}. Commit them to the private archive repo:`)
     console.log(`  cd ${archiveRoot} && git add -A && git commit -m "capture: $(date +%F)" && git push`)

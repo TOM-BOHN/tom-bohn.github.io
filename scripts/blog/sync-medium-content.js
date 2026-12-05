@@ -32,6 +32,8 @@ const path = require('path')
 const crypto = require('crypto')
 const matter = require('gray-matter')
 const { htmlToBlocks } = require('./medium-html')
+const { fetchImage } = require('../_shared/download-image')
+const { fromRoot, writeJson } = require('../_shared/fs-json')
 const {
   decodeHtmlEntities,
   normalizeWhitespace,
@@ -43,10 +45,9 @@ const {
 // Shared with lib/blogModel.ts ("Title: subtitle" separator).
 const BLOG_VOCAB = require('../../lib/blogVocab.json')
 
-const WORKSPACE_ROOT = path.resolve(__dirname, '..', '..')
-const BLOG_CONTENT_DIR = path.join(WORKSPACE_ROOT, 'content', 'blog')
-const BLOG_IMAGE_DIR = path.join(WORKSPACE_ROOT, 'public', 'images', 'blog')
-const HOMEPAGE_DATA_FILE = path.join(WORKSPACE_ROOT, 'data', 'medium-homepage.json')
+const BLOG_CONTENT_DIR = fromRoot('content/blog')
+const BLOG_IMAGE_DIR = fromRoot('public/images/blog')
+const HOMEPAGE_DATA_FILE = fromRoot('data/medium-homepage.json')
 // Marker used by the previous version of this script; still recognized so
 // older auto-synced files keep refreshing.
 const LEGACY_AUTO_SYNC_MARKER =
@@ -349,25 +350,15 @@ function renderBody(sections, mediumUrl, title = '') {
 // Images
 // ---------------------------------------------------------------------------
 
-const EXTENSION_BY_TYPE = {
-  'image/jpeg': 'jpg',
-  'image/png': 'png',
-  'image/gif': 'gif',
-  'image/webp': 'webp',
-  'image/svg+xml': 'svg',
-}
-
 async function downloadImage(src, slug) {
   const hash = crypto.createHash('sha1').update(src).digest('hex').slice(0, 10)
   const dir = path.join(BLOG_IMAGE_DIR, slug)
   const existing = fs.existsSync(dir) ? fs.readdirSync(dir).find((name) => name.startsWith(hash)) : null
   if (existing) return `/images/blog/${slug}/${existing}`
 
-  const response = await fetch(src, { headers: { 'user-agent': 'site-medium-sync' } })
-  if (!response.ok) throw new Error(`${response.status} for ${src}`)
-  const type = (response.headers.get('content-type') || '').split(';')[0].trim()
-  const ext = EXTENSION_BY_TYPE[type] || path.extname(new URL(src).pathname).slice(1) || 'img'
-  const bytes = Buffer.from(await response.arrayBuffer())
+  const image = await fetchImage(src, { userAgent: 'site-medium-sync' })
+  const ext = image.ext || path.extname(new URL(src).pathname).slice(1) || 'img'
+  const bytes = image.buffer
   fs.mkdirSync(dir, { recursive: true })
   const fileName = `${hash}.${ext}`
   fs.writeFileSync(path.join(dir, fileName), bytes)
@@ -536,7 +527,7 @@ function writeHomepageData(featuredArticles) {
     selectionStrategy: 'recency-plus-topic-relevance',
     featuredArticles,
   }
-  fs.writeFileSync(HOMEPAGE_DATA_FILE, `${JSON.stringify(payload, null, 2)}\n`, 'utf8')
+  writeJson(HOMEPAGE_DATA_FILE, payload)
 }
 
 // ---------------------------------------------------------------------------

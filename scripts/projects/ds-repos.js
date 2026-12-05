@@ -60,9 +60,11 @@
  */
 const fs = require('fs')
 const path = require('path')
-const crypto = require('crypto')
 const { execFileSync } = require('child_process')
 const matter = require('gray-matter')
+const { PROJECTS_DIR, readPages } = require('./_pages')
+const { sha256, today, mainCheckoutRoot } = require('../_shared/archive')
+const { fetchImage } = require('../_shared/download-image')
 
 const ROOT = path.join(__dirname, '..', '..')
 const OWNER = 'TOM-BOHN'
@@ -72,27 +74,14 @@ const SKIP = new Set(['MsDS-Thomas-Bohn', 'MsDS-Thomas-Bohn-Private'])
 /** Repo-name typos that shouldn't become URLs. */
 const SLUG_FIXES = { 'deep-learing': 'deep-learning' }
 
-function mainCheckoutRoot() {
-  try {
-    const common = execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], {
-      cwd: ROOT,
-      encoding: 'utf8',
-    }).trim()
-    if (path.basename(common) === '.git') return path.dirname(common)
-  } catch {}
-  return ROOT
-}
 
 const ARCHIVE_DIR = path.join(mainCheckoutRoot(), 'archive', 'repos')
-const PROJECTS_DIR = path.join(ROOT, 'content', 'projects')
 const PUBLIC_DIR = path.join(ROOT, 'public', 'images', 'projects')
 
 const args = process.argv.slice(2)
 const flag = (name) => args.includes(`--${name}`)
 const only = args.filter((a) => !a.startsWith('--'))
 
-const sha256 = (buf) => crypto.createHash('sha256').update(buf).digest('hex')
-const today = () => new Date().toISOString().slice(0, 10)
 
 function slugFor(repo) {
   let slug = repo.replace(new RegExp(`^${PREFIX}`), '').toLowerCase()
@@ -236,18 +225,13 @@ function digestNotebook(nbPath, buf) {
   return { markdown: lines.join('\n'), brief: brief.join('\n'), figures, charts, linked }
 }
 
-const IMAGE_TYPES = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/gif': 'gif', 'image/webp': 'webp' }
-
-/** Download images a notebook's markdown links to. Only image responses under 10 MB are kept. */
+/** Download images a notebook's markdown links to. Only raster images (no SVG) under 10 MB are kept. */
 async function fetchLinkedImages(linked) {
   const fetched = []
   for (const image of linked) {
     try {
-      const response = await fetch(image.url, { redirect: 'follow', signal: AbortSignal.timeout(30_000) })
-      const type = (response.headers.get('content-type') || '').split(';')[0].trim()
-      const ext = IMAGE_TYPES[type]
-      if (!response.ok || !ext) throw new Error(`${response.status} ${type || 'no content type'}`)
-      const bytes = Buffer.from(await response.arrayBuffer())
+      const { buffer: bytes, type, ext } = await fetchImage(image.url, { redirect: 'follow', signal: AbortSignal.timeout(30_000) })
+      if (!ext || ext === 'svg') throw new Error(type || 'no content type')
       if (bytes.length > 10 * 1024 * 1024) throw new Error('over 10 MB')
       fetched.push({ id: image.id, file: `${image.id}.${ext}`, bytes, source: image.url })
     } catch (error) {
@@ -482,17 +466,6 @@ async function captureRepo(meta) {
 
 // ---------------------------------------------------------------- pages
 
-function pageFiles() {
-  return fs
-    .readdirSync(PROJECTS_DIR)
-    .filter((name) => name.endsWith('.md') && name.toLowerCase() !== 'readme.md')
-    .map((name) => {
-      const file = path.join(PROJECTS_DIR, name)
-      const { data, content } = matter(fs.readFileSync(file, 'utf8'))
-      return { slug: name.replace(/\.md$/, ''), file, data, content }
-    })
-}
-
 function scaffoldPage(meta) {
   const slug = slugFor(meta.name)
   const file = path.join(PROJECTS_DIR, `${slug}.md`)
@@ -658,7 +631,7 @@ async function contactSheet(repo) {
 // ---------------------------------------------------------------- main
 
 async function main() {
-  const pages = pageFiles()
+  const pages = readPages()
   if (flag('publish')) {
     await publishFigures(only.length ? pages.filter((p) => only.includes(p.slug)) : pages)
     return

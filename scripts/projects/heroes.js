@@ -19,11 +19,10 @@
  */
 const fs = require('fs')
 const path = require('path')
-const matter = require('gray-matter')
 const sharp = require('sharp')
+const { PROJECTS_DIR, readPages, loadThemes, period } = require('./_pages')
 
 const ROOT = path.join(__dirname, '..', '..')
-const PROJECTS_DIR = path.join(ROOT, 'content', 'projects')
 const DIAGRAMS_DIR = path.join(PROJECTS_DIR, 'diagrams')
 const IMAGES_DIR = path.join(ROOT, 'public', 'images', 'projects')
 const CARDS_DIR = path.join(IMAGES_DIR, 'cards')
@@ -44,28 +43,9 @@ const C = {
   border: '#243049',
 }
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const STATUS = { active: 'Active', shipped: 'Shipped' }
 
 const xml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
-
-function month(value) {
-  const m = String(value || '').match(/^(\d{4})-(\d{2})/)
-  return m ? `${MONTHS[Number(m[2]) - 1]} ${m[1]}` : ''
-}
-
-function period(data) {
-  // Year-precision dates ('2024') read as years: "2024", "2024 – 2026", "2026 – Present".
-  if (/^\d{4}$/.test(String(data.start ?? '')) || /^\d{4}$/.test(String(data.end ?? ''))) {
-    const from = String(data.start).slice(0, 4)
-    const to = data.end ? String(data.end).slice(0, 4) : 'Present'
-    return to === from ? from : `${from} – ${to}`
-  }
-  const start = month(data.start)
-  if (!start) return ''
-  const end = data.end ? month(data.end) : 'Present'
-  return end === start ? start : `${start} – ${end}`
-}
 
 /** Greedy word wrap by an estimated character width (good enough for a sans-serif title). */
 function wrap(text, fontSize, maxWidth) {
@@ -125,11 +105,6 @@ function cardSvg({ title, themeTitle, meta }) {
 </svg>`
 }
 
-function loadThemes() {
-  const raw = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'projects.json'), 'utf8'))
-  return new Map((raw.themes || []).map((t) => [t.id, t.title]))
-}
-
 function hasRealHero(slug, data) {
   if (data.hero || data.heroFigure) return true
   const manifest = path.join(IMAGES_DIR, slug, 'manifest.json')
@@ -153,11 +128,7 @@ async function renderDiagram(slug) {
 async function main() {
   const only = process.argv.slice(2).filter((a) => !a.startsWith('-'))
   const themes = loadThemes()
-  const pages = fs
-    .readdirSync(PROJECTS_DIR)
-    .filter((n) => n.endsWith('.md') && n.toLowerCase() !== 'readme.md')
-    .map((n) => ({ slug: n.replace(/\.md$/, ''), data: matter(fs.readFileSync(path.join(PROJECTS_DIR, n), 'utf8')).data }))
-    .filter((p) => !p.data.draft && (only.length === 0 || only.includes(p.slug)))
+  const pages = readPages().filter((p) => !p.data.draft && (only.length === 0 || only.includes(p.slug)))
 
   fs.mkdirSync(CARDS_DIR, { recursive: true })
   for (const { slug, data } of pages) {
@@ -175,8 +146,8 @@ async function main() {
       }
       continue
     }
-    const meta = [STATUS[data.status] || '', period(data)].filter(Boolean).join(' · ')
-    const svg = cardSvg({ title: data.title || slug, themeTitle: themes.get(data.theme) || '', meta })
+    const meta = [STATUS[data.status] || '', period(data.start, data.end)].filter(Boolean).join(' · ')
+    const svg = cardSvg({ title: data.title || slug, themeTitle: themes.get(data.theme)?.title || '', meta })
     await sharp(Buffer.from(svg)).png({ palette: true, quality: 90 }).toFile(card)
     console.log(`card     ${slug} → ${path.relative(ROOT, card)}`)
   }
