@@ -37,7 +37,7 @@ export const secondaryButtonSmClass = `${SECONDARY_BASE} h-8 px-3 text-xs`
 /** Filled call-to-action button (theme tokens), e.g. "Read on Medium": the compact gradient CTA. */
 export const primaryButtonClass = `gradient-btn gradient-btn-compact whitespace-nowrap ${focusRingClass}`
 
-/** Link colors alone, for links whose size, weight and ring come from their context (sidebar lists, PR numbers). */
+/** Link colors alone, for building a link style; on its own it has no focus ring. */
 export const linkColorClass = 'text-link hover:text-link-hover'
 
 /** A link inside a sentence: underlined so it reads as a link without relying on color. */
@@ -45,6 +45,9 @@ export const inlineLinkClass = `rounded-sm ${linkColorClass} font-semibold under
 
 /** Trailing text link with an arrow ("More about me →", "How it works"). */
 export const textLinkClass = `inline-flex items-center gap-2 rounded-sm ${linkColorClass} font-semibold group ${focusRingClass}`
+
+/** A link in a list of links (sidebar "Related" lists, PR numbers): no underline, medium weight. */
+export const listLinkClass = `rounded-sm ${linkColorClass} font-medium ${focusRingClass}`
 
 /** The arrow text link at card-footer size ("Learn more →", "Open project →"). */
 export const textLinkSmClass = `${textLinkClass} text-sm`

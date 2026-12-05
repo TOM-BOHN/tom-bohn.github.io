@@ -85,7 +85,6 @@ export function LearningPageWrapper({ education, accomplished, planning }: Learn
   const expandEverything = () => [panels, entries, groups, goals].forEach((set) => set.expandAll())
   const collapseEverything = () => [panels, entries, groups, goals].forEach((set) => set.collapseAll())
 
-  const certCount = accomplished.length
   const badgeCount = accomplished.reduce((sum, group) => sum + group.badgeImages.length, 0)
   const goalsDone = planning.filter((goal) => goal.completed).length
   // Goals carry target dates like "2026-Q3"; name the year instead of "this year".
@@ -95,8 +94,8 @@ export function LearningPageWrapper({ education, accomplished, planning }: Learn
 
   const sectionLabels: Record<(typeof PANELS)[number], string | null> = {
     education: education.length > 0 ? `Education (${education.length})` : null,
-    accomplished: `Certifications (${badgeCount} badges in ${certCount} programs)`,
-    planning: `${goalYear ? `${goalYear} goals` : 'This year’s goals'} (${goalsDone}/${planning.length} done)`,
+    accomplished: `Certifications (${badgeCount})`,
+    planning: `${goalYear ? `${goalYear} goals` : 'This year’s goals'} (${goalsDone}/${planning.length})`,
   }
   const outline: JumpItem[] = PANELS.flatMap((id) => (sectionLabels[id] ? [{ href: `#${id}`, label: sectionLabels[id] }] : []))
   /** Jump links open their section if it was collapsed, so they never land on a closed panel. */

@@ -12,7 +12,7 @@ import { plural } from '@/lib/format'
 import { absoluteUrl, pageMetadata, PERSON_JSON_LD } from '@/lib/site'
 import { FigureFallback } from '@/components/projects/FigureFallback'
 import { JsonLd } from '@/components/seo/JsonLd'
-import { linkColorClass, secondaryButtonClass } from '@/components/ui/buttonStyles'
+import { listLinkClass, secondaryButtonClass } from '@/components/ui/buttonStyles'
 import { ArchiveGallery } from '@/components/projects/ArchiveGallery'
 import { ProjectFacts } from '@/components/projects/ProjectFacts'
 import { SourceList } from '@/components/projects/SourceList'
@@ -142,7 +142,7 @@ export default async function ProjectDetailPage({ params }: { params: Params }) 
                 <ul className="space-y-3 text-sm">
                   {siblings.map((other) => (
                     <li key={other.slug}>
-                      <Link href={`/projects/${other.slug}/`} className={`${linkColorClass} font-medium`}>
+                      <Link href={`/projects/${other.slug}/`} className={listLinkClass}>
                         {other.title}
                       </Link>
                       {formatPeriod(other.start, other.end) && (
@@ -162,7 +162,7 @@ export default async function ProjectDetailPage({ params }: { params: Params }) 
                 <ul className="space-y-2 text-sm">
                   {page.related.map((link) => (
                     <li key={link.href}>
-                      <Link href={link.href} className={`${linkColorClass} font-medium`}>
+                      <Link href={link.href} className={listLinkClass}>
                         {link.label}
                       </Link>
                     </li>

@@ -9,7 +9,7 @@ import { ReadingProgressBar } from '@/components/blog/ReadingProgressBar'
 import { PostMeta } from '@/components/blog/PostMeta'
 import { ShareButton } from '@/components/ui/ShareButton'
 import { TagChip } from '@/components/ui/TagChip'
-import { linkColorClass, primaryButtonClass, secondaryButtonClass } from '@/components/ui/buttonStyles'
+import { listLinkClass, primaryButtonClass, secondaryButtonClass } from '@/components/ui/buttonStyles'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { absoluteUrl, pageMetadata, PERSON_JSON_LD } from '@/lib/site'
 import { plural } from '@/lib/format'
@@ -186,7 +186,7 @@ export default async function BlogPostPage({ params }: { params: Params }) {
                 <ul className="space-y-3 text-sm">
                   {related.map((other) => (
                     <li key={other.slug}>
-                      <Link href={`/blog/${other.slug}/`} className={`${linkColorClass} font-medium`}>
+                      <Link href={`/blog/${other.slug}/`} className={listLinkClass}>
                         {other.title}
                       </Link>
                       <span className="block text-xs text-text-secondary">
