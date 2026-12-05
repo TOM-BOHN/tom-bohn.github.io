@@ -220,6 +220,7 @@ function UpkeepBand({ item }: { item: VisibleRelease }) {
               .join(' · ')}
           </span>
         }
+        variant="plain"
         isExpanded={open}
         onToggle={() => setOpen((v) => !v)}
         headingLevel={4}

@@ -32,9 +32,6 @@ function ProgressBar({ value, label, className = 'h-1.5 w-32' }: { value: number
   )
 }
 
-/** A done goal is tinted so the list reads as progress at a glance. */
-const DONE_FRAME = 'border border-accent/40 rounded-lg bg-bg-secondary overflow-hidden'
-
 interface LearningGoalsProps {
   goals: LearningGoal[]
   isExpanded: (id: string) => boolean
@@ -66,13 +63,12 @@ export function LearningGoals({ goals, isExpanded, onToggle }: LearningGoalsProp
         {goals.map((goal) => (
           <CollapsiblePanel
             key={goal.id}
-            variant="item"
+            variant={goal.completed ? 'itemDone' : 'item'}
             headingLevel={4}
             title={<span className={goal.completed ? 'text-text-secondary' : undefined}>{goal.title}</span>}
             isExpanded={isExpanded(goal.id)}
             onToggle={() => onToggle(goal.id)}
             actions={<StatusPill goal={goal} />}
-            className={goal.completed ? DONE_FRAME : undefined}
             subtitle={
               <>
                 {goal.targetDate && (

@@ -47,6 +47,7 @@ function LearningPanel({
   return (
     <section id={id} className={JUMP_BAR_SCROLL_MT}>
       <CollapsiblePanel
+        bodyClassName="space-y-3"
         title={title}
         isExpanded={isExpanded}
         onToggle={onToggle}
@@ -62,7 +63,7 @@ function LearningPanel({
           )
         }
       >
-        <div className="space-y-3">{children}</div>
+        {children}
       </CollapsiblePanel>
     </section>
   )

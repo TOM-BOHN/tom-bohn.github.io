@@ -42,7 +42,7 @@ export const ListFilter = forwardRef<HTMLDivElement, ListFilterProps>(function L
   },
   ref,
 ) {
-  const { query, setQuery: onQueryChange, keyword, toggleKeyword: onKeyword, active, clear: onClear } = filter
+  const { query, keyword } = filter
   // A keyword picked from a card may not be in the bar (too rare); show it anyway.
   const chips = keyword && !keywords.some(([k]) => k === keyword) ? [...keywords, [keyword, 0] as [string, number]] : keywords
   return (
@@ -53,11 +53,11 @@ export const ListFilter = forwardRef<HTMLDivElement, ListFilterProps>(function L
           <input
             type="search"
             value={query}
-            onChange={(event) => onQueryChange(event.target.value)}
+            onChange={(event) => filter.setQuery(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === 'Escape' && query) {
                 event.preventDefault()
-                onQueryChange('')
+                filter.setQuery('')
               }
             }}
             placeholder={`Filter ${noun}${examples.length ? `, e.g. ${examples.map((e) => `“${e}”`).join(' or ')}` : ''}`}
@@ -67,8 +67,8 @@ export const ListFilter = forwardRef<HTMLDivElement, ListFilterProps>(function L
         <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-end">
           <p className="flex items-center gap-3 text-sm text-text-secondary" aria-live="polite">
             <span>{status}</span>
-            {active && (
-              <button type="button" onClick={onClear} className={`px-1 ${textButtonClass}`}>
+            {filter.active && (
+              <button type="button" onClick={filter.clear} className={`px-1 ${textButtonClass}`}>
                 Clear
               </button>
             )}
@@ -78,8 +78,8 @@ export const ListFilter = forwardRef<HTMLDivElement, ListFilterProps>(function L
       </div>
       {chips.length > 1 && (
         <>
-          <KeywordSelect chips={chips} keyword={keyword} onKeyword={onKeyword} keywordNoun={keywordNoun} />
-          <KeywordRow chips={chips} keyword={keyword} onKeyword={onKeyword} noun={noun} keywordNoun={keywordNoun} />
+          <KeywordSelect chips={chips} keyword={keyword} onKeyword={filter.toggleKeyword} keywordNoun={keywordNoun} />
+          <KeywordRow chips={chips} keyword={keyword} onKeyword={filter.toggleKeyword} noun={noun} keywordNoun={keywordNoun} />
         </>
       )}
     </div>

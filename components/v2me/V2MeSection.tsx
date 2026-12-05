@@ -17,8 +17,8 @@ interface V2MeSectionProps {
 
 /**
  * Frame shared by the five V2ME sections: a section-style CollapsiblePanel
- * (h2 toggle, inert body while collapsed) whose open body stays
- * overflow-visible so drag previews aren't clipped.
+ * (h2 toggle, inert body while collapsed) whose open body has no max-height
+ * clip, so items being dragged or edited are never cut off.
  */
 export function V2MeSection({ title, subtitle, progress, isExpanded, onToggle, actions, children }: V2MeSectionProps) {
   return (

@@ -5,10 +5,19 @@ import { useCollapsibleHeight } from '@/lib/useCollapsibleHeight'
 import { ToggleIcon } from '@/components/ui/icons'
 import { focusRingClass } from './buttonStyles'
 
+const ITEM = {
+  frame: 'border border-border/60 rounded-lg bg-bg-primary overflow-hidden',
+  heading: 'text-xl font-semibold text-text-primary',
+  header: 'px-4 py-3',
+  body: 'pr-4 pb-4 pl-12',
+}
+
 /**
- * The two accordion looks. `section` is a top-level group on a page (Learning,
+ * The accordion looks. `section` is a top-level group on a page (Learning,
  * Links, Projects themes, V2ME); `item` is a panel nested inside one (a
- * degree, a certification program, a goal).
+ * degree, a certification program, a goal) and `itemDone` the same tinted as
+ * finished; `plain` has no frame, for panels that style themselves (release
+ * cards). The *ClassName props add to these.
  */
 const VARIANTS = {
   section: {
@@ -17,12 +26,9 @@ const VARIANTS = {
     header: 'px-4 py-3',
     body: 'px-4 pb-4',
   },
-  item: {
-    frame: 'border border-border/60 rounded-lg bg-bg-primary overflow-hidden',
-    heading: 'text-xl font-semibold text-text-primary',
-    header: 'px-4 py-3',
-    body: 'pr-4 pb-4 pl-12',
-  },
+  item: ITEM,
+  itemDone: { ...ITEM, frame: 'border border-accent/40 rounded-lg bg-bg-secondary overflow-hidden' },
+  plain: { frame: '', heading: '', header: '', body: '' },
 } as const
 
 interface CollapsiblePanelProps {
@@ -41,11 +47,11 @@ interface CollapsiblePanelProps {
   /** Extra content under the title, inside the toggle button (metadata, progress). */
   subtitle?: ReactNode
   /**
-   * `visible-when-open` lets open content spill out of the panel (drag
-   * previews in V2ME). The open body then has no max-height.
+   * `visible-when-open` drops the open body's max-height clip, so content
+   * that grows while open (V2ME items being dragged and edited) is never cut off.
    */
   bodyOverflow?: 'hidden' | 'visible-when-open'
-  /** Overrides of the variant's classes, for panels that are neither (release cards) or a state tint (a done goal). */
+  /** Added to the variant's classes. */
   className?: string
   headingClassName?: string
   headerClassName?: string
@@ -68,11 +74,12 @@ export function CollapsiblePanel({
   actions,
   subtitle,
   bodyOverflow = 'hidden',
-  className = VARIANTS[variant].frame,
-  headingClassName = VARIANTS[variant].heading,
-  headerClassName = VARIANTS[variant].header,
-  bodyClassName = VARIANTS[variant].body,
+  className = '',
+  headingClassName = '',
+  headerClassName = '',
+  bodyClassName = '',
 }: CollapsiblePanelProps) {
+  const look = VARIANTS[variant]
   const panelId = useId()
   const contentRef = useRef<HTMLDivElement>(null)
   const height = useCollapsibleHeight(contentRef, isExpanded, 'auto')
@@ -81,9 +88,9 @@ export function CollapsiblePanel({
   const maxHeight = spillOver || typeof height !== 'number' ? 'none' : `${height}px`
 
   return (
-    <div className={className}>
+    <div className={`${look.frame} ${className}`}>
       {/* The title keeps at least 16rem; past that, the actions wrap under it instead of crowding it. */}
-      <div className={`flex flex-wrap items-start justify-between gap-x-4 gap-y-2 ${headerClassName}`}>
+      <div className={`flex flex-wrap items-start justify-between gap-x-4 gap-y-2 ${look.header} ${headerClassName}`}>
         <Heading className="min-w-[min(100%,16rem)] flex-1">
           <button
             type="button"
@@ -96,7 +103,7 @@ export function CollapsiblePanel({
               <ToggleIcon expanded={isExpanded} />
             </span>
             <span className="min-w-0 flex-1">
-              <span className={`block ${headingClassName}`}>
+              <span className={`block ${look.heading} ${headingClassName}`}>
                 {title}
                 {count && (
                   <span className="ml-2 align-middle font-mono text-xs font-normal uppercase tracking-wider text-text-secondary tabular-nums">
@@ -116,7 +123,7 @@ export function CollapsiblePanel({
         style={{ maxHeight }}
         inert={!isExpanded}
       >
-        <div ref={contentRef} className={bodyClassName}>
+        <div ref={contentRef} className={`${look.body} ${bodyClassName}`}>
           {children}
         </div>
       </div>

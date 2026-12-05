@@ -6,8 +6,6 @@ import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion'
 interface ScrollRevealProps {
   children: React.ReactNode
   className?: string
-  /** Extra delay (ms) applied once the element enters the viewport. */
-  delayMs?: number
   /** Position in a list: each of the first few items enters a beat after the one before. */
   staggerIndex?: number
 }
@@ -20,7 +18,7 @@ const STAGGER_MAX = 4
 // rather than animating everything on mount (which meant content far below
 // the fold had already "finished" its entrance animation before a visitor
 // ever scrolled to it).
-export function ScrollReveal({ children, className = '', delayMs = 0, staggerIndex = 0 }: ScrollRevealProps) {
+export function ScrollReveal({ children, className = '', staggerIndex = 0 }: ScrollRevealProps) {
   const ref = useRef<HTMLDivElement>(null)
   const [intersected, setIntersected] = useState(false)
   const prefersReducedMotion = usePrefersReducedMotion()
@@ -69,7 +67,7 @@ export function ScrollReveal({ children, className = '', delayMs = 0, staggerInd
       className={`transition-all duration-700 ease-out ${
         visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
       } ${className}`}
-      style={{ transitionDelay: visible ? `${delayMs + Math.min(staggerIndex, STAGGER_MAX) * STAGGER_STEP_MS}ms` : '0ms' }}
+      style={{ transitionDelay: visible ? `${Math.min(staggerIndex, STAGGER_MAX) * STAGGER_STEP_MS}ms` : '0ms' }}
     >
       {children}
     </div>

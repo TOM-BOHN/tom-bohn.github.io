@@ -28,6 +28,7 @@ export function EducationCard({
   return (
     <CollapsiblePanel
       variant="item"
+      bodyClassName="space-y-3"
       headingLevel={3}
       isExpanded={isExpanded}
       onToggle={onToggle}
@@ -50,34 +51,32 @@ export function EducationCard({
         )
       }
     >
-      <div className="space-y-3">
-        {hasItems(entry.specializations) && (
-          <Detail label="Specializations">{entry.specializations!.join(', ')}</Detail>
-        )}
-        {hasItems(entry.certificates) && (
-          <Detail label="Graduate certificates">
-            <ul className="space-y-0.5">
-              {entry.certificates!.map((cert) => (
-                <li key={cert.title}>
-                  <span className="text-text-primary font-medium">{cert.title}</span>
-                  {` — completed ${cert.completed}`}
-                  {cert.credits ? ` (${cert.credits} credits)` : ''}
-                </li>
-              ))}
-            </ul>
-          </Detail>
-        )}
-        {entry.projectsHref && (
-          <Detail label="Projects">
-            <Link href={entry.projectsHref} className={inlineLinkClass}>
-              Read the write-ups of my course projects
-            </Link>
-          </Detail>
-        )}
-        {hasItems(entry.activities) && <Detail label="Activities and societies">{entry.activities!.join(', ')}</Detail>}
-        {hasItems(entry.courses) && <Detail label="Courses">{entry.courses!.join(', ')}</Detail>}
-        {hasItems(entry.skills) && <Detail label="Skills">{entry.skills!.join(', ')}</Detail>}
-      </div>
+      {hasItems(entry.specializations) && (
+        <Detail label="Specializations">{entry.specializations!.join(', ')}</Detail>
+      )}
+      {hasItems(entry.certificates) && (
+        <Detail label="Graduate certificates">
+          <ul className="space-y-0.5">
+            {entry.certificates!.map((cert) => (
+              <li key={cert.title}>
+                <span className="text-text-primary font-medium">{cert.title}</span>
+                {` — completed ${cert.completed}`}
+                {cert.credits ? ` (${cert.credits} credits)` : ''}
+              </li>
+            ))}
+          </ul>
+        </Detail>
+      )}
+      {entry.projectsHref && (
+        <Detail label="Projects">
+          <Link href={entry.projectsHref} className={inlineLinkClass}>
+            Read the write-ups of my course projects
+          </Link>
+        </Detail>
+      )}
+      {hasItems(entry.activities) && <Detail label="Activities and societies">{entry.activities!.join(', ')}</Detail>}
+      {hasItems(entry.courses) && <Detail label="Courses">{entry.courses!.join(', ')}</Detail>}
+      {hasItems(entry.skills) && <Detail label="Skills">{entry.skills!.join(', ')}</Detail>}
     </CollapsiblePanel>
   )
 }

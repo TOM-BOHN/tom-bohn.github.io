@@ -33,7 +33,7 @@ export function useExpandedSet(allIds: readonly string[], initiallyExpanded = fa
  * The open groups of a filterable list (Links sections, Projects themes),
  * open by default. While a filter is active every group shows open, and
  * `controls` disables the page's expand/collapse pair, since it would have
- * no visible effect.
+ * no visible effect. Spread `controls` into ExpandCollapseControls.
  */
 export function useFilteredExpand(allIds: readonly string[], filterActive: boolean) {
   const { isExpanded, toggle, expandAll, collapseAll } = useExpandedSet(allIds, true)
