@@ -6,13 +6,13 @@ import { FaMedium } from 'react-icons/fa'
 import type { BlogPost } from '@/lib/blog'
 import { matchesSearch, useKeywordCounts, useListFilter } from '@/lib/useListFilter'
 import { ListFilter } from '@/components/ui/ListFilter'
-import { EmptyState } from '@/components/ui/EmptyState'
+import { NoMatches } from '@/components/ui/NoMatches'
 import { ScrollReveal } from '@/components/ScrollReveal'
 import { ArrowRightIcon } from '@/components/ui/icons'
 import { PostMeta } from './PostMeta'
 import { TagChip } from '@/components/ui/TagChip'
 import { plural } from '@/lib/format'
-import { textButtonClass, textLinkClass } from '@/components/ui/buttonStyles'
+import { textLinkClass } from '@/components/ui/buttonStyles'
 import { SmartLink } from '@/components/ui/SmartLink'
 
 export type BlogCard = Pick<
@@ -60,28 +60,19 @@ export function BlogIndex({ posts }: { posts: BlogCard[] }) {
       <ListFilter
         ref={filterRef}
         noun="posts"
+        filter={filter}
         examples={['governance', 'leadership']}
-        query={filter.query}
-        onQueryChange={filter.setQuery}
         keywords={topics}
-        keyword={filter.keyword}
-        onKeyword={filter.toggleKeyword}
-        active={filter.active}
-        onClear={filter.clear}
         status={filter.active ? `${visible.length} of ${postCount(posts.length)} match` : postCount(posts.length)}
       />
 
       {visible.length === 0 && (
-        <EmptyState title="No posts match.">
-          <button type="button" onClick={filter.clear} className={textButtonClass}>
-            Clear the filter
-          </button>
-        </EmptyState>
+        <NoMatches noun="posts" onClear={filter.clear} />
       )}
 
       <div className="space-y-6">
         {visible.map((post, index) => (
-          <ScrollReveal key={post.slug} delayMs={Math.min(index, 4) * 60}>
+          <ScrollReveal key={post.slug} staggerIndex={index}>
             <article className="blog-card glass-card rounded-xl overflow-hidden hover:border-accent transition-all">
               <div className="flex flex-col md:flex-row">
                 {post.heroImage && (

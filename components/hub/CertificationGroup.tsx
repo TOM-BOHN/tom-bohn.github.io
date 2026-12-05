@@ -5,6 +5,7 @@ import { useState } from 'react'
 import type { BadgeImage, CertificationGroupData } from '@/lib/hub'
 import { CollapsiblePanel } from '@/components/ui/CollapsiblePanel'
 import { SmartLink } from '@/components/ui/SmartLink'
+import { EmptyState } from '@/components/ui/EmptyState'
 import { ArrowRightIcon } from '@/components/ui/icons'
 import { focusRingClass, textLinkSmClass } from '@/components/ui/buttonStyles'
 
@@ -77,14 +78,12 @@ export function CertificationGroup({ group, isExpanded, onToggle }: Certificatio
 
   return (
     <CollapsiblePanel
+      variant="item"
       headingLevel={3}
       title={group.title}
       isExpanded={isExpanded}
       onToggle={onToggle}
       actions={actions}
-      className="border border-border/60 rounded-lg bg-bg-primary mb-3 last:mb-0 overflow-hidden"
-      headingClassName="text-xl sm:text-2xl font-semibold text-text-primary"
-      bodyClassName="pr-4 pb-4 pl-12"
       subtitle={
         group.metadata &&
         group.metadata.length > 0 && (
@@ -109,7 +108,7 @@ export function CertificationGroup({ group, isExpanded, onToggle }: Certificatio
           ))}
         </ul>
       ) : (
-        <p className="text-text-secondary italic text-sm">No badge images yet.</p>
+        <EmptyState variant="inline" title="No badge images yet." />
       )}
     </CollapsiblePanel>
   )

@@ -11,13 +11,14 @@ interface ContactCardProps {
   children: ReactNode
   /** Call to action under the copy: internal paths stay in the tab. */
   cta: { href: string; label: string }
-  delayMs?: number
+  /** Position on the page, for the entrance stagger. */
+  staggerIndex?: number
 }
 
 /** One way to reach me: icon badge, heading, copy, and a call-to-action link. */
-export function ContactCard({ icon: Icon, title, children, cta, delayMs }: ContactCardProps) {
+export function ContactCard({ icon: Icon, title, children, cta, staggerIndex }: ContactCardProps) {
   return (
-    <ScrollReveal delayMs={delayMs}>
+    <ScrollReveal staggerIndex={staggerIndex}>
       <section className="glass-card rounded-xl p-6">
         <IconHeading
           as="h2"

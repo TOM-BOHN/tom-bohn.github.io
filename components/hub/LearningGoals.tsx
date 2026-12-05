@@ -63,14 +63,12 @@ export function LearningGoals({ goals, isExpanded, onToggle }: LearningGoalsProp
         {goals.map((goal) => (
           <CollapsiblePanel
             key={goal.id}
+            variant={goal.completed ? 'itemDone' : 'item'}
             headingLevel={4}
             title={<span className={goal.completed ? 'text-text-secondary' : undefined}>{goal.title}</span>}
             isExpanded={isExpanded(goal.id)}
             onToggle={() => onToggle(goal.id)}
             actions={<StatusPill goal={goal} />}
-            className={`border rounded-lg overflow-hidden ${goal.completed ? 'border-accent/40 bg-bg-secondary' : 'border-border/60 bg-bg-primary'}`}
-            headingClassName="text-lg font-semibold text-text-primary"
-            bodyClassName="pr-4 pb-4 pl-12"
             subtitle={
               <>
                 {goal.targetDate && (

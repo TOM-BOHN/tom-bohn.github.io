@@ -4,23 +4,20 @@ import { forwardRef, useLayoutEffect, useRef, useState, type ReactNode } from 'r
 import { TagChip } from './TagChip'
 import { ChevronDownIcon } from '@/components/ui/icons'
 import { HEADER_SCROLL_MT } from './scrollOffsets'
+import type { ListFilterState } from '@/lib/useListFilter'
 import { fieldFocusClass, textButtonClass } from './buttonStyles'
 
 interface ListFilterProps {
   /** What's being filtered, for labels: "posts", "links", "projects". */
   noun: string
-  query: string
-  onQueryChange: (next: string) => void
+  /** The page's useListFilter state: query, keyword, and how to change or clear them. */
+  filter: ListFilterState
   /** Example searches for the placeholder, e.g. ["python", "docs"]. */
   examples?: string[]
   /** Keyword chips with counts, most used first. */
   keywords: [string, number][]
-  keyword: string | null
-  onKeyword: (next: string | null) => void
   /** Status line, announced politely: "12 of 40 links match". */
   status: string
-  active: boolean
-  onClear: () => void
   /** Extra controls beside the status line, e.g. a view toggle. */
   controls?: ReactNode
   /** What the keywords are, plural, for labels: "topics" (default), "groups". */
@@ -36,20 +33,16 @@ interface ListFilterProps {
 export const ListFilter = forwardRef<HTMLDivElement, ListFilterProps>(function ListFilter(
   {
     noun,
-    query,
-    onQueryChange,
+    filter,
     examples = [],
     keywords,
-    keyword,
-    onKeyword,
     status,
-    active,
-    onClear,
     controls,
     keywordNoun = 'topics',
   },
   ref,
 ) {
+  const { query, keyword } = filter
   // A keyword picked from a card may not be in the bar (too rare); show it anyway.
   const chips = keyword && !keywords.some(([k]) => k === keyword) ? [...keywords, [keyword, 0] as [string, number]] : keywords
   return (
@@ -60,11 +53,11 @@ export const ListFilter = forwardRef<HTMLDivElement, ListFilterProps>(function L
           <input
             type="search"
             value={query}
-            onChange={(event) => onQueryChange(event.target.value)}
+            onChange={(event) => filter.setQuery(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === 'Escape' && query) {
                 event.preventDefault()
-                onQueryChange('')
+                filter.setQuery('')
               }
             }}
             placeholder={`Filter ${noun}${examples.length ? `, e.g. ${examples.map((e) => `“${e}”`).join(' or ')}` : ''}`}
@@ -74,8 +67,8 @@ export const ListFilter = forwardRef<HTMLDivElement, ListFilterProps>(function L
         <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-end">
           <p className="flex items-center gap-3 text-sm text-text-secondary" aria-live="polite">
             <span>{status}</span>
-            {active && (
-              <button type="button" onClick={onClear} className={`px-1 ${textButtonClass}`}>
+            {filter.active && (
+              <button type="button" onClick={filter.clear} className={`px-1 ${textButtonClass}`}>
                 Clear
               </button>
             )}
@@ -85,8 +78,8 @@ export const ListFilter = forwardRef<HTMLDivElement, ListFilterProps>(function L
       </div>
       {chips.length > 1 && (
         <>
-          <KeywordSelect chips={chips} keyword={keyword} onKeyword={onKeyword} keywordNoun={keywordNoun} />
-          <KeywordRow chips={chips} keyword={keyword} onKeyword={onKeyword} noun={noun} keywordNoun={keywordNoun} />
+          <KeywordSelect chips={chips} keyword={keyword} onKeyword={filter.toggleKeyword} keywordNoun={keywordNoun} />
+          <KeywordRow chips={chips} keyword={keyword} onKeyword={filter.toggleKeyword} noun={noun} keywordNoun={keywordNoun} />
         </>
       )}
     </div>

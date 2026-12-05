@@ -5,20 +5,55 @@ import { useCollapsibleHeight } from '@/lib/useCollapsibleHeight'
 import { ToggleIcon } from '@/components/ui/icons'
 import { focusRingClass } from './buttonStyles'
 
+const ITEM = {
+  frame: 'border border-border/60 rounded-lg bg-bg-primary overflow-hidden',
+  heading: 'text-xl font-semibold text-text-primary',
+  header: 'px-4 py-3',
+  body: 'pr-4 pb-4 pl-12',
+}
+
+/**
+ * The accordion looks. `section` is a top-level group on a page (Learning,
+ * Links, Projects themes, V2ME); `item` is a panel nested inside one (a
+ * degree, a certification program, a goal) and `itemDone` the same tinted as
+ * finished; `plain` has no frame, for panels that style themselves (release
+ * cards). The *ClassName props add to these.
+ */
+const VARIANTS = {
+  section: {
+    frame: 'border-2 border-border rounded-lg bg-bg-secondary overflow-hidden',
+    heading: 'text-2xl font-semibold text-text-primary',
+    header: 'px-4 py-3',
+    body: 'px-4 pb-4',
+  },
+  item: ITEM,
+  itemDone: { ...ITEM, frame: 'border border-accent/40 rounded-lg bg-bg-secondary overflow-hidden' },
+  plain: { frame: '', heading: '', header: '', body: '' },
+} as const
+
 interface CollapsiblePanelProps {
   /** Visible heading content; also the toggle button's accessible name. */
   title: ReactNode
   isExpanded: boolean
   onToggle: () => void
   children: ReactNode
+  variant?: keyof typeof VARIANTS
+  /** How many things the panel holds, beside the title in one format everywhere: "12 links", "3 projects · 2 items". */
+  count?: string
   /** Heading level for the title (keeps the page outline correct). */
   headingLevel?: 2 | 3 | 4 | 5
-  headingClassName?: string
-  /** Rendered beside the toggle, outside the button (links, expand/collapse controls). */
+  /** Rendered beside the toggle, outside the button (links, expand/collapse controls). Wraps under a long title. */
   actions?: ReactNode
   /** Extra content under the title, inside the toggle button (metadata, progress). */
   subtitle?: ReactNode
+  /**
+   * `visible-when-open` drops the open body's max-height clip, so content
+   * that grows while open (V2ME items being dragged and edited) is never cut off.
+   */
+  bodyOverflow?: 'hidden' | 'visible-when-open'
+  /** Added to the variant's classes. */
   className?: string
+  headingClassName?: string
   headerClassName?: string
   bodyClassName?: string
 }
@@ -33,23 +68,30 @@ export function CollapsiblePanel({
   isExpanded,
   onToggle,
   children,
+  variant = 'section',
+  count,
   headingLevel = 2,
-  headingClassName = 'text-2xl font-semibold text-text-primary',
   actions,
   subtitle,
-  className = 'border-2 border-border rounded-lg bg-bg-secondary overflow-hidden',
-  headerClassName = 'px-4 py-3',
-  bodyClassName = 'px-4 pb-4',
+  bodyOverflow = 'hidden',
+  className = '',
+  headingClassName = '',
+  headerClassName = '',
+  bodyClassName = '',
 }: CollapsiblePanelProps) {
+  const look = VARIANTS[variant]
   const panelId = useId()
   const contentRef = useRef<HTMLDivElement>(null)
   const height = useCollapsibleHeight(contentRef, isExpanded, 'auto')
   const Heading = `h${headingLevel}` as const
+  const spillOver = bodyOverflow === 'visible-when-open' && isExpanded
+  const maxHeight = spillOver || typeof height !== 'number' ? 'none' : `${height}px`
 
   return (
-    <div className={className}>
-      <div className={`flex items-start justify-between gap-4 ${headerClassName}`}>
-        <Heading className="flex-1 min-w-0">
+    <div className={`${look.frame} ${className}`}>
+      {/* The title keeps at least 12rem; past that, the actions wrap under it (still right-aligned) instead of crowding it. */}
+      <div className={`flex flex-wrap items-start justify-between gap-x-4 gap-y-2 ${look.header} ${headerClassName}`}>
+        <Heading className="min-w-[min(100%,12rem)] flex-1">
           <button
             type="button"
             onClick={onToggle}
@@ -61,20 +103,27 @@ export function CollapsiblePanel({
               <ToggleIcon expanded={isExpanded} />
             </span>
             <span className="min-w-0 flex-1">
-              <span className={`block ${headingClassName}`}>{title}</span>
+              <span className={`block ${look.heading} ${headingClassName}`}>
+                {title}
+                {count && (
+                  <span className="ml-2 inline-block align-middle font-mono text-xs font-normal uppercase tracking-wider text-text-secondary tabular-nums">
+                    {count}
+                  </span>
+                )}
+              </span>
               {subtitle && <span className="mt-1 block text-base font-normal">{subtitle}</span>}
             </span>
           </button>
         </Heading>
-        {actions && <div className="flex shrink-0 items-center gap-3 pt-1">{actions}</div>}
+        {actions && <div className="ml-auto flex shrink-0 items-center gap-3 pt-1">{actions}</div>}
       </div>
       <div
         id={panelId}
-        className="overflow-hidden transition-all duration-300 ease-in-out"
-        style={{ maxHeight: typeof height === 'number' ? `${height}px` : 'none' }}
+        className={`transition-all duration-300 ease-in-out ${spillOver ? 'overflow-visible' : 'overflow-hidden'}`}
+        style={{ maxHeight }}
         inert={!isExpanded}
       >
-        <div ref={contentRef} className={bodyClassName}>
+        <div ref={contentRef} className={`${look.body} ${bodyClassName}`}>
           {children}
         </div>
       </div>

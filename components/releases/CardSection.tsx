@@ -12,6 +12,7 @@ export function CardSection({ title, children }: { title: string; children: Reac
   return (
     <CollapsiblePanel
       title={title}
+      variant="plain"
       isExpanded={open}
       onToggle={() => setOpen((v) => !v)}
       headingLevel={5}

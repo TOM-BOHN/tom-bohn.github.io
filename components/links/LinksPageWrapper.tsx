@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react'
 import type { Link } from '@/lib/links'
-import { useExpandedSet } from '@/lib/useExpandedSet'
+import { useFilteredExpand } from '@/lib/useExpandedSet'
 import { matchesSearch, useListFilter } from '@/lib/useListFilter'
 import { ListFilter } from '@/components/ui/ListFilter'
 import { LinksSection } from './LinksSection'
@@ -11,7 +11,7 @@ import { PageShell } from '@/components/PageShell'
 import { PageHeader } from '@/components/PageHeader'
 import { ScrollReveal } from '@/components/ScrollReveal'
 import { EmptyState } from '@/components/ui/EmptyState'
-import { textButtonClass } from '@/components/ui/buttonStyles'
+import { NoMatches } from '@/components/ui/NoMatches'
 
 export interface LinkSectionData {
   id: string
@@ -21,13 +21,14 @@ export interface LinkSectionData {
 
 export function LinksPageWrapper({ sections }: { sections: LinkSectionData[] }) {
   const sectionIds = useMemo(() => sections.map((section) => section.id), [sections])
-  const { isExpanded, toggle, expandAll, collapseAll } = useExpandedSet(sectionIds, true)
   // Keywords are the workflow groups, each counted by its number of links.
   const groups = useMemo(
     () => sections.map((section) => [section.title, section.links.length] as [string, number]),
     [sections],
   )
   const filter = useListFilter(useMemo(() => sections.map((section) => section.title), [sections]))
+  // Open by default; every section shows open while filtering.
+  const open = useFilteredExpand(sectionIds, filter.active)
 
   // While filtering, show only matching tiles, and always show their sections open.
   const visible = useMemo(() => {
@@ -50,11 +51,9 @@ export function LinksPageWrapper({ sections }: { sections: LinkSectionData[] }) 
         spacing="compact"
         actions={
           <ExpandCollapseControls
-            onExpandAll={expandAll}
-            onCollapseAll={collapseAll}
+            {...open.controls}
             expandLabel="Expand all sections"
             collapseLabel="Collapse all sections"
-            disabled={filter.active}
             disabledReason="Clear the filter to expand or collapse sections"
           />
         }
@@ -67,32 +66,23 @@ export function LinksPageWrapper({ sections }: { sections: LinkSectionData[] }) 
         <>
           <ListFilter
             noun="links"
+            filter={filter}
             keywordNoun="groups"
             examples={['python', 'docs']}
-            query={filter.query}
-            onQueryChange={filter.setQuery}
             keywords={groups}
-            keyword={filter.keyword}
-            onKeyword={filter.toggleKeyword}
-            active={filter.active}
-            onClear={filter.clear}
             status={filter.active ? `${shown} of ${total} links match` : `${total} links in ${sections.length} groups`}
           />
 
           {visible.length === 0 ? (
-            <EmptyState title="No links match.">
-              <button type="button" onClick={filter.clear} className={textButtonClass}>
-                Clear the filter
-              </button>
-            </EmptyState>
+            <NoMatches noun="links" onClear={filter.clear} />
           ) : (
             visible.map((section, index) => (
-              <ScrollReveal key={section.id} delayMs={Math.min(index, 4) * 80}>
+              <ScrollReveal key={section.id} className="mb-5" staggerIndex={index}>
                 <LinksSection
                   title={section.title}
                   links={section.links}
-                  isExpanded={filter.active || isExpanded(section.id)}
-                  onToggle={() => toggle(section.id)}
+                  isExpanded={open.isExpanded(section.id)}
+                  onToggle={() => open.toggle(section.id)}
                 />
               </ScrollReveal>
             ))

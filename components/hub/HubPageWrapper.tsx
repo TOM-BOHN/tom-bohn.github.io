@@ -22,7 +22,7 @@ export function HubPageWrapper({ sections }: { sections: HubSectionData[] }) {
 
       <div className="grid gap-5 md:grid-cols-2">
         {sections.map((section, index) => (
-          <ScrollReveal key={section.id} className="h-full" delayMs={Math.min(index, 4) * 80}>
+          <ScrollReveal key={section.id} className="h-full" staggerIndex={index}>
             <HubSection section={section} />
           </ScrollReveal>
         ))}
