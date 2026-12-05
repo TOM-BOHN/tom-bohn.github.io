@@ -3,6 +3,7 @@
 import { Fragment } from 'react'
 import Link from 'next/link'
 import { NAV_SECTIONS, VIP_TITLE, isActivePath } from '@/lib/nav'
+import { VipSrLabel } from './VipSrLabel'
 import { focusRingClass } from '@/components/ui/buttonStyles'
 import { LockFilledIcon } from '@/components/ui/icons'
 
@@ -32,8 +33,9 @@ function DesktopNavLink({
         <LockFilledIcon className="opacity-60 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity motion-reduce:transition-none" />
       )}
       <span>{label}</span>
+      {vip && <VipSrLabel />}
       {vip && (
-        <span className="absolute -top-1 -right-1 text-[9px] font-bold text-accent-orange opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity motion-reduce:transition-none">
+        <span aria-hidden="true" className="absolute -top-1 -right-1 text-[9px] font-bold text-accent-orange opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity motion-reduce:transition-none">
           VIP
         </span>
       )}

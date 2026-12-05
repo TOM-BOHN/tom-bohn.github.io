@@ -10,6 +10,7 @@ import { BackToTop } from '@/components/BackToTop'
 import { StarfieldEffects } from '@/components/starfield/StarfieldEffects'
 import { PERSON_JSON_LD, SITE, pageMetadata } from '@/lib/site'
 import { DEFAULT_THEME, THEME_INIT_SCRIPT } from '@/lib/theme'
+import { FIGURE_HOSTS } from '@/lib/projectModel'
 import { JsonLd } from '@/components/seo/JsonLd'
 
 const openSans = Open_Sans({ 
@@ -65,9 +66,9 @@ const CONTENT_SECURITY_POLICY = [
   // w.soundcloud.com: the Widget API, loaded only by the DJ stand in Disco mode (lib/soundCloudWidget.ts).
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''} https://itunes.apple.com https://w.soundcloud.com`,
   "style-src 'self' 'unsafe-inline'",
-  // Project pages embed publisher figures from these hosts (keep in sync with
-  // FIGURE_HOSTS in lib/projectModel.ts).
-  "img-src 'self' data: https://images.credly.com https://res.cloudinary.com https://engineering.salesforce.com https://www.salesforce.com https://prod-or-s3-cdssf-storage.s3.us-west-2.amazonaws.com",
+  // images.credly.com: badge art; the rest are the hosts project pages embed
+  // publisher figures from (FIGURE_HOSTS).
+  `img-src 'self' data: https://images.credly.com ${FIGURE_HOSTS.map((host) => `https://${host}`).join(' ')}`,
   "font-src 'self' data:",
   "connect-src 'self' https://api.allorigins.win https://api.open-meteo.com https://abacus.jasoncameron.dev",
   "frame-src https://w.soundcloud.com",

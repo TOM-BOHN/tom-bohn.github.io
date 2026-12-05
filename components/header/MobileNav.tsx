@@ -3,6 +3,7 @@
 import { Fragment, type Ref } from 'react'
 import Link from 'next/link'
 import { NAV_SECTIONS, VIP_TITLE, isActivePath } from '@/lib/nav'
+import { VipSrLabel } from './VipSrLabel'
 import { focusRingClass, headerIconButtonClass } from '@/components/ui/buttonStyles'
 import { LockFilledIcon, MenuIcon } from '@/components/ui/icons'
 
@@ -35,6 +36,10 @@ export function MobileNav({ open, pathname, ref }: { open: boolean; pathname: st
     <div
       ref={ref}
       id={TRAY_ID}
+      // A landmark, but via role: a <nav> here would pick up the `header nav a`
+      // link-color rules (app/globals.css, app/xanga.css) meant for the bar.
+      role="navigation"
+      aria-label="Site menu"
       // Collapsed to zero height, but its links would still be in the tab
       // order: keep keyboard and screen-reader users out until it opens.
       inert={!open}
@@ -70,6 +75,7 @@ export function MobileNav({ open, pathname, ref }: { open: boolean; pathname: st
                     >
                       {section.vip && <LockFilledIcon className={isActive ? 'opacity-100' : 'opacity-60'} />}
                       <span>{item.label}</span>
+                      {section.vip && <VipSrLabel />}
                     </Link>
                   )
                 })}

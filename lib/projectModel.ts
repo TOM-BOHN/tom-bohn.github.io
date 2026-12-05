@@ -77,8 +77,8 @@ export interface ProjectLink {
 }
 
 /**
- * Hosts a page may embed figures from (also allowed in the CSP's img-src in
- * app/layout.tsx). Figures are embedded from the publisher, not copied here:
+ * Hosts a page may embed figures from (app/layout.tsx builds the CSP's
+ * img-src from this list). Figures are embedded from the publisher, not copied here:
  * they are the publisher's images, credited and linked to their source.
  */
 export const FIGURE_HOSTS = [

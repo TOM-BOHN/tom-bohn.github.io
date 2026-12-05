@@ -183,7 +183,7 @@ Rows that a theme absorbs say so in the phase column (for example `R2a·T5`).
 | P5-02 | archive-sources:56-80,612-621; ds-repos:75-95,263-274,335-340,474-477; archive-project-assets:51-90 | DRY | Project scripts don't use `_shared`; 2–3 copies of every helper; index order disagrees (hypothesis ✓) | T16 `_shared/archive.js` | M | low | R9b·T16 |
 | P5-03 ✓ | `scripts/projects/heroes.js:47-66` | Bug | `period()` lacks the Jan→Dec rule; `STATUS` copies the labels | Port the rule exactly and add a parity check in `check-pages` (scripts can't import TS) | S | low | R9b |
 | P5-04 | 5 project scripts + `projectPages.ts:104` | DRY | "List `content/projects/*.md`" 6×, case-sensitivity differs; `loadThemes` 2× | `scripts/projects/_pages.js` | S | low | R9b·T16 |
-| P5-05 ✓ | `app/layout.tsx:78` vs `projectPages.ts:41` | DRY | CSP hosts copied | T15 | S | med | R2c·T15 · deferred: needs `FIGURE_HOSTS` from `lib/projectModel.ts` (R2b, #218); follow-up after #218 merges |
+| P5-05 ✓ | `app/layout.tsx:78` vs `projectPages.ts:41` | DRY | CSP hosts copied | T15 | S | med | R2c·T15 · fixed (R2c follow-up) |
 | P5-06 | `projectPages.ts:1-102,130-166`, `projects.ts` | SoC | Model inside the loader (hypothesis ✓) | T9 `projectModel.ts` | M | low | R2b·T9 · fixed (#218) |
 | P5-07 | (= P2-02) | | | | | | R2b·T9 · fixed (#218) |
 | P5-08 | `app/projects/[slug]/page.tsx:105-123` | Structure | Hero has two render paths | `HeroFigure` (T8); one normalized hero object | M | med | R6 |
