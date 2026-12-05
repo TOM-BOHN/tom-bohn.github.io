@@ -1,5 +1,7 @@
 import fs from 'fs'
 
+// Node only (see the loader note in lib/content.ts).
+
 /**
  * Synchronously read and parse a JSON file, returning `fallback` when the
  * file is missing. Used by the thin data loaders under `lib/`.

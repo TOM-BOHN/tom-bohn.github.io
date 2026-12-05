@@ -1,0 +1,188 @@
+import { escapeMarkup, NEW_TAB_LABEL } from '@/lib/format'
+
+// No Node imports: project types, labels, validation and markup shared by
+// server pages and client components. Loaders: lib/projects.ts (themes) and
+// lib/projectPages.ts (child pages).
+
+/** A project page's `status:` frontmatter; anything else is read as `active`. */
+export const PROJECT_STATUSES = ['active', 'shipped', 'archived', 'retired', 'completed'] as const
+export type ProjectStatus = (typeof PROJECT_STATUSES)[number]
+
+export const isProjectStatus = (value: unknown): value is ProjectStatus =>
+  (PROJECT_STATUSES as readonly unknown[]).includes(value)
+
+/** Display labels for the statuses in use: still going, or done. Others show as written. */
+const PROJECT_STATUS_LABEL: Partial<Record<ProjectStatus, string>> = {
+  active: 'Active',
+  shipped: 'Shipped',
+}
+
+export const projectStatusLabel = (status: ProjectStatus) => PROJECT_STATUS_LABEL[status] ?? status
+
+/**
+ * A page's weight on the /projects/ timeline: work projects ("major") anchor the
+ * axis; data science and side projects ("minor") sit beside them, smaller.
+ */
+export type TimelineTier = 'major' | 'minor'
+
+export const isTimelineTier = (value: unknown): value is TimelineTier => value === 'major' || value === 'minor'
+
+export interface ProjectArtifact {
+  id: string
+  title: string
+  description?: string
+  type: 'artifact' | 'deliverable' | 'phase' | 'example'
+  url?: string
+  date?: string
+  /** Slug of a child page under /projects/<slug>/ (content/projects/<slug>.md). */
+  project?: string
+}
+
+export interface ProjectTheme {
+  id: string
+  title: string
+  description: string
+  artifacts: ProjectArtifact[]
+  /** Default timeline weight for this theme's pages (a page can override it); "minor" when unset. */
+  timeline?: TimelineTier
+  /** Hides the theme from the site (e.g. scaffolding not yet filled with real work). */
+  draft?: boolean
+}
+
+/** Short card data for a child project page, grouped under its theme. */
+export interface ProjectPageCard {
+  slug: string
+  title: string
+  summary: string
+  status: ProjectStatus
+  hero?: string
+  /** e.g. "Oct 2023 – Present". */
+  period?: string
+  /** `YYYY-MM` frontmatter dates; the timeline view places a page by `start`. */
+  start?: string
+  end?: string
+  /** Tools and methods (the page's `stack`), used as filter keywords. */
+  stack: string[]
+  /** Timeline weight: the page's `timeline:` override, else its theme's default. */
+  tier: TimelineTier
+}
+
+export interface ProjectLink {
+  label: string
+  url: string
+  /** Set when the original is gone; the page then labels the link as offline. */
+  offline?: boolean
+  /** A durable copy (e.g. a web.archive.org snapshot) shown beside the link. */
+  archived?: string
+}
+
+/**
+ * Hosts a page may embed figures from (also allowed in the CSP's img-src in
+ * app/layout.tsx). Figures are embedded from the publisher, not copied here:
+ * they are the publisher's images, credited and linked to their source.
+ */
+export const FIGURE_HOSTS = [
+  'res.cloudinary.com', // Trailhead
+  'engineering.salesforce.com',
+  'www.salesforce.com', // Salesforce blog
+  'prod-or-s3-cdssf-storage.s3.us-west-2.amazonaws.com', // Salesforce Help
+] as const
+
+export function isFigureHost(url: string): boolean {
+  try {
+    const { protocol, hostname } = new URL(url)
+    return protocol === 'https:' && (FIGURE_HOSTS as readonly string[]).includes(hostname)
+  } catch {
+    return false
+  }
+}
+
+export interface ProjectFigure {
+  id: string
+  src: string
+  alt: string
+  caption?: string
+  /** Who published it, e.g. "Trailhead". */
+  credit: string
+  /** The page the figure comes from. */
+  source?: string
+  /** Archived copy of that page, taken from the matching `links` entry. */
+  archived?: string
+}
+
+export interface ArchivedAsset {
+  src: string
+  kind: 'image' | 'screenshot'
+  caption?: string
+  sourceUrl: string
+  capturedAt: string
+  sha256: string
+  bytes: number
+}
+
+export interface ProjectPage {
+  slug: string
+  title: string
+  summary: string
+  theme: string
+  status: ProjectStatus
+  role?: string
+  /** Course the project was built for, e.g. "DTSA 5510 Unsupervised Algorithms in Machine Learning". */
+  course?: string
+  /** GitHub repository ("owner/name") holding the code; shown as a "View the code" button. */
+  repo?: string
+  start?: string
+  end?: string
+  /** Frontmatter `timeline: major|minor`, overriding the theme's default weight on the timeline. */
+  timeline?: TimelineTier
+  stack: string[]
+  links: ProjectLink[]
+  related: { label: string; href: string }[]
+  hero?: string
+  heroAlt?: string
+  /** Set when the hero is an embedded publisher figure (credited on the page). */
+  heroFigure?: ProjectFigure
+  /**
+   * True when `hero` is the generated title card (`npm run projects:heroes`):
+   * used as the list thumbnail and share image, but not shown on the page.
+   */
+  heroIsCard?: boolean
+  figures: ProjectFigure[]
+  /** Archived images and screenshots, newest capture first. */
+  archive: ArchivedAsset[]
+  contentHtml: string
+}
+
+const NEW_TAB = `<span class="sr-only">${NEW_TAB_LABEL}</span>`
+
+/**
+ * Credited figure markup, shared by the hero and the in-body figures. The
+ * "missing" note is shown by CSS when FigureFallback marks the image broken.
+ */
+export function figureHtml(figure: ProjectFigure, { hero = false }: { hero?: boolean } = {}): string {
+  const credit = figure.source
+    ? `<a href="${escapeMarkup(figure.source)}" target="_blank" rel="noopener noreferrer">${escapeMarkup(figure.credit)}${NEW_TAB}</a>`
+    : escapeMarkup(figure.credit)
+  const archived = figure.archived
+    ? ` <a href="${escapeMarkup(figure.archived)}" target="_blank" rel="noopener noreferrer">See the archived source${NEW_TAB}</a>.`
+    : ''
+  const loading = hero ? 'fetchpriority="high"' : 'loading="lazy"'
+  return [
+    `<figure class="project-figure${hero ? ' project-figure-hero' : ''}" data-figure>`,
+    `<img src="${escapeMarkup(figure.src)}" alt="${escapeMarkup(figure.alt)}" ${loading} decoding="async" referrerpolicy="no-referrer">`,
+    `<p class="project-figure-missing">This image is no longer available from ${escapeMarkup(figure.credit)}.${archived}</p>`,
+    '<figcaption>',
+    figure.caption ? `<span>${escapeMarkup(figure.caption)}</span>` : '',
+    `<span class="project-figure-credit">Image: ${credit}</span>`,
+    '</figcaption>',
+    '</figure>',
+  ].join('')
+}
+
+/** Replace `{{figure:id}}` paragraphs (after sanitizing) with figure markup. */
+export function insertFigures(htmlText: string, figures: ProjectFigure[]): string {
+  return htmlText.replace(/<p>\{\{figure:([a-z0-9-]+)\}\}<\/p>/g, (_, id: string) => {
+    const figure = figures.find((f) => f.id === id)
+    return figure ? figureHtml(figure) : ''
+  })
+}

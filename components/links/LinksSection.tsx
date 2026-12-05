@@ -1,13 +1,13 @@
 'use client'
 
-import type { Link } from '@/lib/links'
+import type { LinkItem } from '@/lib/linkModel'
 import { plural } from '@/lib/format'
 import { CollapsiblePanel } from '@/components/ui/CollapsiblePanel'
 import { LinkTile } from '@/components/ui/LinkTile'
 
 interface LinksSectionProps {
   title: string
-  links: Link[]
+  links: LinkItem[]
   isExpanded: boolean
   onToggle: () => void
 }

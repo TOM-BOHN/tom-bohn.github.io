@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { NewTabHint } from '@/components/ui/icons'
+import { NEW_TAB_LABEL } from '@/lib/format'
 
 interface SmartLinkProps {
   href: string
@@ -40,7 +41,7 @@ export function SmartLink({ href, className, children, newTab, 'aria-label': ari
       target="_blank"
       rel="noopener noreferrer"
       className={className}
-      aria-label={ariaLabel && `${ariaLabel} (opens in a new tab)`}
+      aria-label={ariaLabel && `${ariaLabel}${NEW_TAB_LABEL}`}
       title={title}
     >
       {children}

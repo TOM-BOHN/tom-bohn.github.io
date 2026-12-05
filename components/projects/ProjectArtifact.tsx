@@ -1,6 +1,6 @@
 'use client'
 
-import type { ProjectArtifact as ProjectArtifactType } from '@/lib/projects'
+import type { ProjectArtifact as ProjectArtifactType } from '@/lib/projectModel'
 import { formatContentDate } from '@/lib/dates'
 import { isRealUrl } from '@/lib/urls'
 import { SmartLink } from '@/components/ui/SmartLink'

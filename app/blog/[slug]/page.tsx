@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
-import { fullPostTitle, getBlogPost, getBlogPosts, relatedPosts } from '@/lib/blog'
+import { getBlogPost, getBlogPosts } from '@/lib/blog'
+import { fullPostTitle, relatedPosts } from '@/lib/blogModel'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { FaMedium } from 'react-icons/fa'
@@ -21,14 +22,14 @@ export const dynamicParams = false
 
 type Params = Promise<{ slug: string }> | { slug: string }
 
-export async function generateStaticParams() {
-  const posts = await getBlogPosts()
+export function generateStaticParams() {
+  const posts = getBlogPosts()
   return posts.map((post) => ({ slug: post.slug }))
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { slug } = await Promise.resolve(params)
-  const post = await getBlogPost(slug)
+  const post = getBlogPost(slug)
   if (!post) return {}
 
   return pageMetadata({
@@ -44,7 +45,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 export default async function BlogPostPage({ params }: { params: Params }) {
   const { slug } = await Promise.resolve(params)
-  const [post, posts] = await Promise.all([getBlogPost(slug), getBlogPosts()])
+  const post = getBlogPost(slug)
+  const posts = getBlogPosts()
 
   if (!post) {
     notFound()

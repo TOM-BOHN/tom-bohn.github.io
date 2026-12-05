@@ -1,4 +1,4 @@
-import type { ArchivedAsset } from '@/lib/projectPages'
+import type { ArchivedAsset } from '@/lib/projectModel'
 import { formatContentDate } from '@/lib/dates'
 import { hostOf } from '@/lib/sources'
 import { SmartLink } from '@/components/ui/SmartLink'

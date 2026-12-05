@@ -10,8 +10,8 @@ export const metadata: Metadata = pageMetadata({
     'Every place to find Thomas Bohn online: credentials on Credly and Accredible, writing on Medium and Substack, LinkedIn, GitHub, and Trailhead.',
 })
 
-export default async function Hub() {
-  const sections = await getHubSections()
+export default function Hub() {
+  const sections = getHubSections()
 
   return <HubPageWrapper sections={sections} />
 }

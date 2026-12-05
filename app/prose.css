@@ -1,6 +1,6 @@
 /*
   Rendered Markdown: blog posts and project pages (.blog-content), and the
-  publisher figures that lib/projectPages.ts writes into project pages
+  publisher figures that lib/projectModel.ts writes into project pages
   (.project-figure, with FigureFallback's .is-missing state). Imported by
   globals.css.
 */

@@ -2,8 +2,7 @@
 
 import Link from 'next/link'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
-import type { ProjectPageCard } from '@/lib/projects'
-import { projectStatusLabel } from '@/lib/projectStatus'
+import { projectStatusLabel, type ProjectPageCard } from '@/lib/projectModel'
 import { JumpBar } from '@/components/ui/JumpBar'
 import { JUMP_BAR_SCROLL_MT as SCROLL_MT } from '@/components/ui/scrollOffsets'
 import { TimelineAxis, TimelineYear } from '@/components/ui/Timeline'

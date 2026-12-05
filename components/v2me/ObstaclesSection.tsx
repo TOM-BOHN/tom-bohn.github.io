@@ -1,6 +1,6 @@
 'use client'
 
-import type { V2MeObstacle } from '@/lib/v2me'
+import type { V2MeObstacle } from '@/lib/v2meModel'
 import { SortableMarkdownListSection } from './SortableMarkdownListSection'
 
 interface ObstaclesSectionProps {

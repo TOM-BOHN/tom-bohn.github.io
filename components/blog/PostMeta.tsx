@@ -1,4 +1,4 @@
-import type { BlogPost } from '@/lib/blog'
+import type { BlogPost } from '@/lib/blogModel'
 import { formatContentDate } from '@/lib/dates'
 
 type PostMetaProps = Pick<BlogPost, 'date' | 'readingTimeMinutes' | 'fullReadingTimeMinutes'> & {

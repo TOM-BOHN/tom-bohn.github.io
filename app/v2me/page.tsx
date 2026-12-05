@@ -10,8 +10,8 @@ export const metadata: Metadata = pageMetadata({
     "A browser-based planner for a yearly V2MOM (Vision, Values, Methods, Obstacles, Measures): edit each section, track progress, and download or upload the plan as JSON.",
 })
 
-export default async function V2Me() {
-  const v2meData = await getV2Me()
+export default function V2Me() {
+  const v2meData = getV2Me()
 
   return <V2MePageWrapper initialData={v2meData} />
 }
