@@ -1,7 +1,8 @@
 'use client'
 
-import { useCallback, useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { useCallback, useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { headerIconButtonClass } from './buttonStyles'
+import { useDismiss } from '@/lib/useDismiss'
 
 interface HeaderPopoverProps {
   /** Trigger content, usually an 18px icon. */
@@ -10,8 +11,11 @@ interface HeaderPopoverProps {
   label: string
   /** Hover tooltip; defaults to `label`. */
   title?: string
-  /** `menu` for a list of choices, `dialog` for controls such as sliders. */
-  popupRole: 'menu' | 'dialog'
+  /**
+   * `group` for a few pressable choices (a disclosure: no arrow-key menu to
+   * learn), `dialog` for controls such as sliders.
+   */
+  popupRole: 'group' | 'dialog'
   popupLabel: string
   /** Extra trigger attributes (e.g. a data hook other components look for, or an `id`, which must be unique on the page). */
   triggerProps?: ButtonHTMLAttributes<HTMLButtonElement> & Record<`data-${string}`, string | boolean>
@@ -22,7 +26,8 @@ interface HeaderPopoverProps {
 
 /**
  * Header icon button that opens a small tray under it. Closes on an outside
- * click or Escape (returning focus to the trigger). Used by the theme menu.
+ * tap, when focus moves out, or on Escape (returning focus to the trigger).
+ * Used by the theme menu and the star settings.
  */
 export function HeaderPopover({
   icon,
@@ -47,25 +52,8 @@ export function HeaderPopover({
     document.getElementById(triggerId)?.focus()
   }, [triggerId])
 
-  useEffect(() => {
-    if (!open) return
-
-    function handlePointerDown(event: MouseEvent) {
-      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
-        setOpen(false)
-      }
-    }
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') close()
-    }
-
-    document.addEventListener('mousedown', handlePointerDown)
-    document.addEventListener('keydown', handleKeyDown)
-    return () => {
-      document.removeEventListener('mousedown', handlePointerDown)
-      document.removeEventListener('keydown', handleKeyDown)
-    }
-  }, [open, close])
+  const dismiss = useCallback((byEscape: boolean) => (byEscape ? close() : setOpen(false)), [close])
+  useDismiss(open, [containerRef], dismiss)
 
   return (
     <div className="relative" ref={containerRef}>
@@ -74,7 +62,7 @@ export function HeaderPopover({
         id={triggerId}
         type="button"
         onClick={() => setOpen((isOpen) => !isOpen)}
-        aria-haspopup={popupRole}
+        aria-haspopup={popupRole === 'dialog' ? 'dialog' : undefined}
         aria-expanded={open}
         aria-controls={open ? popupId : undefined}
         aria-label={label}

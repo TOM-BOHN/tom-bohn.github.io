@@ -5,6 +5,8 @@
 export const SITE = {
   name: 'Thomas Bohn',
   url: 'https://thomaslbohn.com',
+  /** Headshot used by the Home and About heroes and the Xanga profile applet. */
+  photo: '/images/profile.jpg',
   description:
     'Thomas Bohn is a product manager and software designer building AI and data products at Salesforce. Writing, credentials, tools, and how this site is built.',
   email: 'hello@thomaslbohn.com',

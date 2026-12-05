@@ -4,18 +4,19 @@
  */
 type IconProps = { className?: string }
 
-function Stroke({ d, className = 'w-4 h-4' }: IconProps & { d: string }) {
+/** 24px outline glyph (2px rounded stroke). Exported for icon sets elsewhere, such as lib/brands. */
+export function Stroke({ d, className = 'w-4 h-4', strokeWidth = 2 }: IconProps & { d: string; strokeWidth?: number }) {
   return (
     <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={d} />
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={strokeWidth} d={d} />
     </svg>
   )
 }
 
-/** Filled 18px glyph, sized like the header's theme icons. */
-function Filled({ d, className = 'block' }: IconProps & { d: string }) {
+/** Filled glyph, 18px by default like the header's theme icons. */
+function Filled({ d, className = 'block', size = 18 }: IconProps & { d: string; size?: number }) {
   return (
-    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" className={className}>
+    <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" className={className}>
       <path fill="currentColor" d={d} />
     </svg>
   )
@@ -31,9 +32,36 @@ export function ToggleIcon({ expanded, className = 'w-5 h-5 text-accent shrink-0
   return <Stroke className={className} d={expanded ? 'M20 12H4' : 'M12 4v16m8-8H4'} />
 }
 
-/** ⌄ chevron for dropdowns. */
-export function ChevronDownIcon({ className = 'w-4 h-4' }: IconProps) {
-  return <Stroke className={className} d="M19 9l-7 7-7-7" />
+type StrokeIconProps = IconProps & { strokeWidth?: number }
+
+/** ⌄ chevron for dropdowns and "expand all". */
+export function ChevronDownIcon({ className = 'w-4 h-4', strokeWidth }: StrokeIconProps) {
+  return <Stroke className={className} strokeWidth={strokeWidth} d="M19 9l-7 7-7-7" />
+}
+
+/** ⌃ chevron: back to top, "collapse all". */
+export function ChevronUpIcon({ className = 'w-4 h-4', strokeWidth }: StrokeIconProps) {
+  return <Stroke className={className} strokeWidth={strokeWidth} d="M5 15l7-7 7 7" />
+}
+
+/** ‹ chevron (Xanga sidebar rail). */
+export function ChevronLeftIcon({ className = 'w-4 h-4', strokeWidth }: StrokeIconProps) {
+  return <Stroke className={className} strokeWidth={strokeWidth} d="M15 6l-6 6 6 6" />
+}
+
+/** › chevron (Xanga sidebar rail). */
+export function ChevronRightIcon({ className = 'w-4 h-4', strokeWidth }: StrokeIconProps) {
+  return <Stroke className={className} strokeWidth={strokeWidth} d="M9 6l6 6-6 6" />
+}
+
+/** ⇄ two arrows: move something to the other side. */
+export function SwapIcon({ className = 'w-4 h-4', strokeWidth }: StrokeIconProps) {
+  return <Stroke className={className} strokeWidth={strokeWidth} d="M7 4L3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7" />
+}
+
+/** ☰ menu button; `open` swaps it for ✕. */
+export function MenuIcon({ open, className = 'h-5 w-5' }: IconProps & { open: boolean }) {
+  return <Stroke className={className} d={open ? 'M6 18L18 6M6 6l12 12' : 'M4 6h16M4 12h16M4 18h16'} />
 }
 
 export function MailIcon({ className = 'w-5 h-5' }: IconProps) {
@@ -94,4 +122,35 @@ export function SparklesIcon({ className }: IconProps) {
 /** ⏻ power: ends Disco mode and resets the stars. */
 export function PowerIcon({ className = 'block w-[18px] h-[18px]' }: IconProps) {
   return <Stroke className={className} d="M12 3v8M6.34 6.34a8 8 0 1 0 11.32 0" />
+}
+
+/** ☀ sun: the light theme. */
+export function SunIcon({ className }: IconProps) {
+  return (
+    <Filled
+      className={className}
+      d="M12 18a6 6 0 1 1 0-12 6 6 0 0 1 0 12Zm0-16a1 1 0 0 1 1 1v1a1 1 0 1 1-2 0V3a1 1 0 0 1 1-1Zm0 18a1 1 0 0 1 1 1v1a1 1 0 1 1-2 0v-1a1 1 0 0 1 1-1ZM2 12a1 1 0 0 1 1-1h1a1 1 0 1 1 0 2H3a1 1 0 0 1-1-1Zm18 0a1 1 0 0 1 1-1h1a1 1 0 1 1 0 2h-1a1 1 0 0 1-1-1ZM4.22 4.22a1 1 0 0 1 1.42 0l.7.7a1 1 0 1 1-1.4 1.42l-.72-.7a1 1 0 0 1 0-1.42Zm13.44 13.44a1 1 0 0 1 1.42 0l.7.7a1 1 0 1 1-1.4 1.42l-.72-.7a1 1 0 0 1 0-1.42ZM19.78 4.22a1 1 0 0 1 0 1.42l-.7.7a1 1 0 1 1-1.42-1.4l.7-.72a1 1 0 0 1 1.42 0ZM6.34 17.66a1 1 0 0 1 0 1.42l-.7.7a1 1 0 1 1-1.42-1.4l.72-.72a1 1 0 0 1 1.4 0Z"
+    />
+  )
+}
+
+/** ☾ moon: the dark theme. */
+export function MoonIcon({ className }: IconProps) {
+  return <Filled className={className} d="M21 14.5A8.5 8.5 0 0 1 9.5 3a.75.75 0 0 0-.86-.98A10 10 0 1 0 21.98 15.36a.75.75 0 0 0-.98-.86Z" />
+}
+
+/** ★ star: the Xanga theme. */
+export function StarIcon({ className }: IconProps) {
+  return <Filled className={className} d="M12 2 9.5 8H3l5.25 3.9L6.5 18 12 14.2 17.5 18l-1.75-6.1L21 8h-6.5L12 2Z" />
+}
+
+/** Small filled padlock (14px) marking VIP + Beta pages in the site nav. Unlike LockIcon, an outline card icon. */
+export function LockFilledIcon({ className }: IconProps) {
+  return (
+    <Filled
+      size={14}
+      className={className}
+      d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm9 14H6V10h12v10z"
+    />
+  )
 }

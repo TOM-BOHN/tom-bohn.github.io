@@ -121,7 +121,7 @@ export function CollapsiblePanel({
       </div>
       <div
         id={panelId}
-        className={`transition-all duration-300 ease-in-out ${spillOver ? 'overflow-visible' : 'overflow-hidden'}`}
+        className={`transition-all duration-300 ease-in-out motion-reduce:transition-none ${spillOver ? 'overflow-visible' : 'overflow-hidden'}`}
         style={{ maxHeight }}
         inert={!isExpanded}
       >

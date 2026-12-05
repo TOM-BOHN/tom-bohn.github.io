@@ -22,7 +22,7 @@ function BadgeImageView({ badge }: { badge: BadgeImage }) {
 
   const content = (
     <div
-      className="relative aspect-square w-full rounded-lg overflow-hidden border-2 border-border hover:border-accent transition-all group bg-bg-secondary scale-[0.8] origin-center"
+      className="relative aspect-square w-full rounded-lg overflow-hidden border-2 border-border hover:border-accent transition-all motion-reduce:transition-none group bg-bg-secondary scale-[0.8] origin-center"
       title={badge.alt}
     >
       {imageError ? (
@@ -32,7 +32,7 @@ function BadgeImageView({ badge }: { badge: BadgeImage }) {
           src={badge.src}
           alt={badge.alt}
           fill
-          className="object-contain p-2 group-hover:scale-110 transition-transform"
+          className="object-contain p-2 group-hover:scale-110 transition-transform motion-reduce:transition-none"
           sizes="(max-width: 640px) 33vw, (max-width: 768px) 25vw, (max-width: 1024px) 20vw, 14vw"
           onError={() => setImageError(true)}
         />

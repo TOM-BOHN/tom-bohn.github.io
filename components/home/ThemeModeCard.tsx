@@ -2,7 +2,8 @@
 
 import { useState } from 'react'
 import { useTheme } from '@/components/ThemeProvider'
-import { THEME_OPTIONS, ThemeIcon } from '@/components/Header'
+import { ThemeIcon } from '@/components/ui/ThemeIcon'
+import { THEMES, THEME_LABEL } from '@/lib/theme'
 import { IconHeading } from '@/components/ui/IconBadge'
 import { EXPLORE_CARD_CONTROL, EXPLORE_CARD_GRID } from './exploreCard'
 import { highlightHeaderControl } from './highlightHeaderControl'
@@ -60,16 +61,16 @@ export function ThemeModeCard() {
             aria-labelledby="theme-mode-label"
             className="theme-mode-group inline-flex gap-1 rounded-xl border border-border/60 bg-bg-secondary/40 p-1"
           >
-            {THEME_OPTIONS.map((option) => {
-              const isActive = theme === option.value
+            {THEMES.map((option) => {
+              const isActive = theme === option
               return (
                 <button
-                  key={option.value}
+                  key={option}
                   type="button"
                   role="radio"
                   aria-checked={isActive}
                   onClick={() => {
-                    setTheme(option.value)
+                    setTheme(option)
                     if (!hasPicked) {
                       setHasPicked(true)
                       highlightHeaderToggle()
@@ -81,8 +82,8 @@ export function ThemeModeCard() {
                       : 'text-text-secondary hover:bg-bg-secondary hover:text-text-primary'
                   }`}
                 >
-                  <ThemeIcon theme={option.value} />
-                  {option.label}
+                  <ThemeIcon theme={option} />
+                  {THEME_LABEL[option]}
                 </button>
               )
             })}

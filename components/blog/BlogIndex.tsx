@@ -14,6 +14,7 @@ import { TagChip } from '@/components/ui/TagChip'
 import { plural } from '@/lib/format'
 import { focusRingClass, textLinkClass } from '@/components/ui/buttonStyles'
 import { SmartLink } from '@/components/ui/SmartLink'
+import { scrollBehavior } from '@/lib/usePrefersReducedMotion'
 
 export type BlogCard = Pick<
   BlogPost,
@@ -44,7 +45,7 @@ export function BlogIndex({ posts }: { posts: BlogCard[] }) {
   const chooseFromCard = (tag: string) => {
     filter.toggleKeyword(tag)
     filterRef.current?.scrollIntoView({
-      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      behavior: scrollBehavior(),
       block: 'start',
     })
   }

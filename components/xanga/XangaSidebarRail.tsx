@@ -1,21 +1,14 @@
 'use client'
 
 import type { VisibleSidebarSide } from '@/components/xanga/XangaLayoutContext'
+import { ChevronLeftIcon, ChevronRightIcon, SwapIcon } from '@/components/ui/icons'
+
+/** 14px rail glyphs with a heavier stroke, so they read on the thin rail. */
+const RAIL_ICON = 'h-3.5 w-3.5'
 
 function ChevronIcon({ pointsTo }: { pointsTo: 'left' | 'right' }) {
-  return (
-    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d={pointsTo === 'left' ? 'M15 6l-6 6 6 6' : 'M9 6l6 6-6 6'} />
-    </svg>
-  )
-}
-
-function SwapIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M7 4L3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7" />
-    </svg>
-  )
+  const Icon = pointsTo === 'left' ? ChevronLeftIcon : ChevronRightIcon
+  return <Icon className={RAIL_ICON} strokeWidth={3} />
 }
 
 /**
@@ -52,7 +45,7 @@ export function XangaSidebarRail({
           aria-label={`Move sidebar to the ${inward}`}
           title={`Move sidebar to the ${inward}`}
         >
-          <SwapIcon />
+          <SwapIcon className={RAIL_ICON} strokeWidth={2.5} />
         </button>
       )}
       <button
