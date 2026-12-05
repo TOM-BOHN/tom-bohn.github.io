@@ -133,11 +133,11 @@ The scanning session merges all reviewer reports into
 |---|---|---|---|---|---|---|
 | R0 | Safety net: `refactor:baseline` / `refactor:check`, shared build/serve/capture/diff in `scripts/_shared/` | — | — | — | done | [#200](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/200) |
 | R1 | Scan all pillars, write the findings register (no code changes) | R0 | — | — | done | [#210](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/210) |
-| hotfix | `app/dj-stand.css` reduced-motion block hides the DJ stand (P8-01, live bug) | — | anything | S | in review | [#211](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/211) |
-| R2a | Shared UI themes T1–T8, T12 (`components/ui`, `buttonStyles`, and every call site they replace), plus P1 primitives (PageHeader wrap, heading scale) and lint guard P12-13a | R1 | R2b, R3a | L (2–3 PRs: T1–T4, T5–T6, T7–T8) | todo | |
+| hotfix | `app/dj-stand.css` reduced-motion block hides the DJ stand (P8-01, live bug) | — | anything | S | done | [#211](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/211) |
+| R2a | Shared UI themes T1–T8, T12 (`components/ui`, `buttonStyles`, and every call site they replace), plus P1 primitives (PageHeader wrap, heading scale) and lint guard P12-13a | R1 | R2b, R3a | L (2–3 PRs: T1–T4, T5–T6, T7–T8) | done | [#213](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/213), [#215](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/215), [#216](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/216) |
 | R2b | `lib/` models and helpers: T9 client-safe `*Model.ts`, T10 one Markdown pipeline, P2 cleanups, lint guard P12-13b | R1 | R2a\*, R3a | M | todo | |
 | R2c | Root chrome: T11 theme module + Header split, T13 component motion, T14 icons, T15 `SITE`, popover/tray/footer/BackToTop a11y | R2a | R2b, R3a | M | todo | |
-| R3a | CSS cleanup: dead CSS, duplicates, tokens (contrast `--accent-orange-text`, `--danger`), reduced-motion block (T13), move Xanga to `app/xanga.css` and Markdown styles to `app/prose.css` (cut and paste) | R1 | R2a–R2c | M | todo | |
+| R3a | CSS cleanup: dead CSS, duplicates, tokens (contrast `--accent-orange-text`, `--danger`), reduced-motion block (T13), move Xanga to `app/xanga.css` and Markdown styles to `app/prose.css` (cut and paste) | R1 | R2a–R2c | M | done | [#214](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/214) |
 | R3b | Xanga tokenization: card/control tokens and hook classes replace the substring/`!important` layer (P9-01 step 2) | R2a, R3a | R4–R7 | L, high risk | todo | |
 | R4 | Home, About, Contact (P3) | R2 | R3b, R5–R7 | M | todo | |
 | R5 | Blog (P4) | R2 | R3b, R4, R6, R7 | S | todo | |
