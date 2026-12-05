@@ -15,8 +15,8 @@ export const metadata: Metadata = pageMetadata({
     'Long-form writing by Thomas Bohn on data products, data governance, technical writing, and engineering leadership.',
 })
 
-export default async function Blog() {
-  const posts = await getBlogPosts()
+export default function Blog() {
+  const posts = getBlogPosts()
 
   // Only ship what the cards need to the client (not the rendered HTML).
   const cards: BlogCard[] = posts.map((post) => ({

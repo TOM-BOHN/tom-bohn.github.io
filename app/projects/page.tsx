@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
-import { getProjects, type ProjectPageCard } from '@/lib/projects'
+import { getProjects } from '@/lib/projects'
+import type { ProjectPageCard } from '@/lib/projectModel'
 import { getProjectPages } from '@/lib/projectPages'
 import { formatPeriod } from '@/lib/dates'
 import { pageMetadata } from '@/lib/site'
@@ -12,8 +13,9 @@ export const metadata: Metadata = pageMetadata({
     'Case studies of products Thomas Bohn has led at Salesforce, including the Customer Success Score, Technical Health Score, and Salesforce Health Insights, plus data science and deep learning projects from his MS at CU Boulder, each with its sources.',
 })
 
-export default async function Projects() {
-  const [projectsData, pages] = await Promise.all([getProjects(), getProjectPages()])
+export default function Projects() {
+  const projectsData = getProjects()
+  const pages = getProjectPages()
 
   const themeTier = new Map(projectsData.themes.map((theme) => [theme.id, theme.timeline ?? 'minor']))
   const pagesByTheme: Record<string, ProjectPageCard[]> = {}

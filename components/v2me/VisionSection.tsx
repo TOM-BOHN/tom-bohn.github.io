@@ -5,7 +5,7 @@ import { ToggleIcon } from '@/components/ui/icons'
 import { V2MeSection } from './V2MeSection'
 import ReactMarkdown from 'react-markdown'
 import { FaEdit } from 'react-icons/fa'
-import type { V2MeVision } from '@/lib/v2me'
+import type { V2MeVision } from '@/lib/v2meModel'
 
 interface VisionSectionProps {
   vision: V2MeVision

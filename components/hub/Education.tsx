@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import type { EducationEntry } from '@/lib/hub'
+import type { EducationEntry } from '@/lib/hubModel'
 import { CollapsiblePanel } from '@/components/ui/CollapsiblePanel'
 import { inlineLinkClass } from '@/components/ui/buttonStyles'
 

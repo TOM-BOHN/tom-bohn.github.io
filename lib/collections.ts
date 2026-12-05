@@ -13,3 +13,9 @@ export function groupBy<T>(items: readonly T[], keyOf: (item: T) => string): { k
   }
   return [...groups].map(([key, grouped]) => ({ key, items: grouped }))
 }
+
+/** Sort comparator: newest first by a sortable string key (ISO dates, `YYYY-MM`). Client-safe. */
+export const newestFirst =
+  <T>(keyOf: (item: T) => string) =>
+  (a: T, b: T): number =>
+    keyOf(a) < keyOf(b) ? 1 : -1

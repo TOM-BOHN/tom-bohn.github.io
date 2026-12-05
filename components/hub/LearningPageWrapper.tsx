@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, type ReactNode } from 'react'
-import type { CertificationGroupData, EducationEntry, LearningGoal } from '@/lib/hub'
+import type { CertificationGroupData, EducationEntry, LearningGoal } from '@/lib/hubModel'
 import { useExpandedSet } from '@/lib/useExpandedSet'
 import { plural } from '@/lib/format'
 import { EducationCard } from './Education'

@@ -1,15 +1,11 @@
-import path from 'path'
+import { repoPath } from '@/lib/content'
 import { readJsonFile } from '@/lib/json'
+import type { LinkItem, LinkSectionData } from '@/lib/linkModel'
 
-export interface Link {
-  id: string
-  title: string
-  url: string
-  description?: string
-}
+/** Build-time loader for data/links.json (workflow group title → links). Types: lib/linkModel.ts. */
+const linksFile = repoPath('data/links.json')
 
-const linksFile = path.join(process.cwd(), 'data/links.json')
-
-export async function getLinks(): Promise<Record<string, Link[]>> {
-  return readJsonFile<Record<string, Link[]>>(linksFile, {})
+export function getLinkSections(): LinkSectionData[] {
+  const groups = readJsonFile<Record<string, LinkItem[]>>(linksFile, {})
+  return Object.entries(groups).map(([title, links]) => ({ id: title, title, links }))
 }

@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo } from 'react'
-import type { Link } from '@/lib/links'
+import type { LinkSectionData } from '@/lib/linkModel'
 import { useFilteredExpand } from '@/lib/useExpandedSet'
 import { matchesSearch, useListFilter } from '@/lib/useListFilter'
 import { ListFilter } from '@/components/ui/ListFilter'
@@ -12,12 +12,6 @@ import { PageHeader } from '@/components/PageHeader'
 import { ScrollReveal } from '@/components/ScrollReveal'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { NoMatches } from '@/components/ui/NoMatches'
-
-export interface LinkSectionData {
-  id: string
-  title: string
-  links: Link[]
-}
 
 export function LinksPageWrapper({ sections }: { sections: LinkSectionData[] }) {
   const sectionIds = useMemo(() => sections.map((section) => section.id), [sections])

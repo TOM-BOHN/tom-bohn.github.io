@@ -1,4 +1,4 @@
-import type { ProjectPage } from '@/lib/projectPages'
+import type { ProjectPage } from '@/lib/projectModel'
 
 /**
  * "Related projects" for a project page: TF-IDF vectors over each page's title, summary,

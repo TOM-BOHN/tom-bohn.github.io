@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo } from 'react'
-import type { ProjectPageCard, ProjectTheme as ProjectThemeData } from '@/lib/projects'
+import type { ProjectPageCard, ProjectTheme as ProjectThemeData } from '@/lib/projectModel'
 import { useFilteredExpand } from '@/lib/useExpandedSet'
 import { matchesSearch, useKeywordCounts, useListFilter } from '@/lib/useListFilter'
 import { useUrlState } from '@/lib/useUrlParam'

@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import type { ProjectPageCard, ProjectTheme as ProjectThemeData } from '@/lib/projects'
+import type { ProjectPageCard, ProjectTheme as ProjectThemeData } from '@/lib/projectModel'
 import { plural } from '@/lib/format'
 import { CollapsiblePanel } from '@/components/ui/CollapsiblePanel'
 import { EmptyState } from '@/components/ui/EmptyState'

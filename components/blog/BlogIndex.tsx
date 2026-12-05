@@ -3,7 +3,7 @@
 import { useMemo, useRef } from 'react'
 import Link from 'next/link'
 import { FaMedium } from 'react-icons/fa'
-import type { BlogPost } from '@/lib/blog'
+import type { BlogPost } from '@/lib/blogModel'
 import { matchesSearch, useKeywordCounts, useListFilter } from '@/lib/useListFilter'
 import { ListFilter } from '@/components/ui/ListFilter'
 import { NoMatches } from '@/components/ui/NoMatches'
