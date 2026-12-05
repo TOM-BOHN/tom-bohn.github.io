@@ -4,6 +4,7 @@ import { useId, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { SpaceAlien } from './Aliens'
 import type { PartyLightId } from './party'
+import { between, pick, type Range } from './random'
 
 /** Club-light colors on the ship's rim, chasing around it. */
 const SHIP_LIGHTS = ['#ff4fa3', '#ffd23f', '#3ddcff', '#7cff6b', '#b06bff', '#ff8a3d', '#3ddcff', '#ff4fa3', '#ffd23f']
@@ -90,14 +91,17 @@ function Spotlights() {
 const POOLS = 5
 const POOL_HUES = [330, 190, 50, 280, 140, 20]
 const POOL_SECONDS = [6, 7.5, 9, 6.5, 8]
+/** Where a pool lands: anywhere across (% of the width), in the lower half of the screen above the DJ stand (% of the height). */
+const POOL_X: Range = [5, 95]
+const POOL_Y: Range = [38, 78]
+/** A pool's size, in vmax. */
+const POOL_SIZE: Range = [18, 32]
 
-const pick = <T,>(items: readonly T[]) => items[Math.floor(Math.random() * items.length)]
-
-/** A pool somewhere on the floor: anywhere across, in the lower half of the screen above the DJ stand. */
+/** A pool somewhere on the floor, in one of the pool colors. */
 const randomPool = () => ({
-  x: 5 + Math.random() * 90,
-  y: 38 + Math.random() * 40,
-  size: 18 + Math.random() * 14,
+  x: between(POOL_X),
+  y: between(POOL_Y),
+  size: between(POOL_SIZE),
   hue: pick(POOL_HUES),
 })
 

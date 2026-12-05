@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useFetched } from '@/lib/useFetched'
+import { APPLET_NOTE_CLASS, couldNotLoad } from './appletStyles'
 
 // Abacus is a free, keyless, CORS-enabled drop-in replacement for CountAPI
 // (api.countapi.xyz shut down, which broke this counter). Same API shape:
@@ -11,14 +12,14 @@ const NAMESPACE = 'thomaslbohn.com'
 // Local dev counts separately so testing doesn't inflate the real number.
 const KEY = process.env.NODE_ENV === 'production' ? 'site-hits' : 'site-hits-dev'
 
+/** Odometer width: the count is zero-padded to this many digits. */
+const DIGITS = 7
+
 type CounterResponse = {
   value: number
 }
 
-function padCounter(n: number, digits = 7): string {
-  const s = String(Math.max(0, Math.floor(n)))
-  return s.length >= digits ? s : '0'.repeat(digits - s.length) + s
-}
+const padCounter = (n: number) => String(Math.max(0, Math.floor(n))).padStart(DIGITS, '0')
 
 function readSessionFlag(key: string): boolean {
   try {
@@ -36,42 +37,33 @@ function writeSessionFlag(key: string): void {
   }
 }
 
+/** Counts this visit once per browser session (later page loads only read), and returns the total. */
+async function loadCount(signal: AbortSignal): Promise<number> {
+  const sessionKey = `xanga-hit:${NAMESPACE}:${KEY}`
+  const shouldIncrement = !readSessionFlag(sessionKey)
+  const action = shouldIncrement ? 'hit' : 'get'
+  const url = `${COUNTER_ORIGIN}/${action}/${encodeURIComponent(NAMESPACE)}/${encodeURIComponent(KEY)}`
+  const res = await fetch(url, { signal })
+  if (!res.ok) throw new Error(`Counter request failed (${res.status})`)
+  const json = (await res.json()) as CounterResponse
+  if (typeof json.value !== 'number') throw new Error('Unexpected counter response')
+  if (shouldIncrement) writeSessionFlag(sessionKey)
+  return json.value
+}
+
 export function HitCounterApplet() {
-  const [count, setCount] = useState<number | null>(null)
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    const controller = new AbortController()
-    const sessionKey = `xanga-hit:${NAMESPACE}:${KEY}`
-    const shouldIncrement = !readSessionFlag(sessionKey)
-    const action = shouldIncrement ? 'hit' : 'get'
-    const url = `${COUNTER_ORIGIN}/${action}/${encodeURIComponent(NAMESPACE)}/${encodeURIComponent(KEY)}`
-
-    fetch(url, { signal: controller.signal })
-      .then(async (res) => {
-        if (!res.ok) throw new Error(`Counter request failed (${res.status})`)
-        const json = (await res.json()) as CounterResponse
-        if (typeof json.value !== 'number') throw new Error('Unexpected counter response')
-        if (shouldIncrement) writeSessionFlag(sessionKey)
-        setCount(json.value)
-      })
-      .catch((e: unknown) => {
-        if (controller.signal.aborted) return
-        setError(e instanceof Error ? e.message : 'Counter failed')
-      })
-
-    return () => controller.abort()
-  }, [])
+  const { data: count, failed } = useFetched(loadCount)
+  const label = count === null ? (failed ? 'Hit count unavailable' : 'Loading hit count') : `${count.toLocaleString('en-US')} hits`
 
   return (
     <div className="space-y-2">
       <div className="border border-border bg-black px-3 py-2">
-        <p className="font-mono text-lg tracking-widest text-[#39ff14]">
-          {count === null ? '-------' : padCounter(count)}
+        <p role="img" aria-label={label} className="font-mono text-lg tracking-widest text-[#39ff14]">
+          <span aria-hidden="true">{count === null ? '-'.repeat(DIGITS) : padCounter(count)}</span>
         </p>
       </div>
-      <p className="text-[11px] text-text-secondary">
-        {error ? 'Counter unavailable right now.' : 'Real hits (per session).'}
+      <p role="status" className={APPLET_NOTE_CLASS}>
+        {failed ? couldNotLoad('the hit count') : 'Real hits (per session).'}
       </p>
     </div>
   )

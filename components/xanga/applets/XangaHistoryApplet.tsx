@@ -1,7 +1,7 @@
 'use client'
 
 import { SmartLink } from '@/components/ui/SmartLink'
-import { APPLET_LINK_CLASS } from './linkStyles'
+import { APPLET_LINK_CLASS } from './appletStyles'
 
 const LINKS = [
   { label: 'Wikipedia', href: 'https://en.wikipedia.org/wiki/Xanga' },

@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useState, type AnimationEvent, type CSSProperties } from 'react'
 import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion'
+import { between, type Range } from './random'
 
 /* The Aliens party light: four little aliens dancing on the DJ stand's top
    edge (StandAliens, inside the stand), and now and then a bigger alien in a
@@ -47,13 +48,22 @@ const OUTLINE = '#0b0f16'
 /** The last point of a limb path ("M21 46 L17 56 L15 65" → [15, 65]), where the hand goes. */
 const endOf = (path: string) => path.trim().split(/[\sML]+/).filter(Boolean).slice(-2).map(Number) as [number, number]
 
-/** An arm or leg: a dark outline under the colored limb, ending in a hand. */
+/** A limb's stroke: a dark outline under the colored line. */
+function LimbStroke({ d, color }: { d: string; color: string }) {
+  return (
+    <>
+      <path d={d} stroke={OUTLINE} strokeOpacity="0.45" strokeWidth="5.6" />
+      <path d={d} stroke={color} strokeWidth="3.6" />
+    </>
+  )
+}
+
+/** An arm: the limb, ending in a hand. */
 function Limb({ d, color, className }: { d: string; color: string; className: string }) {
   const [x, y] = endOf(d)
   return (
     <g className={className}>
-      <path d={d} stroke={OUTLINE} strokeOpacity="0.45" strokeWidth="5.6" />
-      <path d={d} stroke={color} strokeWidth="3.6" />
+      <LimbStroke d={d} color={color} />
       <circle cx={x} cy={y} r="2.9" fill={color} stroke={OUTLINE} strokeOpacity="0.45" strokeWidth="1" />
     </g>
   )
@@ -67,8 +77,7 @@ function Leg({ side, color, skin }: { side: 'left' | 'right'; color: string; ski
   const d = `M${hip} 60 L${ankle} 75`
   return (
     <g className={`dj-alien-leg dj-alien-leg-${side}`}>
-      <path d={d} stroke={OUTLINE} strokeOpacity="0.45" strokeWidth="5.6" />
-      <path d={d} stroke={color} strokeWidth="3.6" />
+      <LimbStroke d={d} color={color} />
       <ellipse cx={ankle + toe} cy="77.5" rx="4.8" ry="2.6" fill={skin} stroke={OUTLINE} strokeOpacity="0.45" strokeWidth="1" />
     </g>
   )
@@ -134,20 +143,24 @@ export function StandAliens() {
 }
 
 /** Seconds before the first fly-by, and between later ones: rare, so it's a surprise. */
-const FIRST_VISIT_S = [6, 14] as const
-const NEXT_VISIT_S = [25, 55] as const
-
-const between = ([min, max]: readonly [number, number]) => min + Math.random() * (max - min)
+const FIRST_VISIT_S: Range = [6, 14]
+const NEXT_VISIT_S: Range = [25, 55]
+/** Where a fly-by starts, in vh from the top, and how far up or down it drifts on the way across. */
+const FLIGHT_Y_VH: Range = [12, 52]
+const FLIGHT_DRIFT_VH: Range = [-10, 10]
+/** Off-screen start and end points, in vw. */
+const OFF_LEFT = '-20vw'
+const OFF_RIGHT = '110vw'
 
 /** One fly-by: in from one side, out the other, drifting up or down a little. */
 const randomFlight = () => {
   const fromLeft = Math.random() < 0.5
-  const y = 12 + Math.random() * 40
+  const y = between(FLIGHT_Y_VH)
   return {
-    '--alien-from-x': fromLeft ? '-20vw' : '110vw',
-    '--alien-to-x': fromLeft ? '110vw' : '-20vw',
+    '--alien-from-x': fromLeft ? OFF_LEFT : OFF_RIGHT,
+    '--alien-to-x': fromLeft ? OFF_RIGHT : OFF_LEFT,
     '--alien-from-y': `${y}vh`,
-    '--alien-to-y': `${y + (Math.random() * 20 - 10)}vh`,
+    '--alien-to-y': `${y + between(FLIGHT_DRIFT_VH)}vh`,
   } as CSSProperties
 }
 

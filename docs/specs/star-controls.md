@@ -247,7 +247,7 @@ never knows about React.
 lib/features.ts            FEATURES.starControls — the on/off switch
 lib/starfieldModel.ts      settings table + pure functions (section 4)
 data/starfield.json        star field config: seed, stars per viewport, Star count range, tone + size mix
-scripts/starfield/build-star-layers.js   `npm run stars`: seeded PRNG → app/starfield-layers.css
+scripts/starfield/build-star-layers.js   `npm run stars`: seeded PRNG → app/starfield-layers.css (+ components/starfield/starCount.ts)
 lib/useStoredJson.ts       generic localStorage JSON hook (new, shared)
 lib/useStarfield.ts        { settings, setSetting, setAll, reset } for key 'starfield'
 components/starfield/
@@ -332,6 +332,8 @@ localStorage 'starfield' ──useStoredJson──▶ useStarfield ──▶ Sta
   `role="status"` region beside ✨ (always mounted, so the change is
   announced even with the popover closed) says "Disco mode on." (no emoji, which
   screen readers read aloud) when a slider change starts it, and the popover shows a "🪩 Disco mode" badge.
+  A one-line note under the sliders says what 80% of their range, on average, does (a mirror ball and a
+  DJ stand that plays music), so the music never comes as a surprise.
 - **Ball:** an inline SVG sphere (`components/starfield/DiscoBall.tsx`): a
   strip of square facets behind a round mask, with a highlight/shadow
   gradient on top, hanging on a 1px string from the header's bottom edge.

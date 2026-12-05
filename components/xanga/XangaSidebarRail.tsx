@@ -1,6 +1,6 @@
 'use client'
 
-import type { VisibleSidebarSide } from '@/components/xanga/XangaLayoutContext'
+import { oppositeSide, type VisibleSidebarSide } from '@/components/xanga/XangaLayoutContext'
 import { ChevronLeftIcon, ChevronRightIcon, SwapIcon } from '@/components/ui/icons'
 
 /** 14px rail glyphs with a heavier stroke, so they read on the thin rail. */
@@ -32,7 +32,7 @@ export function XangaSidebarRail({
   // Chevron points the way the sidebar will move: outward to hide it,
   // inward to bring it back.
   const outward = side
-  const inward = side === 'left' ? 'right' : 'left'
+  const inward = oppositeSide(side)
   const toggleLabel = collapsed ? 'Show sidebar' : 'Hide sidebar'
 
   return (

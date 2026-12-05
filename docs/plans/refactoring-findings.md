@@ -74,7 +74,7 @@ Rows that a theme absorbs say so in the phase column (for example `R2a·T5`).
 | P1-12 | about:66, AboutJumpBar:105, LearningPageWrapper:45, disco.css:23 | DRY | `69px` fallback, `+4.5rem` | T12 | S | low | R2a·T12 · fixed (#213) on the TS side; `disco.css:23` fallback handed to R3a |
 | P1-13 | `app/layout.tsx:23,27,35-46` | Conv | Hardcoded URL and name; OG repeats `pageMetadata` | T15 | S | low | R2c·T15 · fixed (#219) |
 | P1-14 | `ui/HeaderPopover.tsx:25`, `buttonStyles.ts:39` | Less | Stale "used by the theme menu" comments (StarControls uses them too) | Update the comments | S | low | R2c · fixed (#219) |
-| P1-15 | `Header.tsx:207-212`, `XangaShell.tsx:17,22` | Structure | Nested ternary for the sidebar state, derived twice | Expose `collapsed` from `XangaLayoutContext` | S | low | R8b |
+| P1-15 | `Header.tsx:207-212`, `XangaShell.tsx:17,22` | Structure | Nested ternary for the sidebar state, derived twice | Expose `collapsed` from `XangaLayoutContext` | S | low | R8b · fixed (#230) |
 | P1U-01 | `ui/buttonStyles.ts:49-52` | UX-a11y | toggleButtonClass: no ring, about 24/20px | T2 | S | med | R2a·T2 · fixed (#213) |
 | P1U-02 | `blog/TagChip.tsx:12-16` | UX-a11y | Chip: no ring, about 26px | T2 | S | low | R2a·T2 · fixed (#213) |
 | P1U-03 | globals:1355,1600; CollapsiblePanel:72; Header:274; BackToTop:33 | UX-a11y | No reduced motion | T13 | S | low | R3a fixed (#214) (CSS) / R2c·T13 fixed (#219) |
@@ -275,34 +275,34 @@ New pillar scope: the star field and Disco shipped after the plan was written (#
 
 | id | file:line | standard | problem | fix | size | risk | phase |
 |---|---|---|---|---|---|---|---|
-| P8-01 ✓ | `app/dj-stand.css:298-305` | Bug | Reduced motion hides the whole DJ stand (see "Fix first") | Selector list → `animation: none`; keep `display: none` on `.dj-hint:empty` only | S | low (fixes a high-impact bug) | **R8b, hotfix first** |
-| P8-02 | ChicagoWeather:30-71, NowListening:113-198, HitCounter:40-64 | DRY | Fetch-on-mount 3×; only HitCounter aborts | `lib/useFetched.ts` | M | med | R8b |
-| P8-03 | `NowListeningApplet.tsx:23-198` | SoC | JSONP, sanitizing, parsing, `SHOWS` data and view in one 245-line file; `as any`; useless `useMemo` | `lib/podcasts.ts`; shows → `data/` | M | med | R8b |
-| P8-04 | `NowListeningApplet.tsx:75-80,215,240` | Conv | `toLocaleDateString` follows the visitor's locale | `formatTimestamp` in `lib/dates.ts` | S | low | R8b |
-| P8-05 | `MusicPlayerApplet.tsx:8,27`, `DjStand.tsx:17` | DRY | `PLAYER_HEIGHT = 120` 2× | `SOUNDCLOUD_PLAYER_HEIGHT` default in SoundCloudPlayer | S | low | R8b |
-| P8-06 | `XangaLayoutContext.tsx:33-46` | Less | `useXangaLayout` unused; blank lines | Delete | S | low | R8b |
-| P8-07 ✓ | `components/xanga/applets/NavigationApplet.tsx` | Less | Not registered: dead code (also hardcoded routes, inline SVGs) | Delete | S | low | R8b |
+| P8-01 ✓ | `app/dj-stand.css:298-305` | Bug | Reduced motion hides the whole DJ stand (see "Fix first") | Selector list → `animation: none`; keep `display: none` on `.dj-hint:empty` only | S | low (fixes a high-impact bug) | R8b · fixed (#211) |
+| P8-02 | ChicagoWeather:30-71, NowListening:113-198, HitCounter:40-64 | DRY | Fetch-on-mount 3×; only HitCounter aborts | `lib/useFetched.ts` | M | med | R8b · fixed (#230) |
+| P8-03 | `NowListeningApplet.tsx:23-198` | SoC | JSONP, sanitizing, parsing, `SHOWS` data and view in one 245-line file; `as any`; useless `useMemo` | `lib/podcasts.ts`; shows → `data/` | M | med | R8b · fixed (#230) |
+| P8-04 | `NowListeningApplet.tsx:75-80,215,240` | Conv | `toLocaleDateString` follows the visitor's locale | `formatTimestamp` in `lib/dates.ts` | S | low | R8b · fixed (#230) |
+| P8-05 | `MusicPlayerApplet.tsx:8,27`, `DjStand.tsx:17` | DRY | `PLAYER_HEIGHT = 120` 2× | `SOUNDCLOUD_PLAYER_HEIGHT` default in SoundCloudPlayer | S | low | R8b · fixed (#230) |
+| P8-06 | `XangaLayoutContext.tsx:33-46` | Less | `useXangaLayout` unused; blank lines | Delete | S | low | R8b · fixed (#230) |
+| P8-07 ✓ | `components/xanga/applets/NavigationApplet.tsx` | Less | Not registered: dead code (also hardcoded routes, inline SVGs) | Delete | S | low | R8b · fixed (#230) |
 | P8-08 | `ProfileApplet.tsx:12,21`, `ProfilePhoto.tsx:10` | Conv | Name and photo hardcoded | T15 | S | low | R2c·T15 · fixed (#219) |
-| P8-09 | Profile:28,37,46, NowListening:219,239, HitCounter:73 | DRY | Applet label and note classes 3× each | `appletStyles.ts` (rename `linkStyles.ts`) | S | low | R8b |
-| P8-10 | `ChicagoWeatherApplet.tsx:14-27,38-55,73-89` | Structure | If-chain codes, wrapper repeated, inline location, `as any` | `WEATHER_CODES` table, `LOCATION`, typed response | S | low | R8b |
-| P8-11 | `registry.tsx:15,19-24`, `XangaSidebar.tsx:9` | Less | `enabled` is always true | Remove the field and the filter | S | low | R8b |
-| P8-12 | `DiscoBall.tsx:59-66`, `DjStand.tsx:166-169,198-200` | DRY | Presence + reduced motion + `animationEnd` 2× | `useExitPresence` in `lib/usePresence.ts` | S | low | R8b |
-| P8-13 | `useDiscoPlacement.ts:21`, `disco.css:57` | DRY | `CONTENT_HALF = 568` copied from CSS | `--content-half` CSS variable, read via `px()` | S | low | R8b |
-| P8-14 | `useDiscoPlacement.ts:157` | Bug | `fonts.ready` can call `place()` after cleanup | `live` flag | S | low | R8b |
-| P8-15 | `PartyLights.tsx:97-102,126`, `Aliens.tsx:137-151` | Structure | Inline random ranges | Named ranges + `starfield/random.ts` | S | low | R8b |
-| P8-16 | `Aliens.tsx:51-75` | DRY | `Leg` repeats `Limb` | Shared `LimbStroke` | S | low | R8b |
-| P8-17 | `DjStand.tsx:40,112` | Less | Stale VuMeter comment; ternary color | Move the comment; `Record` table | S | low | R8b |
-| P8-18 | `StarField.tsx:4`, `build-star-layers.js:63` | DRY | Total-star formula 2× | Generator `--check` asserts it, or writes the count | S | low | R8b |
-| P8-19 | `lib/playlists.ts:31` | Structure | `'#ff6b00'` literal | `SOUNDCLOUD_ACCENT` with a note | S | low | R8b |
-| P8-20 | `dj-stand.css` (4×) | Less | `var(--accent-orange, #fc7d0b)` fallbacks are redundant | Drop the fallbacks | S | low | R8b |
-| P8U-02 | `XangaSidebarRail.tsx:46-72`, `globals.css:252` | UX-layout | 22px rail buttons (touch tablets at `lg`) | `--xanga-rail-w` about 32px | S | low | R8b |
-| P8U-03 | `DjStand.tsx:122`, `dj-stand.css:185-192` | UX-layout | Lights buttons 28px | 32px; recheck phone stand height (closeout #4) | S | low | R8b |
-| P8U-04 | `MusicPlayerApplet.tsx:22-23`, `globals.css:335-348` | UX-1 | Vibe Tunes picker 28px with no ring; the DJ stand's is 32px with a ring | Bake size and ring into `TrackPicker` | S | low | R8b |
+| P8-09 | Profile:28,37,46, NowListening:219,239, HitCounter:73 | DRY | Applet label and note classes 3× each | `appletStyles.ts` (rename `linkStyles.ts`) | S | low | R8b · fixed (#230) |
+| P8-10 | `ChicagoWeatherApplet.tsx:14-27,38-55,73-89` | Structure | If-chain codes, wrapper repeated, inline location, `as any` | `WEATHER_CODES` table, `LOCATION`, typed response | S | low | R8b · fixed (#230) |
+| P8-11 | `registry.tsx:15,19-24`, `XangaSidebar.tsx:9` | Less | `enabled` is always true | Remove the field and the filter | S | low | R8b · fixed (#230) |
+| P8-12 | `DiscoBall.tsx:59-66`, `DjStand.tsx:166-169,198-200` | DRY | Presence + reduced motion + `animationEnd` 2× | `useExitPresence` in `lib/usePresence.ts` | S | low | R8b · fixed (#230) |
+| P8-13 | `useDiscoPlacement.ts:21`, `disco.css:57` | DRY | `CONTENT_HALF = 568` copied from CSS | `--content-half` CSS variable, read via `px()` | S | low | R8b · fixed (#230) |
+| P8-14 | `useDiscoPlacement.ts:157` | Bug | `fonts.ready` can call `place()` after cleanup | `live` flag | S | low | R8b · fixed (#230) |
+| P8-15 | `PartyLights.tsx:97-102,126`, `Aliens.tsx:137-151` | Structure | Inline random ranges | Named ranges + `starfield/random.ts` | S | low | R8b · fixed (#230) |
+| P8-16 | `Aliens.tsx:51-75` | DRY | `Leg` repeats `Limb` | Shared `LimbStroke` | S | low | R8b · fixed (#230) |
+| P8-17 | `DjStand.tsx:40,112` | Less | Stale VuMeter comment; ternary color | Move the comment; `Record` table | S | low | R8b · fixed (#230) |
+| P8-18 | `StarField.tsx:4`, `build-star-layers.js:63` | DRY | Total-star formula 2× | Generator `--check` asserts it, or writes the count | S | low | R8b · fixed (#230) |
+| P8-19 | `lib/playlists.ts:31` | Structure | `'#ff6b00'` literal | `SOUNDCLOUD_ACCENT` with a note | S | low | R8b · fixed (#230) |
+| P8-20 | `dj-stand.css` (4×) | Less | `var(--accent-orange, #fc7d0b)` fallbacks are redundant | Drop the fallbacks | S | low | R8b · fixed (#230) |
+| P8U-02 | `XangaSidebarRail.tsx:46-72`, `globals.css:252` | UX-layout | 22px rail buttons (touch tablets at `lg`) | `--xanga-rail-w` about 32px | S | low | R8b · fixed (#230) |
+| P8U-03 | `DjStand.tsx:122`, `dj-stand.css:185-192` | UX-layout | Lights buttons 28px | 32px; recheck phone stand height (closeout #4) | S | low | R8b · fixed (#230) |
+| P8U-04 | `MusicPlayerApplet.tsx:22-23`, `globals.css:335-348` | UX-1 | Vibe Tunes picker 28px with no ring; the DJ stand's is 32px with a ring | Bake size and ring into `TrackPicker` | S | low | R8b · fixed (#230) |
 | P8U-05 | `ResetStarsButton.tsx:12` | UX-a11y | `stand` variant has no ring | T2 | S | low | R2a·T2 · fixed (#213) |
 | P8U-06 | XangaHistory:24-31, NowListening:229, MusicPlayer:34 | UX-a11y | Hand new-tab links | T4 | S | low | R2a·T4 · fixed (#213) |
-| P8U-07 | ChicagoWeather:77, NowListening:203,223 | UX-1 | Raw developer errors shown | Plain message per applet; details to the console | S | low | R8b |
-| P8U-08 | `StarControls.tsx:80-105` | UX-nav | Nothing says that past 80% it's Disco and it plays music | One-line note under the sliders | S | low | R8b |
-| P8U-09 | `HitCounterApplet.tsx:69-71` | UX-a11y | Dashes are read aloud; no label | `aria-label`; digits `aria-hidden` | S | low | R8b |
+| P8U-07 | ChicagoWeather:77, NowListening:203,223 | UX-1 | Raw developer errors shown | Plain message per applet; details to the console | S | low | R8b · fixed (#230) |
+| P8U-08 | `StarControls.tsx:80-105` | UX-nav | Nothing says that past 80% it's Disco and it plays music | One-line note under the sliders | S | low | R8b · fixed (#230) |
+| P8U-09 | `HitCounterApplet.tsx:69-71` | UX-a11y | Dashes are read aloud; no label | `aria-label`; digits `aria-hidden` | S | low | R8b · fixed (#230) |
 
 ### P9 Styling and theme tokens (code + UX)
 

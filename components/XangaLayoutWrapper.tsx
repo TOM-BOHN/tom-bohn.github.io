@@ -30,6 +30,7 @@ export function XangaLayoutWrapper({ children }: { children: React.ReactNode }) 
   }
 
   const restoreSidebar = () => persistSetSidebarSide(lastVisibleSide)
+  const collapsed = sidebarSide === 'hide'
 
   // Only provide context in Xanga mode, otherwise just render children
   if (!isXanga) {
@@ -38,7 +39,14 @@ export function XangaLayoutWrapper({ children }: { children: React.ReactNode }) 
 
   return (
     <XangaLayoutProvider
-      value={{ sidebarSide, setSidebarSide: persistSetSidebarSide, lastVisibleSide, restoreSidebar }}
+      value={{
+        sidebarSide,
+        setSidebarSide: persistSetSidebarSide,
+        collapsed,
+        // When collapsed, the rail stays on whichever side the sidebar lived on.
+        side: sidebarSide === 'hide' ? lastVisibleSide : sidebarSide,
+        restoreSidebar,
+      }}
     >
       {children}
     </XangaLayoutProvider>
