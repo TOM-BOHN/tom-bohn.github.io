@@ -1,6 +1,7 @@
 'use client'
 
 import { useDeferredValue, useMemo, useState } from 'react'
+import { countKeywords } from '@/lib/collections'
 import { replaceUrlParam, useUrlParam } from '@/lib/useUrlParam'
 
 /**
@@ -55,9 +56,7 @@ export function matchesSearch(text: string, search: string) {
  */
 export function useKeywordCounts<T>(items: readonly T[], keywordsOf: (item: T) => readonly string[], minCount = 1) {
   return useMemo(() => {
-    const counts = new Map<string, number>()
-    for (const item of items) for (const keyword of new Set(keywordsOf(item))) counts.set(keyword, (counts.get(keyword) || 0) + 1)
-    return [...counts.entries()]
+    return [...countKeywords(items, keywordsOf).entries()]
       .filter(([, count]) => count >= minCount)
       .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     // keywordsOf is expected to be a stable accessor

@@ -8,17 +8,22 @@ interface TagChipProps {
   active?: boolean
   count?: number
   onClick?: () => void
+  /** Let a long label wrap inside its container (a narrow sidebar) instead of overflowing it. */
+  wrap?: boolean
 }
 
 // At least 32px tall so a chip is an easy tap target.
-const base = `inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold tracking-wide transition-colors whitespace-nowrap ${focusRingClass}`
-const idle =
-  'border-border text-text-secondary hover:border-accent-orange hover:text-accent-orange'
+const base = `inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold tracking-wide transition-colors ${focusRingClass}`
+/** A chip that links or filters: outlined, lighting up on hover. */
+const idle = 'border-border text-text-secondary hover:border-accent-orange hover:text-accent-orange'
+/** A plain label: flat and borderless, so it doesn't pass for a link. */
+const label = 'border-transparent bg-bg-secondary text-text-secondary'
 const on = 'border-accent-orange bg-accent-orange/15 text-accent-orange'
 
 /** Small pill for a topic or area (Blog, Release Notes, ListFilter), as a link, a filter button, or a label. */
-export function TagChip({ tag, href, active = false, count, onClick }: TagChipProps) {
-  const className = `${base} ${active ? on : idle}`
+export function TagChip({ tag, href, active = false, count, onClick, wrap = false }: TagChipProps) {
+  const look = active ? on : href || onClick ? idle : label
+  const className = `${base} ${look} ${wrap ? 'max-w-full text-left' : 'whitespace-nowrap'}`
   const content = (
     <>
       {tag}

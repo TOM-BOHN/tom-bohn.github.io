@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { listLinkClass } from './buttonStyles'
+import { HEADER_SCROLL_MT } from './scrollOffsets'
 
 /*
  * The parts a detail page (a blog post, a project) is built from, so both
@@ -63,6 +64,35 @@ export function DetailColumns({ children, sidebar, sidebarLabel }: { children: R
         {sidebar}
       </aside>
     </div>
+  )
+}
+
+/**
+ * A titled section after a detail page's body (a project's Sources, Archive):
+ * its h2 matches the body's own h2s (size, weight, the ⟩ marker), then an optional intro line.
+ */
+export function DetailSection({
+  id,
+  title,
+  intro,
+  children,
+}: {
+  id: string
+  title: string
+  intro?: ReactNode
+  children: ReactNode
+}) {
+  return (
+    <section className="mt-14" aria-labelledby={id}>
+      <h2 id={id} className={`text-2xl font-semibold text-text-primary mb-1 ${HEADER_SCROLL_MT}`}>
+        <span aria-hidden="true" className="font-mono text-accent-orange">
+          ⟩{' '}
+        </span>
+        {title}
+      </h2>
+      {intro && <p className="text-sm text-text-secondary mb-5">{intro}</p>}
+      {children}
+    </section>
   )
 }
 

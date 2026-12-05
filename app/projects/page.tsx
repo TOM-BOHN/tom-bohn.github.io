@@ -1,8 +1,7 @@
 import type { Metadata } from 'next'
 import { getProjects } from '@/lib/projects'
-import type { ProjectPageCard } from '@/lib/projectModel'
+import { toProjectCard, type ProjectPageCard } from '@/lib/projectModel'
 import { getProjectPages } from '@/lib/projectPages'
-import { formatPeriod } from '@/lib/dates'
 import { pageMetadata } from '@/lib/site'
 import { ProjectsPageWrapper } from '@/components/projects/ProjectsPageWrapper'
 
@@ -14,26 +13,12 @@ export const metadata: Metadata = pageMetadata({
 })
 
 export default function Projects() {
-  const projectsData = getProjects()
-  const pages = getProjectPages()
-
-  const themeTier = new Map(projectsData.themes.map((theme) => [theme.id, theme.timeline ?? 'minor']))
+  const { themes } = getProjects()
+  const themeTier = new Map(themes.map((theme) => [theme.id, theme.timeline]))
   const pagesByTheme: Record<string, ProjectPageCard[]> = {}
-  for (const page of pages) {
-    const card: ProjectPageCard = {
-      slug: page.slug,
-      title: page.title,
-      summary: page.summary,
-      status: page.status,
-      hero: page.hero,
-      period: formatPeriod(page.start, page.end),
-      start: page.start,
-      end: page.end,
-      stack: page.stack,
-      tier: page.timeline ?? themeTier.get(page.theme) ?? 'minor',
-    }
-    ;(pagesByTheme[page.theme] ||= []).push(card)
+  for (const page of getProjectPages()) {
+    ;(pagesByTheme[page.theme] ||= []).push(toProjectCard(page, themeTier.get(page.theme)))
   }
 
-  return <ProjectsPageWrapper themes={projectsData.themes} pagesByTheme={pagesByTheme} />
+  return <ProjectsPageWrapper themes={themes} pagesByTheme={pagesByTheme} />
 }

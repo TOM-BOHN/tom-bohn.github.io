@@ -11,6 +11,7 @@ import {
   isTimelineTier,
   type ArchivedAsset,
   type ProjectFigure,
+  type ProjectHero,
   type ProjectLink,
   type ProjectPage,
 } from '@/lib/projectModel'
@@ -41,6 +42,22 @@ function asList<T>(value: unknown, map: (item: Record<string, unknown>) => T | n
   return value
     .map((item) => (item && typeof item === 'object' ? map(item as Record<string, unknown>) : null))
     .filter((item): item is T => item !== null)
+}
+
+/** The lead image: a named publisher figure, else `hero:` or the first archived image, else the title card. */
+function resolveHero(
+  slug: string,
+  title: string,
+  data: Record<string, unknown>,
+  figures: ProjectFigure[],
+  firstImage?: ArchivedAsset,
+): ProjectHero | undefined {
+  const figure = data.heroFigure ? figures.find((f) => f.id === String(data.heroFigure)) : undefined
+  if (figure) return { kind: 'figure', src: figure.src, alt: figure.alt, figure }
+  const src = data.hero ? String(data.hero) : firstImage?.src
+  if (src) return { kind: 'image', src, alt: data.heroAlt ? String(data.heroAlt) : firstImage?.caption }
+  const card = `/images/projects/cards/${slug}.png`
+  return fs.existsSync(repoPath('public', card)) ? { kind: 'card', src: card, alt: `Title card for ${title}` } : undefined
 }
 
 function parseProject(slug: string, file: string): ProjectPage | null {
@@ -75,14 +92,12 @@ function parseProject(slug: string, file: string): ProjectPage | null {
       archived: links.find((l) => l.url === source)?.archived,
     }
   })
-  const heroFigure = data.heroFigure ? figures.find((f) => f.id === String(data.heroFigure)) : undefined
-  const hero = heroFigure?.src ?? (data.hero ? String(data.hero) : firstImage?.src)
-  const card = `/images/projects/cards/${slug}.png`
-  const heroIsCard = !hero && fs.existsSync(repoPath('public', card))
+  const title = String(data.title || slug)
+  const hero = resolveHero(slug, title, data, figures, firstImage)
 
   return {
     slug,
-    title: String(data.title || slug),
+    title,
     summary: String(data.summary || ''),
     theme: String(data.theme || ''),
     status: isProjectStatus(data.status) ? data.status : 'active',
@@ -97,12 +112,7 @@ function parseProject(slug: string, file: string): ProjectPage | null {
     related: asList(data.related, (r) =>
       r.href ? { label: String(r.label || r.href), href: String(r.href) } : null
     ),
-    hero: heroIsCard ? card : hero,
-    heroAlt: heroIsCard
-      ? `Title card for ${String(data.title || slug)}`
-      : heroFigure?.alt ?? (data.heroAlt ? String(data.heroAlt) : firstImage?.caption),
-    heroFigure,
-    heroIsCard,
+    hero,
     figures,
     archive,
     contentHtml: insertFigures(renderMarkdown(content), figures),
