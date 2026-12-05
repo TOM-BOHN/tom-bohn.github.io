@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import type { ProjectPageCard } from '@/lib/projectModel'
+import { projectPath, type ProjectPageCard } from '@/lib/projectModel'
 import { cardLinkClass } from '@/components/ui/cardStyles'
 import { eyebrowClass } from '@/components/ui/textStyles'
 import { ProjectStatusLine } from './ProjectStatusLine'
@@ -19,7 +19,8 @@ export function ProjectThumbnail({ src, className }: { src: string; className: s
     // eslint-disable-next-line @next/next/no-img-element
     <img
       ref={(img) => {
-        if (img?.complete && img.naturalWidth === 0) hide(img)
+        // A lazy image not yet requested has no currentSrc; only a finished, empty load is a failure.
+        if (img?.complete && img.currentSrc && img.naturalWidth === 0) hide(img)
       }}
       src={src}
       alt=""
@@ -66,7 +67,7 @@ export function ProjectCard({
 }) {
   const style = LAYOUT[layout]
   return (
-    <Link href={`/projects/${page.slug}/`} className={`${cardLinkClass} ${style.link}`}>
+    <Link href={projectPath(page.slug)} className={`${cardLinkClass} ${style.link}`}>
       <span className={style.row}>
         {page.hero && <ProjectThumbnail src={page.hero} className={style.thumb} />}
         <span className="min-w-0 flex-1">
@@ -76,7 +77,7 @@ export function ProjectCard({
           >
             {page.title}
             {/* A no-break space keeps the arrow with the last word. */}
-            <span aria-hidden="true">{' '}→</span>
+            <span aria-hidden="true">{'\u00a0'}→</span>
           </span>
           <span className={`text-sm text-text-secondary line-clamp-2 ${style.summary}`}>{page.summary}</span>
           {themeTitle && <span className={`mt-1 block ${eyebrowClass} text-text-secondary/80`}>{themeTitle}</span>}

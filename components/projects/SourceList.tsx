@@ -6,16 +6,18 @@ import { ArchiveIcon, ExternalIcon } from '@/components/ui/icons'
 import { SmartLink } from '@/components/ui/SmartLink'
 import { eyebrowClass } from '@/components/ui/textStyles'
 
-/**
- * Source buttons share fixed widths so every row's buttons line up. On phones
- * they stack (still on the right), so the title keeps its room. In a list
- * under 20rem wide (Xanga's narrow column) they move under the title.
+/*
+ * Laid out by the list's own width (a container query), so Xanga's narrower
+ * boxes and its sidebar get the same treatment as a phone. Source buttons
+ * share fixed widths so every row's buttons line up. Under 36rem they stack
+ * in one column (still on the right), so the title keeps its room; under
+ * 20rem that column moves under the title.
  */
-const sourceButtonClass = `${secondaryButtonSmClass} justify-center max-sm:w-full`
+const sourceButtonClass = `${secondaryButtonSmClass} justify-center @max-xl:w-full`
 const originalWidth = 'w-34'
 const archiveWidth = 'w-47'
-/** The stacked phone column is as wide as the archive button. */
-const actionsClass = 'flex gap-2 @xs:justify-end max-sm:w-47 max-sm:flex-col'
+/** The stacked column is as wide as the archive button (Tailwind needs `w-47` written out, not built from archiveWidth). */
+const actionsClass = 'flex max-w-full flex-wrap gap-2 @xs:justify-end @max-xl:w-47 @max-xl:flex-col'
 
 /** A project page's Sources: each link with its publisher, the original, and an archived copy. */
 export function SourceList({ links }: { links: ProjectLink[] }) {

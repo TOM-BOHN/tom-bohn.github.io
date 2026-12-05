@@ -6,10 +6,11 @@ import {
   figureHtml,
   projectStatusLabel,
   projectThemePath,
-  STACK_KEYWORD_MIN_PAGES,
+  projectPath,
+  projectSlugFromPath,
+  stackKeywords,
   type ProjectHero,
 } from '@/lib/projectModel'
-import { countKeywords } from '@/lib/collections'
 import { getProjects } from '@/lib/projects'
 import { relatedProjects } from '@/lib/relatedProjects'
 import { PageShell } from '@/components/PageShell'
@@ -19,7 +20,7 @@ import { plural } from '@/lib/format'
 import { absoluteUrl, pageMetadata, PERSON_JSON_LD } from '@/lib/site'
 import { FigureFallback } from '@/components/projects/FigureFallback'
 import { JsonLd } from '@/components/seo/JsonLd'
-import { focusRingClass, secondaryButtonClass, textLinkClass } from '@/components/ui/buttonStyles'
+import { focusRingClass, secondaryButtonClass, textLinkSmClass } from '@/components/ui/buttonStyles'
 import { DetailColumns, DetailHeader, HeroFigure, RelatedLinkList } from '@/components/ui/DetailPage'
 import { TitledCard } from '@/components/ui/TitledCard'
 import { eyebrowClass } from '@/components/ui/textStyles'
@@ -43,7 +44,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   return pageMetadata({
     title: page.title,
     description: page.summary,
-    path: `/projects/${page.slug}/`,
+    path: projectPath(page.slug),
     type: 'article',
     ...(page.hero ? { image: { url: page.hero.src, alt: page.hero.alt || page.title } } : {}),
   })
@@ -54,8 +55,14 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
  * its description as the caption; the generated title card isn't shown here.
  */
 function ProjectHeroFigure({ hero }: { hero: ProjectHero }) {
-  if (hero.figure) return <div dangerouslySetInnerHTML={{ __html: figureHtml(hero.figure, { hero: true }) }} />
-  return hero.isCard ? null : <HeroFigure src={hero.src} caption={hero.alt} />
+  switch (hero.kind) {
+    case 'figure':
+      return <div dangerouslySetInnerHTML={{ __html: figureHtml(hero.figure, { hero: true }) }} />
+    case 'image':
+      return <HeroFigure src={hero.src} caption={hero.alt} />
+    case 'card':
+      return null
+  }
 }
 
 export default async function ProjectDetailPage({ params }: { params: Params }) {
@@ -69,17 +76,11 @@ export default async function ProjectDetailPage({ params }: { params: Params }) 
   const period = formatPeriod(page.start, page.end)
   // The most similar case studies (TF-IDF over title, summary, stack and body), so a reader can keep
   // going without the index. Pages already linked under "On this site" are left out.
-  const linkedSlugs = page.related
-    .map((link) => link.href.match(/^\/projects\/([^/]+)\/?$/)?.[1])
-    .filter((slug): slug is string => Boolean(slug))
+  const linkedSlugs = page.related.flatMap((link) => projectSlugFromPath(link.href) ?? [])
   const siblings = relatedProjects(page, allPages, { limit: 5, exclude: linkedSlugs })
   const gallery = page.archive.filter((asset) => asset.src !== page.hero?.src)
   // Stack chips link to /projects/ filtered by that item, when the filter offers it.
-  const stackKeywords = new Set(
-    [...countKeywords(allPages, (other) => other.stack)]
-      .filter(([, count]) => count >= STACK_KEYWORD_MIN_PAGES)
-      .map(([keyword]) => keyword),
-  )
+  const linkedStack = new Set(stackKeywords(allPages).map(([keyword]) => keyword))
 
   const facts: ProjectFact[] = [
     { label: 'Status', value: projectStatusLabel(page.status) },
@@ -97,7 +98,7 @@ export default async function ProjectDetailPage({ params }: { params: Params }) 
           '@type': 'CreativeWork',
           name: page.title,
           description: page.summary,
-          url: absoluteUrl(`/projects/${page.slug}/`),
+          url: absoluteUrl(projectPath(page.slug)),
           ...(page.hero ? { image: absoluteUrl(page.hero.src) } : {}),
           author: PERSON_JSON_LD,
         }}
@@ -119,7 +120,7 @@ export default async function ProjectDetailPage({ params }: { params: Params }) 
           lead={page.summary}
           eyebrow={
             theme && (
-              <p className={`${eyebrowClass} text-accent-orange`}>
+              <p className={`${eyebrowClass} text-accent-orange-text`}>
                 <Link href={projectThemePath(theme.id)} className={`rounded-sm hover:underline ${focusRingClass}`}>
                   {theme.title}
                 </Link>
@@ -135,7 +136,7 @@ export default async function ProjectDetailPage({ params }: { params: Params }) 
               <ProjectFacts
                 facts={facts}
                 stack={page.stack}
-                stackKeywords={stackKeywords}
+                stackKeywords={linkedStack}
                 repo={page.repo}
                 className="hidden lg:block"
               />
@@ -144,7 +145,7 @@ export default async function ProjectDetailPage({ params }: { params: Params }) 
                 <TitledCard id="siblings-heading" title="Related projects">
                   <RelatedLinkList
                     links={siblings.map((other) => ({
-                      href: `/projects/${other.slug}/`,
+                      href: projectPath(other.slug),
                       label: other.title,
                       meta: formatPeriod(other.start, other.end),
                     }))}
@@ -158,7 +159,8 @@ export default async function ProjectDetailPage({ params }: { params: Params }) 
                 </TitledCard>
               )}
               {page.links.length > 0 && (
-                <a href="#sources-heading" className={`${textLinkClass} px-1 text-sm`}>
+                // Wide screens only: on phones the sidebar comes after the Sources.
+                <a href="#sources-heading" className={`${textLinkSmClass} hidden px-1 lg:inline-flex`}>
                   <span>
                     {plural(page.links.length, 'external source')}
                     {page.links.some((link) => link.archived) ? ', with archived copies' : ''}
@@ -173,7 +175,7 @@ export default async function ProjectDetailPage({ params }: { params: Params }) 
           <ProjectFacts
             facts={facts}
             stack={page.stack}
-            stackKeywords={stackKeywords}
+            stackKeywords={linkedStack}
             repo={page.repo}
             className="mb-8 lg:hidden"
           />

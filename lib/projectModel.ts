@@ -1,3 +1,4 @@
+import { countKeywords } from '@/lib/collections'
 import { formatPeriod } from '@/lib/dates'
 import { escapeMarkup, NEW_TAB_LABEL } from '@/lib/format'
 
@@ -24,7 +25,23 @@ export const projectStatusLabel = (status: ProjectStatus) => PROJECT_STATUS_LABE
 export const isOngoing = (status: ProjectStatus) => status === 'active'
 
 /** A stack item becomes a filter keyword on /projects/ once this many pages share it. */
-export const STACK_KEYWORD_MIN_PAGES = 2
+const STACK_KEYWORD_MIN_PAGES = 2
+
+/**
+ * The stack items /projects/ can filter by, with how many pages use each, most
+ * used first. Detail pages link a stack chip only when its item is one of these.
+ */
+export function stackKeywords(pages: readonly { stack: readonly string[] }[]): [string, number][] {
+  return [...countKeywords(pages, (page) => page.stack).entries()]
+    .filter(([, count]) => count >= STACK_KEYWORD_MIN_PAGES)
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+}
+
+/** A project page's URL. */
+export const projectPath = (slug: string) => `/projects/${encodeURIComponent(slug)}/`
+
+/** The slug of an internal project page link (`/projects/<slug>/`); undefined for anything else. */
+export const projectSlugFromPath = (href: string) => href.match(/^\/projects\/([^/?#]+)\/?$/)?.[1]
 
 /** The /projects/ index filtered to one stack keyword. */
 export const projectTopicPath = (keyword: string) => `/projects/?topic=${encodeURIComponent(keyword)}`
@@ -37,10 +54,13 @@ const GITHUB = 'https://github.com/'
 /** The GitHub URL of a repository given as "owner/name". */
 export const githubRepoUrl = (repo: string) => `${GITHUB}${repo}`
 
-/** "owner/name" (lowercased, for matching) from a GitHub repository URL; undefined for any other URL. */
+/** "owner/name" from a GitHub repository URL; undefined for any other URL. */
 export function repoSlugFromUrl(url: string): string | undefined {
-  return url.startsWith(GITHUB) ? url.slice(GITHUB.length).replace(/\/+$/, '').toLowerCase() : undefined
+  return url.startsWith(GITHUB) ? url.slice(GITHUB.length).replace(/\/+$/, '') : undefined
 }
+
+/** GitHub names are case-insensitive: compare repositories by this key. */
+export const repoKey = (repo: string) => repo.toLowerCase()
 
 /**
  * A page's weight on the /projects/ timeline: work projects ("major") anchor the
@@ -159,19 +179,17 @@ export interface ArchivedAsset {
   bytes: number
 }
 
-/** A page's lead image, resolved once by the loader. */
-export interface ProjectHero {
+/**
+ * A page's lead image, resolved once by the loader. `figure`: an embedded
+ * publisher figure, credited on the page. `image`: a local image, captioned with
+ * its description. `card`: the generated title card (`npm run projects:heroes`),
+ * used as the list thumbnail and share image but not shown on the page.
+ */
+export type ProjectHero = {
   src: string
-  /** Its description: the share image's alt, and a plain hero's caption. */
+  /** Its description: the share image's alt, and an `image` hero's caption. */
   alt?: string
-  /** Set when the hero is an embedded publisher figure (credited on the page). */
-  figure?: ProjectFigure
-  /**
-   * True when it is the generated title card (`npm run projects:heroes`):
-   * used as the list thumbnail and share image, but not shown on the page.
-   */
-  isCard?: boolean
-}
+} & ({ kind: 'figure'; figure: ProjectFigure } | { kind: 'image' } | { kind: 'card' })
 
 export interface ProjectPage {
   slug: string

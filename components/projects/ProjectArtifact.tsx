@@ -1,6 +1,6 @@
 'use client'
 
-import type { ProjectArtifact as ProjectArtifactType } from '@/lib/projectModel'
+import { projectPath, type ProjectArtifact as ProjectArtifactType } from '@/lib/projectModel'
 import { formatContentDate } from '@/lib/dates'
 import { isRealUrl } from '@/lib/urls'
 import { SmartLink } from '@/components/ui/SmartLink'
@@ -31,7 +31,7 @@ export function ProjectArtifact({ artifact }: ProjectArtifactProps) {
   // Prefer the on-site child page; fall back to a real external URL. "#"
   // placeholders render no link at all instead of a dead "View →".
   const link = artifact.project
-    ? { href: `/projects/${artifact.project}/`, label: 'Open project' }
+    ? { href: projectPath(artifact.project), label: 'Open project' }
     : isRealUrl(artifact.url)
       ? { href: artifact.url, label: 'View' }
       : undefined

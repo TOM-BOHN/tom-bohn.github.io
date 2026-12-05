@@ -24,7 +24,7 @@ export function ProjectFacts({
 }: {
   facts: ProjectFact[]
   stack: string[]
-  /** Stack items /projects/ can filter by; these chips link to that filtered list. */
+  /** Stack items /projects/ can filter by: these chips link to that filtered list; the rest are plain labels. */
   stackKeywords: ReadonlySet<string>
   /** "owner/name" of the GitHub repository, when the project's code is public. */
   repo?: string
@@ -53,8 +53,8 @@ export function ProjectFacts({
           <p className={`${eyebrowClass} text-text-secondary mb-2`}>Stack</p>
           <ul className="flex flex-wrap gap-2" aria-label="Stack">
             {stack.map((item) => (
-              <li key={item}>
-                <TagChip tag={item} href={stackKeywords.has(item) ? projectTopicPath(item) : undefined} />
+              <li key={item} className="max-w-full">
+                <TagChip tag={item} href={stackKeywords.has(item) ? projectTopicPath(item) : undefined} wrap />
               </li>
             ))}
           </ul>

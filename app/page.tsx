@@ -6,7 +6,7 @@ import featuredRepos from '@/data/featured-repos.json'
 import { getBlogPosts } from '@/lib/blog'
 import { blogPostPath, splitTitle } from '@/lib/blogModel'
 import { navItems } from '@/lib/nav'
-import { repoSlugFromUrl } from '@/lib/projectModel'
+import { projectPath, repoKey, repoSlugFromUrl } from '@/lib/projectModel'
 import { getProjectPages } from '@/lib/projectPages'
 import { SITE, pageMetadata } from '@/lib/site'
 import { PageShell } from '@/components/PageShell'
@@ -38,13 +38,16 @@ export default function Home() {
   const mediumProfileUrl = mediumHomepage.profileUrl || SITE.mediumUrl
   // Featured repos link to their project write-up when one exists, the same way.
   const pageByRepo = new Map(
-    getProjectPages().filter((page) => page.repo).map((page) => [page.repo!.toLowerCase(), `/projects/${page.slug}/`]),
+    getProjectPages().flatMap((page) => (page.repo ? [[repoKey(page.repo), projectPath(page.slug)] as const] : [])),
   )
-  const repos: LabeledItem[] = featuredRepos.repos.map((repo) => ({
-    href: pageByRepo.get(repoSlugFromUrl(repo.url) ?? '') ?? repo.url,
-    label: repo.title,
-    body: repo.description,
-  }))
+  const repos: LabeledItem[] = featuredRepos.repos.map((repo) => {
+    const slug = repoSlugFromUrl(repo.url)
+    return {
+      href: (slug && pageByRepo.get(repoKey(slug))) || repo.url,
+      label: repo.title,
+      body: repo.description,
+    }
+  })
   const vipPages = navItems('vip')
 
   return (

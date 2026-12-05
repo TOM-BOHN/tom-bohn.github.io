@@ -44,6 +44,22 @@ function asList<T>(value: unknown, map: (item: Record<string, unknown>) => T | n
     .filter((item): item is T => item !== null)
 }
 
+/** The lead image: a named publisher figure, else `hero:` or the first archived image, else the title card. */
+function resolveHero(
+  slug: string,
+  title: string,
+  data: Record<string, unknown>,
+  figures: ProjectFigure[],
+  firstImage?: ArchivedAsset,
+): ProjectHero | undefined {
+  const figure = data.heroFigure ? figures.find((f) => f.id === String(data.heroFigure)) : undefined
+  if (figure) return { kind: 'figure', src: figure.src, alt: figure.alt, figure }
+  const src = data.hero ? String(data.hero) : firstImage?.src
+  if (src) return { kind: 'image', src, alt: data.heroAlt ? String(data.heroAlt) : firstImage?.caption }
+  const card = `/images/projects/cards/${slug}.png`
+  return fs.existsSync(repoPath('public', card)) ? { kind: 'card', src: card, alt: `Title card for ${title}` } : undefined
+}
+
 function parseProject(slug: string, file: string): ProjectPage | null {
   const { data, content } = matter(fs.readFileSync(file, 'utf8'))
   if (data.draft === true) return null
@@ -77,14 +93,7 @@ function parseProject(slug: string, file: string): ProjectPage | null {
     }
   })
   const title = String(data.title || slug)
-  const heroFigure = data.heroFigure ? figures.find((f) => f.id === String(data.heroFigure)) : undefined
-  const heroSrc = heroFigure?.src ?? (data.hero ? String(data.hero) : firstImage?.src)
-  const card = `/images/projects/cards/${slug}.png`
-  const hero: ProjectHero | undefined = heroSrc
-    ? { src: heroSrc, alt: heroFigure?.alt ?? (data.heroAlt ? String(data.heroAlt) : firstImage?.caption), figure: heroFigure }
-    : fs.existsSync(repoPath('public', card))
-      ? { src: card, alt: `Title card for ${title}`, isCard: true }
-      : undefined
+  const hero = resolveHero(slug, title, data, figures, firstImage)
 
   return {
     slug,

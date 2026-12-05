@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { isOngoing, projectStatusLabel, type ProjectPageCard } from '@/lib/projectModel'
+import { isOngoing, projectPath, projectStatusLabel, type ProjectPageCard } from '@/lib/projectModel'
 import { JumpBar } from '@/components/ui/JumpBar'
 import { JUMP_BAR_SCROLL_MT as SCROLL_MT } from '@/components/ui/scrollOffsets'
 import { TimelineAxis, TimelineYear } from '@/components/ui/Timeline'
@@ -171,7 +171,7 @@ function MinorItem({ entry }: { entry: TimelineEntry }) {
   return (
     <li>
       <Link
-        href={`/projects/${page.slug}/`}
+        href={projectPath(page.slug)}
         className={`group flex min-w-0 items-center gap-3 rounded-md px-2 py-1.5 hover:bg-bg-secondary/70 transition-colors ${focusRingClass}`}
       >
         {page.hero && <ProjectThumbnail src={page.hero} className="h-8 w-12" />}
