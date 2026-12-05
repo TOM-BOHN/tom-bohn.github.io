@@ -8,7 +8,8 @@ import { XangaShell } from '@/components/XangaShell'
 import { XangaLayoutWrapper } from '@/components/XangaLayoutWrapper'
 import { BackToTop } from '@/components/BackToTop'
 import { StarfieldEffects } from '@/components/starfield/StarfieldEffects'
-import { OG_IMAGE, PERSON_JSON_LD, SITE } from '@/lib/site'
+import { PERSON_JSON_LD, SITE, pageMetadata } from '@/lib/site'
+import { DEFAULT_THEME, THEME_INIT_SCRIPT } from '@/lib/theme'
 import { JsonLd } from '@/components/seo/JsonLd'
 
 const openSans = Open_Sans({ 
@@ -18,33 +19,24 @@ const openSans = Open_Sans({
   fallback: ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', 'sans-serif'],
 })
 
+// The home page's OG / Twitter cards double as the site-wide defaults.
+const { openGraph, twitter } = pageMetadata({ description: SITE.description, path: '/' })
+
 export const metadata: Metadata = {
   title: {
-    default: 'Thomas Bohn',
-    template: 'Thomas Bohn - %s',
+    default: SITE.name,
+    template: `${SITE.name} - %s`,
   },
   description: SITE.description,
-  metadataBase: new URL('https://thomaslbohn.com'),
+  metadataBase: new URL(SITE.url),
   manifest: '/manifest.json',
   icons: {
     icon: '/icons/icon.svg',
     shortcut: '/icons/icon.svg',
     apple: '/icons/apple-touch-icon.png',
   },
-  openGraph: {
-    title: 'Thomas Bohn',
-    description: SITE.description,
-    url: 'https://thomaslbohn.com',
-    siteName: 'Thomas Bohn',
-    type: 'website',
-    images: [OG_IMAGE],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Thomas Bohn',
-    description: SITE.description,
-    images: [OG_IMAGE.url],
-  },
+  openGraph,
+  twitter,
 }
 
 // This site is statically exported to GitHub Pages, which does not support
@@ -90,16 +82,13 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" data-theme="dark" suppressHydrationWarning>
+    <html lang="en" data-theme={DEFAULT_THEME} suppressHydrationWarning>
       <head>
         {/* Apply a returning visitor's saved theme before first paint (new
-            visitors keep the data-theme="dark" default above), so there's no
+            visitors keep the DEFAULT_THEME above), so there's no
             flash of the wrong theme. Allowed by the CSP's 'unsafe-inline'. */}
         <script
-          dangerouslySetInnerHTML={{
-            __html:
-              "try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark'||t==='xanga'){document.documentElement.setAttribute('data-theme',t)}}catch(e){}",
-          }}
+          dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }}
         />
         <meta httpEquiv="Content-Security-Policy" content={CONTENT_SECURITY_POLICY} />
         <meta name="referrer" content="strict-origin-when-cross-origin" />

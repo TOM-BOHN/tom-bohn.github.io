@@ -132,7 +132,7 @@ export function ActivityStrip({ activity, eras, releases, onPick }: ActivityStri
               title={`${label} · ${release.title}`}
               aria-label={`${label}. Jump to ${release.title}.`}
               onClick={() => onPick(release)}
-              className={`${cls} transition-transform hover:scale-y-110 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent`}
+              className={`${cls} transition-transform motion-reduce:transition-none hover:scale-y-110 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent`}
             />
           ) : (
             <span key={week} title={label} aria-hidden="true" className={cls} />

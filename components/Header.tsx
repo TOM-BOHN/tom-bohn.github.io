@@ -1,200 +1,22 @@
 'use client'
 
-import { Fragment, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useTheme, type Theme } from './ThemeProvider'
+import { useTheme } from './ThemeProvider'
 import { useXangaLayoutOptional } from '@/components/xanga/XangaLayoutContext'
-import { NAV_SECTIONS, isActivePath } from '@/lib/nav'
-import { HeaderPopover } from '@/components/ui/HeaderPopover'
-import { focusRingClass, focusRingInsetClass, headerIconButtonClass } from '@/components/ui/buttonStyles'
+import { focusRingClass } from '@/components/ui/buttonStyles'
 import { StarControls } from '@/components/starfield/StarControls'
+import { ThemeMenu } from '@/components/header/ThemeMenu'
+import { DesktopNav } from '@/components/header/DesktopNav'
+import { MobileNav, MobileNavToggle } from '@/components/header/MobileNav'
 import { usePublishedHeight } from '@/lib/usePublishedHeight'
-
-export function ThemeIcon({ theme }: { theme: Theme }) {
-  if (theme === 'light') {
-    return (
-      <svg
-        viewBox="0 0 24 24"
-        width="18"
-        height="18"
-        aria-hidden="true"
-        className="block"
-      >
-        <path
-          fill="currentColor"
-          d="M12 18a6 6 0 1 1 0-12 6 6 0 0 1 0 12Zm0-16a1 1 0 0 1 1 1v1a1 1 0 1 1-2 0V3a1 1 0 0 1 1-1Zm0 18a1 1 0 0 1 1 1v1a1 1 0 1 1-2 0v-1a1 1 0 0 1 1-1ZM2 12a1 1 0 0 1 1-1h1a1 1 0 1 1 0 2H3a1 1 0 0 1-1-1Zm18 0a1 1 0 0 1 1-1h1a1 1 0 1 1 0 2h-1a1 1 0 0 1-1-1ZM4.22 4.22a1 1 0 0 1 1.42 0l.7.7a1 1 0 1 1-1.4 1.42l-.72-.7a1 1 0 0 1 0-1.42Zm13.44 13.44a1 1 0 0 1 1.42 0l.7.7a1 1 0 1 1-1.4 1.42l-.72-.7a1 1 0 0 1 0-1.42ZM19.78 4.22a1 1 0 0 1 0 1.42l-.7.7a1 1 0 1 1-1.42-1.4l.7-.72a1 1 0 0 1 1.42 0ZM6.34 17.66a1 1 0 0 1 0 1.42l-.7.7a1 1 0 1 1-1.42-1.4l.72-.72a1 1 0 0 1 1.4 0Z"
-        />
-      </svg>
-    )
-  }
-
-  if (theme === 'dark') {
-    return (
-      <svg
-        viewBox="0 0 24 24"
-        width="18"
-        height="18"
-        aria-hidden="true"
-        className="block"
-      >
-        <path
-          fill="currentColor"
-          d="M21 14.5A8.5 8.5 0 0 1 9.5 3a.75.75 0 0 0-.86-.98A10 10 0 1 0 21.98 15.36a.75.75 0 0 0-.98-.86Z"
-        />
-      </svg>
-    )
-  }
-
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width="18"
-      height="18"
-      aria-hidden="true"
-      className="block"
-    >
-      <path
-        fill="currentColor"
-        d="M12 2 9.5 8H3l5.25 3.9L6.5 18 12 14.2 17.5 18l-1.75-6.1L21 8h-6.5L12 2Z"
-      />
-    </svg>
-  )
-}
-
-export const THEME_OPTIONS: { value: Theme; label: string }[] = [
-  { value: 'light', label: 'Light' },
-  { value: 'dark', label: 'Dark' },
-  { value: 'xanga', label: 'Xanga' },
-]
-
-function themeLabel(theme: Theme) {
-  return theme === 'xanga' ? 'Xanga' : theme === 'dark' ? 'Dark' : 'Light'
-}
-
-// Shows only the active theme's icon. Clicking it opens a small tray/menu
-// with all 3 theme options; picking one applies the theme, closes the tray,
-// and swaps the trigger icon to match.
-function ThemeMenu({ theme, setTheme }: { theme: Theme; setTheme: (t: Theme) => void }) {
-  return (
-    <HeaderPopover
-      icon={<ThemeIcon theme={theme} />}
-      label={`Theme: ${themeLabel(theme)}. Open theme menu`}
-      title={`Theme: ${themeLabel(theme)}`}
-      popupRole="menu"
-      popupLabel="Choose theme"
-      popupClassName="min-w-[140px]"
-      triggerProps={{ 'data-theme-toggle': true }}
-    >
-      {(close) =>
-        THEME_OPTIONS.map((option) => {
-          const isActive = theme === option.value
-          return (
-            <button
-              key={option.value}
-              type="button"
-              role="menuitemradio"
-              aria-checked={isActive}
-              onClick={() => {
-                setTheme(option.value)
-                close()
-              }}
-              className={`flex w-full items-center gap-2.5 px-3 py-2 text-sm transition-colors ${focusRingInsetClass} ${
-                isActive
-                  ? 'bg-bg-secondary text-accent font-semibold'
-                  : 'text-text-primary hover:bg-bg-secondary'
-              }`}
-            >
-              <ThemeIcon theme={option.value} />
-              {option.label}
-            </button>
-          )
-        })
-      }
-    </HeaderPopover>
-  )
-}
-
-const VIP_TITLE = 'VIP + Beta content'
-
-// Lock icon component for VIP items
-function LockIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width="14"
-      height="14"
-      aria-hidden="true"
-      className={className}
-    >
-      <path
-        fill="currentColor"
-        d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm9 14H6V10h12v10z"
-      />
-    </svg>
-  )
-}
-
-// Desktop nav link with an animated underline indicator that grows in from
-// the center on hover, and stays put (in the accent color) on the active page.
-function DesktopNavLink({
-  href,
-  label,
-  isActive,
-  vip,
-}: {
-  href: string
-  label: string
-  isActive: boolean
-  vip?: boolean
-}) {
-  return (
-    <Link
-      href={href}
-      className={`group relative flex items-center gap-1.5 pb-1 rounded transition-colors ${focusRingClass} ${
-        isActive ? 'text-accent font-semibold' : 'text-text-secondary hover:text-accent-orange'
-      }`}
-      title={vip ? VIP_TITLE : undefined}
-      aria-current={isActive ? 'page' : undefined}
-    >
-      {vip && <LockIcon className="opacity-60 group-hover:opacity-100 transition-opacity" />}
-      <span>{label}</span>
-      {vip && (
-        <span className="absolute -top-1 -right-1 text-[9px] font-bold text-accent-orange opacity-0 group-hover:opacity-100 transition-opacity">
-          VIP
-        </span>
-      )}
-      <span
-        aria-hidden="true"
-        className={`absolute -bottom-0.5 left-0 h-0.5 w-full origin-center scale-x-0 bg-accent-orange transition-transform duration-300 ease-out group-hover:scale-x-100 ${
-          isActive ? 'scale-x-100 bg-accent' : ''
-        }`}
-      />
-    </Link>
-  )
-}
-
-function HamburgerIcon({ open }: { open: boolean }) {
-  return (
-    <svg
-      className="h-5 w-5"
-      fill="none"
-      stroke="currentColor"
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-    >
-      {open ? (
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-      ) : (
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-      )}
-    </svg>
-  )
-}
+import { useDismiss } from '@/lib/useDismiss'
+import { SITE } from '@/lib/site'
 
 export function Header() {
   const pathname = usePathname()
-  const { theme, setTheme } = useTheme()
+  const { theme } = useTheme()
   const xangaLayout = useXangaLayoutOptional()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   // Publish the header's rendered height as --site-header-h so page-level
@@ -219,6 +41,14 @@ export function Header() {
     setMobileMenuOpen(false)
   }
 
+  // The mobile tray also closes on Escape (focus back to the toggle), an
+  // outside tap, or focus leaving it, like the header's popovers.
+  const toggleRef = useRef<HTMLButtonElement>(null)
+  const trayRef = useRef<HTMLDivElement>(null)
+  const closeMobileMenu = useCallback(() => setMobileMenuOpen(false), [])
+  const focusToggle = useCallback(() => toggleRef.current?.focus(), [])
+  useDismiss(mobileMenuOpen, [toggleRef, trayRef], closeMobileMenu, focusToggle)
+
   return (
     <header
       ref={headerRef}
@@ -228,90 +58,22 @@ export function Header() {
       <div className="container mx-auto px-4 py-4">
         <nav className="flex items-center justify-between">
           <div className="flex items-center space-x-6">
-            <Link href="/" className="text-sm min-[375px]:text-lg sm:text-xl font-bold text-accent hover:text-accent-orange transition-colors font-mono tracking-wide sm:tracking-wider">
-              THOMASLBOHN.COM
+            <Link
+              href="/"
+              className={`rounded-sm text-sm min-[375px]:text-lg sm:text-xl font-bold text-accent hover:text-accent-orange transition-colors font-mono tracking-wide sm:tracking-wider ${focusRingClass}`}
+            >
+              {SITE.domain.toUpperCase()}
             </Link>
-            <div className="hidden lg:flex items-center space-x-5 xl:space-x-6">
-              {NAV_SECTIONS.map((section, index) => (
-                <Fragment key={section.id}>
-                  {index > 0 && <div className="h-4 w-px bg-border" aria-hidden="true" />}
-                  {section.items.map((item) => (
-                    <DesktopNavLink
-                      key={item.href}
-                      href={item.href}
-                      label={item.label}
-                      isActive={isActivePath(pathname, item.href)}
-                      vip={section.vip}
-                    />
-                  ))}
-                </Fragment>
-              ))}
-            </div>
+            <DesktopNav pathname={pathname} />
           </div>
           <div className="flex items-center gap-1">
             <StarControls />
-            <ThemeMenu theme={theme} setTheme={setTheme} />
-            {/* Hamburger toggle for mobile navigation */}
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen((open) => !open)}
-              aria-expanded={mobileMenuOpen}
-              aria-controls="mobile-nav"
-              aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
-              className={`lg:hidden ${headerIconButtonClass} text-text-primary`}
-            >
-              <HamburgerIcon open={mobileMenuOpen} />
-            </button>
+            <ThemeMenu />
+            <MobileNavToggle ref={toggleRef} open={mobileMenuOpen} onToggle={() => setMobileMenuOpen((open) => !open)} />
           </div>
         </nav>
 
-        {/* Mobile menu - smoothly expands/collapses via the grid-rows trick (no JS height measuring needed) */}
-        <div
-          id="mobile-nav"
-          // Collapsed to zero height, but its links would still be in the tab
-          // order: keep keyboard and screen-reader users out until it opens.
-          inert={!mobileMenuOpen}
-          className={`lg:hidden grid overflow-hidden transition-[grid-template-rows] duration-300 ease-in-out ${
-            mobileMenuOpen ? 'grid-rows-[1fr] mt-4' : 'grid-rows-[0fr]'
-          }`}
-        >
-          <div className="min-h-0 overflow-hidden">
-            <div className="flex flex-col gap-3 pb-2">
-              {NAV_SECTIONS.map((section, index) => (
-                <Fragment key={section.id}>
-                  {index > 0 && (
-                    <div className="flex items-center gap-2">
-                      <div className="flex-1 h-px bg-border" aria-hidden="true" />
-                      <span className="text-xs text-text-secondary/60 px-2">{section.label}</span>
-                      <div className="flex-1 h-px bg-border" aria-hidden="true" />
-                    </div>
-                  )}
-                  <div className="flex flex-wrap justify-center gap-2">
-                    {section.items.map((item) => {
-                      const isActive = isActivePath(pathname, item.href)
-                      return (
-                        <Link
-                          key={item.href}
-                          href={item.href}
-                          className={`px-3 py-1.5 rounded text-sm transition-colors flex items-center justify-center gap-1.5 flex-1 min-w-[70px] ${focusRingClass} ${
-                          isActive
-                            ? 'bg-accent text-on-accent'
-                            : 'bg-bg-secondary text-text-secondary hover:bg-accent-orange hover:text-on-accent-orange'
-                        }`}
-                          title={section.vip ? VIP_TITLE : undefined}
-                          aria-current={isActive ? 'page' : undefined}
-                        >
-                          {section.vip && <LockIcon className={isActive ? 'opacity-100' : 'opacity-60'} />}
-                          <span>{item.label}</span>
-                        </Link>
-                      )
-                    })}
-                  </div>
-                </Fragment>
-              ))}
-            </div>
-          </div>
-        </div>
+        <MobileNav ref={trayRef} open={mobileMenuOpen} pathname={pathname} />
       </div>
     </header>
   )

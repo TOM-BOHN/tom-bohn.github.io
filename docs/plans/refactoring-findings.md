@@ -25,7 +25,7 @@ UX-a11y, UX-layout (phone width, tap targets), UX-nav, Bug.
 | P7-09 | `components/v2me/SortableMarkdownListSection.tsx:371-380` | `removeItem` never clears the id from `editingItems`. | R8 |
 | P4-10 ✓ | `lib/blog.ts:100-101,111` | The excerpt fallback always appends `...`, even when nothing was cut. A missing date falls back to today, so builds aren't deterministic. | R5 |
 | P5-03 ✓ | `scripts/projects/heroes.js:45-66` | `period()` reimplements `formatPeriod` without the Jan→Dec "years only" rule, so a title card or OG image can disagree with the page. | R9b |
-| T13 ✓ | `app/globals.css:1355,1600` + others | `.fade-in-up` (every `PageHeader`) and the typewriter cursor have no reduced-motion override (theme T13). | R3a fixed (#214) (CSS) + R2c (utilities) |
+| T13 ✓ | `app/globals.css:1355,1600` + others | `.fade-in-up` (every `PageHeader`) and the typewriter cursor have no reduced-motion override (theme T13). | R3a fixed (#214) (CSS) + R2c fixed (#219) (utilities) |
 
 ## Cross-pillar themes (one shared fix each, R2)
 
@@ -45,11 +45,11 @@ no copy is left behind. Area phases (R4–R8) don't redo these.
 | **T8** Detail-page chrome (blog post, project) | The two detail pages copy each other's hero `<figure>` (three max-heights, and the project hero has two render paths), sidebar cards (heading class 4×, link-list markup), and header (title, lead, gap). Only Projects caps the sticky sidebar height, so the blog sidebar can run off-screen. The project hero repeats `heroAlt` as both alt and caption. | `components/ui/DetailHeader`, `HeroFigure` (caption separate from alt), `SidebarCard` + `RelatedLinkList`, one sticky-sidebar class with `max-h`. | P4-08, P4U-02, P4U-03, P4U-10, P5-09, P5U-07 | R2a | M | med · fixed (#216) |
 | **T9** Client-safe models | Types that client components need live in `fs` loaders: blog, projects, projectPages, hub, links, v2me (v2me components import `@/lib/v2me` even though `v2meModel` exists). Every such import is type-only today ✓, so nothing leaks, but the boundary rests on that alone. Project status is defined three ways. | Add `lib/blogModel.ts`, `projectModel.ts` (fold in `projectStatus`, `FIGURE_HOSTS`, `figureHtml`, a single `PROJECT_STATUSES`), `hubModel.ts`/`linkModel.ts` (one `LinkItem`), and point the v2me imports at `v2meModel`. Loaders keep only file reading. Then turn on the lint guard (P12-13b). | P2-06, P2-04, P4-03, P5-06, P5-07, P2-02, P2-03, P2-07, P6-02 | R2b · fixed (#218) | M | low |
 | **T10** One Markdown pipeline | `lib/blog.ts:93-98` and `lib/projectPages.ts:176-190` each run remark + sanitize ✓, and they've drifted: blog has no gfm, while projects lacks `rel`/`decoding` and doesn't allow `h1`. There are two escape helpers (`feed.xml/route.ts:7`, `projectPages:130`). | `lib/markdown.ts` `renderMarkdown(md, {extraTags})` with one allowlist plus gfm; one `escapeMarkup` in `lib/format.ts`. Diff `out/blog/**` (blog gains tables and strikethrough). | P2-01, P4-01, P4U-11, P4-11 | R2b · fixed (#218) | M | med |
-| **T11** Theme module and Header split | The theme list is written 4 times (`ThemeProvider:5,27`, the inline script at `layout.tsx:101`, `THEME_OPTIONS`); `themeLabel` is a ternary chain; `ThemeModeCard` imports from `Header`; `ThemeProvider` calls `localStorage` directly and its `setTheme` is a no-op before mount. `Header.tsx` (318 lines) holds theme data, icons, `ThemeMenu`, desktop nav and the mobile tray. | `lib/theme.ts` (`THEMES`, `THEME_LABEL`, `isTheme`, storage key; the inline script is built from it); `ThemeProvider` on `useLocalStorageChoice`; split into `components/header/{ThemeMenu,DesktopNav,MobileNav}.tsx`. | P1-01, P1-02, P1-03, P2-11, P3-12 | R2c | M | med (first paint) |
+| **T11** Theme module and Header split | The theme list is written 4 times (`ThemeProvider:5,27`, the inline script at `layout.tsx:101`, `THEME_OPTIONS`); `themeLabel` is a ternary chain; `ThemeModeCard` imports from `Header`; `ThemeProvider` calls `localStorage` directly and its `setTheme` is a no-op before mount. `Header.tsx` (318 lines) holds theme data, icons, `ThemeMenu`, desktop nav and the mobile tray. | `lib/theme.ts` (`THEMES`, `THEME_LABEL`, `isTheme`, storage key; the inline script is built from it); `ThemeProvider` on `useLocalStorageChoice`; split into `components/header/{ThemeMenu,DesktopNav,MobileNav}.tsx`. | P1-01, P1-02, P1-03, P2-11, P3-12 | R2c · fixed (#219) | M | med (first paint) |
 | **T12** Header-height offsets | `--site-header-h,69px` and `+4.5rem` are hand-written in `about/page.tsx:66`, `AboutJumpBar:105`, `LearningPageWrapper:45` and `disco.css:23`; `scroll-mt-24` in `ProjectTheme:59` and `SourceList:10` can hide headings under a wrapped header. | Export `HEADER_SCROLL_MT` and `JUMP_BAR_STICKY_TOP` from `scrollOffsets.ts`; declare the 69px fallback once as a CSS custom property. | P1-12, P6-07, P3U-12, P5U-11 | R2a · fixed (#213); `disco.css` fallback handed to R3a | S | low |
-| **T13** Reduced motion | No reduced-motion override exists for `.fade-in-up` (every `PageHeader`, `ListFilter`, `EmptyState`), `.typewriter-cursor`, `.gradient-text`, `.float-animation`, `.icon-bounce`, the `.glass-card`/`.gradient-btn` hover lift or `.pulse`. Utilities lack `motion-reduce:`: CollapsiblePanel:72, the Header tray at :274, BackToTop, HubSection:20, CertificationGroup:32, ActivityStrip:134, Header:169, ReadingProgressBar:40, ProgressBar, V2MeSection:52. `BackToTop:20` and `BlogIndex:45` re-query `matchMedia`. | CSS: one `@media (prefers-reduced-motion: reduce)` block in globals (R3a). Components: add `motion-reduce:transition-none`/`transform-none` and export `REDUCED_MOTION_QUERY` (R2c). | P1U-03, P4U-01, P9U-05, P4U-06, P7U-11, P2-12 | R3a (CSS) + R2c (utilities) | S | low |
-| **T14** Icons in one place | Inline SVGs in `Header:14-63,121-136,177-193`, `BackToTop:39-47`, `ExpandCollapseControls:22-33` and `XangaSidebarRail:5-19`; Header's `LockIcon` clashes by name with `icons.tsx:61`; `brands.tsx:83-89` copies `Stroke`. | Move them to `components/ui/icons.tsx` on `Filled`/`Stroke`; export `Stroke` (with a `strokeWidth` prop). | P1-11, P2-10, P8-07 (icons) | R2c | S | low |
-| **T15** Site identity via `SITE` | `layout.tsx:23,27,35-46` hardcodes the URL and name 4 times. The hero name is hardcoded on Home and About. `ProfileApplet:12,21` hardcodes the name and photo path (also in `ProfilePhoto:10`). The CSP `img-src` at `layout.tsx:78` copies `FIGURE_HOSTS` by hand ✓. | Use `SITE.url`/`SITE.name`, add `SITE.photo`, and build the CSP from `FIGURE_HOSTS` (imported from the projects model, T9). | P1-13, P5-05, P8-08 | R2c | S | med (a CSP typo breaks images) |
+| **T13** Reduced motion | No reduced-motion override exists for `.fade-in-up` (every `PageHeader`, `ListFilter`, `EmptyState`), `.typewriter-cursor`, `.gradient-text`, `.float-animation`, `.icon-bounce`, the `.glass-card`/`.gradient-btn` hover lift or `.pulse`. Utilities lack `motion-reduce:`: CollapsiblePanel:72, the Header tray at :274, BackToTop, HubSection:20, CertificationGroup:32, ActivityStrip:134, Header:169, ReadingProgressBar:40, ProgressBar, V2MeSection:52. `BackToTop:20` and `BlogIndex:45` re-query `matchMedia`. | CSS: one `@media (prefers-reduced-motion: reduce)` block in globals (R3a). Components: add `motion-reduce:transition-none`/`transform-none` and export `REDUCED_MOTION_QUERY` (R2c). | P1U-03, P4U-01, P9U-05, P4U-06, P7U-11, P2-12 | R3a (CSS) + R2c (utilities) · fixed (#219) | S | low |
+| **T14** Icons in one place | Inline SVGs in `Header:14-63,121-136,177-193`, `BackToTop:39-47`, `ExpandCollapseControls:22-33` and `XangaSidebarRail:5-19`; Header's `LockIcon` clashes by name with `icons.tsx:61`; `brands.tsx:83-89` copies `Stroke`. | Move them to `components/ui/icons.tsx` on `Filled`/`Stroke`; export `Stroke` (with a `strokeWidth` prop). | P1-11, P2-10, P8-07 (icons) | R2c · fixed (#219) | S | low |
+| **T15** Site identity via `SITE` | `layout.tsx:23,27,35-46` hardcodes the URL and name 4 times. The hero name is hardcoded on Home and About. `ProfileApplet:12,21` hardcodes the name and photo path (also in `ProfilePhoto:10`). The CSP `img-src` at `layout.tsx:78` copies `FIGURE_HOSTS` by hand ✓. | Use `SITE.url`/`SITE.name`, add `SITE.photo`, and build the CSP from `FIGURE_HOSTS` (imported from the projects model, T9). | P1-13, P5-05, P8-08 | R2c · fixed (#219), except the CSP from `FIGURE_HOSTS` (deferred until #218 merges) | S | med (a CSP typo breaks images) |
 | **T16** Script helpers in `_shared` (not R2) | The blog and project scripts don't use `scripts/_shared`. They duplicate the image fetch and `EXTENSION_BY_TYPE` (4 copies), root and argv handling, `sha256`/`today` (3), `mainCheckoutRoot` (2), the Chrome launch (3), capture-history read/write (2, in opposite orders), and raw `execFileSync`. | `_shared/download-image.js` gains `fetchImage` and `IMAGE_EXT_BY_TYPE`; new `_shared/archive.js`; reuse `cli`, `fs-json`, `capture.launchBrowser` and `sh`. Runs **after R9 merges**, because the R9 session owns `_shared` now. | P4-05, P4-06, P5-02, P5-04, P11-13 | R9b | M | low |
 
 ## Per-pillar findings
@@ -60,9 +60,9 @@ Rows that a theme absorbs say so in the phase column (for example `R2a·T5`).
 
 | id | file:line | standard | problem | fix | size | risk | phase |
 |---|---|---|---|---|---|---|---|
-| P1-01 | `components/Header.tsx:14-116,268-314` | SoC | One file holds theme data, icons, ThemeMenu, desktop nav and mobile tray; a home card imports from it (hypothesis ✓) | Split per T11 | M | low | R2c·T11 |
-| P1-02 | `ThemeProvider.tsx:5,27`, `layout.tsx:101`, `Header.tsx:65-73` | DRY | Theme list 4×; `themeLabel` ternary | `lib/theme.ts` | S | low | R2c·T11 |
-| P1-03 | `components/ThemeProvider.tsx:22-41` | Conv | Direct localStorage; no-op `setTheme` before mount | `useLocalStorageChoice` | S | med | R2c·T11 |
+| P1-01 | `components/Header.tsx:14-116,268-314` | SoC | One file holds theme data, icons, ThemeMenu, desktop nav and mobile tray; a home card imports from it (hypothesis ✓) | Split per T11 | M | low | R2c·T11 · fixed (#219) |
+| P1-02 | `ThemeProvider.tsx:5,27`, `layout.tsx:101`, `Header.tsx:65-73` | DRY | Theme list 4×; `themeLabel` ternary | `lib/theme.ts` | S | low | R2c·T11 · fixed (#219) |
+| P1-03 | `components/ThemeProvider.tsx:22-41` | Conv | Direct localStorage; no-op `setTheme` before mount | `useLocalStorageChoice` | S | med | R2c·T11 · fixed (#219) |
 | P1-04 | `components/v2me/V2MeSection.tsx:25-60` | Reuse | Second copy of CollapsiblePanel | `bodyOverflow` option, thin wrapper | M | med | R2a·T6 · fixed (#215) |
 | P1-05 | `components/v2me/LearnMoreSection.tsx:12-23,56-86` | Reuse | Hand-rolled ▼/▶ accordion, fixed id, no ring, hand `<a>` | CollapsiblePanel + SmartLink | S | low | R8a · links fixed (#213); accordion R8a |
 | P1-06 | `components/home/ThemeModeCard.tsx:57-89` | Reuse | Hand-rolled segmented control (see P3-05) | — | — | — | R4 (P3-05) |
@@ -70,20 +70,20 @@ Rows that a theme absorbs say so in the phase column (for example `R2a·T5`).
 | P1-08 | Header:102,154,296; CollapsiblePanel:57; BackToTop:33; ThemeModeCard:79; V2MeSection:39 | DRY | Focus-ring literal retyped | T2 | S | low | R2a·T2 · fixed (#213) |
 | P1-09 | Releases:150, Projects:166, BlogIndex:73, Links:82 | DRY | NoMatches 4× | T5 | S | low | R2a·T5 · fixed (#215) |
 | P1-10 | `components/ui/ListFilter.tsx:4` | SoC | ui imports `blog/TagChip` | T1 | S | low | R2a·T1 · fixed (#213) |
-| P1-11 | Header, BackToTop, ExpandCollapseControls inline SVGs | DRY | Icons bypass `icons.tsx` | T14 | S | low | R2c·T14 |
+| P1-11 | Header, BackToTop, ExpandCollapseControls inline SVGs | DRY | Icons bypass `icons.tsx` | T14 | S | low | R2c·T14 · fixed (#219) |
 | P1-12 | about:66, AboutJumpBar:105, LearningPageWrapper:45, disco.css:23 | DRY | `69px` fallback, `+4.5rem` | T12 | S | low | R2a·T12 · fixed (#213) on the TS side; `disco.css:23` fallback handed to R3a |
-| P1-13 | `app/layout.tsx:23,27,35-46` | Conv | Hardcoded URL and name; OG repeats `pageMetadata` | T15 | S | low | R2c·T15 |
-| P1-14 | `ui/HeaderPopover.tsx:25`, `buttonStyles.ts:39` | Less | Stale "used by the theme menu" comments (StarControls uses them too) | Update the comments | S | low | R2c |
+| P1-13 | `app/layout.tsx:23,27,35-46` | Conv | Hardcoded URL and name; OG repeats `pageMetadata` | T15 | S | low | R2c·T15 · fixed (#219) |
+| P1-14 | `ui/HeaderPopover.tsx:25`, `buttonStyles.ts:39` | Less | Stale "used by the theme menu" comments (StarControls uses them too) | Update the comments | S | low | R2c · fixed (#219) |
 | P1-15 | `Header.tsx:207-212`, `XangaShell.tsx:17,22` | Structure | Nested ternary for the sidebar state, derived twice | Expose `collapsed` from `XangaLayoutContext` | S | low | R8b |
 | P1U-01 | `ui/buttonStyles.ts:49-52` | UX-a11y | toggleButtonClass: no ring, about 24/20px | T2 | S | med | R2a·T2 · fixed (#213) |
 | P1U-02 | `blog/TagChip.tsx:12-16` | UX-a11y | Chip: no ring, about 26px | T2 | S | low | R2a·T2 · fixed (#213) |
-| P1U-03 | globals:1355,1600; CollapsiblePanel:72; Header:274; BackToTop:33 | UX-a11y | No reduced motion | T13 | S | low | R3a fixed (#214) (CSS) / R2c·T13 |
-| P1U-04 | `components/BackToTop.tsx:33-37` | UX-a11y | Hidden button stays in the tab order | `inert`/`tabIndex=-1` + `aria-hidden` when hidden | S | low | R2c |
-| P1U-05 | `ui/HeaderPopover.tsx:62`, `Header.tsx:80-96` | UX-a11y | `role="menu"` without arrow keys; mousedown-only outside close (iOS); Tab out leaves it open | `aria-pressed` group (or roving focus); `pointerdown`; close on `focusout` | M | med | R2c |
-| P1U-06 | `Header.tsx:269-276` | UX-a11y | Mobile tray ignores Escape and outside taps | Shared `useDismiss` with HeaderPopover | S | low | R2c |
-| P1U-07 | `components/Footer.tsx:26,35-54` | UX-layout | 20px icon links; no ring on footer links | `h-8 w-8` + `focusRingClass` | S | low | R2c |
-| P1U-08 | `Header.tsx:231` | UX-a11y | Logo link has no ring | Add `focusRingClass` | S | low | R2c |
-| P1U-09 | `Header.tsx:285` | UX-a11y | `text-text-secondary/60` divider labels are likely below AA | Plain `text-text-secondary` | S | low | R2c |
+| P1U-03 | globals:1355,1600; CollapsiblePanel:72; Header:274; BackToTop:33 | UX-a11y | No reduced motion | T13 | S | low | R3a fixed (#214) (CSS) / R2c·T13 fixed (#219) |
+| P1U-04 | `components/BackToTop.tsx:33-37` | UX-a11y | Hidden button stays in the tab order | `inert`/`tabIndex=-1` + `aria-hidden` when hidden | S | low | R2c · fixed (#219) |
+| P1U-05 | `ui/HeaderPopover.tsx:62`, `Header.tsx:80-96` | UX-a11y | `role="menu"` without arrow keys; mousedown-only outside close (iOS); Tab out leaves it open | `aria-pressed` group (or roving focus); `pointerdown`; close on `focusout` | M | med | R2c · fixed (#219) |
+| P1U-06 | `Header.tsx:269-276` | UX-a11y | Mobile tray ignores Escape and outside taps | Shared `useDismiss` with HeaderPopover | S | low | R2c · fixed (#219) |
+| P1U-07 | `components/Footer.tsx:26,35-54` | UX-layout | 20px icon links; no ring on footer links | `h-8 w-8` + `focusRingClass` | S | low | R2c · fixed (#219) |
+| P1U-08 | `Header.tsx:231` | UX-a11y | Logo link has no ring | Add `focusRingClass` | S | low | R2c · fixed (#219) |
+| P1U-09 | `Header.tsx:285` | UX-a11y | `text-text-secondary/60` divider labels are likely below AA | Plain `text-text-secondary` | S | low | R2c · fixed (#219) |
 | P1U-10 | `ListFilter.tsx:69,76,109,198`, `ReleaseCharts.tsx:15-26` | UX-a11y | Fields show only a border change; text buttons have no ring | T2 `textButtonClass` + visible field ring | S | low | R2a·T2 · fixed (#213) |
 | P1U-11 | (= P1-08) | | | | | | R2a·T2 · fixed (#213) |
 | P1U-12 | (= P1-05) | | | | | | R8a |
@@ -91,8 +91,8 @@ Rows that a theme absorbs say so in the phase column (for example `R2a·T5`).
 | P1U-14 | `components/PageHeader.tsx:44` | UX-layout | Title and actions row doesn't wrap at 375px | `flex-wrap gap-3` | S | med | R2a · fixed (#216) |
 | P1U-15 | `PageHeader.tsx:46` vs `ui/SectionHeading.tsx:6` | UX-1 | h1 `font-semibold`, but section h2 is `font-bold` (and card titles come in 3 sizes, P3U-10) | One heading-scale constant; h1 ≥ h2 | S | med | R2a · fixed (#216) |
 | P1U-16 | `ExpandCollapseControls.tsx:62,72` | UX-1 | `rounded-lg` beside `rounded-xl` buttons | `rounded-l-xl`/`rounded-r-xl` | S | low | R2a · fixed (#216) |
-| P1U-17 | `Header.tsx:163` | UX-a11y | VIP badge shows on hover only | `group-focus-visible:opacity-100` | S | low | R2c |
-| P1U-18 | `lib/nav.ts:10` vs `Footer.tsx:24` | Less | Comment says the footer shows labels; it doesn't | Fix the comment (or render the groups) | S | low | R2c |
+| P1U-17 | `Header.tsx:163` | UX-a11y | VIP badge shows on hover only | `group-focus-visible:opacity-100` | S | low | R2c · fixed (#219) |
+| P1U-18 | `lib/nav.ts:10` vs `Footer.tsx:24` | Less | Comment says the footer shows labels; it doesn't | Fix the comment (or render the groups) | S | low | R2c · fixed (#219) |
 | P1U-19 | `components/ui/IconBadge.tsx:11` | UX-1 | `dark` tone uses raw `gray-700/900` | Token (P9U-08) | S | low | deferred: brand near-black is theme-independent on purpose; a token would belong with `lib/brands` (R2a) |
 
 ### P2 Libraries (code)
@@ -108,9 +108,9 @@ Rows that a theme absorbs say so in the phase column (for example `R2a·T5`).
 | P2-07 | `hub.ts:4-9` ≡ `links.ts:4-9` | DRY | `HubLink` ≡ `Link` | T9 one `LinkItem` | S | low | R2b·T9 · fixed (#218) |
 | P2-08 | `projectPages.ts:104-121,267`, `blog.ts:35-43,125-133` | Reuse | `readManifest` re-implements `readJsonFile`; "list *.md" and the slug guard are written twice | `lib/content.ts` (`listMarkdownSlugs`, `resolveContentFile`) | S | low | R2b · fixed (#218); a corrupt manifest now fails the build instead of showing no archive |
 | P2-09 | `app/projects/page.tsx:18-33` | SoC | Route builds the card and the tier fallback itself | `toProjectCard` in the model | S | low | R6 |
-| P2-10 | `lib/brands.tsx:83-89` | DRY | `SitePageIcon` copies `Stroke` | T14 | S | low | R2c·T14 |
-| P2-11 | (= P1-03) | | | | | | R2c·T11 |
-| P2-12 | `BackToTop.tsx:20`, `BlogIndex.tsx:45` | Reuse | Re-query `matchMedia` for reduced motion | `REDUCED_MOTION_QUERY` / `prefersReducedMotion()` | S | low | R2c·T13 |
+| P2-10 | `lib/brands.tsx:83-89` | DRY | `SitePageIcon` copies `Stroke` | T14 | S | low | R2c·T14 · fixed (#219) |
+| P2-11 | (= P1-03) | | | | | | R2c·T11 · fixed (#219) |
+| P2-12 | `BackToTop.tsx:20`, `BlogIndex.tsx:45` | Reuse | Re-query `matchMedia` for reduced motion | `REDUCED_MOTION_QUERY` / `prefersReducedMotion()` | S | low | R2c·T13 · fixed (#219) |
 | P2-13 | `lib/projects.ts:56-62`; loaders | Less | Dead legacy-array branch; loaders are async with sync bodies | Delete; pick one convention (sync) | S | low | R2b · fixed (#218) |
 | P2-14 | `projectPages.ts:142` vs `ui/icons.tsx:80` | DRY | `NEW_TAB` HTML string duplicates `NewTabHint` | Shared `NEW_TAB_LABEL` | S | low | R2b · fixed (#218) |
 | P2-15 | `HubData`, `LearningData`, `EducationCertificate`, `ProjectsData`, `ProjectFigure`, `PROJECT_STATUS_LABEL`, `RELEASE_TIER_ORDER`, `RELEASE_AREA_LABEL`, `StarSetting`, `StarPreset`, `CopyStatus`, `SoundCloudWidget` | Less | Exported but only used in their own file | Un-export (keep `starIntensity` and `DISCO_THRESHOLD`; the spec cites them) | S | low | R2b · fixed (#218); `LearningData` stays exported from `hubModel` (the loader now imports it) |
@@ -130,7 +130,7 @@ Rows that a theme absorbs say so in the phase column (for example `R2a·T5`).
 | P3-09 | `app/page.tsx:66-110`, `about/page.tsx:50-59` | Reuse | Hero copied; name hardcoded | `ProfileHero` with `SITE.name` (Home only, once About uses PageHeader, P3U-01) | S | low | R4 |
 | P3-10 | `app/page.tsx:64-113` | Conv | Broken indentation and trailing whitespace | Re-indent by hand | S | low | R4 |
 | P3-11 | `app/page.tsx:34-41` | SoC | Third `splitTitle` copy | Import from `blogModel` (T9) | S | low | R4 |
-| P3-12 | `ThemeModeCard.tsx:5` | SoC | Imports theme data from Header | T11 | S | low | R2c·T11 |
+| P3-12 | `ThemeModeCard.tsx:5` | SoC | Imports theme data from Header | T11 | S | low | R2c·T11 · fixed (#219) |
 | P3-13 | `components/RoleTypewriter.tsx:10-16` | SoC | Roles list in the component | Leave it | — | — | deferred: bio copy stays in code |
 | P3U-01 | `app/about/page.tsx:50-58` | UX-nav | About has no PageHeader; its first screen looks like Home | `<PageHeader title="ABOUT">` with an intro per the rubric | M | med (sticky photo and jump-bar offsets) | R4 |
 | P3U-02 | `AboutJumpBar.tsx:7,105-124` | UX-layout | about 20px links; label hidden on phones | `py-2` in `ui/JumpBar` (T1) | S | med | R2a·T1 · fixed (#213) |
@@ -183,7 +183,7 @@ Rows that a theme absorbs say so in the phase column (for example `R2a·T5`).
 | P5-02 | archive-sources:56-80,612-621; ds-repos:75-95,263-274,335-340,474-477; archive-project-assets:51-90 | DRY | Project scripts don't use `_shared`; 2–3 copies of every helper; index order disagrees (hypothesis ✓) | T16 `_shared/archive.js` | M | low | R9b·T16 |
 | P5-03 ✓ | `scripts/projects/heroes.js:47-66` | Bug | `period()` lacks the Jan→Dec rule; `STATUS` copies the labels | Port the rule exactly and add a parity check in `check-pages` (scripts can't import TS) | S | low | R9b |
 | P5-04 | 5 project scripts + `projectPages.ts:104` | DRY | "List `content/projects/*.md`" 6×, case-sensitivity differs; `loadThemes` 2× | `scripts/projects/_pages.js` | S | low | R9b·T16 |
-| P5-05 ✓ | `app/layout.tsx:78` vs `projectPages.ts:41` | DRY | CSP hosts copied | T15 | S | med | R2c·T15 |
+| P5-05 ✓ | `app/layout.tsx:78` vs `projectPages.ts:41` | DRY | CSP hosts copied | T15 | S | med | R2c·T15 · deferred: needs `FIGURE_HOSTS` from `lib/projectModel.ts` (R2b, #218); follow-up after #218 merges |
 | P5-06 | `projectPages.ts:1-102,130-166`, `projects.ts` | SoC | Model inside the loader (hypothesis ✓) | T9 `projectModel.ts` | M | low | R2b·T9 · fixed (#218) |
 | P5-07 | (= P2-02) | | | | | | R2b·T9 · fixed (#218) |
 | P5-08 | `app/projects/[slug]/page.tsx:105-123` | Structure | Hero has two render paths | `HeroFigure` (T8); one normalized hero object | M | med | R6 |
@@ -265,7 +265,7 @@ Rows that a theme absorbs say so in the phase column (for example `R2a·T5`).
 | P7U-08 | `SortableMarkdownListSection.tsx:176-203` | UX-a11y | "Remove" name lacks the item; raw red (3.76:1); missing `type="button"` | sr-only item title; danger token; `type="button"` | S | low | R8a |
 | P7U-09 | `SortableMarkdownListSection.tsx:146-152` | UX-1 | Checkbox classes need the forms plugin (not installed) | `accent-accent` + ring | S | low | R8a |
 | P7U-10 | `SortableMarkdownListSection.tsx:393,406` | UX-1 | Empty list shows no message; "+ Add Value" in Title Case | One-line empty text; "Add a value" | S | low | R8a |
-| P7U-11 | ProgressBar:26, V2MeSection:52 | UX-a11y | No `motion-reduce` | T13 | S | low | R2c·T13 |
+| P7U-11 | ProgressBar:26, V2MeSection:52 | UX-a11y | No `motion-reduce` | T13 | S | low | R2c·T13 · fixed (#219) |
 | P7U-12 | `V2MePageWrapper.tsx:163-168` | UX-1 | Status message never clears | Clear on the next save or after a timeout | S | low | R8a |
 | P7U-13 | `LearnMoreSection.tsx:56-86` | UX-1 | Hand links | T4 | S | low | R2a·T4 · fixed (#213) |
 
@@ -282,7 +282,7 @@ New pillar scope: the star field and Disco shipped after the plan was written (#
 | P8-05 | `MusicPlayerApplet.tsx:8,27`, `DjStand.tsx:17` | DRY | `PLAYER_HEIGHT = 120` 2× | `SOUNDCLOUD_PLAYER_HEIGHT` default in SoundCloudPlayer | S | low | R8b |
 | P8-06 | `XangaLayoutContext.tsx:33-46` | Less | `useXangaLayout` unused; blank lines | Delete | S | low | R8b |
 | P8-07 ✓ | `components/xanga/applets/NavigationApplet.tsx` | Less | Not registered: dead code (also hardcoded routes, inline SVGs) | Delete | S | low | R8b |
-| P8-08 | `ProfileApplet.tsx:12,21`, `ProfilePhoto.tsx:10` | Conv | Name and photo hardcoded | T15 | S | low | R2c·T15 |
+| P8-08 | `ProfileApplet.tsx:12,21`, `ProfilePhoto.tsx:10` | Conv | Name and photo hardcoded | T15 | S | low | R2c·T15 · fixed (#219) |
 | P8-09 | Profile:28,37,46, NowListening:219,239, HitCounter:73 | DRY | Applet label and note classes 3× each | `appletStyles.ts` (rename `linkStyles.ts`) | S | low | R8b |
 | P8-10 | `ChicagoWeatherApplet.tsx:14-27,38-55,73-89` | Structure | If-chain codes, wrapper repeated, inline location, `as any` | `WEATHER_CODES` table, `LOCATION`, typed response | S | low | R8b |
 | P8-11 | `registry.tsx:15,19-24`, `XangaSidebar.tsx:9` | Less | `enabled` is always true | Remove the field and the filter | S | low | R8b |

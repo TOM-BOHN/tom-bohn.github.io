@@ -73,9 +73,7 @@ export default function Home() {
             {/* Left column - Name and bio */}
             <div className="fade-in-up fade-in-up-delay-1">
               <h1 className="text-6xl md:text-7xl font-bold mb-6">
-                <span className="gradient-text">
-                  Thomas Bohn
-                </span>
+                <span className="gradient-text">{SITE.name}</span>
               </h1>
               <p className="text-lg text-text-secondary leading-loose mb-5">
               Product manager and software designer specializing in AI products, data management, 

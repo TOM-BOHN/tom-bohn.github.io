@@ -53,9 +53,7 @@ export default function About() {
               <RoleTypewriter />
             </p>
             <h1 className="text-6xl md:text-7xl font-bold mb-8">
-              <span className="gradient-text">
-                Thomas Bohn
-              </span>
+              <span className="gradient-text">{SITE.name}</span>
             </h1>
           </div>
 

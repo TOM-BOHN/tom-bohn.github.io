@@ -7,12 +7,15 @@ export type NavItem = { href: string; label: string }
 
 export type NavSection = {
   id: string
-  /** Shown as a divider label in the mobile menu and the footer (desktop uses a bar). */
+  /** Shown as a divider label in the mobile menu (desktop uses a bar; the footer lists every page in one row). */
   label?: string
   /** VIP sections show a lock + "VIP" hover badge (VIP + Beta program). */
   vip?: boolean
   items: NavItem[]
 }
+
+/** Tooltip on VIP + Beta links (desktop bar and mobile menu). */
+export const VIP_TITLE = 'VIP + Beta content'
 
 export const NAV_SECTIONS: NavSection[] = [
   {

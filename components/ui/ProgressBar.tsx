@@ -29,7 +29,7 @@ export function ProgressBar({
       aria-valuemin={0}
       aria-valuemax={100}
     >
-      <span className={`block h-full transition-all duration-300 ease-out ${fillClassName}`} style={{ width: `${clamped}%` }} />
+      <span className={`block h-full transition-all duration-300 ease-out motion-reduce:transition-none ${fillClassName}`} style={{ width: `${clamped}%` }} />
     </span>
   )
 }

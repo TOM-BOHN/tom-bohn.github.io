@@ -58,7 +58,7 @@ export const textButtonClass = `inline-flex min-h-8 items-center rounded-sm ${li
 /** Focus for text fields and selects: an accent border and a soft ring (no offset outline, which clicks would also show). */
 export const fieldFocusClass = 'focus:outline-hidden focus:border-accent focus:ring-2 focus:ring-accent/30'
 
-/** Square 36px icon button in the site header (theme menu, mobile menu). Add a text color. */
+/** Square 36px icon button in the site header (star settings, theme menu, mobile menu). Add a text color. */
 export const headerIconButtonClass = `relative w-9 h-9 flex items-center justify-center rounded-sm hover:bg-bg-secondary transition-colors ${focusRingClass}`
 
 const TOGGLE_SIZE = {

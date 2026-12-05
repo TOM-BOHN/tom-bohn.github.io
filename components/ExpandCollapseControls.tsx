@@ -1,6 +1,7 @@
 'use client'
 
 import { disabledControlClass, focusRingClass } from '@/components/ui/buttonStyles'
+import { ChevronDownIcon, ChevronUpIcon } from '@/components/ui/icons'
 
 interface ExpandCollapseControlsProps {
   onExpandAll: () => void
@@ -17,19 +18,6 @@ interface ExpandCollapseControlsProps {
   disabled?: boolean
   /** Why the buttons are disabled (shown as their tooltip). */
   disabledReason?: string
-}
-
-function ChevronIcon({ direction }: { direction: 'down' | 'up' }) {
-  return (
-    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={2.25}
-        d={direction === 'down' ? 'M19 9l-7 7-7-7' : 'M5 15l7-7 7 7'}
-      />
-    </svg>
-  )
 }
 
 const VARIANT_CLASSES = {
@@ -63,7 +51,7 @@ export function ExpandCollapseControls({
         aria-label={expandLabel}
         title={disabled && disabledReason ? disabledReason : expandLabel}
       >
-        <ChevronIcon direction="down" />
+        <ChevronDownIcon strokeWidth={2.25} />
       </button>
       <button
         type="button"
@@ -73,7 +61,7 @@ export function ExpandCollapseControls({
         aria-label={collapseLabel}
         title={disabled && disabledReason ? disabledReason : collapseLabel}
       >
-        <ChevronIcon direction="up" />
+        <ChevronUpIcon strokeWidth={2.25} />
       </button>
     </div>
   )
