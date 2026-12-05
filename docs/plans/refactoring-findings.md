@@ -24,7 +24,7 @@ UX-a11y, UX-layout (phone width, tap targets), UX-nav, Bug.
 | P10-01 ✓ | `scripts/credly-badge/organize-badges.js:221-317` | Running it would damage `data/learning/learning.json`. It writes `safe`/`scrum` groups (the file now has `professional-agile`), and `updateOrAddGroup` replaces the whole `tableau`/`data-governance` groups, wiping their curated `url`, `metadata` and badges from other sources. | R9 (in progress) |
 | P7-09 ✓ | `components/v2me/SortableMarkdownListSection.tsx:371-380` | `removeItem` never clears the id from `editingItems`. | R8a · fixed (#227) |
 | P4-10 ✓ | `lib/blog.ts:100-101,111` | The excerpt fallback always appends `...`, even when nothing was cut. A missing date falls back to today, so builds aren't deterministic. | R5 · fixed (#223) |
-| P5-03 ✓ | `scripts/projects/heroes.js:45-66` | `period()` reimplements `formatPeriod` without the Jan→Dec "years only" rule, so a title card or OG image can disagree with the page. | R9b |
+| P5-03 ✓ | `scripts/projects/heroes.js:45-66` | `period()` reimplements `formatPeriod` without the Jan→Dec "years only" rule, so a title card or OG image can disagree with the page. | R9b · fixed (#232) |
 | T13 ✓ | `app/globals.css:1355,1600` + others | `.fade-in-up` (every `PageHeader`) and the typewriter cursor have no reduced-motion override (theme T13). | R3a fixed (#214) (CSS) + R2c fixed (#219) (utilities) |
 
 ## Cross-pillar themes (one shared fix each, R2)
@@ -50,7 +50,7 @@ no copy is left behind. Area phases (R4–R8) don't redo these.
 | **T13** Reduced motion | No reduced-motion override exists for `.fade-in-up` (every `PageHeader`, `ListFilter`, `EmptyState`), `.typewriter-cursor`, `.gradient-text`, `.float-animation`, `.icon-bounce`, the `.glass-card`/`.gradient-btn` hover lift or `.pulse`. Utilities lack `motion-reduce:`: CollapsiblePanel:72, the Header tray at :274, BackToTop, HubSection:20, CertificationGroup:32, ActivityStrip:134, Header:169, ReadingProgressBar:40, ProgressBar, V2MeSection:52. `BackToTop:20` and `BlogIndex:45` re-query `matchMedia`. | CSS: one `@media (prefers-reduced-motion: reduce)` block in globals (R3a). Components: add `motion-reduce:transition-none`/`transform-none` and export `REDUCED_MOTION_QUERY` (R2c). | P1U-03, P4U-01, P9U-05, P4U-06, P7U-11, P2-12 | R3a (CSS) + R2c (utilities) · fixed (#219) | S | low |
 | **T14** Icons in one place | Inline SVGs in `Header:14-63,121-136,177-193`, `BackToTop:39-47`, `ExpandCollapseControls:22-33` and `XangaSidebarRail:5-19`; Header's `LockIcon` clashes by name with `icons.tsx:61`; `brands.tsx:83-89` copies `Stroke`. | Move them to `components/ui/icons.tsx` on `Filled`/`Stroke`; export `Stroke` (with a `strokeWidth` prop). | P1-11, P2-10, P8-07 (icons) | R2c · fixed (#219) | S | low |
 | **T15** Site identity via `SITE` | `layout.tsx:23,27,35-46` hardcodes the URL and name 4 times. The hero name is hardcoded on Home and About. `ProfileApplet:12,21` hardcodes the name and photo path (also in `ProfilePhoto:10`). The CSP `img-src` at `layout.tsx:78` copies `FIGURE_HOSTS` by hand ✓. | Use `SITE.url`/`SITE.name`, add `SITE.photo`, and build the CSP from `FIGURE_HOSTS` (imported from the projects model, T9). | P1-13, P5-05, P8-08 | R2c · fixed (#219), except the CSP from `FIGURE_HOSTS` (deferred until #218 merges) | S | med (a CSP typo breaks images) |
-| **T16** Script helpers in `_shared` (not R2) | The blog and project scripts don't use `scripts/_shared`. They duplicate the image fetch and `EXTENSION_BY_TYPE` (4 copies), root and argv handling, `sha256`/`today` (3), `mainCheckoutRoot` (2), the Chrome launch (3), capture-history read/write (2, in opposite orders), and raw `execFileSync`. | `_shared/download-image.js` gains `fetchImage` and `IMAGE_EXT_BY_TYPE`; new `_shared/archive.js`; reuse `cli`, `fs-json`, `capture.launchBrowser` and `sh`. Runs **after R9 merges**, because the R9 session owns `_shared` now. | P4-05, P4-06, P5-02, P5-04, P11-13 | R9b | M | low |
+| **T16** Script helpers in `_shared` (not R2) | The blog and project scripts don't use `scripts/_shared`. They duplicate the image fetch and `EXTENSION_BY_TYPE` (4 copies), root and argv handling, `sha256`/`today` (3), `mainCheckoutRoot` (2), the Chrome launch (3), capture-history read/write (2, in opposite orders), and raw `execFileSync`. | `_shared/download-image.js` gains `fetchImage` and `IMAGE_EXT_BY_TYPE`; new `_shared/archive.js`; reuse `cli`, `fs-json`, `capture.launchBrowser` and `sh`. Runs **after R9 merges**, because the R9 session owns `_shared` now. | P4-05, P4-06, P5-02, P5-04, P11-13 | R9b · fixed (#232), partly (see P5-02) | M | low |
 
 ## Per-pillar findings
 
@@ -155,8 +155,8 @@ Rows that a theme absorbs say so in the phase column (for example `R2a·T5`).
 | P4-02 | `lib/blog.ts:72`, `app/page.tsx:34`, `sync-medium-content.js:172,409,445,584` | DRY | 3 `splitTitle`s; title join 3× in the script | One in `blogModel`; the script cites it | S | low | R5 · fixed (#223) |
 | P4-03 | `lib/blog.ts:45-91,153-171` | SoC | Model and helpers sit with the fs loader (hypothesis ✓; imports are type-only) | T9 `blogModel.ts` | S | low | R2b·T9 · fixed (#218) |
 | P4-04 | `components/blog/TagChip.tsx` ✓ | SoC | Shared chip in a feature folder | T1 | S | low | R2a·T1 · fixed (#213) |
-| P4-05 | `sync-medium-content.js:339-362` (+ projects ×3) | DRY | Image fetch and extension table duplicated | T16 | M | low | R9b·T16 |
-| P4-06 | `sync-medium-content.js:43,518-527` | Reuse | Re-derives root, hand-writes JSON | `_shared/fs-json` | S | low | R9b·T16 |
+| P4-05 | `sync-medium-content.js:339-362` (+ projects ×3) | DRY | Image fetch and extension table duplicated | T16 | M | low | R9b·T16 · fixed (#232) |
+| P4-06 | `sync-medium-content.js:43,518-527` | Reuse | Re-derives root, hand-writes JSON | `_shared/fs-json` | S | low | R9b·T16 · fixed (#232) |
 | P4-07 | `lib/blog.ts:85`, `sync-medium-content.js:62` | DRY | `WORDS_PER_MINUTE = 225` 2× | One constant (the script writes `readingTimeMinutes`, or both read a JSON constant) | S | low | R5 · fixed (#223) |
 | P4-08 | `blog/[slug]:135-146,156-211` vs `projects/[slug]:109-121,137-172` | Reuse | Hero, sidebar cards and metadata scaffolding copied | T8 | M | med | R2a·T8 · fixed (#216) |
 | P4-09 | `app/blog/page.tsx:22-34`, `BlogIndex.tsx:16-29` | DRY | BlogCard fields listed twice | `toBlogCard` in the model | S | low | R5 · fixed (#223) |
@@ -180,9 +180,9 @@ Rows that a theme absorbs say so in the phase column (for example `R2a·T5`).
 | id | file:line | standard | problem | fix | size | risk | phase |
 |---|---|---|---|---|---|---|---|
 | P5-01 | `ProjectTheme.tsx:18-49` vs `ProjectTimeline.tsx:143-193` | DRY | Same project card twice (Card / MajorItem + Thumbnail) | `ProjectPageCard` (`layout`) + `ProjectThumbnail` | M | med | R6 · fixed (#228) |
-| P5-02 | archive-sources:56-80,612-621; ds-repos:75-95,263-274,335-340,474-477; archive-project-assets:51-90 | DRY | Project scripts don't use `_shared`; 2–3 copies of every helper; index order disagrees (hypothesis ✓) | T16 `_shared/archive.js` | M | low | R9b·T16 |
-| P5-03 ✓ | `scripts/projects/heroes.js:47-66` | Bug | `period()` lacks the Jan→Dec rule; `STATUS` copies the labels | Port the rule exactly and add a parity check in `check-pages` (scripts can't import TS) | S | low | R9b |
-| P5-04 | 5 project scripts + `projectPages.ts:104` | DRY | "List `content/projects/*.md`" 6×, case-sensitivity differs; `loadThemes` 2× | `scripts/projects/_pages.js` | S | low | R9b·T16 |
+| P5-02 | archive-sources:56-80,612-621; ds-repos:75-95,263-274,335-340,474-477; archive-project-assets:51-90 | DRY | Project scripts don't use `_shared`; 2–3 copies of every helper; index order disagrees (hypothesis ✓) | T16 `_shared/archive.js` | M | low | R9b·T16 · fixed (#232) for the page list, `sha256`/`today`/`mainCheckoutRoot`, image fetch and git calls; deferred: the three Chrome launches (each has its own fallback and lifetime) and the capture-history read/write (lives in `archive/`, can't be exercised offline) |
+| P5-03 ✓ | `scripts/projects/heroes.js:47-66` | Bug | `period()` lacks the Jan→Dec rule; `STATUS` copies the labels | Port the rule exactly and add a parity check in `check-pages` (scripts can't import TS) | S | low | R9b · fixed (#232) |
+| P5-04 | 5 project scripts + `projectPages.ts:104` | DRY | "List `content/projects/*.md`" 6×, case-sensitivity differs; `loadThemes` 2× | `scripts/projects/_pages.js` | S | low | R9b·T16 · fixed (#232) |
 | P5-05 ✓ | `app/layout.tsx:78` vs `projectPages.ts:41` | DRY | CSP hosts copied | T15 | S | med | R2c·T15 · fixed (R2c follow-up) |
 | P5-06 | `projectPages.ts:1-102,130-166`, `projects.ts` | SoC | Model inside the loader (hypothesis ✓) | T9 `projectModel.ts` | M | low | R2b·T9 · fixed (#218) |
 | P5-07 | (= P2-02) | | | | | | R2b·T9 · fixed (#218) |
@@ -348,20 +348,20 @@ Hand-over note for that session: `side-session-notes/…/R1-P10-findings-for-R9.
 
 | id | file:line | standard | problem | fix | size | risk | phase |
 |---|---|---|---|---|---|---|---|
-| P11-01 | `capture-screenshots.js:271-278`, `lib/score.js:97-102` | Structure | Launch release special-cased twice; skips the `thumbs.has` check | One path: the first release has `before = null` | M | med | R9b |
-| P11-02 | capture-screenshots:171-177,222,293; score:71,113 | DRY | Thumb path rebuilt; `sha.slice(0,7)` 5× | `shortSha`, `thumbFile`, `thumbUrl` in `shared.js` | S | low | R9b |
-| P11-03 | `capture-screenshots.js:161,219,238-239` | DRY | PNG path 3×; "all captured" check 2× | Hoist `png()`, `has()` | S | low | R9b |
-| P11-04 | `capture-screenshots.js:174-175`, `BeforeAfter.tsx:11,22-23` | Structure | `1280x800`, `640x400`, `aspect-[8/5]` contract | `THUMB_SIZE` in `releaseModel`; crop from `VIEWPORTS` | S | low | R9b |
-| P11-05 | `ReleaseCharts.tsx:107-140,220-260,337-338` | SoC | Chart frame copied; data shaping in the view; 366 lines | `ChartFigure`, `chartData.ts`, `GrowthChart` + `InvestmentImpactChart` | M | low | R9b |
-| P11-06 | ReleaseCharts:214,246-247,301,313-330; ReleaseTimeline:78,83 | Structure | Magic numbers | Name each next to `SW`/`AXIS_CENTER` | S | low | R9b |
-| P11-07 | `ReleasesPageWrapper.tsx:171-173`, `ReleaseCharts.tsx:33-38` | DRY | Growth labels 2× | `RELEASE_GROWTH_LABEL` | S | low | R9b |
-| P11-08 | `ReleaseTimeline.tsx:126,152,153,202` | DRY | PR-count reduce 3× | `prCount()` in the model | S | low | R9b |
-| P11-09 | `ReleaseCharts.tsx:182-188` | DRY | `GROUP_OF` repeats `headlineTiers` | Derive from vocab | S | low | R9b |
-| P11-10 | `ReleaseTimeline.tsx:39-71` | Structure | Four parallel tier records | One `TIER_STYLE` | S | low | R9b |
-| P11-11 | `capture-screenshots.js:292` | Less | `visual.minPageChange` written, never read | Drop it; point the comments at `MIN_PAGE_CHANGE` | S | low | R9b |
-| P11-12 | `refactor/lib/snapshot.js:110`, `compare.js:56` | DRY | Shot path built 2× | `shotFile()` | S | low | R9b |
-| P11-13 | `releases/shared.js:23-26`, `refactor/lib/compare.js:18`, `releases/lib/git.js:72,86` | Reuse | Raw `execFileSync`; re-export indirection | T16 `_shared/sh` | S | low | R9b·T16 |
-| P11-14 | `releases/lib/score.js:19-20,33` | Structure | Inline caps | Into `CONFIG` | S | low | R9b |
+| P11-01 | `capture-screenshots.js:271-278`, `lib/score.js:97-102` | Structure | Launch release special-cased twice; skips the `thumbs.has` check | One path: the first release has `before = null` | M | med | R9b · fixed (#232) |
+| P11-02 | capture-screenshots:171-177,222,293; score:71,113 | DRY | Thumb path rebuilt; `sha.slice(0,7)` 5× | `shortSha`, `thumbFile`, `thumbUrl` in `shared.js` | S | low | R9b · fixed (#232) |
+| P11-03 | `capture-screenshots.js:161,219,238-239` | DRY | PNG path 3×; "all captured" check 2× | Hoist `png()`, `has()` | S | low | R9b · fixed (#232) |
+| P11-04 | `capture-screenshots.js:174-175`, `BeforeAfter.tsx:11,22-23` | Structure | `1280x800`, `640x400`, `aspect-[8/5]` contract | `THUMB_SIZE` in `releaseModel`; crop from `VIEWPORTS` | S | low | R9b · fixed (#232) |
+| P11-05 | `ReleaseCharts.tsx:107-140,220-260,337-338` | SoC | Chart frame copied; data shaping in the view; 366 lines | `ChartFigure`, `chartData.ts`, `GrowthChart` + `InvestmentImpactChart` | M | low | R9b · fixed (#232) |
+| P11-06 | ReleaseCharts:214,246-247,301,313-330; ReleaseTimeline:78,83 | Structure | Magic numbers | Name each next to `SW`/`AXIS_CENTER` | S | low | R9b · fixed (#232) |
+| P11-07 | `ReleasesPageWrapper.tsx:171-173`, `ReleaseCharts.tsx:33-38` | DRY | Growth labels 2× | `RELEASE_GROWTH_LABEL` | S | low | R9b · fixed (#232) |
+| P11-08 | `ReleaseTimeline.tsx:126,152,153,202` | DRY | PR-count reduce 3× | `prCount()` in the model | S | low | R9b · fixed (#232) |
+| P11-09 | `ReleaseCharts.tsx:182-188` | DRY | `GROUP_OF` repeats `headlineTiers` | Derive from vocab | S | low | R9b · fixed (#232) |
+| P11-10 | `ReleaseTimeline.tsx:39-71` | Structure | Four parallel tier records | One `TIER_STYLE` | S | low | R9b · fixed (#232) |
+| P11-11 | `capture-screenshots.js:292` | Less | `visual.minPageChange` written, never read | Drop it; point the comments at `MIN_PAGE_CHANGE` | S | low | R9b · fixed (#232) |
+| P11-12 | `refactor/lib/snapshot.js:110`, `compare.js:56` | DRY | Shot path built 2× | `shotFile()` | S | low | R9b · fixed (#232) |
+| P11-13 | `releases/shared.js:23-26`, `refactor/lib/compare.js:18`, `releases/lib/git.js:72,86` | Reuse | Raw `execFileSync`; re-export indirection | T16 `_shared/sh` | S | low | R9b·T16 · fixed (#232) |
+| P11-14 | `releases/lib/score.js:19-20,33` | Structure | Inline caps | Into `CONFIG` | S | low | R9b · fixed (#232) |
 | P11-15 | ReleaseTimeline:167,264, PipelineDiagrams:52 | DRY | Eyebrow class | T7 | S | low | R2a·T7 · fixed (#216) |
 
 ### P12 Build, CI, config, docs (code)

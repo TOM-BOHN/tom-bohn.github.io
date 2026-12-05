@@ -7,7 +7,7 @@
 
 const { CONFIG } = require('./config')
 const { DAY, ms } = require('./time')
-const { VOCAB, round3, mean } = require('../shared')
+const { VOCAB, round3, mean, shortSha, thumbUrl } = require('../shared')
 const { lastSha } = require('./segment')
 
 function rawInvestment(s) {
@@ -16,8 +16,8 @@ function rawInvestment(s) {
     Math.log10(1 + s.churn) * w.churn +
     Math.log10(1 + s.files) * w.files +
     Math.log2(1 + s.prs) * w.prs +
-    (Math.min(s.spanDays, 14) / 14) * w.span +
-    (Math.min(s.areas, 5) / 5) * w.areas
+    (Math.min(s.spanDays, CONFIG.SPAN_CAP_DAYS) / CONFIG.SPAN_CAP_DAYS) * w.span +
+    (Math.min(s.areas, CONFIG.AREAS_CAP) / CONFIG.AREAS_CAP) * w.areas
   )
 }
 
@@ -30,7 +30,7 @@ function impact(s, visual = null) {
   if (s.visitorShare === 0 && s.routes === 0 && s.content === 0) return 0
   // A new page earns the full "new surface" weight; new UI components half.
   const surface = s.routes > 0 ? 1 : s.components > 0 ? 0.5 : 0
-  let score = surface * w.route + (Math.min(s.content, 3) / 3) * w.content + s.visitorShare * w.visitor
+  let score = surface * w.route + (Math.min(s.content, CONFIG.CONTENT_CAP) / CONFIG.CONTENT_CAP) * w.content + s.visitorShare * w.visitor
   let available = w.route + w.content + w.visitor
   if (visual != null) {
     score += visual * w.visual
@@ -68,8 +68,6 @@ function scoreInitiatives(initiatives) {
   })
 }
 
-const thumbUrl = (sha, shotId) => `/images/releases/${sha.slice(0, 7)}/${shotId}.webp`
-
 /** A captured shot as a release card shows it (before is null for a new page). */
 const toScreenshot = (shot, sha, prevSha) => ({
   page: shot.path,
@@ -94,28 +92,25 @@ function applyVisual(releases, visual) {
     const sha = lastSha(r)
     const prev = idx > 0 ? lastSha(releases[idx - 1]) : null
     const diff = visual.diffs?.[sha]
-    // The first release: every captured page is new; no score to fold in.
-    if (!prev && diff && diff.before === null) {
-      r.screenshots = (diff.shots || [])
-        .filter((shot) => shot.show)
-        .map((shot) => toScreenshot({ ...shot, change: 1, new: true }, sha, null))
-      return
+    // A comparison with another "before" is stale. The first release (the
+    // launch) is compared with nothing (before: null): every page is new.
+    if (!diff || diff.before !== prev) return
+    if (prev) {
+      const pages = (visual.pages || []).map((p) => {
+        const widths = Object.values(diff.pages[p.path] || {})
+        return { ...p, change: round3(mean(widths)) }
+      })
+      r.visual = { change: round3(mean(pages.map((p) => p.change))), pages }
     }
-    if (!prev || !diff || diff.before !== prev) return
-    const pages = (visual.pages || []).map((p) => {
-      const widths = Object.values(diff.pages[p.path] || {})
-      return { ...p, change: round3(mean(widths)) }
-    })
-    const change = round3(mean(pages.map((p) => p.change)))
-    const score = Math.min(1, change / CONFIG.VISUAL_FULL_CHANGE)
-    r.visual = { change, pages }
     // Shots the capture marked to show (new page types, or 5%+ change), new first, then biggest change.
-    const shown = (diff.shots || []).filter((shot) => shot.show && thumbs.has(sha.slice(0, 7)))
+    const shown = (diff.shots || []).filter((shot) => shot.show && thumbs.has(shortSha(sha)))
     if (shown.length) {
       r.screenshots = shown
         .sort((a, b) => Number(!!b.new) - Number(!!a.new) || b.change - a.change)
         .map((shot) => toScreenshot(shot, sha, prev))
     }
+    if (!prev) return // nothing to score the launch against
+    const score = Math.min(1, r.visual.change / CONFIG.VISUAL_FULL_CHANGE)
     for (const i of r.initiatives) {
       if (i.prs.every((p) => p.kind === 'upkeep')) continue
       rate(i, score)

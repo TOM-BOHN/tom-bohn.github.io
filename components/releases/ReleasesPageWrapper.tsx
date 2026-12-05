@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef } from 'react'
-import { areaLabels, tierRank, type Release, type ReleasesData, type ReleaseTier } from '@/lib/releaseModel'
+import { RELEASE_GROWTH_LABEL, areaLabels, tierRank, type Release, type ReleasesData, type ReleaseTier } from '@/lib/releaseModel'
 import { matchesSearch, useKeywordCounts, useListFilter } from '@/lib/useListFilter'
 import { useUrlState } from '@/lib/useUrlParam'
 import { scrollBehavior } from '@/lib/usePrefersReducedMotion'
@@ -11,7 +11,8 @@ import { NoMatches } from '@/components/ui/NoMatches'
 import { PageShell } from '@/components/PageShell'
 import { PageHeader } from '@/components/PageHeader'
 import { ActivityStrip } from './ActivityStrip'
-import { GrowthChart, InvestmentImpactChart } from './ReleaseCharts'
+import { GrowthChart } from './GrowthChart'
+import { InvestmentImpactChart } from './InvestmentImpactChart'
 import { PipelineDiagrams } from './PipelineDiagrams'
 import { JumpBar } from '@/components/ui/JumpBar'
 import { JUMP_BAR_SCROLL_MT } from '@/components/ui/scrollOffsets'
@@ -35,6 +36,9 @@ const SHOWS: { id: Show; label: string; min: ReleaseTier }[] = [
 ]
 
 const SHOW_IDS = SHOWS.map((s) => s.id)
+
+/** Growth counts shown as stats (badges belong to the Hub). */
+const LATEST_STATS = ['routes', 'projects', 'posts'] as const
 
 function Stat({ value, label }: { value: string | number; label: string }) {
   return (
@@ -152,9 +156,9 @@ export function ReleasesPageWrapper({ data }: { data: ReleasesData }) {
                 <Stat value={totals.prs} label="Pull requests" />
                 <Stat value={totals.releases} label="Releases" />
                 <Stat value={activeMonths} label="Months active" />
-                <Stat value={latest.growth.routes} label="Pages" />
-                <Stat value={latest.growth.projects} label="Project pages" />
-                <Stat value={latest.growth.posts} label="Blog posts" />
+                {LATEST_STATS.map((key) => (
+                  <Stat key={key} value={latest.growth[key]} label={RELEASE_GROWTH_LABEL[key]} />
+                ))}
               </dl>
             </div>
             <div className="@container">

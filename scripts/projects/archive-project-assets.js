@@ -34,28 +34,19 @@
 
 const fs = require('fs')
 const path = require('path')
-const crypto = require('crypto')
 const matter = require('gray-matter')
+const { PROJECTS_DIR, pageSlugs } = require('./_pages')
+const { fetchImage } = require('../_shared/download-image')
+const { sha256, today: todayDate } = require('../_shared/archive')
+const { fromRoot, writeJson } = require('../_shared/fs-json')
 
-const ROOT = path.resolve(__dirname, '..', '..')
-const CONTENT_DIR = path.join(ROOT, 'content', 'projects')
-const ARCHIVE_DIR = path.join(ROOT, 'public', 'images', 'projects')
-const EXT_BY_TYPE = {
-  'image/jpeg': 'jpg',
-  'image/png': 'png',
-  'image/gif': 'gif',
-  'image/webp': 'webp',
-  'image/svg+xml': 'svg',
-}
+const ROOT = fromRoot()
+const ARCHIVE_DIR = fromRoot('public/images/projects')
 
 const args = process.argv.slice(2)
 const refresh = args.includes('--refresh')
 const onlySlug = args.find((a) => !a.startsWith('--'))
-const today = new Date().toISOString().slice(0, 10)
-
-function sha256(buffer) {
-  return crypto.createHash('sha256').update(buffer).digest('hex')
-}
+const today = todayDate()
 
 function readManifest(dir) {
   const file = path.join(dir, 'manifest.json')
@@ -64,15 +55,13 @@ function readManifest(dir) {
 }
 
 function writeManifest(dir, manifest) {
-  fs.writeFileSync(path.join(dir, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`)
+  writeJson(path.join(dir, 'manifest.json'), manifest)
 }
 
-async function fetchImage(url) {
-  const response = await fetch(url, { headers: { 'user-agent': 'site-archive-script' } })
-  if (!response.ok) throw new Error(`HTTP ${response.status}`)
-  const type = (response.headers.get('content-type') || '').split(';')[0].trim()
+async function fetchArchiveImage(url) {
+  const { buffer, type, ext } = await fetchImage(url, { userAgent: 'site-archive-script' })
   if (!type.startsWith('image/')) throw new Error(`not an image (${type || 'unknown type'})`)
-  return { buffer: Buffer.from(await response.arrayBuffer()), ext: EXT_BY_TYPE[type] || 'img' }
+  return { buffer, ext: ext || 'img' }
 }
 
 let browserPromise
@@ -109,7 +98,7 @@ async function screenshot(url) {
 }
 
 async function archiveProject(slug) {
-  const source = path.join(CONTENT_DIR, `${slug}.md`)
+  const source = path.join(PROJECTS_DIR, `${slug}.md`)
   const { data } = matter(fs.readFileSync(source, 'utf8'))
   const entries = Array.isArray(data.archive) ? data.archive : []
   if (entries.length === 0) {
@@ -136,7 +125,7 @@ async function archiveProject(slug) {
         if (!filePath.startsWith(ROOT + path.sep)) throw new Error('file must be inside the repo')
         captured = { buffer: fs.readFileSync(filePath), ext: path.extname(filePath).slice(1) || 'img' }
       } else {
-        captured = kind === 'screenshot' ? await screenshot(entry.url) : await fetchImage(entry.url)
+        captured = kind === 'screenshot' ? await screenshot(entry.url) : await fetchArchiveImage(entry.url)
       }
 
       const digest = sha256(captured.buffer)
@@ -169,15 +158,11 @@ async function archiveProject(slug) {
 }
 
 async function main() {
-  if (!fs.existsSync(CONTENT_DIR)) {
+  if (!fs.existsSync(PROJECTS_DIR)) {
     console.log('No content/projects directory yet.')
     return
   }
-  const slugs = fs
-    .readdirSync(CONTENT_DIR)
-    .filter((n) => n.endsWith('.md') && n.toLowerCase() !== 'readme.md')
-    .map((n) => n.replace(/\.md$/, ''))
-    .filter((slug) => !onlySlug || slug === onlySlug)
+  const slugs = pageSlugs().filter((slug) => !onlySlug || slug === onlySlug)
 
   if (onlySlug && slugs.length === 0) throw new Error(`No content/projects/${onlySlug}.md`)
 
