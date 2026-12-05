@@ -106,7 +106,7 @@ export function CollapsiblePanel({
               <span className={`block ${look.heading} ${headingClassName}`}>
                 {title}
                 {count && (
-                  <span className="ml-2 whitespace-nowrap align-middle font-mono text-xs font-normal uppercase tracking-wider text-text-secondary tabular-nums">
+                  <span className="ml-2 inline-block align-middle font-mono text-xs font-normal uppercase tracking-wider text-text-secondary tabular-nums">
                     {count}
                   </span>
                 )}
