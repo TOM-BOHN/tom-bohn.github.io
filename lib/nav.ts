@@ -38,7 +38,7 @@ export const NAV_SECTIONS: NavSection[] = [
     items: [
       { href: '/hub/', label: 'Hub', blurb: 'every profile and credential in one place' },
       { href: '/links/', label: 'Links', blurb: 'the tools and docs I use, grouped by workflow' },
-      { href: '/certifications/', label: 'Learning', blurb: 'degrees, certifications, and this year’s goals' },
+      { href: '/certifications/', label: 'Learning', blurb: 'degrees, certifications, and yearly learning goals' },
     ],
   },
   {
