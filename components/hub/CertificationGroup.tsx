@@ -2,7 +2,7 @@
 
 import Image from 'next/image'
 import { useState } from 'react'
-import type { BadgeImage, CertificationGroupData } from '@/lib/hub'
+import type { BadgeImage, CertificationGroupData } from '@/lib/hubModel'
 import { CollapsiblePanel } from '@/components/ui/CollapsiblePanel'
 import { SmartLink } from '@/components/ui/SmartLink'
 import { EmptyState } from '@/components/ui/EmptyState'

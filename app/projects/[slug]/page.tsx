@@ -1,10 +1,10 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { figureHtml, getProjectPage, getProjectPages } from '@/lib/projectPages'
+import { getProjectPage, getProjectPages } from '@/lib/projectPages'
+import { figureHtml, projectStatusLabel } from '@/lib/projectModel'
 import { getProjects } from '@/lib/projects'
 import { relatedProjects } from '@/lib/relatedProjects'
-import { projectStatusLabel } from '@/lib/projectStatus'
 import { PageShell } from '@/components/PageShell'
 import { PageHeader } from '@/components/PageHeader'
 import { formatPeriod } from '@/lib/dates'
@@ -24,14 +24,14 @@ export const dynamicParams = false
 
 type Params = Promise<{ slug: string }> | { slug: string }
 
-export async function generateStaticParams() {
-  const pages = await getProjectPages()
+export function generateStaticParams() {
+  const pages = getProjectPages()
   return pages.map((page) => ({ slug: page.slug }))
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { slug } = await Promise.resolve(params)
-  const page = await getProjectPage(slug)
+  const page = getProjectPage(slug)
   if (!page) return {}
   return pageMetadata({
     title: page.title,
@@ -44,7 +44,9 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 export default async function ProjectDetailPage({ params }: { params: Params }) {
   const { slug } = await Promise.resolve(params)
-  const [page, projects, allPages] = await Promise.all([getProjectPage(slug), getProjects(), getProjectPages()])
+  const page = getProjectPage(slug)
+  const projects = getProjects()
+  const allPages = getProjectPages()
   if (!page) notFound()
 
   const theme = projects.themes.find((t) => t.id === page.theme)

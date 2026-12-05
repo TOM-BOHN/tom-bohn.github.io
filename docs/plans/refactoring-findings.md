@@ -43,8 +43,8 @@ no copy is left behind. Area phases (R4–R8) don't redo these.
 | **T6** Accordion variants and compact empty states | Top-level group accordions have three looks (Learning `LearningPageWrapper:50`, Links `LinksSection:26-27`, Projects `ProjectTheme:60-76`), with counts shown in two formats. Nested item panels copy one class string and drift in title size (CertificationGroup, Education, LearningGoals). `V2MeSection` re-implements `CollapsiblePanel`. In-panel empty states are bare italic `<p>`s (Learning ×2, CertificationGroup, ProjectTheme:99). | Add `CollapsiblePanel variant="section" \| "item"` (one border, title size, count format), plus a `bodyOverflow="visible-when-open"` option so `V2MeSection` becomes a thin wrapper. Add `EmptyState variant="inline"`. | P6U-01, P6U-02, P6-05, P5U-08, P1-04, P1U-13, P6-09, P6U-04, P5U-09 | R2a · fixed (#215) | M | med |
 | **T7** Cards, tiles, labels | The brand-avatar link tile is built twice and has drifted (`HubSection:16-31`, `LinksSection:32-46`). There are three list-card frames (Blog glass, Project orange, Links bordered) and two card styles inside one Projects panel. Status and type labels use four patterns (Hub "On this site" at `text-[10px]`, Learning goal pills, Project mono orange, Artifact badge). The mono eyebrow label (`font-mono text-[0.7rem] uppercase tracking-…`) appears about 9 times. There are two `role="progressbar"` bars. Card links have no focus ring. | `components/ui/LinkTile.tsx` (`size` table, `badge` slot, ring); a card-frame class constant; `StatusBadge` (tones) fed by `lib/projectStatus`; an `EYEBROW` constant; `components/ui/ProgressBar.tsx` (`useId`, `fillClassName`). | P6-01, P6U-07, P6U-08, P5U-03, P4U-07, P6U-09, P5U-04, P5U-14, P11-15, P6-04, P7 (ProgressBar id) | R2a | M | med · fixed (#216); Xanga hover colour handed to R3a |
 | **T8** Detail-page chrome (blog post, project) | The two detail pages copy each other's hero `<figure>` (three max-heights, and the project hero has two render paths), sidebar cards (heading class 4×, link-list markup), and header (title, lead, gap). Only Projects caps the sticky sidebar height, so the blog sidebar can run off-screen. The project hero repeats `heroAlt` as both alt and caption. | `components/ui/DetailHeader`, `HeroFigure` (caption separate from alt), `SidebarCard` + `RelatedLinkList`, one sticky-sidebar class with `max-h`. | P4-08, P4U-02, P4U-03, P4U-10, P5-09, P5U-07 | R2a | M | med · fixed (#216) |
-| **T9** Client-safe models | Types that client components need live in `fs` loaders: blog, projects, projectPages, hub, links, v2me (v2me components import `@/lib/v2me` even though `v2meModel` exists). Every such import is type-only today ✓, so nothing leaks, but the boundary rests on that alone. Project status is defined three ways. | Add `lib/blogModel.ts`, `projectModel.ts` (fold in `projectStatus`, `FIGURE_HOSTS`, `figureHtml`, a single `PROJECT_STATUSES`), `hubModel.ts`/`linkModel.ts` (one `LinkItem`), and point the v2me imports at `v2meModel`. Loaders keep only file reading. Then turn on the lint guard (P12-13b). | P2-06, P2-04, P4-03, P5-06, P5-07, P2-02, P2-03, P2-07, P6-02 | R2b | M | low |
-| **T10** One Markdown pipeline | `lib/blog.ts:93-98` and `lib/projectPages.ts:176-190` each run remark + sanitize ✓, and they've drifted: blog has no gfm, while projects lacks `rel`/`decoding` and doesn't allow `h1`. There are two escape helpers (`feed.xml/route.ts:7`, `projectPages:130`). | `lib/markdown.ts` `renderMarkdown(md, {extraTags})` with one allowlist plus gfm; one `escapeMarkup` in `lib/format.ts`. Diff `out/blog/**` (blog gains tables and strikethrough). | P2-01, P4-01, P4U-11, P4-11 | R2b | M | med |
+| **T9** Client-safe models | Types that client components need live in `fs` loaders: blog, projects, projectPages, hub, links, v2me (v2me components import `@/lib/v2me` even though `v2meModel` exists). Every such import is type-only today ✓, so nothing leaks, but the boundary rests on that alone. Project status is defined three ways. | Add `lib/blogModel.ts`, `projectModel.ts` (fold in `projectStatus`, `FIGURE_HOSTS`, `figureHtml`, a single `PROJECT_STATUSES`), `hubModel.ts`/`linkModel.ts` (one `LinkItem`), and point the v2me imports at `v2meModel`. Loaders keep only file reading. Then turn on the lint guard (P12-13b). | P2-06, P2-04, P4-03, P5-06, P5-07, P2-02, P2-03, P2-07, P6-02 | R2b · fixed (#PRNUM) | M | low |
+| **T10** One Markdown pipeline | `lib/blog.ts:93-98` and `lib/projectPages.ts:176-190` each run remark + sanitize ✓, and they've drifted: blog has no gfm, while projects lacks `rel`/`decoding` and doesn't allow `h1`. There are two escape helpers (`feed.xml/route.ts:7`, `projectPages:130`). | `lib/markdown.ts` `renderMarkdown(md, {extraTags})` with one allowlist plus gfm; one `escapeMarkup` in `lib/format.ts`. Diff `out/blog/**` (blog gains tables and strikethrough). | P2-01, P4-01, P4U-11, P4-11 | R2b · fixed (#PRNUM) | M | med |
 | **T11** Theme module and Header split | The theme list is written 4 times (`ThemeProvider:5,27`, the inline script at `layout.tsx:101`, `THEME_OPTIONS`); `themeLabel` is a ternary chain; `ThemeModeCard` imports from `Header`; `ThemeProvider` calls `localStorage` directly and its `setTheme` is a no-op before mount. `Header.tsx` (318 lines) holds theme data, icons, `ThemeMenu`, desktop nav and the mobile tray. | `lib/theme.ts` (`THEMES`, `THEME_LABEL`, `isTheme`, storage key; the inline script is built from it); `ThemeProvider` on `useLocalStorageChoice`; split into `components/header/{ThemeMenu,DesktopNav,MobileNav}.tsx`. | P1-01, P1-02, P1-03, P2-11, P3-12 | R2c | M | med (first paint) |
 | **T12** Header-height offsets | `--site-header-h,69px` and `+4.5rem` are hand-written in `about/page.tsx:66`, `AboutJumpBar:105`, `LearningPageWrapper:45` and `disco.css:23`; `scroll-mt-24` in `ProjectTheme:59` and `SourceList:10` can hide headings under a wrapped header. | Export `HEADER_SCROLL_MT` and `JUMP_BAR_STICKY_TOP` from `scrollOffsets.ts`; declare the 69px fallback once as a CSS custom property. | P1-12, P6-07, P3U-12, P5U-11 | R2a · fixed (#213); `disco.css` fallback handed to R3a | S | low |
 | **T13** Reduced motion | No reduced-motion override exists for `.fade-in-up` (every `PageHeader`, `ListFilter`, `EmptyState`), `.typewriter-cursor`, `.gradient-text`, `.float-animation`, `.icon-bounce`, the `.glass-card`/`.gradient-btn` hover lift or `.pulse`. Utilities lack `motion-reduce:`: CollapsiblePanel:72, the Header tray at :274, BackToTop, HubSection:20, CertificationGroup:32, ActivityStrip:134, Header:169, ReadingProgressBar:40, ProgressBar, V2MeSection:52. `BackToTop:20` and `BlogIndex:45` re-query `matchMedia`. | CSS: one `@media (prefers-reduced-motion: reduce)` block in globals (R3a). Components: add `motion-reduce:transition-none`/`transform-none` and export `REDUCED_MOTION_QUERY` (R2c). | P1U-03, P4U-01, P9U-05, P4U-06, P7U-11, P2-12 | R3a (CSS) + R2c (utilities) | S | low |
@@ -99,21 +99,21 @@ Rows that a theme absorbs say so in the phase column (for example `R2a·T5`).
 
 | id | file:line | standard | problem | fix | size | risk | phase |
 |---|---|---|---|---|---|---|---|
-| P2-01 | `lib/blog.ts:15-29,93-98`, `lib/projectPages.ts:176-190` ✓ | DRY | Two drifted Markdown pipelines | T10 | M | med | R2b·T10 |
-| P2-02 | `projectPages.ts:25,235`, `projectStatus.ts:4`, `projects.ts:26` | DRY | Status defined 3 ways; frontmatter cast without validation | T9 `PROJECT_STATUSES` + validate | S | low | R2b·T9 |
-| P2-03 | `projectPages.ts:85,241` | DRY | Re-declares `TimelineTier`; inline literals | Import it; `isTimelineTier` | S | low | R2b·T9 |
-| P2-04 | `lib/v2me.ts:5-12` + 5 v2me sections | SoC | Client types come from the fs loader | T9 | S | low | R2b·T9 |
-| P2-05 | `lib/releases.ts:5` | Less | Dead `export * from './releaseModel'` | Delete | S | low | R2b |
-| P2-06 | projects.ts:10-48, hub.ts:4-81, links.ts:4, blog.ts:45, projectPages.ts:27-102 | SoC | Client-needed types live in fs modules | T9 | M | low | R2b·T9 |
-| P2-07 | `hub.ts:4-9` ≡ `links.ts:4-9` | DRY | `HubLink` ≡ `Link` | T9 one `LinkItem` | S | low | R2b·T9 |
-| P2-08 | `projectPages.ts:104-121,267`, `blog.ts:35-43,125-133` | Reuse | `readManifest` re-implements `readJsonFile`; "list *.md" and the slug guard are written twice | `lib/content.ts` (`listMarkdownSlugs`, `resolveContentFile`) | S | low | R2b |
+| P2-01 | `lib/blog.ts:15-29,93-98`, `lib/projectPages.ts:176-190` ✓ | DRY | Two drifted Markdown pipelines | T10 | M | med | R2b·T10 · fixed (#PRNUM) |
+| P2-02 | `projectPages.ts:25,235`, `projectStatus.ts:4`, `projects.ts:26` | DRY | Status defined 3 ways; frontmatter cast without validation | T9 `PROJECT_STATUSES` + validate | S | low | R2b·T9 · fixed (#PRNUM) |
+| P2-03 | `projectPages.ts:85,241` | DRY | Re-declares `TimelineTier`; inline literals | Import it; `isTimelineTier` | S | low | R2b·T9 · fixed (#PRNUM) |
+| P2-04 | `lib/v2me.ts:5-12` + 5 v2me sections | SoC | Client types come from the fs loader | T9 | S | low | R2b·T9 · fixed (#PRNUM) |
+| P2-05 | `lib/releases.ts:5` | Less | Dead `export * from './releaseModel'` | Delete | S | low | R2b · fixed (#PRNUM) |
+| P2-06 | projects.ts:10-48, hub.ts:4-81, links.ts:4, blog.ts:45, projectPages.ts:27-102 | SoC | Client-needed types live in fs modules | T9 | M | low | R2b·T9 · fixed (#PRNUM) |
+| P2-07 | `hub.ts:4-9` ≡ `links.ts:4-9` | DRY | `HubLink` ≡ `Link` | T9 one `LinkItem` | S | low | R2b·T9 · fixed (#PRNUM) |
+| P2-08 | `projectPages.ts:104-121,267`, `blog.ts:35-43,125-133` | Reuse | `readManifest` re-implements `readJsonFile`; "list *.md" and the slug guard are written twice | `lib/content.ts` (`listMarkdownSlugs`, `resolveContentFile`) | S | low | R2b · fixed (#PRNUM); a corrupt manifest now fails the build instead of showing no archive |
 | P2-09 | `app/projects/page.tsx:18-33` | SoC | Route builds the card and the tier fallback itself | `toProjectCard` in the model | S | low | R6 |
 | P2-10 | `lib/brands.tsx:83-89` | DRY | `SitePageIcon` copies `Stroke` | T14 | S | low | R2c·T14 |
 | P2-11 | (= P1-03) | | | | | | R2c·T11 |
 | P2-12 | `BackToTop.tsx:20`, `BlogIndex.tsx:45` | Reuse | Re-query `matchMedia` for reduced motion | `REDUCED_MOTION_QUERY` / `prefersReducedMotion()` | S | low | R2c·T13 |
-| P2-13 | `lib/projects.ts:56-62`; loaders | Less | Dead legacy-array branch; loaders are async with sync bodies | Delete; pick one convention (sync) | S | low | R2b |
-| P2-14 | `projectPages.ts:142` vs `ui/icons.tsx:80` | DRY | `NEW_TAB` HTML string duplicates `NewTabHint` | Shared `NEW_TAB_LABEL` | S | low | R2b |
-| P2-15 | `HubData`, `LearningData`, `EducationCertificate`, `ProjectsData`, `ProjectFigure`, `PROJECT_STATUS_LABEL`, `RELEASE_TIER_ORDER`, `RELEASE_AREA_LABEL`, `StarSetting`, `StarPreset`, `CopyStatus`, `SoundCloudWidget` | Less | Exported but only used in their own file | Un-export (keep `starIntensity` and `DISCO_THRESHOLD`; the spec cites them) | S | low | R2b |
+| P2-13 | `lib/projects.ts:56-62`; loaders | Less | Dead legacy-array branch; loaders are async with sync bodies | Delete; pick one convention (sync) | S | low | R2b · fixed (#PRNUM) |
+| P2-14 | `projectPages.ts:142` vs `ui/icons.tsx:80` | DRY | `NEW_TAB` HTML string duplicates `NewTabHint` | Shared `NEW_TAB_LABEL` | S | low | R2b · fixed (#PRNUM) |
+| P2-15 | `HubData`, `LearningData`, `EducationCertificate`, `ProjectsData`, `ProjectFigure`, `PROJECT_STATUS_LABEL`, `RELEASE_TIER_ORDER`, `RELEASE_AREA_LABEL`, `StarSetting`, `StarPreset`, `CopyStatus`, `SoundCloudWidget` | Less | Exported but only used in their own file | Un-export (keep `starIntensity` and `DISCO_THRESHOLD`; the spec cites them) | S | low | R2b · fixed (#PRNUM); `LearningData` stays exported from `hubModel` (the loader now imports it) |
 
 ### P3 Home, About, Contact (code + UX)
 
@@ -151,9 +151,9 @@ Rows that a theme absorbs say so in the phase column (for example `R2a·T5`).
 
 | id | file:line | standard | problem | fix | size | risk | phase |
 |---|---|---|---|---|---|---|---|
-| P4-01 | (= P2-01) | | blog has no gfm | | | | R2b·T10 |
+| P4-01 | (= P2-01) | | blog has no gfm | | | | R2b·T10 · fixed (#PRNUM) |
 | P4-02 | `lib/blog.ts:72`, `app/page.tsx:34`, `sync-medium-content.js:172,409,445,584` | DRY | 3 `splitTitle`s; title join 3× in the script | One in `blogModel`; the script cites it | S | low | R5 |
-| P4-03 | `lib/blog.ts:45-91,153-171` | SoC | Model and helpers sit with the fs loader (hypothesis ✓; imports are type-only) | T9 `blogModel.ts` | S | low | R2b·T9 |
+| P4-03 | `lib/blog.ts:45-91,153-171` | SoC | Model and helpers sit with the fs loader (hypothesis ✓; imports are type-only) | T9 `blogModel.ts` | S | low | R2b·T9 · fixed (#PRNUM) |
 | P4-04 | `components/blog/TagChip.tsx` ✓ | SoC | Shared chip in a feature folder | T1 | S | low | R2a·T1 · fixed (#213) |
 | P4-05 | `sync-medium-content.js:339-362` (+ projects ×3) | DRY | Image fetch and extension table duplicated | T16 | M | low | R9b·T16 |
 | P4-06 | `sync-medium-content.js:43,518-527` | Reuse | Re-derives root, hand-writes JSON | `_shared/fs-json` | S | low | R9b·T16 |
@@ -161,7 +161,7 @@ Rows that a theme absorbs say so in the phase column (for example `R2a·T5`).
 | P4-08 | `blog/[slug]:135-146,156-211` vs `projects/[slug]:109-121,137-172` | Reuse | Hero, sidebar cards and metadata scaffolding copied | T8 | M | med | R2a·T8 · fixed (#216) |
 | P4-09 | `app/blog/page.tsx:22-34`, `BlogIndex.tsx:16-29` | DRY | BlogCard fields listed twice | `toBlogCard` in the model | S | low | R5 |
 | P4-10 ✓ | `lib/blog.ts:100-101,111` | Bug | Ellipsis always added; date falls back to today | Ellipsis only when cut; a missing date is a content error | S | low | R5 |
-| P4-11 | `feed.xml/route.ts:7`, `projectPages.ts:130` | DRY | Two escape helpers | T10 | S | low | R2b·T10 |
+| P4-11 | `feed.xml/route.ts:7`, `projectPages.ts:130` | DRY | Two escape helpers | T10 | S | low | R2b·T10 · fixed (#PRNUM) |
 | P4-12 | `sync-medium-content.js:66-87` | SoC | `TOPICS`/`RELEVANCE_KEYWORDS` config in code | Move to `data/` | S | low | deferred: low value |
 | P4U-01 | (T13 `.fade-in-up`) | | | | | | R3a·T13 fixed (#214) |
 | P4U-02 | `blog/[slug]/page.tsx:156` | UX-layout | Sticky aside has no `max-h` | T8 | S | low | R2a·T8 · fixed (#216) |
@@ -173,7 +173,7 @@ Rows that a theme absorbs say so in the phase column (for example `R2a·T5`).
 | P4U-08 | (= P3-07) | | | | | | R2a·T3 · fixed (#213) |
 | P4U-09 | `blog/[slug]:116-126,177-186`, `BlogIndex:109-118` | UX-1 | Hand-built Medium links | T4 | S | low | R2a·T4 · fixed (#213) |
 | P4U-10 | (= P4-08 sidebar heading 4×) | | | | | | R2a·T8 · fixed (#216) |
-| P4U-11 | (= P2-01 gfm) | | | | | | R2b·T10 |
+| P4U-11 | (= P2-01 gfm) | | | | | | R2b·T10 · fixed (#PRNUM) |
 
 ### P5 Projects (code + UX)
 
@@ -184,8 +184,8 @@ Rows that a theme absorbs say so in the phase column (for example `R2a·T5`).
 | P5-03 ✓ | `scripts/projects/heroes.js:47-66` | Bug | `period()` lacks the Jan→Dec rule; `STATUS` copies the labels | Port the rule exactly and add a parity check in `check-pages` (scripts can't import TS) | S | low | R9b |
 | P5-04 | 5 project scripts + `projectPages.ts:104` | DRY | "List `content/projects/*.md`" 6×, case-sensitivity differs; `loadThemes` 2× | `scripts/projects/_pages.js` | S | low | R9b·T16 |
 | P5-05 ✓ | `app/layout.tsx:78` vs `projectPages.ts:41` | DRY | CSP hosts copied | T15 | S | med | R2c·T15 |
-| P5-06 | `projectPages.ts:1-102,130-166`, `projects.ts` | SoC | Model inside the loader (hypothesis ✓) | T9 `projectModel.ts` | M | low | R2b·T9 |
-| P5-07 | (= P2-02) | | | | | | R2b·T9 |
+| P5-06 | `projectPages.ts:1-102,130-166`, `projects.ts` | SoC | Model inside the loader (hypothesis ✓) | T9 `projectModel.ts` | M | low | R2b·T9 · fixed (#PRNUM) |
+| P5-07 | (= P2-02) | | | | | | R2b·T9 · fixed (#PRNUM) |
 | P5-08 | `app/projects/[slug]/page.tsx:105-123` | Structure | Hero has two render paths | `HeroFigure` (T8); one normalized hero object | M | med | R6 |
 | P5-09 | `projects/[slug]:137-172,148` | DRY | Sidebar navs copied; `formatPeriod` called twice | T8 `RelatedLinkList`; `period` on related items | S | low | R2a·T8 · fixed (#216) |
 | P5-10 | ProjectsPageWrapper:33-54, ReleasesPageWrapper:36-45 | DRY | URL-state hook written 3× | T5 `useUrlState` | S | low | R2a·T5 · fixed (#215) |
@@ -214,7 +214,7 @@ Rows that a theme absorbs say so in the phase column (for example `R2a·T5`).
 | id | file:line | standard | problem | fix | size | risk | phase |
 |---|---|---|---|---|---|---|---|
 | P6-01 | `HubSection.tsx:16-31`, `LinksSection.tsx:32-46` | Reuse | Link tile built twice | T7 `LinkTile` | S | med | R2a·T7 · fixed (#216) |
-| P6-02 | `hub.ts:4-9`, `links.ts:4-9`, `LinksPageWrapper.tsx:15-19`, `app/links/page.tsx:15` | DRY | Link type 2×; section type in a component; reshape in the route | T9 + `getLinkSections()` | S | low | R2b·T9 |
+| P6-02 | `hub.ts:4-9`, `links.ts:4-9`, `LinksPageWrapper.tsx:15-19`, `app/links/page.tsx:15` | DRY | Link type 2×; section type in a component; reshape in the route | T9 + `getLinkSections()` | S | low | R2b·T9 · fixed (#PRNUM) |
 | P6-03 | `lib/hub.ts:15`, `data/hub/hub.json:72` | Less | `section.type` unused | Delete the field and the JSON key | S | low | R7 |
 | P6-04 | `LearningGoals.tsx:19-33` vs `v2me/ProgressBar.tsx:17-29` | Reuse | Two progress bars | T7 `ui/ProgressBar` | S | low | R2a·T7 · fixed (#216) |
 | P6-05 | Education:32-34, CertificationGroup:81-83, LearningGoals:73 | DRY | Nested-panel classes repeated | T6 `variant="item"` | S | low | R2a·T6 · fixed (#215) |
@@ -380,7 +380,7 @@ Hand-over note for that session: `side-session-notes/…/R1-P10-findings-for-R9.
 | P12-10 | `.gitignore` | Conv | `.claude/launch.json` and `.claude/worktrees/` not ignored; per-folder cache lines | Add them; `/scripts/*/.cache/` | S | low | R10 |
 | P12-11 | `docs/specs/release-notes-timeline.md:450` | Conv | Stale `lib/export.js`/`lib/serve.js` | `scripts/_shared/static-export.js`/`static-server.js` | S | low | R10 |
 | P12-12 | README:77-86, DEPLOYMENT:5-17, QUICKSTART:103-107, CONTRIBUTING:26-49, CLOUD:16, SITE:42-44 | DRY | Promotion flow written 6×; #109 status repeated; version pins go stale | One place each (the `.cursor` rule; AGENTS.md "Dependency upgrades"); links elsewhere | M | low | R10 |
-| P12-13 | `eslint.config.mjs:3-14` | Conv | No guard against the two biggest regressions | (a) `no-restricted-syntax` on `target="_blank"` outside SmartLink; (b) `no-restricted-imports` of fs loaders in `components/**`. Land each with its fix (T4 in R2a, T9 in R2b) | S | low | R2a (a) / R2b (b) · (a) fixed (#213); (b) R2b |
+| P12-13 | `eslint.config.mjs:3-14` | Conv | No guard against the two biggest regressions | (a) `no-restricted-syntax` on `target="_blank"` outside SmartLink; (b) `no-restricted-imports` of fs loaders in `components/**`. Land each with its fix (T4 in R2a, T9 in R2b) | S | low | R2a (a) / R2b (b) · (a) fixed (#213); (b) fixed (#PRNUM) |
 
 ## Rejected hypotheses
 

@@ -1,4 +1,4 @@
-import type { LearningGoal } from '@/lib/hub'
+import type { LearningGoal } from '@/lib/hubModel'
 import { CollapsiblePanel } from '@/components/ui/CollapsiblePanel'
 import { ProgressBar } from '@/components/ui/ProgressBar'
 import { StatusBadge } from '@/components/ui/StatusBadge'

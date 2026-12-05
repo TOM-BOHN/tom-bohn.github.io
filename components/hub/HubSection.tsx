@@ -1,4 +1,4 @@
-import type { HubSectionData } from '@/lib/hub'
+import type { HubSectionData } from '@/lib/hubModel'
 import { LinkTile } from '@/components/ui/LinkTile'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { TitledCard } from '@/components/ui/TitledCard'

@@ -40,11 +40,11 @@ function splitTitle(title: string, subtitle?: string): [string, string | undefin
   return [title, subtitle]
 }
 
-export default async function Home() {
+export default function Home() {
   // Featured Medium articles link to their on-site summary when the post has
   // been synced into content/blog, so visitors stay on the site to skim first.
   // Like the repos below: a short name as the link, the rest as its description.
-  const postsBySlug = new Map((await getBlogPosts()).map((post) => [post.slug, post]))
+  const postsBySlug = new Map(getBlogPosts().map((post) => [post.slug, post]))
   const articles: WorkCardItem[] = (mediumHomepage.featuredArticles ?? []).slice(0, 3).map((article) => {
     const post = postsBySlug.get(article.slug)
     const [label, hint] = splitTitle(article.title, post?.subtitle)
@@ -53,7 +53,7 @@ export default async function Home() {
   const mediumProfileUrl = mediumHomepage.profileUrl || SITE.mediumUrl
   // Featured repos link to their project write-up when one exists, the same way.
   const pageByRepo = new Map(
-    (await getProjectPages()).filter((page) => page.repo).map((page) => [page.repo!.toLowerCase(), `/projects/${page.slug}/`]),
+    getProjectPages().filter((page) => page.repo).map((page) => [page.repo!.toLowerCase(), `/projects/${page.slug}/`]),
   )
   const repos: WorkCardItem[] = featuredRepos.repos.map((repo) => ({
     href: pageByRepo.get(repo.url.replace('https://github.com/', '').toLowerCase()) ?? repo.url,

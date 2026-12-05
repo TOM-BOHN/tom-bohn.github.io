@@ -1,3 +1,5 @@
+import { NEW_TAB_LABEL } from '@/lib/format'
+
 /**
  * Small inline SVG icons that were copy-pasted across pages. All are
  * decorative (aria-hidden); pair them with visible text or an aria-label.
@@ -78,7 +80,7 @@ export function ArchiveIcon({ className = 'h-3.5 w-3.5' }: IconProps) {
 
 /** Screen-reader hint for links that open in a new tab. */
 export function NewTabHint() {
-  return <span className="sr-only"> (opens in a new tab)</span>
+  return <span className="sr-only">{NEW_TAB_LABEL}</span>
 }
 
 /** ✨ sparkles: the dark theme's star settings button. */

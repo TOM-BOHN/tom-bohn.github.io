@@ -183,7 +183,7 @@ Project pages illustrate the product with the publisher's own images
 2. Look before choosing: downscale with `sips -s format jpeg -Z 520 <file>
    --out <scratchpad>/NN.jpg` and Read the JPGs. Pick the 3–5 that best show
    what the product is: hero first.
-3. The image host must be in `FIGURE_HOSTS` (`lib/projectPages.ts`) **and**
+3. The image host must be in `FIGURE_HOSTS` (`lib/projectModel.ts`) **and**
    the CSP `img-src` (`app/layout.tsx`). Add new hosts to both, or the image
    is silently dropped/blocked.
 4. Prefer a resized variant when the host supports it (WordPress: `?w=1400`);

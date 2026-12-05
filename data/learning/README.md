@@ -13,7 +13,8 @@ Source of truth for the Certifications & Learning page (`/certifications`).
 | Path | Role |
 |------|------|
 | `data/learning/learning.json` | Education, `accomplished` groups, `planning` goals |
-| `lib/hub.ts` | Types + `getLearningData()` |
+| `lib/hubModel.ts` | Types (client-safe) |
+| `lib/hub.ts` | `getLearningData()` loader |
 | `components/hub/LearningSection.tsx` | Page section container |
 | `components/hub/CertificationGroup.tsx` | Badge group UI |
 | `components/hub/LearningGoals.tsx` | Goals checklist UI |
@@ -28,4 +29,4 @@ Source of truth for the Certifications & Learning page (`/certifications`).
 ## Notes
 
 - Goal completion is client-side only (resets on refresh) unless you persist it elsewhere.
-- Types for certification groups and goals are defined once in `lib/hub.ts` and re-exported from the components that consume them.
+- Types for certification groups and goals are defined once in `lib/hubModel.ts` and imported by the components that consume them.

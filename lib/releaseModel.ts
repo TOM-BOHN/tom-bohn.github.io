@@ -97,11 +97,11 @@ export interface ReleasesData {
 export const RELEASE_TIER_LABEL: Record<ReleaseTier, string> = vocab.tierLabel
 
 /** Low to high, for "this tier or above" filters. */
-export const RELEASE_TIER_ORDER = vocab.tierOrder as ReleaseTier[]
+const RELEASE_TIER_ORDER = vocab.tierOrder as ReleaseTier[]
 
 export const tierRank = (tier: ReleaseTier) => RELEASE_TIER_ORDER.indexOf(tier)
 
-export const RELEASE_AREA_LABEL: Record<ReleaseArea, string> = vocab.areaLabel
+const RELEASE_AREA_LABEL: Record<ReleaseArea, string> = vocab.areaLabel
 
 export const RELEASE_KIND_LABEL: Record<ReleaseKind, string> = {
   feature: 'Feature',

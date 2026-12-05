@@ -1,4 +1,4 @@
-import type { ProjectLink } from '@/lib/projectPages'
+import type { ProjectLink } from '@/lib/projectModel'
 import { publisherOf, waybackDate } from '@/lib/sources'
 import { ArchiveIcon, ExternalIcon } from '@/components/ui/icons'
 import { HEADER_SCROLL_MT } from '@/components/ui/scrollOffsets'

@@ -85,8 +85,8 @@ The UX side (does it look and behave like the rest of the site?) is
 - A file has one job. Over ~300 lines, or several unrelated exports, is a
   prompt to split by responsibility (not by size alone).
 - Server/client boundary: client components import only client-safe
-  modules (`lib/projectStatus.ts`, `lib/*Model.ts`), never loaders that use
-  `fs`.
+  modules (`lib/*Model.ts`), never loaders that use `fs` (lint enforces
+  this for `components/**`).
 
 ### 4. Solve design problems with structure, not special cases
 

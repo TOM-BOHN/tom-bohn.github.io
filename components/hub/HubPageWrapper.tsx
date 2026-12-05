@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import type { HubSectionData } from '@/lib/hub'
+import type { HubSectionData } from '@/lib/hubModel'
 import { HubSection } from './HubSection'
 import { PageShell } from '@/components/PageShell'
 import { PageHeader } from '@/components/PageHeader'
