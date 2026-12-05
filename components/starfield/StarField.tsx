@@ -1,13 +1,10 @@
-import starfield from '@/data/starfield.json'
-
-/** One element per star: as many as the largest screen shows at the Star count slider's max (data/starfield.json). */
-const STAR_COUNT = Math.max(...starfield.viewports.map((viewport) => viewport.stars)) * starfield.count.max
+import { STAR_COUNT } from './starCount'
 
 /**
- * Dark-theme star field: one empty <i> per star. Each star's position,
- * size, tone and twinkle cycle come from app/starfield-layers.css (generated,
- * selected by position) and the look from app/starfield.css. Hidden outside
- * dark.
+ * Dark-theme star field: one empty <i> per star (STAR_COUNT, generated with
+ * the layers by `npm run stars`). Each star's position, size, tone and
+ * twinkle cycle come from app/starfield-layers.css (generated, selected by
+ * position) and the look from app/starfield.css. Hidden outside dark.
  */
 export function StarField() {
   return (

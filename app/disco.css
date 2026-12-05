@@ -19,6 +19,7 @@
   --disco-string: 32px;
   --disco-beams: 360px;
   --disco-inset: 32px; /* px: read by useDiscoPlacement */
+  --content-half: 568px; /* half the .container column (1200px less 2rem padding each side); px: read by useDiscoPlacement */
   position: absolute;
   top: var(--site-header-h, 69px);
   left: 0;
@@ -54,7 +55,7 @@ html[data-text-hidden] .disco {
 .disco-ball {
   position: absolute;
   top: 0;
-  right: max(var(--disco-inset), calc(50% - 568px)); /* .container: 1200px less 2rem padding */
+  right: max(var(--disco-inset), calc(50% - var(--content-half)));
   display: flex;
   flex-direction: column;
   align-items: center;

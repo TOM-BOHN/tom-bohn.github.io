@@ -4,9 +4,12 @@ import { useEffect, useRef } from 'react'
 import { soundCloudEmbedSrc, type MusicTrack } from '@/lib/playlists'
 import { loadSoundCloudApi } from '@/lib/soundCloudWidget'
 
+/** The compact (non-visual) player's height in px: the default, and what callers reserve space for. */
+export const SOUNDCLOUD_PLAYER_HEIGHT = 120
+
 interface SoundCloudPlayerProps {
   track: MusicTrack
-  height: number
+  height?: number
   /** Start playing on load (the URL flag, plus play() once the widget is ready, for browsers that honor one but not the other). */
   autoPlay?: boolean
   /** Playing / paused, from the Widget API. Passing this (or onFinish) loads the API. */
@@ -19,7 +22,7 @@ interface SoundCloudPlayerProps {
  * SoundCloud's embedded player for one track. Remounts per track so the
  * widget loads the new URL cleanly. Unmounting it stops the audio.
  */
-export function SoundCloudPlayer({ track, height, autoPlay = false, onPlayingChange, onFinish }: SoundCloudPlayerProps) {
+export function SoundCloudPlayer({ track, height = SOUNDCLOUD_PLAYER_HEIGHT, autoPlay = false, onPlayingChange, onFinish }: SoundCloudPlayerProps) {
   const iframeRef = useRef<HTMLIFrameElement>(null)
   const listen = Boolean(onPlayingChange || onFinish)
   // Latest callbacks, so the widget binding (made once per track) never calls stale ones.

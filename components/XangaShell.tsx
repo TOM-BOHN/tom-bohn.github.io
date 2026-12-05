@@ -13,10 +13,7 @@ export function XangaShell({ children }: { children: React.ReactNode }) {
 
   if (theme !== 'xanga' || !layout) return <>{children}</>
 
-  const { sidebarSide } = layout
-  const collapsed = sidebarSide === 'hide'
-  // When collapsed, the rail stays on whichever side the sidebar lived on.
-  const side = sidebarSide === 'hide' ? layout.lastVisibleSide : sidebarSide
+  const { collapsed, side } = layout
 
   return (
     <div className="xanga-shell mx-auto" data-sidebar={collapsed ? 'collapsed' : 'expanded'}>

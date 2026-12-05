@@ -117,7 +117,7 @@ html[data-disco] [data-back-to-top] {
   flex: 1;
   height: 100%;
   border-radius: 2px;
-  background: linear-gradient(to top, #3ddc84 0 55%, #f5c542 55% 80%, var(--accent-orange, #fc7d0b) 80%);
+  background: linear-gradient(to top, #3ddc84 0 55%, #f5c542 55% 80%, var(--accent-orange) 80%);
   transform-origin: bottom;
   scale: 1 0.12;
   opacity: 0.85;
@@ -132,7 +132,7 @@ html[data-disco] [data-back-to-top] {
   margin: 0;
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--accent-orange, #fc7d0b);
+  color: var(--accent-orange);
 }
 
 .dj-hint:empty {
@@ -173,7 +173,7 @@ html[data-disco] [data-back-to-top] {
 }
 
 .dj-lights-label {
-  line-height: 28px;
+  line-height: 32px;
   font-family: var(--font-mono, ui-monospace, monospace);
   font-size: 0.65rem;
   font-weight: 700;
@@ -188,7 +188,7 @@ html[data-disco] [data-back-to-top] {
   white-space: nowrap;
   align-items: center;
   gap: 6px;
-  height: 28px;
+  height: 32px;
   padding: 0 8px;
   border: 1px solid hsl(0 0% 100% / 0.14);
   border-radius: 6px;
@@ -223,8 +223,8 @@ html[data-disco] [data-back-to-top] {
 
 .dj-light-button[aria-pressed="true"] .dj-light-led,
 .dj-light-button[data-on] .dj-light-led {
-  background: var(--accent-orange, #fc7d0b);
-  box-shadow: 0 0 6px var(--accent-orange, #fc7d0b);
+  background: var(--accent-orange);
+  box-shadow: 0 0 6px var(--accent-orange);
 }
 
 /* Hide text: the page fades away, leaving the stars, nebula, party

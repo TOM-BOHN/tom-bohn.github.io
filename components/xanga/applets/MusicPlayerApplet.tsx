@@ -1,12 +1,10 @@
 'use client'
 
-import { SoundCloudPlayer } from '@/components/music/SoundCloudPlayer'
+import { SOUNDCLOUD_PLAYER_HEIGHT, SoundCloudPlayer } from '@/components/music/SoundCloudPlayer'
 import { TrackPicker } from '@/components/music/TrackPicker'
 import { usePlaylist } from '@/lib/usePlaylist'
 import { SmartLink } from '@/components/ui/SmartLink'
-import { APPLET_LINK_CLASS } from './linkStyles'
-
-const PLAYER_HEIGHT = 120
+import { APPLET_LINK_CLASS } from './appletStyles'
 
 /** Xanga's Vibe Tunes applet: a random track from the `vibe` playlist, a picker and shuffle. */
 export function MusicPlayerApplet() {
@@ -20,13 +18,13 @@ export function MusicPlayerApplet() {
         index={index}
         onSelect={select}
         onShuffle={shuffle}
-        selectClassName="vibe-tunes-control h-7 border border-border bg-bg-primary px-1.5 text-xs text-text-primary"
-        buttonClassName="vibe-tunes-control h-7 w-7 border border-border text-xs text-text-secondary hover:text-(--accent-orange)"
+        selectClassName="vibe-tunes-control border border-border bg-bg-primary px-1.5 text-xs text-text-primary"
+        buttonClassName="vibe-tunes-control border border-border text-xs text-text-secondary hover:text-(--accent-orange)"
       />
 
       {/* Same-height box holds the space until the client picks a track. */}
-      <div className="border border-border bg-black" style={{ height: PLAYER_HEIGHT + 2 }}>
-        {track && <SoundCloudPlayer track={track} height={PLAYER_HEIGHT} />}
+      <div className="border border-border bg-black" style={{ height: SOUNDCLOUD_PLAYER_HEIGHT + 2 }}>
+        {track && <SoundCloudPlayer track={track} />}
       </div>
 
       {track && (

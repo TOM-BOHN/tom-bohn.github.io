@@ -1,0 +1,26 @@
+{
+  "description": "Xanga Now Listening applet: the shows whose latest episode it lists, in order. `collectionId` is the Apple Podcasts id (iTunes lookup, tried first); `feedUrl` is the RSS fallback; `siteUrl` is the link when no episode link comes back. Loaded by lib/podcasts.ts.",
+  "shows": [
+    {
+      "id": "planet-money",
+      "name": "Planet Money",
+      "collectionId": 290783428,
+      "feedUrl": "https://feeds.npr.org/510289/podcast.xml",
+      "siteUrl": "https://www.npr.org/podcasts/510289/planet-money"
+    },
+    {
+      "id": "hard-fork",
+      "name": "Hard Fork",
+      "collectionId": 1528594034,
+      "feedUrl": "https://feeds.simplecast.com/6HKOhNgS",
+      "siteUrl": "https://www.nytimes.com/column/hard-fork"
+    },
+    {
+      "id": "search-engine",
+      "name": "Search Engine",
+      "collectionId": 1614253637,
+      "feedUrl": "https://feeds.megaphone.fm/search-engine",
+      "siteUrl": "https://www.searchengine.show/"
+    }
+  ]
+}

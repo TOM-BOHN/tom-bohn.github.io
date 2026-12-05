@@ -8,8 +8,10 @@ export type VisibleSidebarSide = 'left' | 'right'
 type XangaLayoutContextValue = {
   sidebarSide: SidebarSide
   setSidebarSide: (side: SidebarSide) => void
-  /** The side the sidebar was on before it was last hidden (defaults to 'right'). */
-  lastVisibleSide: VisibleSidebarSide
+  /** The sidebar is hidden (sidebarSide is 'hide'). */
+  collapsed: boolean
+  /** The side the sidebar sits on, or sat on before it was hidden (defaults to 'right'). */
+  side: VisibleSidebarSide
   /** Brings the sidebar back on whichever side it was on before it was hidden. */
   restoreSidebar: () => void
 }
@@ -30,17 +32,6 @@ export function XangaLayoutProvider({
   )
 }
 
-export function useXangaLayout() {
-  const ctx = useContext(XangaLayoutContext)
-  if (!ctx) {
-    throw new Error('useXangaLayout must be used within XangaLayoutProvider')
-  }
-  return ctx
-}
-
-
-
 export function useXangaLayoutOptional() {
   return useContext(XangaLayoutContext)
 }
-

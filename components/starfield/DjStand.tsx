@@ -1,31 +1,34 @@
 'use client'
 
-import { useEffect, useId, useState, type AnimationEvent, type Dispatch, type SetStateAction } from 'react'
+import { useEffect, useId, useState, type AnimationEventHandler, type Dispatch, type SetStateAction } from 'react'
 import { SoundCloudPlayer } from '@/components/music/SoundCloudPlayer'
 import { TrackPicker } from '@/components/music/TrackPicker'
 import { focusRingClass } from '@/components/ui/buttonStyles'
 import { MAX_STARS, isMaxStars } from '@/lib/starfieldModel'
 import { usePlaylist } from '@/lib/usePlaylist'
-import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion'
-import { usePresence } from '@/lib/usePresence'
+import { useExitPresence } from '@/lib/usePresence'
 import { usePublishedHeight } from '@/lib/usePublishedHeight'
 import { PARTY_LIGHTS, toggleLight, type PartyState } from './party'
 import { StandAliens } from './Aliens'
 import { ResetStarsButton } from './ResetStarsButton'
 import { useStarControls } from './useStarControls'
 
-const PLAYER_HEIGHT = 120
-
 /** How long to wait for the music to start before suggesting the player's own play button. */
 const AUTOPLAY_GRACE_MS = 2500
 
-const CONTROL_CLASS = `h-8 rounded-lg border border-white/15 bg-black/40 text-xs text-white/90 ${focusRingClass}`
+const CONTROL_CLASS = 'rounded-lg border border-white/15 bg-black/40 text-xs text-white/90'
 
 /** Groove radii on the record: fine rings, with wider gaps between "tracks". */
 const GROOVES = Array.from({ length: 22 }, (_, i) => 23 + i * 1.45)
 const TRACK_GAPS = [33.2, 42.1, 50.8]
 /** Strobe dots around the platter edge (they ride round with it). */
 const STROBE_DOTS = Array.from({ length: 48 }, (_, i) => (i / 48) * Math.PI * 2)
+
+/** Record label colors per deck: highlight, then edge. */
+const LABEL_COLORS = {
+  blue: ['#9fd3f5', '#3d7fb0'],
+  orange: ['#ffc48a', '#d8620a'],
+} as const
 
 /**
  * A turntable, drawn as a deck: a brushed platter with strobe dots, a vinyl
@@ -34,10 +37,10 @@ const STROBE_DOTS = Array.from({ length: 48 }, (_, i) => (i / 48) * Math.PI * 2)
  * spin while the music plays (CSS); the highlight and arm stay put, which is
  * what makes the spin read as real.
  */
-function Turntable({ tone }: { tone: 'blue' | 'orange' }) {
+function Turntable({ tone }: { tone: keyof typeof LABEL_COLORS }) {
   const id = useId()
   const ids = { platter: `${id}p`, vinyl: `${id}v`, label: `${id}l`, sheen: `${id}s`, metal: `${id}m`, arc: `${id}a` }
-  const labelColor = tone === 'blue' ? ['#9fd3f5', '#3d7fb0'] : ['#ffc48a', '#d8620a']
+  const labelColor = LABEL_COLORS[tone]
   const url = (key: keyof typeof ids) => `url(#${ids[key]})`
   return (
     <svg viewBox="0 0 170 150" className="dj-deck" aria-hidden="true">
@@ -109,7 +112,6 @@ function Turntable({ tone }: { tone: 'blue' | 'orange' }) {
   )
 }
 
-/** LED meter beside the player: bars bounce while the music plays (CSS). */
 interface LightButtonProps {
   label: string
   /** A toggle's state (aria-pressed); leave out for an action button. */
@@ -136,6 +138,7 @@ function LightButton({ label, pressed, lit, onClick }: LightButtonProps) {
   )
 }
 
+/** LED meter beside the player: bars bounce while the music plays (CSS). */
 function VuMeter() {
   return (
     <div className="dj-vu" aria-hidden="true">
@@ -163,10 +166,9 @@ interface DjStandProps {
  * Look: app/dj-stand.css.
  */
 export function DjStand({ show, ...deck }: DjStandProps) {
-  const reducedMotion = usePrefersReducedMotion()
-  const { rendered, leaving, done } = usePresence(show, reducedMotion)
+  const { rendered, leaving, onAnimationEnd } = useExitPresence(show, 'dj-drop')
   if (!rendered) return null
-  return <Deck {...deck} leaving={leaving} onLeft={done} />
+  return <Deck {...deck} leaving={leaving} onAnimationEnd={onAnimationEnd} />
 }
 
 /** The stand itself, mounted for one Disco session (so each party starts on a fresh random track). Publishes its height as --dj-stand-h. */
@@ -174,8 +176,8 @@ function Deck({
   party,
   onPartyChange,
   leaving,
-  onLeft,
-}: Omit<DjStandProps, 'show'> & { leaving: boolean; onLeft: () => void }) {
+  onAnimationEnd,
+}: Omit<DjStandProps, 'show'> & { leaving: boolean; onAnimationEnd: AnimationEventHandler }) {
   const standRef = usePublishedHeight<HTMLElement>('--dj-stand-h', { removeOnUnmount: true })
   const { tracks, index, track, select, shuffle } = usePlaylist('disco')
   const { settings, setAll } = useStarControls()
@@ -195,9 +197,6 @@ function Deck({
     }
   }, [playing, track, round])
 
-  const onAnimationEnd = (event: AnimationEvent) => {
-    if (event.animationName === 'dj-drop') onLeft()
-  }
   const next = () => (tracks.length > 1 ? shuffle() : setRound((r) => r + 1))
 
   return (
@@ -221,13 +220,12 @@ function Deck({
               onSelect={select}
               onShuffle={shuffle}
               selectClassName={`${CONTROL_CLASS} px-2`}
-              buttonClassName={`${CONTROL_CLASS} w-8`}
+              buttonClassName={CONTROL_CLASS}
             />
             <div className="dj-screen">
               <SoundCloudPlayer
                 key={`${track.id}-${round}`}
                 track={track}
-                height={PLAYER_HEIGHT}
                 autoPlay
                 onPlayingChange={setPlaying}
                 onFinish={next}

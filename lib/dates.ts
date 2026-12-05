@@ -72,3 +72,15 @@ export const DAY_MS = 24 * 3600 * 1000
 export function addDaysIso(date: string, days: number): string {
   return new Date(Date.parse(date) + days * DAY_MS).toISOString().slice(0, 10)
 }
+
+/**
+ * A moment (an ISO or RFC 822 timestamp, such as a podcast's pubDate) as a
+ * short US date in the visitor's time zone: "Dec 4, 2026". Undefined when
+ * there's no value or it doesn't parse.
+ */
+export function formatTimestamp(value?: string): string | undefined {
+  if (!value) return undefined
+  const parsed = new Date(value)
+  if (Number.isNaN(parsed.getTime())) return undefined
+  return parsed.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
+}
