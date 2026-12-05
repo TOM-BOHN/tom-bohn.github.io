@@ -62,9 +62,10 @@ export function BlogIndex({ posts }: { posts: BlogCard[] }) {
             <article className="group/card glass-card rounded-xl overflow-hidden hover:border-accent transition-all">
               <div className="flex flex-col md:flex-row">
                 {post.heroImage && (
+                  // blog-card-thumb is only a hook: app/xanga.css frames every class containing "card".
                   <Link
                     href={`/blog/${post.slug}/`}
-                    className="block aspect-2/1 shrink-0 overflow-hidden border-b border-border bg-bg-secondary md:order-2 md:aspect-auto md:w-64 md:border-b-0 md:border-l lg:w-72"
+                    className="blog-card-thumb block aspect-2/1 shrink-0 overflow-hidden border-b border-border bg-bg-secondary md:order-2 md:aspect-auto md:w-64 md:border-b-0 md:border-l lg:w-72"
                     tabIndex={-1}
                     aria-hidden="true"
                   >

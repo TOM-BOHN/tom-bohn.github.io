@@ -45,7 +45,7 @@ export function fullPostTitle(post: Pick<BlogPost, 'title' | 'subtitle'>): strin
   return post.subtitle ? `${post.title}${TITLE_SEPARATOR}${post.subtitle}` : post.title
 }
 
-/** Average adult silent-reading speed → a "X min read" estimate (at least 1). */
+/** Average adult silent-reading speed → a "X min read" estimate (at least 1); scripts/blog/text.js has the same rule. */
 export function readingMinutes(wordCount: number): number {
   return Math.max(1, Math.round(wordCount / vocab.wordsPerMinute))
 }

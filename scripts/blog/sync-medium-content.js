@@ -38,8 +38,9 @@ const {
   looseKey,
   truncateAtSentence,
   countWords,
+  readingMinutes,
 } = require('./text')
-// Shared with lib/blogModel.ts (reading speed, "Title: subtitle" separator).
+// Shared with lib/blogModel.ts ("Title: subtitle" separator).
 const BLOG_VOCAB = require('../../lib/blogVocab.json')
 
 const WORKSPACE_ROOT = path.resolve(__dirname, '..', '..')
@@ -61,7 +62,6 @@ const BLOG_BODY_CHAR_LIMIT = Number(process.env.MEDIUM_BLOG_BODY_MAX || 3200)
 const INLINE_IMAGE_LIMIT = Number(process.env.MEDIUM_INLINE_IMAGE_MAX || 2)
 const DOWNLOAD_IMAGES = process.env.MEDIUM_DOWNLOAD_IMAGES !== 'false'
 const ADOPT_MANUAL = process.env.MEDIUM_ADOPT_MANUAL === 'true'
-const WORDS_PER_MINUTE = BLOG_VOCAB.wordsPerMinute
 const TITLE_SEPARATOR = BLOG_VOCAB.titleSeparator
 
 // Topic tags shown on the blog index. Keep these aligned with the subjects
@@ -320,7 +320,7 @@ function shapeArticle(item) {
     sections: chosen,
     moreSections,
     excerpt,
-    readingTime: Math.max(1, Math.round(words / WORDS_PER_MINUTE)),
+    readingTime: readingMinutes(words),
     tags: classifyTopics(fullTitle, allText, item.categories || []),
   }
 }

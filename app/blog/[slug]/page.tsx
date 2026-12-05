@@ -21,6 +21,9 @@ import { SmartLink } from '@/components/ui/SmartLink'
 
 export const dynamicParams = false
 
+/** The article element the reading progress bar measures. */
+const ARTICLE_ID = 'post'
+
 type Params = Promise<{ slug: string }> | { slug: string }
 
 export function generateStaticParams() {
@@ -44,12 +47,15 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   })
 }
 
-/** A newer/older post link in the sidebar's "More posts" nav. */
+/**
+ * A newer/older post link in the sidebar's "More posts" nav. `post-nav-card`
+ * has no CSS of its own: app/xanga.css styles every class containing "card".
+ */
 function PostNavCard({ label, post }: { label: string; post: Pick<BlogPost, 'slug' | 'title'> }) {
   return (
     <Link
       href={`/blog/${post.slug}/`}
-      className={`flex flex-col gap-[0.35rem] rounded-xl border border-border bg-bg-secondary px-5 py-4 hover:border-accent motion-safe:transition motion-safe:duration-200 motion-safe:hover:-translate-y-0.5 ${focusRingClass}`}
+      className={`post-nav-card flex flex-col gap-[0.35rem] rounded-xl border border-border bg-bg-secondary px-5 py-4 hover:border-accent motion-safe:transition motion-safe:duration-200 motion-safe:hover:-translate-y-0.5 ${focusRingClass}`}
     >
       <span className={`${eyebrowClass} text-accent-orange-text`}>{label}</span>
       <span className="font-semibold text-text-primary">{post.title}</span>
@@ -76,7 +82,7 @@ export default async function BlogPostPage({ params }: { params: Params }) {
 
   return (
     <PageShell>
-      <ReadingProgressBar targetId="post" />
+      <ReadingProgressBar targetId={ARTICLE_ID} />
       <JsonLd
         data={{
           '@type': 'BlogPosting',
@@ -102,7 +108,7 @@ export default async function BlogPostPage({ params }: { params: Params }) {
         }
       />
 
-      <article id="post" className="fade-in-up fade-in-up-delay-1">
+      <article id={ARTICLE_ID} className="fade-in-up fade-in-up-delay-1">
         <DetailHeader
           title={post.title}
           lead={post.subtitle}

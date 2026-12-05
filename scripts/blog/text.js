@@ -65,4 +65,11 @@ function countWords(text) {
   return normalizeWhitespace(text).split(' ').filter(Boolean).length
 }
 
-module.exports = { decodeHtmlEntities, normalizeWhitespace, looseKey, truncateAtSentence, countWords }
+const { wordsPerMinute } = require('../../lib/blogVocab.json')
+
+/** Words → a "X min read" estimate (at least 1); same rule as readingMinutes in lib/blogModel.ts. */
+function readingMinutes(words) {
+  return Math.max(1, Math.round(words / wordsPerMinute))
+}
+
+module.exports = { decodeHtmlEntities, normalizeWhitespace, looseKey, truncateAtSentence, countWords, readingMinutes }
