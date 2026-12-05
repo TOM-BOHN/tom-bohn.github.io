@@ -43,6 +43,14 @@ export interface ReleaseGrowth {
   badges: number
 }
 
+/** What each growth count measures, in display order. */
+export const RELEASE_GROWTH_LABEL: Record<keyof ReleaseGrowth, string> = {
+  routes: 'Pages',
+  projects: 'Project pages',
+  posts: 'Blog posts',
+  badges: 'Badges',
+}
+
 export interface Release {
   id: string
   title: string
@@ -97,11 +105,11 @@ export interface ReleasesData {
 export const RELEASE_TIER_LABEL: Record<ReleaseTier, string> = vocab.tierLabel
 
 /** Low to high, for "this tier or above" filters. */
-export const RELEASE_TIER_ORDER = vocab.tierOrder as ReleaseTier[]
+const RELEASE_TIER_ORDER = vocab.tierOrder as ReleaseTier[]
 
 export const tierRank = (tier: ReleaseTier) => RELEASE_TIER_ORDER.indexOf(tier)
 
-export const RELEASE_AREA_LABEL: Record<ReleaseArea, string> = vocab.areaLabel
+const RELEASE_AREA_LABEL: Record<ReleaseArea, string> = vocab.areaLabel
 
 export const RELEASE_KIND_LABEL: Record<ReleaseKind, string> = {
   feature: 'Feature',
@@ -111,6 +119,12 @@ export const RELEASE_KIND_LABEL: Record<ReleaseKind, string> = {
   upkeep: 'Upkeep',
   docs: 'Docs',
 }
+
+/** The size `npm run releases:shots` writes Before & after thumbnails at (lib/releaseVocab.json). */
+export const THUMB_SIZE = vocab.thumbnail
+
+/** How many PRs these initiatives merged. */
+export const prCount = (initiatives: ReleaseInitiative[]) => initiatives.reduce((n, it) => n + it.prs.length, 0)
 
 /** Milestones and majors: the tiers a release is "about", labeled by tier rather than kind. */
 export const isHeadline = (tier: ReleaseTier) => vocab.headlineTiers.includes(tier)

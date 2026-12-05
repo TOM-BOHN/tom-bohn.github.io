@@ -1,10 +1,10 @@
 'use client'
 
-import { useMemo, useState } from 'react'
-import type { ProjectPageCard, ProjectTheme as ProjectThemeData } from '@/lib/projects'
-import { useExpandedSet } from '@/lib/useExpandedSet'
-import { matchesSearch, useKeywordCounts, useListFilter } from '@/lib/useListFilter'
-import { replaceUrlParam, useUrlParam } from '@/lib/useUrlParam'
+import { useMemo } from 'react'
+import { stackKeywords, type ProjectPageCard, type ProjectTheme as ProjectThemeData } from '@/lib/projectModel'
+import { useFilteredExpand } from '@/lib/useExpandedSet'
+import { matchesSearch, useListFilter } from '@/lib/useListFilter'
+import { useUrlState } from '@/lib/useUrlParam'
 import { ListFilter } from '@/components/ui/ListFilter'
 import { ProjectTheme } from './ProjectTheme'
 import { ProjectTimeline, type TimelineEntry } from './ProjectTimeline'
@@ -13,6 +13,7 @@ import { PageShell } from '@/components/PageShell'
 import { PageHeader } from '@/components/PageHeader'
 import { ScrollReveal } from '@/components/ScrollReveal'
 import { EmptyState } from '@/components/ui/EmptyState'
+import { NoMatches } from '@/components/ui/NoMatches'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { toggleButtonClass } from '@/components/ui/buttonStyles'
 
@@ -21,47 +22,25 @@ interface ProjectsPageWrapperProps {
   pagesByTheme: Record<string, ProjectPageCard[]>
 }
 
-const stackOf = (page: ProjectPageCard) => page.stack
-
 type View = 'cards' | 'timeline'
 const VIEWS: { id: View; label: string }[] = [
   { id: 'cards', label: 'Cards' },
   { id: 'timeline', label: 'Timeline' },
 ]
 
-/** Cards (by theme) or timeline (by year), kept in ?view= so it survives reloads and links. */
-function useProjectsView() {
-  const urlView = useUrlParam('view')
-  const [picked, setPicked] = useState<View | null>(null)
-  const view: View = picked ?? (urlView === 'timeline' ? 'timeline' : 'cards')
-  const setView = (next: View) => {
-    setPicked(next)
-    replaceUrlParam('view', next === 'timeline' ? next : null)
-  }
-  return { view, setView }
-}
-
-/** Timeline only: side projects shown (default) or hidden, kept in ?side=hide. */
-function useShowSideProjects() {
-  const urlSide = useUrlParam('side')
-  const [picked, setPicked] = useState<boolean | null>(null)
-  const show = picked ?? urlSide !== 'hide'
-  const toggle = () => {
-    setPicked(!show)
-    replaceUrlParam('side', show ? 'hide' : null)
-  }
-  return { show, toggle }
-}
+const VIEW_IDS = VIEWS.map((v) => v.id)
+/** Timeline only: side projects shown (default) or hidden. */
+const SIDE = ['show', 'hide'] as const
 
 export function ProjectsPageWrapper({ themes, pagesByTheme }: ProjectsPageWrapperProps) {
   const themeIds = useMemo(() => themes.map((theme) => theme.id), [themes])
-  // Open by default: the project pages are the point of the page.
-  const { isExpanded, toggle, expandAll, collapseAll } = useExpandedSet(themeIds, true)
 
   const allPages = useMemo(() => themes.flatMap((theme) => pagesByTheme[theme.id] || []), [themes, pagesByTheme])
   // Keywords are the tools and methods (each page's stack) shared by at least two projects.
-  const keywords = useKeywordCounts(allPages, stackOf, 2)
+  const keywords = useMemo(() => stackKeywords(allPages), [allPages])
   const filter = useListFilter(useMemo(() => keywords.map(([keyword]) => keyword), [keywords]))
+  // Open by default; every theme shows open while filtering.
+  const open = useFilteredExpand(themeIds, filter.active)
 
   // While filtering, show only matching cards, and always show their themes open.
   const visible = useMemo(
@@ -86,26 +65,28 @@ export function ProjectsPageWrapper({ themes, pagesByTheme }: ProjectsPageWrappe
   const total = allPages.length
   const shown = visible.reduce((sum, { pages }) => sum + pages.length, 0)
 
-  const { view, setView } = useProjectsView()
+  // Cards (by theme) or timeline (by year), in ?view= so it survives reloads and links.
+  const [view, setView] = useUrlState('view', VIEW_IDS, 'cards')
   const timeline = view === 'timeline'
-  const side = useShowSideProjects()
+  const [side, setSide] = useUrlState('side', SIDE, 'show')
+  const showSide = side === 'show'
   const timelineEntries = useMemo<TimelineEntry[]>(
     () =>
       visible.flatMap(({ theme, pages }) =>
-        pages.filter((page) => side.show || page.tier === 'major').map((page) => ({ page, themeTitle: theme.title })),
+        pages.filter((page) => showSide || page.tier === 'major').map((page) => ({ page, themeTitle: theme.title })),
       ),
-    [visible, side.show],
+    [visible, showSide],
   )
   const years = allPages.map((page) => page.start?.slice(0, 4)).filter(Boolean).sort()
   const workCount = allPages.filter((page) => page.tier === 'major').length
   const span = years.length > 0 ? `, ${years[0]} to ${years[years.length - 1]}` : ''
   const idleStatus = timeline
-    ? side.show
+    ? showSide
       ? `${workCount} work and ${total - workCount} side projects${span}`
       : `${workCount} work projects (side projects hidden)`
     : `${total} projects in ${themes.length} themes`
   const filteredStatus =
-    timeline && !side.show
+    timeline && !showSide
       ? `${timelineEntries.length} of ${workCount} work projects match`
       : `${shown} of ${total} projects match`
   const nothingShown = timeline ? timelineEntries.length === 0 : visible.length === 0
@@ -119,11 +100,9 @@ export function ProjectsPageWrapper({ themes, pagesByTheme }: ProjectsPageWrappe
           themes.length > 1 &&
           !timeline && (
             <ExpandCollapseControls
-              onExpandAll={expandAll}
-              onCollapseAll={collapseAll}
+              {...open.controls}
               expandLabel="Expand all themes"
               collapseLabel="Collapse all themes"
-              disabled={filter.active}
               disabledReason="Clear the filter to expand or collapse themes"
             />
           )
@@ -137,23 +116,18 @@ export function ProjectsPageWrapper({ themes, pagesByTheme }: ProjectsPageWrappe
         <>
           <ListFilter
             noun="projects"
+            filter={filter}
             examples={['python', 'kaggle']}
-            query={filter.query}
-            onQueryChange={filter.setQuery}
             keywords={keywords}
-            keyword={filter.keyword}
-            onKeyword={filter.toggleKeyword}
-            active={filter.active}
-            onClear={filter.clear}
             status={filter.active ? filteredStatus : idleStatus}
             controls={
               <div className="flex flex-wrap items-center gap-2">
                 {timeline && (
                   <button
                     type="button"
-                    aria-pressed={side.show}
-                    onClick={side.toggle}
-                    className={`border border-border ${toggleButtonClass(side.show)}`}
+                    aria-pressed={showSide}
+                    onClick={() => setSide(showSide ? 'hide' : 'show')}
+                    className={`border border-border ${toggleButtonClass(showSide)}`}
                   >
                     Side projects
                   </button>
@@ -163,11 +137,7 @@ export function ProjectsPageWrapper({ themes, pagesByTheme }: ProjectsPageWrappe
             }
           />
           {nothingShown ? (
-            <EmptyState title="No projects match.">
-              <button type="button" onClick={filter.clear} className="text-link hover:text-link-hover font-semibold">
-                Clear the filter
-              </button>
-            </EmptyState>
+            <NoMatches noun="projects" onClear={filter.clear} />
           ) : timeline ? (
             <ProjectTimeline entries={timelineEntries} />
           ) : (
@@ -178,8 +148,8 @@ export function ProjectsPageWrapper({ themes, pagesByTheme }: ProjectsPageWrappe
                     key={theme.id}
                     theme={theme}
                     pages={pages}
-                    isExpanded={filter.active || isExpanded(theme.id)}
-                    onToggle={() => toggle(theme.id)}
+                    isExpanded={open.isExpanded(theme.id)}
+                    onToggle={() => open.toggle(theme.id)}
                   />
                 ))}
               </div>

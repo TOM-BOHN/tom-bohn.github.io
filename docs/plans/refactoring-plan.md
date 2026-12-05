@@ -1,6 +1,8 @@
 # Refactoring plan: code standards across the whole site
 
-Status: **in progress** (R0 in review, Dec 4, 2026). Owner approves each phase's PR.
+Status: **in progress** (R0, R1, R2, R3a, R4, R5, R6, R7, R8a, R8b, R9 and R9b done; R3b deferred by the owner; R10 next; Dec 5, 2026).
+Owner approves each phase's PR.
+Findings register: [`refactoring-findings.md`](refactoring-findings.md).
 Safety net usage: [`scripts/refactor/README.md`](../../scripts/refactor/README.md).
 Release notes: every PR here joins the **Refactoring** milestone (2026-12-f).
 
@@ -33,10 +35,13 @@ plan, the findings register, and the files of its phase. A session:
 3. Fixes, verifies with the safety net (below), and opens **one PR to
    `sandbox`** whose body lists findings fixed / deferred and the
    verification results.
-4. Adds its PR number to the `refactoring` initiative's `prs:` list in
-   `content/releases/releases.yml` (in the same PR).
-5. Updates this plan's status table and the register (fixed / deferred,
-   PR link) in the same PR.
+4. Marks each of its rows in the register `fixed (#PR)` or
+   `deferred: <why>` in the same PR.
+
+**Bookkeeping is centralized.** Phase sessions don't edit this plan's
+status table or the `refactoring` initiative's `prs:` list in
+`content/releases/releases.yml`. The orchestrating session updates both as
+PRs merge. That keeps parallel phase PRs from conflicting on the same lines.
 
 Phases that touch disjoint files can run as parallel sessions (noted in the
 table). Never two sessions on the same files. The owner merges.
@@ -72,21 +77,24 @@ pages it touched.
 ## Pillars to scan (phase R1)
 
 One reviewer per pillar, read-only, in two waves of six (parallel
-subagents). Line counts are from Dec 4, 2026 (ts/tsx/js/css).
+subagents). Line counts were re-measured by R1 on Dec 4, 2026 at `4ba6675`
+(ts/tsx/js/css, generated `starfield-layers.css` excluded). The star field and
+Disco mode (#199, #207) shipped after this table was first written; R1 folded
+them into P8 and P9.
 
 | # | Pillar | Files | Lines | Reviewers |
 |---|---|---|---|---|
-| P1 | Shared UI and chrome | `components/ui/`, `components/*.tsx` (Header 365, Footer, PageShell, PageHeader, ExpandCollapseControls, ScrollReveal, BackToTop, ThemeProvider, Xanga shells), `app/layout.tsx` | ~1,600 | code + UX |
-| P2 | Libraries | `lib/` (loaders, models, hooks, `site`, `brands` 243, `projectPages` 271) | ~1,800 | code |
-| P3 | Home, About, Contact | `app/page.tsx` 231, `app/about/page.tsx` 361, `app/contact`, `components/home`, `about`, `contact` | ~1,000 | code + UX |
-| P4 | Blog | `app/blog/**`, `components/blog`, `lib/blog.ts`, `scripts/blog/` (sync 615) | ~1,800 | code + UX |
-| P5 | Projects | `app/projects/**`, `components/projects`, `lib/projects*.ts`, `lib/relatedProjects.ts`, `lib/sources.ts`, `scripts/projects/` (archive-sources 714, ds-repos 713) | ~3,500 | code + UX |
-| P6 | Hub, Links, Learning | `app/hub`, `app/links`, `app/certifications`, `components/hub`, `components/links`, `lib/hub.ts`, `lib/links.ts` | ~1,100 | code + UX |
-| P7 | V2ME | `app/v2me`, `components/v2me` (SortableMarkdownListSection 446), `lib/v2me*.ts` | ~1,400 | code + UX |
-| P8 | Xanga mode | `components/xanga/**` (applets, registry), `XangaShell`, `XangaLayoutWrapper` | ~1,000 | code + UX |
-| P9 | Styling | `app/globals.css` 1,635, Tailwind theme tokens, theme switching | ~1,650 | code + UX |
-| P10 | Badge and asset pipelines | `scripts/credly-badge`, `accredible-badge`, `trailhead-badge` (similar trios), `og-image`, `icons`, `scripts/_shared` | ~2,200 | code |
-| P11 | Release Notes (recheck only) | `components/releases`, `lib/release*.ts`, `scripts/releases/` after #193–#195 | ~2,800 | code |
+| P1 | Shared UI and chrome | `components/ui/`, `components/*.tsx` (Header 318, Footer, PageShell, PageHeader, ExpandCollapseControls, ScrollReveal, BackToTop, ThemeProvider, Xanga shells), `components/seo/`, `app/layout.tsx` | ~1,900 | code + UX |
+| P2 | Libraries | `lib/` (loaders, models, hooks, `site`, `brands` 243, `projectPages` 271) | ~2,190 | code |
+| P3 | Home, About, Contact | `app/page.tsx` 244, `app/about/page.tsx` 361, `app/contact`, `components/home`, `about`, `contact` | ~1,190 | code + UX |
+| P4 | Blog | `app/blog/**`, `components/blog`, `lib/blog.ts`, `scripts/blog/` (sync 615) | ~1,720 | code + UX |
+| P5 | Projects | `app/projects/**`, `components/projects`, `lib/projects*.ts`, `lib/relatedProjects.ts`, `lib/sources.ts`, `scripts/projects/` (archive-sources 714, ds-repos 713) | ~3,600 | code + UX |
+| P6 | Hub, Links, Learning | `app/hub`, `app/links`, `app/certifications`, `components/hub`, `components/links`, `lib/hub.ts`, `lib/links.ts` | ~880 | code + UX |
+| P7 | V2ME | `app/v2me`, `components/v2me` (SortableMarkdownListSection 446), `lib/v2me*.ts` | ~1,340 | code + UX |
+| P8 | Site modes: Xanga and Disco | `components/xanga/**`, `XangaShell`, `XangaLayoutWrapper`, `components/starfield/**` (DjStand 273, Aliens 226), `components/music/`, `lib/useStarfield.ts`, `lib/starfieldModel.ts`, `lib/playlists.ts`, `scripts/starfield/` | ~2,700 | code + UX |
+| P9 | Styling | `app/globals.css` 1,613, `starfield.css`, `disco.css`, `party-lights.css`, `dj-stand.css`, `aliens.css`, Tailwind theme tokens, theme switching | ~2,935 | code + UX |
+| P10 | Badge and asset pipelines | `scripts/credly-badge`, `accredible-badge`, `trailhead-badge` (similar trios), `og-image`, `icons`, `scripts/_shared` | ~2,480 | code |
+| P11 | Release Notes (recheck only) | `components/releases`, `lib/release*.ts`, `scripts/releases/`, `scripts/refactor/` after #193–#195, #200 | ~3,800 | code |
 | P12 | Build, CI, config, docs | `.github/workflows/` (promote 267), `next.config`, `eslint.config.mjs`, `package.json` scripts, `AGENTS.md`, `CONTRIBUTING.md`, `README`s | — | code |
 
 Starting hypotheses for reviewers to confirm or reject (not findings yet):
@@ -121,24 +129,47 @@ The scanning session merges all reviewer reports into
 
 ## Fix phases
 
-| Phase | Scope | Depends on | Parallel with | Status | PR |
-|---|---|---|---|---|---|
-| R0 | Safety net: `refactor:baseline` / `refactor:check`, shared build/serve/capture/diff in `scripts/_shared/` | — | — | in review | [#200](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/200) |
-| R1 | Scan all pillars, write the findings register (no code changes) | R0 | — | todo | |
-| R2 | Shared foundations: cross-pillar themes, `components/ui`, root chrome, `lib/` (P1, P2) | R1 | — | todo | |
-| R3 | Styling and theme tokens (P9) | R2 | R4–R7 | todo | |
-| R4 | Home, About, Contact (P3) | R2 | R3, R5–R7 | todo | |
-| R5 | Blog (P4) | R2 | R3, R4, R6, R7 | todo | |
-| R6 | Projects (P5) | R2 | R3–R5, R7 | todo | |
-| R7 | Hub, Links, Learning (P6) | R2 | R3–R6 | todo | |
-| R8 | V2ME and Xanga mode (P7, P8) | R2 | R9 | todo | |
-| R9 | Pipelines and scripts (P10, P11 leftovers) | R0 | R3–R8 | todo | |
-| R10 | Build, CI, config, docs (P12); refresh `AGENTS.md` architecture map; final metrics | all | — | todo | |
+| Phase | Scope | Depends on | Parallel with | Size | Status | PR |
+|---|---|---|---|---|---|---|
+| R0 | Safety net: `refactor:baseline` / `refactor:check`, shared build/serve/capture/diff in `scripts/_shared/` | — | — | — | done | [#200](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/200) |
+| R1 | Scan all pillars, write the findings register (no code changes) | R0 | — | — | done | [#210](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/210) |
+| hotfix | `app/dj-stand.css` reduced-motion block hides the DJ stand (P8-01, live bug) | — | anything | S | done | [#211](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/211) |
+| R2a | Shared UI themes T1–T8, T12 (`components/ui`, `buttonStyles`, and every call site they replace), plus P1 primitives (PageHeader wrap, heading scale) and lint guard P12-13a | R1 | R2b, R3a | L (2–3 PRs: T1–T4, T5–T6, T7–T8) | done | [#213](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/213), [#215](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/215), [#216](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/216) |
+| R2b | `lib/` models and helpers: T9 client-safe `*Model.ts`, T10 one Markdown pipeline, P2 cleanups, lint guard P12-13b | R1 | R2a\*, R3a | M | done | [#218](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/218) |
+| R2c | Root chrome: T11 theme module + Header split, T13 component motion, T14 icons, T15 `SITE`, popover/tray/footer/BackToTop a11y | R2a | R2b, R3a | M | done | [#219](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/219), [#220](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/220) |
+| R3a | CSS cleanup: dead CSS, duplicates, tokens (contrast `--accent-orange-text`, `--danger`), reduced-motion block (T13), move Xanga to `app/xanga.css` and Markdown styles to `app/prose.css` (cut and paste) | R1 | R2a–R2c | M | done | [#214](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/214) |
+| R3b | Xanga tokenization: card/control tokens and hook classes replace the substring/`!important` layer (P9-01 step 2) | R2a, R3a | R4–R7 | L, high risk | deferred (owner, Dec 5) | |
+| R4 | Home, About, Contact (P3) | R2 | R3b, R5–R7 | M | done | [#222](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/222) |
+| R5 | Blog (P4) | R2 | R3b, R4, R6, R7 | S | done | [#223](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/223) |
+| R6 | Projects (P5) | R2 | R3b, R4, R5, R7 | M | done | [#228](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/228) |
+| R7 | Hub, Links, Learning (P6) | R2 | R3b, R4–R6 | S | done | [#225](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/225) |
+| R8a | V2ME (P7) | R2 | R8b, R4–R7 | M | done | [#227](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/227) |
+| R8b | Site modes: Xanga applets, Disco/star field (P8) | R2 | R8a, R4–R7 | M | done | [#230](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/230) |
+| R9 | Badge and asset pipelines (P10); owns `scripts/_shared` while it runs | R0 | everything | M | done | [#209](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/209) |
+| R9b | Other scripts and Release Notes: T16 `_shared` helpers for blog/projects scripts, P11 recheck findings, `heroes.js` parity | R9 | R3–R8 | M | done | [#232](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/232) |
+| R10 | Build, CI, config, docs (P12); refresh `AGENTS.md` architecture map; final metrics | all | — | M | todo | |
+
+\* R2a and R2b both switch import lines in some components. Run them in
+parallel only if R2b lands its model files first and R2a rebases; otherwise
+run them in sequence. Size: S under ~150 changed lines, M ~150–600, L over 600.
+
+R1 split R2, R3 and R8. R2 holds 91 findings (most of them shared fixes
+that remove copies across pillars), which is too much for one reviewable PR.
+R3's Xanga rewrite is the riskiest change in the plan, so it gets its own
+phase after the low-risk CSS cleanup. R8's two pillars share no files. R9
+was split because P10 runs in its own session and owns `scripts/_shared`;
+the blog, projects and releases script findings that need `_shared` wait for
+it (R9b).
+
+**Baseline metrics** (R1, `4ba6675`, for R10's before → after): `app` 4,451
+lines (2,935 of them CSS, generated `starfield-layers.css` excluded),
+`components` 8,871, `lib` 2,165, `scripts` 7,237; 14 files over 300 lines;
+`npm run lint` 0 warnings; 237 findings in the register.
 
 Split a phase into more PRs when its diff passes ~600 changed lines or
 mixes unrelated fixes. R3–R7 touch different folders; if a fix in one needs
-a new shared part, it goes back to R2 (or a small R2b PR) rather than being
-built inside a feature folder.
+a new shared part, it goes back to R2 (a small follow-up R2 PR) rather than
+being built inside a feature folder.
 
 ## Done when
 

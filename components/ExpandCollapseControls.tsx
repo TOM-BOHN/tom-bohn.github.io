@@ -1,6 +1,8 @@
 'use client'
 
+import { useId } from 'react'
 import { disabledControlClass, focusRingClass } from '@/components/ui/buttonStyles'
+import { ChevronDownIcon, ChevronUpIcon } from '@/components/ui/icons'
 
 interface ExpandCollapseControlsProps {
   onExpandAll: () => void
@@ -15,21 +17,12 @@ interface ExpandCollapseControlsProps {
   variant?: 'solid' | 'subtle'
   /** Disables both buttons, e.g. while a filter forces every section open. */
   disabled?: boolean
-  /** Why the buttons are disabled (shown as their tooltip). */
+  /**
+   * Why the buttons are disabled. Screen readers hear it as the buttons'
+   * description (they stay focusable via aria-disabled); mouse users get it
+   * as the tooltip.
+   */
   disabledReason?: string
-}
-
-function ChevronIcon({ direction }: { direction: 'down' | 'up' }) {
-  return (
-    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={2.25}
-        d={direction === 'down' ? 'M19 9l-7 7-7-7' : 'M5 15l7-7 7 7'}
-      />
-    </svg>
-  )
 }
 
 const VARIANT_CLASSES = {
@@ -40,7 +33,7 @@ const VARIANT_CLASSES = {
 
 /**
  * Segmented "expand all / collapse all" button pair. Sized to sit next to the
- * site's other small secondary buttons (h-8, rounded-lg).
+ * site's other small secondary buttons (h-8, rounded-xl like every button).
  */
 export function ExpandCollapseControls({
   onExpandAll,
@@ -51,30 +44,39 @@ export function ExpandCollapseControls({
   disabled = false,
   disabledReason,
 }: ExpandCollapseControlsProps) {
+  const reasonId = useId()
+  const describe = disabled && disabledReason ? reasonId : undefined
   const base = `inline-flex h-8 w-8 items-center justify-center border transition-colors ${disabledControlClass} ${focusRingClass} ${VARIANT_CLASSES[variant]}`
 
   return (
     <div role="group" aria-label="Expand or collapse" className="inline-flex shrink-0">
       <button
         type="button"
-        onClick={onExpandAll}
-        disabled={disabled}
-        className={`${base} rounded-l-lg rounded-r-none`}
+        onClick={disabled ? undefined : onExpandAll}
+        aria-disabled={disabled || undefined}
+        aria-describedby={describe}
+        className={`${base} rounded-l-xl rounded-r-none`}
         aria-label={expandLabel}
         title={disabled && disabledReason ? disabledReason : expandLabel}
       >
-        <ChevronIcon direction="down" />
+        <ChevronDownIcon strokeWidth={2.25} />
       </button>
       <button
         type="button"
-        onClick={onCollapseAll}
-        disabled={disabled}
-        className={`${base} -ml-px rounded-r-lg rounded-l-none`}
+        onClick={disabled ? undefined : onCollapseAll}
+        aria-disabled={disabled || undefined}
+        aria-describedby={describe}
+        className={`${base} -ml-px rounded-r-xl rounded-l-none`}
         aria-label={collapseLabel}
         title={disabled && disabledReason ? disabledReason : collapseLabel}
       >
-        <ChevronIcon direction="up" />
+        <ChevronUpIcon strokeWidth={2.25} />
       </button>
+      {describe && (
+        <span id={reasonId} className="sr-only">
+          {disabledReason}
+        </span>
+      )}
     </div>
   )
 }

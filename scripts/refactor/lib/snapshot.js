@@ -97,6 +97,9 @@ function writeMarkup(out, dir, routes) {
   write('styles.css', stylesheets(out))
 }
 
+/** A snapshot's screenshot of one route in one theme at one width. */
+const shotFile = (dir, route, theme, width) => path.join(dir, 'shots', routeKey(route), `${theme}-${width}.png`)
+
 async function writeShots(out, dir, routes) {
   const shotsDir = path.join(dir, 'shots')
   fs.rmSync(shotsDir, { recursive: true, force: true })
@@ -107,7 +110,7 @@ async function writeShots(out, dir, routes) {
   const browser = await launchBrowser()
   try {
     await captureShots(browser, out, shots, {
-      fileFor: (shot, viewport) => path.join(shotsDir, routeKey(shot.route), `${shot.theme}-${viewport.width}.png`),
+      fileFor: (shot, viewport) => shotFile(dir, shot.route, shot.theme, viewport.width),
       onShot: () => {
         done++
         if (done % 50 === 0 || done === total) console.log(`    ${done}/${total} screenshots`)
@@ -136,4 +139,4 @@ async function takeSnapshot(out, dir, info = {}) {
   return meta
 }
 
-module.exports = { THEMES, routeKey, readSnapshot, takeSnapshot }
+module.exports = { THEMES, routeKey, shotFile, readSnapshot, takeSnapshot }

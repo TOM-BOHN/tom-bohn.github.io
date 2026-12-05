@@ -1,8 +1,7 @@
 'use client'
 
-import type { AnimationEvent, CSSProperties } from 'react'
-import { usePresence } from '@/lib/usePresence'
-import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion'
+import type { CSSProperties } from 'react'
+import { useExitPresence } from '@/lib/usePresence'
 import { useDiscoPlacement } from './useDiscoPlacement'
 
 /* Mirror-ball art. A strip of square facets slides behind a round mask, so the
@@ -56,14 +55,9 @@ function MirrorBall() {
  * Look: app/disco.css.
  */
 export function DiscoBall({ show }: { show: boolean }) {
-  const reducedMotion = usePrefersReducedMotion()
-  const { rendered, leaving, done } = usePresence(show, reducedMotion)
+  const { rendered, leaving, onAnimationEnd } = useExitPresence(show, 'disco-rise')
   const stageRef = useDiscoPlacement()
   if (!rendered) return null
-
-  const onAnimationEnd = (event: AnimationEvent) => {
-    if (event.animationName === 'disco-rise') done()
-  }
 
   return (
     <div ref={stageRef} className="disco" aria-hidden="true">

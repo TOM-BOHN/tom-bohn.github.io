@@ -1,8 +1,9 @@
 'use client'
 
-import { createContext, useContext, useEffect, useState } from 'react'
-
-export type Theme = 'light' | 'dark' | 'xanga'
+import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import { DEFAULT_THEME, THEMES, THEME_LABEL, THEME_STORAGE_KEY, isTheme, type Theme } from '@/lib/theme'
+import { readStorage } from '@/lib/localStore'
+import { useLocalStorageChoice } from '@/lib/useLocalStorageChoice'
 
 interface ThemeContextType {
   theme: Theme
@@ -11,38 +12,49 @@ interface ThemeContextType {
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined)
 
-/** Theme for first-time visitors (no saved choice). Also set on <html> in
- *  app/layout.tsx so the very first paint is dark, not a light flash. */
-export const DEFAULT_THEME: Theme = 'dark'
-
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<Theme>(DEFAULT_THEME)
-  const [mounted, setMounted] = useState(false)
+  // Returning visitors keep their saved choice; everyone else gets DEFAULT_THEME.
+  const [theme, saveTheme] = useLocalStorageChoice(THEME_STORAGE_KEY, THEMES, DEFAULT_THEME)
+  const [announcement, setAnnouncement] = useState('')
 
+  // A visitor's pick (header menu or the Home card) is announced from here,
+  // not from the control: switching to or from Xanga swaps the page layout and
+  // remounts the header, which would drop a message, and focus, held there.
+  const setTheme = useCallback(
+    (next: Theme) => {
+      saveTheme(next)
+      setAnnouncement(`Theme set to ${THEME_LABEL[next]}`)
+    },
+    [saveTheme]
+  )
+
+  // If that remount took focus with it, put it back on the header's theme button.
   useEffect(() => {
-    setMounted(true)
-    const savedTheme = localStorage.getItem('theme') as Theme | null
-    // Returning visitors keep their saved choice; everyone else gets
-    // DEFAULT_THEME (dark), regardless of OS preference.
-    if (savedTheme && (savedTheme === 'light' || savedTheme === 'dark' || savedTheme === 'xanga')) {
-      setTheme(savedTheme)
-    }
-  }, [])
+    if (!announcement) return
+    const frame = requestAnimationFrame(() => {
+      const active = document.activeElement
+      if (!active || active === document.body) {
+        document.querySelector<HTMLElement>('[data-theme-toggle]')?.focus()
+      }
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [announcement])
 
+  // THEME_INIT_SCRIPT paints the saved theme before hydration; this keeps
+  // <html> in step with later choices (in this tab or another). It applies the
+  // saved value, not `theme`: hydration renders DEFAULT_THEME before storage is
+  // read, and applying that would flash the default over a saved theme.
   useEffect(() => {
-    if (mounted) {
-      document.documentElement.setAttribute('data-theme', theme)
-      localStorage.setItem('theme', theme)
-    }
-  }, [theme, mounted])
-
-  if (!mounted) {
-    return <>{children}</>
-  }
+    const saved = readStorage(THEME_STORAGE_KEY)
+    if (isTheme(saved)) document.documentElement.setAttribute('data-theme', saved)
+  }, [theme])
 
   return (
     <ThemeContext.Provider value={{ theme, setTheme }}>
       {children}
+      <span role="status" className="sr-only">
+        {announcement}
+      </span>
     </ThemeContext.Provider>
   )
 }
@@ -50,8 +62,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 export function useTheme() {
   const context = useContext(ThemeContext)
   if (context === undefined) {
-    // Return default theme during static generation
-    return { theme: DEFAULT_THEME, setTheme: () => {} }
+    throw new Error('useTheme must be used inside ThemeProvider (app/layout.tsx)')
   }
   return context
 }

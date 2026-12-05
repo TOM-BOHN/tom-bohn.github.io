@@ -1,4 +1,5 @@
 {
+  "thumbnail": { "width": 640, "height": 400 },
   "tierOrder": ["upkeep", "polish", "improvement", "major", "milestone"],
   "tierLabel": {
     "milestone": "Milestone",

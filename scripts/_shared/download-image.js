@@ -4,16 +4,41 @@ const https = require('https')
 const http = require('http')
 const fs = require('fs')
 
+const TIMEOUT_MS = 10000
+/** Enough for an http→https hop plus a CDN redirect; more is a loop. */
+const MAX_REDIRECTS = 5
+const REDIRECTS = new Set([301, 302, 307, 308])
+
+/** File extension for each image content type the scripts save. */
+const IMAGE_EXT_BY_TYPE = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/gif': 'gif',
+  'image/webp': 'webp',
+  'image/svg+xml': 'svg',
+}
+
+/** A Content-Type header's media type, without parameters ('' when missing). */
+const mediaType = (header) => (header || '').split(';')[0].trim()
+
 /**
- * Download a remote image to `filepath`, following one level of redirects.
+ * Fetch a remote image into memory: { buffer, type, ext } (ext from
+ * IMAGE_EXT_BY_TYPE, or undefined for other types). Throws on an HTTP error.
+ */
+async function fetchImage(url, { userAgent, ...init } = {}) {
+  const response = await fetch(url, { ...init, headers: userAgent ? { 'user-agent': userAgent } : undefined })
+  if (!response.ok) throw new Error(`HTTP ${response.status} for ${url}`)
+  const type = mediaType(response.headers.get('content-type'))
+  return { buffer: Buffer.from(await response.arrayBuffer()), type, ext: IMAGE_EXT_BY_TYPE[type] }
+}
+
+/**
+ * Download a remote image to `filepath`, following up to MAX_REDIRECTS redirects.
  * @param {string} url
  * @param {string} filepath
- * @param {{ timeoutMs?: number }} [options]
  * @returns {Promise<string>}
  */
-function downloadImage(url, filepath, options = {}) {
-  const timeoutMs = options.timeoutMs ?? 10000
-
+function downloadImage(url, filepath, redirectsLeft = MAX_REDIRECTS) {
   return new Promise((resolve, reject) => {
     if (!url || !url.startsWith('http')) {
       reject(new Error('Invalid URL'))
@@ -31,13 +56,13 @@ function downloadImage(url, filepath, options = {}) {
           resolve(filepath)
         })
         fileStream.on('error', reject)
-      } else if (response.statusCode === 301 || response.statusCode === 302 || response.statusCode === 307 || response.statusCode === 308) {
+      } else if (REDIRECTS.has(response.statusCode)) {
         const location = response.headers.location
-        if (!location) {
-          reject(new Error(`Redirect without location: ${response.statusCode}`))
+        if (!location || redirectsLeft === 0) {
+          reject(new Error(`${location ? 'Too many redirects' : 'Redirect without location'}: ${response.statusCode}`))
           return
         }
-        downloadImage(location, filepath, options).then(resolve).catch(reject)
+        downloadImage(location, filepath, redirectsLeft - 1).then(resolve).catch(reject)
       } else {
         reject(new Error(`Failed to download: ${response.statusCode}`))
       }
@@ -45,7 +70,7 @@ function downloadImage(url, filepath, options = {}) {
 
     request.on('error', reject)
 
-    request.setTimeout(timeoutMs, () => {
+    request.setTimeout(TIMEOUT_MS, () => {
       request.destroy()
       reject(new Error('Download timeout'))
     })
@@ -72,6 +97,9 @@ function sanitizeFilename(name, options = {}) {
 }
 
 module.exports = {
+  IMAGE_EXT_BY_TYPE,
+  mediaType,
+  fetchImage,
   downloadImage,
   sanitizeFilename,
 }

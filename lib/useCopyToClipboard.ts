@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 
-export type CopyStatus = 'idle' | 'copied' | 'failed'
+type CopyStatus = 'idle' | 'copied' | 'failed'
 
 /**
  * Copy text with the Clipboard API and report the outcome for a moment

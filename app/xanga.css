@@ -1,0 +1,526 @@
+/*
+  Xanga theme: everything that restyles the site when
+  html[data-theme="xanga"] is set, plus the Xanga shell layout (sidebar tray,
+  rail, header alignment). The theme's color tokens live with the other
+  themes' tokens in globals.css. Imported by globals.css.
+
+  This is a substring-keyed override layer ([class*=…], !important); rule
+  order and specificity matter, so keep new rules next to the ones they
+  override. Plan to replace it with tokens: docs/plans/refactoring-plan.md (R3b).
+*/
+
+html[data-theme="xanga"] body {
+  font-family: 'Comic Sans MS', 'Trebuchet MS', 'Arial Rounded MT Bold', Arial, sans-serif;
+  font-size: 0.9em;
+  background-color: var(--bg-primary);
+  background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3Cpattern id='stars' x='0' y='0' width='20' height='20' patternUnits='userSpaceOnUse'%3E%3Ccircle cx='10' cy='10' r='1' fill='%23ffbc79' opacity='0.6'/%3E%3Ccircle cx='5' cy='5' r='0.5' fill='%235fa2ce' opacity='0.4'/%3E%3Ccircle cx='15' cy='15' r='0.5' fill='%23fc7d0b' opacity='0.4'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='100' height='100' fill='url(%23stars)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  min-height: 100vh;
+}
+
+/* Keep ONE shadow on the overall Xanga content area */
+html[data-theme="xanga"] body .xanga-shell {
+  background-color: var(--bg-tertiary);
+  border: 2px solid var(--border);
+  box-shadow: 8px 8px 0px var(--accent-navy);
+}
+
+/* Xanga layout widths, derived from the light/dark page box so the header
+   (logo, nav, theme toggle) sits in exactly the same place across modes
+   when the sidebar is collapsed:
+   - Light/dark: header + content share a centered box, .container 1200px
+     minus 2rem padding per side = 1136px, with a 2rem minimum gutter.
+   - Xanga, sidebar collapsed: the shell's OUTER edges are that same box;
+     the frame, padding, gap and rail fit inside it.
+   - Xanga, sidebar open: the sidebar's width is added outside that box.
+   Tokens live on :root so the header can line up with the shell. */
+:root {
+  --site-content-w: 1136px;
+  --site-gutter: 2rem;
+  --xanga-sidebar-w: 300px;
+  --xanga-rail-w: 32px;
+  /* Gap between the main column and the sidebar tray: kept tight so the
+     rail reads as attached to the content. */
+  --xanga-gap: 6px;
+  --xanga-shell-pad: 16px;
+  --xanga-shell-border: 2px;
+  --xanga-tray-border: 2px;
+  --xanga-shell-max-collapsed: var(--site-content-w);
+  --xanga-shell-max-expanded: calc(var(--site-content-w) + var(--xanga-sidebar-w));
+  /* Everything inside the collapsed shell that isn't the main column. */
+  --xanga-chrome: calc(2 * var(--xanga-shell-border) + 2 * var(--xanga-shell-pad) + var(--xanga-gap) + var(--xanga-rail-w) + 2 * var(--xanga-tray-border));
+  --xanga-main-max: calc(var(--site-content-w) - var(--xanga-chrome));
+}
+.xanga-shell {
+  width: 100%;
+  padding: 20px var(--xanga-shell-pad);
+}
+.xanga-shell .xanga-main-content {
+  max-width: var(--xanga-main-max);
+}
+@media (min-width: 1024px) {
+  .xanga-shell {
+    /* Same minimum side gutter as the light/dark page box. */
+    width: calc(100% - 2 * var(--site-gutter));
+    max-width: var(--xanga-shell-max-expanded);
+  }
+  .xanga-shell[data-sidebar="collapsed"] {
+    max-width: var(--xanga-shell-max-collapsed);
+  }
+  .xanga-shell .xanga-sidebar {
+    width: var(--xanga-sidebar-w);
+  }
+}
+
+/* Header in Xanga (desktop): logo + nav pinned to the shell's LEFT edge and
+   the theme toggle to its RIGHT edge, so they move with the shell when the
+   sidebar opens - and, with the sidebar collapsed, land exactly where they
+   are in light/dark. The shell is centered, so each edge sits
+   (100% - shell width) / 2 in from the window, never less than the gutter.
+   Below 1024px the header keeps the normal light/dark .container layout. */
+@media (min-width: 1024px) {
+  html[data-theme="xanga"] body header[data-xanga-sidebar] .container {
+    max-width: none;
+  }
+  html[data-theme="xanga"] body header[data-xanga-sidebar="expanded"] .container {
+    padding-left: max(var(--site-gutter), calc((100% - var(--xanga-shell-max-expanded)) / 2));
+    padding-right: max(var(--site-gutter), calc((100% - var(--xanga-shell-max-expanded)) / 2));
+  }
+  html[data-theme="xanga"] body header[data-xanga-sidebar="collapsed"] .container {
+    padding-left: max(var(--site-gutter), calc((100% - var(--xanga-shell-max-collapsed)) / 2));
+    padding-right: max(var(--site-gutter), calc((100% - var(--xanga-shell-max-collapsed)) / 2));
+  }
+}
+
+/* Sidebar tray (desktop): the rail and the applet panel live in ONE
+   recessed tray - shared border + darker well background - with the rail as
+   the tray's handle along its inner edge. Collapsed, only the handle is left,
+   like a closed drawer. Mobile keeps the plain stacked sidebar. */
+@media (min-width: 1024px) {
+  html[data-theme="xanga"] body .xanga-shell .xanga-tray {
+    background-color: var(--bg-primary);
+    border: var(--xanga-tray-border) solid var(--border-navy);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.5), inset 4px 4px 10px rgba(0, 0, 0, 0.45);
+  }
+  html[data-theme="xanga"] body .xanga-shell .xanga-tray .xanga-sidebar {
+    padding: 8px;
+  }
+}
+
+/* Modules (applets) inside the sidebar: hairline, muted borders and tight
+   spacing - the tray already frames them, so they don't need the heavy
+   2px card border + 20px padding + 16px margin that every <section> gets. */
+html[data-theme="xanga"] body .xanga-shell .xanga-sidebar .xanga-applet {
+  border: 1px solid var(--xanga-hairline) !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+html[data-theme="xanga"] body .xanga-shell .xanga-sidebar .xanga-applet:hover {
+  border-color: var(--xanga-hairline-hover) !important;
+}
+
+/* Vibe Tunes picker + shuffle (sized by TrackPicker): no heavier than the
+   applet's 1px border, and no blanket padding, which would squeeze the
+   32px controls (overrides the 2px/8px Xanga select and button styling). */
+html[data-theme="xanga"] body .xanga-sidebar .vibe-tunes-control {
+  border-width: 1px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+html[data-theme="xanga"] body .xanga-sidebar select.vibe-tunes-control {
+  padding-left: 0.375rem !important;
+  padding-right: 0.375rem !important;
+}
+html[data-theme="xanga"] body .xanga-sidebar button.vibe-tunes-control {
+  padding: 0 !important;
+}
+
+/* Rail = the tray's handle. A divider separates it from the panel, and a
+   column of grip dots makes it read as something to grab. */
+html[data-theme="xanga"] body .xanga-shell .xanga-rail {
+  width: var(--xanga-rail-w);
+  background-color: var(--bg-secondary);
+}
+html[data-theme="xanga"] body .xanga-shell .xanga-tray[data-side="right"] .xanga-rail {
+  border-right: 2px solid var(--border-navy);
+}
+html[data-theme="xanga"] body .xanga-shell .xanga-tray[data-side="left"] .xanga-rail {
+  border-left: 2px solid var(--border-navy);
+}
+html[data-theme="xanga"] body .xanga-shell .xanga-tray[data-collapsed="true"] .xanga-rail {
+  border-left: 0;
+  border-right: 0;
+}
+html[data-theme="xanga"] body .xanga-shell .xanga-rail-grip {
+  width: 6px;
+  height: 56px;
+  background-image: radial-gradient(circle, var(--accent-navy-light) 1.2px, transparent 1.6px);
+  background-size: 6px 7px;
+  opacity: 0.7;
+}
+html[data-theme="xanga"] body .xanga-shell button.xanga-rail-btn {
+  padding: 0 !important;
+  border: 0 !important;
+  background-color: transparent !important;
+  color: var(--text-secondary) !important;
+}
+html[data-theme="xanga"] body .xanga-shell button.xanga-rail-swap {
+  border-bottom: 2px solid var(--border-navy) !important;
+}
+html[data-theme="xanga"] body .xanga-shell button.xanga-rail-btn:hover,
+html[data-theme="xanga"] body .xanga-shell button.xanga-rail-btn:focus-visible {
+  background-color: var(--accent) !important;
+  color: var(--bg-primary) !important;
+  box-shadow: none;
+}
+html[data-theme="xanga"] body .xanga-shell button.xanga-rail-btn:hover .xanga-rail-grip {
+  background-image: radial-gradient(circle, var(--bg-primary) 1.2px, transparent 1.6px);
+  opacity: 1;
+}
+
+/* Containerized boxes for Xanga mode (exclude decorative background layers).
+   The page-level .container (PageShell's outer wrapper) is deliberately NOT
+   boxed - it sat between the orange shell and the real content box as a
+   second, empty-looking blue frame and just ate horizontal space. */
+html[data-theme="xanga"] body main > div:not(.xanga-shell),
+html[data-theme="xanga"] body .xanga-shell .container > div:not(.fixed):not(:empty),
+html[data-theme="xanga"] body .xanga-main-content > div:not(.stars-bg):not(.nebula-bg):not(.container) {
+  background-color: var(--bg-secondary);
+  border: 2px solid var(--border-navy);
+  padding: 16px;
+  margin: 0;
+}
+
+/* The page box fills the main column (PageShell caps it at max-w-6xl and
+   centers it, which left a dead strip between the content and the tray). */
+html[data-theme="xanga"] body .xanga-main-content > .container > div {
+  max-width: none;
+}
+
+html[data-theme="xanga"] body .xanga-main-content > .container {
+  max-width: 100%;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: 0;
+}
+
+/* Xanga sidebar layout tweaks */
+html[data-theme="xanga"] body .xanga-shell .container {
+  max-width: 100%;
+}
+
+html[data-theme="xanga"] body .xanga-applet {
+  border-radius: 0 !important;
+}
+
+/* Sidebar applets: blue outline to match main section boxes (not orange) */
+html[data-theme="xanga"] body .xanga-sidebar .xanga-applet,
+html[data-theme="xanga"] body .xanga-sidebar [class*="border"],
+html[data-theme="xanga"] body .xanga-sidebar button {
+  border-color: var(--border-navy) !important;
+}
+
+html[data-theme="xanga"] body header {
+  background-color: var(--bg-tertiary) !important;
+  border-bottom: 1px solid var(--border-navy) !important;
+}
+
+/* Remove underlines from navigation links in Xanga mode */
+html[data-theme="xanga"] body header a {
+  text-decoration: none !important;
+}
+
+/* Header nav in Xanga: all links same blue by default (core + VIP, override text-accent) */
+html[data-theme="xanga"] body header nav a,
+html[data-theme="xanga"] body header nav a[class*="text-accent"] {
+  color: var(--link) !important;
+}
+
+/* Any link with its own bg-accent background (active mobile-nav items, the
+   404 page's "Go Home" button, etc.) needs matching --on-accent text - the
+   blanket link-color override above (and, in Xanga, --accent being the same
+   bright orange as --accent-orange) would otherwise put low-contrast text
+   on top of that background. This is deliberately not scoped to "header"
+   only: the mobile nav menu is a sibling of <nav> rather than nested inside
+   it, and the same bg-accent-on-a-link pattern shows up outside the header
+   too.
+   The :not([class*="hover:bg-accent"]) guard matters: [class*="bg-accent"]
+   is a substring match, so without it this would also match links whose
+   ONLY accent-flavored class is a hover-prefixed one (e.g. the inactive
+   mobile-nav links' "hover:bg-accent-orange") and force --on-accent text
+   onto them even while at rest, over their actual resting text color. */
+html[data-theme="xanga"] body a[class*="bg-accent"]:not([class*="hover:bg-accent"]),
+html[data-theme="xanga"] body a[class*="bg-accent"]:not([class*="hover:bg-accent"]):hover,
+html[data-theme="xanga"] body a[class*="bg-accent"]:not([class*="hover:bg-accent"]):focus-visible {
+  color: var(--on-accent) !important;
+}
+html[data-theme="xanga"] body a[class*="bg-accent"]:not([class*="hover:bg-accent"]) *,
+html[data-theme="xanga"] body a[class*="bg-accent"]:not([class*="hover:bg-accent"]):hover *,
+html[data-theme="xanga"] body a[class*="bg-accent"]:not([class*="hover:bg-accent"]):focus-visible * {
+  color: var(--on-accent) !important;
+}
+
+/* Page-header buttons in Xanga (Download / Upload / expand-collapse at the
+   top of V2ME, Hub, Links, Learning, Projects): same look as the in-section
+   expand/collapse controls - transparent, hairline muted outline, orange
+   icons/text, slightly darker navy on hover - instead of solid blue blocks.
+   Done by re-pointing the secondary tokens inside the header actions, so the
+   components stay shared and Back/Share on blog posts stay blue. */
+html[data-theme="xanga"] .page-header-actions {
+  --btn-secondary-bg: transparent;
+  --btn-secondary-text: var(--accent);
+  --btn-secondary-border: var(--xanga-hairline);
+  --btn-secondary-hover-bg: var(--xanga-hover-bg);
+  --btn-secondary-hover-text: var(--accent);
+}
+html[data-theme="xanga"] body .xanga-shell .page-header-actions :is(a, button)[class*="bg-btn-secondary"]:is(:hover, :focus-visible) {
+  border-color: var(--xanga-hairline-hover) !important;
+}
+
+/* Secondary buttons (bg-btn-secondary): opt out of Xanga's card, text-color
+   and orange 2px border rules, so they render as the solid blue token button. */
+html[data-theme="xanga"] body .xanga-shell :is(a, button)[class*="bg-btn-secondary"] {
+  background-color: var(--btn-secondary-bg) !important;
+  color: var(--btn-secondary-text) !important;
+  border: 1px solid var(--btn-secondary-border) !important;
+  border-radius: revert-layer !important;
+  padding: revert-layer !important;
+  box-shadow: none !important;
+  text-decoration: none !important;
+}
+html[data-theme="xanga"] body .xanga-shell :is(a, button)[class*="bg-btn-secondary"]:is(:hover, :focus-visible) {
+  background-color: var(--btn-secondary-hover-bg) !important;
+  border-color: var(--btn-secondary-hover-bg) !important;
+  color: var(--btn-secondary-hover-text) !important;
+}
+html[data-theme="xanga"] body .xanga-shell :is(a, button)[class*="bg-btn-secondary"] * {
+  color: inherit !important;
+}
+
+/* Same fix for the shared "primary" badge/button tokens (bg-btn-primary,
+   text-btn-primary-text - see @theme inline in globals.css) used by things like
+   the "Read on Medium" buttons so they resolve to the theme's primary hue
+   instead of being pinned to orange - those are also plain <a> tags, so
+   they'd otherwise inherit Xanga's blanket link color/hover-box styling. */
+html[data-theme="xanga"] body a[class*="bg-btn-primary"],
+html[data-theme="xanga"] body a[class*="bg-btn-primary"]:hover,
+html[data-theme="xanga"] body a[class*="bg-btn-primary"]:focus-visible {
+  color: var(--btn-primary-text) !important;
+  box-shadow: none !important;
+}
+html[data-theme="xanga"] body a[class*="bg-btn-primary"] *,
+html[data-theme="xanga"] body a[class*="bg-btn-primary"]:hover *,
+html[data-theme="xanga"] body a[class*="bg-btn-primary"]:focus-visible * {
+  color: var(--btn-primary-text) !important;
+}
+html[data-theme="xanga"] body a[class*="hover:bg-btn-primary-hover"]:hover,
+html[data-theme="xanga"] body a[class*="hover:bg-btn-primary-hover"]:focus-visible {
+  background-color: var(--btn-primary-to) !important;
+}
+
+/* Same problem outside the header: several buttons keep a permanent
+   text-accent/text-text-primary/text-text-secondary class for their resting
+   state, then switch their own background to --accent or --accent-orange on
+   hover/focus (e.g. Back to Top, the sidebar restore icon, the mobile nav's
+   inactive links, the Xanga sidebar nav applet). The blanket text-color
+   overrides below (Text colors for Xanga mode) apply unconditionally, so without this they'd pin the
+   icon/text color even once the background behind it has also become
+   --accent, making it unreadable. */
+html[data-theme="xanga"] body [class*="hover:bg-accent-orange"]:hover,
+html[data-theme="xanga"] body [class*="hover:bg-accent-orange"]:focus-visible {
+  color: var(--on-accent-orange) !important;
+}
+html[data-theme="xanga"] body [class*="hover:bg-accent"]:not([class*="hover:bg-accent-orange"]):hover,
+html[data-theme="xanga"] body [class*="hover:bg-accent"]:not([class*="hover:bg-accent-orange"]):focus-visible {
+  color: var(--on-accent) !important;
+}
+
+/* Remove underlines from page headings (h1 with font-mono) in Xanga mode */
+html[data-theme="xanga"] body h1.font-mono {
+  text-decoration: none !important;
+}
+
+html[data-theme="xanga"] body footer {
+  background-color: var(--bg-tertiary) !important;
+  border-top: 1px solid var(--border-navy) !important;
+}
+
+/* Card styling for Xanga mode. Excludes anything with a bg-accent(-orange)
+   class (buttons/links/CTAs that already carry their own background
+   intent, e.g. the Share button or "Back to Blog" link) - otherwise this
+   forces a card-style background/border/padding onto them and, worse,
+   !important-pins their background so hover:bg-accent can never actually
+   show. */
+html[data-theme="xanga"] body [class*="rounded-lg"]:not([class*="bg-accent"]):not([class*="bg-btn-"]),
+html[data-theme="xanga"] body [class*="card"]:not([class*="bg-accent"]):not([class*="bg-btn-"]),
+html[data-theme="xanga"] body article,
+html[data-theme="xanga"] body section {
+  background-color: var(--bg-secondary) !important;
+  border: 2px solid var(--border-navy) !important;
+  border-radius: 0 !important;
+  padding: 20px !important;
+  margin: 16px 0 !important;
+}
+
+html[data-theme="xanga"] body [class*="rounded-lg"]:hover,
+html[data-theme="xanga"] body [class*="card"]:hover {
+  border-color: var(--border) !important;
+  transition: border-color 0.2s ease;
+}
+
+/* Content blocks in the main column: same light treatment as the sidebar
+   tray modules - hairline muted border. Spacing follows each component's
+   own Tailwind padding/margin (same as light/dark) instead of a blanket
+   override, which used to pad accordion shells, link rows, badge tiles and
+   button pills that are deliberately tight in the modern themes. Only bare
+   article/section blocks (no padding of their own, but a border here) get
+   a little breathing room. The page-level box (.container > div) keeps its
+   stronger frame. Hover still lights the border up orange. */
+html[data-theme="xanga"] body .xanga-main-content :is([class*="rounded-lg"], [class*="card"]):not([class*="bg-accent"]):not([class*="bg-btn-"]) {
+  border: 1px solid var(--xanga-hairline) !important;
+  padding: revert-layer !important;
+  margin: revert-layer !important;
+}
+html[data-theme="xanga"] body .xanga-main-content :is(article, section) {
+  border: 1px solid var(--xanga-hairline) !important;
+  padding: 12px 14px !important;
+  margin: 8px 0 !important;
+}
+/* Small rounded-sm boxes in the main column (V2ME item cards, "+ Add"
+   buttons, progress bar track, hover tooltips): same hairline border as the
+   cards instead of Xanga's 2px orange, and the navy well color instead of
+   pure black for bg-bg-primary. Dashed borders stay dashed. */
+html[data-theme="xanga"] body .xanga-shell .xanga-main-content :is([class*="rounded-sm"], [class*="rounded-full"])[class*="border"]:not([class*="bg-btn-"]):not([class*="bg-accent"]):not([class*="border-accent"]) {
+  border-width: 1px !important;
+  border-color: var(--xanga-hairline) !important;
+}
+html[data-theme="xanga"] body .xanga-shell .xanga-main-content [class*="rounded-sm"][class*="border-dashed"] {
+  border-style: dashed !important;
+}
+html[data-theme="xanga"] body .xanga-shell .xanga-main-content [class*="rounded-sm"][class~="bg-bg-primary"] {
+  background-color: var(--bg-tertiary) !important;
+}
+
+/* Subtle (section-level) expand/collapse pair: muted hairline outline like
+   the other in-content controls; chevrons keep the bright orange accent. */
+html[data-theme="xanga"] body .xanga-shell .xanga-main-content [role="group"][aria-label="Expand or collapse"] > button:not([class*="bg-btn-"]) {
+  border: 1px solid var(--xanga-hairline) !important;
+}
+
+/* Home theme card switcher: muted outline on the unselected modes (the
+   selected one keeps its primary fill). */
+html[data-theme="xanga"] body .xanga-shell .xanga-main-content .theme-mode-group {
+  border: 1px solid var(--xanga-hairline) !important;
+}
+
+/* About page sticky "On this page" bar: hairline bottom rule only (Xanga's
+   blanket border rule would otherwise box it in 2px orange). */
+html[data-theme="xanga"] body .xanga-shell .about-jump-bar {
+  border-width: 0 0 1px 0 !important;
+  border-color: var(--xanga-hairline) !important;
+  background-color: rgba(26, 26, 46, 0.94) !important;
+}
+
+/* Divider lines inside content blocks (e.g. the footer rule on a project
+   card) match the hairline card borders instead of Xanga's 2px orange. */
+html[data-theme="xanga"] body .xanga-shell .xanga-main-content [class~="border-t"]:not([class*="rounded"]) {
+  border-width: 1px 0 0 0 !important;
+  border-color: var(--xanga-hairline) !important;
+}
+
+/* Only clickable cards (links) light up orange on hover. Containers -
+   accordion sections, expand/collapse pills - stay put when you hover the
+   buttons inside them; it read as too busy. */
+html[data-theme="xanga"] body .xanga-main-content a:is([class*="rounded-lg"], [class*="card"]):not([class*="bg-accent"]):not([class*="bg-btn-"]):hover {
+  border-color: var(--border) !important;
+}
+
+/* Hover backgrounds that are subtle in light/dark (bg-primary/bg-secondary)
+   are pure black / near-black in Xanga, so hovering an accordion header
+   flashed black behind the heading. Mirror dark mode instead: a slightly
+   darker navy, text color unchanged (only for elements with no resting bg
+   of their own). */
+html[data-theme="xanga"] body .xanga-main-content :is([class*="hover:bg-bg-primary"], [class*="hover:bg-bg-secondary"]):not([class*=" bg-bg-"]):not([class^="bg-bg-"]):hover {
+  background-color: var(--xanga-hover-bg) !important;
+}
+
+/* Section headings that use the accent (e.g. Learning: "Education",
+   "What I've Accomplished") read better in the light peach text color than
+   bright orange in Xanga - matches the Links/Hub section titles. Icons next
+   to them keep the bright orange accent. */
+html[data-theme="xanga"] body .xanga-shell .xanga-main-content :is(h2, h3, h4)[class~="text-accent"] {
+  color: var(--text-primary) !important;
+}
+
+/* Text colors for Xanga mode */
+html[data-theme="xanga"] body p,
+html[data-theme="xanga"] body span,
+html[data-theme="xanga"] body div {
+  color: var(--text-secondary);
+}
+
+html[data-theme="xanga"] body [class*="text-text-primary"] {
+  color: var(--text-primary) !important;
+}
+
+html[data-theme="xanga"] body [class*="text-text-secondary"] {
+  color: var(--text-secondary) !important;
+}
+
+/* [class*="text-accent"] is a substring match, so without the :not() guards
+   it would also catch "text-accent-hover" and "text-accent-orange" (both
+   contain "text-accent") and force them to var(--accent) too, instead of
+   their own distinct shade - the same class of bug fixed above for
+   a[class*="bg-accent"]. */
+html[data-theme="xanga"] body [class*="text-accent"]:not([class*="text-accent-hover"]):not([class*="text-accent-orange"]) {
+  color: var(--accent) !important;
+}
+
+html[data-theme="xanga"] body [class*="text-accent-hover"] {
+  color: var(--accent-hover) !important;
+}
+
+html[data-theme="xanga"] body [class*="text-accent-orange"] {
+  color: var(--accent-orange) !important;
+}
+
+/* Input and form elements */
+html[data-theme="xanga"] body input,
+html[data-theme="xanga"] body textarea,
+html[data-theme="xanga"] body select {
+  border: 2px solid var(--border) !important;
+  background-color: var(--bg-secondary) !important;
+  color: var(--text-primary) !important;
+  padding: 8px !important;
+  font-family: inherit !important;
+}
+
+html[data-theme="xanga"] body input:focus,
+html[data-theme="xanga"] body textarea:focus,
+html[data-theme="xanga"] body select:focus {
+  border-color: var(--accent-navy) !important;
+  outline: 2px solid var(--accent) !important;
+  outline-offset: 2px;
+}
+
+/* Scrollbar styling for Xanga mode */
+html[data-theme="xanga"] body ::-webkit-scrollbar {
+  width: 20px;
+}
+
+html[data-theme="xanga"] body ::-webkit-scrollbar-track {
+  background: var(--bg-secondary);
+  border: 2px solid var(--border);
+}
+
+html[data-theme="xanga"] body ::-webkit-scrollbar-thumb {
+  background: var(--accent);
+  border: 2px solid var(--border-navy);
+  border-radius: 0;
+}
+
+html[data-theme="xanga"] body ::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-light);
+}

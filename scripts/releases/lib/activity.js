@@ -3,7 +3,7 @@
 /** Weekly merge activity and the site's size at each release (routes, pages, posts, badges). */
 
 const { DAY, isoDate } = require('./time')
-const { git } = require('./git')
+const { git } = require('../../_shared/sh')
 
 /** Counts of routes, project pages, blog posts and badge images in the tree at `sha`. */
 function growthAt(sha) {

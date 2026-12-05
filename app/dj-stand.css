@@ -9,6 +9,8 @@
 */
 
 .dj-stand {
+  /* Lights buttons and their label: TrackPicker's h-8, so every control on the stand is one height. */
+  --dj-control-h: 32px;
   /* Brushed-metal finish: fine grain (an SVG noise tile), vertical brushing,
      a lit top edge and a cool steel base. */
   --dj-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -117,7 +119,7 @@ html[data-disco] [data-back-to-top] {
   flex: 1;
   height: 100%;
   border-radius: 2px;
-  background: linear-gradient(to top, #3ddc84 0 55%, #f5c542 55% 80%, var(--accent-orange, #fc7d0b) 80%);
+  background: linear-gradient(to top, #3ddc84 0 55%, #f5c542 55% 80%, var(--accent-orange) 80%);
   transform-origin: bottom;
   scale: 1 0.12;
   opacity: 0.85;
@@ -132,7 +134,7 @@ html[data-disco] [data-back-to-top] {
   margin: 0;
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--accent-orange, #fc7d0b);
+  color: var(--accent-orange);
 }
 
 .dj-hint:empty {
@@ -173,7 +175,7 @@ html[data-disco] [data-back-to-top] {
 }
 
 .dj-lights-label {
-  line-height: 28px;
+  line-height: var(--dj-control-h);
   font-family: var(--font-mono, ui-monospace, monospace);
   font-size: 0.65rem;
   font-weight: 700;
@@ -188,7 +190,7 @@ html[data-disco] [data-back-to-top] {
   white-space: nowrap;
   align-items: center;
   gap: 6px;
-  height: 28px;
+  height: var(--dj-control-h);
   padding: 0 8px;
   border: 1px solid hsl(0 0% 100% / 0.14);
   border-radius: 6px;
@@ -223,17 +225,18 @@ html[data-disco] [data-back-to-top] {
 
 .dj-light-button[aria-pressed="true"] .dj-light-led,
 .dj-light-button[data-on] .dj-light-led {
-  background: var(--accent-orange, #fc7d0b);
-  box-shadow: 0 0 6px var(--accent-orange, #fc7d0b);
+  background: var(--accent-orange);
+  box-shadow: 0 0 6px var(--accent-orange);
 }
 
 /* Hide text: the page fades away, leaving the stars, nebula, party
    lights, ball, header and stand. StarfieldEffects also makes the hidden
-   parts inert. */
-[data-page-content],
-body footer,
-[data-back-to-top] {
-  transition: opacity 0.6s ease;
+   parts inert. Back to top fades with its own transition (BackToTop.tsx). */
+@media (prefers-reduced-motion: no-preference) {
+  [data-page-content],
+  body footer {
+    transition: opacity 0.6s ease;
+  }
 }
 
 html[data-text-hidden] [data-page-content],
@@ -300,11 +303,7 @@ html[data-text-hidden] [data-back-to-top] {
   .dj-stand[data-leaving],
   .dj-stand[data-playing] .dj-spin,
   .dj-stand[data-playing] .dj-vu > span,
-  .dj-hint:empty {
-  display: none;
-}
-
-.dj-hint[data-show] {
+  .dj-hint[data-show] {
     animation: none;
   }
 

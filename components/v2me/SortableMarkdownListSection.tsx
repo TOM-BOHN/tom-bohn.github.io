@@ -1,8 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
-import { ExpandCollapseControls } from '@/components/ExpandCollapseControls'
-import { V2MeSection } from './V2MeSection'
+import { useRef, useState } from 'react'
 import {
   DndContext,
   closestCenter,
@@ -10,7 +8,9 @@ import {
   PointerSensor,
   useSensor,
   useSensors,
-  DragEndEvent,
+  type Announcements,
+  type DragEndEvent,
+  type UniqueIdentifier,
 } from '@dnd-kit/core'
 import {
   arrayMove,
@@ -20,31 +20,22 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import ReactMarkdown from 'react-markdown'
-import { FaEdit } from 'react-icons/fa'
-import { ToggleIcon } from '@/components/ui/icons'
+import { ExpandCollapseControls } from '@/components/ExpandCollapseControls'
+import { focusRingClass } from '@/components/ui/buttonStyles'
+import { useExpandedSet } from '@/lib/useExpandedSet'
+import { useExpandCollapseTokens, type ExpandCollapseTokens } from '@/lib/useExpandCollapseTokens'
+import { itemLabel, type V2MeListItem, type V2MeListSection } from '@/lib/v2meModel'
+import { MarkdownItemCard, itemIconButtonClass } from './MarkdownItemCard'
+import { V2MeSection } from './V2MeSection'
 
-export interface SortableMarkdownListItem {
-  id: string
-  title: string
-  description: string
-  completed?: boolean
-}
-
-export interface SortableMarkdownListSectionProps<T extends SortableMarkdownListItem> {
-  title: string
-  subtitle: string
-  items: T[]
+interface SortableMarkdownListSectionProps {
+  section: V2MeListSection
+  items: V2MeListItem[]
   isExpanded: boolean
   onToggle: () => void
-  onUpdate: (items: T[]) => void
-  itemNoun: string
-  idPrefix: string
-  showCompletedCheckbox?: boolean
-  /** When this number changes, expand all items. */
-  expandItemsToken?: number
-  /** When this number changes, collapse all items. */
-  collapseItemsToken?: number
+  onUpdate: (items: V2MeListItem[]) => void
+  /** Page-level expand/collapse all. */
+  itemTokens: ExpandCollapseTokens
 }
 
 function DragHandleIcon() {
@@ -55,245 +46,90 @@ function DragHandleIcon() {
   )
 }
 
-interface SortableItemProps<T extends SortableMarkdownListItem> {
-  item: T
-  itemNoun: string
+const withArticle = (noun: string) => `${/^[aeiou]/.test(noun) ? 'an' : 'a'} ${noun}`
+
+interface SortableItemProps {
+  item: V2MeListItem
+  noun: string
+  tracked: boolean
   isExpanded: boolean
-  showCompletedCheckbox: boolean
   onToggle: () => void
-  onUpdate: (updates: Partial<T>) => void
-  onToggleCompleted?: () => void
+  onExpand: () => void
+  onChange: (updates: Partial<V2MeListItem>) => void
   onRemove: () => void
-  initialEditMode?: boolean
-  onEditModeChange?: (editing: boolean) => void
+  startEditing: boolean
 }
 
-function SortableItem<T extends SortableMarkdownListItem>({
-  item,
-  itemNoun,
-  isExpanded,
-  showCompletedCheckbox,
-  onToggle,
-  onUpdate,
-  onToggleCompleted,
-  onRemove,
-  initialEditMode = false,
-  onEditModeChange,
-}: SortableItemProps<T>) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
-    id: item.id,
-  })
-  const [isEditing, setIsEditing] = useState(initialEditMode)
-  const [editTitle, setEditTitle] = useState(item.title)
-  const [editDescription, setEditDescription] = useState(item.description)
-
-  // Keep the edit fields in sync when the item changes from outside, and
-  // enter edit mode when the parent asks to (adjusted during render, not in
-  // an effect, to avoid an extra render pass).
-  const [syncedTitle, setSyncedTitle] = useState(item.title)
-  const [syncedDescription, setSyncedDescription] = useState(item.description)
-  if (item.title !== syncedTitle || item.description !== syncedDescription) {
-    setSyncedTitle(item.title)
-    setSyncedDescription(item.description)
-    setEditTitle(item.title)
-    setEditDescription(item.description)
-  }
-
-  const [prevInitialEditMode, setPrevInitialEditMode] = useState(initialEditMode)
-  if (initialEditMode !== prevInitialEditMode) {
-    setPrevInitialEditMode(initialEditMode)
-    if (initialEditMode) setIsEditing(true)
-  }
-
-  const style = {
-    transform: CSS.Transform.toString(transform),
-    transition,
-    opacity: isDragging ? 0.5 : 1,
-  }
-
-  const nounLower = itemNoun.toLowerCase()
-  const label = item.title || `Untitled ${nounLower}`
-  const completed = Boolean(item.completed)
-  const titleClass = completed ? 'line-through text-text-secondary' : 'text-text-primary'
-
-  const handleSave = () => {
-    onUpdate({ title: editTitle, description: editDescription } as Partial<T>)
-    setIsEditing(false)
-    onEditModeChange?.(false)
-  }
-
-  const handleCancel = () => {
-    setEditTitle(item.title)
-    setEditDescription(item.description)
-    setIsEditing(false)
-    onEditModeChange?.(false)
-  }
+/** An item card with a drag handle and, on tracked lists, a done checkbox. */
+function SortableItem({ item, noun, tracked, onChange, ...card }: SortableItemProps) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: item.id })
+  const label = itemLabel(item, noun)
+  const done = tracked && Boolean(item.completed)
 
   return (
-    <div ref={setNodeRef} style={style} className="border border-border/60 rounded-sm bg-bg-primary p-3 overflow-visible">
-      <div className="flex items-start gap-2">
-        <button
-          type="button"
-          {...attributes}
-          {...listeners}
-          aria-label={`Reorder “${label}”. Press space, then arrow keys to move it.`}
-          className="shrink-0 cursor-grab active:cursor-grabbing text-text-secondary hover:text-text-primary transition-colors p-1 rounded-sm"
-          suppressHydrationWarning
-        >
-          <DragHandleIcon />
-        </button>
-        {showCompletedCheckbox && (
-          <input
-            type="checkbox"
-            checked={completed}
-            onChange={onToggleCompleted}
-            aria-label={`Mark “${label}” done`}
-            className="mt-1 w-4 h-4 text-accent border-border rounded-sm focus:ring-accent shrink-0"
-          />
-        )}
-        {isExpanded ? (
-          <div className="flex-1 space-y-2 min-w-0">
-            {isEditing ? (
-              <>
-                <input
-                  type="text"
-                  value={editTitle}
-                  onChange={(e) => setEditTitle(e.target.value)}
-                  onClick={(e) => e.stopPropagation()}
-                  placeholder={`${itemNoun} title...`}
-                  aria-label={`${itemNoun} title`}
-                  className="w-full px-2 py-1 border border-border rounded-sm bg-bg-secondary text-text-primary placeholder-text-secondary/50 focus:outline-hidden focus:ring-2 focus:ring-accent focus:border-transparent text-sm font-medium"
-                />
-                <textarea
-                  value={editDescription}
-                  onChange={(e) => setEditDescription(e.target.value)}
-                  onClick={(e) => e.stopPropagation()}
-                  placeholder={`${itemNoun} description (Markdown supported)...`}
-                  aria-label={`${itemNoun} description (Markdown supported)`}
-                  className="w-full min-h-[120px] px-2 py-1 border border-border rounded-sm bg-bg-secondary text-text-primary placeholder-text-secondary/50 focus:outline-hidden focus:ring-2 focus:ring-accent focus:border-transparent resize-y text-sm font-mono"
-                />
-                <div className="flex items-center justify-between">
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      if (window.confirm(`Remove “${label}”? This can't be undone.`)) onRemove()
-                    }}
-                    className="text-xs text-red-500 hover:text-red-600"
-                  >
-                    Remove
-                  </button>
-                  <div className="flex gap-2">
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        handleCancel()
-                      }}
-                      className="text-xs text-text-secondary hover:text-text-primary px-2 py-1 border border-border rounded-sm"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        handleSave()
-                      }}
-                      className="text-xs text-accent hover:text-accent-hover px-2 py-1 border border-accent rounded-sm bg-accent/10"
-                    >
-                      Apply
-                    </button>
-                  </div>
-                </div>
-              </>
-            ) : (
-              <>
-                <div className="flex items-center justify-between">
-                  <h3 className={`text-sm font-medium ${showCompletedCheckbox ? titleClass : 'text-text-primary'}`}>
-                    {label}
-                  </h3>
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      setIsEditing(true)
-                    }}
-                    className="group relative text-accent hover:text-accent-hover p-1.5 rounded-sm transition-colors"
-                    title="Edit"
-                    aria-label={`Edit “${label}”`}
-                  >
-                    <FaEdit className="w-3.5 h-3.5" aria-hidden="true" />
-                  </button>
-                </div>
-                <div className="prose prose-sm max-w-none text-text-primary text-sm">
-                  <ReactMarkdown>{item.description || '*No description*'}</ReactMarkdown>
-                </div>
-                <div className="flex items-center justify-end">
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      onToggle()
-                    }}
-                    aria-expanded
-                    className="text-xs text-text-secondary hover:text-text-primary"
-                  >
-                    Collapse<span className="sr-only"> “{label}”</span>
-                  </button>
-                </div>
-              </>
-            )}
-          </div>
-        ) : (
-          <div className="flex items-center gap-2 flex-1">
-            <button type="button" onClick={onToggle} className="flex-1 text-left" aria-expanded={false}>
-              <div className="flex items-center gap-2">
-                <span className={`text-sm ${showCompletedCheckbox ? titleClass : 'text-text-primary'}`}>
-                  {label}
-                </span>
-                <ToggleIcon expanded={false} className="w-4 h-4 text-accent shrink-0" />
-              </div>
-            </button>
+    <div ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.5 : 1 }}>
+      <MarkdownItemCard
+        {...card}
+        item={item}
+        noun={noun}
+        done={done}
+        onSave={onChange}
+        leading={
+          <>
             <button
-              onClick={(e) => {
-                e.stopPropagation()
-                setIsEditing(true)
-                onToggle()
-              }}
-              className="group relative text-accent hover:text-accent-hover p-1.5 rounded-sm transition-colors shrink-0"
-              title="Edit"
-              aria-label={`Edit “${label}”`}
+              type="button"
+              {...attributes}
+              {...listeners}
+              aria-label={`Reorder “${label}”. Press space, then arrow keys to move it.`}
+              className={`${itemIconButtonClass} cursor-grab touch-none text-text-secondary hover:text-text-primary active:cursor-grabbing`}
+              suppressHydrationWarning
             >
-              <FaEdit className="w-3.5 h-3.5" aria-hidden="true" />
+              <DragHandleIcon />
             </button>
-          </div>
-        )}
-      </div>
+            {tracked && (
+              // The label is the 32px tap target around the 16px box.
+              <label className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center">
+                <input
+                  type="checkbox"
+                  checked={done}
+                  onChange={() => onChange({ completed: !done })}
+                  aria-label={`Mark “${label}” done`}
+                  className={`h-4 w-4 cursor-pointer accent-accent ${focusRingClass}`}
+                />
+              </label>
+            )}
+          </>
+        }
+      />
     </div>
   )
 }
 
-export function SortableMarkdownListSection<T extends SortableMarkdownListItem>({
-  title,
-  subtitle,
+/**
+ * One of the four list sections (values, methods, obstacles, measures):
+ * items that can be added, edited, removed, dragged into a new order and,
+ * on tracked lists, checked off.
+ */
+export function SortableMarkdownListSection({
+  section,
   items,
   isExpanded,
   onToggle,
   onUpdate,
-  itemNoun,
-  idPrefix,
-  showCompletedCheckbox = false,
-  expandItemsToken,
-  collapseItemsToken,
-}: SortableMarkdownListSectionProps<T>) {
+  itemTokens,
+}: SortableMarkdownListSectionProps) {
+  const { title, noun, tracked } = section
   const [localItems, setLocalItems] = useState(items)
-  const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set())
-  const [editingItems, setEditingItems] = useState<Set<string>>(new Set())
-  const prevExpandToken = useRef(expandItemsToken)
-  const prevCollapseToken = useRef(collapseItemsToken)
+  const [newItemId, setNewItemId] = useState<string | null>(null)
+  const addButtonRef = useRef<HTMLButtonElement>(null)
+  // Ids from the `items` prop, not localItems: an upload's "expand all" arrives
+  // in the same render as its new items, before localItems catches up.
+  const expanded = useExpandedSet(items.map((item) => item.id))
+  useExpandCollapseTokens(itemTokens, expanded.expandAll, expanded.collapseAll)
 
   const sensors = useSensors(
-    useSensor(PointerSensor),
-    useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
-    })
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   )
 
   // Reset the local (drag-reordered) list whenever the parent passes new items.
@@ -303,143 +139,109 @@ export function SortableMarkdownListSection<T extends SortableMarkdownListItem>(
     setLocalItems(items)
   }
 
-  useEffect(() => {
-    if (expandItemsToken !== undefined && expandItemsToken !== prevExpandToken.current) {
-      prevExpandToken.current = expandItemsToken
-      setExpandedItems(new Set(localItems.map((item) => item.id)))
-    }
-  }, [expandItemsToken, localItems])
-
-  useEffect(() => {
-    if (collapseItemsToken !== undefined && collapseItemsToken !== prevCollapseToken.current) {
-      prevCollapseToken.current = collapseItemsToken
-      setExpandedItems(new Set())
-    }
-  }, [collapseItemsToken])
-
-  const toggleItem = (id: string) => {
-    setExpandedItems((prev) => {
-      const next = new Set(prev)
-      if (next.has(id)) {
-        next.delete(id)
-      } else {
-        next.add(id)
-      }
-      return next
-    })
+  const commit = (next: V2MeListItem[]) => {
+    setLocalItems(next)
+    onUpdate(next)
   }
 
-  const handleDragEnd = (event: DragEndEvent) => {
-    const { active, over } = event
-
-    if (over && active.id !== over.id) {
-      const oldIndex = localItems.findIndex((item) => item.id === active.id)
-      const newIndex = localItems.findIndex((item) => item.id === over.id)
-      const reordered = arrayMove(localItems, oldIndex, newIndex)
-      setLocalItems(reordered)
-      onUpdate(reordered)
-    }
+  const titleOf = (id: UniqueIdentifier) => {
+    const item = localItems.find((entry) => entry.id === id)
+    return item ? itemLabel(item, noun) : ''
+  }
+  const positionOf = (id: UniqueIdentifier) =>
+    `position ${localItems.findIndex((item) => item.id === id) + 1} of ${localItems.length}`
+  const announcements: Announcements = {
+    onDragStart: ({ active }) => `Picked up “${titleOf(active.id)}”, ${positionOf(active.id)}.`,
+    onDragOver: ({ active, over }) => (over ? `“${titleOf(active.id)}” moved to ${positionOf(over.id)}.` : undefined),
+    onDragEnd: ({ active, over }) =>
+      over ? `“${titleOf(active.id)}” dropped at ${positionOf(over.id)}.` : `“${titleOf(active.id)}” dropped.`,
+    onDragCancel: ({ active }) => `Moving “${titleOf(active.id)}” was cancelled.`,
   }
 
-  const updateItem = (id: string, updates: Partial<T>) => {
-    const updated = localItems.map((item) => (item.id === id ? { ...item, ...updates } : item))
-    setLocalItems(updated)
-    onUpdate(updated)
+  const handleDragEnd = ({ active, over }: DragEndEvent) => {
+    if (!over || active.id === over.id) return
+    const from = localItems.findIndex((item) => item.id === active.id)
+    const to = localItems.findIndex((item) => item.id === over.id)
+    commit(arrayMove(localItems, from, to))
   }
 
-  const toggleCompleted = (id: string) => {
-    const item = localItems.find((i) => i.id === id)
-    if (item) {
-      updateItem(id, { completed: !item.completed } as Partial<T>)
-    }
-  }
+  const updateItem = (id: string, updates: Partial<V2MeListItem>) =>
+    commit(localItems.map((item) => (item.id === id ? { ...item, ...updates } : item)))
 
   const addItem = () => {
-    const newItem = {
-      id: `${idPrefix}-${Date.now()}`,
-      title: `New ${itemNoun.toLowerCase()}`,
+    const item: V2MeListItem = {
+      id: `${noun}-${Date.now()}`,
+      title: `New ${noun}`,
       description: '',
-      ...(showCompletedCheckbox ? { completed: false } : {}),
-    } as T
-    const updated = [...localItems, newItem]
-    setLocalItems(updated)
-    onUpdate(updated)
-    setExpandedItems((prev) => new Set(prev).add(newItem.id))
-    setEditingItems((prev) => new Set(prev).add(newItem.id))
+      ...(tracked ? { completed: false } : {}),
+    }
+    commit([...localItems, item])
+    expanded.expand(item.id)
+    setNewItemId(item.id)
   }
 
   const removeItem = (id: string) => {
-    const updated = localItems.filter((item) => item.id !== id)
-    setLocalItems(updated)
-    onUpdate(updated)
-    setExpandedItems((prev) => {
-      const next = new Set(prev)
-      next.delete(id)
-      return next
-    })
+    commit(localItems.filter((item) => item.id !== id))
+    addButtonRef.current?.focus()
   }
 
   const completedCount = localItems.filter((item) => item.completed).length
-  const totalCount = localItems.length
 
   return (
     <V2MeSection
       title={title}
-      subtitle={subtitle}
-      progress={showCompletedCheckbox && totalCount > 0 ? `${completedCount}/${totalCount}` : undefined}
+      subtitle={section.subtitle}
+      progress={tracked && localItems.length > 0 ? `${completedCount}/${localItems.length}` : undefined}
       isExpanded={isExpanded}
       onToggle={onToggle}
       actions={
         localItems.length > 0 && (
           <ExpandCollapseControls
             variant="subtle"
-            onExpandAll={() => setExpandedItems(new Set(localItems.map((item) => item.id)))}
-            onCollapseAll={() => setExpandedItems(new Set())}
+            onExpandAll={expanded.expandAll}
+            onCollapseAll={expanded.collapseAll}
             expandLabel={`Expand all ${title.toLowerCase()}`}
             collapseLabel={`Collapse all ${title.toLowerCase()}`}
           />
         )
       }
     >
-      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-        <SortableContext items={localItems.map((item) => item.id)} strategy={verticalListSortingStrategy}>
-          <div className="space-y-2">
-            {localItems.map((item) => {
-              const isItemExpanded = expandedItems.has(item.id)
-              const shouldEdit = editingItems.has(item.id)
-              return (
+      {localItems.length === 0 ? (
+        <p className="text-sm text-text-secondary">No {title.toLowerCase()} yet.</p>
+      ) : (
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragEnd={handleDragEnd}
+          accessibility={{ announcements }}
+        >
+          <SortableContext items={localItems.map((item) => item.id)} strategy={verticalListSortingStrategy}>
+            <div className="space-y-2">
+              {localItems.map((item) => (
                 <SortableItem
                   key={item.id}
                   item={item}
-                  itemNoun={itemNoun}
-                  isExpanded={isItemExpanded}
-                  showCompletedCheckbox={showCompletedCheckbox}
-                  onToggle={() => toggleItem(item.id)}
-                  onUpdate={(updates) => updateItem(item.id, updates)}
-                  onToggleCompleted={showCompletedCheckbox ? () => toggleCompleted(item.id) : undefined}
+                  noun={noun}
+                  tracked={tracked}
+                  isExpanded={expanded.isExpanded(item.id)}
+                  onToggle={() => expanded.toggle(item.id)}
+                  onExpand={() => expanded.expand(item.id)}
+                  onChange={(updates) => updateItem(item.id, updates)}
                   onRemove={() => removeItem(item.id)}
-                  initialEditMode={shouldEdit}
-                  onEditModeChange={(editing) => {
-                    if (!editing) {
-                      setEditingItems((prev) => {
-                        const next = new Set(prev)
-                        next.delete(item.id)
-                        return next
-                      })
-                    }
-                  }}
+                  startEditing={item.id === newItemId}
                 />
-              )
-            })}
-          </div>
-        </SortableContext>
-      </DndContext>
+              ))}
+            </div>
+          </SortableContext>
+        </DndContext>
+      )}
       <button
+        ref={addButtonRef}
         type="button"
         onClick={addItem}
-        className="w-full mt-2 px-3 py-2 border border-dashed border-border rounded-sm bg-bg-primary hover:bg-bg-secondary text-text-secondary hover:text-text-primary transition-colors text-sm"
+        className={`w-full mt-2 min-h-8 px-3 py-2 border border-dashed border-border rounded-sm bg-bg-primary hover:bg-bg-secondary text-text-secondary hover:text-text-primary transition-colors text-sm ${focusRingClass}`}
       >
-        + Add {itemNoun}
+        <span aria-hidden="true">+ </span>Add {withArticle(noun)}
       </button>
     </V2MeSection>
   )

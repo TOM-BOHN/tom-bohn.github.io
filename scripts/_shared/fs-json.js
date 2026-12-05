@@ -41,24 +41,10 @@ function readYaml(filePath, fallback = null) {
   return matter.engines.yaml.parse(fs.readFileSync(filePath, 'utf8')) || fallback
 }
 
-/**
- * @param {string} filePath
- * @param {*} data
- * @param {{ pretty?: boolean }} [options]
- */
-function writeJson(filePath, data, options = {}) {
-  const pretty = options.pretty !== false
-  const dir = path.dirname(filePath)
-  if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir, { recursive: true })
-  }
-  fs.writeFileSync(filePath, pretty ? JSON.stringify(data, null, 2) + '\n' : JSON.stringify(data))
+/** Pretty JSON with a trailing newline, creating the folder if needed. */
+function writeJson(filePath, data) {
+  fs.mkdirSync(path.dirname(filePath), { recursive: true })
+  fs.writeFileSync(filePath, JSON.stringify(data, null, 2) + '\n')
 }
 
-module.exports = {
-  workspaceRoot,
-  fromRoot,
-  readJson,
-  readYaml,
-  writeJson,
-}
+module.exports = { fromRoot, readJson, readYaml, writeJson }

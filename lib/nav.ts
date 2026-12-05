@@ -3,16 +3,24 @@
  * footer's page list. Grouped into sections: core pages | open reference
  * pages | VIP + Beta pages.
  */
-export type NavItem = { href: string; label: string }
+export type NavItem = {
+  href: string
+  label: string
+  /** One-line description (lowercase, no period), where Home and About list the page. */
+  blurb?: string
+}
 
 export type NavSection = {
   id: string
-  /** Shown as a divider label in the mobile menu and the footer (desktop uses a bar). */
+  /** Shown as a divider label in the mobile menu (desktop uses a bar; the footer lists every page in one row). */
   label?: string
   /** VIP sections show a lock + "VIP" hover badge (VIP + Beta program). */
   vip?: boolean
   items: NavItem[]
 }
+
+/** Tooltip on VIP + Beta links (desktop bar and mobile menu). */
+export const VIP_TITLE = 'VIP + Beta content'
 
 export const NAV_SECTIONS: NavSection[] = [
   {
@@ -28,9 +36,9 @@ export const NAV_SECTIONS: NavSection[] = [
     id: 'explore',
     label: 'Explore',
     items: [
-      { href: '/hub/', label: 'Hub' },
-      { href: '/links/', label: 'Links' },
-      { href: '/certifications/', label: 'Learning' },
+      { href: '/hub/', label: 'Hub', blurb: 'every profile and credential in one place' },
+      { href: '/links/', label: 'Links', blurb: 'the tools and docs I use, grouped by workflow' },
+      { href: '/certifications/', label: 'Learning', blurb: 'degrees, certifications, and yearly learning goals' },
     ],
   },
   {
@@ -38,11 +46,25 @@ export const NAV_SECTIONS: NavSection[] = [
     label: 'VIP',
     vip: true,
     items: [
-      { href: '/v2me/', label: 'V2ME' },
-      { href: '/projects/', label: 'Projects' },
+      {
+        href: '/v2me/',
+        label: 'V2ME',
+        blurb: 'an interactive planner for my yearly V2MOM (Vision, Values, Methods, Obstacles, Measures)',
+      },
+      {
+        href: '/projects/',
+        label: 'Projects',
+        blurb:
+          "case studies of products I've led, each covering the problem, how it works, my role, and the public sources behind it",
+      },
     ],
   },
 ]
+
+/** The pages of one nav section: `explore` (open reference pages) or `vip` (VIP + Beta). */
+export function navItems(id: 'explore' | 'vip'): NavItem[] {
+  return NAV_SECTIONS.find((section) => section.id === id)?.items ?? []
+}
 
 /**
  * Pages linked from the footer only (not the header): reference pages a

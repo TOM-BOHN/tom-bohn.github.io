@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { eyebrowClass } from '@/components/ui/textStyles'
 
 /*
   "How the site ships": three process flows drawn as wrapping lists of steps
@@ -49,7 +50,7 @@ function Flow({ label, steps }: { label?: string; steps: Step[] }) {
   const tall = steps.some((step) => step.detail)
   return (
     <div>
-      {label && <p className="mb-1.5 font-mono text-[0.7rem] uppercase tracking-widest text-text-secondary">{label}</p>}
+      {label && <p className={`mb-1.5 ${eyebrowClass} text-text-secondary`}>{label}</p>}
       <ol className="flex flex-wrap items-center gap-y-2">
         {steps.map((step, i) => (
           <li key={step.label} className="inline-flex items-center">

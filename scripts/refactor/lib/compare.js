@@ -4,10 +4,10 @@
 
 const fs = require('fs')
 const path = require('path')
-const { execFileSync } = require('child_process')
+const { sh } = require('../../_shared/sh')
 const { VIEWPORTS } = require('../../_shared/capture')
 const { changedShare } = require('../../_shared/pixel-diff')
-const { THEMES, routeKey } = require('./snapshot')
+const { THEMES, shotFile } = require('./snapshot')
 
 /** Lines of unified diff shown per changed file. */
 const DIFF_LINES = 24
@@ -15,7 +15,7 @@ const DIFF_LINES = 24
 /** A short unified diff of two text files (git's diff, no repository needed); '' when equal. */
 function textDiff(a, b) {
   try {
-    execFileSync('git', ['diff', '--no-index', '--no-color', '--unified=1', a, b], { encoding: 'utf8' })
+    sh('git', ['diff', '--no-index', '--no-color', '--unified=1', a, b])
     return ''
   } catch (error) {
     if (error.status !== 1) throw error
@@ -52,10 +52,8 @@ async function compareSnapshots(before, after, { tolerance }) {
   for (const route of [...routesAfter].filter((r) => routesBefore.has(r))) {
     const shares = {}
     for (const theme of THEMES)
-      for (const { width } of VIEWPORTS) {
-        const file = (dir) => path.join(dir, 'shots', routeKey(route), `${theme}-${width}.png`)
-        shares[`${theme}-${width}`] = await changedShare(file(before.dir), file(after.dir))
-      }
+      for (const { width } of VIEWPORTS)
+        shares[`${theme}-${width}`] = await changedShare(shotFile(before.dir, route, theme, width), shotFile(after.dir, route, theme, width))
     if (Object.values(shares).some((s) => s > tolerance)) pixels.push({ route, shares })
   }
   return { added, removed, markup, pixels }

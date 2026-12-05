@@ -2,3 +2,11 @@
 export function plural(count: number, word: string, pluralWord = `${word}s`): string {
   return `${count} ${count === 1 ? word : pluralWord}`
 }
+
+const MARKUP_ESCAPES: Record<string, string> = { '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }
+
+/** Escape text for HTML or XML, in element text or a quoted attribute. */
+export const escapeMarkup = (value: string) => value.replace(/[<>&'"]/g, (char) => MARKUP_ESCAPES[char])
+
+/** Screen-reader hint for links that open a new tab (rendered by `NewTabHint` and in generated HTML). */
+export const NEW_TAB_LABEL = ' (opens in a new tab)'

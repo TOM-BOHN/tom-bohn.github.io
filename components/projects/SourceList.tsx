@@ -1,58 +1,78 @@
-import type { ProjectLink } from '@/lib/projectPages'
+import type { ProjectLink } from '@/lib/projectModel'
 import { publisherOf, waybackDate } from '@/lib/sources'
-import { ArchiveIcon, ExternalIcon, NewTabHint } from '@/components/ui/icons'
+import { secondaryButtonSmClass } from '@/components/ui/buttonStyles'
+import { DetailSection } from '@/components/ui/DetailPage'
+import { ArchiveIcon, ExternalIcon } from '@/components/ui/icons'
+import { SmartLink } from '@/components/ui/SmartLink'
+import { eyebrowClass } from '@/components/ui/textStyles'
+
+/*
+ * Laid out by the list's own width (a container query), so Xanga's narrower
+ * boxes and its sidebar get the same treatment as a phone. Source buttons
+ * share fixed widths so every row's buttons line up. Under 36rem they stack
+ * in one column (still on the right), so the title keeps its room; under
+ * 20rem that column moves under the title.
+ */
+const sourceButtonClass = `${secondaryButtonSmClass} justify-center @max-xl:w-full`
+const originalWidth = 'w-34'
+const archiveWidth = 'w-47'
+/** The stacked column is as wide as the archive button (Tailwind needs `w-47` written out, not built from archiveWidth). */
+const actionsClass = 'flex max-w-full flex-wrap gap-2 @xs:justify-end @max-xl:w-47 @max-xl:flex-col'
 
 /** A project page's Sources: each link with its publisher, the original, and an archived copy. */
 export function SourceList({ links }: { links: ProjectLink[] }) {
   if (links.length === 0) return null
   return (
-    <section className="mt-14" aria-labelledby="sources-heading">
-      <h2 id="sources-heading" className="text-2xl font-semibold text-text-primary mb-1 scroll-mt-24">
-        Sources
-      </h2>
-      <p className="text-sm text-text-secondary mb-5">
-        The public material this page is based on.
-        {links.some((link) => link.archived) &&
-          ' Sources with an Archived button also have a saved copy on the Internet Archive, in case the original changes or disappears.'}
-      </p>
-      <ol className="source-list">
+    <DetailSection
+      id="sources-heading"
+      title="Sources"
+      intro={
+        <>
+          The public material this page is based on.
+          {links.some((link) => link.archived) &&
+            ' Sources with an Archived button also have a saved copy on the Internet Archive, in case the original changes or disappears.'}
+        </>
+      }
+    >
+      <ol className="@container border-t border-border">
         {links.map((link) => {
           const archivedOn = waybackDate(link.archived)
           return (
-            <li key={link.url} className="source-item">
+            <li
+              key={link.url}
+              className="grid @xs:grid-cols-[minmax(0,1fr)_auto] items-center gap-x-5 gap-y-3 border-b border-border py-3.5"
+            >
               <div className="min-w-0">
-                <p className="source-publisher">{publisherOf(link.url)}</p>
-                <p className="source-title">{link.label}</p>
+                <p className={`${eyebrowClass} text-accent-orange-text`}>{publisherOf(link.url)}</p>
+                <p className="mt-0.5 font-semibold leading-snug text-text-primary">{link.label}</p>
               </div>
-              <div className="source-actions">
+              <div className={actionsClass}>
                 {link.offline ? (
-                  <span className="source-btn source-btn-disabled">Original offline</span>
+                  <span className={`${sourceButtonClass} ${originalWidth} pointer-events-none line-through opacity-60`}>
+                    Original offline
+                  </span>
                 ) : (
-                  <a href={link.url} target="_blank" rel="noopener noreferrer" className="source-btn">
+                  <SmartLink href={link.url} className={`${sourceButtonClass} ${originalWidth}`}>
                     Read original<span className="sr-only">: {link.label}</span>
                     <ExternalIcon />
-                    <NewTabHint />
-                  </a>
+                  </SmartLink>
                 )}
                 {link.archived && (
-                  <a
+                  <SmartLink
                     href={link.archived}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="source-btn source-btn-archive"
+                    className={`${sourceButtonClass} ${archiveWidth}`}
                     title="Saved copy on the Internet Archive (web.archive.org)"
                   >
                     <ArchiveIcon />
                     {archivedOn ? `Archived ${archivedOn}` : 'Archived copy'}
                     <span className="sr-only"> of {link.label} on the Internet Archive</span>
-                    <NewTabHint />
-                  </a>
+                  </SmartLink>
                 )}
               </div>
             </li>
           )
         })}
       </ol>
-    </section>
+    </DetailSection>
   )
 }

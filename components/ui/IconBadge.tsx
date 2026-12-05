@@ -32,28 +32,26 @@ export function IconBadge({
   )
 }
 
-/** Icon badge + card title on one row. */
+/** Icon badge + card title on one row. Every card title uses the default size, so cards match across pages. */
 export function IconHeading({
   icon,
   tone,
   size,
   children,
   as: Heading = 'h3',
-  className = 'text-xl font-bold text-text-primary',
 }: {
   icon: ReactNode
   tone?: keyof typeof TONES
   size?: keyof typeof SIZES
   children: ReactNode
   as?: 'h2' | 'h3'
-  className?: string
 }) {
   return (
     <div className="flex items-center gap-4 mb-4">
       <IconBadge tone={tone} size={size}>
         {icon}
       </IconBadge>
-      <Heading className={className}>{children}</Heading>
+      <Heading className="text-xl font-bold text-text-primary">{children}</Heading>
     </div>
   )
 }

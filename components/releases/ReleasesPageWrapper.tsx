@@ -1,17 +1,20 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { areaLabels, tierRank, type Release, type ReleasesData, type ReleaseTier } from '@/lib/releaseModel'
+import { useEffect, useMemo, useRef } from 'react'
+import { RELEASE_GROWTH_LABEL, areaLabels, tierRank, type Release, type ReleasesData, type ReleaseTier } from '@/lib/releaseModel'
 import { matchesSearch, useKeywordCounts, useListFilter } from '@/lib/useListFilter'
-import { replaceUrlParam, useUrlParam } from '@/lib/useUrlParam'
+import { useUrlState } from '@/lib/useUrlParam'
+import { scrollBehavior } from '@/lib/usePrefersReducedMotion'
 import { ListFilter } from '@/components/ui/ListFilter'
 import { EmptyState } from '@/components/ui/EmptyState'
+import { NoMatches } from '@/components/ui/NoMatches'
 import { PageShell } from '@/components/PageShell'
 import { PageHeader } from '@/components/PageHeader'
 import { ActivityStrip } from './ActivityStrip'
-import { GrowthChart, InvestmentImpactChart } from './ReleaseCharts'
+import { GrowthChart } from './GrowthChart'
+import { InvestmentImpactChart } from './InvestmentImpactChart'
 import { PipelineDiagrams } from './PipelineDiagrams'
-import { AboutJumpBar } from '@/components/about/AboutJumpBar'
+import { JumpBar } from '@/components/ui/JumpBar'
 import { JUMP_BAR_SCROLL_MT } from '@/components/ui/scrollOffsets'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
@@ -32,17 +35,10 @@ const SHOWS: { id: Show; label: string; min: ReleaseTier }[] = [
   { id: 'all', label: 'Everything', min: 'upkeep' },
 ]
 
-/** Significance level, kept in ?show= (default: notable, which tells the whole story without upkeep). */
-function useShow() {
-  const urlShow = useUrlParam('show')
-  const [picked, setPicked] = useState<Show | null>(null)
-  const show: Show = picked ?? (SHOWS.some((s) => s.id === urlShow) ? (urlShow as Show) : 'notable')
-  const setShow = (next: Show) => {
-    setPicked(next)
-    replaceUrlParam('show', next === 'notable' ? null : next)
-  }
-  return { show, setShow }
-}
+const SHOW_IDS = SHOWS.map((s) => s.id)
+
+/** Growth counts shown as stats (badges belong to the Hub). */
+const LATEST_STATS = ['routes', 'projects', 'posts'] as const
 
 function Stat({ value, label }: { value: string | number; label: string }) {
   return (
@@ -56,7 +52,8 @@ function Stat({ value, label }: { value: string | number; label: string }) {
 
 export function ReleasesPageWrapper({ data }: { data: ReleasesData }) {
   const { releases, activity, eras, totals } = data
-  const { show, setShow } = useShow()
+  // Significance level, in ?show= (default: notable, which tells the whole story without upkeep).
+  const [show, setShow] = useUrlState('show', SHOW_IDS, 'notable')
   const minRank = tierRank(SHOWS.find((s) => s.id === show)!.min)
 
   const shownByTier = useMemo(
@@ -91,7 +88,7 @@ export function ReleasesPageWrapper({ data }: { data: ReleasesData }) {
   // view first, then scrolls once the release has rendered.
   const pending = useRef<string | null>(null)
   const scrollTo = (id: string) =>
-    document.getElementById(releaseAnchor(id))?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    document.getElementById(releaseAnchor(id))?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })
   useEffect(() => {
     if (pending.current && document.getElementById(releaseAnchor(pending.current))) {
       scrollTo(pending.current)
@@ -124,7 +121,7 @@ export function ReleasesPageWrapper({ data }: { data: ReleasesData }) {
         <EmptyState title="No releases yet." />
       ) : (
         <>
-          <AboutJumpBar items={OUTLINE} />
+          <JumpBar items={OUTLINE} />
 
           <section id="releases" aria-labelledby="releases-heading" className={JUMP_BAR_SCROLL_MT}>
             <SectionHeading id="releases-heading" className="mb-6">
@@ -134,24 +131,15 @@ export function ReleasesPageWrapper({ data }: { data: ReleasesData }) {
             <ActivityStrip activity={activity} eras={eras} releases={releases} onPick={jumpTo} />
             <ListFilter
               noun="releases"
+              filter={filter}
               examples={['xanga', 'timeline']}
               keywordNoun="areas"
-              query={filter.query}
-              onQueryChange={filter.setQuery}
               keywords={keywords}
-              keyword={filter.keyword}
-              onKeyword={filter.toggleKeyword}
-              active={filter.active}
-              onClear={filter.clear}
               status={status}
               controls={<SegmentedControl options={SHOWS} value={show} onChange={setShow} ariaLabel="Significance" className="shrink-0" />}
             />
             {visible.length === 0 ? (
-              <EmptyState title="No releases match.">
-                <button type="button" onClick={filter.clear} className="text-link hover:text-link-hover font-semibold">
-                  Clear the filter
-                </button>
-              </EmptyState>
+              <NoMatches noun="releases" onClear={filter.clear} />
             ) : (
               <ReleaseTimeline items={visible} eras={eras} onArea={filter.toggleKeyword} activeArea={filter.keyword} />
             )}
@@ -168,9 +156,9 @@ export function ReleasesPageWrapper({ data }: { data: ReleasesData }) {
                 <Stat value={totals.prs} label="Pull requests" />
                 <Stat value={totals.releases} label="Releases" />
                 <Stat value={activeMonths} label="Months active" />
-                <Stat value={latest.growth.routes} label="Pages" />
-                <Stat value={latest.growth.projects} label="Project pages" />
-                <Stat value={latest.growth.posts} label="Blog posts" />
+                {LATEST_STATS.map((key) => (
+                  <Stat key={key} value={latest.growth[key]} label={RELEASE_GROWTH_LABEL[key]} />
+                ))}
               </dl>
             </div>
             <div className="@container">
