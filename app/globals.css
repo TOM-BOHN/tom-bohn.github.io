@@ -5,6 +5,8 @@
 @import './dj-stand.css';
 @import './party-lights.css';
 @import './aliens.css';
+@import './xanga.css';
+@import './prose.css';
 
 /*
   Theme colors are plain CSS custom properties (e.g. `var(--accent)`) whose
@@ -22,6 +24,10 @@
   --color-accent-hover: var(--accent-hover);
   --color-accent-orange: var(--accent-orange);
   --color-accent-orange-hover: var(--accent-orange-hover);
+  /* Orange for text: --accent-orange is a fill color and too light to read
+     as text on light backgrounds (2.6:1). Text uses this one. */
+  --color-accent-orange-text: var(--accent-orange-text);
+  --color-danger: var(--danger);
   --color-on-accent: var(--on-accent);
   --color-on-accent-orange: var(--on-accent-orange);
   /* Same "one hue per theme" tokens .gradient-btn uses (blue in light,
@@ -45,9 +51,10 @@
 }
 
 /*
-  v4 Preflight / cascade compatibility (visual no-op with v3):
+  v4 Preflight / cascade compatibility:
 
-  1) Border color default is now currentcolor (was gray-200).
+  1) Border color default is now currentcolor (was gray-200); we use the
+     theme's --border so a bare `border` matches every theme.
   2) Buttons use cursor: default (was pointer).
   3) Our legacy universal margin/padding reset MUST live in @layer base.
      In v4, unlayered CSS beats @layer utilities, so an unlayered
@@ -60,7 +67,7 @@
   ::before,
   ::backdrop,
   ::file-selector-button {
-    border-color: var(--color-gray-200, currentcolor);
+    border-color: var(--border);
   }
 
   *,
@@ -88,6 +95,8 @@
   --accent-hover: #0d5a88; /* Darker blue for hover */
   --accent-orange: #fc7d0b; /* Bright Orange */
   --accent-orange-hover: #c85200; /* Dark Orange/Brown for hover */
+  --accent-orange-text: #b04800; /* 5.6:1 on white */
+  --danger: #c62828; /* destructive actions, 5.6:1 on white */
   /* Text/icon color to use ON TOP OF an --accent or --accent-orange
      background. --accent is dark enough here for white to read clearly;
      dark and Xanga themes use a lighter --accent, so they need dark text
@@ -106,26 +115,24 @@
   --btn-primary-from: var(--accent);
   --btn-primary-to: var(--accent-hover);
   --btn-primary-text: var(--on-accent);
-  --btn-primary-shadow-rgb: 17, 112, 170;
   --btn-secondary-bg: var(--bg-secondary);
   --btn-secondary-text: var(--text-primary);
   --btn-secondary-border: var(--border);
   --btn-secondary-hover-bg: var(--accent);
   --btn-secondary-hover-text: var(--on-accent);
   --border: #c8d0d9; /* Very Light Gray from palette */
-  --link: #1170aa; /* Dark Blue for links */
-  --link-hover: #fc7d0b; /* Bright Orange for link hover */
+  --link: var(--accent);
+  --link-hover: var(--accent-orange-text);
   /* Chart series (Release Notes charts). Validated with the dataviz palette
      checks: CVD-separated, inside each mode's lightness band. */
   --chart-1: #fc7d0b;
   --chart-2: #1170aa;
-  
-  /* Additional palette colors available */
-  --tableau-blue-light: #5fa2ce; /* Medium Blue */
-  --tableau-blue-pale: #a3cce9; /* Very Light Blue */
-  --tableau-gray-light: #a3acb9; /* Light Gray */
-  --tableau-gray-medium: #7b848f; /* Medium Dark Gray */
-  --tableau-peach: #ffbc79; /* Light Peach */
+  /* .glass-card surface */
+  --glass-bg: rgba(255, 255, 255, 0.95);
+  --glass-border: var(--border);
+  --glass-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  --glass-hover-border: var(--accent);
+  --glass-hover-shadow: 0 16px 48px rgba(17, 112, 170, 0.12);
 }
 
 [data-theme="dark"] {
@@ -133,11 +140,14 @@
   --bg-primary: #0b1220;
   --bg-secondary: #111a2e;
   --text-primary: #e5e7eb;
-  --text-secondary: #a3acb9; /* Light Gray from palette */
+  --text-secondary: #a8b4c4;
   --accent: #5fa2ce; /* Medium Blue - lighter for dark theme */
-  --accent-hover: #1170aa; /* Dark Blue */
+  /* Hovers lighten on a dark background; also used as text (8+:1). */
+  --accent-hover: #a3cce9; /* Very Light Blue */
   --accent-orange: #fc7d0b; /* Bright Orange */
   --accent-orange-hover: #ffbc79; /* Light Peach for hover */
+  --accent-orange-text: var(--accent-orange);
+  --danger: #f87171;
   /* --accent is a light medium-blue here, so white text on it fails
      contrast - use dark text instead. */
   --on-accent: #0b1220;
@@ -147,19 +157,16 @@
   --btn-primary-from: var(--accent-orange);
   --btn-primary-to: var(--accent-orange-hover);
   --btn-primary-text: var(--on-accent-orange);
-  --btn-primary-shadow-rgb: 252, 125, 11;
   --border: #57606c; /* Dark Gray from palette */
-  --link: #5fa2ce; /* Medium Blue for links */
-  --link-hover: #fc7d0b; /* Bright Orange for link hover */
+  --link: var(--accent);
+  --link-hover: var(--accent-orange-text);
   --chart-1: #e8730c;
   --chart-2: #3d9be9;
-  
-  /* Additional palette colors available */
-  --tableau-blue-light: #a3cce9; /* Very Light Blue - lighter for dark theme */
-  --tableau-blue-pale: #5fa2ce; /* Medium Blue */
-  --tableau-gray-light: #7b848f; /* Medium Dark Gray */
-  --tableau-gray-medium: #a3acb9; /* Light Gray */
-  --tableau-peach: #ffbc79; /* Light Peach */
+  --glass-bg: rgba(17, 26, 46, 0.8);
+  --glass-border: rgba(95, 162, 206, 0.15);
+  --glass-shadow: none;
+  --glass-hover-border: var(--accent-orange);
+  --glass-hover-shadow: 0 16px 48px rgba(252, 125, 11, 0.25);
 }
 
 [data-theme="xanga"] {
@@ -171,6 +178,10 @@
   --text-secondary: #5fa2ce; /* Tableau Medium Blue */
   --accent: #fc7d0b; /* Tableau Bright Orange */
   --accent-hover: #ffbc79; /* Tableau Light Peach */
+  --accent-orange: #fc7d0b;
+  --accent-orange-hover: #c85200;
+  --accent-orange-text: var(--accent-orange);
+  --danger: #f87171;
   --accent-light: #ffbc79; /* Tableau Light Peach */
   --accent-navy: #1170aa; /* Tableau Dark Blue */
   --accent-navy-light: #5fa2ce; /* Tableau Medium Blue */
@@ -183,7 +194,6 @@
   --btn-primary-from: var(--accent);
   --btn-primary-to: var(--accent-hover);
   --btn-primary-text: var(--on-accent-orange);
-  --btn-primary-shadow-rgb: 252, 125, 11;
   /* Secondary buttons are solid blue in Xanga - the theme's second color -
      so they read as buttons next to the orange primary instead of as
      orange-outlined boxes. */
@@ -198,6 +208,17 @@
   --link-hover: #ffbc79; /* Tableau Light Peach */
   --chart-1: #e8730c;
   --chart-2: #3d9be9;
+  /* Muted hairline borders and hover well for content inside the shell
+     (app/xanga.css). */
+  --xanga-hairline: rgba(95, 162, 206, 0.35);
+  --xanga-hairline-hover: rgba(95, 162, 206, 0.6);
+  --xanga-hover-bg: #121a2c;
+  /* .glass-card: app/xanga.css restyles cards; these keep the base look. */
+  --glass-bg: rgba(255, 255, 255, 0.03);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-shadow: none;
+  --glass-hover-border: var(--glass-border);
+  --glass-hover-shadow: 0 16px 48px rgba(252, 125, 11, 0.18);
 }
 
 body {
@@ -206,9 +227,6 @@ body {
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-/* Modern Theme Styles */
-/* Inter font is applied via inter.className in layout.tsx */
-/* System fonts are used as fallback if Inter fails to load */
 html[data-theme="light"] body,
 html[data-theme="dark"] body {
   /* Open Sans font is set by Next.js font optimization via className */
@@ -219,556 +237,13 @@ html[data-theme="dark"] body {
   line-height: 1.6;
 }
 
-/* Xanga Theme Styles */
-html[data-theme="xanga"] body {
-  font-family: 'Comic Sans MS', 'Trebuchet MS', 'Arial Rounded MT Bold', Arial, sans-serif;
-  font-size: 0.9em;
-  background-color: var(--bg-primary);
-  background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3Cpattern id='stars' x='0' y='0' width='20' height='20' patternUnits='userSpaceOnUse'%3E%3Ccircle cx='10' cy='10' r='1' fill='%23ffbc79' opacity='0.6'/%3E%3Ccircle cx='5' cy='5' r='0.5' fill='%235fa2ce' opacity='0.4'/%3E%3Ccircle cx='15' cy='15' r='0.5' fill='%23fc7d0b' opacity='0.4'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='100' height='100' fill='url(%23stars)'/%3E%3C/svg%3E");
-  background-repeat: repeat;
-  min-height: 100vh;
-}
-
-/* Keep ONE shadow on the overall Xanga content area */
-html[data-theme="xanga"] body .xanga-shell {
-  background-color: var(--bg-tertiary);
-  border: 2px solid var(--border);
-  box-shadow: 8px 8px 0px var(--accent-navy);
-}
-
-/* Xanga layout widths, derived from the light/dark page box so the header
-   (logo, nav, theme toggle) sits in exactly the same place across modes
-   when the sidebar is collapsed:
-   - Light/dark: header + content share a centered box, .container 1200px
-     minus 2rem padding per side = 1136px, with a 2rem minimum gutter.
-   - Xanga, sidebar collapsed: the shell's OUTER edges are that same box;
-     the frame, padding, gap and rail fit inside it.
-   - Xanga, sidebar open: the sidebar's width is added outside that box.
-   Tokens live on :root so the header can line up with the shell. */
-:root {
-  --site-content-w: 1136px;
-  --site-gutter: 2rem;
-  --xanga-sidebar-w: 300px;
-  --xanga-rail-w: 22px;
-  /* Gap between the main column and the sidebar tray: kept tight so the
-     rail reads as attached to the content. */
-  --xanga-gap: 6px;
-  --xanga-shell-pad: 16px;
-  --xanga-shell-border: 2px;
-  --xanga-tray-border: 2px;
-  --xanga-shell-max-collapsed: var(--site-content-w);
-  --xanga-shell-max-expanded: calc(var(--site-content-w) + var(--xanga-sidebar-w));
-  /* Everything inside the collapsed shell that isn't the main column. */
-  --xanga-chrome: calc(2 * var(--xanga-shell-border) + 2 * var(--xanga-shell-pad) + var(--xanga-gap) + var(--xanga-rail-w) + 2 * var(--xanga-tray-border));
-  --xanga-main-max: calc(var(--site-content-w) - var(--xanga-chrome));
-}
-.xanga-shell {
-  width: 100%;
-  padding: 20px var(--xanga-shell-pad);
-}
-.xanga-shell .xanga-main-content {
-  max-width: var(--xanga-main-max);
-}
-@media (min-width: 1024px) {
-  .xanga-shell {
-    /* Same minimum side gutter as the light/dark page box. */
-    width: calc(100% - 2 * var(--site-gutter));
-    max-width: var(--xanga-shell-max-expanded);
-  }
-  .xanga-shell[data-sidebar="collapsed"] {
-    max-width: var(--xanga-shell-max-collapsed);
-  }
-  .xanga-shell .xanga-sidebar {
-    width: var(--xanga-sidebar-w);
-  }
-}
-
-/* Header in Xanga (desktop): logo + nav pinned to the shell's LEFT edge and
-   the theme toggle to its RIGHT edge, so they move with the shell when the
-   sidebar opens - and, with the sidebar collapsed, land exactly where they
-   are in light/dark. The shell is centered, so each edge sits
-   (100% - shell width) / 2 in from the window, never less than the gutter.
-   Below 1024px the header keeps the normal light/dark .container layout. */
-@media (min-width: 1024px) {
-  html[data-theme="xanga"] body header[data-xanga-sidebar] .container {
-    max-width: none;
-  }
-  html[data-theme="xanga"] body header[data-xanga-sidebar="expanded"] .container {
-    padding-left: max(var(--site-gutter), calc((100% - var(--xanga-shell-max-expanded)) / 2));
-    padding-right: max(var(--site-gutter), calc((100% - var(--xanga-shell-max-expanded)) / 2));
-  }
-  html[data-theme="xanga"] body header[data-xanga-sidebar="collapsed"] .container {
-    padding-left: max(var(--site-gutter), calc((100% - var(--xanga-shell-max-collapsed)) / 2));
-    padding-right: max(var(--site-gutter), calc((100% - var(--xanga-shell-max-collapsed)) / 2));
-  }
-}
-
-/* Sidebar tray (desktop): the rail and the applet panel live in ONE
-   recessed tray - shared border + darker well background - with the rail as
-   the tray's handle along its inner edge. Collapsed, only the handle is left,
-   like a closed drawer. Mobile keeps the plain stacked sidebar. */
-@media (min-width: 1024px) {
-  html[data-theme="xanga"] body .xanga-shell .xanga-tray {
-    background-color: var(--bg-primary);
-    border: var(--xanga-tray-border) solid var(--border-navy);
-    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.5), inset 4px 4px 10px rgba(0, 0, 0, 0.45);
-  }
-  html[data-theme="xanga"] body .xanga-shell .xanga-tray .xanga-sidebar {
-    padding: 8px;
-  }
-}
-
-/* Modules (applets) inside the sidebar: hairline, muted borders and tight
-   spacing - the tray already frames them, so they don't need the heavy
-   2px card border + 20px padding + 16px margin that every <section> gets. */
-html[data-theme="xanga"] body .xanga-shell .xanga-sidebar .xanga-applet {
-  border: 1px solid rgba(95, 162, 206, 0.35) !important;
-  padding: 0 !important;
-  margin: 0 !important;
-}
-html[data-theme="xanga"] body .xanga-shell .xanga-sidebar .xanga-applet:hover {
-  border-color: rgba(95, 162, 206, 0.6) !important;
-}
-
-/* Vibe Tunes picker + shuffle: same height, and no heavier than the applet's
-   1px border (overrides the blanket 2px/8px Xanga select styling). */
-html[data-theme="xanga"] body .xanga-sidebar .vibe-tunes-control {
-  border-width: 1px !important;
-  height: 1.75rem !important;
-  padding-top: 0 !important;
-  padding-bottom: 0 !important;
-}
-html[data-theme="xanga"] body .xanga-sidebar select.vibe-tunes-control {
-  padding-left: 0.375rem !important;
-  padding-right: 0.375rem !important;
-}
-html[data-theme="xanga"] body .xanga-sidebar button.vibe-tunes-control {
-  width: 1.75rem !important;
-  padding: 0 !important;
-}
-
-/* Rail = the tray's handle. A divider separates it from the panel, and a
-   column of grip dots makes it read as something to grab. Opts out of the
-   blanket ".xanga-shell button" restyle. */
-html[data-theme="xanga"] body .xanga-shell .xanga-rail {
-  width: var(--xanga-rail-w);
-  background-color: var(--bg-secondary);
-}
-html[data-theme="xanga"] body .xanga-shell .xanga-tray[data-side="right"] .xanga-rail {
-  border-right: 2px solid var(--border-navy);
-}
-html[data-theme="xanga"] body .xanga-shell .xanga-tray[data-side="left"] .xanga-rail {
-  border-left: 2px solid var(--border-navy);
-}
-html[data-theme="xanga"] body .xanga-shell .xanga-tray[data-collapsed="true"] .xanga-rail {
-  border-left: 0;
-  border-right: 0;
-}
-html[data-theme="xanga"] body .xanga-shell .xanga-rail-grip {
-  width: 6px;
-  height: 56px;
-  background-image: radial-gradient(circle, var(--accent-navy-light) 1.2px, transparent 1.6px);
-  background-size: 6px 7px;
-  opacity: 0.7;
-}
-html[data-theme="xanga"] body .xanga-shell button.xanga-rail-btn {
-  padding: 0 !important;
-  border: 0 !important;
-  background-color: transparent !important;
-  color: var(--text-secondary) !important;
-}
-html[data-theme="xanga"] body .xanga-shell button.xanga-rail-swap {
-  border-bottom: 2px solid var(--border-navy) !important;
-}
-html[data-theme="xanga"] body .xanga-shell button.xanga-rail-btn:hover,
-html[data-theme="xanga"] body .xanga-shell button.xanga-rail-btn:focus-visible {
-  background-color: var(--accent) !important;
-  color: var(--bg-primary) !important;
-  box-shadow: none;
-}
-html[data-theme="xanga"] body .xanga-shell button.xanga-rail-btn:hover .xanga-rail-grip {
-  background-image: radial-gradient(circle, var(--bg-primary) 1.2px, transparent 1.6px);
-  opacity: 1;
-}
-
-/* Containerized boxes for Xanga mode (exclude decorative background layers).
-   The page-level .container (PageShell's outer wrapper) is deliberately NOT
-   boxed - it sat between the orange shell and the real content box as a
-   second, empty-looking blue frame and just ate horizontal space. */
-html[data-theme="xanga"] body main > div:not(.xanga-shell),
-html[data-theme="xanga"] body .xanga-shell .container > div:not(.fixed):not(:empty),
-html[data-theme="xanga"] body .xanga-main-content > div:not(.stars-bg):not(.nebula-bg):not(.container) {
-  background-color: var(--bg-secondary);
-  border: 2px solid var(--border-navy);
-  padding: 16px;
-  margin: 0;
-}
-
-/* The page box fills the main column (PageShell caps it at max-w-6xl and
-   centers it, which left a dead strip between the content and the tray). */
-html[data-theme="xanga"] body .xanga-main-content > .container > div {
-  max-width: none;
-}
-
-html[data-theme="xanga"] body .xanga-main-content > .container {
-  max-width: 100%;
-  padding: 0;
-  margin: 0;
-  background: transparent;
-  border: 0;
-}
-
-/* Xanga sidebar layout tweaks */
-html[data-theme="xanga"] body .xanga-shell .container {
-  max-width: 100%;
-}
-
-html[data-theme="xanga"] body .xanga-applet {
-  border-radius: 0 !important;
-}
-
-/* Sidebar applets: blue outline to match main section boxes (not orange) */
-html[data-theme="xanga"] body .xanga-sidebar .xanga-applet,
-html[data-theme="xanga"] body .xanga-sidebar [class*="border"] {
-  border-color: var(--border-navy) !important;
-}
-html[data-theme="xanga"] body .xanga-sidebar button {
-  border-color: var(--border-navy) !important;
-}
-html[data-theme="xanga"] body .xanga-sidebar button:hover {
-  border-color: var(--border-navy) !important;
-}
-
-html[data-theme="xanga"] body header {
-  background-color: var(--bg-tertiary) !important;
-  border-bottom: 1px solid var(--border-navy) !important;
-}
-
-/* Remove underlines from navigation links in Xanga mode */
-html[data-theme="xanga"] body header a {
-  text-decoration: none !important;
-}
-
-/* Header nav in Xanga: all links same blue by default (core + VIP, override text-accent) */
-html[data-theme="xanga"] body header nav a,
-html[data-theme="xanga"] body header nav a[class*="text-accent"] {
-  color: var(--link) !important;
-}
-
-/* Header nav hover in Xanga: same as light/dark (transparent, orange text) */
-html[data-theme="xanga"] body header nav a:hover,
-html[data-theme="xanga"] body header nav a:focus-visible {
-  background-color: transparent !important;
-  color: var(--accent-orange) !important;
-  box-shadow: none;
-}
-html[data-theme="xanga"] body header nav a:hover *,
-html[data-theme="xanga"] body header nav a:focus-visible * {
-  color: var(--accent-orange) !important;
-}
-
-/* Any link with its own bg-accent background (active mobile-nav items, the
-   404 page's "Go Home" button, etc.) needs matching --on-accent text - the
-   blanket link-color override above (and, in Xanga, --accent being the same
-   bright orange as --accent-orange) would otherwise put low-contrast text
-   on top of that background. This is deliberately not scoped to "header"
-   only: the mobile nav menu is a sibling of <nav> rather than nested inside
-   it, and the same bg-accent-on-a-link pattern shows up outside the header
-   too.
-   The :not([class*="hover:bg-accent"]) guard matters: [class*="bg-accent"]
-   is a substring match, so without it this would also match links whose
-   ONLY accent-flavored class is a hover-prefixed one (e.g. the inactive
-   mobile-nav links' "hover:bg-accent-orange") and force --on-accent text
-   onto them even while at rest, over their actual resting text color. */
-html[data-theme="xanga"] body a[class*="bg-accent"]:not([class*="hover:bg-accent"]),
-html[data-theme="xanga"] body a[class*="bg-accent"]:not([class*="hover:bg-accent"]):hover,
-html[data-theme="xanga"] body a[class*="bg-accent"]:not([class*="hover:bg-accent"]):focus-visible {
-  color: var(--on-accent) !important;
-}
-html[data-theme="xanga"] body a[class*="bg-accent"]:not([class*="hover:bg-accent"]) *,
-html[data-theme="xanga"] body a[class*="bg-accent"]:not([class*="hover:bg-accent"]):hover *,
-html[data-theme="xanga"] body a[class*="bg-accent"]:not([class*="hover:bg-accent"]):focus-visible * {
-  color: var(--on-accent) !important;
-}
-
-/* Page-header buttons in Xanga (Download / Upload / expand-collapse at the
-   top of V2ME, Hub, Links, Learning, Projects): same look as the in-section
-   expand/collapse controls - transparent, hairline muted outline, orange
-   icons/text, slightly darker navy on hover - instead of solid blue blocks.
-   Done by re-pointing the secondary tokens inside the header actions, so the
-   components stay shared and Back/Share on blog posts stay blue. */
-html[data-theme="xanga"] .page-header-actions {
-  --btn-secondary-bg: transparent;
-  --btn-secondary-text: var(--accent);
-  --btn-secondary-border: rgba(95, 162, 206, 0.35);
-  --btn-secondary-hover-bg: #121a2c;
-  --btn-secondary-hover-text: var(--accent);
-}
-html[data-theme="xanga"] body .xanga-shell .page-header-actions :is(a, button)[class*="bg-btn-secondary"]:is(:hover, :focus-visible) {
-  border-color: rgba(95, 162, 206, 0.6) !important;
-}
-
-/* Secondary buttons (bg-btn-secondary): opt out of Xanga's blanket button
-   restyle (.xanga-shell button), link styling (body a / a:hover) and the
-   orange 2px border bulk-up, so they render as the solid blue token button. */
-html[data-theme="xanga"] body .xanga-shell :is(a, button)[class*="bg-btn-secondary"] {
-  background-color: var(--btn-secondary-bg) !important;
-  color: var(--btn-secondary-text) !important;
-  border: 1px solid var(--btn-secondary-border) !important;
-  border-radius: revert-layer !important;
-  padding: revert-layer !important;
-  box-shadow: none !important;
-  text-decoration: none !important;
-}
-html[data-theme="xanga"] body .xanga-shell :is(a, button)[class*="bg-btn-secondary"]:is(:hover, :focus-visible) {
-  background-color: var(--btn-secondary-hover-bg) !important;
-  border-color: var(--btn-secondary-hover-bg) !important;
-  color: var(--btn-secondary-hover-text) !important;
-}
-html[data-theme="xanga"] body .xanga-shell :is(a, button)[class*="bg-btn-secondary"] * {
-  color: inherit !important;
-}
-
-/* Same fix for the shared "primary" badge/button tokens (bg-btn-primary,
-   text-btn-primary-text - see @theme inline in this file) used by things like
-   the "Read on Medium" buttons so they resolve to the theme's primary hue
-   instead of being pinned to orange - those are also plain <a> tags, so
-   they'd otherwise inherit Xanga's blanket link color/hover-box styling. */
-html[data-theme="xanga"] body a[class*="bg-btn-primary"],
-html[data-theme="xanga"] body a[class*="bg-btn-primary"]:hover,
-html[data-theme="xanga"] body a[class*="bg-btn-primary"]:focus-visible {
-  color: var(--btn-primary-text) !important;
-  box-shadow: none !important;
-}
-html[data-theme="xanga"] body a[class*="bg-btn-primary"] *,
-html[data-theme="xanga"] body a[class*="bg-btn-primary"]:hover *,
-html[data-theme="xanga"] body a[class*="bg-btn-primary"]:focus-visible * {
-  color: var(--btn-primary-text) !important;
-}
-html[data-theme="xanga"] body a[class*="hover:bg-btn-primary-hover"]:hover,
-html[data-theme="xanga"] body a[class*="hover:bg-btn-primary-hover"]:focus-visible {
-  background-color: var(--btn-primary-to) !important;
-}
-
-/* Same problem outside the header: several buttons keep a permanent
-   text-accent/text-text-primary/text-text-secondary class for their resting
-   state, then switch their own background to --accent or --accent-orange on
-   hover/focus (e.g. Back to Top, the sidebar restore icon, the mobile nav's
-   inactive links, the Xanga sidebar nav applet). The blanket text-color
-   overrides above apply unconditionally, so without this they'd pin the
-   icon/text color even once the background behind it has also become
-   --accent, making it unreadable. */
-html[data-theme="xanga"] body [class*="hover:bg-accent-orange"]:hover,
-html[data-theme="xanga"] body [class*="hover:bg-accent-orange"]:focus-visible {
-  color: var(--on-accent-orange) !important;
-}
-html[data-theme="xanga"] body [class*="hover:bg-accent"]:not([class*="hover:bg-accent-orange"]):hover,
-html[data-theme="xanga"] body [class*="hover:bg-accent"]:not([class*="hover:bg-accent-orange"]):focus-visible {
-  color: var(--on-accent) !important;
-}
-
-/* Light and dark: same nav hover (text color change, no box) */
-html[data-theme="light"] body header nav a:hover,
-html[data-theme="light"] body header nav a:focus-visible,
-html[data-theme="dark"] body header nav a:hover,
-html[data-theme="dark"] body header nav a:focus-visible {
-  background-color: transparent;
-  color: var(--accent-orange) !important;
-}
-html[data-theme="light"] body header nav a:hover *,
-html[data-theme="light"] body header nav a:focus-visible *,
-html[data-theme="dark"] body header nav a:hover *,
-html[data-theme="dark"] body header nav a:focus-visible * {
-  color: var(--accent-orange) !important;
-}
-
-/* Remove underlines from page headings (h1 with font-mono) in Xanga mode */
-html[data-theme="xanga"] body h1.font-mono {
-  text-decoration: none !important;
-}
-
-html[data-theme="xanga"] body footer {
-  background-color: var(--bg-tertiary) !important;
-  border-top: 1px solid var(--border-navy) !important;
-}
-
-/* Card styling for Xanga mode. Excludes anything with a bg-accent(-orange)
-   class (buttons/links/CTAs that already carry their own background
-   intent, e.g. the Share button or "Back to Blog" link) - otherwise this
-   forces a card-style background/border/padding onto them and, worse,
-   !important-pins their background so hover:bg-accent can never actually
-   show. */
-html[data-theme="xanga"] body [class*="rounded-lg"]:not([class*="bg-accent"]):not([class*="bg-btn-"]),
-html[data-theme="xanga"] body [class*="card"]:not([class*="bg-accent"]):not([class*="bg-btn-"]),
-html[data-theme="xanga"] body article,
-html[data-theme="xanga"] body section {
-  background-color: var(--bg-secondary) !important;
-  border: 2px solid var(--border-navy) !important;
-  border-radius: 0 !important;
-  padding: 20px !important;
-  margin: 16px 0 !important;
-}
-
-html[data-theme="xanga"] body [class*="rounded-lg"]:hover,
-html[data-theme="xanga"] body [class*="card"]:hover {
-  border-color: var(--border) !important;
-  transition: border-color 0.2s ease;
-}
-
-/* Content blocks in the main column: same light treatment as the sidebar
-   tray modules - hairline muted border. Spacing follows each component's
-   own Tailwind padding/margin (same as light/dark) instead of a blanket
-   override, which used to pad accordion shells, link rows, badge tiles and
-   button pills that are deliberately tight in the modern themes. Only bare
-   article/section blocks (no padding of their own, but a border here) get
-   a little breathing room. The page-level box (.container > div) keeps its
-   stronger frame. Hover still lights the border up orange. */
-html[data-theme="xanga"] body .xanga-main-content :is([class*="rounded-lg"], [class*="card"]):not([class*="bg-accent"]):not([class*="bg-btn-"]) {
-  border: 1px solid rgba(95, 162, 206, 0.35) !important;
-  padding: revert-layer !important;
-  margin: revert-layer !important;
-}
-html[data-theme="xanga"] body .xanga-main-content :is(article, section) {
-  border: 1px solid rgba(95, 162, 206, 0.35) !important;
-  padding: 12px 14px !important;
-  margin: 8px 0 !important;
-}
-/* Small rounded-sm boxes in the main column (V2ME item cards, "+ Add"
-   buttons, progress bar track, hover tooltips): same hairline border as the
-   cards instead of Xanga's 2px orange, and the navy well color instead of
-   pure black for bg-bg-primary. Dashed borders stay dashed. */
-html[data-theme="xanga"] body .xanga-shell .xanga-main-content :is([class*="rounded-sm"], [class*="rounded-full"])[class*="border"]:not([class*="bg-btn-"]):not([class*="bg-accent"]):not([class*="border-accent"]) {
-  border-width: 1px !important;
-  border-color: rgba(95, 162, 206, 0.35) !important;
-}
-html[data-theme="xanga"] body .xanga-shell .xanga-main-content [class*="rounded-sm"][class*="border-dashed"] {
-  border-style: dashed !important;
-}
-html[data-theme="xanga"] body .xanga-shell .xanga-main-content [class*="rounded-sm"][class~="bg-bg-primary"] {
-  background-color: var(--bg-tertiary) !important;
-}
-
-/* Subtle (section-level) expand/collapse pair: muted hairline outline like
-   the other in-content controls; chevrons keep the bright orange accent. */
-html[data-theme="xanga"] body .xanga-shell .xanga-main-content [role="group"][aria-label="Expand or collapse"] > button:not([class*="bg-btn-"]) {
-  border: 1px solid rgba(95, 162, 206, 0.35) !important;
-}
-
-/* Home theme card switcher: muted outline on the unselected modes (the
-   selected one keeps its primary fill). */
-html[data-theme="xanga"] body .xanga-shell .xanga-main-content .theme-mode-group {
-  border: 1px solid rgba(95, 162, 206, 0.35) !important;
-}
-
-/* About page sticky "On this page" bar: hairline bottom rule only (Xanga's
-   blanket border rule would otherwise box it in 2px orange). */
-html[data-theme="xanga"] body .xanga-shell .about-jump-bar {
-  border-width: 0 0 1px 0 !important;
-  border-color: rgba(95, 162, 206, 0.35) !important;
-  background-color: rgba(26, 26, 46, 0.94) !important;
-}
-
-/* Divider lines inside content blocks (e.g. the footer rule on a project
-   card) match the hairline card borders instead of Xanga's 2px orange. */
-html[data-theme="xanga"] body .xanga-shell .xanga-main-content [class~="border-t"]:not([class*="rounded"]) {
-  border-width: 1px 0 0 0 !important;
-  border-color: rgba(95, 162, 206, 0.35) !important;
-}
-
-/* Only clickable cards (links) light up orange on hover. Containers -
-   accordion sections, expand/collapse pills - stay put when you hover the
-   buttons inside them; it read as too busy. */
-html[data-theme="xanga"] body .xanga-main-content a:is([class*="rounded-lg"], [class*="card"]):not([class*="bg-accent"]):not([class*="bg-btn-"]):hover {
-  border-color: var(--border) !important;
-}
-
-/* Hover backgrounds that are subtle in light/dark (bg-primary/bg-secondary)
-   are pure black / near-black in Xanga, so hovering an accordion header
-   flashed black behind the heading. Mirror dark mode instead: a slightly
-   darker navy, text color unchanged (only for elements with no resting bg
-   of their own). */
-html[data-theme="xanga"] body .xanga-main-content :is([class*="hover:bg-bg-primary"], [class*="hover:bg-bg-secondary"]):not([class*=" bg-bg-"]):not([class^="bg-bg-"]):hover {
-  background-color: #121a2c !important;
-}
-
-/* Section headings that use the accent (e.g. Learning: "Education",
-   "What I've Accomplished") read better in the light peach text color than
-   bright orange in Xanga - matches the Links/Hub section titles. Icons next
-   to them keep the bright orange accent. */
-html[data-theme="xanga"] body .xanga-shell .xanga-main-content :is(h2, h3, h4)[class~="text-accent"] {
-  color: var(--text-primary) !important;
-}
-
-/* Text colors for Xanga mode */
-html[data-theme="xanga"] body p,
-html[data-theme="xanga"] body span,
-html[data-theme="xanga"] body div {
-  color: var(--text-secondary);
-}
-
-html[data-theme="xanga"] body [class*="text-text-primary"] {
-  color: var(--text-primary) !important;
-}
-
-html[data-theme="xanga"] body [class*="text-text-secondary"] {
-  color: var(--text-secondary) !important;
-}
-
-/* [class*="text-accent"] is a substring match, so without the :not() guards
-   it would also catch "text-accent-hover" and "text-accent-orange" (both
-   contain "text-accent") and force them to var(--accent) too, instead of
-   their own distinct shade - the same class of bug fixed above for
-   a[class*="bg-accent"]. */
-html[data-theme="xanga"] body [class*="text-accent"]:not([class*="text-accent-hover"]):not([class*="text-accent-orange"]) {
-  color: var(--accent) !important;
-}
-
-html[data-theme="xanga"] body [class*="text-accent-hover"] {
-  color: var(--accent-hover) !important;
-}
-
-html[data-theme="xanga"] body [class*="text-accent-orange"] {
-  color: var(--accent-orange) !important;
-}
-
-/* Input and form elements */
-html[data-theme="xanga"] body input,
-html[data-theme="xanga"] body textarea,
-html[data-theme="xanga"] body select {
-  border: 2px solid var(--border) !important;
-  background-color: var(--bg-secondary) !important;
-  color: var(--text-primary) !important;
-  padding: 8px !important;
-  font-family: inherit !important;
-}
-
-html[data-theme="xanga"] body input:focus,
-html[data-theme="xanga"] body textarea:focus,
-html[data-theme="xanga"] body select:focus {
-  border-color: var(--accent-navy) !important;
-  outline: 2px solid var(--accent) !important;
-  outline-offset: 2px;
-}
-
-/* Scrollbar styling for Xanga mode */
-html[data-theme="xanga"] body ::-webkit-scrollbar {
-  width: 20px;
-}
-
-html[data-theme="xanga"] body ::-webkit-scrollbar-track {
-  background: var(--bg-secondary);
-  border: 2px solid var(--border);
-}
-
-html[data-theme="xanga"] body ::-webkit-scrollbar-thumb {
-  background: var(--accent);
-  border: 2px solid var(--border-navy);
-  border-radius: 0;
-}
-
-html[data-theme="xanga"] body ::-webkit-scrollbar-thumb:hover {
-  background: var(--accent-hover);
-  border-color: var(--accent-light);
+/* Header nav hover, every theme: orange text. Specificity matches Xanga's
+   nav link color rule (app/xanga.css), and this one comes later. */
+html[data-theme] body header nav a:is(:hover, :focus-visible) {
+  color: var(--accent-orange-text) !important;
+}
+html[data-theme] body header nav a:is(:hover, :focus-visible) * {
+  color: var(--accent-orange-text) !important;
 }
 
 /* Utility classes. Only the side padding is set here: this rule is
@@ -789,330 +264,6 @@ html[data-theme="xanga"] body ::-webkit-scrollbar-thumb:hover {
   }
 }
 
-/* Blog content styling */
-.blog-content {
-  line-height: 1.75;
-  word-wrap: break-word;
-  overflow-wrap: break-word;
-}
-
-.blog-content p {
-  margin-bottom: 1.25em;
-  line-height: 1.75;
-  word-wrap: break-word;
-  overflow-wrap: break-word;
-  text-align: left;
-}
-
-.blog-content p:last-child {
-  margin-bottom: 0;
-}
-
-.blog-content h1,
-.blog-content h2,
-.blog-content h3,
-.blog-content h4,
-.blog-content h5,
-.blog-content h6 {
-  margin-top: 2em;
-  margin-bottom: 1em;
-  font-weight: 600;
-  line-height: 1.25;
-}
-
-.blog-content h1:first-child,
-.blog-content h2:first-child,
-.blog-content h3:first-child {
-  margin-top: 0;
-}
-
-.blog-content ul,
-.blog-content ol {
-  margin-top: 1.25em;
-  margin-bottom: 1.25em;
-  padding-left: 1.625em;
-}
-
-.blog-content li {
-  margin-top: 0.5em;
-  margin-bottom: 0.5em;
-  line-height: 1.75;
-}
-
-.blog-content ul {
-  list-style-type: disc;
-}
-
-.blog-content ol {
-  list-style-type: decimal;
-}
-
-.blog-content li > p {
-  margin-top: 0.75em;
-  margin-bottom: 0.75em;
-}
-
-.blog-content li > *:first-child {
-  margin-top: 0;
-}
-
-.blog-content li > *:last-child {
-  margin-bottom: 0;
-}
-
-.blog-content strong {
-  font-weight: 600;
-}
-
-.blog-content em {
-  font-style: italic;
-}
-
-.blog-content a {
-  color: var(--link);
-  text-decoration: underline;
-}
-
-.blog-content a:hover {
-  color: var(--link-hover);
-}
-
-.blog-content code {
-  background-color: var(--bg-secondary);
-  padding: 0.125em 0.375em;
-  border-radius: 0.25rem;
-  font-size: 0.875em;
-  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
-}
-
-.blog-content pre {
-  background-color: var(--bg-secondary);
-  padding: 1em;
-  border-radius: 0.5rem;
-  overflow-x: auto;
-  margin-top: 1.5em;
-  margin-bottom: 1.5em;
-}
-
-.blog-content pre code {
-  background-color: transparent;
-  padding: 0;
-}
-
-.blog-content blockquote {
-  border-left: 2px solid var(--accent);
-  padding-left: 1em;
-  margin: 1.5em 0;
-  font-style: italic;
-  color: var(--text-secondary);
-}
-
-
-.blog-content hr {
-  margin: 2em 0;
-  border: none;
-  border-top: 1px solid var(--border);
-}
-
-/* Article typography: a readable measure, a clear heading scale, and
-   figures that sit inside the column. */
-.blog-content {
-  font-size: 1.0625rem;
-}
-
-.blog-content h2 {
-  font-size: 1.5rem;
-  margin-top: 2.25em;
-  padding-top: 0.25em;
-  color: var(--text-primary);
-}
-
-.blog-content h2::before {
-  content: '⟩ ';
-  color: var(--accent-orange);
-  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
-}
-
-.blog-content h3 {
-  font-size: 1.2rem;
-  margin-top: 1.75em;
-  color: var(--text-primary);
-}
-
-.blog-content li::marker {
-  color: var(--accent-orange);
-}
-
-.blog-content img {
-  display: block;
-  width: 100%;
-  height: auto;
-  margin: 2em auto 0.75em;
-  border-radius: 0.75rem;
-  border: 1px solid var(--border);
-  background: var(--bg-secondary);
-}
-
-/* The sync script writes an italic caption paragraph right after a figure. */
-.blog-content p:has(> img) + p > em:only-child {
-  display: block;
-  text-align: center;
-  font-size: 0.875rem;
-  color: var(--text-secondary);
-}
-
-/* Closing "This is a summary" line written by the sync script. */
-.blog-content > p:last-child > em:only-child {
-  display: block;
-  margin-top: 2.5em;
-  padding-top: 1em;
-  border-top: 1px dashed var(--border);
-  font-size: 0.9rem;
-  color: var(--text-secondary);
-}
-
-.blog-content blockquote {
-  border-left-width: 3px;
-  border-left-color: var(--accent-orange);
-  font-size: 1.1rem;
-}
-
-.blog-content table {
-  width: 100%;
-  margin: 1.5rem 0;
-  border-collapse: collapse;
-  font-size: 0.95rem;
-  display: block;
-  overflow-x: auto;
-}
-
-.blog-content th,
-.blog-content td {
-  padding: 0.6rem 0.85rem;
-  border-bottom: 1px solid var(--border);
-  text-align: left;
-  vertical-align: top;
-}
-
-.blog-content th {
-  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--text-secondary);
-  border-bottom-width: 2px;
-}
-
-/* Results tables (5-6 columns) on phones: tighter cells so most fit the
-   column, and a visible scrollbar for the ones
-   that still scroll sideways (display: block + overflow-x above). */
-@media (max-width: 639px) {
-  .blog-content table {
-    font-size: 0.8125rem;
-    scrollbar-width: thin;
-    scrollbar-color: var(--border) transparent;
-  }
-  .blog-content th,
-  .blog-content td {
-    padding: 0.5rem 0.5rem;
-  }
-  .blog-content th:first-child,
-  .blog-content td:first-child {
-    padding-left: 0;
-  }
-  .blog-content th {
-    font-size: 0.625rem;
-    letter-spacing: 0.03em;
-  }
-  .blog-content table::-webkit-scrollbar {
-    height: 6px;
-  }
-  .blog-content table::-webkit-scrollbar-thumb {
-    background: var(--border);
-    border-radius: 3px;
-  }
-}
-
-/* Project pages: figures embedded from their publisher, with credit. */
-.project-figure {
-  margin: 2rem 0;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 0.75rem;
-  background: var(--bg-secondary);
-}
-
-.blog-content .project-figure img,
-.project-figure img {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: 34rem;
-  object-fit: contain;
-  margin: 0;
-  border: 0;
-  border-radius: 0;
-  background: #fff;
-}
-
-.project-figure figcaption {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  padding: 0.75rem 1rem;
-  border-top: 1px solid var(--border);
-  font-size: 0.875rem;
-  line-height: 1.5;
-  color: var(--text-secondary);
-  text-align: left;
-}
-
-.project-figure figcaption > span:first-child:not(.project-figure-credit) {
-  color: var(--text-primary);
-}
-
-.project-figure-credit {
-  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
-  font-size: 0.75rem;
-}
-
-.project-figure-credit a {
-  color: inherit;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.project-figure-credit a:hover {
-  color: var(--accent-orange);
-}
-
-.project-figure-missing {
-  display: none;
-  margin: 0;
-  padding: 2rem 1rem;
-  text-align: center;
-  font-size: 0.9rem;
-  color: var(--text-secondary);
-}
-
-.project-figure.is-missing img {
-  display: none;
-}
-
-.project-figure.is-missing .project-figure-missing {
-  display: block;
-}
-
-/* The page's lead figure sits flush with the top of the body column. */
-.project-figure-hero {
-  margin: 0 0 2rem;
-}
-
-.project-figure-hero img {
-  max-height: 30rem;
-}
-
 /* Project pages: sources with original + archived copy. */
 .source-list {
   display: grid;
@@ -1131,11 +282,11 @@ html[data-theme="xanga"] body ::-webkit-scrollbar-thumb:hover {
 }
 
 .source-publisher {
-  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 0.7rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--accent-orange);
+  color: var(--accent-orange-text);
 }
 
 .source-title {
@@ -1196,7 +347,7 @@ html[data-theme="xanga"] body ::-webkit-scrollbar-thumb:hover {
 
 .source-btn-archive:hover {
   border-color: var(--accent-orange);
-  color: var(--accent-orange);
+  color: var(--accent-orange-text);
 }
 
 .source-btn-disabled {
@@ -1230,8 +381,8 @@ html[data-theme="xanga"] body ::-webkit-scrollbar-thumb:hover {
 
 .blog-outline li::before {
   content: counter(outline, decimal-leading-zero);
-  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
-  color: var(--accent-orange);
+  font-family: var(--font-mono);
+  color: var(--accent-orange-text);
   font-size: 0.8rem;
   padding-top: 0.15rem;
 }
@@ -1264,11 +415,11 @@ html[data-theme="xanga"] body ::-webkit-scrollbar-thumb:hover {
 }
 
 .post-nav-label {
-  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 0.75rem;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--accent-orange);
+  color: var(--accent-orange-text);
 }
 
 .post-nav-title {
@@ -1300,17 +451,6 @@ html[data-theme="xanga"] body ::-webkit-scrollbar-thumb:hover {
     aspect-ratio: auto;
     border-bottom: 0;
     border-left: 1px solid var(--border);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .blog-card-thumb img,
-  .post-nav-card {
-    transition: none;
-  }
-  .blog-card:hover .blog-card-thumb img,
-  .post-nav-card:hover {
-    transform: none;
   }
 }
 
@@ -1365,14 +505,6 @@ html[data-theme="xanga"] body ::-webkit-scrollbar-thumb:hover {
   animation-delay: 0.3s;
 }
 
-.fade-in-up-delay-3 {
-  animation-delay: 0.45s;
-}
-
-.fade-in-up-delay-4 {
-  animation-delay: 0.6s;
-}
-
 @keyframes fadeInUp {
   from {
     opacity: 0;
@@ -1396,38 +528,19 @@ html[data-theme="xanga"] body ::-webkit-scrollbar-thumb:hover {
   z-index: 0;
 }
 
-/* Glassmorphism Card Styles */
+/* Glassmorphism card; colors are the --glass-* tokens of each theme. */
 .glass-card {
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--glass-bg);
   backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-[data-theme="light"] .glass-card {
-  background: rgba(255, 255, 255, 0.95);
-  border: 1px solid var(--border);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-}
-
-[data-theme="dark"] .glass-card {
-  background: rgba(17, 26, 46, 0.8);
-  border: 1px solid rgba(95, 162, 206, 0.15);
 }
 
 .glass-card:hover {
   transform: translateY(-6px);
-  box-shadow: 0 16px 48px rgba(252, 125, 11, 0.18);
-}
-
-[data-theme="light"] .glass-card:hover {
-  border-color: var(--accent);
-  box-shadow: 0 16px 48px rgba(17, 112, 170, 0.12);
-}
-
-[data-theme="dark"] .glass-card:hover {
-  border-color: var(--accent-orange);
-  box-shadow: 0 16px 48px rgba(252, 125, 11, 0.25);
+  border-color: var(--glass-hover-border);
+  box-shadow: var(--glass-hover-shadow);
 }
 
 /* Gradient Button Style. All solid CTA buttons share this one style so they
@@ -1453,7 +566,7 @@ html[data-theme="xanga"] body ::-webkit-scrollbar-thumb:hover {
   font-weight: 600;
   cursor: pointer;
   transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 4px 20px rgba(var(--btn-primary-shadow-rgb), 0.4);
+  box-shadow: 0 4px 20px color-mix(in srgb, var(--btn-primary-from) 40%, transparent);
   text-decoration: none;
 }
 
@@ -1462,12 +575,12 @@ html[data-theme="xanga"] body ::-webkit-scrollbar-thumb:hover {
 .gradient-btn.gradient-btn-compact {
   padding: 8px 16px;
   font-size: 0.875rem;
-  box-shadow: 0 2px 12px rgba(var(--btn-primary-shadow-rgb), 0.3);
+  box-shadow: 0 2px 12px color-mix(in srgb, var(--btn-primary-from) 30%, transparent);
 }
 
 .gradient-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 30px rgba(var(--btn-primary-shadow-rgb), 0.5);
+  box-shadow: 0 8px 30px color-mix(in srgb, var(--btn-primary-from) 50%, transparent);
 }
 
 /* Glow Effect */
@@ -1480,29 +593,6 @@ html[data-theme="xanga"] body ::-webkit-scrollbar-thumb:hover {
   filter: drop-shadow(0 0 30px rgba(252, 125, 11, 0.6));
 }
 
-.glow-blue {
-  filter: drop-shadow(0 0 20px rgba(17, 112, 170, 0.4));
-  transition: filter 0.3s ease;
-}
-
-.glow-blue:hover {
-  filter: drop-shadow(0 0 30px rgba(95, 162, 206, 0.6));
-}
-
-/* Pulse Animation */
-.pulse {
-  animation: pulse 2s ease-in-out infinite;
-}
-
-@keyframes pulse {
-  0%, 100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.7;
-  }
-}
-
 /* Pulse on the header theme toggle, triggered from the home page's theme
    card ("Show me" / first pick) so visitors learn where the toggle lives. */
 @keyframes theme-toggle-pulse {
@@ -1513,12 +603,6 @@ html[data-theme="xanga"] body ::-webkit-scrollbar-thumb:hover {
 .theme-toggle-highlight {
   animation: theme-toggle-pulse 0.8s ease-out 3;
   border-radius: 0.375rem;
-}
-@media (prefers-reduced-motion: reduce) {
-  .theme-toggle-highlight {
-    animation: none;
-    box-shadow: 0 0 0 3px rgba(252, 125, 11, 0.85);
-  }
 }
 
 /* Feature Icon Bounce */
@@ -1543,59 +627,6 @@ html[data-theme="xanga"] body ::-webkit-scrollbar-thumb:hover {
   margin: 3rem 0;
 }
 
-/* Improved Typography for Readability */
-.prose-readable {
-  line-height: 1.8;
-  letter-spacing: 0.01em;
-}
-
-.prose-readable p {
-  margin-bottom: 1.5em;
-}
-
-/* Section Spacing */
-.section-spacing {
-  margin-bottom: 4rem;
-}
-
-.section-spacing-sm {
-  margin-bottom: 2.5rem;
-}
-
-/* Enhanced Text Contrast for Dark Mode */
-[data-theme="dark"] .text-text-secondary {
-  color: #a8b4c4 !important;
-}
-
-/* Same escape hatch as Xanga above: elements that keep a permanent
-   text-text-secondary class but switch their own background to --accent or
-   --accent-orange on hover/focus (e.g. inactive mobile-nav links) need this
-   dark-mode contrast override to step aside once that happens, or the text
-   stays a light blue-gray on top of a bright orange hover background. */
-[data-theme="dark"] [class*="hover:bg-accent-orange"]:hover,
-[data-theme="dark"] [class*="hover:bg-accent-orange"]:focus-visible {
-  color: var(--on-accent-orange) !important;
-}
-[data-theme="dark"] [class*="hover:bg-accent"]:not([class*="hover:bg-accent-orange"]):hover,
-[data-theme="dark"] [class*="hover:bg-accent"]:not([class*="hover:bg-accent-orange"]):focus-visible {
-  color: var(--on-accent) !important;
-}
-
-/* Subtle Section Background */
-.section-highlight {
-  position: relative;
-  padding: 2rem;
-  border-radius: 1rem;
-}
-
-[data-theme="dark"] .section-highlight {
-  background: linear-gradient(135deg, rgba(17, 112, 170, 0.05), rgba(252, 125, 11, 0.03));
-}
-
-[data-theme="light"] .section-highlight {
-  background: linear-gradient(135deg, rgba(17, 112, 170, 0.03), rgba(252, 125, 11, 0.02));
-}
-
 /* Typewriter cursor effect */
 .typewriter-cursor::after {
   content: '|';
@@ -1609,5 +640,35 @@ html[data-theme="xanga"] body ::-webkit-scrollbar-thumb:hover {
   }
   50% {
     opacity: 0;
+  }
+}
+
+/* Reduced motion: every animation and hover movement above stops, and each
+   element shows its end state (entrances fully visible, no lift). Component
+   utilities use Tailwind's motion-reduce: variant instead. */
+@media (prefers-reduced-motion: reduce) {
+  .fade-in-up {
+    animation: none;
+    opacity: 1;
+  }
+  .gradient-text,
+  .float-animation,
+  .icon-bounce:hover,
+  .typewriter-cursor::after {
+    animation: none;
+  }
+  .glass-card:hover,
+  .gradient-btn:hover,
+  .post-nav-card:hover,
+  .blog-card:hover .blog-card-thumb img {
+    transform: none;
+  }
+  .blog-card-thumb img,
+  .post-nav-card {
+    transition: none;
+  }
+  .theme-toggle-highlight {
+    animation: none;
+    box-shadow: 0 0 0 3px rgba(252, 125, 11, 0.85);
   }
 }
