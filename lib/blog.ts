@@ -1,19 +1,12 @@
 import fs from 'fs'
 import matter from 'gray-matter'
-import type { BlogPost } from '@/lib/blogModel'
+import { splitTitle, type BlogPost } from '@/lib/blogModel'
 import { newestFirst } from '@/lib/collections'
 import { repoPath, listMarkdownSlugs, resolveContentFile } from '@/lib/content'
 import { renderMarkdown } from '@/lib/markdown'
 
 /** Build-time loader for content/blog/<slug>.md. Types and helpers: lib/blogModel.ts. */
 const postsDirectory = repoPath('content/blog')
-
-function splitTitle(raw: string, subtitle?: string): { title: string; subtitle?: string } {
-  if (subtitle) return { title: raw, subtitle }
-  const index = raw.indexOf(': ')
-  if (index < 0) return { title: raw }
-  return { title: raw.slice(0, index), subtitle: raw.slice(index + 2) }
-}
 
 function stringList(value: unknown): string[] {
   return Array.isArray(value) ? value.map(String).filter(Boolean) : []
@@ -36,7 +29,8 @@ function parsePostFile(slug: string, fullPath: string): BlogPost {
   const excerpt =
     data.excerpt || content.split('\n\n')[0].substring(0, 200) + '...'
 
-  const { title, subtitle } = splitTitle(String(data.title || slug), data.subtitle)
+  const raw = String(data.title || slug)
+  const { title, subtitle } = data.subtitle ? { title: raw, subtitle: data.subtitle } : splitTitle(raw)
   const fullReadingTime = Number(data.readingTime)
 
   return {

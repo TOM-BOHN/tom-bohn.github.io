@@ -1,14 +1,12 @@
 import type { ReactNode } from 'react'
+import { AccentCard } from '@/components/ui/AccentCard'
+import { LabeledList, type LabeledItem } from '@/components/ui/LabeledList'
 import { SmartLink } from '@/components/ui/SmartLink'
 import { ArrowRightIcon } from '@/components/ui/icons'
 import { IconHeading } from '@/components/ui/IconBadge'
-import { inlineLinkClass, textLinkClass } from '@/components/ui/buttonStyles'
+import { textLinkClass } from '@/components/ui/buttonStyles'
 
-export interface WorkCardItem {
-  href: string
-  label: string
-  hint?: string
-}
+type Link = { href: string; label: string }
 
 interface WorkCardProps {
   icon: ReactNode
@@ -16,36 +14,29 @@ interface WorkCardProps {
   title: string
   blurb: string
   listLabel: string
-  items: WorkCardItem[]
+  /** Linked highlights, each with an optional one-line description. */
+  items: LabeledItem[]
   /** Shown when items is empty. */
-  emptyItem: WorkCardItem
-  ctas: WorkCardItem[]
+  emptyItem: Link
+  ctas: Link[]
 }
 
 /** Home "My work" card: icon, blurb, a short list of highlights, and calls to action. */
 export function WorkCard({ icon, iconTone, title, blurb, listLabel, items, emptyItem, ctas }: WorkCardProps) {
-  const list = items.length > 0 ? items : [emptyItem]
   return (
-    <section className="glass-card rounded-xl p-8 flex flex-col">
-      <IconHeading icon={icon} tone={iconTone} className="text-3xl font-bold text-text-primary">
+    <AccentCard as="section" className="flex flex-col">
+      <IconHeading icon={icon} tone={iconTone}>
         {title}
       </IconHeading>
       <p className="text-text-secondary mb-6 leading-loose">{blurb}</p>
       <div className="mb-6">
         <p className="text-sm font-semibold text-text-primary mb-3 font-mono uppercase">{listLabel}</p>
-        <ul className="space-y-3 text-text-secondary">
-          {list.map((item) => (
-            <li key={item.href} className="flex items-start gap-2">
-              <span className="text-accent-orange mt-0.5" aria-hidden="true">→</span>
-              <span>
-                <SmartLink href={item.href} className={inlineLinkClass}>
-                  {item.label}
-                </SmartLink>
-                {item.hint && <span className="block text-sm text-text-secondary">{item.hint}</span>}
-              </span>
-            </li>
-          ))}
-        </ul>
+        <LabeledList
+          items={items.length > 0 ? items : [emptyItem]}
+          stacked
+          className="space-y-3 text-text-secondary"
+          markerClassName="mt-0.5"
+        />
       </div>
       <div className="mt-auto flex flex-wrap gap-x-6 gap-y-2">
         {ctas.map((cta) => (
@@ -55,6 +46,6 @@ export function WorkCard({ icon, iconTone, title, blurb, listLabel, items, empty
           </SmartLink>
         ))}
       </div>
-    </section>
+    </AccentCard>
   )
 }

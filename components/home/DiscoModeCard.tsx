@@ -5,12 +5,14 @@ import { STAR_TRIGGER_ID } from '@/components/starfield/ids'
 import { ResetStarsButton } from '@/components/starfield/ResetStarsButton'
 import { useStarControls } from '@/components/starfield/useStarControls'
 import { IconHeading } from '@/components/ui/IconBadge'
-import { inlineLinkClass, secondaryButtonClass } from '@/components/ui/buttonStyles'
+import { AccentCard } from '@/components/ui/AccentCard'
+import { secondaryButtonClass } from '@/components/ui/buttonStyles'
 import { SparklesIcon } from '@/components/ui/icons'
 import { FEATURES } from '@/lib/features'
 import { MAX_STARS } from '@/lib/starfieldModel'
 import { EXPLORE_CARD_CONTROL, EXPLORE_CARD_GRID } from './exploreCard'
 import { highlightHeaderControl } from './highlightHeaderControl'
+import { ShowMeButton } from './ShowMeButton'
 
 /** Stars live in the dark theme only: switch to it, then run `next` once the header has re-rendered. */
 function inDarkTheme(theme: string, setTheme: (theme: 'dark') => void, next: () => void) {
@@ -33,7 +35,7 @@ export function DiscoModeCard() {
   const showStarButton = () => inDarkTheme(theme, setTheme, () => highlightHeaderControl(`#${STAR_TRIGGER_ID}`))
 
   return (
-    <div className="glass-card rounded-xl p-8 border-l-4 border-l-accent-orange md:col-span-2">
+    <AccentCard tone="orange" wide>
       {/* Same frame as Try Xanga Mode: the story on the left, the control on the right. */}
       <div className={EXPLORE_CARD_GRID}>
         <div>
@@ -48,13 +50,7 @@ export function DiscoModeCard() {
           </p>
           <p className="text-text-secondary text-sm leading-relaxed">
             Start it here, or build up to it with the ✨ button.{' '}
-            <button
-              type="button"
-              onClick={showStarButton}
-              className={inlineLinkClass}
-            >
-              Show me
-            </button>
+            <ShowMeButton onClick={showStarButton} />
           </p>
         </div>
 
@@ -70,6 +66,6 @@ export function DiscoModeCard() {
           )}
         </div>
       </div>
-    </div>
+    </AccentCard>
   )
 }

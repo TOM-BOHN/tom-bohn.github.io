@@ -1,12 +1,23 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import { RoleTypewriter } from '@/components/RoleTypewriter'
+import { PageHeader } from '@/components/PageHeader'
 import { PageShell } from '@/components/PageShell'
 import { ProfilePhoto } from '@/components/ProfilePhoto'
 import { ScrollReveal } from '@/components/ScrollReveal'
 import { JumpBar } from '@/components/ui/JumpBar'
 import { JUMP_BAR_SCROLL_MT, MD_STICKY_BELOW_JUMP_BAR } from '@/components/ui/scrollOffsets'
-import { DRIVERS, EXPERTISE, EmojiList, HIGHLIGHTS } from '@/components/about/aboutContent'
+import {
+  CICD,
+  DRIVERS,
+  EXPERTISE,
+  HIGHLIGHTS,
+  HISTORY,
+  INTEGRATIONS,
+  STACK,
+  VIP_ACCESS_STEPS,
+  VIP_PAGES,
+} from '@/components/about/aboutContent'
+import { LabeledList } from '@/components/ui/LabeledList'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { KeyIcon, MailIcon } from '@/components/ui/icons'
 import { SmartLink } from '@/components/ui/SmartLink'
@@ -20,42 +31,29 @@ export const metadata: Metadata = pageMetadata({
     'About Thomas Bohn, Senior Manager of AI Products at Salesforce: background, what drives him, technical expertise, and how this site is built with Next.js and AI coding agents.',
 })
 
-/** Shared width for the page's two calls to action (Request VIP Access and
- *  Contact Me), which sit close together, so they read as a matched pair. */
+/** Shared width for the page's two calls to action (Request VIP access and
+ *  Get in touch), which sit close together, so they read as a matched pair. */
 const ABOUT_CTA_CLASS = 'w-full justify-center sm:w-60'
 const SUBHEAD_CLASS = 'text-lg font-semibold text-text-primary font-mono mb-3'
-
-function StackItem({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <li className="flex items-start gap-2">
-      <span className="text-accent-orange" aria-hidden="true">→</span>
-      <span>
-        <strong className="text-text-primary">{label}:</strong> {children}
-      </span>
-    </li>
-  )
-}
+/** The emoji lists (highlights, drivers, expertise): roomier rows than the arrow lists. */
+const EMOJI_LIST = { className: 'text-text-secondary leading-loose space-y-4', markerClassName: 'mt-1' }
 
 /** The page's four top-level headings, shown in the sticky "On this page" bar. */
 const OUTLINE = [
-  { href: '#about-me', label: 'About Me' },
-  { href: '#about-this-page', label: 'About This Page' },
-  { href: '#vip-beta', label: 'VIP + Beta Program' },
-  { href: '#get-in-touch', label: 'Get in Touch' },
+  { href: '#about-me', label: 'About me' },
+  { href: '#about-this-page', label: 'About this page' },
+  { href: '#vip-beta', label: 'VIP + Beta program' },
+  { href: '#get-in-touch', label: 'Get in touch' },
 ]
 
 export default function About() {
   return (
     <PageShell>
-          {/* Header section with role tag */}
-          <div className="mb-6 fade-in-up">
-            <p className="text-sm text-accent mb-4 font-mono typewriter-cursor">
-              <RoleTypewriter />
-            </p>
-            <h1 className="text-6xl md:text-7xl font-bold mb-8">
-              <span className="gradient-text">{SITE.name}</span>
-            </h1>
-          </div>
+          <PageHeader
+            title="ABOUT"
+            spacing="compact"
+            description="My background in product, data, and AI, and how I built this site. It runs from my bio, highlights, and expertise to the site's stack and history, the VIP + Beta program, and how to get in touch."
+          />
 
           <JumpBar items={OUTLINE} />
 
@@ -67,7 +65,7 @@ export default function About() {
             </div>
 
             {/* Right column - About content */}
-            <div className="prose prose-lg max-w-none">
+            <div>
               <ScrollReveal>
               <section id="about-me" className={`mb-10 ${JUMP_BAR_SCROLL_MT}`}>
                 <SectionHeading className="mb-6">ABOUT ME</SectionHeading>
@@ -119,25 +117,25 @@ export default function About() {
           {/* Everything after About Me runs full page width - the photo column
               only sits beside the opening bio, so there's no empty strip under it.
               PageShell's bottom padding keeps Get in Touch clear of the footer. */}
-          <div className="prose prose-lg max-w-none">
+          <div>
             <ScrollReveal>
             <section id="highlights" className={`mb-10 ${JUMP_BAR_SCROLL_MT}`}>
               <h3 className={SUBHEAD_CLASS}>Personal highlights</h3>
-              <EmojiList items={HIGHLIGHTS} />
+              <LabeledList items={HIGHLIGHTS} {...EMOJI_LIST} />
             </section>
             </ScrollReveal>
 
             <ScrollReveal>
             <section id="what-drives-me" className={`mb-10 ${JUMP_BAR_SCROLL_MT}`}>
               <h3 className={SUBHEAD_CLASS}>What drives me</h3>
-              <EmojiList items={DRIVERS} />
+              <LabeledList items={DRIVERS} {...EMOJI_LIST} />
             </section>
             </ScrollReveal>
 
             <ScrollReveal>
             <section id="expertise" className={`mb-10 ${JUMP_BAR_SCROLL_MT}`}>
               <h3 className={SUBHEAD_CLASS}>Technical expertise</h3>
-              <EmojiList items={EXPERTISE} />
+              <LabeledList items={EXPERTISE} {...EMOJI_LIST} />
             </section>
             </ScrollReveal>
 
@@ -157,25 +155,7 @@ export default function About() {
 
                 <div id="site-stack" className={JUMP_BAR_SCROLL_MT}>
                   <h3 className={SUBHEAD_CLASS}>The stack</h3>
-                  <ul className="space-y-2">
-                    <StackItem label="Framework">
-                      Next.js 16 (App Router) and React 19, statically exported and served from GitHub Pages
-                    </StackItem>
-                    <StackItem label="Language">
-                      TypeScript 6 across components, data loaders, and build scripts
-                    </StackItem>
-                    <StackItem label="Design">
-                      Tailwind CSS 4 with a token-based design system and three themes: light, dark, and Xanga
-                    </StackItem>
-                    <StackItem label="Content">
-                      Markdown blog posts (gray-matter and remark) and JSON data files for the Hub, Links,
-                      Learning, Projects, and V2ME pages
-                    </StackItem>
-                    <StackItem label="UI libraries">
-                      react-icons for brand logos, dnd-kit for drag-and-drop lists on V2ME, and sanitize-html
-                      for safe rendering
-                    </StackItem>
-                  </ul>
+                  <LabeledList items={STACK} />
                 </div>
 
                 <div id="site-ai-workflow" className={JUMP_BAR_SCROLL_MT}>
@@ -192,70 +172,17 @@ export default function About() {
 
                 <div id="site-cicd" className={JUMP_BAR_SCROLL_MT}>
                   <h3 className={SUBHEAD_CLASS}>CI/CD and staying current</h3>
-                  <ul className="space-y-2">
-                    <StackItem label="Pull requests">
-                      every change lands on a <code className="text-text-primary">sandbox</code> branch through a pull
-                      request, with GitHub CodeQL scanning each one
-                    </StackItem>
-                    <StackItem label="Promotion">
-                      merging to <code className="text-text-primary">sandbox</code> runs a GitHub Actions workflow that
-                      builds the site and opens a sandbox → main pull request for review
-                    </StackItem>
-                    <StackItem label="Deploy">
-                      merging to <code className="text-text-primary">main</code> builds and deploys to GitHub Pages
-                    </StackItem>
-                    <StackItem label="Dependabot">
-                      checks npm packages weekly and GitHub Actions monthly, opening grouped upgrade pull requests; an
-                      upgrade that breaks gets a tracking issue and a dedicated fix instead of being ignored
-                    </StackItem>
-                  </ul>
+                  <LabeledList items={CICD} />
                 </div>
 
                 <div id="site-integrations" className={JUMP_BAR_SCROLL_MT}>
                   <h3 className={SUBHEAD_CLASS}>Integrations</h3>
-                  <ul className="space-y-2">
-                    <StackItem label="Medium">
-                      a sync script turns my Medium posts into Markdown and features recent articles on the home page
-                    </StackItem>
-                    <StackItem label="Credentials">
-                      badge pipelines for Credly, Accredible, and Trailhead collect the images and metadata on the
-                      Learning page
-                    </StackItem>
-                    <StackItem label="Xanga sidebar">
-                      live weather from Open-Meteo, a SoundCloud player, recent podcast episodes from RSS feeds, and a
-                      retro hit counter
-                    </StackItem>
-                    <StackItem label="Images">
-                      Puppeteer renders the social preview image and sharp generates the favicon set
-                    </StackItem>
-                    <StackItem label="Domain">
-                      Cloudflare DNS for thomaslbohn.com, with a Content Security Policy that limits scripts and
-                      connections to the services above
-                    </StackItem>
-                  </ul>
+                  <LabeledList items={INTEGRATIONS} />
                 </div>
 
                 <div id="site-history" className={JUMP_BAR_SCROLL_MT}>
                   <h3 className={SUBHEAD_CLASS}>History</h3>
-                  <ul className="space-y-2">
-                    <StackItem label="January 2026">
-                      launched as a Next.js 16 site on GitHub Pages with a custom domain. Xanga mode, the Hub,
-                      Learning, and Projects were in the first build; Cursor agents added the Xanga sidebar applets and
-                      VIP navigation that first week, and the V2ME planner followed on January 20
-                    </StackItem>
-                    <StackItem label="July 2026">
-                      the sandbox → main promotion workflow and Dependabot turned releases and upgrades into reviewed
-                      pull requests
-                    </StackItem>
-                    <StackItem label="November 2026">
-                      moved to Tailwind CSS 4 and TypeScript 6 as part of keeping the stack current
-                    </StackItem>
-                    <StackItem label="December 2026">
-                      Claude Code joined the workflow: a reworked Xanga layout, Hub, Links, and Learning opened to
-                      everyone, dark mode as the default, this expanded write-up, and a Data Science group of project pages
-                      generated from my MS repositories by a rerunnable capture script
-                    </StackItem>
-                  </ul>
+                  <LabeledList items={HISTORY} />
                   <p className="mt-4">
                     Every release since launch, with the pull requests behind it, is on the{' '}
                     <Link href="/releases/" className={inlineLinkClass}>
@@ -281,15 +208,7 @@ export default function About() {
 
                 <div id="vip-whats-in-it" className={JUMP_BAR_SCROLL_MT}>
                   <h3 className={SUBHEAD_CLASS}>What&apos;s in it</h3>
-                  <ul className="space-y-2">
-                    <StackItem label="V2ME">
-                      an interactive planner for my yearly V2MOM (Vision, Values, Methods, Obstacles, Measures)
-                    </StackItem>
-                    <StackItem label="Projects">
-                      case studies of products I&apos;ve led, each covering the problem, how it works, my role,
-                      and the public sources behind it
-                    </StackItem>
-                  </ul>
+                  <LabeledList items={VIP_PAGES} />
                 </div>
 
                 <div id="vip-what-i-do" className={JUMP_BAR_SCROLL_MT}>
@@ -308,18 +227,7 @@ export default function About() {
                     with Cloudflare sitting in front of the site to check who&apos;s asking before a VIP page loads.
                     Once it&apos;s switched on:
                   </p>
-                  <ul className="space-y-2">
-                    <StackItem label="Sign in">
-                      opening V2ME or Projects sends you to a Cloudflare sign-in page instead of the page itself
-                    </StackItem>
-                    <StackItem label="Verify">
-                      you confirm your identity with your Google or GitHub account
-                    </StackItem>
-                    <StackItem label="Allow list">
-                      if that account&apos;s email is on the permitted list, you&apos;re let through; otherwise
-                      access is denied
-                    </StackItem>
-                  </ul>
+                  <LabeledList items={VIP_ACCESS_STEPS} />
                 </div>
 
                 <div id="vip-get-added" className={JUMP_BAR_SCROLL_MT}>
@@ -331,7 +239,7 @@ export default function About() {
                   </p>
                   <a href={VIP_MAILTO} className={`gradient-btn ${ABOUT_CTA_CLASS}`}>
                     <KeyIcon />
-                    Request VIP Access
+                    Request VIP access
                   </a>
                 </div>
               </div>
@@ -350,7 +258,7 @@ export default function About() {
               </p>
               <Link href="/contact/" className={`gradient-btn ${ABOUT_CTA_CLASS}`}>
                 <MailIcon />
-                Contact Me
+                Get in touch
               </Link>
             </section>
             </ScrollReveal>

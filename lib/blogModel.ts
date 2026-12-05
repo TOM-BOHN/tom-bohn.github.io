@@ -25,6 +25,17 @@ export interface BlogPost {
 }
 
 /** Headline + subtitle, e.g. for <title> and share text. */
+/**
+ * "Short name: longer description" → { title: 'Short name', subtitle: 'Longer description' }
+ * (the inverse of fullPostTitle). A title with no colon has no subtitle.
+ */
+export function splitTitle(raw: string): { title: string; subtitle?: string } {
+  const at = raw.indexOf(': ')
+  if (at <= 0) return { title: raw }
+  const rest = raw.slice(at + 2)
+  return { title: raw.slice(0, at), subtitle: rest.charAt(0).toUpperCase() + rest.slice(1) }
+}
+
 export function fullPostTitle(post: Pick<BlogPost, 'title' | 'subtitle'>): string {
   return post.subtitle ? `${post.title}: ${post.subtitle}` : post.title
 }

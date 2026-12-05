@@ -110,7 +110,7 @@ Edit `data/v2me.json`, or use the on-page editor and JSON download/upload.
 
 ### Page intros
 
-Every page that uses `PageHeader` (Hub, Links, Learning, Projects, V2ME, Blog, Contact) has a one- or two-sentence intro, passed as a plain string to `description`. Don't wrap it in your own `<p>` or size classes; `PageHeader` handles the styling so every intro looks the same. Home and About open with a name and bio instead and don't follow this pattern.
+Every page that uses `PageHeader` (About, Hub, Links, Learning, Projects, V2ME, Blog, Contact) has a one- or two-sentence intro, passed as a plain string to `description`. Don't wrap it in your own `<p>` or size classes; `PageHeader` handles the styling so every intro looks the same. Home opens with a name and bio instead and doesn't follow this pattern.
 
 **Template:** *what it is → how it's organized → what you can do.*
 

@@ -25,7 +25,6 @@ export function ContactCard({ icon: Icon, title, children, cta, staggerIndex }: 
           size="md"
           tone="primary"
           icon={<Icon className="w-6 h-6 text-btn-primary-text" aria-hidden="true" />}
-          className="text-2xl font-semibold text-text-primary"
         >
           {title}
         </IconHeading>

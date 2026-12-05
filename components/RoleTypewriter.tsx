@@ -27,7 +27,16 @@ const PAUSE_AFTER_DELETE_MS = 250
 
 type Phase = 'typing' | 'deleting'
 
-export function RoleTypewriter() {
+/** The monospace role line above a page's title, with its blinking cursor. */
+export function RoleLine({ className }: { className?: string }) {
+  return (
+    <p className={`text-sm text-accent mb-4 font-mono typewriter-cursor${className ? ` ${className}` : ''}`}>
+      <RoleTypewriter />
+    </p>
+  )
+}
+
+function RoleTypewriter() {
   const [roleIndex, setRoleIndex] = useState(0)
   const [text, setText] = useState('')
   const [phase, setPhase] = useState<Phase>('typing')

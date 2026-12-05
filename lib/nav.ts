@@ -3,7 +3,12 @@
  * footer's page list. Grouped into sections: core pages | open reference
  * pages | VIP + Beta pages.
  */
-export type NavItem = { href: string; label: string }
+export type NavItem = {
+  href: string
+  label: string
+  /** One-line description (lowercase, no period), where Home and About list the page. */
+  blurb?: string
+}
 
 export type NavSection = {
   id: string
@@ -31,9 +36,9 @@ export const NAV_SECTIONS: NavSection[] = [
     id: 'explore',
     label: 'Explore',
     items: [
-      { href: '/hub/', label: 'Hub' },
-      { href: '/links/', label: 'Links' },
-      { href: '/certifications/', label: 'Learning' },
+      { href: '/hub/', label: 'Hub', blurb: 'every profile and credential in one place' },
+      { href: '/links/', label: 'Links', blurb: 'the tools and docs I use, grouped by workflow' },
+      { href: '/certifications/', label: 'Learning', blurb: 'degrees, certifications, and this year’s goals' },
     ],
   },
   {
@@ -41,11 +46,25 @@ export const NAV_SECTIONS: NavSection[] = [
     label: 'VIP',
     vip: true,
     items: [
-      { href: '/v2me/', label: 'V2ME' },
-      { href: '/projects/', label: 'Projects' },
+      {
+        href: '/v2me/',
+        label: 'V2ME',
+        blurb: 'an interactive planner for my yearly V2MOM (Vision, Values, Methods, Obstacles, Measures)',
+      },
+      {
+        href: '/projects/',
+        label: 'Projects',
+        blurb:
+          "case studies of products I've led, each covering the problem, how it works, my role, and the public sources behind it",
+      },
     ],
   },
 ]
+
+/** The pages of one nav section: `explore` (open reference pages) or `vip` (VIP + Beta). */
+export function navItems(id: 'explore' | 'vip'): NavItem[] {
+  return NAV_SECTIONS.find((section) => section.id === id)?.items ?? []
+}
 
 /**
  * Pages linked from the footer only (not the header): reference pages a
