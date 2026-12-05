@@ -25,7 +25,7 @@ UX-a11y, UX-layout (phone width, tap targets), UX-nav, Bug.
 | P7-09 | `components/v2me/SortableMarkdownListSection.tsx:371-380` | `removeItem` never clears the id from `editingItems`. | R8 |
 | P4-10 ✓ | `lib/blog.ts:100-101,111` | The excerpt fallback always appends `...`, even when nothing was cut. A missing date falls back to today, so builds aren't deterministic. | R5 |
 | P5-03 ✓ | `scripts/projects/heroes.js:45-66` | `period()` reimplements `formatPeriod` without the Jan→Dec "years only" rule, so a title card or OG image can disagree with the page. | R9b |
-| T13 ✓ | `app/globals.css:1355,1600` + others | `.fade-in-up` (every `PageHeader`) and the typewriter cursor have no reduced-motion override (theme T13). | R3a |
+| T13 ✓ | `app/globals.css:1355,1600` + others | `.fade-in-up` (every `PageHeader`) and the typewriter cursor have no reduced-motion override (theme T13). | R3a fixed (#214) (CSS) + R2c (utilities) |
 
 ## Cross-pillar themes (one shared fix each, R2)
 
@@ -77,7 +77,7 @@ Rows that a theme absorbs say so in the phase column (for example `R2a·T5`).
 | P1-15 | `Header.tsx:207-212`, `XangaShell.tsx:17,22` | Structure | Nested ternary for the sidebar state, derived twice | Expose `collapsed` from `XangaLayoutContext` | S | low | R8b |
 | P1U-01 | `ui/buttonStyles.ts:49-52` | UX-a11y | toggleButtonClass: no ring, about 24/20px | T2 | S | med | R2a·T2 · fixed (#213) |
 | P1U-02 | `blog/TagChip.tsx:12-16` | UX-a11y | Chip: no ring, about 26px | T2 | S | low | R2a·T2 · fixed (#213) |
-| P1U-03 | globals:1355,1600; CollapsiblePanel:72; Header:274; BackToTop:33 | UX-a11y | No reduced motion | T13 | S | low | R3a/R2c·T13 |
+| P1U-03 | globals:1355,1600; CollapsiblePanel:72; Header:274; BackToTop:33 | UX-a11y | No reduced motion | T13 | S | low | R3a fixed (#214) (CSS) / R2c·T13 |
 | P1U-04 | `components/BackToTop.tsx:33-37` | UX-a11y | Hidden button stays in the tab order | `inert`/`tabIndex=-1` + `aria-hidden` when hidden | S | low | R2c |
 | P1U-05 | `ui/HeaderPopover.tsx:62`, `Header.tsx:80-96` | UX-a11y | `role="menu"` without arrow keys; mousedown-only outside close (iOS); Tab out leaves it open | `aria-pressed` group (or roving focus); `pointerdown`; close on `focusout` | M | med | R2c |
 | P1U-06 | `Header.tsx:269-276` | UX-a11y | Mobile tray ignores Escape and outside taps | Shared `useDismiss` with HeaderPopover | S | low | R2c |
@@ -93,7 +93,7 @@ Rows that a theme absorbs say so in the phase column (for example `R2a·T5`).
 | P1U-16 | `ExpandCollapseControls.tsx:62,72` | UX-1 | `rounded-lg` beside `rounded-xl` buttons | `rounded-l-xl`/`rounded-r-xl` | S | low | R2a · fixed (#216) |
 | P1U-17 | `Header.tsx:163` | UX-a11y | VIP badge shows on hover only | `group-focus-visible:opacity-100` | S | low | R2c |
 | P1U-18 | `lib/nav.ts:10` vs `Footer.tsx:24` | Less | Comment says the footer shows labels; it doesn't | Fix the comment (or render the groups) | S | low | R2c |
-| P1U-19 | `components/ui/IconBadge.tsx:11` | UX-1 | `dark` tone uses raw `gray-700/900` | Token (P9U-08) | S | low | R3a |
+| P1U-19 | `components/ui/IconBadge.tsx:11` | UX-1 | `dark` tone uses raw `gray-700/900` | Token (P9U-08) | S | low | deferred: brand near-black is theme-independent on purpose; a token would belong with `lib/brands` (R2a) |
 
 ### P2 Libraries (code)
 
@@ -163,7 +163,7 @@ Rows that a theme absorbs say so in the phase column (for example `R2a·T5`).
 | P4-10 ✓ | `lib/blog.ts:100-101,111` | Bug | Ellipsis always added; date falls back to today | Ellipsis only when cut; a missing date is a content error | S | low | R5 |
 | P4-11 | `feed.xml/route.ts:7`, `projectPages.ts:130` | DRY | Two escape helpers | T10 | S | low | R2b·T10 |
 | P4-12 | `sync-medium-content.js:66-87` | SoC | `TOPICS`/`RELEVANCE_KEYWORDS` config in code | Move to `data/` | S | low | deferred: low value |
-| P4U-01 | (T13 `.fade-in-up`) | | | | | | R3a·T13 |
+| P4U-01 | (T13 `.fade-in-up`) | | | | | | R3a·T13 fixed (#214) |
 | P4U-02 | `blog/[slug]/page.tsx:156` | UX-layout | Sticky aside has no `max-h` | T8 | S | low | R2a·T8 · fixed (#216) |
 | P4U-03 | blog:88-129 vs projects:90-98 | UX-1 | Detail headers drift | T8 `DetailHeader` | M | med | R2a·T8 · fixed (#216) |
 | P4U-04 | (TagChip about 26px) | | | | | | R2a·T2 · fixed (#213) |
@@ -308,24 +308,24 @@ New pillar scope: the star field and Disco shipped after the plan was written (#
 
 | id | file:line | standard | problem | fix | size | risk | phase |
 |---|---|---|---|---|---|---|---|
-| P9-01 | `app/globals.css:222-772` | Structure | Xanga is a 550-line substring-keyed override layer: 103 selectors, 49 `[class*=]`, 100 `!important`, and rules that undo each other (604-611/626-634, 514-551, 735-751 vs 335-348). Fragile selectors key on DOM shape and copy (P9U-06). | **Step 1 (R3a):** cut and paste into `app/xanga.css`. **Step 2 (R3b):** card and control tokens (`--card-border`, `--card-pad`, `--control-border-w`) plus hook classes or data attributes on shared components; Xanga then only sets variables. | L | high | R3a (move) / R3b (tokenize) |
-| P9-02 ✓ | `globals.css:1566-1568` vs `:136` | DRY | Dark `.text-text-secondary !important #a8b4c4` fights the token `#a3acb9`, so dark mode has two greys | Set the token to `#a8b4c4`; delete the override and its escape hatch | S | low | R3a |
-| P9-03 ✓ | `.pulse`+`@keyframes pulse` 1493-1504, `.glow-blue` 1483-1490, `.prose-readable` 1547-1554, `.section-spacing(-sm)` 1557-1563, `.section-highlight` 1585-1597, `.fade-in-up-delay-3/-4` 1368-1374, `--tableau-*` 117-123,157-162 | Less | About 77 dead lines (0 references in app, components, lib, content or scripts) | Delete | S | low | R3a |
-| P9-04 | `globals.css:457-469` vs `570-583` | DRY | Nav hover rule 2× | One theme-agnostic rule | S | low | R3a |
-| P9-05 | `globals.css:562-569` vs `1576-1583` | DRY | Contrast escape hatch 2× | One `:is()` rule (or none after P9-02) | S | low | R3a |
-| P9-06 | `globals.css:327,330,503,508,627,…,675,690,504` | DRY | Xanga hairline rgba 9×, `#121a2c` 2× | `--xanga-hairline(-hover)`, `--xanga-hover-bg` | S | low | R3a |
-| P9-07 | `globals.css:1400-1431` | DRY | `.glass-card` written 3× per state; `--btn-primary-shadow-rgb` | Card tokens per theme; `color-mix()` | M | med | R3a |
+| P9-01 | `app/globals.css:222-772` | Structure | Xanga is a 550-line substring-keyed override layer: 103 selectors, 49 `[class*=]`, 100 `!important`, and rules that undo each other (604-611/626-634, 514-551, 735-751 vs 335-348). Fragile selectors key on DOM shape and copy (P9U-06). | **Step 1 (R3a):** cut and paste into `app/xanga.css`. **Step 2 (R3b):** card and control tokens (`--card-border`, `--card-pad`, `--control-border-w`) plus hook classes or data attributes on shared components; Xanga then only sets variables. | L | high | R3a (move) fixed (#214) / R3b (tokenize) |
+| P9-02 ✓ | `globals.css:1566-1568` vs `:136` | DRY | Dark `.text-text-secondary !important #a8b4c4` fights the token `#a3acb9`, so dark mode has two greys | Set the token to `#a8b4c4`; delete the override and its escape hatch | S | low | fixed (#214) |
+| P9-03 ✓ | `.pulse`+`@keyframes pulse` 1493-1504, `.glow-blue` 1483-1490, `.prose-readable` 1547-1554, `.section-spacing(-sm)` 1557-1563, `.section-highlight` 1585-1597, `.fade-in-up-delay-3/-4` 1368-1374, `--tableau-*` 117-123,157-162 | Less | About 77 dead lines (0 references in app, components, lib, content or scripts) | Delete | S | low | fixed (#214) |
+| P9-04 | `globals.css:457-469` vs `570-583` | DRY | Nav hover rule 2× | One theme-agnostic rule | S | low | fixed (#214) |
+| P9-05 | `globals.css:562-569` vs `1576-1583` | DRY | Contrast escape hatch 2× | One `:is()` rule (or none after P9-02) | S | low | fixed (#214) |
+| P9-06 | `globals.css:327,330,503,508,627,…,675,690,504` | DRY | Xanga hairline rgba 9×, `#121a2c` 2× | `--xanga-hairline(-hover)`, `--xanga-hover-bg` | S | low | fixed (#214) |
+| P9-07 | `globals.css:1400-1431` | DRY | `.glass-card` written 3× per state; `--btn-primary-shadow-rgb` | Card tokens per theme; `color-mix()` | M | med | fixed (#214) |
 | P9-08 | `globals.css:1166-1206` | Reuse | `.source-btn*` | Deleted by P5U-06 | M | med | R6 |
-| P9-09 | `globals.css:1116-1164,1208-1315` | SoC | Single-consumer component CSS (`.blog-dek`, `.blog-outline*`, `.post-nav-*`, `.blog-card-thumb`) | Tailwind in the component (about 190 CSS lines → about 15 TSX); move Markdown and `figureHtml` CSS (`.blog-content`, `.project-figure*`, `.is-missing`, about 320 lines) to `app/prose.css` | M | med | R3a (prose move) / R5 (blog classes) |
+| P9-09 | `globals.css:1116-1164,1208-1315` | SoC | Single-consumer component CSS (`.blog-dek`, `.blog-outline*`, `.post-nav-*`, `.blog-card-thumb`) | Tailwind in the component (about 190 CSS lines → about 15 TSX); move Markdown and `figureHtml` CSS (`.blog-content`, `.project-figure*`, `.is-missing`, about 320 lines) to `app/prose.css` | M | med | R3a (prose move) fixed (#214) / R5 (blog classes) |
 | P9-10 | `globals.css:1217-1248` | Less | `.blog-outline` always comes with `-compact` | Merge | S | low | R5 |
-| P9-11 | `globals.css:793/919`, `902/974` | DRY | `.blog-content` and `blockquote` declared twice; the second overrides the first | Merge each pair | S | low | R3a |
-| P9-12 | `globals.css:866,885,932,998,1076,1134,1232,1267` | DRY | Mono stack written out 7× | `var(--font-mono)` | S | low | R3a |
-| P9-13 | `globals.css:435-441` | Less | Redundant hover rule | Delete | S | low | R3a |
-| P9U-02 ✓ | `globals.css:89` (light `--accent-orange #fc7d0b`) | UX-a11y | Orange as text is about 2.6:1 (pressed toggle 2.26:1, active chip, `.post-nav-label`, ActivityStrip, light `--link-hover`) | `--accent-orange-text` (light about `#b04800`); text uses it, fills keep `accent-orange` | M | med | R3a |
-| P9U-03 | `globals.css:138` (dark `--accent-hover`) | UX-a11y | 3.5:1 used as text (ProjectArtifact:24,54,63, VisionSection:110) | Use `link-hover` for text | S | low | R3a |
+| P9-11 | `globals.css:793/919`, `902/974` | DRY | `.blog-content` and `blockquote` declared twice; the second overrides the first | Merge each pair | S | low | fixed (#214) |
+| P9-12 | `globals.css:866,885,932,998,1076,1134,1232,1267` | DRY | Mono stack written out 7× | `var(--font-mono)` | S | low | fixed (#214) |
+| P9-13 | `globals.css:435-441` | Less | Redundant hover rule | Delete | S | low | fixed (#214) |
+| P9U-02 ✓ | `globals.css:89` (light `--accent-orange #fc7d0b`) | UX-a11y | Orange as text is about 2.6:1 (pressed toggle 2.26:1, active chip, `.post-nav-label`, ActivityStrip, light `--link-hover`) | `--accent-orange-text` (light about `#b04800`); text uses it, fills keep `accent-orange` | M | med | fixed (#214): token and CSS uses; component text call sites listed in #214 for R2a–R8 |
+| P9U-03 | `globals.css:138` (dark `--accent-hover`) | UX-a11y | 3.5:1 used as text (ProjectArtifact:24,54,63, VisionSection:110) | Use `link-hover` for text | S | low | fixed (#214): dark `--accent-hover` lightened to #a3cce9 |
 | P9U-06 | (fragile Xanga selectors) | | | | | | R3b (P9-01) |
-| P9U-07 | `globals.css:165-200` | UX-1 | Xanga block doesn't declare `--accent-orange(-hover)`, so it inherits light values (3.5–3.8:1) | Declare every token in every theme | S | low | R3a |
-| P9U-08 | `IconBadge:11`, `SortableMarkdownListSection:181`, `app/page.tsx:134`, applets `bg-black`/`#39ff14`, `globals.css:62` | UX-1 | Raw colours; no danger token; bare `border` defaults to `gray-200` | `--danger`, `--border-muted`, default border `var(--border)` | M | low | R3a |
+| P9U-07 | `globals.css:165-200` | UX-1 | Xanga block doesn't declare `--accent-orange(-hover)`, so it inherits light values (3.5–3.8:1) | Declare every token in every theme | S | low | fixed (#214) |
+| P9U-08 | `IconBadge:11`, `SortableMarkdownListSection:181`, `app/page.tsx:134`, applets `bg-black`/`#39ff14`, `globals.css:62` | UX-1 | Raw colours; no danger token; bare `border` defaults to `gray-200` | `--danger`, `--border-muted`, default border `var(--border)` | M | low | fixed (#214): `--danger` token, default border `var(--border)`; deferred: call sites are components (R2a/R8), `--border-muted` has no user yet |
 
 ### P10 Badge and asset pipelines (code): **R9 (in progress, owned by the R9 session)**
 
