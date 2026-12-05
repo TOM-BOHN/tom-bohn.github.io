@@ -137,8 +137,7 @@ html[data-theme="xanga"] body .xanga-sidebar button.vibe-tunes-control {
 }
 
 /* Rail = the tray's handle. A divider separates it from the panel, and a
-   column of grip dots makes it read as something to grab. Opts out of the
-   blanket ".xanga-shell button" restyle. */
+   column of grip dots makes it read as something to grab. */
 html[data-theme="xanga"] body .xanga-shell .xanga-rail {
   width: var(--xanga-rail-w);
   background-color: var(--bg-secondary);
@@ -218,9 +217,7 @@ html[data-theme="xanga"] body .xanga-applet {
 
 /* Sidebar applets: blue outline to match main section boxes (not orange) */
 html[data-theme="xanga"] body .xanga-sidebar .xanga-applet,
-html[data-theme="xanga"] body .xanga-sidebar [class*="border"] {
-  border-color: var(--border-navy) !important;
-}
+html[data-theme="xanga"] body .xanga-sidebar [class*="border"],
 html[data-theme="xanga"] body .xanga-sidebar button {
   border-color: var(--border-navy) !important;
 }
@@ -239,12 +236,6 @@ html[data-theme="xanga"] body header a {
 html[data-theme="xanga"] body header nav a,
 html[data-theme="xanga"] body header nav a[class*="text-accent"] {
   color: var(--link) !important;
-}
-
-/* Header nav hover: the color is the shared rule in globals.css; Xanga
-   also drops the box. */
-html[data-theme="xanga"] body header nav a:is(:hover, :focus-visible) {
-  box-shadow: none;
 }
 
 /* Any link with its own bg-accent background (active mobile-nav items, the
@@ -288,9 +279,8 @@ html[data-theme="xanga"] body .xanga-shell .page-header-actions :is(a, button)[c
   border-color: var(--xanga-hairline-hover) !important;
 }
 
-/* Secondary buttons (bg-btn-secondary): opt out of Xanga's blanket button
-   restyle (.xanga-shell button), link styling (body a / a:hover) and the
-   orange 2px border bulk-up, so they render as the solid blue token button. */
+/* Secondary buttons (bg-btn-secondary): opt out of Xanga's card, text-color
+   and orange 2px border rules, so they render as the solid blue token button. */
 html[data-theme="xanga"] body .xanga-shell :is(a, button)[class*="bg-btn-secondary"] {
   background-color: var(--btn-secondary-bg) !important;
   color: var(--btn-secondary-text) !important;
@@ -310,7 +300,7 @@ html[data-theme="xanga"] body .xanga-shell :is(a, button)[class*="bg-btn-seconda
 }
 
 /* Same fix for the shared "primary" badge/button tokens (bg-btn-primary,
-   text-btn-primary-text - see @theme inline in this file) used by things like
+   text-btn-primary-text - see @theme inline in globals.css) used by things like
    the "Read on Medium" buttons so they resolve to the theme's primary hue
    instead of being pinned to orange - those are also plain <a> tags, so
    they'd otherwise inherit Xanga's blanket link color/hover-box styling. */
@@ -335,7 +325,7 @@ html[data-theme="xanga"] body a[class*="hover:bg-btn-primary-hover"]:focus-visib
    state, then switch their own background to --accent or --accent-orange on
    hover/focus (e.g. Back to Top, the sidebar restore icon, the mobile nav's
    inactive links, the Xanga sidebar nav applet). The blanket text-color
-   overrides above apply unconditionally, so without this they'd pin the
+   overrides below (Text colors for Xanga mode) apply unconditionally, so without this they'd pin the
    icon/text color even once the background behind it has also become
    --accent, making it unreadable. */
 html[data-theme="xanga"] body [class*="hover:bg-accent-orange"]:hover,

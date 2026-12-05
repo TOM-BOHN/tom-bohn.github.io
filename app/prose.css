@@ -16,9 +16,6 @@
 
 .blog-content p {
   margin-bottom: 1.25em;
-  line-height: 1.75;
-  word-wrap: break-word;
-  overflow-wrap: break-word;
   text-align: left;
 }
 
@@ -54,7 +51,6 @@
 .blog-content li {
   margin-top: 0.5em;
   margin-bottom: 0.5em;
-  line-height: 1.75;
 }
 
 .blog-content ul {
@@ -80,10 +76,6 @@
 
 .blog-content strong {
   font-weight: 600;
-}
-
-.blog-content em {
-  font-style: italic;
 }
 
 .blog-content a {

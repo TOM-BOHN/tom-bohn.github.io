@@ -51,7 +51,7 @@
 }
 
 /*
-  v4 Preflight / cascade compatibility (visual no-op with v3):
+  v4 Preflight / cascade compatibility:
 
   1) Border color default is now currentcolor (was gray-200); we use the
      theme's --border so a bare `border` matches every theme.
@@ -67,7 +67,7 @@
   ::before,
   ::backdrop,
   ::file-selector-button {
-    border-color: var(--border, currentcolor);
+    border-color: var(--border);
   }
 
   *,
@@ -121,7 +121,7 @@
   --btn-secondary-hover-bg: var(--accent);
   --btn-secondary-hover-text: var(--on-accent);
   --border: #c8d0d9; /* Very Light Gray from palette */
-  --link: #1170aa; /* Dark Blue for links */
+  --link: var(--accent);
   --link-hover: var(--accent-orange-text);
   /* Chart series (Release Notes charts). Validated with the dataviz palette
      checks: CVD-separated, inside each mode's lightness band. */
@@ -158,8 +158,8 @@
   --btn-primary-to: var(--accent-orange-hover);
   --btn-primary-text: var(--on-accent-orange);
   --border: #57606c; /* Dark Gray from palette */
-  --link: #5fa2ce; /* Medium Blue for links */
-  --link-hover: #fc7d0b; /* Bright Orange for link hover */
+  --link: var(--accent);
+  --link-hover: var(--accent-orange-text);
   --chart-1: #e8730c;
   --chart-2: #3d9be9;
   --glass-bg: rgba(17, 26, 46, 0.8);
@@ -227,9 +227,6 @@ body {
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-/* Modern Theme Styles */
-/* Inter font is applied via inter.className in layout.tsx */
-/* System fonts are used as fallback if Inter fails to load */
 html[data-theme="light"] body,
 html[data-theme="dark"] body {
   /* Open Sans font is set by Next.js font optimization via className */
@@ -240,10 +237,9 @@ html[data-theme="dark"] body {
   line-height: 1.6;
 }
 
-/* Header nav hover, every theme: orange text, no box. Specificity matches
-   Xanga's nav link color rule (app/xanga.css), and this one comes later. */
+/* Header nav hover, every theme: orange text. Specificity matches Xanga's
+   nav link color rule (app/xanga.css), and this one comes later. */
 html[data-theme] body header nav a:is(:hover, :focus-visible) {
-  background-color: transparent !important;
   color: var(--accent-orange-text) !important;
 }
 html[data-theme] body header nav a:is(:hover, :focus-visible) * {
@@ -351,7 +347,7 @@ html[data-theme] body header nav a:is(:hover, :focus-visible) * {
 
 .source-btn-archive:hover {
   border-color: var(--accent-orange);
-  color: var(--accent-orange);
+  color: var(--accent-orange-text);
 }
 
 .source-btn-disabled {
@@ -386,7 +382,7 @@ html[data-theme] body header nav a:is(:hover, :focus-visible) * {
 .blog-outline li::before {
   content: counter(outline, decimal-leading-zero);
   font-family: var(--font-mono);
-  color: var(--accent-orange);
+  color: var(--accent-orange-text);
   font-size: 0.8rem;
   padding-top: 0.15rem;
 }
