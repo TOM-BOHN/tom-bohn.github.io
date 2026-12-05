@@ -5,6 +5,7 @@
 export const SITE = {
   name: 'Thomas Bohn',
   url: 'https://thomaslbohn.com',
+  domain: 'thomaslbohn.com',
   /** Headshot used by the Home and About heroes and the Xanga profile applet. */
   photo: '/images/profile.jpg',
   description:

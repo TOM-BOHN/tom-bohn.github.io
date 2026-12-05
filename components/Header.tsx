@@ -12,6 +12,7 @@ import { DesktopNav } from '@/components/header/DesktopNav'
 import { MobileNav, MobileNavToggle } from '@/components/header/MobileNav'
 import { usePublishedHeight } from '@/lib/usePublishedHeight'
 import { useDismiss } from '@/lib/useDismiss'
+import { SITE } from '@/lib/site'
 
 export function Header() {
   const pathname = usePathname()
@@ -44,11 +45,9 @@ export function Header() {
   // outside tap, or focus leaving it, like the header's popovers.
   const toggleRef = useRef<HTMLButtonElement>(null)
   const trayRef = useRef<HTMLDivElement>(null)
-  const dismissMobileMenu = useCallback((byEscape: boolean) => {
-    setMobileMenuOpen(false)
-    if (byEscape) toggleRef.current?.focus()
-  }, [])
-  useDismiss(mobileMenuOpen, [toggleRef, trayRef], dismissMobileMenu)
+  const closeMobileMenu = useCallback(() => setMobileMenuOpen(false), [])
+  const focusToggle = useCallback(() => toggleRef.current?.focus(), [])
+  useDismiss(mobileMenuOpen, [toggleRef, trayRef], closeMobileMenu, focusToggle)
 
   return (
     <header
@@ -63,7 +62,7 @@ export function Header() {
               href="/"
               className={`rounded-sm text-sm min-[375px]:text-lg sm:text-xl font-bold text-accent hover:text-accent-orange transition-colors font-mono tracking-wide sm:tracking-wider ${focusRingClass}`}
             >
-              THOMASLBOHN.COM
+              {SITE.domain.toUpperCase()}
             </Link>
             <DesktopNav pathname={pathname} />
           </div>

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { focusRingClass, linkColorClass } from './buttonStyles'
 import { JUMP_BAR_STICKY_TOP } from './scrollOffsets'
 import { usePublishedHeight } from '@/lib/usePublishedHeight'
+import { scrollBehavior } from '@/lib/usePrefersReducedMotion'
 
 export type JumpItem = { href: string; label: string }
 
@@ -112,7 +113,7 @@ export function JumpBar({
     place()
     if (nav.scrollWidth > nav.clientWidth) {
       const target = link.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2
-      nav.scrollTo({ left: Math.max(0, target), behavior: 'smooth' })
+      nav.scrollTo({ left: Math.max(0, target), behavior: scrollBehavior() })
     }
     const observer = new ResizeObserver(place)
     observer.observe(nav)

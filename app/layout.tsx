@@ -8,7 +8,7 @@ import { XangaShell } from '@/components/XangaShell'
 import { XangaLayoutWrapper } from '@/components/XangaLayoutWrapper'
 import { BackToTop } from '@/components/BackToTop'
 import { StarfieldEffects } from '@/components/starfield/StarfieldEffects'
-import { OG_IMAGE, PERSON_JSON_LD, SITE } from '@/lib/site'
+import { PERSON_JSON_LD, SITE, pageMetadata } from '@/lib/site'
 import { DEFAULT_THEME, THEME_INIT_SCRIPT } from '@/lib/theme'
 import { JsonLd } from '@/components/seo/JsonLd'
 
@@ -18,6 +18,9 @@ const openSans = Open_Sans({
   variable: '--font-open-sans',
   fallback: ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', 'sans-serif'],
 })
+
+// The home page's OG / Twitter cards double as the site-wide defaults.
+const { openGraph, twitter } = pageMetadata({ description: SITE.description, path: '/' })
 
 export const metadata: Metadata = {
   title: {
@@ -32,20 +35,8 @@ export const metadata: Metadata = {
     shortcut: '/icons/icon.svg',
     apple: '/icons/apple-touch-icon.png',
   },
-  openGraph: {
-    title: SITE.name,
-    description: SITE.description,
-    url: SITE.url,
-    siteName: SITE.name,
-    type: 'website',
-    images: [OG_IMAGE],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: SITE.name,
-    description: SITE.description,
-    images: [OG_IMAGE.url],
-  },
+  openGraph,
+  twitter,
 }
 
 // This site is statically exported to GitHub Pages, which does not support

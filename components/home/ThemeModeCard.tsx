@@ -57,7 +57,7 @@ export function ThemeModeCard() {
           </span>
           {/* Same 12px corners as the site's buttons; the chosen look uses the primary CTA color. */}
           <div
-            role="radiogroup"
+            role="group"
             aria-labelledby="theme-mode-label"
             className="theme-mode-group inline-flex gap-1 rounded-xl border border-border/60 bg-bg-secondary/40 p-1"
           >
@@ -67,8 +67,7 @@ export function ThemeModeCard() {
                 <button
                   key={option}
                   type="button"
-                  role="radio"
-                  aria-checked={isActive}
+                  aria-pressed={isActive}
                   onClick={() => {
                     setTheme(option)
                     if (!hasPicked) {

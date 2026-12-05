@@ -46,14 +46,16 @@ export function HeaderPopover({
   const triggerId = triggerProps?.id ?? generatedId
   const popupId = useId()
 
-  /** Close and hand focus back to the trigger (found by id, so render never reads a ref). */
+  /** Focus the trigger (found by id, so render never reads a ref). */
+  const focusTrigger = useCallback(() => document.getElementById(triggerId)?.focus(), [triggerId])
+  const hide = useCallback(() => setOpen(false), [])
+  /** Close and hand focus back to the trigger: what the tray's own controls call. */
   const close = useCallback(() => {
-    setOpen(false)
-    document.getElementById(triggerId)?.focus()
-  }, [triggerId])
+    hide()
+    focusTrigger()
+  }, [hide, focusTrigger])
 
-  const dismiss = useCallback((byEscape: boolean) => (byEscape ? close() : setOpen(false)), [close])
-  useDismiss(open, [containerRef], dismiss)
+  useDismiss(open, [containerRef], hide, focusTrigger)
 
   return (
     <div className="relative" ref={containerRef}>

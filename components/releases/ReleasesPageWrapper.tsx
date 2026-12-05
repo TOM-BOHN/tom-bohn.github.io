@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { areaLabels, tierRank, type Release, type ReleasesData, type ReleaseTier } from '@/lib/releaseModel'
 import { matchesSearch, useKeywordCounts, useListFilter } from '@/lib/useListFilter'
 import { useUrlState } from '@/lib/useUrlParam'
+import { scrollBehavior } from '@/lib/usePrefersReducedMotion'
 import { ListFilter } from '@/components/ui/ListFilter'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { NoMatches } from '@/components/ui/NoMatches'
@@ -83,7 +84,7 @@ export function ReleasesPageWrapper({ data }: { data: ReleasesData }) {
   // view first, then scrolls once the release has rendered.
   const pending = useRef<string | null>(null)
   const scrollTo = (id: string) =>
-    document.getElementById(releaseAnchor(id))?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    document.getElementById(releaseAnchor(id))?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })
   useEffect(() => {
     if (pending.current && document.getElementById(releaseAnchor(pending.current))) {
       scrollTo(pending.current)

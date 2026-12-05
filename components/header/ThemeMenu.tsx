@@ -15,8 +15,7 @@ export function ThemeMenu() {
   return (
     <HeaderPopover
       icon={<ThemeIcon theme={theme} />}
-      label={`Theme: ${label}. Open theme menu`}
-      title={`Theme: ${label}`}
+      label={`Theme: ${label}`}
       popupRole="group"
       popupLabel="Choose theme"
       popupClassName="min-w-[140px]"
