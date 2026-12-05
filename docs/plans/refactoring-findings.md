@@ -107,7 +107,7 @@ Rows that a theme absorbs say so in the phase column (for example `R2a·T5`).
 | P2-06 | projects.ts:10-48, hub.ts:4-81, links.ts:4, blog.ts:45, projectPages.ts:27-102 | SoC | Client-needed types live in fs modules | T9 | M | low | R2b·T9 · fixed (#218) |
 | P2-07 | `hub.ts:4-9` ≡ `links.ts:4-9` | DRY | `HubLink` ≡ `Link` | T9 one `LinkItem` | S | low | R2b·T9 · fixed (#218) |
 | P2-08 | `projectPages.ts:104-121,267`, `blog.ts:35-43,125-133` | Reuse | `readManifest` re-implements `readJsonFile`; "list *.md" and the slug guard are written twice | `lib/content.ts` (`listMarkdownSlugs`, `resolveContentFile`) | S | low | R2b · fixed (#218); a corrupt manifest now fails the build instead of showing no archive |
-| P2-09 | `app/projects/page.tsx:18-33` | SoC | Route builds the card and the tier fallback itself | `toProjectCard` in the model | S | low | R6 |
+| P2-09 | `app/projects/page.tsx:18-33` | SoC | Route builds the card and the tier fallback itself | `toProjectCard` in the model | S | low | R6 · fixed (#228) |
 | P2-10 | `lib/brands.tsx:83-89` | DRY | `SitePageIcon` copies `Stroke` | T14 | S | low | R2c·T14 · fixed (#219) |
 | P2-11 | (= P1-03) | | | | | | R2c·T11 · fixed (#219) |
 | P2-12 | `BackToTop.tsx:20`, `BlogIndex.tsx:45` | Reuse | Re-query `matchMedia` for reduced motion | `REDUCED_MOTION_QUERY` / `prefersReducedMotion()` | S | low | R2c·T13 · fixed (#219) |
@@ -179,33 +179,33 @@ Rows that a theme absorbs say so in the phase column (for example `R2a·T5`).
 
 | id | file:line | standard | problem | fix | size | risk | phase |
 |---|---|---|---|---|---|---|---|
-| P5-01 | `ProjectTheme.tsx:18-49` vs `ProjectTimeline.tsx:143-193` | DRY | Same project card twice (Card / MajorItem + Thumbnail) | `ProjectPageCard` (`layout`) + `ProjectThumbnail` | M | med | R6 |
+| P5-01 | `ProjectTheme.tsx:18-49` vs `ProjectTimeline.tsx:143-193` | DRY | Same project card twice (Card / MajorItem + Thumbnail) | `ProjectPageCard` (`layout`) + `ProjectThumbnail` | M | med | R6 · fixed (#228) |
 | P5-02 | archive-sources:56-80,612-621; ds-repos:75-95,263-274,335-340,474-477; archive-project-assets:51-90 | DRY | Project scripts don't use `_shared`; 2–3 copies of every helper; index order disagrees (hypothesis ✓) | T16 `_shared/archive.js` | M | low | R9b·T16 |
 | P5-03 ✓ | `scripts/projects/heroes.js:47-66` | Bug | `period()` lacks the Jan→Dec rule; `STATUS` copies the labels | Port the rule exactly and add a parity check in `check-pages` (scripts can't import TS) | S | low | R9b |
 | P5-04 | 5 project scripts + `projectPages.ts:104` | DRY | "List `content/projects/*.md`" 6×, case-sensitivity differs; `loadThemes` 2× | `scripts/projects/_pages.js` | S | low | R9b·T16 |
 | P5-05 ✓ | `app/layout.tsx:78` vs `projectPages.ts:41` | DRY | CSP hosts copied | T15 | S | med | R2c·T15 · fixed (R2c follow-up) |
 | P5-06 | `projectPages.ts:1-102,130-166`, `projects.ts` | SoC | Model inside the loader (hypothesis ✓) | T9 `projectModel.ts` | M | low | R2b·T9 · fixed (#218) |
 | P5-07 | (= P2-02) | | | | | | R2b·T9 · fixed (#218) |
-| P5-08 | `app/projects/[slug]/page.tsx:105-123` | Structure | Hero has two render paths | `HeroFigure` (T8); one normalized hero object | M | med | R6 |
+| P5-08 | `app/projects/[slug]/page.tsx:105-123` | Structure | Hero has two render paths | `HeroFigure` (T8); one normalized hero object | M | med | R6 · fixed (#228) |
 | P5-09 | `projects/[slug]:137-172,148` | DRY | Sidebar navs copied; `formatPeriod` called twice | T8 `RelatedLinkList`; `period` on related items | S | low | R2a·T8 · fixed (#216) |
 | P5-10 | ProjectsPageWrapper:33-54, ReleasesPageWrapper:36-45 | DRY | URL-state hook written 3× | T5 `useUrlState` | S | low | R2a·T5 · fixed (#215) |
-| P5-11 | `ProjectTimeline.tsx:112,118,255` | Structure | Magic numbers | `MIN_BAR_PX`, `LANE_GAP_PX`, `AXIS_X`, `TICK_OVERLAP` | S | low | R6 |
+| P5-11 | `ProjectTimeline.tsx:112,118,255` | Structure | Magic numbers | `MIN_BAR_PX`, `LANE_GAP_PX`, `AXIS_X`, `TICK_OVERLAP` | S | low | R6 · fixed (#228) |
 | P5-12 | `ProjectTimeline.tsx:7` | SoC | Imports AboutJumpBar | T1 | S | low | R2a·T1 · fixed (#213) |
-| P5-13 | `ProjectTimeline.tsx:212` | Structure | Shows status only if `active` (inline rule) | `isOngoing(status)` in the model | S | low | R6 |
-| P5-14 ✓ | `lib/relatedProjects.ts:87,95` | Less | Cache keyed on array identity never hits | Drop it, or memoize `getProjectPages` | S | low | R6 |
+| P5-13 | `ProjectTimeline.tsx:212` | Structure | Shows status only if `active` (inline rule) | `isOngoing(status)` in the model | S | low | R6 · fixed (#228) |
+| P5-14 ✓ | `lib/relatedProjects.ts:87,95` | Less | Cache keyed on array identity never hits | Drop it, or memoize `getProjectPages` | S | low | R6 · fixed (#228) |
 | P5U-01 | `ProjectArtifact.tsx:58-66` | UX-a11y | "View" has no new-tab hint and no context | T4 + sr-only title | S | low | R2a·T4 · fixed (#213) |
 | P5U-02 | `ProjectArtifact.tsx:54,63` | UX-1 | `text-accent underline` links | T3 `textLinkClass` + `ArrowRightIcon` | S | low | R2a·T3 · fixed (#213) |
 | P5U-03 | ProjectTheme:22 vs ProjectArtifact:36 | UX-1 | Two card styles in one panel | T7 | M | med | R2a·T7 · fixed (#216) |
 | P5U-04 | ProjectTheme:38, ProjectTimeline:176,212, ProjectArtifact:37-40, `[slug]:58` | UX-1 | Four status-label patterns | T7 `StatusBadge` | M | low | R2a·T7 · fixed (#216) |
-| P5U-05 | `ProjectFacts.tsx:28-32`, `[slug]:91-92` | UX-nav | Stack is plain text, though it's what `/projects/` filters by; the theme isn't a link | `TagChip href="/projects/?topic=…"`; link the theme | S | low | R6 |
-| P5U-06 | `SourceList.tsx`, `globals.css:1166-1206` | UX-1 | `.source-btn` is a third button family; no focus style | Rebuild on `secondaryButtonSmClass`, delete `.source-btn*` (P9-08) | M | med | R6 |
+| P5U-05 | `ProjectFacts.tsx:28-32`, `[slug]:91-92` | UX-nav | Stack is plain text, though it's what `/projects/` filters by; the theme isn't a link | `TagChip href="/projects/?topic=…"`; link the theme | S | low | R6 · fixed (#228) |
+| P5U-06 | `SourceList.tsx`, `globals.css:1166-1206` | UX-1 | `.source-btn` is a third button family; no focus style | Rebuild on `secondaryButtonSmClass`, delete `.source-btn*` (P9-08) | M | med | R6 · fixed (#228) |
 | P5U-07 | `[slug]:105-122` | UX-a11y | Three hero heights; alt repeated as caption | T8 `HeroFigure` | M | low | R2a·T8 · fixed (#216); separate `heroCaption` field deferred (content) |
 | P5U-08 | (accordion preset) | | | | | | R2a·T6 · fixed (#215) |
 | P5U-09 | `ProjectTheme.tsx:99` | UX-1 | Italic empty state | T6 | S | low | R2a·T6 · fixed (#215) |
-| P5U-10 | `SourceList:10`, `ArchiveGallery:11`, `ProjectFacts:30`, `[slug]:139,159` | UX-1 | Section headings mismatch; sidebar labels are h2 | One detail-section heading; sidebar labels become non-heading or h3 | S | low | R6 |
+| P5U-10 | `SourceList:10`, `ArchiveGallery:11`, `ProjectFacts:30`, `[slug]:139,159` | UX-1 | Section headings mismatch; sidebar labels are h2 | One detail-section heading; sidebar labels become non-heading or h3 | S | low | R6 · fixed (#228): one `DetailSection` heading, Stack label not a heading; deferred: sidebar `TitledCard` labels stay h2 (shared with blog and Hub, aside follows the body; R10 / owner call) |
 | P5U-11 | ProjectTheme:59, SourceList:10 | UX-layout | `scroll-mt-24` | T12 | S | low | R2a·T12 · fixed (#213) |
 | P5U-12 | ProjectsPageWrapper:152-159 | UX-layout | Toggle about 26px | T2 | S | med | R2a·T2 · fixed (#213) |
-| P5U-13 | `[slug]/page.tsx:173-180` | UX-1 | Sources link isn't `text-link`; ↓ is read aloud | `textLinkClass`; `aria-hidden` | S | low | R6 |
+| P5U-13 | `[slug]/page.tsx:173-180` | UX-1 | Sources link isn't `text-link`; ↓ is read aloud | `textLinkClass`; `aria-hidden` | S | low | R6 · fixed (#228) |
 | P5U-14 | ProjectTheme:38, ProjectTimeline:176,288, `.source-publisher` | UX-1 | `text-[0.7rem]` eyebrow | T7 `EYEBROW` | S | low | R2a·T7 · fixed (#216) |
 | P5U-15 | (= P5-12) | | | | | | R2a·T1 · fixed (#213) |
 
@@ -315,7 +315,7 @@ New pillar scope: the star field and Disco shipped after the plan was written (#
 | P9-05 | `globals.css:562-569` vs `1576-1583` | DRY | Contrast escape hatch 2× | One `:is()` rule (or none after P9-02) | S | low | fixed (#214) |
 | P9-06 | `globals.css:327,330,503,508,627,…,675,690,504` | DRY | Xanga hairline rgba 9×, `#121a2c` 2× | `--xanga-hairline(-hover)`, `--xanga-hover-bg` | S | low | fixed (#214) |
 | P9-07 | `globals.css:1400-1431` | DRY | `.glass-card` written 3× per state; `--btn-primary-shadow-rgb` | Card tokens per theme; `color-mix()` | M | med | fixed (#214) |
-| P9-08 | `globals.css:1166-1206` | Reuse | `.source-btn*` | Deleted by P5U-06 | M | med | R6 |
+| P9-08 | `globals.css:1166-1206` | Reuse | `.source-btn*` | Deleted by P5U-06 | M | med | R6 · fixed (#228) |
 | P9-09 | `globals.css:1116-1164,1208-1315` | SoC | Single-consumer component CSS (`.blog-dek`, `.blog-outline*`, `.post-nav-*`, `.blog-card-thumb`) | Tailwind in the component (about 190 CSS lines → about 15 TSX); move Markdown and `figureHtml` CSS (`.blog-content`, `.project-figure*`, `.is-missing`, about 320 lines) to `app/prose.css` | M | med | R3a (prose move) fixed (#214) / R5 (blog classes) fixed (#223) |
 | P9-10 | `globals.css:1217-1248` | Less | `.blog-outline` always comes with `-compact` | Merge | S | low | R5 · fixed (#223) |
 | P9-11 | `globals.css:793/919`, `902/974` | DRY | `.blog-content` and `blockquote` declared twice; the second overrides the first | Merge each pair | S | low | fixed (#214) |
