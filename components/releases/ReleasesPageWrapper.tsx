@@ -11,11 +11,12 @@ import { PageHeader } from '@/components/PageHeader'
 import { ActivityStrip } from './ActivityStrip'
 import { GrowthChart, InvestmentImpactChart } from './ReleaseCharts'
 import { PipelineDiagrams } from './PipelineDiagrams'
-import { AboutJumpBar } from '@/components/about/AboutJumpBar'
+import { JumpBar } from '@/components/ui/JumpBar'
 import { JUMP_BAR_SCROLL_MT } from '@/components/ui/scrollOffsets'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { ReleaseTimeline, releaseAnchor, type VisibleRelease } from './ReleaseTimeline'
+import { textButtonClass } from '@/components/ui/buttonStyles'
 
 /** The page's three sections, in the sticky "On this page" bar (as on About). */
 const OUTLINE = [
@@ -124,7 +125,7 @@ export function ReleasesPageWrapper({ data }: { data: ReleasesData }) {
         <EmptyState title="No releases yet." />
       ) : (
         <>
-          <AboutJumpBar items={OUTLINE} />
+          <JumpBar items={OUTLINE} />
 
           <section id="releases" aria-labelledby="releases-heading" className={JUMP_BAR_SCROLL_MT}>
             <SectionHeading id="releases-heading" className="mb-6">
@@ -148,7 +149,7 @@ export function ReleasesPageWrapper({ data }: { data: ReleasesData }) {
             />
             {visible.length === 0 ? (
               <EmptyState title="No releases match.">
-                <button type="button" onClick={filter.clear} className="text-link hover:text-link-hover font-semibold">
+                <button type="button" onClick={filter.clear} className={textButtonClass}>
                   Clear the filter
                 </button>
               </EmptyState>

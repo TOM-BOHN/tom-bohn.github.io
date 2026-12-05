@@ -1,7 +1,7 @@
 import type { ArchivedAsset } from '@/lib/projectPages'
 import { formatContentDate } from '@/lib/dates'
 import { hostOf } from '@/lib/sources'
-import { NewTabHint } from '@/components/ui/icons'
+import { SmartLink } from '@/components/ui/SmartLink'
 
 /** Images and screenshots captured into the repo by `npm run projects:archive`. */
 export function ArchiveGallery({ assets, title }: { assets: ArchivedAsset[]; title: string }) {
@@ -18,8 +18,7 @@ export function ArchiveGallery({ assets, title }: { assets: ArchivedAsset[]; tit
         {assets.map((asset) => (
           <li key={asset.sha256}>
             <figure className="h-full overflow-hidden rounded-xl border border-border bg-bg-secondary flex flex-col">
-              <a href={asset.src} target="_blank" rel="noopener noreferrer" className="block bg-bg-primary">
-                <NewTabHint />
+              <SmartLink href={asset.src} newTab className="block bg-bg-primary">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={asset.src}
@@ -27,7 +26,7 @@ export function ArchiveGallery({ assets, title }: { assets: ArchivedAsset[]; tit
                   loading="lazy"
                   className="w-full aspect-video object-contain"
                 />
-              </a>
+              </SmartLink>
               <figcaption className="p-3 text-sm text-text-secondary border-t border-border">
                 {asset.caption && <span className="block text-text-primary">{asset.caption}</span>}
                 <span className="font-mono text-xs">

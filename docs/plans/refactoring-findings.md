@@ -35,10 +35,10 @@ no copy is left behind. Area phases (R4–R8) don't redo these.
 
 | theme | problem | shared fix | rows absorbed | phase | size | risk |
 |---|---|---|---|---|---|---|
-| **T1** Shared primitives in feature folders | Shared UI lives in feature folders: `TagChip` in `components/blog/` is imported by `ui/ListFilter`, `ReleaseTimeline` and `blog/[slug]` ✓; `AboutJumpBar` is used by Releases and ProjectTimeline ✓, and `.about-jump-bar` CSS and the `scrollOffsets` comment are named after About; `ShareButton` is in `blog/`. Learning builds its own jump nav. | Move them to `components/ui/TagChip.tsx`, `JumpBar.tsx` (CSS `.jump-bar`, Xanga selector renamed in the same step) and `ShareButton.tsx`. Learning uses `JumpBar`. | P3-01, P3U-02, P4-04, P4U-05, P1-10, P5-12, P5U-15, P6U-14 | R2a | M | low |
-| **T2** Focus ring and tap targets live in the shared styles | `focusRingClass` is opt-in. `primaryButtonClass` and `toggleButtonClass` never include it, `secondaryButtonClass` misses it in 7 places, and `.gradient-btn` has no `:focus-visible`. The literal is retyped in `Header.tsx:102,154,296`, `CollapsiblePanel:57`, `BackToTop:33`, `ThemeModeCard:79`, `V2MeSection:39`. `toggleButtonClass` is about 24px tall and `TagChip` about 26px. "Clear" and "+N more" in `ListFilter` are about 20px and have no ring. | Bake `focusRingClass` into `SECONDARY_BASE`, `primaryButtonClass` and `toggleButtonClass`; add `focusRingInsetClass` for menu rows; give toggles and `TagChip` a `min-h-8`; add `textButtonClass` (text button + ring); add `.gradient-btn:focus-visible`. Remove the per-call additions. | P1-08, P1U-01, P1U-02, P1U-10, P1U-11, P3U-08, P5U-12, P4U-04, P8U-05, P9U-04, P6U-13 | R2a | M | med (segment rows get taller) |
-| **T3** Text-link styles | `textLinkClass` is retyped (`WorkCard:54`, `ContactCard:31`, `BlogIndex:145`). There are about five inline underlined-link styles, two constants are both named `LINK_CLASS`, `ACTION_LINK` in CertificationGroup is a fourth style, and there are 33 raw `text-link hover:text-link-hover` uses. | Add `inlineLinkClass` (underlined in-prose link) next to `textLinkClass` in `buttonStyles.ts` and import both everywhere. Drop `uppercase` from the WorkCard links. | P3-07, P3-08, P3U-04, P3U-05, P4U-08, P6U-05 (style part), P5U-02 | R2a | M | low |
-| **T4** External links bypass `SmartLink` | 11 components write `target="_blank"` and `NewTabHint` by hand: ProjectFacts, ProjectArtifact, ArchiveGallery, SourceList, BlogIndex, `blog/[slug]`, CertificationGroup, LearnMoreSection, and the XangaHistory, NowListening and MusicPlayer applets. ProjectArtifact's "View" has no new-tab hint and no context. | `SmartLink` accepts `aria-label`/`title` for icon-only links. Switch all 11. Add the lint rule in P12-13a so it stays fixed. | P5U-01, P6-06, P4U-09, P1-05 (links), P7U-13, P8U-06 | R2a | M | low |
+| **T1** Shared primitives in feature folders | Shared UI lives in feature folders: `TagChip` in `components/blog/` is imported by `ui/ListFilter`, `ReleaseTimeline` and `blog/[slug]` ✓; `AboutJumpBar` is used by Releases and ProjectTimeline ✓, and `.about-jump-bar` CSS and the `scrollOffsets` comment are named after About; `ShareButton` is in `blog/`. Learning builds its own jump nav. | Move them to `components/ui/TagChip.tsx`, `JumpBar.tsx` (CSS `.jump-bar`, Xanga selector renamed in the same step) and `ShareButton.tsx`. Learning uses `JumpBar`. | P3-01, P3U-02, P4-04, P4U-05, P1-10, P5-12, P5U-15, P6U-14 | R2a · fixed (#213) | M | low |
+| **T2** Focus ring and tap targets live in the shared styles | `focusRingClass` is opt-in. `primaryButtonClass` and `toggleButtonClass` never include it, `secondaryButtonClass` misses it in 7 places, and `.gradient-btn` has no `:focus-visible`. The literal is retyped in `Header.tsx:102,154,296`, `CollapsiblePanel:57`, `BackToTop:33`, `ThemeModeCard:79`, `V2MeSection:39`. `toggleButtonClass` is about 24px tall and `TagChip` about 26px. "Clear" and "+N more" in `ListFilter` are about 20px and have no ring. | Bake `focusRingClass` into `SECONDARY_BASE`, `primaryButtonClass` and `toggleButtonClass`; add `focusRingInsetClass` for menu rows; give toggles and `TagChip` a `min-h-8`; add `textButtonClass` (text button + ring); add `.gradient-btn:focus-visible`. Remove the per-call additions. | P1-08, P1U-01, P1U-02, P1U-10, P1U-11, P3U-08, P5U-12, P4U-04, P8U-05, P9U-04, P6U-13 | R2a · fixed (#213); `.gradient-btn:focus-visible` (P9U-04) handed to R3a | M | med (segment rows get taller) |
+| **T3** Text-link styles | `textLinkClass` is retyped (`WorkCard:54`, `ContactCard:31`, `BlogIndex:145`). There are about five inline underlined-link styles, two constants are both named `LINK_CLASS`, `ACTION_LINK` in CertificationGroup is a fourth style, and there are 33 raw `text-link hover:text-link-hover` uses. | Add `inlineLinkClass` (underlined in-prose link) next to `textLinkClass` in `buttonStyles.ts` and import both everywhere. Drop `uppercase` from the WorkCard links. | P3-07, P3-08, P3U-04, P3U-05, P4U-08, P6U-05 (style part), P5U-02 | R2a · fixed (#213) | M | low |
+| **T4** External links bypass `SmartLink` | 11 components write `target="_blank"` and `NewTabHint` by hand: ProjectFacts, ProjectArtifact, ArchiveGallery, SourceList, BlogIndex, `blog/[slug]`, CertificationGroup, LearnMoreSection, and the XangaHistory, NowListening and MusicPlayer applets. ProjectArtifact's "View" has no new-tab hint and no context. | `SmartLink` accepts `aria-label`/`title` for icon-only links. Switch all 11. Add the lint rule in P12-13a so it stays fixed. | P5U-01, P6-06, P4U-09, P1-05 (links), P7U-13, P8U-06 | R2a · fixed (#213) | M | low |
 | **T5** List-page pieces | Repeated on Links, Projects, Releases and Blog: the "No X match. Clear the filter" block (4× verbatim ✓); `ListFilter` wired with 6 props from `useListFilter`; `ScrollReveal delayMs={Math.min(i,4)*80}`; expand/collapse disabled while filtering (Links, Projects); "URL param with a local override" (`ProjectsPageWrapper:33-54`, `ReleasesPageWrapper:36-45`). | `components/ui/NoMatches.tsx` (`noun`, `onClear`); `ListFilter filter={filter}`; `staggerDelay(i, step?)` in ScrollReveal; `useFilteredExpand(ids, filter)`; `useUrlState<T>(name, {parse, default})` in `lib/useUrlParam.ts`. **A full list-page frame component was rejected** (see the end of this file). | P6-10, P6-11, P6-12, P6-13, P1-09, P5-10 | R2a | M | low |
 | **T6** Accordion variants and compact empty states | Top-level group accordions have three looks (Learning `LearningPageWrapper:50`, Links `LinksSection:26-27`, Projects `ProjectTheme:60-76`), with counts shown in two formats. Nested item panels copy one class string and drift in title size (CertificationGroup, Education, LearningGoals). `V2MeSection` re-implements `CollapsiblePanel`. In-panel empty states are bare italic `<p>`s (Learning ×2, CertificationGroup, ProjectTheme:99). | Add `CollapsiblePanel variant="section" \| "item"` (one border, title size, count format), plus a `bodyOverflow="visible-when-open"` option so `V2MeSection` becomes a thin wrapper. Add `EmptyState variant="inline"`. | P6U-01, P6U-02, P6-05, P5U-08, P1-04, P1U-13, P6-09, P6U-04, P5U-09 | R2a | M | med |
 | **T7** Cards, tiles, labels | The brand-avatar link tile is built twice and has drifted (`HubSection:16-31`, `LinksSection:32-46`). There are three list-card frames (Blog glass, Project orange, Links bordered) and two card styles inside one Projects panel. Status and type labels use four patterns (Hub "On this site" at `text-[10px]`, Learning goal pills, Project mono orange, Artifact badge). The mono eyebrow label (`font-mono text-[0.7rem] uppercase tracking-…`) appears about 9 times. There are two `role="progressbar"` bars. Card links have no focus ring. | `components/ui/LinkTile.tsx` (`size` table, `badge` slot, ring); a card-frame class constant; `StatusBadge` (tones) fed by `lib/projectStatus`; an `EYEBROW` constant; `components/ui/ProgressBar.tsx` (`useId`, `fillClassName`). | P6-01, P6U-07, P6U-08, P5U-03, P4U-07, P6U-09, P5U-04, P5U-14, P11-15, P6-04, P7 (ProgressBar id) | R2a | M | med |
@@ -46,7 +46,7 @@ no copy is left behind. Area phases (R4–R8) don't redo these.
 | **T9** Client-safe models | Types that client components need live in `fs` loaders: blog, projects, projectPages, hub, links, v2me (v2me components import `@/lib/v2me` even though `v2meModel` exists). Every such import is type-only today ✓, so nothing leaks, but the boundary rests on that alone. Project status is defined three ways. | Add `lib/blogModel.ts`, `projectModel.ts` (fold in `projectStatus`, `FIGURE_HOSTS`, `figureHtml`, a single `PROJECT_STATUSES`), `hubModel.ts`/`linkModel.ts` (one `LinkItem`), and point the v2me imports at `v2meModel`. Loaders keep only file reading. Then turn on the lint guard (P12-13b). | P2-06, P2-04, P4-03, P5-06, P5-07, P2-02, P2-03, P2-07, P6-02 | R2b | M | low |
 | **T10** One Markdown pipeline | `lib/blog.ts:93-98` and `lib/projectPages.ts:176-190` each run remark + sanitize ✓, and they've drifted: blog has no gfm, while projects lacks `rel`/`decoding` and doesn't allow `h1`. There are two escape helpers (`feed.xml/route.ts:7`, `projectPages:130`). | `lib/markdown.ts` `renderMarkdown(md, {extraTags})` with one allowlist plus gfm; one `escapeMarkup` in `lib/format.ts`. Diff `out/blog/**` (blog gains tables and strikethrough). | P2-01, P4-01, P4U-11, P4-11 | R2b | M | med |
 | **T11** Theme module and Header split | The theme list is written 4 times (`ThemeProvider:5,27`, the inline script at `layout.tsx:101`, `THEME_OPTIONS`); `themeLabel` is a ternary chain; `ThemeModeCard` imports from `Header`; `ThemeProvider` calls `localStorage` directly and its `setTheme` is a no-op before mount. `Header.tsx` (318 lines) holds theme data, icons, `ThemeMenu`, desktop nav and the mobile tray. | `lib/theme.ts` (`THEMES`, `THEME_LABEL`, `isTheme`, storage key; the inline script is built from it); `ThemeProvider` on `useLocalStorageChoice`; split into `components/header/{ThemeMenu,DesktopNav,MobileNav}.tsx`. | P1-01, P1-02, P1-03, P2-11, P3-12 | R2c | M | med (first paint) |
-| **T12** Header-height offsets | `--site-header-h,69px` and `+4.5rem` are hand-written in `about/page.tsx:66`, `AboutJumpBar:105`, `LearningPageWrapper:45` and `disco.css:23`; `scroll-mt-24` in `ProjectTheme:59` and `SourceList:10` can hide headings under a wrapped header. | Export `HEADER_SCROLL_MT` and `JUMP_BAR_STICKY_TOP` from `scrollOffsets.ts`; declare the 69px fallback once as a CSS custom property. | P1-12, P6-07, P3U-12, P5U-11 | R2a | S | low |
+| **T12** Header-height offsets | `--site-header-h,69px` and `+4.5rem` are hand-written in `about/page.tsx:66`, `AboutJumpBar:105`, `LearningPageWrapper:45` and `disco.css:23`; `scroll-mt-24` in `ProjectTheme:59` and `SourceList:10` can hide headings under a wrapped header. | Export `HEADER_SCROLL_MT` and `JUMP_BAR_STICKY_TOP` from `scrollOffsets.ts`; declare the 69px fallback once as a CSS custom property. | P1-12, P6-07, P3U-12, P5U-11 | R2a · fixed (#213); `disco.css` fallback handed to R3a | S | low |
 | **T13** Reduced motion | No reduced-motion override exists for `.fade-in-up` (every `PageHeader`, `ListFilter`, `EmptyState`), `.typewriter-cursor`, `.gradient-text`, `.float-animation`, `.icon-bounce`, the `.glass-card`/`.gradient-btn` hover lift or `.pulse`. Utilities lack `motion-reduce:`: CollapsiblePanel:72, the Header tray at :274, BackToTop, HubSection:20, CertificationGroup:32, ActivityStrip:134, Header:169, ReadingProgressBar:40, ProgressBar, V2MeSection:52. `BackToTop:20` and `BlogIndex:45` re-query `matchMedia`. | CSS: one `@media (prefers-reduced-motion: reduce)` block in globals (R3a). Components: add `motion-reduce:transition-none`/`transform-none` and export `REDUCED_MOTION_QUERY` (R2c). | P1U-03, P4U-01, P9U-05, P4U-06, P7U-11, P2-12 | R3a (CSS) + R2c (utilities) | S | low |
 | **T14** Icons in one place | Inline SVGs in `Header:14-63,121-136,177-193`, `BackToTop:39-47`, `ExpandCollapseControls:22-33` and `XangaSidebarRail:5-19`; Header's `LockIcon` clashes by name with `icons.tsx:61`; `brands.tsx:83-89` copies `Stroke`. | Move them to `components/ui/icons.tsx` on `Filled`/`Stroke`; export `Stroke` (with a `strokeWidth` prop). | P1-11, P2-10, P8-07 (icons) | R2c | S | low |
 | **T15** Site identity via `SITE` | `layout.tsx:23,27,35-46` hardcodes the URL and name 4 times. The hero name is hardcoded on Home and About. `ProfileApplet:12,21` hardcodes the name and photo path (also in `ProfilePhoto:10`). The CSP `img-src` at `layout.tsx:78` copies `FIGURE_HOSTS` by hand ✓. | Use `SITE.url`/`SITE.name`, add `SITE.photo`, and build the CSP from `FIGURE_HOSTS` (imported from the projects model, T9). | P1-13, P5-05, P8-08 | R2c | S | med (a CSP typo breaks images) |
@@ -64,19 +64,19 @@ Rows that a theme absorbs say so in the phase column (for example `R2a·T5`).
 | P1-02 | `ThemeProvider.tsx:5,27`, `layout.tsx:101`, `Header.tsx:65-73` | DRY | Theme list 4×; `themeLabel` ternary | `lib/theme.ts` | S | low | R2c·T11 |
 | P1-03 | `components/ThemeProvider.tsx:22-41` | Conv | Direct localStorage; no-op `setTheme` before mount | `useLocalStorageChoice` | S | med | R2c·T11 |
 | P1-04 | `components/v2me/V2MeSection.tsx:25-60` | Reuse | Second copy of CollapsiblePanel | `bodyOverflow` option, thin wrapper | M | med | R2a·T6 |
-| P1-05 | `components/v2me/LearnMoreSection.tsx:12-23,56-86` | Reuse | Hand-rolled ▼/▶ accordion, fixed id, no ring, hand `<a>` | CollapsiblePanel + SmartLink | S | low | R8a |
+| P1-05 | `components/v2me/LearnMoreSection.tsx:12-23,56-86` | Reuse | Hand-rolled ▼/▶ accordion, fixed id, no ring, hand `<a>` | CollapsiblePanel + SmartLink | S | low | R8a · links fixed (#213); accordion R8a |
 | P1-06 | `components/home/ThemeModeCard.tsx:57-89` | Reuse | Hand-rolled segmented control (see P3-05) | — | — | — | R4 (P3-05) |
 | P1-07 | `app/page.tsx:67-79`, `app/about/page.tsx:50-59` | Reuse | Hero copied (see P3-09) | — | — | — | R4 (P3-09) |
-| P1-08 | Header:102,154,296; CollapsiblePanel:57; BackToTop:33; ThemeModeCard:79; V2MeSection:39 | DRY | Focus-ring literal retyped | T2 | S | low | R2a·T2 |
+| P1-08 | Header:102,154,296; CollapsiblePanel:57; BackToTop:33; ThemeModeCard:79; V2MeSection:39 | DRY | Focus-ring literal retyped | T2 | S | low | R2a·T2 · fixed (#213) |
 | P1-09 | Releases:150, Projects:166, BlogIndex:73, Links:82 | DRY | NoMatches 4× | T5 | S | low | R2a·T5 |
-| P1-10 | `components/ui/ListFilter.tsx:4` | SoC | ui imports `blog/TagChip` | T1 | S | low | R2a·T1 |
+| P1-10 | `components/ui/ListFilter.tsx:4` | SoC | ui imports `blog/TagChip` | T1 | S | low | R2a·T1 · fixed (#213) |
 | P1-11 | Header, BackToTop, ExpandCollapseControls inline SVGs | DRY | Icons bypass `icons.tsx` | T14 | S | low | R2c·T14 |
-| P1-12 | about:66, AboutJumpBar:105, LearningPageWrapper:45, disco.css:23 | DRY | `69px` fallback, `+4.5rem` | T12 | S | low | R2a·T12 |
+| P1-12 | about:66, AboutJumpBar:105, LearningPageWrapper:45, disco.css:23 | DRY | `69px` fallback, `+4.5rem` | T12 | S | low | R2a·T12 · fixed (#213) on the TS side; `disco.css:23` fallback handed to R3a |
 | P1-13 | `app/layout.tsx:23,27,35-46` | Conv | Hardcoded URL and name; OG repeats `pageMetadata` | T15 | S | low | R2c·T15 |
 | P1-14 | `ui/HeaderPopover.tsx:25`, `buttonStyles.ts:39` | Less | Stale "used by the theme menu" comments (StarControls uses them too) | Update the comments | S | low | R2c |
 | P1-15 | `Header.tsx:207-212`, `XangaShell.tsx:17,22` | Structure | Nested ternary for the sidebar state, derived twice | Expose `collapsed` from `XangaLayoutContext` | S | low | R8b |
-| P1U-01 | `ui/buttonStyles.ts:49-52` | UX-a11y | toggleButtonClass: no ring, about 24/20px | T2 | S | med | R2a·T2 |
-| P1U-02 | `blog/TagChip.tsx:12-16` | UX-a11y | Chip: no ring, about 26px | T2 | S | low | R2a·T2 |
+| P1U-01 | `ui/buttonStyles.ts:49-52` | UX-a11y | toggleButtonClass: no ring, about 24/20px | T2 | S | med | R2a·T2 · fixed (#213) |
+| P1U-02 | `blog/TagChip.tsx:12-16` | UX-a11y | Chip: no ring, about 26px | T2 | S | low | R2a·T2 · fixed (#213) |
 | P1U-03 | globals:1355,1600; CollapsiblePanel:72; Header:274; BackToTop:33 | UX-a11y | No reduced motion | T13 | S | low | R3a fixed (#214) (CSS) / R2c·T13 |
 | P1U-04 | `components/BackToTop.tsx:33-37` | UX-a11y | Hidden button stays in the tab order | `inert`/`tabIndex=-1` + `aria-hidden` when hidden | S | low | R2c |
 | P1U-05 | `ui/HeaderPopover.tsx:62`, `Header.tsx:80-96` | UX-a11y | `role="menu"` without arrow keys; mousedown-only outside close (iOS); Tab out leaves it open | `aria-pressed` group (or roving focus); `pointerdown`; close on `focusout` | M | med | R2c |
@@ -84,8 +84,8 @@ Rows that a theme absorbs say so in the phase column (for example `R2a·T5`).
 | P1U-07 | `components/Footer.tsx:26,35-54` | UX-layout | 20px icon links; no ring on footer links | `h-8 w-8` + `focusRingClass` | S | low | R2c |
 | P1U-08 | `Header.tsx:231` | UX-a11y | Logo link has no ring | Add `focusRingClass` | S | low | R2c |
 | P1U-09 | `Header.tsx:285` | UX-a11y | `text-text-secondary/60` divider labels are likely below AA | Plain `text-text-secondary` | S | low | R2c |
-| P1U-10 | `ListFilter.tsx:69,76,109,198`, `ReleaseCharts.tsx:15-26` | UX-a11y | Fields show only a border change; text buttons have no ring | T2 `textButtonClass` + visible field ring | S | low | R2a·T2 |
-| P1U-11 | (= P1-08) | | | | | | R2a·T2 |
+| P1U-10 | `ListFilter.tsx:69,76,109,198`, `ReleaseCharts.tsx:15-26` | UX-a11y | Fields show only a border change; text buttons have no ring | T2 `textButtonClass` + visible field ring | S | low | R2a·T2 · fixed (#213) |
+| P1U-11 | (= P1-08) | | | | | | R2a·T2 · fixed (#213) |
 | P1U-12 | (= P1-05) | | | | | | R8a |
 | P1U-13 | (= P1-04) frame drift (border, `text-xl`) | | | | | | R2a·T6 |
 | P1U-14 | `components/PageHeader.tsx:44` | UX-layout | Title and actions row doesn't wrap at 375px | `flex-wrap gap-3` | S | med | R2a |
@@ -119,31 +119,31 @@ Rows that a theme absorbs say so in the phase column (for example `R2a·T5`).
 
 | id | file:line | standard | problem | fix | size | risk | phase |
 |---|---|---|---|---|---|---|---|
-| P3-01 | `components/about/AboutJumpBar.tsx:37` ✓ | SoC | Shared jump bar lives in `about/` | T1 | S | low | R2a·T1 |
+| P3-01 | `components/about/AboutJumpBar.tsx:37` ✓ | SoC | Shared jump bar lives in `about/` | T1 | S | low | R2a·T1 · fixed (#213) |
 | P3-02 | `app/page.tsx:24-28,185-186`, `about/page.tsx:286-289` | DRY | `OPEN_PAGES` repeats nav `explore`; VIP page names hardcoded | `blurb` on `NavItem`; derive both from `NAV_SECTIONS` | S | low | R4 |
 | P3-03 | `about/page.tsx:27-36,161-259,286-323`, `aboutContent.tsx:53-66`, `app/page.tsx:165-173`, `WorkCard.tsx:37-44` | DRY | `StackItem` ≈ `EmojiList`; arrow-bullet row 3×; six About lists written out as JSX (hypothesis, partly ✓) | `components/ui/LabeledList` (`marker`, `{label, body}`), fed by ReactNode arrays (about −60–80 lines); arrow `aria-hidden` (P3U-09) | M | low | R4 |
 | P3-04 | `app/page.tsx:157,180,214`, `ThemeModeCard:22`, `DiscoModeCard:36`, `WorkCard:28` | Reuse | `glass-card … border-l-4` frame 5× | `AccentCard` (`tone`, `wide`) | S | low | R4 |
 | P3-05 | `components/home/ThemeModeCard.tsx:57-88` | Reuse | Hand-rolled radiogroup with no arrow keys (P3U-07, P1-06) | Build on `SegmentedControl` (add `variant`, icon labels) | M | med (Xanga `.theme-mode-group`) | R4 |
 | P3-06 | `DiscoModeCard:51-57`, `ThemeModeCard:42-48` | DRY | "Show me" button 2×; no ring, about 20px (P3U-06) | `ShowMeButton` with `textButtonClass` (T2) | S | low | R4 |
-| P3-07 | WorkCard:54, ContactCard:31, BlogIndex:145 | DRY | `textLinkClass` retyped | T3 | S | low | R2a·T3 |
-| P3-08 | aboutContent:8, AboutJumpBar:7, WorkCard:40, CertificationGroup:49, LearnMoreSection:60,71,82 | DRY | Inline link style about 6×; two `LINK_CLASS` constants | T3 | S | low | R2a·T3 |
+| P3-07 | WorkCard:54, ContactCard:31, BlogIndex:145 | DRY | `textLinkClass` retyped | T3 | S | low | R2a·T3 · fixed (#213) |
+| P3-08 | aboutContent:8, AboutJumpBar:7, WorkCard:40, CertificationGroup:49, LearnMoreSection:60,71,82 | DRY | Inline link style about 6×; two `LINK_CLASS` constants | T3 | S | low | R2a·T3 · fixed (#213) |
 | P3-09 | `app/page.tsx:66-110`, `about/page.tsx:50-59` | Reuse | Hero copied; name hardcoded | `ProfileHero` with `SITE.name` (Home only, once About uses PageHeader, P3U-01) | S | low | R4 |
 | P3-10 | `app/page.tsx:64-113` | Conv | Broken indentation and trailing whitespace | Re-indent by hand | S | low | R4 |
 | P3-11 | `app/page.tsx:34-41` | SoC | Third `splitTitle` copy | Import from `blogModel` (T9) | S | low | R4 |
 | P3-12 | `ThemeModeCard.tsx:5` | SoC | Imports theme data from Header | T11 | S | low | R2c·T11 |
 | P3-13 | `components/RoleTypewriter.tsx:10-16` | SoC | Roles list in the component | Leave it | — | — | deferred: bio copy stays in code |
 | P3U-01 | `app/about/page.tsx:50-58` | UX-nav | About has no PageHeader; its first screen looks like Home | `<PageHeader title="ABOUT">` with an intro per the rubric | M | med (sticky photo and jump-bar offsets) | R4 |
-| P3U-02 | `AboutJumpBar.tsx:7,105-124` | UX-layout | about 20px links; label hidden on phones | `py-2` in `ui/JumpBar` (T1) | S | med | R2a·T1 |
+| P3U-02 | `AboutJumpBar.tsx:7,105-124` | UX-layout | about 20px links; label hidden on phones | `py-2` in `ui/JumpBar` (T1) | S | med | R2a·T1 · fixed (#213) |
 | P3U-03 | `app/page.tsx:95,195`, `about/page.tsx:335,354` | UX-1 | "Request VIP Access", "Contact Me" (Title Case, and a different word from "Get in touch") | "Request VIP access", "Get in touch" | S | low | R4 |
-| P3U-04 | (= P3-07, plus WorkCard `uppercase`) | | | | | | R2a·T3 |
-| P3U-05 | (= P3-08) | | | | | | R2a·T3 |
+| P3U-04 | (= P3-07, plus WorkCard `uppercase`) | | | | | | R2a·T3 · fixed (#213) |
+| P3U-05 | (= P3-08) | | | | | | R2a·T3 · fixed (#213) |
 | P3U-06 | (= P3-06) | | | | | | R4 |
 | P3U-07 | (= P3-05) | | | | | | R4 |
-| P3U-08 | `CopyEmailButton.tsx:19` | UX-a11y | No ring | T2 (ring in the base) | S | low | R2a·T2 |
+| P3U-08 | `CopyEmailButton.tsx:19` | UX-a11y | No ring | T2 (ring in the base) | S | low | R2a·T2 · fixed (#213) |
 | P3U-09 | `app/page.tsx:166` | UX-a11y | "→" bullet is read aloud | P3-03 `LabeledList` | S | low | R4 |
 | P3U-10 | WorkCard:29, IconHeading default, ContactCard:26 | UX-1 | Card titles in 3 sizes; Contact h2 is the size of the h1 | One IconHeading size; heading scale (P1U-15) | S | med | R4 |
 | P3U-11 ✓ | `about/page.tsx:71,123` | Less | `prose prose-lg` does nothing (typography plugin not installed) | Remove | S | low | R4 |
-| P3U-12 | `about/page.tsx:66` | DRY | Sticky top calc | T12 | S | low | R2a·T12 |
+| P3U-12 | `about/page.tsx:66` | DRY | Sticky top calc | T12 | S | low | R2a·T12 · fixed (#213) |
 | P3U-13 | `app/page.tsx:66-69` | Reuse | RoleTypewriter line hand-built | P3-09 | S | low | R4 |
 | P3U-14 | `about/page.tsx:39-44` | UX-1 | Title Case jump labels | Sentence case | S | low | R4 |
 
@@ -154,7 +154,7 @@ Rows that a theme absorbs say so in the phase column (for example `R2a·T5`).
 | P4-01 | (= P2-01) | | blog has no gfm | | | | R2b·T10 |
 | P4-02 | `lib/blog.ts:72`, `app/page.tsx:34`, `sync-medium-content.js:172,409,445,584` | DRY | 3 `splitTitle`s; title join 3× in the script | One in `blogModel`; the script cites it | S | low | R5 |
 | P4-03 | `lib/blog.ts:45-91,153-171` | SoC | Model and helpers sit with the fs loader (hypothesis ✓; imports are type-only) | T9 `blogModel.ts` | S | low | R2b·T9 |
-| P4-04 | `components/blog/TagChip.tsx` ✓ | SoC | Shared chip in a feature folder | T1 | S | low | R2a·T1 |
+| P4-04 | `components/blog/TagChip.tsx` ✓ | SoC | Shared chip in a feature folder | T1 | S | low | R2a·T1 · fixed (#213) |
 | P4-05 | `sync-medium-content.js:339-362` (+ projects ×3) | DRY | Image fetch and extension table duplicated | T16 | M | low | R9b·T16 |
 | P4-06 | `sync-medium-content.js:43,518-527` | Reuse | Re-derives root, hand-writes JSON | `_shared/fs-json` | S | low | R9b·T16 |
 | P4-07 | `lib/blog.ts:85`, `sync-medium-content.js:62` | DRY | `WORDS_PER_MINUTE = 225` 2× | One constant (the script writes `readingTimeMinutes`, or both read a JSON constant) | S | low | R5 |
@@ -166,12 +166,12 @@ Rows that a theme absorbs say so in the phase column (for example `R2a·T5`).
 | P4U-01 | (T13 `.fade-in-up`) | | | | | | R3a·T13 fixed (#214) |
 | P4U-02 | `blog/[slug]/page.tsx:156` | UX-layout | Sticky aside has no `max-h` | T8 | S | low | R2a·T8 |
 | P4U-03 | blog:88-129 vs projects:90-98 | UX-1 | Detail headers drift | T8 `DetailHeader` | M | med | R2a·T8 |
-| P4U-04 | (TagChip about 26px) | | | | | | R2a·T2 |
-| P4U-05 | `ShareButton` in `blog/` | SoC | | T1 | S | low | R2a·T1 |
+| P4U-04 | (TagChip about 26px) | | | | | | R2a·T2 · fixed (#213) |
+| P4U-05 | `ShareButton` in `blog/` | SoC | | T1 | S | low | R2a·T1 · fixed (#213) |
 | P4U-06 | `components/blog/ReadingProgressBar.tsx:40` | UX-a11y | No `motion-reduce`; covers the header edge; measures the whole document, including the footer | `motion-reduce:transition-none`; fix the comment or measure `<article>` | S | low | R5 |
 | P4U-07 | BlogIndex:83, ProjectTheme:22, LinksSection:36 | UX-1 | Three list-card frames | T7 | M | med | R2a·T7 |
-| P4U-08 | (= P3-07) | | | | | | R2a·T3 |
-| P4U-09 | `blog/[slug]:116-126,177-186`, `BlogIndex:109-118` | UX-1 | Hand-built Medium links | T4 | S | low | R2a·T4 |
+| P4U-08 | (= P3-07) | | | | | | R2a·T3 · fixed (#213) |
+| P4U-09 | `blog/[slug]:116-126,177-186`, `BlogIndex:109-118` | UX-1 | Hand-built Medium links | T4 | S | low | R2a·T4 · fixed (#213) |
 | P4U-10 | (= P4-08 sidebar heading 4×) | | | | | | R2a·T8 |
 | P4U-11 | (= P2-01 gfm) | | | | | | R2b·T10 |
 
@@ -190,11 +190,11 @@ Rows that a theme absorbs say so in the phase column (for example `R2a·T5`).
 | P5-09 | `projects/[slug]:137-172,148` | DRY | Sidebar navs copied; `formatPeriod` called twice | T8 `RelatedLinkList`; `period` on related items | S | low | R2a·T8 |
 | P5-10 | ProjectsPageWrapper:33-54, ReleasesPageWrapper:36-45 | DRY | URL-state hook written 3× | T5 `useUrlState` | S | low | R2a·T5 |
 | P5-11 | `ProjectTimeline.tsx:112,118,255` | Structure | Magic numbers | `MIN_BAR_PX`, `LANE_GAP_PX`, `AXIS_X`, `TICK_OVERLAP` | S | low | R6 |
-| P5-12 | `ProjectTimeline.tsx:7` | SoC | Imports AboutJumpBar | T1 | S | low | R2a·T1 |
+| P5-12 | `ProjectTimeline.tsx:7` | SoC | Imports AboutJumpBar | T1 | S | low | R2a·T1 · fixed (#213) |
 | P5-13 | `ProjectTimeline.tsx:212` | Structure | Shows status only if `active` (inline rule) | `isOngoing(status)` in the model | S | low | R6 |
 | P5-14 ✓ | `lib/relatedProjects.ts:87,95` | Less | Cache keyed on array identity never hits | Drop it, or memoize `getProjectPages` | S | low | R6 |
-| P5U-01 | `ProjectArtifact.tsx:58-66` | UX-a11y | "View" has no new-tab hint and no context | T4 + sr-only title | S | low | R2a·T4 |
-| P5U-02 | `ProjectArtifact.tsx:54,63` | UX-1 | `text-accent underline` links | T3 `textLinkClass` + `ArrowRightIcon` | S | low | R2a·T3 |
+| P5U-01 | `ProjectArtifact.tsx:58-66` | UX-a11y | "View" has no new-tab hint and no context | T4 + sr-only title | S | low | R2a·T4 · fixed (#213) |
+| P5U-02 | `ProjectArtifact.tsx:54,63` | UX-1 | `text-accent underline` links | T3 `textLinkClass` + `ArrowRightIcon` | S | low | R2a·T3 · fixed (#213) |
 | P5U-03 | ProjectTheme:22 vs ProjectArtifact:36 | UX-1 | Two card styles in one panel | T7 | M | med | R2a·T7 |
 | P5U-04 | ProjectTheme:38, ProjectTimeline:176,212, ProjectArtifact:37-40, `[slug]:58` | UX-1 | Four status-label patterns | T7 `StatusBadge` | M | low | R2a·T7 |
 | P5U-05 | `ProjectFacts.tsx:28-32`, `[slug]:91-92` | UX-nav | Stack is plain text, though it's what `/projects/` filters by; the theme isn't a link | `TagChip href="/projects/?topic=…"`; link the theme | S | low | R6 |
@@ -203,11 +203,11 @@ Rows that a theme absorbs say so in the phase column (for example `R2a·T5`).
 | P5U-08 | (accordion preset) | | | | | | R2a·T6 |
 | P5U-09 | `ProjectTheme.tsx:99` | UX-1 | Italic empty state | T6 | S | low | R2a·T6 |
 | P5U-10 | `SourceList:10`, `ArchiveGallery:11`, `ProjectFacts:30`, `[slug]:139,159` | UX-1 | Section headings mismatch; sidebar labels are h2 | One detail-section heading; sidebar labels become non-heading or h3 | S | low | R6 |
-| P5U-11 | ProjectTheme:59, SourceList:10 | UX-layout | `scroll-mt-24` | T12 | S | low | R2a·T12 |
-| P5U-12 | ProjectsPageWrapper:152-159 | UX-layout | Toggle about 26px | T2 | S | med | R2a·T2 |
+| P5U-11 | ProjectTheme:59, SourceList:10 | UX-layout | `scroll-mt-24` | T12 | S | low | R2a·T12 · fixed (#213) |
+| P5U-12 | ProjectsPageWrapper:152-159 | UX-layout | Toggle about 26px | T2 | S | med | R2a·T2 · fixed (#213) |
 | P5U-13 | `[slug]/page.tsx:173-180` | UX-1 | Sources link isn't `text-link`; ↓ is read aloud | `textLinkClass`; `aria-hidden` | S | low | R6 |
 | P5U-14 | ProjectTheme:38, ProjectTimeline:176,288, `.source-publisher` | UX-1 | `text-[0.7rem]` eyebrow | T7 `EYEBROW` | S | low | R2a·T7 |
-| P5U-15 | (= P5-12) | | | | | | R2a·T1 |
+| P5U-15 | (= P5-12) | | | | | | R2a·T1 · fixed (#213) |
 
 ### P6 Hub, Links, Learning (code + UX)
 
@@ -218,8 +218,8 @@ Rows that a theme absorbs say so in the phase column (for example `R2a·T5`).
 | P6-03 | `lib/hub.ts:15`, `data/hub/hub.json:72` | Less | `section.type` unused | Delete the field and the JSON key | S | low | R7 |
 | P6-04 | `LearningGoals.tsx:19-33` vs `v2me/ProgressBar.tsx:17-29` | Reuse | Two progress bars | T7 `ui/ProgressBar` | S | low | R2a·T7 |
 | P6-05 | Education:32-34, CertificationGroup:81-83, LearningGoals:73 | DRY | Nested-panel classes repeated | T6 `variant="item"` | S | low | R2a·T6 |
-| P6-06 | `CertificationGroup.tsx:42,62,67` | Reuse | Hand `<a target=_blank>` 3× | T4 | S | low | R2a·T4 |
-| P6-07 | `LearningPageWrapper.tsx:45` | Structure | Scroll-margin calc inline | T12 | S | low | R2a·T12 |
+| P6-06 | `CertificationGroup.tsx:42,62,67` | Reuse | Hand `<a target=_blank>` 3× | T4 | S | low | R2a·T4 · fixed (#213) |
+| P6-07 | `LearningPageWrapper.tsx:45` | Structure | Scroll-margin calc inline | T12 | S | low | R2a·T12 · fixed (#213) |
 | P6-08 | `LearningPageWrapper.tsx:86-92,113-127` | SoC | Counts and goal year computed in the view | `summarizeLearning()` in `hubModel` | S | low | R7 |
 | P6-09 | LearningPageWrapper:175,191, CertificationGroup:108 | Reuse | Inline empty `<p>` | T6 `EmptyState variant="inline"` | S | low | R2a·T6 |
 | P6-10 | Links, Projects, Releases, Blog ✓ | DRY | NoMatches | T5 | S | low | R2a·T5 |
@@ -230,7 +230,7 @@ Rows that a theme absorbs say so in the phase column (for example `R2a·T5`).
 | P6U-02 | (item title drift) | | | | | | R2a·T6 |
 | P6U-03 | `LearningPageWrapper.tsx:116-127,138,158,181` | UX-1 | Jump labels ≠ panel titles; page title "LEARNING & CERTIFICATIONS" vs nav "Learning"; Title Case | Same words in jump bar and panels; match the nav label; sentence case | S | low | R7 |
 | P6U-04 | (= P6-09) | | | | | | R2a·T6 |
-| P6U-05 | `CertificationGroup.tsx:42,49,62-70` | UX-1 | Hand links; `ACTION_LINK` is a 4th link style | T4 + T3 | S | low | R2a·T4 |
+| P6U-05 | `CertificationGroup.tsx:42,49,62-70` | UX-1 | Hand links; `ACTION_LINK` is a 4th link style | T4 + T3 | S | low | R2a·T4 · fixed (#213) |
 | P6U-06 | `CertificationGroup.tsx:60-71` + `CollapsiblePanel.tsx:68` | UX-layout | Actions squeeze the title at 375px; about 20px links | Below `sm`, actions wrap under the title (a CollapsiblePanel option); `py-1` | M | med | R7 |
 | P6U-07 | (= P6-01, drift) | | | | | | R2a·T7 |
 | P6U-08 | HubSection:18, LinksSection:36, ProjectTheme:22 | UX-a11y | Card links have no ring | T7 | S | low | R2a·T7 |
@@ -238,8 +238,8 @@ Rows that a theme absorbs say so in the phase column (for example `R2a·T5`).
 | P6U-10 | `HubSection.tsx:10` | UX-1 | Tiny grey "eyebrow" h2 | Use `SectionHeading` (small size), or document the card-eyebrow pattern | S | low | R7 |
 | P6U-11 | `LearningPageWrapper.tsx:52` | UX-layout | Section expand/collapse appears only when the section is open (reflow) | Always render; `disabled` + reason | S | low | R7 |
 | P6U-12 | `CertificationGroup.tsx:22` | UX-a11y | `scale-[0.8]` makes the ring overshoot the tile | Size the tile with gap or padding | S | low | R7 |
-| P6U-13 | `ListFilter.tsx:76,198` | UX-layout | Clear / "+N more" about 20–24px | T2 | S | low | R2a·T2 |
-| P6U-14 | `LearningPageWrapper.tsx:116` | UX-layout | Own jump nav, tiny links | T1 `JumpBar` | S | low | R2a·T1 |
+| P6U-13 | `ListFilter.tsx:76,198` | UX-layout | Clear / "+N more" about 20–24px | T2 | S | low | R2a·T2 · fixed (#213) |
+| P6U-14 | `LearningPageWrapper.tsx:116` | UX-layout | Own jump nav, tiny links | T1 `JumpBar` | S | low | R2a·T1 · fixed (#213) |
 
 ### P7 V2ME (code + UX)
 
@@ -267,7 +267,7 @@ Rows that a theme absorbs say so in the phase column (for example `R2a·T5`).
 | P7U-10 | `SortableMarkdownListSection.tsx:393,406` | UX-1 | Empty list shows no message; "+ Add Value" in Title Case | One-line empty text; "Add a value" | S | low | R8a |
 | P7U-11 | ProgressBar:26, V2MeSection:52 | UX-a11y | No `motion-reduce` | T13 | S | low | R2c·T13 |
 | P7U-12 | `V2MePageWrapper.tsx:163-168` | UX-1 | Status message never clears | Clear on the next save or after a timeout | S | low | R8a |
-| P7U-13 | `LearnMoreSection.tsx:56-86` | UX-1 | Hand links | T4 | S | low | R2a·T4 |
+| P7U-13 | `LearnMoreSection.tsx:56-86` | UX-1 | Hand links | T4 | S | low | R2a·T4 · fixed (#213) |
 
 ### P8 Site modes: Xanga and Disco/star field (code + UX)
 
@@ -298,8 +298,8 @@ New pillar scope: the star field and Disco shipped after the plan was written (#
 | P8U-02 | `XangaSidebarRail.tsx:46-72`, `globals.css:252` | UX-layout | 22px rail buttons (touch tablets at `lg`) | `--xanga-rail-w` about 32px | S | low | R8b |
 | P8U-03 | `DjStand.tsx:122`, `dj-stand.css:185-192` | UX-layout | Lights buttons 28px | 32px; recheck phone stand height (closeout #4) | S | low | R8b |
 | P8U-04 | `MusicPlayerApplet.tsx:22-23`, `globals.css:335-348` | UX-1 | Vibe Tunes picker 28px with no ring; the DJ stand's is 32px with a ring | Bake size and ring into `TrackPicker` | S | low | R8b |
-| P8U-05 | `ResetStarsButton.tsx:12` | UX-a11y | `stand` variant has no ring | T2 | S | low | R2a·T2 |
-| P8U-06 | XangaHistory:24-31, NowListening:229, MusicPlayer:34 | UX-a11y | Hand new-tab links | T4 | S | low | R2a·T4 |
+| P8U-05 | `ResetStarsButton.tsx:12` | UX-a11y | `stand` variant has no ring | T2 | S | low | R2a·T2 · fixed (#213) |
+| P8U-06 | XangaHistory:24-31, NowListening:229, MusicPlayer:34 | UX-a11y | Hand new-tab links | T4 | S | low | R2a·T4 · fixed (#213) |
 | P8U-07 | ChicagoWeather:77, NowListening:203,223 | UX-1 | Raw developer errors shown | Plain message per applet; details to the console | S | low | R8b |
 | P8U-08 | `StarControls.tsx:80-105` | UX-nav | Nothing says that past 80% it's Disco and it plays music | One-line note under the sliders | S | low | R8b |
 | P8U-09 | `HitCounterApplet.tsx:69-71` | UX-a11y | Dashes are read aloud; no label | `aria-label`; digits `aria-hidden` | S | low | R8b |
@@ -380,7 +380,7 @@ Hand-over note for that session: `side-session-notes/…/R1-P10-findings-for-R9.
 | P12-10 | `.gitignore` | Conv | `.claude/launch.json` and `.claude/worktrees/` not ignored; per-folder cache lines | Add them; `/scripts/*/.cache/` | S | low | R10 |
 | P12-11 | `docs/specs/release-notes-timeline.md:450` | Conv | Stale `lib/export.js`/`lib/serve.js` | `scripts/_shared/static-export.js`/`static-server.js` | S | low | R10 |
 | P12-12 | README:77-86, DEPLOYMENT:5-17, QUICKSTART:103-107, CONTRIBUTING:26-49, CLOUD:16, SITE:42-44 | DRY | Promotion flow written 6×; #109 status repeated; version pins go stale | One place each (the `.cursor` rule; AGENTS.md "Dependency upgrades"); links elsewhere | M | low | R10 |
-| P12-13 | `eslint.config.mjs:3-14` | Conv | No guard against the two biggest regressions | (a) `no-restricted-syntax` on `target="_blank"` outside SmartLink; (b) `no-restricted-imports` of fs loaders in `components/**`. Land each with its fix (T4 in R2a, T9 in R2b) | S | low | R2a (a) / R2b (b) |
+| P12-13 | `eslint.config.mjs:3-14` | Conv | No guard against the two biggest regressions | (a) `no-restricted-syntax` on `target="_blank"` outside SmartLink; (b) `no-restricted-imports` of fs loaders in `components/**`. Land each with its fix (T4 in R2a, T9 in R2b) | S | low | R2a (a) / R2b (b) · (a) fixed (#213); (b) R2b |
 
 ## Rejected hypotheses
 

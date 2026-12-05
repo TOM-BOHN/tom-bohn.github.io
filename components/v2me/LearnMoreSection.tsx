@@ -1,6 +1,7 @@
 'use client'
 
-import { NewTabHint } from '@/components/ui/icons'
+import { SmartLink } from '@/components/ui/SmartLink'
+import { inlineLinkClass } from '@/components/ui/buttonStyles'
 
 interface LearnMoreSectionProps {
   isExpanded: boolean
@@ -53,37 +54,19 @@ export function LearnMoreSection({ isExpanded, onToggle }: LearnMoreSectionProps
               <p className="text-xs text-text-secondary/80">Learn more:</p>
               <ul className="list-disc list-inside space-y-1 text-xs">
                 <li>
-                  <a
-                    href="https://quip.com/hPzhAP5Qe7a7"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-link hover:text-link-hover underline"
-                  >
+                  <SmartLink href="https://quip.com/hPzhAP5Qe7a7" className={inlineLinkClass}>
                     Quip V2MOM Template
-                    <NewTabHint />
-                  </a>
+                  </SmartLink>
                 </li>
                 <li>
-                  <a
-                    href="https://github.com/SalesforceLabs/V2MOM/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-link hover:text-link-hover underline"
-                  >
+                  <SmartLink href="https://github.com/SalesforceLabs/V2MOM/" className={inlineLinkClass}>
                     Salesforce Labs V2MOM GitHub
-                    <NewTabHint />
-                  </a>
+                  </SmartLink>
                 </li>
                 <li>
-                  <a
-                    href="https://www.salesforce.com/blog/how-to-create-alignment-within-your-company/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-link hover:text-link-hover underline"
-                  >
+                  <SmartLink href="https://www.salesforce.com/blog/how-to-create-alignment-within-your-company/" className={inlineLinkClass}>
                     How to Create Alignment Within Your Company
-                    <NewTabHint />
-                  </a>
+                  </SmartLink>
                 </li>
               </ul>
             </div>

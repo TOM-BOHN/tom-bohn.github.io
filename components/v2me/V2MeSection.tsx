@@ -3,6 +3,7 @@
 import { useId, useRef, type ReactNode } from 'react'
 import { useCollapsibleHeight } from '@/lib/useCollapsibleHeight'
 import { ToggleIcon } from '@/components/ui/icons'
+import { focusRingClass } from '@/components/ui/buttonStyles'
 
 interface V2MeSectionProps {
   title: string
@@ -36,7 +37,7 @@ export function V2MeSection({ title, subtitle, progress, isExpanded, onToggle, a
             onClick={onToggle}
             aria-expanded={isExpanded}
             aria-controls={bodyId}
-            className="flex w-full flex-wrap items-center gap-x-3 gap-y-1 text-left rounded-sm hover:opacity-90 transition-opacity focus:outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className={`flex w-full flex-wrap items-center gap-x-3 gap-y-1 text-left rounded-sm hover:opacity-90 transition-opacity ${focusRingClass}`}
           >
             <ToggleIcon expanded={isExpanded} />
             <span className="text-xl font-semibold text-text-primary">{title}</span>

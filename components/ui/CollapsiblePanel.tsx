@@ -3,6 +3,7 @@
 import { useId, useRef, type ReactNode } from 'react'
 import { useCollapsibleHeight } from '@/lib/useCollapsibleHeight'
 import { ToggleIcon } from '@/components/ui/icons'
+import { focusRingClass } from './buttonStyles'
 
 interface CollapsiblePanelProps {
   /** Visible heading content; also the toggle button's accessible name. */
@@ -54,7 +55,7 @@ export function CollapsiblePanel({
             onClick={onToggle}
             aria-expanded={isExpanded}
             aria-controls={panelId}
-            className="flex w-full items-start gap-3 text-left rounded-sm hover:opacity-90 transition-opacity focus:outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className={`flex w-full items-start gap-3 text-left rounded-sm hover:opacity-90 transition-opacity ${focusRingClass}`}
           >
             <span className="flex h-8 items-center">
               <ToggleIcon expanded={isExpanded} />

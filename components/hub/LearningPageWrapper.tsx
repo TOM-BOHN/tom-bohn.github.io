@@ -11,6 +11,8 @@ import { CollapsiblePanel } from '@/components/ui/CollapsiblePanel'
 import { PageShell } from '@/components/PageShell'
 import { PageHeader } from '@/components/PageHeader'
 import { ScrollReveal } from '@/components/ScrollReveal'
+import { JumpBar, type JumpItem } from '@/components/ui/JumpBar'
+import { JUMP_BAR_SCROLL_MT } from '@/components/ui/scrollOffsets'
 
 interface LearningPageWrapperProps {
   education: EducationEntry[]
@@ -42,7 +44,7 @@ function LearningPanel({
   children: ReactNode
 }) {
   return (
-    <section id={id} className="scroll-mt-[calc(var(--site-header-h,69px)+1rem)]">
+    <section id={id} className={JUMP_BAR_SCROLL_MT}>
       <CollapsiblePanel
         title={title}
         isExpanded={isExpanded}
@@ -83,7 +85,6 @@ export function LearningPageWrapper({ education, accomplished, planning }: Learn
   const expandEverything = () => [panels, entries, groups, goals].forEach((set) => set.expandAll())
   const collapseEverything = () => [panels, entries, groups, goals].forEach((set) => set.collapseAll())
 
-  const certCount = accomplished.length
   const badgeCount = accomplished.reduce((sum, group) => sum + group.badgeImages.length, 0)
   const goalsDone = planning.filter((goal) => goal.completed).length
   // Goals carry target dates like "2026-Q3"; name the year instead of "this year".
@@ -91,8 +92,17 @@ export function LearningPageWrapper({ education, accomplished, planning }: Learn
   const goalYear = goalYears.length === 1 ? goalYears[0] : undefined
   const planningTitle = goalYear ? `What I'm Planning in ${goalYear}` : "What I'm Planning This Year"
 
+  const sectionLabels: Record<(typeof PANELS)[number], string | null> = {
+    education: education.length > 0 ? `Education (${education.length})` : null,
+    accomplished: `Certifications (${badgeCount})`,
+    planning: `${goalYear ? `${goalYear} goals` : 'This year’s goals'} (${goalsDone}/${planning.length})`,
+  }
+  const outline: JumpItem[] = PANELS.flatMap((id) => (sectionLabels[id] ? [{ href: `#${id}`, label: sectionLabels[id] }] : []))
   /** Jump links open their section if it was collapsed, so they never land on a closed panel. */
-  const jumpTo = (id: (typeof PANELS)[number]) => () => panels.expand(id)
+  const openSection = (href: string) => {
+    const id = PANELS.find((panel) => `#${panel}` === href)
+    if (id) panels.expand(id)
+  }
 
   return (
     <PageShell>
@@ -108,27 +118,14 @@ export function LearningPageWrapper({ education, accomplished, planning }: Learn
           />
         }
         description={
-          <>
-            <p>
-              My degrees, certifications, and learning goals for {goalYear ?? 'this year'}. Open a program to see its badges, each
-              linking to the issuer&apos;s verification page.
-            </p>
-            <nav aria-label="Sections" className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm font-mono">
-              {education.length > 0 && (
-                <a href="#education" onClick={jumpTo('education')} className="text-link hover:text-link-hover">
-                  Education ({education.length})
-                </a>
-              )}
-              <a href="#accomplished" onClick={jumpTo('accomplished')} className="text-link hover:text-link-hover">
-                Certifications ({badgeCount} badges in {certCount} programs)
-              </a>
-              <a href="#planning" onClick={jumpTo('planning')} className="text-link hover:text-link-hover">
-                {goalYear ? `${goalYear} goals` : 'This year’s goals'} ({goalsDone}/{planning.length} done)
-              </a>
-            </nav>
-          </>
+          <p>
+            My degrees, certifications, and learning goals for {goalYear ?? 'this year'}. Open a program to see its badges, each
+            linking to the issuer&apos;s verification page.
+          </p>
         }
       />
+
+      <JumpBar items={outline} onNavigate={openSection} />
 
       <ScrollReveal>
         <div className="space-y-5">

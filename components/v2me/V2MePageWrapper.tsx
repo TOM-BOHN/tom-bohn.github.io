@@ -16,6 +16,7 @@ import { ExpandCollapseControls } from '@/components/ExpandCollapseControls'
 import { PageShell } from '@/components/PageShell'
 import { PageHeader } from '@/components/PageHeader'
 import { ScrollReveal } from '@/components/ScrollReveal'
+import { textButtonClass } from '@/components/ui/buttonStyles'
 
 interface V2MePageWrapperProps {
   initialData: V2MeData
@@ -154,7 +155,7 @@ export function V2MePageWrapper({ initialData }: V2MePageWrapperProps) {
               : 'Edits are saved in this browser as you make them. Nothing is sent anywhere.'}
           </p>
           {stored.value && (
-            <button type="button" onClick={startOver} className="text-link hover:text-link-hover font-semibold">
+            <button type="button" onClick={startOver} className={textButtonClass}>
               Start over
             </button>
           )}

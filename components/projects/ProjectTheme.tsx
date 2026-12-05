@@ -6,6 +6,7 @@ import { projectStatusLabel } from '@/lib/projectStatus'
 import { plural } from '@/lib/format'
 import { CollapsiblePanel } from '@/components/ui/CollapsiblePanel'
 import { ProjectArtifact } from './ProjectArtifact'
+import { HEADER_SCROLL_MT } from '@/components/ui/scrollOffsets'
 
 interface ProjectThemeProps {
   theme: ProjectThemeData
@@ -56,7 +57,7 @@ export function ProjectTheme({ theme, pages = [], isExpanded, onToggle }: Projec
   ].filter(Boolean)
 
   return (
-    <section id={theme.id} className="scroll-mt-24">
+    <section id={theme.id} className={HEADER_SCROLL_MT}>
       <CollapsiblePanel
         title={theme.title}
         isExpanded={isExpanded}
