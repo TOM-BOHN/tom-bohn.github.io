@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import type { HubSectionData } from '@/lib/hubModel'
+import type { LinkSectionData } from '@/lib/linkModel'
 import { HubSection } from './HubSection'
 import { PageShell } from '@/components/PageShell'
 import { PageHeader } from '@/components/PageHeader'
@@ -11,7 +11,7 @@ import { inlineLinkClass } from '@/components/ui/buttonStyles'
  * grid of cards: every profile is visible at a glance, with no accordions
  * to open first.
  */
-export function HubPageWrapper({ sections }: { sections: HubSectionData[] }) {
+export function HubPageWrapper({ sections }: { sections: LinkSectionData[] }) {
   return (
     <PageShell>
       <PageHeader

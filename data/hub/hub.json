@@ -69,7 +69,6 @@
     {
       "id": "learning",
       "title": "Learning",
-      "type": "learning",
       "links": [
         {
           "id": "trailhead",

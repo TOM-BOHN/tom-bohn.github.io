@@ -22,7 +22,7 @@ function BadgeImageView({ badge }: { badge: BadgeImage }) {
 
   const content = (
     <div
-      className="relative aspect-square w-full rounded-lg overflow-hidden border-2 border-border hover:border-accent transition-all motion-reduce:transition-none group bg-bg-secondary scale-[0.8] origin-center"
+      className="relative aspect-square w-full rounded-lg overflow-hidden border-2 border-border hover:border-accent transition-all motion-reduce:transition-none group bg-bg-secondary"
       title={badge.alt}
     >
       {imageError ? (
@@ -58,16 +58,16 @@ interface CertificationGroupProps {
 export function CertificationGroup({ group, isExpanded, onToggle }: CertificationGroupProps) {
   const actions =
     group.learnMoreUrl || group.viewCertsUrl ? (
-      <span className="flex flex-col items-end gap-1">
+      <span className="flex flex-wrap gap-x-4 sm:flex-col sm:items-end">
         {group.learnMoreUrl && (
-          <SmartLink href={group.learnMoreUrl} className={`${textLinkSmClass} whitespace-nowrap`}>
+          <SmartLink href={group.learnMoreUrl} className={`${textLinkSmClass} whitespace-nowrap py-1`}>
             Learn more
             <span className="sr-only"> about {group.title}</span>
             <ArrowRightIcon />
           </SmartLink>
         )}
         {group.viewCertsUrl && (
-          <SmartLink href={group.viewCertsUrl} className={`${textLinkSmClass} whitespace-nowrap`}>
+          <SmartLink href={group.viewCertsUrl} className={`${textLinkSmClass} whitespace-nowrap py-1`}>
             View certifications
             <span className="sr-only"> for {group.title}</span>
             <ArrowRightIcon />
@@ -84,6 +84,7 @@ export function CertificationGroup({ group, isExpanded, onToggle }: Certificatio
       isExpanded={isExpanded}
       onToggle={onToggle}
       actions={actions}
+      actionsPlacement="below-on-phone"
       subtitle={
         group.metadata &&
         group.metadata.length > 0 && (
@@ -102,7 +103,7 @@ export function CertificationGroup({ group, isExpanded, onToggle }: Certificatio
       {group.badgeImages.length > 0 ? (
         <ul className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 gap-2">
           {sortBadges(group.badgeImages).map((badge) => (
-            <li key={badge.src}>
+            <li key={badge.src} className="p-[10%]">
               <BadgeImageView badge={badge} />
             </li>
           ))}
