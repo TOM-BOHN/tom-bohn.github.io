@@ -39,6 +39,8 @@ const {
   truncateAtSentence,
   countWords,
 } = require('./text')
+// Shared with lib/blogModel.ts (reading speed, "Title: subtitle" separator).
+const BLOG_VOCAB = require('../../lib/blogVocab.json')
 
 const WORKSPACE_ROOT = path.resolve(__dirname, '..', '..')
 const BLOG_CONTENT_DIR = path.join(WORKSPACE_ROOT, 'content', 'blog')
@@ -59,7 +61,8 @@ const BLOG_BODY_CHAR_LIMIT = Number(process.env.MEDIUM_BLOG_BODY_MAX || 3200)
 const INLINE_IMAGE_LIMIT = Number(process.env.MEDIUM_INLINE_IMAGE_MAX || 2)
 const DOWNLOAD_IMAGES = process.env.MEDIUM_DOWNLOAD_IMAGES !== 'false'
 const ADOPT_MANUAL = process.env.MEDIUM_ADOPT_MANUAL === 'true'
-const WORDS_PER_MINUTE = 225
+const WORDS_PER_MINUTE = BLOG_VOCAB.wordsPerMinute
+const TITLE_SEPARATOR = BLOG_VOCAB.titleSeparator
 
 // Topic tags shown on the blog index. Keep these aligned with the subjects
 // the site already talks about (About page, Projects themes).
@@ -169,10 +172,20 @@ function formatDate(dateValue) {
     : parsed.toISOString().slice(0, 10)
 }
 
+/**
+ * "Title: subtitle" → { title, subtitle } for frontmatter. The site's reader is
+ * splitTitle in lib/blogModel.ts; this one keeps the subtitle's case as written
+ * (the site shows a frontmatter subtitle verbatim).
+ */
 function splitTitle(fullTitle) {
-  const index = fullTitle.indexOf(': ')
+  const index = fullTitle.indexOf(TITLE_SEPARATOR)
   if (index < 0) return { title: fullTitle, subtitle: '' }
-  return { title: fullTitle.slice(0, index).trim(), subtitle: fullTitle.slice(index + 2).trim() }
+  return { title: fullTitle.slice(0, index).trim(), subtitle: fullTitle.slice(index + TITLE_SEPARATOR.length).trim() }
+}
+
+/** Frontmatter { title, subtitle } → "Title: subtitle" (fullPostTitle in lib/blogModel.ts). */
+function joinTitle({ title, subtitle }) {
+  return [title, subtitle].filter(Boolean).join(TITLE_SEPARATOR)
 }
 
 function isLowValue(block) {
@@ -406,7 +419,7 @@ function readExistingBlogPosts() {
         slug: fileName.replace(/\.md$/, ''),
         filePath,
         data: parsed.data,
-        title: [parsed.data.title, parsed.data.subtitle].filter(Boolean).join(': '),
+        title: joinTitle(parsed.data),
         excerpt: String(parsed.data.excerpt || ''),
         date: String(parsed.data.date || ''),
         mediumUrl: canonicalizeMediumUrl(parsed.data.mediumUrl),
@@ -442,7 +455,7 @@ async function buildPostFile(item, slug, existing) {
 
   const pinned = new Set(Array.isArray(existing?.data?.pinned) ? existing.data.pinned : [])
   const fullTitle = pinned.has('title')
-    ? [existing.data.title, existing.data.subtitle].filter(Boolean).join(': ')
+    ? joinTitle(existing.data)
     : shaped.fullTitle
   const { title, subtitle } = splitTitle(fullTitle)
 
@@ -581,7 +594,7 @@ async function main() {
     const { markdown, data } = await buildPostFile(item, slug, existing)
     fs.writeFileSync(filePath, markdown, 'utf8')
 
-    const record = { slug, filePath, title: [data.title, data.subtitle].filter(Boolean).join(': '), excerpt: data.excerpt, date: data.date, mediumUrl: item.url }
+    const record = { slug, filePath, title: joinTitle(data), excerpt: data.excerpt, date: data.date, mediumUrl: item.url }
     if (existing) {
       Object.assign(existing, record, { managed: true })
       updated.push(slug)

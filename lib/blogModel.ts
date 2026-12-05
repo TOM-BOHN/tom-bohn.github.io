@@ -1,6 +1,11 @@
 import { newestFirst } from '@/lib/collections'
+import vocab from './blogVocab.json'
 
 // No Node imports: blog post types and helpers shared by server pages and client components.
+// Reading speed and the title separator live in lib/blogVocab.json, which
+// scripts/blog/sync-medium-content.js reads too.
+
+const TITLE_SEPARATOR = vocab.titleSeparator
 
 export interface BlogPost {
   slug: string
@@ -29,15 +34,41 @@ export interface BlogPost {
  * (the inverse of fullPostTitle). A title with no colon has no subtitle.
  */
 export function splitTitle(raw: string): { title: string; subtitle?: string } {
-  const at = raw.indexOf(': ')
+  const at = raw.indexOf(TITLE_SEPARATOR)
   if (at <= 0) return { title: raw }
-  const rest = raw.slice(at + 2)
+  const rest = raw.slice(at + TITLE_SEPARATOR.length)
   return { title: raw.slice(0, at), subtitle: rest.charAt(0).toUpperCase() + rest.slice(1) }
 }
 
 /** Headline + subtitle, e.g. for <title> and share text. */
 export function fullPostTitle(post: Pick<BlogPost, 'title' | 'subtitle'>): string {
-  return post.subtitle ? `${post.title}: ${post.subtitle}` : post.title
+  return post.subtitle ? `${post.title}${TITLE_SEPARATOR}${post.subtitle}` : post.title
+}
+
+/** Average adult silent-reading speed → a "X min read" estimate (at least 1). */
+export function readingMinutes(wordCount: number): number {
+  return Math.max(1, Math.round(wordCount / vocab.wordsPerMinute))
+}
+
+/** The fields a blog index card needs: no rendered HTML, so the index ships none to the client. */
+const BLOG_CARD_FIELDS = [
+  'slug',
+  'title',
+  'subtitle',
+  'date',
+  'excerpt',
+  'mediumUrl',
+  'heroImage',
+  'heroAlt',
+  'tags',
+  'fullReadingTimeMinutes',
+  'readingTimeMinutes',
+] as const satisfies readonly (keyof BlogPost)[]
+
+export type BlogCard = Pick<BlogPost, (typeof BLOG_CARD_FIELDS)[number]>
+
+export function toBlogCard(post: BlogPost): BlogCard {
+  return Object.fromEntries(BLOG_CARD_FIELDS.map((field) => [field, post[field]])) as BlogCard
 }
 
 /**

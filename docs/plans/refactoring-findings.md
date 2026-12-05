@@ -23,7 +23,7 @@ UX-a11y, UX-layout (phone width, tap targets), UX-nav, Bug.
 | P8-01 ✓ | `app/dj-stand.css:298-305` | The reduced-motion block merged its selector list with `.dj-hint:empty { display: none }`. As a result, **visitors with reduced motion get no DJ stand in Disco mode**: no track picker, no Lights, no "Party's over", while the SoundCloud iframe still mounts with autoplay. This is live on sandbox and main. | R8, **ship as a standalone hotfix now** |
 | P10-01 ✓ | `scripts/credly-badge/organize-badges.js:221-317` | Running it would damage `data/learning/learning.json`. It writes `safe`/`scrum` groups (the file now has `professional-agile`), and `updateOrAddGroup` replaces the whole `tableau`/`data-governance` groups, wiping their curated `url`, `metadata` and badges from other sources. | R9 (in progress) |
 | P7-09 | `components/v2me/SortableMarkdownListSection.tsx:371-380` | `removeItem` never clears the id from `editingItems`. | R8 |
-| P4-10 ✓ | `lib/blog.ts:100-101,111` | The excerpt fallback always appends `...`, even when nothing was cut. A missing date falls back to today, so builds aren't deterministic. | R5 |
+| P4-10 ✓ | `lib/blog.ts:100-101,111` | The excerpt fallback always appends `...`, even when nothing was cut. A missing date falls back to today, so builds aren't deterministic. | R5 · fixed (#PRNUM) |
 | P5-03 ✓ | `scripts/projects/heroes.js:45-66` | `period()` reimplements `formatPeriod` without the Jan→Dec "years only" rule, so a title card or OG image can disagree with the page. | R9b |
 | T13 ✓ | `app/globals.css:1355,1600` + others | `.fade-in-up` (every `PageHeader`) and the typewriter cursor have no reduced-motion override (theme T13). | R3a fixed (#214) (CSS) + R2c fixed (#219) (utilities) |
 
@@ -152,15 +152,15 @@ Rows that a theme absorbs say so in the phase column (for example `R2a·T5`).
 | id | file:line | standard | problem | fix | size | risk | phase |
 |---|---|---|---|---|---|---|---|
 | P4-01 | (= P2-01) | | blog has no gfm | | | | R2b·T10 · fixed (#218) |
-| P4-02 | `lib/blog.ts:72`, `app/page.tsx:34`, `sync-medium-content.js:172,409,445,584` | DRY | 3 `splitTitle`s; title join 3× in the script | One in `blogModel`; the script cites it | S | low | R5 |
+| P4-02 | `lib/blog.ts:72`, `app/page.tsx:34`, `sync-medium-content.js:172,409,445,584` | DRY | 3 `splitTitle`s; title join 3× in the script | One in `blogModel`; the script cites it | S | low | R5 · fixed (#PRNUM) |
 | P4-03 | `lib/blog.ts:45-91,153-171` | SoC | Model and helpers sit with the fs loader (hypothesis ✓; imports are type-only) | T9 `blogModel.ts` | S | low | R2b·T9 · fixed (#218) |
 | P4-04 | `components/blog/TagChip.tsx` ✓ | SoC | Shared chip in a feature folder | T1 | S | low | R2a·T1 · fixed (#213) |
 | P4-05 | `sync-medium-content.js:339-362` (+ projects ×3) | DRY | Image fetch and extension table duplicated | T16 | M | low | R9b·T16 |
 | P4-06 | `sync-medium-content.js:43,518-527` | Reuse | Re-derives root, hand-writes JSON | `_shared/fs-json` | S | low | R9b·T16 |
-| P4-07 | `lib/blog.ts:85`, `sync-medium-content.js:62` | DRY | `WORDS_PER_MINUTE = 225` 2× | One constant (the script writes `readingTimeMinutes`, or both read a JSON constant) | S | low | R5 |
+| P4-07 | `lib/blog.ts:85`, `sync-medium-content.js:62` | DRY | `WORDS_PER_MINUTE = 225` 2× | One constant (the script writes `readingTimeMinutes`, or both read a JSON constant) | S | low | R5 · fixed (#PRNUM) |
 | P4-08 | `blog/[slug]:135-146,156-211` vs `projects/[slug]:109-121,137-172` | Reuse | Hero, sidebar cards and metadata scaffolding copied | T8 | M | med | R2a·T8 · fixed (#216) |
-| P4-09 | `app/blog/page.tsx:22-34`, `BlogIndex.tsx:16-29` | DRY | BlogCard fields listed twice | `toBlogCard` in the model | S | low | R5 |
-| P4-10 ✓ | `lib/blog.ts:100-101,111` | Bug | Ellipsis always added; date falls back to today | Ellipsis only when cut; a missing date is a content error | S | low | R5 |
+| P4-09 | `app/blog/page.tsx:22-34`, `BlogIndex.tsx:16-29` | DRY | BlogCard fields listed twice | `toBlogCard` in the model | S | low | R5 · fixed (#PRNUM) |
+| P4-10 ✓ | `lib/blog.ts:100-101,111` | Bug | Ellipsis always added; date falls back to today | Ellipsis only when cut; a missing date is a content error | S | low | R5 · fixed (#PRNUM) |
 | P4-11 | `feed.xml/route.ts:7`, `projectPages.ts:130` | DRY | Two escape helpers | T10 | S | low | R2b·T10 · fixed (#218) |
 | P4-12 | `sync-medium-content.js:66-87` | SoC | `TOPICS`/`RELEVANCE_KEYWORDS` config in code | Move to `data/` | S | low | deferred: low value |
 | P4U-01 | (T13 `.fade-in-up`) | | | | | | R3a·T13 fixed (#214) |
@@ -168,7 +168,7 @@ Rows that a theme absorbs say so in the phase column (for example `R2a·T5`).
 | P4U-03 | blog:88-129 vs projects:90-98 | UX-1 | Detail headers drift | T8 `DetailHeader` | M | med | R2a·T8 · fixed (#216) |
 | P4U-04 | (TagChip about 26px) | | | | | | R2a·T2 · fixed (#213) |
 | P4U-05 | `ShareButton` in `blog/` | SoC | | T1 | S | low | R2a·T1 · fixed (#213) |
-| P4U-06 | `components/blog/ReadingProgressBar.tsx:40` | UX-a11y | No `motion-reduce`; covers the header edge; measures the whole document, including the footer | `motion-reduce:transition-none`; fix the comment or measure `<article>` | S | low | R5 |
+| P4U-06 | `components/blog/ReadingProgressBar.tsx:40` | UX-a11y | No `motion-reduce`; covers the header edge; measures the whole document, including the footer | `motion-reduce:transition-none`; fix the comment or measure `<article>` | S | low | R5 · fixed (#PRNUM) |
 | P4U-07 | BlogIndex:83, ProjectTheme:22, LinksSection:36 | UX-1 | Three list-card frames | T7 | M | med | R2a·T7 · fixed (#216) |
 | P4U-08 | (= P3-07) | | | | | | R2a·T3 · fixed (#213) |
 | P4U-09 | `blog/[slug]:116-126,177-186`, `BlogIndex:109-118` | UX-1 | Hand-built Medium links | T4 | S | low | R2a·T4 · fixed (#213) |
@@ -316,8 +316,8 @@ New pillar scope: the star field and Disco shipped after the plan was written (#
 | P9-06 | `globals.css:327,330,503,508,627,…,675,690,504` | DRY | Xanga hairline rgba 9×, `#121a2c` 2× | `--xanga-hairline(-hover)`, `--xanga-hover-bg` | S | low | fixed (#214) |
 | P9-07 | `globals.css:1400-1431` | DRY | `.glass-card` written 3× per state; `--btn-primary-shadow-rgb` | Card tokens per theme; `color-mix()` | M | med | fixed (#214) |
 | P9-08 | `globals.css:1166-1206` | Reuse | `.source-btn*` | Deleted by P5U-06 | M | med | R6 |
-| P9-09 | `globals.css:1116-1164,1208-1315` | SoC | Single-consumer component CSS (`.blog-dek`, `.blog-outline*`, `.post-nav-*`, `.blog-card-thumb`) | Tailwind in the component (about 190 CSS lines → about 15 TSX); move Markdown and `figureHtml` CSS (`.blog-content`, `.project-figure*`, `.is-missing`, about 320 lines) to `app/prose.css` | M | med | R3a (prose move) fixed (#214) / R5 (blog classes) |
-| P9-10 | `globals.css:1217-1248` | Less | `.blog-outline` always comes with `-compact` | Merge | S | low | R5 |
+| P9-09 | `globals.css:1116-1164,1208-1315` | SoC | Single-consumer component CSS (`.blog-dek`, `.blog-outline*`, `.post-nav-*`, `.blog-card-thumb`) | Tailwind in the component (about 190 CSS lines → about 15 TSX); move Markdown and `figureHtml` CSS (`.blog-content`, `.project-figure*`, `.is-missing`, about 320 lines) to `app/prose.css` | M | med | R3a (prose move) fixed (#214) / R5 (blog classes) fixed (#PRNUM) |
+| P9-10 | `globals.css:1217-1248` | Less | `.blog-outline` always comes with `-compact` | Merge | S | low | R5 · fixed (#PRNUM) |
 | P9-11 | `globals.css:793/919`, `902/974` | DRY | `.blog-content` and `blockquote` declared twice; the second overrides the first | Merge each pair | S | low | fixed (#214) |
 | P9-12 | `globals.css:866,885,932,998,1076,1134,1232,1267` | DRY | Mono stack written out 7× | `var(--font-mono)` | S | low | fixed (#214) |
 | P9-13 | `globals.css:435-441` | Less | Redundant hover rule | Delete | S | low | fixed (#214) |
