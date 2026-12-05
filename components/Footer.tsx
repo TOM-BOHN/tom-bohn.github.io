@@ -25,10 +25,10 @@ export function Footer() {
         <div className="text-text-secondary text-sm">
           {/* Every page, so long pages and the mobile layout don't need a trip back to the header. */}
           <nav aria-label="Site pages" className="mb-5">
-            <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+            <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1">
               {[...NAV_SECTIONS.flatMap((section) => section.items), ...FOOTER_ONLY_ITEMS].map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href} className={`rounded-sm ${LINK_COLOR} ${focusRingClass}`}>
+                  <Link href={item.href} className={`inline-flex min-h-6 items-center rounded-sm ${LINK_COLOR} ${focusRingClass}`}>
                     {item.label}
                   </Link>
                 </li>

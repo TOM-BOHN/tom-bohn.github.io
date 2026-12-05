@@ -229,11 +229,12 @@ html[data-disco] [data-back-to-top] {
 
 /* Hide text: the page fades away, leaving the stars, nebula, party
    lights, ball, header and stand. StarfieldEffects also makes the hidden
-   parts inert. */
-[data-page-content],
-body footer,
-[data-back-to-top] {
-  transition: opacity 0.6s ease;
+   parts inert. Back to top fades with its own transition (BackToTop.tsx). */
+@media (prefers-reduced-motion: no-preference) {
+  [data-page-content],
+  body footer {
+    transition: opacity 0.6s ease;
+  }
 }
 
 html[data-text-hidden] [data-page-content],
