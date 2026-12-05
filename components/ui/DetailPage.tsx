@@ -29,24 +29,35 @@ export function DetailHeader({
   )
 }
 
-/** The lead image. A plain hero has no caption: its alt text is not repeated as visible text. */
-export function HeroFigure({ src, alt = '' }: { src: string; alt?: string }) {
+/**
+ * The lead image. With a caption, the image is marked decorative (empty alt)
+ * so screen readers hear the text once, from the figcaption, not twice.
+ */
+export function HeroFigure({ src, alt = '', caption }: { src: string; alt?: string; caption?: string }) {
   return (
     <figure className="mb-8 overflow-hidden rounded-xl border border-border bg-bg-secondary">
       {/* Static export: next/image optimization is off, so a plain img is equivalent. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt={alt} className="mx-auto w-full h-auto max-h-120 object-contain" fetchPriority="high" />
+      <img src={src} alt={caption ? '' : alt} className="mx-auto w-full h-auto max-h-120 object-contain" fetchPriority="high" />
+      {caption && (
+        <figcaption className="px-4 py-2 text-center text-sm text-text-secondary border-t border-border">{caption}</figcaption>
+      )}
     </figure>
   )
 }
 
-/** Body column plus a sidebar that sticks on wide screens (scrolling itself if taller than the window) and falls below on phones. */
+/**
+ * Body column plus a sidebar that sticks on wide screens (scrolling itself if
+ * taller than the window) and falls below on phones. The sidebar's padding,
+ * offset by a negative margin, leaves room inside its scroll box for card
+ * hover lift, shadows and focus rings.
+ */
 export function DetailColumns({ children, sidebar, sidebarLabel }: { children: ReactNode; sidebar: ReactNode; sidebarLabel: string }) {
   return (
     <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_18rem] xl:gap-12">
       <div className="min-w-0">{children}</div>
       <aside
-        className="space-y-6 lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:pr-1"
+        className="space-y-6 lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:-m-3 lg:p-3"
         aria-label={sidebarLabel}
       >
         {sidebar}

@@ -19,8 +19,9 @@ export function ProgressBar({
 }: ProgressBarProps) {
   const clamped = Math.min(100, Math.max(0, value))
   return (
-    <div
-      className={`${className} overflow-hidden rounded-full bg-bg-secondary`}
+    // Spans, so the bar is valid inside a button (an accordion's subtitle).
+    <span
+      className={`block ${className} overflow-hidden rounded-full bg-bg-secondary`}
       role="progressbar"
       aria-label={label}
       aria-labelledby={labelledBy}
@@ -28,7 +29,7 @@ export function ProgressBar({
       aria-valuemin={0}
       aria-valuemax={100}
     >
-      <div className={`h-full transition-all duration-300 ease-out ${fillClassName}`} style={{ width: `${clamped}%` }} />
-    </div>
+      <span className={`block h-full transition-all duration-300 ease-out ${fillClassName}`} style={{ width: `${clamped}%` }} />
+    </span>
   )
 }

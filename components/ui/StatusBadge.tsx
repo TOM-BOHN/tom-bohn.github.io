@@ -4,7 +4,8 @@ const TONES = {
   /** Done, shipped, on this site. */
   accent: 'border-accent/60 bg-accent/10 text-accent',
   /** In progress, active. */
-  orange: 'border-accent-orange/60 bg-accent-orange/10 text-accent-orange',
+  /* Text in the hover shade: the plain orange is too light to read at 12px on light backgrounds. */
+  orange: 'border-accent-orange/60 bg-accent-orange/10 text-accent-orange-hover',
   /** A kind rather than a state (a project phase). */
   neutral: 'border-text-secondary/40 bg-text-secondary/10 text-text-secondary',
 } as const

@@ -134,11 +134,11 @@ export default async function ProjectDetailPage({ params }: { params: Params }) 
           {/* On small screens the sidebar falls below the whole write-up, so show the key facts up front. */}
           <ProjectFacts facts={facts} stack={page.stack} repo={page.repo} className="mb-8 lg:hidden" />
 
-          {/* A publisher figure carries its own credit; a plain hero has none. */}
+          {/* A publisher figure carries its own credit; a plain hero shows its description as the caption. */}
           {page.heroFigure ? (
             <div dangerouslySetInnerHTML={{ __html: figureHtml(page.heroFigure, { hero: true }) }} />
           ) : (
-            page.hero && !page.heroIsCard && <HeroFigure src={page.hero} alt={page.heroAlt} />
+            page.hero && !page.heroIsCard && <HeroFigure src={page.hero} caption={page.heroAlt} />
           )}
 
           <div className="blog-content text-text-primary" dangerouslySetInnerHTML={{ __html: page.contentHtml }} />

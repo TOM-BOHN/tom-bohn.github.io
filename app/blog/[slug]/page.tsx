@@ -9,7 +9,7 @@ import { ReadingProgressBar } from '@/components/blog/ReadingProgressBar'
 import { PostMeta } from '@/components/blog/PostMeta'
 import { ShareButton } from '@/components/ui/ShareButton'
 import { TagChip } from '@/components/ui/TagChip'
-import { primaryButtonClass, secondaryButtonClass } from '@/components/ui/buttonStyles'
+import { focusRingClass, primaryButtonClass, secondaryButtonClass } from '@/components/ui/buttonStyles'
 import { DetailColumns, DetailHeader, HeroFigure, RelatedLinkList } from '@/components/ui/DetailPage'
 import { TitledCard } from '@/components/ui/TitledCard'
 import { JsonLd } from '@/components/seo/JsonLd'
@@ -162,13 +162,13 @@ export default async function BlogPostPage({ params }: { params: Params }) {
               {(newer || older) && (
                 <nav className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1" aria-label="More posts">
                   {newer && (
-                    <Link href={`/blog/${newer.slug}/`} className="post-nav-card group">
+                    <Link href={`/blog/${newer.slug}/`} className={`post-nav-card group ${focusRingClass}`}>
                       <span className="post-nav-label">Newer →</span>
                       <span className="post-nav-title">{newer.title}</span>
                     </Link>
                   )}
                   {older && (
-                    <Link href={`/blog/${older.slug}/`} className="post-nav-card group">
+                    <Link href={`/blog/${older.slug}/`} className={`post-nav-card group ${focusRingClass}`}>
                       <span className="post-nav-label">← Older</span>
                       <span className="post-nav-title">{older.title}</span>
                     </Link>
