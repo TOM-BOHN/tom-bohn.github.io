@@ -1,15 +1,14 @@
 'use client'
 
-import { useRef, useState } from 'react'
-import { normalizeV2Me, type V2MeData } from '@/lib/v2meModel'
+import { useEffect, useRef, useState } from 'react'
+import { LIST_SECTIONS, normalizeV2Me, progressOf, type V2MeData } from '@/lib/v2meModel'
+import { downloadV2Me, readV2MeFile } from '@/lib/v2meFile'
 import { useStoredJson } from '@/lib/useStoredJson'
 import { useExpandedSet } from '@/lib/useExpandedSet'
+import { useExpandCollapseSignal } from '@/lib/useExpandCollapseTokens'
 import { LearnMoreSection } from './LearnMoreSection'
 import { VisionSection } from './VisionSection'
-import { ValuesSection } from './ValuesSection'
-import { MethodsSection } from './MethodsSection'
-import { ObstaclesSection } from './ObstaclesSection'
-import { MeasuresSection } from './MeasuresSection'
+import { SortableMarkdownListSection } from './SortableMarkdownListSection'
 import { V2MeProgress } from './V2MeProgress'
 import { DownloadUploadControls } from './DownloadUploadControls'
 import { ExpandCollapseControls } from '@/components/ExpandCollapseControls'
@@ -22,18 +21,13 @@ interface V2MePageWrapperProps {
   initialData: V2MeData
 }
 
-const SECTIONS = ['vision', 'values', 'methods', 'obstacles', 'measures'] as const
+const SECTIONS = ['vision', ...LIST_SECTIONS.map((section) => section.key)]
 /** Where edits are kept, so a reload doesn't throw the plan away. */
 const STORAGE_KEY = 'v2me-plan'
+/** How long a confirmation ("Loaded plan.json") stays on screen. */
+const INFO_NOTICE_MS = 6000
 
 type Notice = { tone: 'info' | 'error'; text: string } | null
-
-
-function progressOf(data: V2MeData): number {
-  const items = [...data.methods, ...data.measures]
-  if (items.length === 0) return 0
-  return Math.round((items.filter((item) => item.completed).length / items.length) * 100)
-}
 
 export function V2MePageWrapper({ initialData }: V2MePageWrapperProps) {
   // The plan is the copy saved in this browser, or the template from data/v2me.json.
@@ -41,73 +35,48 @@ export function V2MePageWrapper({ initialData }: V2MePageWrapperProps) {
   const data = stored.value ?? initialData
 
   const sections = useExpandedSet(SECTIONS, true)
-  const [expandItemsToken, setExpandItemsToken] = useState(0)
-  const [collapseItemsToken, setCollapseItemsToken] = useState(0)
+  const items = useExpandCollapseSignal()
   const [showLearnMore, setShowLearnMore] = useState(false)
   const [notice, setNotice] = useState<Notice>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
+  // Confirmations fade after a few seconds; errors stay until the next save works.
+  useEffect(() => {
+    if (notice?.tone !== 'info') return
+    const timer = setTimeout(() => setNotice(null), INFO_NOTICE_MS)
+    return () => clearTimeout(timer)
+  }, [notice])
+
   const save = (next: V2MeData) => {
-    if (!stored.save(next)) {
+    if (stored.save(next)) {
+      setNotice((current) => (current?.tone === 'error' ? null : current))
+    } else {
       setNotice({ tone: 'error', text: 'This browser is blocking storage, so edits will be lost on reload. Download to keep them.' })
     }
   }
 
-  /** Updater for one part of the plan (vision or a list). */
-  const update =
-    <K extends keyof V2MeData>(key: K) =>
-    (value: V2MeData[K]) =>
-      save({ ...data, [key]: value })
-
   const expandAll = () => {
     sections.expandAll()
-    setExpandItemsToken((t) => t + 1)
+    items.expandAll()
   }
 
   const collapseAll = () => {
     sections.collapseAll()
-    setCollapseItemsToken((t) => t + 1)
+    items.collapseAll()
   }
 
-  const handleDownload = () => {
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `v2me-${new Date().toISOString().slice(0, 10)}.json`
-    document.body.appendChild(a)
-    a.click()
-    document.body.removeChild(a)
-    URL.revokeObjectURL(url)
-  }
-
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
-    if (!file) return
-
-    const reader = new FileReader()
-    reader.onload = (e) => {
-      let parsed: V2MeData | null = null
-      try {
-        parsed = normalizeV2Me(JSON.parse(String(e.target?.result)))
-      } catch {
-        setNotice({ tone: 'error', text: `${file.name} isn't valid JSON.` })
-        return
-      }
-      if (!parsed) {
-        setNotice({
-          tone: 'error',
-          text: `${file.name} isn't a V2ME plan: it needs a vision and values, methods, obstacles, and measures lists.`,
-        })
-        return
-      }
-      save(parsed)
-      sections.expandAll()
-      setExpandItemsToken((t) => t + 1)
-      setNotice({ tone: 'info', text: `Loaded ${file.name}.` })
-    }
-    reader.readAsText(file)
     event.target.value = ''
+    if (!file) return
+    const result = await readV2MeFile(file)
+    if (!result.ok) {
+      setNotice({ tone: 'error', text: result.error })
+      return
+    }
+    save(result.data)
+    expandAll()
+    setNotice({ tone: 'info', text: `Loaded ${file.name}.` })
   }
 
   const startOver = () => {
@@ -124,7 +93,7 @@ export function V2MePageWrapper({ initialData }: V2MePageWrapperProps) {
         spacing="compact"
         actions={
           <div className="flex items-center gap-2">
-            <DownloadUploadControls onDownload={handleDownload} onUpload={() => fileInputRef.current?.click()} />
+            <DownloadUploadControls onDownload={() => downloadV2Me(data)} onUpload={() => fileInputRef.current?.click()} />
             <ExpandCollapseControls
               onExpandAll={expandAll}
               onCollapseAll={collapseAll}
@@ -163,7 +132,7 @@ export function V2MePageWrapper({ initialData }: V2MePageWrapperProps) {
 
         <p
           role="status"
-          className={notice ? `mb-4 text-sm ${notice.tone === 'error' ? 'text-accent-orange' : 'text-text-secondary'}` : 'sr-only'}
+          className={notice ? `mb-4 text-sm ${notice.tone === 'error' ? 'text-danger' : 'text-text-secondary'}` : 'sr-only'}
         >
           {notice?.text}
         </p>
@@ -175,42 +144,20 @@ export function V2MePageWrapper({ initialData }: V2MePageWrapperProps) {
             vision={data.vision}
             isExpanded={sections.isExpanded('vision')}
             onToggle={() => sections.toggle('vision')}
-            onUpdate={update('vision')}
-            expandItemsToken={expandItemsToken}
-            collapseItemsToken={collapseItemsToken}
+            onUpdate={(vision) => save({ ...data, vision })}
+            itemTokens={items.tokens}
           />
-          <ValuesSection
-            values={data.values}
-            isExpanded={sections.isExpanded('values')}
-            onToggle={() => sections.toggle('values')}
-            onUpdate={update('values')}
-            expandItemsToken={expandItemsToken}
-            collapseItemsToken={collapseItemsToken}
-          />
-          <MethodsSection
-            methods={data.methods}
-            isExpanded={sections.isExpanded('methods')}
-            onToggle={() => sections.toggle('methods')}
-            onUpdate={update('methods')}
-            expandItemsToken={expandItemsToken}
-            collapseItemsToken={collapseItemsToken}
-          />
-          <ObstaclesSection
-            obstacles={data.obstacles}
-            isExpanded={sections.isExpanded('obstacles')}
-            onToggle={() => sections.toggle('obstacles')}
-            onUpdate={update('obstacles')}
-            expandItemsToken={expandItemsToken}
-            collapseItemsToken={collapseItemsToken}
-          />
-          <MeasuresSection
-            measures={data.measures}
-            isExpanded={sections.isExpanded('measures')}
-            onToggle={() => sections.toggle('measures')}
-            onUpdate={update('measures')}
-            expandItemsToken={expandItemsToken}
-            collapseItemsToken={collapseItemsToken}
-          />
+          {LIST_SECTIONS.map((section) => (
+            <SortableMarkdownListSection
+              key={section.key}
+              section={section}
+              items={data[section.key]}
+              isExpanded={sections.isExpanded(section.key)}
+              onToggle={() => sections.toggle(section.key)}
+              onUpdate={(items) => save({ ...data, [section.key]: items })}
+              itemTokens={items.tokens}
+            />
+          ))}
         </div>
       </ScrollReveal>
     </PageShell>
