@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, type ReactNode } from 'react'
-import type { CertificationGroupData, EducationEntry, LearningGoal } from '@/lib/hubModel'
+import { summarizeLearning, type CertificationGroupData, type EducationEntry, type LearningGoal } from '@/lib/hubModel'
 import { useExpandedSet } from '@/lib/useExpandedSet'
 import { plural } from '@/lib/format'
 import { EducationCard } from './Education'
@@ -23,30 +23,23 @@ interface LearningPageWrapperProps {
 }
 
 const PANELS = ['education', 'accomplished', 'planning'] as const
+type PanelId = (typeof PANELS)[number]
 const ids = (items: { id: string }[]) => items.map((item) => item.id)
 
-/** Top-level section: a collapsible panel with its own expand/collapse-all pair. */
-function LearningPanel({
-  id,
-  title,
-  count,
-  isExpanded,
-  onToggle,
-  onExpandItems,
-  onCollapseItems,
-  itemLabel,
-  children,
-}: {
+interface LearningPanelProps {
   id: string
   title: string
   count: string
   isExpanded: boolean
   onToggle: () => void
-  onExpandItems: () => void
-  onCollapseItems: () => void
+  /** The panel's own items, for its expand/collapse-all pair. */
+  items: { expandAll: () => void; collapseAll: () => void }
   itemLabel: string
   children: ReactNode
-}) {
+}
+
+/** Top-level section: a collapsible panel with its own expand/collapse-all pair (disabled while the panel is closed). */
+function LearningPanel({ id, title, count, isExpanded, onToggle, items, itemLabel, children }: LearningPanelProps) {
   return (
     <section id={id} className={JUMP_BAR_SCROLL_MT}>
       <CollapsiblePanel
@@ -56,15 +49,15 @@ function LearningPanel({
         isExpanded={isExpanded}
         onToggle={onToggle}
         actions={
-          isExpanded && (
-            <ExpandCollapseControls
-              variant="subtle"
-              onExpandAll={onExpandItems}
-              onCollapseAll={onCollapseItems}
-              expandLabel={`Expand all ${itemLabel}`}
-              collapseLabel={`Collapse all ${itemLabel}`}
-            />
-          )
+          <ExpandCollapseControls
+            variant="subtle"
+            onExpandAll={items.expandAll}
+            onCollapseAll={items.collapseAll}
+            expandLabel={`Expand all ${itemLabel}`}
+            collapseLabel={`Collapse all ${itemLabel}`}
+            disabled={!isExpanded}
+            disabledReason={`Open ${title} to expand or collapse its ${itemLabel}`}
+          />
         }
       >
         {children}
@@ -90,20 +83,51 @@ export function LearningPageWrapper({ education, accomplished, planning }: Learn
   const expandEverything = () => [panels, entries, groups, goals].forEach((set) => set.expandAll())
   const collapseEverything = () => [panels, entries, groups, goals].forEach((set) => set.collapseAll())
 
-  const certCount = accomplished.length
-  const badgeCount = accomplished.reduce((sum, group) => sum + group.badgeImages.length, 0)
-  const goalsDone = planning.filter((goal) => goal.completed).length
-  // Goals carry target dates like "2026-Q3"; name the year instead of "this year".
-  const goalYears = [...new Set(planning.map((goal) => goal.targetDate?.slice(0, 4)).filter(Boolean))]
-  const goalYear = goalYears.length === 1 ? goalYears[0] : undefined
-  const planningTitle = goalYear ? `What I'm Planning in ${goalYear}` : "What I'm Planning This Year"
-
-  const sectionLabels: Record<(typeof PANELS)[number], string | null> = {
-    education: education.length > 0 ? `Education (${education.length})` : null,
-    accomplished: `Certifications (${badgeCount})`,
-    planning: `${goalYear ? `${goalYear} goals` : 'This year’s goals'} (${goalsDone}/${planning.length})`,
-  }
-  const outline: JumpItem[] = PANELS.flatMap((id) => (sectionLabels[id] ? [{ href: `#${id}`, label: sectionLabels[id] }] : []))
+  const { badgeCount, programCount, goalsDone, goalCount, goalPeriod, goalsTitle } = summarizeLearning({ accomplished, planning })
+  // One entry per section: its title names both the panel and its jump link.
+  const sections: (Omit<LearningPanelProps, 'isExpanded' | 'onToggle'> & { id: PanelId; hidden?: boolean })[] = [
+    {
+      id: 'education',
+      hidden: education.length === 0,
+      title: 'Education',
+      count: plural(education.length, 'degree'),
+      items: entries,
+      itemLabel: 'education entries',
+      children: education.map((entry) => (
+        <EducationCard key={entry.id} entry={entry} isExpanded={entries.isExpanded(entry.id)} onToggle={() => entries.toggle(entry.id)} />
+      )),
+    },
+    {
+      id: 'accomplished',
+      title: 'Certifications',
+      count: `${plural(badgeCount, 'badge')} · ${plural(programCount, 'program')}`,
+      items: groups,
+      itemLabel: 'certification groups',
+      children:
+        accomplished.length > 0 ? (
+          accomplished.map((group) => (
+            <CertificationGroup key={group.id} group={group} isExpanded={groups.isExpanded(group.id)} onToggle={() => groups.toggle(group.id)} />
+          ))
+        ) : (
+          <EmptyState variant="inline" title="No certifications to show yet." />
+        ),
+    },
+    {
+      id: 'planning',
+      title: goalsTitle,
+      count: `${goalsDone}/${goalCount} done`,
+      items: goals,
+      itemLabel: 'learning goals',
+      children:
+        planning.length > 0 ? (
+          <LearningGoals goals={planning} isExpanded={goals.isExpanded} onToggle={goals.toggle} />
+        ) : (
+          <EmptyState variant="inline" title="No learning goals set yet." />
+        ),
+    },
+  ]
+  const shown = sections.filter((section) => !section.hidden)
+  const outline: JumpItem[] = shown.map(({ id, title }) => ({ href: `#${id}`, label: title }))
   /** Jump links open their section if it was collapsed, so they never land on a closed panel. */
   const openSection = (href: string) => {
     const id = PANELS.find((panel) => `#${panel}` === href)
@@ -113,7 +137,7 @@ export function LearningPageWrapper({ education, accomplished, planning }: Learn
   return (
     <PageShell>
       <PageHeader
-        title="LEARNING & CERTIFICATIONS"
+        title="LEARNING"
         spacing="compact"
         actions={
           <ExpandCollapseControls
@@ -125,8 +149,8 @@ export function LearningPageWrapper({ education, accomplished, planning }: Learn
         }
         description={
           <p>
-            My degrees, certifications, and learning goals for {goalYear ?? 'this year'}. Open a program to see its badges, each
-            linking to the issuer&apos;s verification page.
+            My degrees, certifications, and learning goals for {goalPeriod}. Open a program to see its badges, each linking to the
+            issuer&apos;s verification page.
           </p>
         }
       />
@@ -135,68 +159,14 @@ export function LearningPageWrapper({ education, accomplished, planning }: Learn
 
       <ScrollReveal>
         <div className="space-y-5">
-          {education.length > 0 && (
+          {shown.map(({ hidden: _hidden, ...section }) => (
             <LearningPanel
-              id="education"
-              title="Education"
-              count={plural(education.length, 'degree')}
-              isExpanded={panels.isExpanded('education')}
-              onToggle={() => panels.toggle('education')}
-              onExpandItems={entries.expandAll}
-              onCollapseItems={entries.collapseAll}
-              itemLabel="education entries"
-            >
-              {education.map((entry) => (
-                <EducationCard
-                  key={entry.id}
-                  entry={entry}
-                  isExpanded={entries.isExpanded(entry.id)}
-                  onToggle={() => entries.toggle(entry.id)}
-                />
-              ))}
-            </LearningPanel>
-          )}
-
-          <LearningPanel
-            id="accomplished"
-            title="What I've Accomplished"
-            count={`${plural(badgeCount, 'badge')} · ${plural(certCount, 'program')}`}
-            isExpanded={panels.isExpanded('accomplished')}
-            onToggle={() => panels.toggle('accomplished')}
-            onExpandItems={groups.expandAll}
-            onCollapseItems={groups.collapseAll}
-            itemLabel="certification groups"
-          >
-            {accomplished.length > 0 ? (
-              accomplished.map((group) => (
-                <CertificationGroup
-                  key={group.id}
-                  group={group}
-                  isExpanded={groups.isExpanded(group.id)}
-                  onToggle={() => groups.toggle(group.id)}
-                />
-              ))
-            ) : (
-              <EmptyState variant="inline" title="No certifications to show yet." />
-            )}
-          </LearningPanel>
-
-          <LearningPanel
-            id="planning"
-            title={planningTitle}
-            count={`${goalsDone}/${planning.length} done`}
-            isExpanded={panels.isExpanded('planning')}
-            onToggle={() => panels.toggle('planning')}
-            onExpandItems={goals.expandAll}
-            onCollapseItems={goals.collapseAll}
-            itemLabel="learning goals"
-          >
-            {planning.length > 0 ? (
-              <LearningGoals goals={planning} isExpanded={goals.isExpanded} onToggle={goals.toggle} />
-            ) : (
-              <EmptyState variant="inline" title="No learning goals set yet." />
-            )}
-          </LearningPanel>
+              key={section.id}
+              {...section}
+              isExpanded={panels.isExpanded(section.id)}
+              onToggle={() => panels.toggle(section.id)}
+            />
+          ))}
         </div>
       </ScrollReveal>
     </PageShell>

@@ -22,7 +22,7 @@ function BadgeImageView({ badge }: { badge: BadgeImage }) {
 
   const content = (
     <div
-      className="relative aspect-square w-full rounded-lg overflow-hidden border-2 border-border hover:border-accent transition-all motion-reduce:transition-none group bg-bg-secondary scale-[0.8] origin-center"
+      className="relative aspect-square w-full rounded-lg overflow-hidden border-2 border-border hover:border-accent transition-all motion-reduce:transition-none group bg-bg-secondary"
       title={badge.alt}
     >
       {imageError ? (
@@ -49,6 +49,12 @@ function BadgeImageView({ badge }: { badge: BadgeImage }) {
 }
 
 
+/** A program's outbound links, in display order; the screen-reader suffix names the program. */
+const GROUP_LINKS = [
+  { key: 'learnMoreUrl', label: 'Learn more', srPrefix: 'about' },
+  { key: 'viewCertsUrl', label: 'View certifications', srPrefix: 'for' },
+] as const
+
 interface CertificationGroupProps {
   group: CertificationGroupData
   isExpanded: boolean
@@ -56,23 +62,20 @@ interface CertificationGroupProps {
 }
 
 export function CertificationGroup({ group, isExpanded, onToggle }: CertificationGroupProps) {
+  const links = GROUP_LINKS.flatMap(({ key, label, srPrefix }) => {
+    const href = group[key]
+    return href ? [{ href, label, srPrefix }] : []
+  })
   const actions =
-    group.learnMoreUrl || group.viewCertsUrl ? (
-      <span className="flex flex-col items-end gap-1">
-        {group.learnMoreUrl && (
-          <SmartLink href={group.learnMoreUrl} className={`${textLinkSmClass} whitespace-nowrap`}>
-            Learn more
-            <span className="sr-only"> about {group.title}</span>
+    links.length > 0 ? (
+      <span className="flex flex-wrap gap-x-4 sm:flex-col sm:items-end">
+        {links.map(({ href, label, srPrefix }) => (
+          <SmartLink key={label} href={href} className={`${textLinkSmClass} whitespace-nowrap py-1.5`}>
+            {label}
+            <span className="sr-only">{` ${srPrefix} ${group.title}`}</span>
             <ArrowRightIcon />
           </SmartLink>
-        )}
-        {group.viewCertsUrl && (
-          <SmartLink href={group.viewCertsUrl} className={`${textLinkSmClass} whitespace-nowrap`}>
-            View certifications
-            <span className="sr-only"> for {group.title}</span>
-            <ArrowRightIcon />
-          </SmartLink>
-        )}
+        ))}
       </span>
     ) : undefined
 
@@ -84,6 +87,7 @@ export function CertificationGroup({ group, isExpanded, onToggle }: Certificatio
       isExpanded={isExpanded}
       onToggle={onToggle}
       actions={actions}
+      actionsPlacement="below-on-phone"
       subtitle={
         group.metadata &&
         group.metadata.length > 0 && (
@@ -102,7 +106,8 @@ export function CertificationGroup({ group, isExpanded, onToggle }: Certificatio
       {group.badgeImages.length > 0 ? (
         <ul className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 gap-2">
           {sortBadges(group.badgeImages).map((badge) => (
-            <li key={badge.src}>
+            // The padding insets each badge to 80% of its cell, so the hover border and focus ring stay inside it.
+            <li key={badge.src} className="p-[10%]">
               <BadgeImageView badge={badge} />
             </li>
           ))}

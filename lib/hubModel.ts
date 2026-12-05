@@ -1,11 +1,5 @@
 // No Node imports: Hub and Learning types shared by server pages and client components.
 
-import type { LinkSectionData } from '@/lib/linkModel'
-
-export interface HubSectionData extends LinkSectionData {
-  type?: 'standard' | 'learning'
-}
-
 export interface BadgeImage {
   src: string
   alt: string
@@ -66,4 +60,32 @@ export interface LearningData {
   education?: EducationEntry[]
   accomplished: CertificationGroupData[]
   planning: LearningGoal[]
+}
+
+export interface LearningSummary {
+  badgeCount: number
+  programCount: number
+  goalsDone: number
+  goalCount: number
+  /** The one year every dated goal targets ("2026-Q3" → "2026"), if they share one. */
+  goalYear?: string
+  /** "2026", or "this year" when goals span years or carry no date. */
+  goalPeriod: string
+  /** The goals section's title: "2026 goals" or "This year’s goals". */
+  goalsTitle: string
+}
+
+/** Counts and the goal year shown in the Learning page's titles, jump bar and intro. */
+export function summarizeLearning({ accomplished, planning }: Pick<LearningData, 'accomplished' | 'planning'>): LearningSummary {
+  const goalYears = [...new Set(planning.flatMap((goal) => (goal.targetDate ? [goal.targetDate.slice(0, 4)] : [])))]
+  const goalYear = goalYears.length === 1 ? goalYears[0] : undefined
+  return {
+    badgeCount: accomplished.reduce((sum, group) => sum + group.badgeImages.length, 0),
+    programCount: accomplished.length,
+    goalsDone: planning.filter((goal) => goal.completed).length,
+    goalCount: planning.length,
+    goalYear,
+    goalPeriod: goalYear ?? 'this year',
+    goalsTitle: goalYear ? `${goalYear} goals` : 'This year’s goals',
+  }
 }

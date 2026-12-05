@@ -33,6 +33,12 @@ const VARIANTS = {
   plain: { frame: '', heading: '', header: '', body: '' },
 } as const
 
+/** `pl-8` lines a phone-width actions row up with the item body (header px-4 + pl-8 = the body's pl-12). */
+const ACTIONS_PLACEMENT = {
+  beside: 'ml-auto',
+  'below-on-phone': 'w-full pl-8 sm:ml-auto sm:w-auto sm:pl-0',
+} as const
+
 interface CollapsiblePanelProps {
   /** Visible heading content; also the toggle button's accessible name. */
   title: ReactNode
@@ -46,6 +52,12 @@ interface CollapsiblePanelProps {
   headingLevel?: 2 | 3 | 4 | 5
   /** Rendered beside the toggle, outside the button (links, expand/collapse controls). Wraps under a long title. */
   actions?: ReactNode
+  /**
+   * `below-on-phone` puts the actions on their own row under the title below
+   * the `sm` breakpoint, lined up with the body, so wide actions (stacked
+   * links) never squeeze the title at phone width.
+   */
+  actionsPlacement?: 'beside' | 'below-on-phone'
   /** Extra content under the title, inside the toggle button (metadata, progress). */
   subtitle?: ReactNode
   /**
@@ -74,6 +86,7 @@ export function CollapsiblePanel({
   count,
   headingLevel = 2,
   actions,
+  actionsPlacement = 'beside',
   subtitle,
   bodyOverflow = 'hidden',
   className = '',
@@ -117,7 +130,7 @@ export function CollapsiblePanel({
             </span>
           </button>
         </Heading>
-        {actions && <div className="ml-auto flex shrink-0 items-center gap-3 pt-1">{actions}</div>}
+        {actions && <div className={`${ACTIONS_PLACEMENT[actionsPlacement]} flex shrink-0 items-center gap-3 pt-1`}>{actions}</div>}
       </div>
       <div
         id={panelId}

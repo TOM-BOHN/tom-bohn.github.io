@@ -215,12 +215,12 @@ Rows that a theme absorbs say so in the phase column (for example `R2a·T5`).
 |---|---|---|---|---|---|---|---|
 | P6-01 | `HubSection.tsx:16-31`, `LinksSection.tsx:32-46` | Reuse | Link tile built twice | T7 `LinkTile` | S | med | R2a·T7 · fixed (#216) |
 | P6-02 | `hub.ts:4-9`, `links.ts:4-9`, `LinksPageWrapper.tsx:15-19`, `app/links/page.tsx:15` | DRY | Link type 2×; section type in a component; reshape in the route | T9 + `getLinkSections()` | S | low | R2b·T9 · fixed (#218) |
-| P6-03 | `lib/hub.ts:15`, `data/hub/hub.json:72` | Less | `section.type` unused | Delete the field and the JSON key | S | low | R7 |
+| P6-03 | `lib/hub.ts:15`, `data/hub/hub.json:72` | Less | `section.type` unused | Delete the field and the JSON key | S | low | R7 · fixed (#225) |
 | P6-04 | `LearningGoals.tsx:19-33` vs `v2me/ProgressBar.tsx:17-29` | Reuse | Two progress bars | T7 `ui/ProgressBar` | S | low | R2a·T7 · fixed (#216) |
 | P6-05 | Education:32-34, CertificationGroup:81-83, LearningGoals:73 | DRY | Nested-panel classes repeated | T6 `variant="item"` | S | low | R2a·T6 · fixed (#215) |
 | P6-06 | `CertificationGroup.tsx:42,62,67` | Reuse | Hand `<a target=_blank>` 3× | T4 | S | low | R2a·T4 · fixed (#213) |
 | P6-07 | `LearningPageWrapper.tsx:45` | Structure | Scroll-margin calc inline | T12 | S | low | R2a·T12 · fixed (#213) |
-| P6-08 | `LearningPageWrapper.tsx:86-92,113-127` | SoC | Counts and goal year computed in the view | `summarizeLearning()` in `hubModel` | S | low | R7 |
+| P6-08 | `LearningPageWrapper.tsx:86-92,113-127` | SoC | Counts and goal year computed in the view | `summarizeLearning()` in `hubModel` | S | low | R7 · fixed (#225) |
 | P6-09 | LearningPageWrapper:175,191, CertificationGroup:108 | Reuse | Inline empty `<p>` | T6 `EmptyState variant="inline"` | S | low | R2a·T6 · fixed (#215) |
 | P6-10 | Links, Projects, Releases, Blog ✓ | DRY | NoMatches | T5 | S | low | R2a·T5 · fixed (#215) |
 | P6-11 | same | DRY | 6-prop ListFilter wiring | T5 | S | low | R2a·T5 · fixed (#215) |
@@ -228,16 +228,16 @@ Rows that a theme absorbs say so in the phase column (for example `R2a·T5`).
 | P6-13 | Links:51-58,93; Projects:121-128,181 | DRY | Filter-disabled expand/collapse | T5 `useFilteredExpand` | S | low | R2a·T5 · fixed (#215) |
 | P6U-01 | (accordion looks) | | | | | | R2a·T6 · fixed (#215) |
 | P6U-02 | (item title drift) | | | | | | R2a·T6 · fixed (#215) |
-| P6U-03 | `LearningPageWrapper.tsx:116-127,138,158,181` | UX-1 | Jump labels ≠ panel titles; page title "LEARNING & CERTIFICATIONS" vs nav "Learning"; Title Case | Same words in jump bar and panels; match the nav label; sentence case | S | low | R7 |
+| P6U-03 | `LearningPageWrapper.tsx:116-127,138,158,181` | UX-1 | Jump labels ≠ panel titles; page title "LEARNING & CERTIFICATIONS" vs nav "Learning"; Title Case | Same words in jump bar and panels; match the nav label; sentence case | S | low | R7 · fixed (#225) |
 | P6U-04 | (= P6-09) | | | | | | R2a·T6 · fixed (#215) |
 | P6U-05 | `CertificationGroup.tsx:42,49,62-70` | UX-1 | Hand links; `ACTION_LINK` is a 4th link style | T4 + T3 | S | low | R2a·T4 · fixed (#213) |
-| P6U-06 | `CertificationGroup.tsx:60-71` + `CollapsiblePanel.tsx:68` | UX-layout | Actions squeeze the title at 375px; about 20px links | Below `sm`, actions wrap under the title (a CollapsiblePanel option); `py-1` | M | med | R7 |
+| P6U-06 | `CertificationGroup.tsx:60-71` + `CollapsiblePanel.tsx:68` | UX-layout | Actions squeeze the title at 375px; about 20px links | Below `sm`, actions wrap under the title (a CollapsiblePanel option); `py-1` | M | med | R7 · fixed (#225) |
 | P6U-07 | (= P6-01, drift) | | | | | | R2a·T7 · fixed (#216) |
 | P6U-08 | HubSection:18, LinksSection:36, ProjectTheme:22 | UX-a11y | Card links have no ring | T7 | S | low | R2a·T7 · fixed (#216) |
 | P6U-09 | HubSection:25, LearningGoals:4-16, ProjectTheme:38 | UX-1 | Three pill styles; `text-[10px]` | T7 `StatusBadge` | M | low | R2a·T7 · fixed (#216) |
-| P6U-10 | `HubSection.tsx:10` | UX-1 | Tiny grey "eyebrow" h2 | Use `SectionHeading` (small size), or document the card-eyebrow pattern | S | low | R7 |
-| P6U-11 | `LearningPageWrapper.tsx:52` | UX-layout | Section expand/collapse appears only when the section is open (reflow) | Always render; `disabled` + reason | S | low | R7 |
-| P6U-12 | `CertificationGroup.tsx:22` | UX-a11y | `scale-[0.8]` makes the ring overshoot the tile | Size the tile with gap or padding | S | low | R7 |
+| P6U-10 | `HubSection.tsx:10` | UX-1 | Tiny grey "eyebrow" h2 | Use `SectionHeading` (small size), or document the card-eyebrow pattern | S | low | R7 · fixed (#225): R2a already moved Hub groups to `TitledCard`, which documents the card-eyebrow pattern |
+| P6U-11 | `LearningPageWrapper.tsx:52` | UX-layout | Section expand/collapse appears only when the section is open (reflow) | Always render; `disabled` + reason | S | low | R7 · fixed (#225) |
+| P6U-12 | `CertificationGroup.tsx:22` | UX-a11y | `scale-[0.8]` makes the ring overshoot the tile | Size the tile with gap or padding | S | low | R7 · fixed (#225) |
 | P6U-13 | `ListFilter.tsx:76,198` | UX-layout | Clear / "+N more" about 20–24px | T2 | S | low | R2a·T2 · fixed (#213) |
 | P6U-14 | `LearningPageWrapper.tsx:116` | UX-layout | Own jump nav, tiny links | T1 `JumpBar` | S | low | R2a·T1 · fixed (#213) |
 
