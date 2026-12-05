@@ -5,11 +5,12 @@ import type { ReleaseScreenshot } from '@/lib/releaseModel'
 import { plural } from '@/lib/format'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { CardSection } from './CardSection'
+import { eyebrowClass } from '@/components/ui/textStyles'
 
 const percent = (share: number) => `${Math.max(1, Math.round(share * 100))}%`
 
 const FRAME = 'aspect-[8/5] w-full rounded-md border border-border'
-const CAPTION = 'mt-1 font-mono text-[0.65rem] uppercase tracking-widest text-text-secondary'
+const CAPTION = `mt-1 ${eyebrowClass} text-text-secondary`
 
 function Shot({ src, label, caption }: { src: string | null; label: string; caption: string }) {
   return (

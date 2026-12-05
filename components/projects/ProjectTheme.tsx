@@ -2,12 +2,13 @@
 
 import Link from 'next/link'
 import type { ProjectPageCard, ProjectTheme as ProjectThemeData } from '@/lib/projects'
-import { projectStatusLabel } from '@/lib/projectStatus'
 import { plural } from '@/lib/format'
 import { CollapsiblePanel } from '@/components/ui/CollapsiblePanel'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { ProjectArtifact } from './ProjectArtifact'
 import { HEADER_SCROLL_MT } from '@/components/ui/scrollOffsets'
+import { cardLinkClass } from '@/components/ui/cardStyles'
+import { ProjectStatusLine } from './ProjectStatusLine'
 
 interface ProjectThemeProps {
   theme: ProjectThemeData
@@ -21,7 +22,7 @@ function ProjectCard({ page }: { page: ProjectPageCard }) {
   return (
     <Link
       href={`/projects/${page.slug}/`}
-      className="group flex w-full flex-col gap-3 sm:flex-row sm:gap-4 rounded-lg border border-accent-orange/40 bg-bg-primary p-3 hover:border-accent-orange transition-colors"
+      className={`${cardLinkClass} flex w-full flex-col gap-3 sm:flex-row sm:gap-4`}
     >
       {page.hero && (
         // eslint-disable-next-line @next/next/no-img-element
@@ -37,11 +38,8 @@ function ProjectCard({ page }: { page: ProjectPageCard }) {
         />
       )}
       <span className="min-w-0">
-        <span className="font-mono text-[0.7rem] uppercase tracking-widest text-accent-orange">
-          {projectStatusLabel(page.status)}
-          {page.period && <span className="text-text-secondary"> · {page.period}</span>}
-        </span>
-        <span className="block text-lg font-semibold text-text-primary group-hover:text-accent-orange transition-colors">
+        <ProjectStatusLine status={page.status} period={page.period} />
+        <span className="mt-1 block text-lg font-semibold text-text-primary group-hover:text-accent transition-colors">
           {page.title} <span aria-hidden="true">→</span>
         </span>
         <span className="text-sm text-text-secondary line-clamp-2">{page.summary}</span>

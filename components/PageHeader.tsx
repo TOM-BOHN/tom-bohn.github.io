@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { RoleTypewriter } from '@/components/RoleTypewriter'
+import { chevronTitleClass } from '@/components/ui/textStyles'
 
 interface PageHeaderProps {
   title: string
@@ -40,10 +41,9 @@ export function PageHeader({
           <RoleTypewriter />
         </p>
       )}
-      <div
-        className={`flex items-center ${actions ? 'justify-between mb-3' : 'mb-4'}`}
-      >
-        <TitleTag className="text-2xl font-semibold text-text-primary font-mono flex items-center gap-3">
+      {/* Wraps on phones so long titles and their actions never collide. */}
+      <div className={`flex flex-wrap items-center gap-3 ${actions ? 'justify-between mb-3' : 'mb-4'}`}>
+        <TitleTag className={chevronTitleClass}>
           <span className="text-accent-orange" aria-hidden="true">{'⟩'}</span>
           {title}
         </TitleTag>

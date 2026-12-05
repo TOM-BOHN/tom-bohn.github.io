@@ -1,6 +1,7 @@
 import { FaGithub } from 'react-icons/fa'
 import { secondaryButtonClass } from '@/components/ui/buttonStyles'
 import { SmartLink } from '@/components/ui/SmartLink'
+import { eyebrowClass } from '@/components/ui/textStyles'
 
 /** Status / Period / Role / Theme facts, the Stack, and a link to the code, for a project page. */
 export function ProjectFacts({
@@ -20,14 +21,14 @@ export function ProjectFacts({
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
         {facts.map((fact) => (
           <div key={fact.label} className="contents">
-            <dt className="font-mono text-xs uppercase tracking-wider text-text-secondary pt-0.5">{fact.label}</dt>
+            <dt className={`${eyebrowClass} text-text-secondary pt-0.5`}>{fact.label}</dt>
             <dd className="text-text-primary">{fact.value}</dd>
           </div>
         ))}
       </dl>
       {stack.length > 0 && (
         <div className="border-t border-border pt-4">
-          <h2 className="font-mono text-xs uppercase tracking-wider text-text-secondary mb-2">Stack</h2>
+          <h2 className={`${eyebrowClass} text-text-secondary mb-2`}>Stack</h2>
           <p className="text-sm text-text-primary leading-relaxed">{stack.join(', ')}</p>
         </div>
       )}

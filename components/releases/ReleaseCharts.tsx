@@ -5,6 +5,7 @@ import { RELEASE_TIER_LABEL, type Release, type ReleaseGrowth, type ReleaseTier 
 import { DAY_MS, formatContentDate, formatDateRange } from '@/lib/dates'
 import { plural } from '@/lib/format'
 import { textButtonClass } from '@/components/ui/buttonStyles'
+import { eyebrowClass } from '@/components/ui/textStyles'
 
 /*
   Hand-rolled SVG charts for the Release Notes page, colored with the
@@ -121,7 +122,7 @@ export function GrowthChart({ releases }: { releases: Release[] }) {
   return (
     <figure className="min-w-0 rounded-lg border border-border bg-bg-secondary/70 p-3 sm:p-4">
       <figcaption className="flex flex-wrap items-baseline justify-between gap-2">
-        <span className="font-mono text-xs uppercase tracking-widest text-text-secondary">How the site grew</span>
+        <span className={`${eyebrowClass} text-text-secondary`}>How the site grew</span>
         <TableToggle open={table} onToggle={() => setTable((v) => !v)} controls={tableId} />
       </figcaption>
       <p className="mt-1 min-h-[1.25rem] text-xs text-text-secondary" aria-live="polite">
@@ -255,7 +256,7 @@ export function InvestmentImpactChart({ releases }: { releases: Release[] }) {
   return (
     <figure className="min-w-0 rounded-lg border border-border bg-bg-secondary/70 p-3 sm:p-4">
       <figcaption className="flex flex-wrap items-baseline justify-between gap-2">
-        <span className="font-mono text-xs uppercase tracking-widest text-text-secondary">Work in vs. visible change</span>
+        <span className={`${eyebrowClass} text-text-secondary`}>Work in vs. visible change</span>
         <TableToggle open={table} onToggle={() => setTable((v) => !v)} controls={tableId} />
       </figcaption>
       <p className="mt-1 min-h-[2.5rem] text-xs text-text-secondary" aria-live="polite">

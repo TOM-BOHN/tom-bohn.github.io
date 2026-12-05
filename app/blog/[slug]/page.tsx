@@ -9,7 +9,8 @@ import { ReadingProgressBar } from '@/components/blog/ReadingProgressBar'
 import { PostMeta } from '@/components/blog/PostMeta'
 import { ShareButton } from '@/components/ui/ShareButton'
 import { TagChip } from '@/components/ui/TagChip'
-import { listLinkClass, primaryButtonClass, secondaryButtonClass } from '@/components/ui/buttonStyles'
+import { primaryButtonClass, secondaryButtonClass } from '@/components/ui/buttonStyles'
+import { DetailColumns, DetailHeader, HeroFigure, RelatedLinkList, SidebarCard } from '@/components/ui/DetailPage'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { absoluteUrl, pageMetadata, PERSON_JSON_LD } from '@/lib/site'
 import { plural } from '@/lib/format'
@@ -85,25 +86,21 @@ export default async function BlogPostPage({ params }: { params: Params }) {
       />
 
       <article className="blog-article fade-in-up fade-in-up-delay-1">
-        <header className="mb-8">
-          {post.tags.length > 0 && (
-            <ul className="mb-4 flex flex-wrap gap-2" aria-label="Topics">
-              {post.tags.map((tag) => (
-                <li key={tag}>
-                  <TagChip tag={tag} href={`/blog/?topic=${encodeURIComponent(tag)}`} />
-                </li>
-              ))}
-            </ul>
-          )}
-          <h1 className="max-w-4xl text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight text-text-primary text-balance">
-            {post.title}
-          </h1>
-          {post.subtitle && (
-            <p className="mt-3 max-w-4xl text-lg sm:text-xl text-text-secondary font-medium text-balance">
-              {post.subtitle}
-            </p>
-          )}
-
+        <DetailHeader
+          title={post.title}
+          lead={post.subtitle}
+          eyebrow={
+            post.tags.length > 0 && (
+              <ul className="flex flex-wrap gap-2" aria-label="Topics">
+                {post.tags.map((tag) => (
+                  <li key={tag}>
+                    <TagChip tag={tag} href={`/blog/?topic=${encodeURIComponent(tag)}`} />
+                  </li>
+                ))}
+              </ul>
+            )
+          }
+        >
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-y border-border py-3">
             <PostMeta
               date={post.date}
@@ -121,101 +118,71 @@ export default async function BlogPostPage({ params }: { params: Params }) {
               )}
             </div>
           </div>
-        </header>
+        </DetailHeader>
 
         {/* Body in a readable column; outline + post nav in a sticky rail (stacks below on mobile). */}
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_18rem] xl:gap-12">
-          <div className="min-w-0">
-            {post.heroImage && (
-              <figure className="mb-8 overflow-hidden rounded-xl border border-border bg-bg-secondary">
-                {/* Static export: next/image optimization is off, so a plain img is equivalent. */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={post.heroImage}
-                  alt={post.heroAlt || ''}
-                  className="mx-auto w-full h-auto max-h-120 object-contain"
-                  fetchPriority="high"
-                />
-              </figure>
-            )}
+        <DetailColumns
+          sidebarLabel="Article sidebar"
+          sidebar={
+            <>
+              {post.mediumUrl && (
+                <SidebarCard id="continue-reading" title="Keep reading on Medium" as="section">
+                  <p className="text-text-secondary text-sm mb-4">
+                    {post.moreSections.length > 0
+                      ? `The full article${post.fullReadingTimeMinutes ? ` (${post.fullReadingTimeMinutes} min)` : ''} continues with ${plural(post.moreSections.length, 'more section')}:`
+                      : 'The full article continues with more detail, examples, and diagrams.'}
+                  </p>
+                  {post.moreSections.length > 0 && (
+                    <ol className="blog-outline blog-outline-compact mb-5">
+                      {post.moreSections.map((section) => (
+                        <li key={section}>{section}</li>
+                      ))}
+                    </ol>
+                  )}
+                  <SmartLink href={post.mediumUrl} className={`${primaryButtonClass} w-full justify-center`}>
+                    <FaMedium className="w-4 h-4" aria-hidden="true" />
+                    Continue on Medium
+                  </SmartLink>
+                </SidebarCard>
+              )}
 
-            {post.dek && <p className="blog-dek mb-8">{post.dek}</p>}
+              {related.length > 0 && (
+                <SidebarCard id="related-posts" title="On similar topics">
+                  <RelatedLinkList
+                    links={related.map((other) => ({
+                      href: `/blog/${other.slug}/`,
+                      label: other.title,
+                      meta: other.tags.filter((tag) => post.tags.includes(tag)).join(' · '),
+                    }))}
+                  />
+                </SidebarCard>
+              )}
 
-            <div
-              className="blog-content text-text-primary"
-              dangerouslySetInnerHTML={{ __html: post.content }}
-            />
-          </div>
+              {(newer || older) && (
+                <nav className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1" aria-label="More posts">
+                  {newer && (
+                    <Link href={`/blog/${newer.slug}/`} className="post-nav-card group">
+                      <span className="post-nav-label">Newer →</span>
+                      <span className="post-nav-title">{newer.title}</span>
+                    </Link>
+                  )}
+                  {older && (
+                    <Link href={`/blog/${older.slug}/`} className="post-nav-card group">
+                      <span className="post-nav-label">← Older</span>
+                      <span className="post-nav-title">{older.title}</span>
+                    </Link>
+                  )}
+                </nav>
+              )}
+            </>
+          }
+        >
+          {post.heroImage && <HeroFigure src={post.heroImage} alt={post.heroAlt} />}
 
-          <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start" aria-label="Article sidebar">
-            {post.mediumUrl && (
-              <section className="glass-card rounded-xl p-5" aria-labelledby="continue-reading">
-                <h2
-                  id="continue-reading"
-                  className="font-mono text-xs uppercase tracking-wider text-text-secondary mb-2"
-                >
-                  Keep reading on Medium
-                </h2>
-                <p className="text-text-secondary text-sm mb-4">
-                  {post.moreSections.length > 0
-                    ? `The full article${post.fullReadingTimeMinutes ? ` (${post.fullReadingTimeMinutes} min)` : ''} continues with ${plural(post.moreSections.length, 'more section')}:`
-                    : 'The full article continues with more detail, examples, and diagrams.'}
-                </p>
-                {post.moreSections.length > 0 && (
-                  <ol className="blog-outline blog-outline-compact mb-5">
-                    {post.moreSections.map((section) => (
-                      <li key={section}>{section}</li>
-                    ))}
-                  </ol>
-                )}
-                <SmartLink href={post.mediumUrl} className={`${primaryButtonClass} w-full justify-center`}>
-                  <FaMedium className="w-4 h-4" aria-hidden="true" />
-                  Continue on Medium
-                </SmartLink>
-              </section>
-            )}
+          {post.dek && <p className="blog-dek mb-8">{post.dek}</p>}
 
-            {related.length > 0 && (
-              <nav className="glass-card rounded-xl p-5" aria-labelledby="related-posts">
-                <h2
-                  id="related-posts"
-                  className="font-mono text-xs uppercase tracking-wider text-text-secondary mb-3"
-                >
-                  On similar topics
-                </h2>
-                <ul className="space-y-3 text-sm">
-                  {related.map((other) => (
-                    <li key={other.slug}>
-                      <Link href={`/blog/${other.slug}/`} className={listLinkClass}>
-                        {other.title}
-                      </Link>
-                      <span className="block text-xs text-text-secondary">
-                        {other.tags.filter((tag) => post.tags.includes(tag)).join(' · ')}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            )}
-
-            {(newer || older) && (
-              <nav className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1" aria-label="More posts">
-                {newer && (
-                  <Link href={`/blog/${newer.slug}/`} className="post-nav-card group">
-                    <span className="post-nav-label">Newer →</span>
-                    <span className="post-nav-title">{newer.title}</span>
-                  </Link>
-                )}
-                {older && (
-                  <Link href={`/blog/${older.slug}/`} className="post-nav-card group">
-                    <span className="post-nav-label">← Older</span>
-                    <span className="post-nav-title">{older.title}</span>
-                  </Link>
-                )}
-              </nav>
-            )}
-          </aside>
-        </div>
+          <div className="blog-content text-text-primary" dangerouslySetInnerHTML={{ __html: post.content }} />
+        </DetailColumns>
       </article>
     </PageShell>
   )
