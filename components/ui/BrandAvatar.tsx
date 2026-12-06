@@ -11,26 +11,14 @@ export function BrandAvatar({ id, title, size = 'sm', className = '' }: { id: st
   const brand = findBrand(id, title)
   const s = SIZES[size]
 
-  if (!brand) {
-    return (
-      <span
-        aria-hidden="true"
-        className={`${s.box} ${s.letter} flex shrink-0 items-center justify-center ${className}`}
-        style={{ color: SITE_TILE.color, backgroundColor: SITE_TILE.bgColor }}
-      >
-        {title.charAt(0).toUpperCase()}
-      </span>
-    )
-  }
-
-  const { IconComponent, color, bgColor } = brand
+  const { color, bgColor } = brand ?? SITE_TILE
   return (
     <span
       aria-hidden="true"
-      className={`${s.box} flex shrink-0 items-center justify-center ${className}`}
+      className={`${s.box} ${brand ? '' : s.letter} flex shrink-0 items-center justify-center ${className}`}
       style={{ color, backgroundColor: bgColor }}
     >
-      <IconComponent className={s.icon} />
+      {brand ? <brand.IconComponent className={s.icon} /> : title.charAt(0).toUpperCase()}
     </span>
   )
 }

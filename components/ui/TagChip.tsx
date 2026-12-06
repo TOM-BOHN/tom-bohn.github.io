@@ -18,7 +18,8 @@ const base = `inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3 
 const idle = 'border-chip text-chip-text hover:border-accent-orange hover:text-accent-orange-text'
 /** A plain label: flat and borderless, so it doesn't pass for a link (theme-well: still a filled pill on Xanga's navy cards). */
 const label = 'theme-well border-transparent bg-bg-secondary text-text-secondary'
-const on = 'border-accent-orange bg-accent-orange/15 text-accent-orange-text'
+/** A picked chip: the pressed toggle's colors (orange in light and dark, light blue in Xanga). */
+const on = 'border-toggle-on-text bg-toggle-on text-toggle-on-text'
 
 /** Small pill for a topic or area (Blog, Release Notes, ListFilter), as a link, a filter button, or a label. */
 export function TagChip({ tag, href, active = false, count, onClick, wrap = false }: TagChipProps) {

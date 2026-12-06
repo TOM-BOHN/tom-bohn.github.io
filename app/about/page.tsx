@@ -36,8 +36,6 @@ export const metadata: Metadata = pageMetadata({
 /** Shared width for the page's two calls to action (Request VIP access and
  *  Get in touch), which sit close together, so they read as a matched pair. */
 const ABOUT_CTA_CLASS = 'w-full justify-center sm:w-60'
-/** Each top-level section sits in the site's glass container, like the Home and Blog cards. */
-const SECTION_CLASS = `${glassPanelClass} ${JUMP_BAR_SCROLL_MT}`
 
 /** The page's four top-level headings, shown in the sticky "On this page" bar. */
 const OUTLINE = [
@@ -74,6 +72,26 @@ function AboutSubsection({
   )
 }
 
+/** A top-level section (one of the OUTLINE headings) in the site's glass container, like the Home and Blog cards. */
+function AboutSection({
+  id,
+  title,
+  className = 'mb-10',
+  children,
+}: {
+  id: string
+  title: string
+  className?: string
+  children: ReactNode
+}) {
+  return (
+    <section id={id} className={`${glassPanelClass} ${JUMP_BAR_SCROLL_MT} ${className}`}>
+      <SectionHeading className="mb-6">{title}</SectionHeading>
+      {children}
+    </section>
+  )
+}
+
 export default function About() {
   return (
     <PageShell>
@@ -94,8 +112,7 @@ export default function About() {
         </div>
 
         <ScrollReveal>
-          <section id="about-me" className={`mb-10 ${SECTION_CLASS}`}>
-            <SectionHeading className="mb-6">ABOUT ME</SectionHeading>
+          <AboutSection id="about-me" title="ABOUT ME">
             <div className="text-text-secondary leading-loose space-y-5">
               <p>
                 I&apos;m a product manager and software designer with 15+ years of experience leading data-driven
@@ -130,7 +147,7 @@ export default function About() {
                 the intersection of data, AI, and product management.
               </p>
             </div>
-          </section>
+          </AboutSection>
         </ScrollReveal>
       </div>
 
@@ -148,8 +165,7 @@ export default function About() {
       <hr className="gradient-divider" />
 
       <ScrollReveal>
-        <section id="about-this-page" className={`mb-10 ${SECTION_CLASS}`}>
-          <SectionHeading className="mb-6">ABOUT THIS PAGE</SectionHeading>
+        <AboutSection id="about-this-page" title="ABOUT THIS PAGE">
           <div className="text-text-secondary leading-loose space-y-8">
             <p>
               This site is two things at once: my bio, and a working sample of how I build software. I design it
@@ -194,14 +210,13 @@ export default function About() {
               </p>
             </AboutSubsection>
           </div>
-        </section>
+        </AboutSection>
       </ScrollReveal>
 
       <hr className="gradient-divider" />
 
       <ScrollReveal>
-        <section id="vip-beta" className={`mb-10 ${SECTION_CLASS}`}>
-          <SectionHeading className="mb-6">VIP + BETA PROGRAM</SectionHeading>
+        <AboutSection id="vip-beta" title="VIP + BETA PROGRAM">
           <div className="text-text-secondary leading-loose space-y-8">
             <p>
               New pages start in a small VIP + Beta group before they open to everyone, so I can try ideas with a few
@@ -237,14 +252,13 @@ export default function About() {
               <RequestVipButton className={ABOUT_CTA_CLASS} />
             </AboutSubsection>
           </div>
-        </section>
+        </AboutSection>
       </ScrollReveal>
 
       <hr className="gradient-divider" />
 
       <ScrollReveal>
-        <section id="get-in-touch" className={SECTION_CLASS}>
-          <SectionHeading className="mb-4">GET IN TOUCH</SectionHeading>
+        <AboutSection id="get-in-touch" title="GET IN TOUCH" className="">
           <p className="text-text-secondary leading-relaxed mb-6">
             I&apos;m always glad to meet fellow product managers, data professionals, and technical leaders, whether
             it&apos;s about data products, AI strategy, or working together. The Contact page has my email and
@@ -255,7 +269,7 @@ export default function About() {
             lists every other profile.
           </p>
           <GetInTouchButton className={ABOUT_CTA_CLASS} />
-        </section>
+        </AboutSection>
       </ScrollReveal>
     </PageShell>
   )

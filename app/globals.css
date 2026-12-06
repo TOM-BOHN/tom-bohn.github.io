@@ -160,8 +160,8 @@
   --chip: var(--border);
   --chip-text: var(--link-muted);
   --toggle-on: color-mix(in oklab, var(--accent-orange) 15%, transparent);
-  --toggle-on-text: var(--accent-orange);
-  --toggle-hover-text: var(--accent-orange);
+  --toggle-on-text: var(--accent-orange-text);
+  --toggle-hover-text: var(--toggle-on-text);
   /* .glass-card surface, also every panel's fill (bg-surface): one opacity,
      midway between the old glass cards and Release Notes panels. */
   --glass-bg: rgba(255, 255, 255, 0.825);
@@ -286,7 +286,8 @@ html[data-theme="dark"] body {
   line-height: 1.6;
 }
 
-/* Header and footer page-link hover, every theme: orange text, on the link and what it holds
+/* Header and footer page-link hover, every theme: orange text, on the
+   link and what it holds
    (unlayered, so it beats the links' own color utilities, and it outranks
    Xanga's header and footer link color in app/xanga.css). */
 html[data-theme] :is(.site-header, .site-footer) nav a:is(:hover, :focus-visible),

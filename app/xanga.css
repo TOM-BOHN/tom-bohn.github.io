@@ -254,8 +254,9 @@ html[data-theme="xanga"] .site-footer {
    V2ME, Hub, Links, Learning, Projects): transparent with a hairline
    outline and orange icons/text, slightly darker navy on hover - like the
    in-section controls - instead of solid blue blocks. Done by re-pointing
-   the secondary button tokens inside the header actions, so Back/Share on
-   blog posts stay blue. */
+   the secondary button tokens inside the header actions, or any
+   .theme-quiet region (Contact's Copy button), so Back/Share on blog posts
+   stay blue. */
 html[data-theme="xanga"] :is(.page-header-actions, .theme-quiet) {
   --btn-secondary-bg: transparent;
   --btn-secondary-text: var(--accent);
@@ -293,9 +294,7 @@ html[data-theme="xanga"] .xanga-main-content .theme-plain {
   border-width: 0;
   background-color: transparent;
   backdrop-filter: none;
-  box-shadow: none;
   padding: 0;
-  transform: none;
 }
 
 /* Small outlined controls, chips, dividers and hover tints in the

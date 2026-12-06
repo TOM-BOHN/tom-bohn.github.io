@@ -9,7 +9,7 @@ export const glassCardClass = 'glass-card rounded-xl p-5'
  * isn't a link, so it doesn't lift on hover, and in Xanga it merges into
  * the page box (theme-plain) so the page reads as one outer box.
  */
-export const glassPanelClass = 'glass-card glass-static theme-plain rounded-xl p-5 sm:p-6'
+export const glassPanelClass = `${glassCardClass} glass-static theme-plain sm:p-6`
 
 /**
  * A glass card under a small eyebrow heading: detail-page sidebar cards, Hub
