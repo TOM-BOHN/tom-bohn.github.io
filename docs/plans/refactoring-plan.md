@@ -1,6 +1,6 @@
 # Refactoring plan: code standards across the whole site
 
-Status: **done** (R0–R10 and R3b; Dec 5, 2026). Deferred rows and owner decisions are listed under Results.
+Status: **in progress** (R0–R10 and R3b done; R11, UI nits from the owner's pre-promotion walkthrough, is next; Dec 5, 2026). Deferred rows and owner decisions are listed under Results.
 Owner approves each phase's PR.
 Findings register: [`refactoring-findings.md`](refactoring-findings.md).
 Safety net usage: [`scripts/refactor/README.md`](../../scripts/refactor/README.md).
@@ -148,6 +148,7 @@ The scanning session merges all reviewer reports into
 | R9 | Badge and asset pipelines (P10); owns `scripts/_shared` while it runs | R0 | everything | M | done | [#209](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/209) |
 | R9b | Other scripts and Release Notes: T16 `_shared` helpers for blog/projects scripts, P11 recheck findings, `heroes.js` parity | R9 | R3–R8 | M | done | [#232](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/232) |
 | R10 | Build, CI, config, docs (P12); refresh `AGENTS.md` architecture map; final metrics | all | — | M | done | [#234](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/234), [#235](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/235) |
+| R11 | UI nits from the owner's local walkthrough before promotion (see [R11: UI nits](#r11-ui-nits)) | R10, R3b | — | S–M | todo | |
 
 \* R2a and R2b both switch import lines in some components. Run them in
 parallel only if R2b lands its model files first and R2a rebases; otherwise
@@ -170,6 +171,27 @@ Split a phase into more PRs when its diff passes ~600 changed lines or
 mixes unrelated fixes. R3–R7 touch different folders; if a fix in one needs
 a new shared part, it goes back to R2 (a small follow-up R2 PR) rather than
 being built inside a feature folder.
+
+## R11: UI nits
+
+The owner walks through a local build of `sandbox` before the promotion to
+`main` and lists small UI nits here. R11 fixes them in one PR (split it if
+it passes ~600 lines), using the shared parts named in `AGENTS.md` rather
+than one-off fixes. If a nit turns out to be a feature or a content change,
+it moves to its own task instead.
+
+Each nit gets an id, where it shows, and what should change. The status is
+`fixed (#PR)` or `deferred: <why>`.
+
+| Id | Page / component | Theme · width | Nit | Expected | Status |
+|---|---|---|---|---|---|
+| N1 | | | | | todo |
+
+How R11 runs: same process as the other phases. Branch from
+`origin/sandbox`, run `refactor:baseline` / `refactor:check` (the intended
+changes are the nits, nothing else), check every nit in the browser in the
+themes and widths listed, and run both reviewers. Intended visual changes
+are listed in the PR. PRs join the Refactoring milestone.
 
 ## Done when
 
