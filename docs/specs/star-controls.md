@@ -464,9 +464,11 @@ screen (pinned, centered) and slides away when Disco ends. It holds:
    title and artist; two lines on phones), the button (now "Unfold") and
    Party's over, side by side on one line (centered together, with the
    hint, when shown, on its own line below), with the aliens still dancing
-   on its top edge. Clicking anywhere on the folded bar's background (or
-   on what's playing) unfolds it, a mouse shortcut beside the Unfold
-   button; Party's over still ends the party. The player stays mounted but clipped out of sight and
+   on its top edge. Clicking the stand's background folds or unfolds it
+   (open: anywhere but a control, the turntables included; folded: the
+   bar or what's playing), a mouse shortcut beside the Fold / Unfold
+   button; the controls keep their own clicks, so Party's over still ends
+   the party. The player stays mounted but clipped out of sight and
    inert, so folding never stops the music. If autoplay was blocked, the
    hint says to unfold the stand and press play. This matters most on
    phones: the open stand is about 430px tall at 375 × 812, and the folded

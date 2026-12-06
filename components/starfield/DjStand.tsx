@@ -215,11 +215,11 @@ function Deck({
 
   const next = () => (tracks.length > 1 ? shuffle() : setRound((r) => r + 1))
 
-  // Folded, a click on the bar's background unfolds it; its controls (and
-  // the clipped-out player) keep their own clicks. A mouse shortcut only: the
-  // Unfold button is the keyboard and screen-reader way.
-  const unfoldOnBackground = (event: MouseEvent<HTMLElement>) => {
-    if (!(event.target as Element).closest('button, a, select, input, iframe')) setSlim(false)
+  // A click on the stand's background folds or unfolds it; its controls
+  // (and the player) keep their own clicks. A mouse shortcut only: the
+  // Fold / Unfold button is the keyboard and screen-reader way.
+  const foldOnBackground = (event: MouseEvent<HTMLElement>) => {
+    if (!(event.target as Element).closest('button, a, select, input, iframe')) setSlim((s) => !s)
   }
 
   return (
@@ -230,7 +230,7 @@ function Deck({
       data-leaving={leaving || undefined}
       data-playing={playing || undefined}
       data-slim={slim || undefined}
-      onClick={slim ? unfoldOnBackground : undefined}
+      onClick={foldOnBackground}
       onAnimationEnd={onAnimationEnd}
     >
       <StandFrame />
