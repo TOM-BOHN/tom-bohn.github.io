@@ -42,7 +42,7 @@ function BadgeImageView({ badge }: { badge: BadgeImage }) {
 
   if (!badge.url) return content
   return (
-    <SmartLink href={badge.url} className={`block rounded-lg ${focusRingClass}`}>
+    <SmartLink href={badge.url} className={`theme-square block rounded-lg ${focusRingClass}`}>
       {content}
     </SmartLink>
   )

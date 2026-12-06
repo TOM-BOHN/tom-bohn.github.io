@@ -16,8 +16,8 @@ interface TagChipProps {
 const base = `inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold tracking-wide transition-colors ${focusRingClass}`
 /** A chip that links or filters: outlined, lighting up on hover. */
 const idle = 'border-border text-link-muted hover:border-accent-orange hover:text-accent-orange-text'
-/** A plain label: flat and borderless, so it doesn't pass for a link. */
-const label = 'border-transparent bg-bg-secondary text-text-secondary'
+/** A plain label: flat and borderless, so it doesn't pass for a link (theme-well: still a filled pill on Xanga's navy cards). */
+const label = 'theme-well border-transparent bg-bg-secondary text-text-secondary'
 const on = 'border-accent-orange bg-accent-orange/15 text-accent-orange-text'
 
 /** Small pill for a topic or area (Blog, Release Notes, ListFilter), as a link, a filter button, or a label. */

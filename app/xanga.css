@@ -273,7 +273,8 @@ html[data-theme="xanga"] a:is(.theme-card, .glass-card):hover,
 html[data-theme="xanga"] a:hover > .theme-card {
   border-color: var(--border);
 }
-/* A dashed frame (a placeholder or "more to come" card) keeps its dashes. */
+/* A dashed frame (a placeholder or "more to come" card) keeps its dashes.
+   Same specificity as the card rule above, so it must stay below it. */
 html[data-theme="xanga"] .theme-dashed {
   border-style: dashed;
 }

@@ -53,7 +53,8 @@
      linked card title. Plain text colors here; Xanga shows them orange. */
   --color-link-muted: var(--link-muted);
   --color-link-title: var(--link-title);
-  /* Orange status text (StatusBadge), readable at 12px. */
+  /* StatusBadge text: "done" in the accent (peach in Xanga), and an
+     orange readable at 12px for "in progress". */
   --color-status-accent: var(--status-accent);
   --color-status-orange: var(--status-orange);
   --color-chart-1: var(--chart-1);
