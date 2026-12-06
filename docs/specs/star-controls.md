@@ -703,10 +703,20 @@ snow, Santa's sleigh dropping presents, Christmas trees flanking the text).
   site. Changing season resets the party (lights off) and remounts the stand
   on the new season's playlist: it slides up again, unfolded, on a fresh
   random track. That's intended: a new season is a new party.
+- **Decisions (owner, Dec 2026):**
+  - **Moon:** a face, and a bit of disco-ball sparkle (for example mirror
+    facets or glints catching the light across its surface). No Santa
+    crossing it: Santa has his own light.
+  - **Presents** pile up at the bottom of the screen (a capped pile).
+  - **Aurora** joins the winter Lights tray (slow ribbons, no flashing).
+  - **Stars** keep their rainbow colors in winter.
+  - **Launch:** the picker is off (`seasonPicker: false`). Winter works like
+    Space: turning the stars up unlocks the holiday music and toys.
 - **Build plan:** 1) groundwork with Space unchanged and a Winter stub
-  (moon, no lights); 2) moon, header lights, winter playlist, stand dressing;
-  3) stand characters; 4) snow, Santa and falling presents; 5) Christmas
-  trees; 6) reviews, release note, launch flip.
+  (moon, no lights); 2) moon with a face and sparkle, header lights, winter
+  playlist, stand dressing, Aurora light; 3) stand characters; 4) snow,
+  Santa and falling presents that pile up; 5) Christmas trees; 6) reviews,
+  release note, launch flip (`discoSeason: 'winter'`, picker off).
 
 ## 7. Accessibility and safety
 
