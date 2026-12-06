@@ -153,6 +153,8 @@
 .santa {
   position: absolute;
   inset: 0;
+  /* The presents pile in front of the Trees. */
+  z-index: 1;
   /* A pile row's height: boxes sit a little into the ones below. */
   --present-step: calc(var(--present) * 0.92);
 }
@@ -228,6 +230,51 @@
   }
 }
 
+/* Christmas trees (ChristmasTrees.tsx) in the bottom corners, either side
+   of the text column, behind the page and behind Santa's presents, which
+   pile up at their feet. Only at 64rem and up (data-wide-only,
+   app/dj-stand.css). The star glows and the lights swell in turn, slowly:
+   nothing blinks. */
+.party-trees {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  /* Room beside the text column (app/disco.css), and the tree's width:
+     the room, kept between 150 and 250px. */
+  --tree-room: max(2rem, 50vw - var(--content-half));
+  --tree-w: clamp(150px, var(--tree-room), 250px);
+  /* Where the room is narrower than the tree, it leans off the screen's
+     edge, so only its outer branches (a fifth of it) cross into the column. */
+  --tree-out: min(0px, var(--tree-room) - var(--tree-w) * 0.8);
+}
+
+.party-tree {
+  position: absolute;
+  bottom: 0;
+  width: var(--tree-w);
+  overflow: visible;
+  filter: drop-shadow(0 0 18px hsl(140 60% 50% / 0.25));
+}
+
+.party-tree-left {
+  left: var(--tree-out);
+}
+
+.party-tree-right {
+  right: var(--tree-out);
+  scale: -1 1;
+}
+
+.party-tree-light {
+  filter: drop-shadow(0 0 4px currentColor);
+  animation: holiday-twinkle var(--twinkle-s) ease-in-out var(--twinkle-delay) infinite alternate;
+}
+
+.party-tree-star {
+  filter: drop-shadow(0 0 8px hsl(48 100% 65%));
+  animation: party-glow 2.4s ease-in-out infinite alternate;
+}
+
 /* The DJ stand gets a cap of snow along its top edge: lumps of paper-white
    with an ink edge, the same look as the drawings. */
 .dj-stand[data-season='winter']::after {
@@ -282,7 +329,9 @@
   .santa-sleigh,
   .santa-sleigh-art,
   .santa-nose,
-  .santa-present {
+  .santa-present,
+  .party-tree-light,
+  .party-tree-star {
     animation: none;
   }
 
@@ -292,7 +341,8 @@
     translate: min(64vw, 100vw - var(--sleigh) - 16px) 12vh;
   }
 
-  .holiday-bulb-light {
+  .holiday-bulb-light,
+  .party-tree-light {
     opacity: 0.6;
   }
 }

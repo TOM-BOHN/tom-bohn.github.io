@@ -1,8 +1,9 @@
 'use client'
 
-import { useId, type CSSProperties } from 'react'
+import { useId } from 'react'
 import { INK, INK_STICKER, InkShape, PALETTE, ellipsePath, svgUrl } from '@/components/illustration/ink'
 import { useExitPresence } from '@/lib/usePresence'
+import { twinkleStyle } from './party'
 
 /** One swag of wire between two hooks, in px (the drawing's units). */
 const SWAG = 150
@@ -14,7 +15,8 @@ const WIRE_TOP = 5
 const WIRE_SAG = 14
 /** Where the bulbs hang along each swag (0 to 1). */
 const BULB_STOPS = [0.14, 0.38, 0.62, 0.86]
-const BULB_PAINTS = [PALETTE.red, PALETTE.green, PALETTE.gold, PALETTE.blue]
+/** Holiday bulb colors, in the order they repeat (shared with the Trees' lights). */
+export const HOLIDAY_BULBS = [PALETTE.red, PALETTE.green, PALETTE.gold, PALETTE.blue]
 /** How far a bulb's glass hangs below its socket (its center), and its hot core a little above that. */
 const BULB_DROP = 11
 const CORE_DROP = BULB_DROP - 2
@@ -32,12 +34,11 @@ const BULBS = Array.from({ length: SWAGS * BULB_STOPS.length }, (_, i) => {
   return {
     x,
     y,
-    paintIndex: i % BULB_PAINTS.length,
-    paint: BULB_PAINTS[i % BULB_PAINTS.length],
+    paintIndex: i % HOLIDAY_BULBS.length,
+    paint: HOLIDAY_BULBS[i % HOLIDAY_BULBS.length],
     /** A small, uneven tilt (-8, 0 or 8 degrees), so the string looks hung by hand. */
     tilt: ((i * 5) % 3) * 8 - 8,
-    // Each bulb twinkles on its own slow clock, so the string shimmers instead of chasing.
-    style: { '--twinkle-s': `${2.4 + ((i * 7) % 5) * 0.3}s`, '--twinkle-delay': `${-((i * 11) % 13) * 0.37}s` } as CSSProperties,
+    style: twinkleStyle(i),
   }
 })
 
@@ -83,7 +84,7 @@ export function HolidayLights({ show }: { show: boolean }) {
       </svg>
       <svg {...box} className="holiday-lights-glow">
         <defs>
-          {BULB_PAINTS.map((paint, i) => (
+          {HOLIDAY_BULBS.map((paint, i) => (
             <radialGradient key={paint.base} id={`${glowId}-${i}`}>
               <stop offset="0" stopColor={paint.base} stopOpacity="0.9" />
               <stop offset="1" stopColor={paint.base} stopOpacity="0" />

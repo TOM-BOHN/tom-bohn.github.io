@@ -8,6 +8,18 @@ import type { PlaylistId } from '@/lib/playlists'
  * deployed season is FEATURES.discoSeason (lib/features.ts). Client-safe (no
  * React, no DOM). Spec: docs/specs/star-controls.md (section 6e).
  */
+
+/**
+ * A row of a season's Lights tray. `wideOnly`: the light only shows where
+ * there's room beside the text column, so on narrower screens its button and
+ * its art (both `data-wide-only`) hide (app/dj-stand.css).
+ */
+interface LightRow {
+  id: string
+  label: string
+  wideOnly?: boolean
+}
+
 export const DISCO_SEASONS = [
   {
     id: 'space',
@@ -37,6 +49,7 @@ export const DISCO_SEASONS = [
       { id: 'aurora', label: 'Aurora' },
       { id: 'snow', label: 'Snow' },
       { id: 'santa', label: 'Santa' },
+      { id: 'trees', label: 'Trees', wideOnly: true },
       { id: 'friends', label: 'Holiday friends' },
     ],
   },
@@ -47,7 +60,7 @@ export const DISCO_SEASONS = [
   playlist: PlaylistId
   arrival: string
   music: string
-  lights: readonly { id: string; label: string }[]
+  lights: readonly LightRow[]
 }[]
 
 export type DiscoSeason = (typeof DISCO_SEASONS)[number]
@@ -55,6 +68,12 @@ export type DiscoSeasonId = DiscoSeason['id']
 
 /** Every party light across the seasons. Ids are unique site-wide, so one effect map serves them all. */
 export type PartyLightId = DiscoSeason['lights'][number]['id']
+
+/** A season's Lights tray row, with its id narrowed to the known lights. */
+export type PartyLight = LightRow & { id: PartyLightId }
+
+/** A season's Lights tray rows, widened from the const table so optional fields (`wideOnly`) can be read. */
+export const seasonLights = (season: DiscoSeason): readonly PartyLight[] => season.lights
 
 export const DISCO_SEASON_IDS: readonly DiscoSeasonId[] = DISCO_SEASONS.map((s) => s.id)
 
