@@ -421,15 +421,19 @@ screen (pinned, centered) and slides away when Disco ends. It holds:
      open smile, with a soft shadow under their feet. Each works through a
      routine of real, family-friendly moves, about 4s each, starting at a
      different point:
-     - the **Floss**;
-     - the **Robot**;
-     - the **Sprinkler**;
-     - the **Running Man**;
-     - the **Disco Point**: hand on hip, the other arm points up, then down
-       across;
-     - the **Twist**;
-     - **Raise the Roof**: arms pumping overhead with a squash-and-stretch
-       hop.
+     - the **Floss**: arms swing together side to side, hips the other way;
+     - the **Robot**: square poses, held, then a glide to the next;
+     - the **Sprinkler**: a hand behind the head, the other arm steps
+       across and sweeps back;
+     - the **Running Man**: knees lift in turn, fists pumping;
+     - the **Disco Point**: hand on hip, the other arm points up and out,
+       then down across the belly;
+     - the **Twist**: hips twist one way, arms swing the other;
+     - **Raise the Roof**: mittens pumping beside the head, with a
+       squash-and-stretch hop.
+
+     The arms sit over the body and under the head, so a hand on the hip or
+     pointing across shows.
 
      Every move starts and ends in the same rest pose, so `Aliens.tsx`
      switches moves at the end of a loop without a jump. Limbs only turn on
