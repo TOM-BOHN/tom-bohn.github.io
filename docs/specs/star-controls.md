@@ -763,13 +763,27 @@ snow, Santa's sleigh dropping presents, Christmas trees flanking the text).
     pile goes when the light goes off. Under reduced motion, Santa is
     parked in the sky (on screen at any width) over a small pile spread
     along the bottom.
+- **Winter, phase 5: Trees** (`ChristmasTrees.tsx`, look in
+  `app/winter.css`): a tall ink tree in each bottom corner, either side of
+  the text column, behind the page and behind the presents (Santa's layer
+  sits one above). Three scalloped tiers with gold tinsel and baubles, drawn
+  once with one wobble; twelve bulbs along the tinsel and the star on top sit
+  outside it, each bulb swelling and fading on its own 2.4–3.6s clock (no
+  blinking), the star glowing slowly. Width follows the room beside the
+  column (150–250px); where the room is narrower than the tree (laptops),
+  the tree leans off the screen's edge so only a fifth of it crosses into
+  the column. Only on screens 64rem and wider. A light marked `wideOnly`
+  hides its button and its art below that width (both carry
+  `data-wide-only`; one rule in `app/dj-stand.css`): with no room beside
+  the text, the button would do nothing visible. Still under reduced motion
+  (bulbs resting at the string lights' brightness).
 - **Frame rate** (static build, 6x CPU throttle, rAF frames per second,
   baseline taken after a first click on the stand; about ±3 between runs):
 
   | 1280px | nothing on | one light | all lights |
   |---|---|---|---|
   | Space | 60 | Aliens 48 | 43 |
-  | Winter | 40 | Snow 40, Santa 39, Holiday friends 36 | 33 |
+  | Winter | 40 | Snow 40, Santa 39, Trees 40, Holiday friends 36 | 33 |
 
   At 375px everything stays at 54 or above. Winter's lower base is the
   header lights and the moon together (hiding either one brings it back to

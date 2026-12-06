@@ -14,12 +14,17 @@
 /* Stage: a strip across the top of the page, just under the header. It
    scrolls with the page (absolute, not fixed), so the ball never sits behind
    body text, and it clips the beams so they can't widen the page. */
+:root {
+  /* Half the .container column (1200px less 2rem padding each side), so
+     Disco's art can line up with the text. px: read by useDiscoPlacement. */
+  --content-half: 568px;
+}
+
 .disco {
   --disco-ball-size: 56px;
   --disco-string: 32px;
   --disco-beams: 360px;
   --disco-inset: 32px; /* px: read by useDiscoPlacement */
-  --content-half: 568px; /* half the .container column (1200px less 2rem padding each side); px: read by useDiscoPlacement */
   position: absolute;
   top: var(--site-header-h, 69px);
   left: 0;

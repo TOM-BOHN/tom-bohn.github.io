@@ -4,6 +4,7 @@ import { useId, useState } from 'react'
 import type { ComponentType, CSSProperties } from 'react'
 import { INK, INK_STICKER, InkLine, InkShape, PALETTE, ellipsePath, svgUrl } from '@/components/illustration/ink'
 import { SpaceAlien } from './Aliens'
+import { ChristmasTrees } from './ChristmasTrees'
 import { Santa } from './Santa'
 import type { PartyLightId } from '@/lib/discoSeasonModel'
 import { flockStyle, type FlyerProps } from './party'
@@ -224,6 +225,7 @@ const EFFECTS: Record<PartyLightId, ComponentType | null> = {
   aurora: Aurora,
   snow: Snow,
   santa: Santa,
+  trees: ChristmasTrees,
   friends: null,
 }
 

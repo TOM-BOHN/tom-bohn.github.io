@@ -4,6 +4,7 @@ import { useEffect, useId, useState, type AnimationEventHandler, type MouseEvent
 import { SoundCloudPlayer } from '@/components/music/SoundCloudPlayer'
 import { TrackPicker } from '@/components/music/TrackPicker'
 import { focusRingClass } from '@/components/ui/buttonStyles'
+import { seasonLights } from '@/lib/discoSeasonModel'
 import { MAX_STARS, isMaxStars } from '@/lib/starfieldModel'
 import { usePlaylist } from '@/lib/usePlaylist'
 import { useExitPresence } from '@/lib/usePresence'
@@ -134,17 +135,20 @@ interface LightButtonProps {
   pressed?: boolean
   /** An action that's done: LED lit, button disabled. */
   lit?: boolean
+  /** Only on screens with room beside the text column (PartyLight.wideOnly). */
+  wideOnly?: boolean
   onClick?: () => void
 }
 
 /** One LED button in the Lights tray: a toggle (`pressed`) or an action (`lit` once done). */
-function LightButton({ label, pressed, lit, onClick }: LightButtonProps) {
+function LightButton({ label, pressed, lit, wideOnly, onClick }: LightButtonProps) {
   return (
     <button
       type="button"
       aria-pressed={pressed}
       aria-disabled={lit || undefined}
       data-on={lit || undefined}
+      data-wide-only={wideOnly || undefined}
       onClick={onClick}
       className={`dj-control dj-light-button ${focusRingClass}`}
     >
@@ -307,10 +311,11 @@ function Deck({
               pressed={party.hideText}
               onClick={() => onPartyChange((p) => ({ ...p, hideText: !p.hideText }))}
             />
-            {season.lights.map((light) => (
+            {seasonLights(season).map((light) => (
               <LightButton
                 key={light.id}
                 label={light.label}
+                wideOnly={light.wideOnly}
                 pressed={party.lights.includes(light.id)}
                 onClick={() => onPartyChange((p) => toggleLight(p, light.id))}
               />

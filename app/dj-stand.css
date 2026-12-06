@@ -258,9 +258,19 @@ html[data-disco] [data-back-to-top] {
   box-shadow: 0 0 6px var(--accent-orange);
 }
 
+/* A light that needs room beside the text column (LightRow.wideOnly in
+   lib/discoSeasonModel.ts: Winter's Trees): on narrower screens neither its
+   button nor its art (both marked data-wide-only) shows. */
+@media (max-width: 63.99rem) {
+  [data-wide-only] {
+    display: none;
+  }
+}
+
 /* Hide text: the page fades away, leaving the stars, nebula, party
    lights, ball, header and stand. StarfieldEffects also makes the hidden
    parts inert. Back to top fades with its own transition (BackToTop.tsx). */
+
 @media (prefers-reduced-motion: no-preference) {
   [data-page-content],
   body footer {
