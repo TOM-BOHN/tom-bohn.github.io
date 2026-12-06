@@ -180,7 +180,7 @@ it passes ~600 lines), using the shared parts named in `AGENTS.md` rather
 than one-off fixes. If a nit turns out to be a feature or a content change,
 it moves to its own task instead.
 
-Listed Dec 5, 2026 from the owner's walkthrough (N2–N13 are Xanga; N14–N17 are the dark theme's star controls and Disco mode). N16 may be large enough to split into its own task. Each nit gets an id, where it shows, and what should change. The status is
+Listed Dec 5, 2026 from the owner's walkthrough (N2–N13 are Xanga; N14–N17 are the dark theme's star controls and Disco mode; N18–N19 were added the same evening and cover every theme). N16 may be large enough to split into its own task. Each nit gets an id, where it shows, and what should change. The status is
 `fixed (#PR)` or `deferred: <why>`.
 
 | Id | Page / component | Theme · width | Nit | Expected | Status |
@@ -202,6 +202,8 @@ Listed Dec 5, 2026 from the owner's walkthrough (N2–N13 are Xanga; N14–N17 a
 | N15 | Disco: spotlights and lasers | dark · all sizes | Beam length is fixed | Scale beams to the window so they reach the bottom on tall screens and look alike on every size | todo |
 | N16 | Disco: DJ stand | dark · phone especially | Stand takes most of a phone screen | A slim / tray mode that hides most of the stand, keeps the dancing aliens (if on) and shows what's playing. Bigger than a nit: may split into its own task | todo |
 | N17 | Disco: saucers and flying aliens | dark · all sizes | Fixed count | Scale with screen size: at least 1 and at most about 3 of each type | todo |
+| N18 | About: About me, About this page, VIP + Beta, Get in touch | all | Sections sit on the bare page, unlike the Home and Blog cards | The same translucent container as the Home and Blog cards (`.glass-card`), through one shared class or component; Xanga keeps N12's one outer box | todo |
+| N19 | Release Notes cards and their parts | all | Lighter surfaces than the containers on other pages (`panelFrameClass`, `/40` fills) | One surface site-wide at an opacity about midway between the two, through the shared tokens; text keeps WCAG AA contrast | todo |
 
 How R11 runs: same process as the other phases. Branch from
 `origin/sandbox`, run `refactor:baseline` / `refactor:check` (the intended
