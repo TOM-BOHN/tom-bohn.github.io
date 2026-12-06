@@ -16,6 +16,13 @@
   z-index: 3;
   overflow: hidden;
   pointer-events: none;
+  /* Beams scale to the window so they look alike on every screen: long
+     enough to cross the diagonal (so they reach the bottom on tall
+     screens), and their angles follow the window's shape (--tilt is the
+     diagonal's angle from vertical: about 58deg on a 16:10 laptop, 25deg on
+     a phone). Angles below are written as shares of it, tuned on a laptop. */
+  --beam: hypot(100vw, 100vh);
+  --tilt: atan2(100vw, 100vh);
 }
 
 /* Spaceship: drifts on a long loop around the sky, bobbing as it goes. */
@@ -67,15 +74,15 @@
 
 .party-laser-left {
   left: 4vw;
-  --sweep-from: -8deg;
-  --sweep-to: 38deg;
+  --sweep-from: calc(var(--tilt) * -0.14);
+  --sweep-to: calc(var(--tilt) * 0.65);
   --laser: 120 100% 60%;
 }
 
 .party-laser-right {
   right: 4vw;
-  --sweep-from: 8deg;
-  --sweep-to: -38deg;
+  --sweep-from: calc(var(--tilt) * 0.14);
+  --sweep-to: calc(var(--tilt) * -0.65);
   --laser: 320 100% 65%;
   animation-delay: -3.5s;
 }
@@ -85,7 +92,9 @@
   bottom: 0;
   left: -1px;
   width: 2px;
-  height: 140vh;
+  /* Never shorter than the screen is tall, past the 85% fade. */
+  height: max(var(--beam) * 1.05, 125vh);
+  rotate: calc(var(--tilt) * var(--fan));
   transform-origin: bottom center;
   background: linear-gradient(to top, hsl(var(--laser) / 0.9), hsl(var(--laser) / 0) 85%);
   box-shadow: 0 0 8px hsl(var(--laser) / 0.6);
@@ -100,10 +109,17 @@
 }
 
 .party-spot {
+  /* The cone's length follows the window's diagonal, and is never shorter
+     than its light needs to reach the bottom (the glow fades out about two
+     thirds of the way down); its width follows the length, capped on narrow
+     screens; its apex sits --spot-x in from the side. */
+  --spot-h: max(var(--beam) * 1.1, 175vh);
+  --spot-w: min(var(--spot-h) * 0.36, 60vw);
+  --spot-x: 23vw;
   position: absolute;
   top: -10vh;
-  width: 46vw;
-  height: 130vh;
+  width: var(--spot-w);
+  height: var(--spot-h);
   transform-origin: top center;
   clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%);
   background: radial-gradient(ellipse 60% 85% at 50% 0%, hsl(var(--spot) / 0.22), transparent 75%);
@@ -111,17 +127,17 @@
 }
 
 .party-spot-left {
-  left: 0;
+  left: calc(var(--spot-x) - var(--spot-w) / 2);
   --spot: 45 100% 85%;
-  --sweep-from: -28deg;
-  --sweep-to: 22deg;
+  --sweep-from: calc(var(--tilt) * -0.48);
+  --sweep-to: calc(var(--tilt) * 0.38);
 }
 
 .party-spot-right {
-  right: 0;
+  right: calc(var(--spot-x) - var(--spot-w) / 2);
   --spot: 200 100% 80%;
-  --sweep-from: 28deg;
-  --sweep-to: -22deg;
+  --sweep-from: calc(var(--tilt) * 0.48);
+  --sweep-to: calc(var(--tilt) * -0.38);
   animation-delay: -4.5s;
 }
 
@@ -234,9 +250,9 @@
     opacity: 0.6;
   }
 
-  /* Parked in the upper right instead of flying. */
+  /* Parked across the top instead of flying (--park-x per saucer). */
   .party-ship {
-    translate: 70vw 16vh;
+    translate: var(--park-x, 70vw) 16vh;
   }
 
   .party-laser-fan,

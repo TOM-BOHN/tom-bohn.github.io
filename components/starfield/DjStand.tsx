@@ -161,8 +161,9 @@ interface DjStandProps {
  * Disco is on, with the Disco playlist (it tries to start playing; if the
  * browser blocks that, a hint points at the player's play button), the
  * Lights tray (party lights, Max stars, and Hide text, which leaves only the
- * sky) and "Party's over" in the bottom-right corner. Leaving Disco unmounts the deck, which stops the
- * music.
+ * sky) and "Party's over" in the bottom-right corner. "Fold stand" slims it
+ * to one bar (what's playing, the dancing aliens if on, Party's over), mostly
+ * for phones. Leaving Disco unmounts the deck, which stops the music.
  * Look: app/dj-stand.css.
  */
 export function DjStand({ show, ...deck }: DjStandProps) {
@@ -184,6 +185,10 @@ function Deck({
   const maxed = isMaxStars(settings)
   const [playing, setPlaying] = useState(false)
   const [stalled, setStalled] = useState(false)
+  // Slim: folded down to one bar (what's playing, the fold button, Party's
+  // over), for phones above all. The player stays mounted, just out of sight,
+  // so folding never stops the music.
+  const [slim, setSlim] = useState(false)
   // Bumped when the only track ends, so it plays again (a new player instance).
   const [round, setRound] = useState(0)
 
@@ -206,23 +211,38 @@ function Deck({
       aria-label="DJ stand"
       data-leaving={leaving || undefined}
       data-playing={playing || undefined}
+      data-slim={slim || undefined}
       onAnimationEnd={onAnimationEnd}
     >
       {party.lights.includes('aliens') && <StandAliens />}
       <Turntable tone="blue" />
 
       <div className="dj-mixer">
+        <div className="dj-top">
+          {track && (
+            <>
+              <div className="dj-picker">
+                <TrackPicker
+                  tracks={tracks}
+                  index={index}
+                  onSelect={select}
+                  onShuffle={shuffle}
+                  selectClassName={`${CONTROL_CLASS} px-2`}
+                  buttonClassName={CONTROL_CLASS}
+                />
+              </div>
+              <p className="dj-now">
+                <span className="dj-now-label">{playing ? 'Now playing' : 'Paused'}</span> {track.title} · {track.artist}
+              </p>
+            </>
+          )}
+          <button type="button" onClick={() => setSlim((s) => !s)} className={`dj-light-button dj-fold ${focusRingClass}`}>
+            {slim ? 'Open stand' : 'Fold stand'}
+          </button>
+        </div>
         {track && (
           <>
-            <TrackPicker
-              tracks={tracks}
-              index={index}
-              onSelect={select}
-              onShuffle={shuffle}
-              selectClassName={`${CONTROL_CLASS} px-2`}
-              buttonClassName={CONTROL_CLASS}
-            />
-            <div className="dj-screen">
+            <div className="dj-screen" inert={slim}>
               <SoundCloudPlayer
                 key={`${track.id}-${round}`}
                 track={track}
@@ -233,7 +253,7 @@ function Deck({
               <VuMeter />
             </div>
             <p className="dj-hint" data-show={(stalled && !playing) || undefined} aria-live="polite">
-              {stalled && !playing ? '▶ Drop the beat: press play on the player' : ''}
+              {stalled && !playing ? (slim ? '▶ Open the stand and press play' : '▶ Drop the beat: press play on the player') : ''}
             </p>
           </>
         )}

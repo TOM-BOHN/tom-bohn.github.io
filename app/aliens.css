@@ -411,9 +411,9 @@ html[data-disco] body:has(.dj-aliens) {
     animation: none;
   }
 
-  /* Parked in the upper left instead of flying past. */
+  /* Parked instead of flying past (--park-x / --park-y per alien). */
   .party-alien {
-    translate: 6vw 18vh;
+    translate: var(--park-x, 6vw) var(--park-y, 18vh);
   }
 }
 

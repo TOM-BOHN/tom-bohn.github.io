@@ -209,10 +209,11 @@ function SpaceAlienArt() {
 
 /**
  * Now and then (first after 6–14s, then every 25–55s) a space alien floats
- * across the sky, dancing as it goes. Under reduced motion it stays parked
- * in the upper left instead.
+ * across the sky, dancing as it goes; each alien in a flock keeps its own
+ * random schedule. Under reduced motion each stays parked, down a diagonal
+ * from the upper left.
  */
-export function SpaceAlien() {
+export function SpaceAlien({ index }: { index: number }) {
   const reducedMotion = usePrefersReducedMotion()
   const [flight, setFlight] = useState<CSSProperties | null>(null)
   const [visits, setVisits] = useState(0)
@@ -231,8 +232,9 @@ export function SpaceAlien() {
   }
 
   if (!reducedMotion && !flight) return null
+  const park = { '--park-x': `${6 + index * 28}vw`, '--park-y': `${18 + index * 14}vh` } as CSSProperties
   return (
-    <div className="party-alien" style={flight ?? undefined} onAnimationEnd={onAnimationEnd}>
+    <div className="party-alien" style={{ ...park, ...flight }} onAnimationEnd={onAnimationEnd}>
       <SpaceAlienArt />
     </div>
   )

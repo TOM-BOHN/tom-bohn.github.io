@@ -401,13 +401,22 @@ screen (pinned, centered) and slides away when Disco ends. It holds:
      over 9s.
    - **Lasers:** two fans of thin green and pink beams from the bottom
      corners, sweeping over 7s.
+
+     Spotlights and lasers scale to the window, so they look alike on every
+     screen. Their beams run the length of the window's diagonal, never
+     shorter than the light needs to reach the bottom. Their angles are
+     shares of the diagonal's angle (`--tilt`, CSS `atan2`), so a phone gets
+     narrower sweeps than a laptop.
    - **Dance floor:** big round pools of colored light (five at a time)
      that fade up, linger and fade out over 6–9s at random spots in the
      lower half of the screen, as if club lights were shining on the floor.
      Each pool picks a new random spot, size and color while it's dark.
    - **Spaceship:** an SVG flying saucer (glass dome, metal hull, a ring of
      club lights that glow in turn, a colored beam) drifting on a 56s loop
-     around the sky, bobbing as it goes.
+     around the sky, bobbing as it goes. Saucers and space aliens come in
+     flocks sized to the screen (`useCrowdSize`): 1 on a phone, 2 on a
+     laptop, 3 on a big desktop. Saucers spread evenly around the loop,
+     and each alien keeps its own random schedule.
    - **Aliens:** four little aliens dance along the stand's top edge, each
      doing a real, family-friendly dance move: the **Floss** (green: straight
      arms swing side to side, hips the other way), the **Robot** (violet:
@@ -435,6 +444,14 @@ screen (pinned, centered) and slides away when Disco ends. It holds:
    max (`MAX_STARS`). It's an action, not a toggle: its LED stays lit and it's
    `aria-disabled` while every slider is at max.
 6. **Party's over:** one-click reset (section 6c).
+7. **Fold stand:** a button beside the track picker slims the stand to one
+   bar: what's playing ("Now playing" / "Paused", title and artist), the
+   button (now "Open stand") and Party's over, with the aliens still dancing
+   on its top edge. The player stays mounted but clipped out of sight and
+   inert, so folding never stops the music. If autoplay was blocked, the
+   hint says to open the stand and press play. This matters most on
+   phones: the open stand is about 430px tall at 375 × 812, and the folded
+   one is 72px. Not saved: each Disco session starts open.
 
 #### Look and layout
 
