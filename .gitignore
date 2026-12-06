@@ -36,8 +36,9 @@ next-env.d.ts
 # private source archive (full-text copies of third-party pages; never publish)
 /archive/
 
-# release notes builder cache (PR titles from gh)
-/scripts/releases/.cache/
+# script caches (release-notes PR titles and builds, refactoring baselines)
+/scripts/*/.cache/
 
-# refactoring safety net cache (baseline exports, markup, screenshots)
-/scripts/refactor/.cache/
+# local Claude Code launch config and session worktrees
+/.claude/launch.json
+/.claude/worktrees/

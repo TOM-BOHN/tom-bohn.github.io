@@ -13,7 +13,7 @@ see root [`AGENTS.md`](./AGENTS.md).
 2. Run the production build:
    - `npm run build`
 
-Target PRs at **`sandbox`** (not `main`). Promotion to production is handled by `.github/workflows/promote-sandbox-to-main.yml` after a green build. Tailwind CSS is on **v4** (`@tailwindcss/postcss` + `@import "tailwindcss"` + `@theme inline` in `app/globals.css`).
+Target PRs at **`sandbox`** (not `main`); promotion: `.cursor/rules/sandbox-to-main-promotion.mdc`.
 
 ## Build failure workflow (mandatory)
 
@@ -292,8 +292,7 @@ The standard script captures these pages:
 
 ## Notes
 
-- The `export` script is currently the same as `build`, so `npm run build`
-  is the canonical check for release readiness.
+- `npm run build` is the canonical check for release readiness.
 - If you are only changing content or links, the build is still required.
 - Screenshots should be taken AFTER the build succeeds.
 - Always share screenshots in the chat for user review before completing the task.
