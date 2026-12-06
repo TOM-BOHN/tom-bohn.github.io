@@ -27,8 +27,8 @@ Promotion to production is primarily handled by CI/CD, not by an agent:
      summarizing the commits being promoted, and requests review from the repo
      owner (this is the notification — GitHub emails/notifies the requested
      reviewer).
-   - If the build fails, no PR is created/updated, and the failed workflow run
-     itself is the signal that something needs to be fixed on `sandbox` first.
+   - If the build fails, no PR is created/updated; a tracking issue says so
+     (see "Failure path" below).
 3. A human reviews the promotion PR and merges it manually. Merging it is a
    push to `main`, which triggers `.github/workflows/deploy.yml` and deploys to
    GitHub Pages.
@@ -58,6 +58,8 @@ silently:
   require flipping that repo-wide setting, add a repo secret named
   `PROMOTION_PR_TOKEN` (a PAT with "Pull requests: Read and write" permission)
   — the workflow automatically prefers it over the default token.
+- The issue logic is `scripts/ci/tracking-issue.sh`; the issue and PR bodies
+  are templates in `scripts/ci/`.
 - If asked to investigate a failed run, check the Actions tab for the run logs
   first, then check for an open tracking Issue with one of the titles above —
   don't just re-run blindly without understanding why it failed.

@@ -10,7 +10,6 @@
     "prebuild": "node scripts/starfield/build-star-layers.js --check",
     "build": "next build",
     "start": "next start",
-    "export": "next build",
     "lint": "eslint .",
     "generate:icons": "node scripts/icons/generate-icons.js",
     "generate:og-image": "node scripts/og-image/generate-og-image.js",
