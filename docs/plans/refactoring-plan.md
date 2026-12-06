@@ -1,6 +1,6 @@
 # Refactoring plan: code standards across the whole site
 
-Status: **in progress** (R0–R10 done except R3b; R3b, the Xanga tokenization, is still in scope and runs next; Dec 5, 2026).
+Status: **done** (R0–R10 and R3b; Dec 5, 2026). Deferred rows and owner decisions are listed under Results.
 Owner approves each phase's PR.
 Findings register: [`refactoring-findings.md`](refactoring-findings.md).
 Safety net usage: [`scripts/refactor/README.md`](../../scripts/refactor/README.md).
@@ -138,7 +138,7 @@ The scanning session merges all reviewer reports into
 | R2b | `lib/` models and helpers: T9 client-safe `*Model.ts`, T10 one Markdown pipeline, P2 cleanups, lint guard P12-13b | R1 | R2a\*, R3a | M | done | [#218](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/218) |
 | R2c | Root chrome: T11 theme module + Header split, T13 component motion, T14 icons, T15 `SITE`, popover/tray/footer/BackToTop a11y | R2a | R2b, R3a | M | done | [#219](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/219), [#220](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/220) |
 | R3a | CSS cleanup: dead CSS, duplicates, tokens (contrast `--accent-orange-text`, `--danger`), reduced-motion block (T13), move Xanga to `app/xanga.css` and Markdown styles to `app/prose.css` (cut and paste) | R1 | R2a–R2c | M | done | [#214](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/214) |
-| R3b | Xanga tokenization: card/control tokens and hook classes replace the substring/`!important` layer (P9-01 step 2) | R2a, R3a | R4–R7 | L, high risk | todo (scheduled after R10) | |
+| R3b | Xanga tokenization: card/control tokens and hook classes replace the substring/`!important` layer (P9-01 step 2) | R2a, R3a | R4–R7 | L, high risk | done | [#239](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/239) |
 | R4 | Home, About, Contact (P3) | R2 | R3b, R5–R7 | M | done | [#222](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/222) |
 | R5 | Blog (P4) | R2 | R3b, R4, R6, R7 | S | done | [#223](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/223) |
 | R6 | Projects (P5) | R2 | R3b, R4, R5, R7 | M | done | [#228](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/228) |
@@ -183,37 +183,39 @@ being built inside a feature folder.
 - The Refactoring release note summary (`content/releases/2026-12-f.md`)
   is updated to cover the whole effort, then deployed with the deploy skill.
 
-## Results (after R10, before R3b)
+## Results (final, after R3b)
 
-R3b (Xanga tokenization) is still in scope and scheduled after R10; these
-numbers will be refreshed once it lands. Measured with the R1 method (ts/tsx/js/css lines; generated
-`starfield-layers.css` excluded) at R1's `4ba6675` and at the end of R10.
+Measured with the R1 method (ts/tsx/js/css lines; generated
+`starfield-layers.css` excluded) at R1's `4ba6675`, at the end of R10
+(`7b7519b`) and after R3b (`ab63d48`).
 
-| Metric | Before (R1) | After R10, before R3b | Change |
-|---|---|---|---|
-| `app` lines | 4,451 | 3,926 | −525 (−12%) |
-| of which CSS | 2,935 | 2,638 | −297 (−10%) |
-| `components` lines | 8,871 | 9,047 | +176 (+2%) |
-| `lib` lines | 2,165 | 2,751 | +586 (+27%) |
-| `scripts` lines | 7,237 | 7,028 | −209 (−3%) |
-| **Total** | **22,724** | **22,752** | **+28 (0%)** |
-| Files over 300 lines | 14 (5 TS/TSX, 3 CSS, 6 scripts) | 10 (0 TS/TSX, 5 CSS, 5 scripts) | −4 |
-| `npm run lint` warnings | 0 | 0 | — |
-| Register rows open | 237 findings | 0 open | 229 rows fixed, 6 fixed with a deferred remainder, 10 deferred (245 rows, 17 pointer rows aside) |
+| Metric | Before (R1) | After R10 | Final (after R3b) | Change |
+|---|---|---|---|---|
+| `app` lines | 4,451 | 3,926 | 3,765 | −686 (−15%) |
+| of which CSS | 2,935 | 2,638 | 2,480 | −455 (−16%) |
+| `components` lines | 8,871 | 9,047 | 9,066 | +195 (+2%) |
+| `lib` lines | 2,165 | 2,751 | 2,751 | +586 (+27%) |
+| `scripts` lines | 7,237 | 7,028 | 7,028 | −209 (−3%) |
+| **Total** | **22,724** | **22,752** | **22,610** | **−114 (−0.5%)** |
+| Files over 300 lines | 14 (5 TS/TSX, 3 CSS, 6 scripts) | 10 (0 TS/TSX, 5 CSS, 5 scripts) | 10 (0 TS/TSX, 5 CSS, 5 scripts) | −4 |
+| `npm run lint` warnings | 0 | 0 | 0 | — |
+| Register rows open | 237 findings | 0 open | 0 open | 231 rows fixed, 5 fixed with a deferred remainder, 9 deferred (245 rows, pointer rows aside) |
 
-Reading it: the total held flat because the work traded copies for shared
-parts rather than deleting features. Code left the feature folders and pages
-(`app` and `scripts` shrank; `globals.css` went from 1,613 to 478 lines once
-Xanga and Markdown styles moved to their own files) and landed in reusable
-places: `lib` grew by the client-safe `*Model.ts` files, hooks
+Reading it: the total held about flat because the work traded copies for
+shared parts rather than deleting features. Code left the feature folders and
+pages (`app` and `scripts` shrank; `globals.css` went from 1,613 to under 500
+lines once Xanga and Markdown styles moved to their own files) and landed in
+reusable places: `lib` grew by the client-safe `*Model.ts` files, hooks
 (`useFetched`, `useExitPresence`, `useExpandCollapseTokens`, …) and helpers
 (`collections.ts`, `dates.ts`), and `components/ui` by the shared primitives
-listed in `AGENTS.md`. No component is over 300 lines any more; what remains
-is CSS (`aliens`, `dj-stand`, `globals`, `prose`, `xanga`) and five capture
-or sync scripts. Duplicated blocks (jscpd) weren't measured. The deferred
-rows are the R3b Xanga tokenization (scheduled after R10), owner decisions (badge organize
-scripts, CNAME files) and changes that can only be checked on live pages or
-would change committed outputs (og-image seed, badge downloads).
+listed in `AGENTS.md`. R3b took the Xanga layer from 526 to 350 lines, with
+no `[class*=…]` selectors or `!important` left (49 and 100 before): Xanga now
+sets theme tokens and targets `theme-*` hook classes. No component is over
+300 lines; what remains is CSS (`aliens`, `dj-stand`, `globals`, `prose`,
+`xanga`) and five capture or sync scripts. Duplicated blocks (jscpd) weren't
+measured. The deferred rows are owner decisions (badge organize scripts,
+CNAME files) and changes that can only be checked on live pages or would
+change committed outputs (og-image seed, badge downloads).
 
 ## Guardrails
 
