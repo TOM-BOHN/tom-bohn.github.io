@@ -1,6 +1,6 @@
 # Refactoring plan: code standards across the whole site
 
-Status: **in progress** (R0, R1, R2, R3a, R4, R5, R6, R7, R8a, R8b, R9 and R9b done; R3b deferred by the owner; R10 next; Dec 5, 2026).
+Status: **in progress** (R0–R10 done except R3b; R3b, the Xanga tokenization, is still in scope and runs next; Dec 5, 2026).
 Owner approves each phase's PR.
 Findings register: [`refactoring-findings.md`](refactoring-findings.md).
 Safety net usage: [`scripts/refactor/README.md`](../../scripts/refactor/README.md).
@@ -138,7 +138,7 @@ The scanning session merges all reviewer reports into
 | R2b | `lib/` models and helpers: T9 client-safe `*Model.ts`, T10 one Markdown pipeline, P2 cleanups, lint guard P12-13b | R1 | R2a\*, R3a | M | done | [#218](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/218) |
 | R2c | Root chrome: T11 theme module + Header split, T13 component motion, T14 icons, T15 `SITE`, popover/tray/footer/BackToTop a11y | R2a | R2b, R3a | M | done | [#219](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/219), [#220](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/220) |
 | R3a | CSS cleanup: dead CSS, duplicates, tokens (contrast `--accent-orange-text`, `--danger`), reduced-motion block (T13), move Xanga to `app/xanga.css` and Markdown styles to `app/prose.css` (cut and paste) | R1 | R2a–R2c | M | done | [#214](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/214) |
-| R3b | Xanga tokenization: card/control tokens and hook classes replace the substring/`!important` layer (P9-01 step 2) | R2a, R3a | R4–R7 | L, high risk | deferred (owner, Dec 5) | |
+| R3b | Xanga tokenization: card/control tokens and hook classes replace the substring/`!important` layer (P9-01 step 2) | R2a, R3a | R4–R7 | L, high risk | todo (scheduled after R10) | |
 | R4 | Home, About, Contact (P3) | R2 | R3b, R5–R7 | M | done | [#222](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/222) |
 | R5 | Blog (P4) | R2 | R3b, R4, R6, R7 | S | done | [#223](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/223) |
 | R6 | Projects (P5) | R2 | R3b, R4, R5, R7 | M | done | [#228](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/228) |
@@ -147,7 +147,7 @@ The scanning session merges all reviewer reports into
 | R8b | Site modes: Xanga applets, Disco/star field (P8) | R2 | R8a, R4–R7 | M | done | [#230](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/230) |
 | R9 | Badge and asset pipelines (P10); owns `scripts/_shared` while it runs | R0 | everything | M | done | [#209](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/209) |
 | R9b | Other scripts and Release Notes: T16 `_shared` helpers for blog/projects scripts, P11 recheck findings, `heroes.js` parity | R9 | R3–R8 | M | done | [#232](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/232) |
-| R10 | Build, CI, config, docs (P12); refresh `AGENTS.md` architecture map; final metrics | all | — | M | todo | |
+| R10 | Build, CI, config, docs (P12); refresh `AGENTS.md` architecture map; final metrics | all | — | M | done | [#234](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/234), [#235](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/235) |
 
 \* R2a and R2b both switch import lines in some components. Run them in
 parallel only if R2b lands its model files first and R2a rebases; otherwise
