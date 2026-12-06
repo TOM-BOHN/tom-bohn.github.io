@@ -1,5 +1,5 @@
 {
-  "description": "SoundCloud playlists, keyed by id: `vibe` is the Xanga theme's Vibe Tunes sidebar applet, `disco` plays on the DJ stand in Disco mode (docs/specs/star-controls.md 6b). One track is picked at random per visit; visitors can switch tracks or reshuffle. `url` is any SoundCloud track URL the embed widget accepts (soundcloud.com permalink or api.soundcloud.com/tracks/<id>). `link` is the public page shown as the 'open on SoundCloud' link. Shared code: lib/playlists.ts. Avoid SoundCloud Go+ tracks (many official label uploads): visitors without Go+ hear only a 30-second preview. Label tracks that are ad-supported stream with DRM: fine in Chrome, Edge, Firefox and Safari, but browsers without a DRM module (such as the Claude app's built-in browser) can't play them.",
+  "description": "SoundCloud playlists, keyed by id: `vibe` is the Xanga theme's Vibe Tunes sidebar applet, `disco` plays on the DJ stand in Disco mode (docs/specs/star-controls.md 6b), `winter` on the stand in Disco's Winter season (6e). One track is picked at random per visit; visitors can switch tracks or reshuffle. `url` is any SoundCloud track URL the embed widget accepts (soundcloud.com permalink or api.soundcloud.com/tracks/<id>). `link` is the public page shown as the 'open on SoundCloud' link. Shared code: lib/playlists.ts. Avoid SoundCloud Go+ tracks (many official label uploads): visitors without Go+ hear only a 30-second preview. Label tracks that are ad-supported stream with DRM: fine in Chrome, Edge, Firefox and Safari, but browsers without a DRM module (such as the Claude app's built-in browser) can't play them.",
   "playlists": {
     "vibe": {
       "tracks": [
@@ -62,6 +62,38 @@
           "artist": "Eiffel 65",
           "url": "https://soundcloud.com/blisscorporation/eiffel-65-blue-da-ba-dee-1",
           "link": "https://soundcloud.com/blisscorporation/eiffel-65-blue-da-ba-dee-1"
+        }
+      ]
+    },
+    "winter": {
+      "tracks": [
+        {
+          "id": "jingle-bell-rock",
+          "title": "Jingle Bell Rock",
+          "artist": "Bobby Helms",
+          "url": "https://soundcloud.com/bobby-helms-official/jingle-bell-rock",
+          "link": "https://soundcloud.com/bobby-helms-official/jingle-bell-rock"
+        },
+        {
+          "id": "feliz-navidad",
+          "title": "Mis Deseos / Feliz Navidad (with Thalia)",
+          "artist": "Michael Bublé",
+          "url": "https://soundcloud.com/michaelbuble/mis-deseos-feliz-navidad-with",
+          "link": "https://soundcloud.com/michaelbuble/mis-deseos-feliz-navidad-with"
+        },
+        {
+          "id": "frosty-the-snowman",
+          "title": "Frosty The Snowman",
+          "artist": "Jackson 5",
+          "url": "https://soundcloud.com/jackson-5-official/frosty-the-snowman",
+          "link": "https://soundcloud.com/jackson-5-official/frosty-the-snowman"
+        },
+        {
+          "id": "santa-claus-is-coming-to-town",
+          "title": "Santa Claus Is Coming To Town",
+          "artist": "Jackson 5",
+          "url": "https://soundcloud.com/jackson-5-official/santa-claus-is-coming-to-1",
+          "link": "https://soundcloud.com/jackson-5-official/santa-claus-is-coming-to-1"
         }
       ]
     }

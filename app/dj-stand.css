@@ -14,6 +14,8 @@
   /* Ink style (components/illustration/ink.tsx): INK.color edges on a
      paper-white rim, the same look as the drawings on the stand. */
   --dj-ink: #1a1424;
+  /* Paper white: PALETTE.white.base (the snow cap, app/winter.css). */
+  --dj-paper: #fffdf7;
   --dj-rim: hsl(45 100% 98% / 0.32);
   /* Brushed-metal finish: fine grain (an SVG noise tile), vertical brushing,
      a lit top edge and a cool steel base. */

@@ -7,7 +7,8 @@ import { useDiscoPlacement } from './useDiscoPlacement'
 
 /**
  * Disco mode's centerpiece (the season's art, `children`: the mirror ball,
- * the moon), on a stage marked with its season (data-season, the hook for
+ * the moon) with soft beams turning behind it (their colors follow the
+ * season, app/disco.css), on a stage marked with its season (data-season, the hook for
  * season CSS in app/disco.css). Drops from under the header when `show` turns on and rises away when it
  * turns off (instantly under reduced motion). Hangs beside the page title,
  * clear of the text around it, when there's room, else in the top-right
@@ -24,7 +25,10 @@ export function DiscoBall({ show, season, children }: { show: boolean; season: D
     <div ref={stageRef} className="disco" data-season={season} aria-hidden="true">
       <div className="disco-ball" data-leaving={leaving || undefined} onAnimationEnd={onAnimationEnd}>
         <div className="disco-ball-string" />
-        <div className="disco-ball-body">{children}</div>
+        <div className="disco-ball-body">
+          <div className="disco-ball-beams" />
+          {children}
+        </div>
       </div>
     </div>
   )

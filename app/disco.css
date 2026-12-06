@@ -119,13 +119,14 @@ html[data-text-hidden] .disco {
     disco-beams-turn 30s linear infinite;
 }
 
-/* Winter: the moon takes the ball's place, glowing softly instead of
-   throwing beams (components/starfield/Moon.tsx). Bigger than the ball (a
-   moon should feel big) and with no visible string, just a small gap under
-   the header. */
+/* Winter: the moon takes the ball's place (components/starfield/Moon.tsx):
+   its mirror side throws soft silver-and-ice beams, and two sparkles on it
+   swell and fade slowly. Bigger than the ball (a
+   moon should feel big) and with no visible string, just a gap under the
+   header that clears the holiday lights (app/winter.css). */
 .disco[data-season='winter'] {
   --disco-ball-size: 96px;
-  --disco-string: 8px;
+  --disco-string: 30px;
 }
 
 /* No sway either: with nothing to hang from, a swinging moon reads as a wobble. */
@@ -137,14 +138,40 @@ html[data-text-hidden] .disco {
   background: none;
 }
 
+.disco[data-season='winter'] .disco-ball-beams {
+  background: repeating-conic-gradient(
+    transparent 0deg,
+    hsl(200 100% 85% / 0.2) 1.5deg,
+    transparent 3deg 30deg,
+    hsl(0 0% 100% / 0.18) 31.5deg,
+    transparent 33deg 60deg,
+    hsl(265 100% 85% / 0.16) 61.5deg,
+    transparent 63deg 90deg
+  );
+}
+
 .disco-moon-art {
   filter: drop-shadow(0 0 24px hsl(48 100% 85% / 0.45));
+}
+
+/* A slow swell, never a blink: well under one brightness change a second. */
+.disco-moon-glint {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: disco-glint 2.6s ease-in-out infinite alternate;
+}
+
+@keyframes disco-glint {
+  from {
+    scale: 0.5;
+    opacity: 0.4;
+  }
 }
 
 @media (max-width: 639px) {
   .disco[data-season='winter'] {
     --disco-ball-size: 44px;
-    --disco-string: 0px;
+    --disco-string: 28px;
   }
 }
 
@@ -198,7 +225,8 @@ html[data-text-hidden] .disco {
   .disco-ball,
   .disco-ball[data-leaving],
   .disco-ball-facets,
-  .disco-ball-beams {
+  .disco-ball-beams,
+  .disco-moon-glint {
     animation: none;
   }
 }

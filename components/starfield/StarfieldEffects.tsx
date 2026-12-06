@@ -22,7 +22,7 @@ const TEXT_TARGETS = '[data-page-content], body footer, [data-back-to-top]'
  * the dark theme, so leaving it skips the exits): the mirror ball, the DJ
  * stand and its party state (party lights, Hide text), which isn't saved and
  * resets whenever Disco ends or the season changes. The season picks the
- * centerpiece (SEASON_ART).
+ * centerpiece and header decor (SEASON_ART).
  */
 export function StarfieldEffects() {
   const { enabled, disco, settings, season } = useStarControls()
@@ -37,7 +37,7 @@ export function StarfieldEffects() {
     setPartyFor(partyKey)
     setParty(PARTY_OFF)
   }
-  const { Centerpiece } = SEASON_ART[season.id]
+  const { Centerpiece, HeaderDecor } = SEASON_ART[season.id]
   const pathname = usePathname()
 
   useEffect(() => {
@@ -83,6 +83,7 @@ export function StarfieldEffects() {
       <DiscoBall show={disco} season={season.id}>
         <Centerpiece />
       </DiscoBall>
+      {HeaderDecor && <HeaderDecor key={season.id} show={disco} />}
       {FEATURES.djStand && (
         <>
           <PartyLights on={stand ? party.lights : []} />
