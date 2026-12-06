@@ -61,14 +61,14 @@ export function ScrollReveal({ children, className = '', staggerIndex = 0 }: Scr
     }
   }, [prefersReducedMotion])
 
-  // The fade itself is CSS (.reveal in app/globals.css): it skips any box
-  // that holds a glass card, so the card's blur is there from the first frame.
+  // The fade itself is the shared .fade-in-up (app/globals.css): it skips any
+  // box that holds a glass card, so the card's blur is there from the first frame.
+  const delay = Math.min(staggerIndex, STAGGER_MAX) * STAGGER_STEP_MS
   return (
     <div
       ref={ref}
-      className={`reveal ${className}`}
-      data-revealed={visible || undefined}
-      style={{ '--fade-delay': `${Math.min(staggerIndex, STAGGER_MAX) * STAGGER_STEP_MS}ms` } as CSSProperties}
+      className={`${visible ? 'fade-in-up' : 'reveal-wait'} ${className}`}
+      style={delay ? ({ '--fade-delay': `${delay}ms` } as CSSProperties) : undefined}
     >
       {children}
     </div>

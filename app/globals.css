@@ -354,22 +354,24 @@ html[data-theme] :is(.site-header, .site-footer) nav a:is(:hover, :focus-visible
   }
 }
 
-/* Entrance fades: .fade-in-up on load, .reveal (ScrollReveal) once
-   data-revealed is set. Hidden only while it waits (backwards fill), then
+/* Entrance fade (.fade-in-up), on load or, via ScrollReveal, once it
+   scrolls into view. Hidden only while it waits (backwards fill), then
    lets go. A fading box is the backdrop root for everything inside it, so a
    glass card in it can't blur the sky until the fade ends, and the blur
    snaps on. So the fade never lands on a box that holds a glass card: such
    a box hands it down to each glass card and each part with no glass card
-   inside, however deep the cards sit. Without :has() nothing fades. */
+   inside, however deep the cards sit. Without :has() nothing fades. A part
+   that gets the fade loses its own animation for 0.8s, so keep a
+   self-animating element (.float-animation) one level inside it. */
 @media (prefers-reduced-motion: no-preference) {
-  :is(.fade-in-up, .reveal[data-revealed]):not(:has(.glass-card)),
-  :is(.fade-in-up, .reveal[data-revealed]):has(.glass-card) > :is(.glass-card, :not(:has(.glass-card))),
-  :is(.fade-in-up, .reveal[data-revealed]) :not(.glass-card):has(.glass-card) > :is(.glass-card, :not(:has(.glass-card))) {
+  .fade-in-up:not(:has(.glass-card)),
+  .fade-in-up:has(.glass-card) > :is(.glass-card, :not(:has(.glass-card))),
+  .fade-in-up :not(.glass-card):has(.glass-card) > :is(.glass-card, :not(:has(.glass-card))) {
     animation: fadeInUp 0.8s ease-out var(--fade-delay, 0s) backwards;
   }
   /* Waiting to scroll into view (a still, hidden box blurs nothing anyway).
      :has(*) keeps a browser without :has() from hiding it for good. */
-  .reveal:not([data-revealed]):has(*) {
+  .reveal-wait:has(*) {
     opacity: 0;
   }
 }
