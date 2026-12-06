@@ -201,7 +201,7 @@
   --chart-1: #e8730c;
   --chart-2: #3d9be9;
   /* Lighter than light mode's, so the star field shows through. */
-  --glass-bg: rgba(17, 26, 46, 0.55);
+  --glass-bg: rgba(17, 26, 46, 0.6);
   --glass-border: rgba(95, 162, 206, 0.15);
   --glass-shadow: none;
   --glass-hover-border: var(--accent-orange);
@@ -411,7 +411,7 @@ html[data-theme] :is(.site-header, .site-footer) nav a:is(:hover, :focus-visible
 .glass-card {
   background: var(--glass-bg);
   /* Light, so small stars still show through as soft glows (12px erased them). */
-  backdrop-filter: blur(3px);
+  backdrop-filter: blur(4px);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
