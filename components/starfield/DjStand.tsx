@@ -10,7 +10,7 @@ import { useExitPresence } from '@/lib/usePresence'
 import { usePublishedHeight } from '@/lib/usePublishedHeight'
 import { PARTY_LIGHTS, toggleLight, type PartyState } from './party'
 import { StandAliens } from './Aliens'
-import { INK, INK_STICKER, INK_WOBBLE, InkShape, InkStroke, PALETTE, ellipsePath, type Paint } from '@/components/illustration/ink'
+import { INK, INK_IDS, INK_STICKER, INK_WOBBLE, InkShape, InkStroke, PALETTE, ellipsePath, svgUrl, type Paint } from '@/components/illustration/ink'
 import { ResetStarsButton } from './ResetStarsButton'
 import { useStarControls } from './useStarControls'
 
@@ -22,7 +22,8 @@ const PLAY_HINT = {
   slim: '▶ Unfold the stand and press play',
 } as const
 
-const CONTROL_CLASS = 'rounded-lg border border-white/15 bg-black/40 text-xs text-white/90'
+/** Every control on the stand shares one ink-style look (.dj-control, app/dj-stand.css). */
+const CONTROL_CLASS = 'dj-control text-xs'
 
 /** Groove radii on the record: fine rings, with wider gaps between "tracks". */
 const GROOVES = Array.from({ length: 22 }, (_, i) => 23 + i * 1.45)
@@ -35,6 +36,8 @@ const LABEL_COLORS = { blue: PALETTE.sky, orange: PALETTE.orange } as const
 /** The record's vinyl and the stand's dark plate (tonearm base, headshell). */
 const VINYL = '#141218'
 const PLATE: Paint = { base: '#3a4252', shade: '#232833' }
+/** The platter's shadow crescent: the platter less its lit part, offset up and left. */
+const PLATTER_SHADOW = `${ellipsePath(70, 75, 64, 64)} ${ellipsePath(62, 67, 64, 64)}`
 
 /**
  * A turntable in the site's ink style (components/illustration/ink.tsx): a
@@ -77,6 +80,12 @@ function Turntable({ tone }: { tone: keyof typeof LABEL_COLORS }) {
         </text>
         <circle cx="70" cy="75" r="2.2" fill={steel.base} stroke={INK.color} strokeWidth="0.8" />
       </g>
+
+      {/* Still texture over the spinning parts, lit from the upper left like
+          every ink drawing: a hatched shadow crescent and a pale grain. */}
+      <path d={PLATTER_SHADOW} fillRule="evenodd" fill={INK.color} fillOpacity="0.3" />
+      <path d={PLATTER_SHADOW} fillRule="evenodd" fill={svgUrl(INK_IDS.hatch)} />
+      <circle cx="70" cy="75" r="64" fill={svgUrl(INK_IDS.paperLight)} opacity="0.6" />
 
       {/* Fixed glint: stays still while the record turns under it. */}
       <path d="M30 52 Q40 32 62 26" fill="none" stroke={PALETTE.white.base} strokeOpacity="0.55" strokeWidth="3" strokeLinecap="round" />
@@ -131,7 +140,7 @@ function LightButton({ label, pressed, lit, onClick }: LightButtonProps) {
       aria-disabled={lit || undefined}
       data-on={lit || undefined}
       onClick={onClick}
-      className={`dj-light-button ${focusRingClass}`}
+      className={`dj-control dj-light-button ${focusRingClass}`}
     >
       <span className="dj-light-led" aria-hidden="true" />
       {label}

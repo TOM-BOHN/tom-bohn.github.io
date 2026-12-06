@@ -479,7 +479,14 @@ screen (pinned, centered) and slides away when Disco ends. It holds:
   in light blue / orange, 33⅓), a fixed white glint that stays still while
   the record turns under it, a tonearm resting on the record and a pitch
   fader. Only the still parts (the platter's rim, the arm, the fader) are
-  wobbled, so the spin never re-filters the drawing. The stand is a flat,
+  wobbled, so the spin never re-filters the drawing. A still hatched shadow
+  crescent and a pale grain (`INK_IDS.paperLight`, for dark fills) lie over
+  the spinning record. Every control on the stand (track picker, shuffle,
+  Fold, the light buttons, Party's over) shares one `.dj-control` look: an
+  ink edge on a paper-white rim and a flat face with a hard shadow band under
+  the grain. The screws, LEDs, level meter and player screen have ink edges
+  too. The frame SVG sits on its own layer (`will-change`), so its filter
+  isn't redone while the records spin. The stand is a flat,
   cel-shaded plate (a hard-edged shadow band under the grain tile) with a
   hand-drawn ink edge on a paper-white rim (`StandFrame`, an SVG behind the
   controls), corner screws and a soft shadow behind it. The working

@@ -50,7 +50,16 @@ export const PALETTE = {
 } as const satisfies Record<string, Paint>
 
 /** The shared filter and pattern ids (in <InkDefs />), for drawings that fill with the hatch or grain directly. */
-export const INK_IDS = { wobble: 'ink-wobble', sticker: 'ink-sticker', grain: 'ink-grain', paper: 'ink-paper', hatch: 'ink-hatch' } as const
+export const INK_IDS = {
+  wobble: 'ink-wobble',
+  sticker: 'ink-sticker',
+  grain: 'ink-grain',
+  paper: 'ink-paper',
+  /** The grain in pale speckles, for dark fills (vinyl, gunmetal) where dark speckles vanish. */
+  grainLight: 'ink-grain-light',
+  paperLight: 'ink-paper-light',
+  hatch: 'ink-hatch',
+} as const
 const IDS = INK_IDS
 
 /** An SVG paint or filter reference to an element id. */
@@ -100,6 +109,13 @@ export function InkDefs() {
         </filter>
         <pattern id={IDS.paper} width="40" height="40" patternUnits="userSpaceOnUse">
           <rect width="40" height="40" filter={url(IDS.grain)} />
+        </pattern>
+        <filter id={IDS.grainLight} x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.5 0.25" numOctaves="2" seed="11" stitchTiles="stitch" />
+          <feColorMatrix values="0 0 0 0 1  0 0 0 0 0.98  0 0 0 0 0.94  1 0 0 0 -0.55" />
+        </filter>
+        <pattern id={IDS.paperLight} width="40" height="40" patternUnits="userSpaceOnUse">
+          <rect width="40" height="40" filter={url(IDS.grainLight)} />
         </pattern>
         {/* Cross-hatching: two sets of lines, 4 units apart. */}
         <pattern id={IDS.hatch} width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
