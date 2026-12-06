@@ -414,22 +414,34 @@ screen (pinned, centered) and slides away when Disco ends. It holds:
    - **Spaceship:** an SVG flying saucer (glass dome, metal hull, a ring of
      club lights that glow in turn, a colored beam) drifting on a 56s loop
      around the sky, bobbing as it goes.
-   - **Aliens:** four little aliens dance along the stand's top edge, each
-     doing a real, family-friendly dance move: the **Floss** (green: straight
-     arms swing side to side, hips the other way), the **Robot** (violet:
-     square elbows, popping pose to pose and holding), the **Sprinkler**
-     (cyan: hand behind the head, the other arm steps across in three short
-     moves and sweeps back) and the **Running
-     Man** (pink: knees lift in turn, fists pumping). Each alien has outlined
-     limbs with hands and feet, shiny eyes and rosy cheeks, and is drawn as
-     one group: limbs only turn on their joints, so nothing comes loose, and
-     every move eases (no stepped jumps); the page's bottom padding grows to keep them clear of
-     content. The payoff: now and then (first after 6–14s, then every
-     25–55s) a bigger alien in a bubble helmet, with one big eye, waving
-     tentacles, doing the Disco Point, floats across the sky in a 24s
-     pass. Under reduced motion the crew stands still and the space alien
-     stays parked, down a diagonal from the upper left. `components/starfield/Aliens.tsx`,
-     `app/aliens.css`.
+   - **Aliens:** four little cartoon aliens dance along the stand's top
+     edge. They're drawn flat and cel-shaded, like a cartoon: one ink outline,
+     a base color with a darker shade on the far side, freckles, a belly
+     patch, mitten hands, sneakers, big eyes that blink now and then and an
+     open smile, with a soft shadow under their feet. Each works through a
+     routine of real, family-friendly moves, about 4s each, starting at a
+     different point:
+     - the **Floss**;
+     - the **Robot**;
+     - the **Sprinkler**;
+     - the **Running Man**;
+     - the **Disco Point**: hand on hip, the other arm points up, then down
+       across;
+     - the **Twist**;
+     - **Raise the Roof**: arms pumping overhead with a squash-and-stretch
+       hop.
+
+     Every move starts and ends in the same rest pose, so `Aliens.tsx`
+     switches moves at the end of a loop without a jump. Limbs only turn on
+     their joints, and every move eases. The page's bottom padding grows to
+     keep the crew clear of content. The payoff: now and then (first after
+     6–14s, then every 25–55s) a bigger alien in a bubble helmet floats
+     across the sky in a 24s pass, in the same cartoon style, with one big
+     blinking eye and waving tentacles, doing the Disco Point. Under reduced
+     motion the crew stands still in the rest pose (the moves and blinks are
+     only defined for `prefers-reduced-motion: no-preference`), and the space
+     alien stays parked, down a diagonal from the upper left.
+     `components/starfield/Aliens.tsx`, `app/aliens.css`.
 
    Saucers and space aliens come in flocks sized to the screen
    (`useCrowdSize`): 1 on a phone, 2 on a laptop, 3 on a big desktop.

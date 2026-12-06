@@ -2,11 +2,15 @@
   The Aliens party light (components/starfield/Aliens.tsx). Spec:
   docs/specs/star-controls.md (section 6b).
 
-  Stand crew: four little aliens dancing along the DJ stand's top edge,
-  each doing a real dance move: the Floss, the Robot, the Sprinkler and the
-  Running Man. The space alien does the Disco Point. Space alien: now and then one floats across the
-  sky (in the party-lights layer, behind the page). Nothing flashes; under
-  reduced motion the crew stands still and the space alien stays parked.
+  Stand crew: four little cartoon aliens dancing along the DJ stand's top
+  edge. Each works through a routine of real, family-friendly moves (the
+  Floss, the Robot, the Sprinkler, the Running Man, the Disco Point, the
+  Twist and Raise the Roof; Aliens.tsx switches moves at the end of a loop),
+  and blinks now and then. Every move starts and ends in the rest pose, so a
+  switch never jumps. Space alien: now and then one floats across the sky
+  (in the party-lights layer, behind the page), doing the Disco Point.
+  Nothing flashes; under reduced motion the crew stands still and the space
+  alien stays parked.
 */
 
 /* Crew: a row standing on the stand's top edge (the stand is the containing block). */
@@ -31,12 +35,6 @@ html[data-disco] body:has(.dj-aliens) {
   overflow: visible;
   filter: drop-shadow(0 0 6px color-mix(in srgb, var(--alien) 45%, transparent));
   animation: alien-rise 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) both;
-}
-
-.dj-alien path {
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 /* Glides between poses: each move from a pose speeds up into an
@@ -77,63 +75,128 @@ html[data-disco] body:has(.dj-aliens) {
   animation: party-glow 1.1s ease-in-out infinite alternate;
 }
 
-/* Moves: real dance moves, kept family-friendly, at the original easy
-   tempo. Everything eases (no stepped jumps), and limbs only turn on their
-   joints, so nothing comes loose. */
+/* Blinks and dance moves only when motion is welcome: these rules are more
+   specific than the reduced-motion reset at the bottom, so they live inside
+   this query instead of being switched off there. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Blinks: a quick close and open every few seconds, staggered per alien
+     (--blink-delay); a squint, not a flash. */
+  .dj-alien-eyes {
+    transform-origin: 30px 25px;
+    animation: alien-blink 4.6s ease-in-out var(--blink-delay, 0s) infinite;
+  }
 
-/* The Floss: both arms swing together, side to side, while the body swings
-   the opposite way. */
-.dj-alien[data-move="floss"] .dj-alien-arm {
-  animation: alien-floss-arms 0.6s ease-in-out infinite alternate;
-}
+  /* Moves. Each one animates the dancer (the clock Aliens.tsx listens to)
+     and the limbs over the same loop, from the rest pose back to it. */
+  .dj-alien[data-move="floss"] :is(.dj-alien-dancer, .dj-alien-arm) {
+    animation-duration: 1.2s;
+  }
+  .dj-alien[data-move="floss"] .dj-alien-dancer {
+    animation-name: alien-floss-hips;
+  }
+  .dj-alien[data-move="floss"] .dj-alien-arm {
+    animation-name: alien-floss-arms;
+  }
 
-.dj-alien[data-move="floss"] .dj-alien-dancer {
-  animation: alien-floss-hips 0.6s ease-in-out infinite alternate;
-}
+  .dj-alien[data-move="robot"] :is(.dj-alien-dancer, .dj-alien-arm) {
+    animation-duration: 2.4s;
+    animation-timing-function: linear;
+  }
+  .dj-alien[data-move="robot"] .dj-alien-dancer {
+    animation-name: alien-robot-turn;
+    animation-timing-function: var(--glide);
+  }
+  .dj-alien[data-move="robot"] .dj-alien-arm-left {
+    animation-name: alien-robot-arm;
+  }
+  .dj-alien[data-move="robot"] .dj-alien-arm-right {
+    animation-name: alien-robot-arm-right;
+  }
 
-/* The Robot: square elbows, popping smoothly from pose to pose and holding. */
+  /* The Sprinkler: one hand behind the head, the other arm steps across in
+     short moves, then sweeps back. */
+  .dj-alien[data-move="sprinkler"] :is(.dj-alien-dancer, .dj-alien-arm) {
+    animation-duration: 3.6s;
+  }
+  .dj-alien[data-move="sprinkler"] .dj-alien-dancer {
+    animation-name: alien-sprinkler-body;
+  }
+  .dj-alien[data-move="sprinkler"] .dj-alien-arm-left {
+    animation-name: alien-hand-behind-head;
+  }
+  .dj-alien[data-move="sprinkler"] .dj-alien-arm-right {
+    animation-name: alien-sprinkler;
+  }
 
-.dj-alien[data-move="robot"] .dj-alien-arm-left {
-  animation: alien-robot-arm 2.4s linear infinite;
-}
+  /* The Running Man: knees lift in turn, fists pumping, with a light bob. */
+  .dj-alien[data-move="running-man"] :is(.dj-alien-dancer, .dj-alien-arm, .dj-alien-leg) {
+    animation-duration: 1s;
+  }
+  .dj-alien[data-move="running-man"] .dj-alien-dancer {
+    animation-name: alien-double-bob;
+  }
+  .dj-alien[data-move="running-man"] .dj-alien-leg-left {
+    animation-name: alien-knee-left;
+  }
+  .dj-alien[data-move="running-man"] .dj-alien-leg-right {
+    animation-name: alien-knee-right;
+  }
+  .dj-alien[data-move="running-man"] .dj-alien-arm-left {
+    animation-name: alien-pump-left;
+  }
+  .dj-alien[data-move="running-man"] .dj-alien-arm-right {
+    animation-name: alien-pump-right;
+  }
 
-.dj-alien[data-move="robot"] .dj-alien-arm-right {
-  animation: alien-robot-arm 2.4s linear -1.2s infinite;
-}
+  /* The Disco Point: a hand on the hip, the other arm points up high, then
+     down across the body, hips swaying with it. */
+  .dj-alien[data-move="disco-point"] :is(.dj-alien-dancer, .dj-alien-arm) {
+    animation-duration: 1.6s;
+  }
+  .dj-alien[data-move="disco-point"] .dj-alien-dancer {
+    animation-name: alien-sway;
+  }
+  .dj-alien[data-move="disco-point"] .dj-alien-arm-left {
+    animation-name: alien-hand-on-hip;
+  }
+  .dj-alien[data-move="disco-point"] .dj-alien-arm-right {
+    animation-name: alien-point;
+  }
 
-.dj-alien[data-move="robot"] .dj-alien-dancer {
-  animation: alien-robot-turn 2.4s var(--glide) infinite;
-}
+  /* The Twist: hips twist one way, arms swing the other, knees bent. */
+  .dj-alien[data-move="twist"] :is(.dj-alien-dancer, .dj-alien-arm, .dj-alien-leg) {
+    animation-duration: 1s;
+  }
+  .dj-alien[data-move="twist"] .dj-alien-dancer {
+    animation-name: alien-twist;
+  }
+  .dj-alien[data-move="twist"] .dj-alien-arm {
+    animation-name: alien-twist-arms;
+  }
+  .dj-alien[data-move="twist"] .dj-alien-leg {
+    animation-name: alien-twist-legs;
+  }
 
-/* The Sprinkler: hand behind the head, the other arm steps across in three
-   short moves, then sweeps back in one. */
-.dj-alien[data-move="sprinkler"] .dj-alien-arm-right {
-  animation: alien-sprinkler 3.6s linear infinite;
-}
+  /* Raise the Roof: both arms up, pushing at the ceiling, with a squash and
+     stretch hop. */
+  .dj-alien[data-move="raise-the-roof"] :is(.dj-alien-dancer, .dj-alien-arm) {
+    animation-duration: 1.2s;
+  }
+  .dj-alien[data-move="raise-the-roof"] .dj-alien-dancer {
+    animation-name: alien-hop;
+  }
+  .dj-alien[data-move="raise-the-roof"] .dj-alien-arm-left {
+    animation-name: alien-roof-left;
+  }
+  .dj-alien[data-move="raise-the-roof"] .dj-alien-arm-right {
+    animation-name: alien-roof-right;
+  }
 
-.dj-alien[data-move="sprinkler"] .dj-alien-dancer {
-  animation: alien-sprinkler-body 3.6s var(--glide) infinite;
-}
-
-/* The Running Man: knees lift in turn, fists pumping, with a light bob. */
-.dj-alien[data-move="running-man"] .dj-alien-leg-left {
-  animation: alien-knee-up 0.5s ease-in-out infinite alternate;
-}
-
-.dj-alien[data-move="running-man"] .dj-alien-leg-right {
-  animation: alien-knee-up 0.5s ease-in-out -0.5s infinite alternate;
-}
-
-.dj-alien[data-move="running-man"] .dj-alien-arm-left {
-  animation: alien-pump 0.5s ease-in-out infinite alternate;
-}
-
-.dj-alien[data-move="running-man"] .dj-alien-arm-right {
-  animation: alien-pump-right 0.5s ease-in-out infinite alternate;
-}
-
-.dj-alien[data-move="running-man"] .dj-alien-dancer {
-  animation: alien-bob 0.5s ease-in-out infinite alternate;
+  /* Every move part loops forever, easing in and out (sine) between poses. */
+  .dj-alien :is(.dj-alien-dancer, .dj-alien-arm, .dj-alien-leg) {
+    animation-iteration-count: infinite;
+    animation-timing-function: var(--glide);
+  }
 }
 
 /* Space alien: drifts across the sky in one pass, spinning gently, its
@@ -154,14 +217,6 @@ html[data-disco] body:has(.dj-aliens) {
   animation: alien-float 3s ease-in-out infinite alternate;
 }
 
-.party-alien-tentacle,
-.party-alien-arm {
-  fill: none;
-  stroke-width: 6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
 .party-alien-tentacle {
   animation: alien-wiggle 0.8s ease-in-out infinite alternate;
 }
@@ -176,6 +231,12 @@ html[data-disco] body:has(.dj-aliens) {
   animation: alien-wiggle 0.5s ease-in-out infinite alternate;
 }
 
+/* The big eye blinks too, slower than the crew's. */
+.party-alien-lid {
+  transform-origin: 60px 59px;
+  animation: alien-blink 5.2s ease-in-out infinite;
+}
+
 .party-alien-eye {
   animation: alien-look 4s ease-in-out infinite alternate;
 }
@@ -187,34 +248,36 @@ html[data-disco] body:has(.dj-aliens) {
   }
 }
 
-@keyframes alien-bob {
-  from {
-    translate: 0 0;
+@keyframes alien-blink {
+  0%,
+  93%,
+  100% {
+    scale: 1 1;
   }
-  to {
-    translate: 0 -1.5px;
-  }
-}
-
-@keyframes alien-floss-arms {
-  from {
-    rotate: 28deg;
-  }
-  to {
-    rotate: -28deg;
+  96% {
+    scale: 1 0.1;
   }
 }
 
 @keyframes alien-floss-hips {
-  from {
+  25% {
     rotate: -4deg;
   }
-  to {
+  75% {
     rotate: 4deg;
   }
 }
 
-/* Pose, short hold, glide (about 0.45s, with in-between frames), pose. */
+@keyframes alien-floss-arms {
+  25% {
+    rotate: 28deg;
+  }
+  75% {
+    rotate: -28deg;
+  }
+}
+
+/* Pose, short hold, glide (with in-between frames), pose. */
 @keyframes alien-robot-arm {
   0%,
   8% {
@@ -228,20 +291,43 @@ html[data-disco] body:has(.dj-aliens) {
   26%,
   36% {
     rotate: -25deg;
-    animation-timing-function: cubic-bezier(0.12, 0, 0.39, 0); /* ease-in sine */
+    animation-timing-function: cubic-bezier(0.12, 0, 0.39, 0);
   }
   46% {
     rotate: -6deg;
-    animation-timing-function: cubic-bezier(0.61, 1, 0.88, 1); /* ease-out sine */
+    animation-timing-function: cubic-bezier(0.61, 1, 0.88, 1);
   }
   56%,
   66% {
     rotate: 15deg;
-    animation-timing-function: cubic-bezier(0.12, 0, 0.39, 0); /* ease-in sine */
+    animation-timing-function: cubic-bezier(0.12, 0, 0.39, 0);
   }
   75% {
     rotate: 8deg;
-    animation-timing-function: cubic-bezier(0.61, 1, 0.88, 1); /* ease-out sine */
+    animation-timing-function: cubic-bezier(0.61, 1, 0.88, 1);
+  }
+  84%,
+  100% {
+    rotate: 0deg;
+  }
+}
+
+/* The right arm's poses, mirrored and out of step with the left. */
+@keyframes alien-robot-arm-right {
+  0%,
+  8% {
+    rotate: 0deg;
+    animation-timing-function: cubic-bezier(0.12, 0, 0.39, 0);
+  }
+  26%,
+  36% {
+    rotate: -15deg;
+    animation-timing-function: cubic-bezier(0.12, 0, 0.39, 0);
+  }
+  56%,
+  66% {
+    rotate: 25deg;
+    animation-timing-function: cubic-bezier(0.12, 0, 0.39, 0);
   }
   84%,
   100% {
@@ -268,90 +354,190 @@ html[data-disco] body:has(.dj-aliens) {
   }
 }
 
-/* Three short steps across (about 0.45s each, with in-between frames),
-   then one long sweep back. */
+@keyframes alien-hand-behind-head {
+  10%,
+  90% {
+    rotate: 150deg;
+  }
+}
+
+/* Short steps across (with holds), then one long sweep back. */
 @keyframes alien-sprinkler {
-  0%,
-  6% {
-    rotate: -24deg;
-    animation-timing-function: cubic-bezier(0.12, 0, 0.39, 0); /* ease-in sine */
+  10% {
+    rotate: -50deg;
   }
-  12% {
-    rotate: -16deg;
-    animation-timing-function: cubic-bezier(0.61, 1, 0.88, 1); /* ease-out sine */
+  22%,
+  28% {
+    rotate: -65deg;
   }
-  18%,
-  23% {
-    rotate: -8deg;
-    animation-timing-function: cubic-bezier(0.12, 0, 0.39, 0); /* ease-in sine */
-  }
-  29% {
-    rotate: 0deg;
-    animation-timing-function: cubic-bezier(0.61, 1, 0.88, 1); /* ease-out sine */
-  }
-  35%,
-  40% {
-    rotate: 8deg;
-    animation-timing-function: cubic-bezier(0.12, 0, 0.39, 0); /* ease-in sine */
-  }
+  40%,
   46% {
-    rotate: 16deg;
-    animation-timing-function: cubic-bezier(0.61, 1, 0.88, 1); /* ease-out sine */
+    rotate: -80deg;
   }
-  52%,
-  58% {
-    rotate: 24deg;
-    animation-timing-function: cubic-bezier(0.12, 0, 0.39, 0); /* ease-in sine */
+  58%,
+  64% {
+    rotate: -95deg;
   }
-  75% {
-    rotate: 0deg;
-    animation-timing-function: cubic-bezier(0.61, 1, 0.88, 1); /* ease-out sine */
-  }
-  92%,
-  100% {
-    rotate: -24deg;
+  85% {
+    rotate: -50deg;
   }
 }
 
 @keyframes alien-sprinkler-body {
-  0%,
-  6% {
-    rotate: -3deg;
+  30% {
+    rotate: -2deg;
   }
-  52%,
-  58% {
+  62% {
     rotate: 3deg;
-  }
-  92%,
-  100% {
-    rotate: -3deg;
   }
 }
 
-@keyframes alien-knee-up {
-  from {
+@keyframes alien-double-bob {
+  25%,
+  75% {
+    translate: 0 -1.5px;
+  }
+  50% {
+    translate: 0 0;
+  }
+}
+
+@keyframes alien-knee-left {
+  25% {
     rotate: -28deg;
   }
-  to {
+  75% {
     rotate: 8deg;
   }
 }
 
-@keyframes alien-pump {
-  from {
-    rotate: 25deg;
+@keyframes alien-knee-right {
+  25% {
+    rotate: 8deg;
   }
-  to {
+  75% {
+    rotate: 28deg;
+  }
+}
+
+@keyframes alien-pump-left {
+  25% {
     rotate: -15deg;
+  }
+  75% {
+    rotate: 25deg;
   }
 }
 
 @keyframes alien-pump-right {
-  from {
+  25% {
     rotate: 15deg;
   }
-  to {
+  75% {
     rotate: -25deg;
+  }
+}
+
+@keyframes alien-sway {
+  30% {
+    rotate: -4deg;
+  }
+  70% {
+    rotate: 4deg;
+  }
+}
+
+@keyframes alien-hand-on-hip {
+  15%,
+  85% {
+    rotate: -35deg;
+  }
+}
+
+@keyframes alien-point {
+  20%,
+  38% {
+    rotate: -150deg;
+  }
+  62%,
+  80% {
+    rotate: 40deg;
+  }
+}
+
+@keyframes alien-twist {
+  25% {
+    rotate: 7deg;
+    translate: 0 1.5px;
+  }
+  50% {
+    rotate: 0deg;
+    translate: 0 0;
+  }
+  75% {
+    rotate: -7deg;
+    translate: 0 1.5px;
+  }
+}
+
+@keyframes alien-twist-arms {
+  25% {
+    rotate: -30deg;
+  }
+  75% {
+    rotate: 30deg;
+  }
+}
+
+@keyframes alien-twist-legs {
+  25% {
+    rotate: 12deg;
+  }
+  75% {
+    rotate: -12deg;
+  }
+}
+
+/* Squash on the way down, stretch on the way up (the dancer pivots on its
+   feet, so it stays on the stand). */
+@keyframes alien-hop {
+  10%,
+  60% {
+    scale: 1.06 0.92;
+    translate: 0 0;
+  }
+  30%,
+  80% {
+    scale: 0.96 1.05;
+    translate: 0 -5px;
+  }
+  50% {
+    scale: 1 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes alien-roof-left {
+  15%,
+  45%,
+  75% {
+    rotate: 150deg;
+  }
+  30%,
+  60% {
+    rotate: 168deg;
+  }
+}
+
+@keyframes alien-roof-right {
+  15%,
+  45%,
+  75% {
+    rotate: -150deg;
+  }
+  30%,
+  60% {
+    rotate: -168deg;
   }
 }
 
