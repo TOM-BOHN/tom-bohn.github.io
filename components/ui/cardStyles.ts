@@ -11,7 +11,7 @@ export const cardFrameClass = 'theme-card rounded-lg border border-border/60 bg-
 export const panelFrameClass = 'theme-card rounded-lg border bg-bg-secondary/70'
 
 /** A dashed placeholder frame around a group of minor items. */
-export const dashedFrameClass = 'theme-card rounded-lg border border-dashed border-border/80'
+export const dashedFrameClass = 'theme-card theme-dashed rounded-lg border border-dashed border-border/80'
 
 /** A rule between parts of a card (a footer, a caption, table rows). Add the border color. */
 export const dividerClass = 'theme-divider border-t'

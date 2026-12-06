@@ -54,6 +54,7 @@
   --color-link-muted: var(--link-muted);
   --color-link-title: var(--link-title);
   /* Orange status text (StatusBadge), readable at 12px. */
+  --color-status-accent: var(--status-accent);
   --color-status-orange: var(--status-orange);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
@@ -136,6 +137,7 @@
   --link-hover: var(--accent-orange-text);
   --link-muted: var(--text-secondary);
   --link-title: var(--text-primary);
+  --status-accent: var(--accent);
   --status-orange: var(--accent-orange-hover);
   /* Chart series (Release Notes charts). Validated with the dataviz palette
      checks: CVD-separated, inside each mode's lightness band. */
@@ -223,6 +225,9 @@
   --link-hover: #ffbc79; /* Tableau Light Peach */
   --link-muted: var(--accent-orange);
   --link-title: var(--accent-orange);
+  /* Xanga's accent is its orange, so the "done" badge takes the peach
+     to stay apart from the "in progress" one. */
+  --status-accent: var(--text-primary);
   --status-orange: var(--accent-orange);
   --chart-1: #e8730c;
   --chart-2: #3d9be9;

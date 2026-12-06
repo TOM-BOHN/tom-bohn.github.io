@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 
 const TONES = {
   /** Done, shipped, on this site. */
-  accent: 'border-accent/60 bg-accent/10 text-accent',
+  accent: 'border-status-accent/60 bg-status-accent/10 text-status-accent',
   /** In progress, active. */
   /* Text in the hover shade: the plain orange is too light to read at 12px on light backgrounds. */
   orange: 'border-accent-orange/60 bg-accent-orange/10 text-status-orange',

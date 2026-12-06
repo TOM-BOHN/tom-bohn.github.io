@@ -15,7 +15,10 @@
       theme-card     a card or panel frame: flat, square, navy fill, hairline
                      border (cardStyles.ts frames, CollapsiblePanel…;
                      .glass-card counts as one too). Bare <article> and
-                     <section> in the main column get the same box.
+                     <section> in the main column get the same box. A
+                     card inside a link lights up when the link is hovered.
+      theme-dashed   a dashed card frame keeps its dashes (dashedFrameClass)
+      theme-square   square corners on a control that isn't a card
     and, inside the main column only:
       theme-control  a small outlined control or chip: 1px hairline
       theme-divider  a rule between parts of a card: hairline top border
@@ -224,12 +227,12 @@ html[data-theme="xanga"] .page-box {
 }
 
 /* Site header and footer, and a detail page's title block: the navy well
-   with a navy rule, links never underlined. */
+   with a navy rule; header links never underlined. */
 html[data-theme="xanga"] :is(.site-header, .detail-header) {
   background-color: var(--bg-tertiary);
   border-bottom: 1px solid var(--border-navy);
 }
-html[data-theme="xanga"] :is(.site-header, .detail-header) a {
+html[data-theme="xanga"] .site-header a {
   text-decoration: none;
 }
 /* Header nav links (and the logo) in the link blue; the hover color is in
@@ -266,8 +269,18 @@ html[data-theme="xanga"] .xanga-main-content :is(article, section) {
   border: 1px solid var(--xanga-hairline);
   border-radius: 0;
 }
-html[data-theme="xanga"] a:is(.theme-card, .glass-card):hover {
+html[data-theme="xanga"] a:is(.theme-card, .glass-card):hover,
+html[data-theme="xanga"] a:hover > .theme-card {
   border-color: var(--border);
+}
+/* A dashed frame (a placeholder or "more to come" card) keeps its dashes. */
+html[data-theme="xanga"] .theme-dashed {
+  border-style: dashed;
+}
+/* Square corners on a control that isn't a card (the pressed button of a
+   group whose other buttons are cards). */
+html[data-theme="xanga"] .theme-square {
+  border-radius: 0;
 }
 /* Bare sections and articles get a little breathing room (cards keep their
    own padding). */
