@@ -1,11 +1,11 @@
 'use client'
 
-import { useEffect, useState, type AnimationEvent, type CSSProperties } from 'react'
-import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion'
+import type { CSSProperties } from 'react'
 import { INK, INK_STICKER, InkLine, InkShape, InkStroke, PALETTE, ellipsePath } from '@/components/illustration/ink'
 import { flockStyle, type FlyerProps } from './party'
 import { Eye, Limb, Mouth, StandCrew, type CrewMember } from './StandCrew'
 import { between, type Range } from './random'
+import { useFlyby } from './useFlyby'
 
 /* The Aliens party light, drawn in the site's ink style
    (components/illustration/ink.tsx): four characters dancing on the DJ
@@ -178,22 +178,12 @@ function SpaceAlienArt() {
  * from the upper left.
  */
 export function SpaceAlien(flyer: FlyerProps) {
-  const reducedMotion = usePrefersReducedMotion()
-  const [flight, setFlight] = useState<CSSProperties | null>(null)
-  const [visits, setVisits] = useState(0)
-
-  useEffect(() => {
-    if (reducedMotion) return
-    const wait = between(visits === 0 ? FIRST_VISIT_S : NEXT_VISIT_S)
-    const timer = setTimeout(() => setFlight(randomFlight()), wait * 1000)
-    return () => clearTimeout(timer)
-  }, [visits, reducedMotion])
-
-  const onAnimationEnd = (event: AnimationEvent) => {
-    if (event.animationName !== 'party-alien-drift') return
-    setFlight(null)
-    setVisits((n) => n + 1)
-  }
+  const { flight, onAnimationEnd, reducedMotion } = useFlyby({
+    first: FIRST_VISIT_S,
+    next: NEXT_VISIT_S,
+    animation: 'party-alien-drift',
+    launch: randomFlight,
+  })
 
   if (!reducedMotion && !flight) return null
   return (

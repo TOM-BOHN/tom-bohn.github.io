@@ -737,11 +737,45 @@ snow, Santa's sleigh dropping presents, Christmas trees flanking the text).
   Holiday friends has no sky art, so `PartyLights` skips lights with none. Parts of
   one paint share an `InkShape` and the tiniest parts are `InkFlat`, because each
   shape's textures redraw under the wobble while a character dances. New
-  paints: `wood`, `coal`. Measured on the static build at 6x CPU throttle,
-  1280px (rAF frames per second, about ±3 between runs): Space 56 → 48 with
-  the Aliens on; Winter 47 → 34 with Holiday friends, 33 with Aurora too. At 375px
-  none of them drop below 58. The Winter base sits lower than Space's
-  (header lights and moon).
+  paints: `wood`, `coal`.
+- **Winter, phase 4: Snow and Santa** (look in `app/winter.css`):
+  - **Snow** (`PartyLights.tsx`): three layers of soft flakes, small and
+    slow at the back to big and quick at the front. Each layer is one tile
+    of flakes repeated across the sky that falls exactly one tile per loop
+    (so it never jumps) inside a layer swaying side to side: transforms
+    only. Still under reduced motion.
+  - **Santa** (`Santa.tsx`): soon after the light comes on, then every
+    18–30s, Santa's sleigh crosses the sky left to right in 16s, pulled by
+    two reindeer (Rudolph's nose glows outside the drawing's wobble),
+    bobbing as it goes (its schedule is `useFlyby`, shared with the space
+    alien). Each pass drops 3–6 presents: each picks a free pile column
+    first, preferring the ones the DJ stand doesn't cover, and the
+    crossing being linear, leaves the sack just as the sleigh passes over
+    it. It waits unseen (its animation delay), fades in at the sack,
+    tumbles down and lands upright.
+  - **Presents pile up** along the bottom of the screen in columns one
+    present wide, at most two high, behind the page. On a laptop they fill
+    the side areas either side of the stand; on a phone the open stand
+    covers the whole width, so they land behind it (fold the stand to see
+    them). A full column gets no more, so the pile is capped and Santa
+    stops dropping once it fills. Sizes follow the window (`useViewport`);
+    heights are in `dvh`, so phone toolbars don't throw the drop off. The
+    pile goes when the light goes off. Under reduced motion, Santa is
+    parked in the sky (on screen at any width) over a small pile spread
+    along the bottom.
+- **Frame rate** (static build, 6x CPU throttle, rAF frames per second,
+  baseline taken after a first click on the stand; about ±3 between runs):
+
+  | 1280px | nothing on | one light | all lights |
+  |---|---|---|---|
+  | Space | 60 | Aliens 48 | 43 |
+  | Winter | 40 | Snow 40, Santa 39, Holiday friends 36 | 33 |
+
+  At 375px everything stays at 54 or above. Winter's lower base is the
+  header lights and the moon together (hiding either one brings it back to
+  55–58; the costs don't add up); drawing the bulb glows as HTML boxes and
+  moving the moon's sparkles to their own layer didn't help. Open question
+  for a profiling pass.
 - **CSS hook:** `data-season` on the centerpiece's stage (`.disco`), set in
   the same render as the art so placement measures the right size; season
   rules are scoped `.disco[data-season='winter'] …`. Later phases that dress

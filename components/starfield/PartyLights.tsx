@@ -4,6 +4,7 @@ import { useId, useState } from 'react'
 import type { ComponentType, CSSProperties } from 'react'
 import { INK, INK_STICKER, InkLine, InkShape, PALETTE, ellipsePath, svgUrl } from '@/components/illustration/ink'
 import { SpaceAlien } from './Aliens'
+import { Santa } from './Santa'
 import type { PartyLightId } from '@/lib/discoSeasonModel'
 import { flockStyle, type FlyerProps } from './party'
 import { between, pick, type Range } from './random'
@@ -118,6 +119,46 @@ function Aurora() {
   )
 }
 
+/**
+ * Snow: three layers of flakes, small and slow at the back to big and quick
+ * at the front. Each layer is one tile of flakes repeated across the sky,
+ * falling exactly one tile per loop (so it never jumps) and swaying on its
+ * own; only transforms move, so it costs next to nothing. `tile` and `size`
+ * in px, `fall` in s.
+ */
+const SNOW_LAYERS = [
+  { size: 2, tile: 170, flakes: 9, fall: 16, sway: 7, opacity: 0.55 },
+  { size: 3, tile: 250, flakes: 8, fall: 11, sway: 5, opacity: 0.75 },
+  { size: 5, tile: 360, flakes: 6, fall: 7.5, sway: 4, opacity: 0.9 },
+]
+/** Spreads a tile's flakes evenly but irregularly (the golden ratio), the same on every visit. */
+const GOLDEN = 0.618034
+
+/** A layer's tile of flakes, as soft white dots (background images). */
+const snowTile = ({ size, tile, flakes }: (typeof SNOW_LAYERS)[number]) =>
+  Array.from({ length: flakes }, (_, i) => {
+    const x = Math.round(((i * GOLDEN + 0.13) % 1) * tile)
+    const y = Math.round(((i + 0.5) / flakes) * tile)
+    return `radial-gradient(circle ${size}px at ${x}px ${y}px, #fff 45%, transparent)`
+  }).join(', ')
+
+/** Winter's snowfall (app/winter.css); still under reduced motion. */
+function Snow() {
+  return (
+    <div className="party-snow">
+      {SNOW_LAYERS.map((layer) => (
+        <span
+          key={layer.tile}
+          className="party-snow-layer"
+          style={{ '--snow-sway': `${layer.sway}s`, opacity: layer.opacity } as CSSProperties}
+        >
+          <i style={{ '--tile': `${layer.tile}px`, '--snow-fall': `${layer.fall}s`, backgroundImage: snowTile(layer) } as CSSProperties} />
+        </span>
+      ))}
+    </div>
+  )
+}
+
 /** Dance-floor pools of light: how many at once, their colors (hues) and how long each one lasts. */
 const POOLS = 5
 const POOL_HUES = [330, 190, 50, 280, 140, 20]
@@ -181,6 +222,8 @@ const EFFECTS: Record<PartyLightId, ComponentType | null> = {
   ship: () => <Flock Flyer={Spaceship} />,
   aliens: () => <Flock Flyer={SpaceAlien} />,
   aurora: Aurora,
+  snow: Snow,
+  santa: Santa,
   friends: null,
 }
 

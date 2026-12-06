@@ -8,3 +8,6 @@ export const between = ([min, max]: Range) => min + Math.random() * (max - min)
 
 /** A random item of `items`. */
 export const pick = <T,>(items: readonly T[]) => items[Math.floor(Math.random() * items.length)]
+
+/** `value`, kept within `range`. */
+export const clampTo = ([min, max]: Range, value: number) => Math.min(max, Math.max(min, value))

@@ -110,6 +110,124 @@
   }
 }
 
+/* Snow: each layer sways side to side; inside it, a tile of flakes
+   (PartyLights.tsx) repeated across a box one tile taller than the screen
+   falls exactly one tile per loop, so the loop never shows. */
+.party-snow {
+  position: absolute;
+  inset: 0;
+}
+
+.party-snow-layer {
+  position: absolute;
+  inset: 0 -12px;
+  animation: party-snow-sway var(--snow-sway) ease-in-out infinite alternate;
+}
+
+.party-snow-layer i {
+  position: absolute;
+  inset: calc(var(--tile) * -1) 0 0;
+  background-size: var(--tile) var(--tile);
+  animation: party-snow-fall var(--snow-fall) linear infinite;
+}
+
+@keyframes party-snow-fall {
+  to {
+    translate: 0 var(--tile);
+  }
+}
+
+@keyframes party-snow-sway {
+  from {
+    translate: -10px 0;
+  }
+  to {
+    translate: 10px 0;
+  }
+}
+
+/* Santa (components/starfield/Santa.tsx): the sleigh crosses the sky in a
+   straight, steady line (so a present's drop point follows from its time),
+   bobbing as it goes. --sleigh and --present are widths in px. Parked under
+   reduced motion. */
+.santa {
+  position: absolute;
+  inset: 0;
+  /* A pile row's height: boxes sit a little into the ones below. */
+  --present-step: calc(var(--present) * 0.92);
+}
+
+.santa-sleigh {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--sleigh);
+  animation: santa-fly var(--fly-s) linear both;
+}
+
+.santa-sleigh-art {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 6px 16px hsl(45 100% 75% / 0.3));
+  animation: santa-bob 1.7s ease-in-out infinite alternate;
+}
+
+/* Rudolph's nose glows (slowly: no flashing). */
+.santa-nose {
+  filter: drop-shadow(0 0 5px #ff4f4f);
+  animation: party-glow 1.8s ease-in-out infinite alternate;
+}
+
+/* A present: landed in its pile column (--column, --row), it falls there
+   from the sack (--from-x, --from-y), tumbling (--spin) and settling
+   upright, over --fall seconds. Fades in as it leaves the sack, so it waits
+   unseen until its moment (animation-delay). */
+.santa-present {
+  position: absolute;
+  left: calc(var(--column) * var(--present));
+  bottom: calc(var(--row) * var(--present-step));
+  width: var(--present);
+  animation: santa-present-fall var(--fall) cubic-bezier(0.45, 0, 0.9, 0.6) both;
+}
+
+.santa-present-art {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+@keyframes santa-fly {
+  from {
+    translate: var(--fly-from) var(--fly-y);
+  }
+  to {
+    translate: var(--fly-to) calc(var(--fly-y) - var(--fly-climb));
+  }
+}
+
+@keyframes santa-bob {
+  from {
+    transform: translateY(-4px) rotate(-1.5deg);
+  }
+  to {
+    transform: translateY(4px) rotate(1.5deg);
+  }
+}
+
+@keyframes santa-present-fall {
+  from {
+    opacity: 0;
+    rotate: var(--spin);
+    /* From centered on the sack to its place in the pile. */
+    translate: calc(var(--from-x) - var(--present) / 2 - var(--column) * var(--present))
+      calc(var(--from-y) - var(--present) / 2 - 100dvh + var(--row) * var(--present-step) + var(--present));
+  }
+  4% {
+    opacity: 1;
+  }
+}
+
 /* The DJ stand gets a cap of snow along its top edge: lumps of paper-white
    with an ink edge, the same look as the drawings. */
 .dj-stand[data-season='winter']::after {
@@ -158,8 +276,20 @@
   .holiday-lights,
   .holiday-lights[data-leaving],
   .holiday-bulb-light,
-  .party-aurora span {
+  .party-aurora span,
+  .party-snow-layer,
+  .party-snow-layer i,
+  .santa-sleigh,
+  .santa-sleigh-art,
+  .santa-nose,
+  .santa-present {
     animation: none;
+  }
+
+  /* Santa parked in the sky instead of flying past (Santa.tsx gives it no
+     flight), toward the right but all on screen. */
+  .santa-sleigh {
+    translate: min(64vw, 100vw - var(--sleigh) - 16px) 12vh;
   }
 
   .holiday-bulb-light {
