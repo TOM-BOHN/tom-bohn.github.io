@@ -119,7 +119,10 @@ Build (`npm run build`), serve `out/`, and check in the in-app browser:
      `starfield` value on each port, and confirm the effect is on (count
      `.dj-stand`, `.party-ship`, `.dj-alien`) before trusting a number;
    - unthrottled runs cap at 60fps and hide differences;
-   - a hidden Browser pane throttles timers, so never time it there.
+   - a hidden Browser pane throttles timers, so never time it there;
+   - the page settles lower after its first click (any button): take the
+     baseline after clicking a light on and off, not straight after load,
+     or every cost reads too high.
    Fix any regression, then report the numbers honestly in the PR body
    (correct earlier numbers there if they were wrong).
 4. Remove leftovers: debug styles, `.playwright-mcp/` output in the worktree.

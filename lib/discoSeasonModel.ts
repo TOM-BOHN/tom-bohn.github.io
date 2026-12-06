@@ -35,6 +35,8 @@ export const DISCO_SEASONS = [
     music: 'holiday music',
     lights: [
       { id: 'aurora', label: 'Aurora' },
+      { id: 'snow', label: 'Snow' },
+      { id: 'santa', label: 'Santa' },
       { id: 'friends', label: 'Holiday friends' },
     ],
   },
