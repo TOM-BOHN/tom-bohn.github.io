@@ -200,7 +200,8 @@
   --link-hover: var(--accent-orange-text);
   --chart-1: #e8730c;
   --chart-2: #3d9be9;
-  --glass-bg: rgba(17, 26, 46, 0.75);
+  /* Lighter than light mode's, so the star field shows through. */
+  --glass-bg: rgba(17, 26, 46, 0.65);
   --glass-border: rgba(95, 162, 206, 0.15);
   --glass-shadow: none;
   --glass-hover-border: var(--accent-orange);
