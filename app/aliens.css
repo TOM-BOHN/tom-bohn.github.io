@@ -7,8 +7,7 @@
   with moves that suit its body: the Noodle bends and kicks, the Cyclops
   flexes and bounces, the Blob waves all four arms and shimmies, the Horned
   one sways and waves. Every move starts and ends in the rest pose, so
-  Aliens.tsx can switch moves at the end of a loop without a jump; little
-  ink motion ticks show at a move's peaks. Space alien: now and then a sleepy
+  Aliens.tsx can switch moves at the end of a loop without a jump. Space alien: now and then a sleepy
   one floats across the sky (in the party-lights layer, behind the page),
   bobbing in its bubble. Nothing flashes; under reduced motion the crew
   stands still and the space alien stays parked.
@@ -45,18 +44,13 @@ html[data-disco] body:has(.dj-aliens) {
   transform-origin: 30px 80px;
 }
 
-/* Motion ticks only show at a move's peaks. */
-.dj-alien-ticks {
-  opacity: 0;
-}
-
 /* Dance moves only when motion is welcome: these rules are more specific
    than the reduced-motion reset at the bottom, so they live inside this
    query instead of being switched off there. */
 @media (prefers-reduced-motion: no-preference) {
   /* Every move part loops forever at the move's beat (--beat, Aliens.tsx),
      easing in and out between poses. */
-  .dj-alien :is(.dj-alien-dancer, .dj-alien-arm, .dj-alien-leg, .dj-alien-stalks, .dj-alien-ticks) {
+  .dj-alien :is(.dj-alien-dancer, .dj-alien-arm, .dj-alien-leg, .dj-alien-stalks) {
     animation-duration: var(--beat);
     animation-iteration-count: infinite;
     animation-timing-function: var(--glide);
@@ -163,14 +157,6 @@ html[data-disco] body:has(.dj-aliens) {
   }
   .dj-alien[data-move="horned-wave"] .dj-alien-arm-right {
     animation-name: alien-wave-up-right;
-  }
-
-  /* Ticks at the peaks: twice a loop for back-and-forth moves, once for a kick or a hop. */
-  .dj-alien .dj-alien-ticks {
-    animation-name: alien-ticks-twice;
-  }
-  .dj-alien:is([data-move="noodle-kick"], [data-move="cyclops-bounce"]) .dj-alien-ticks {
-    animation-name: alien-ticks-once;
   }
 }
 
@@ -458,30 +444,6 @@ html[data-disco] body:has(.dj-aliens) {
   40%,
   80% {
     rotate: -22deg;
-  }
-}
-
-@keyframes alien-ticks-twice {
-  10%,
-  40%,
-  60%,
-  90% {
-    opacity: 0;
-  }
-  25%,
-  75% {
-    opacity: 1;
-  }
-}
-
-@keyframes alien-ticks-once {
-  25%,
-  70% {
-    opacity: 0;
-  }
-  40%,
-  55% {
-    opacity: 1;
   }
 }
 

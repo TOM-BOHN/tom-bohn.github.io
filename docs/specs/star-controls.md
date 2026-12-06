@@ -435,15 +435,13 @@ screen (pinned, centered) and slides away when Disco ends. It holds:
      Each character runs a routine of its moves, about 4s each. Every move
      starts and ends in the rest pose, and `Aliens.tsx` switches moves at
      the end of a loop, restarting every part together, so a switch never
-     jumps. Little ink motion ticks show beside
-     moving parts at a move's peaks. The page's bottom padding grows to keep
+     jumps. The page's bottom padding grows to keep
      the crew clear of content. The payoff: now and then (first after
      6–14s, then every 25–55s) a sleepy blue space alien, with its pink
      brain showing under a glass skullcap, floats across the sky in a bubble
      helmet in a 24s pass, bobbing, blinking and looking around. Under
      reduced motion the crew stands still in the rest pose (the moves are
-     only defined for `prefers-reduced-motion: no-preference`; no ticks
-     show), and the space alien stays parked, down a diagonal from the upper
+     only defined for `prefers-reduced-motion: no-preference`), and the space alien stays parked, down a diagonal from the upper
      left. `components/starfield/Aliens.tsx`, `app/aliens.css`.
 
    Saucers and space aliens come in flocks sized to the screen
@@ -464,8 +462,11 @@ screen (pinned, centered) and slides away when Disco ends. It holds:
 7. **Fold:** a button beside the track picker slims the stand to one
    bar: what's playing ("Now playing", "Paused" or "Not playing", then
    title and artist; two lines on phones), the button (now "Unfold") and
-   Party's over, with the aliens still dancing
-   on its top edge. The player stays mounted but clipped out of sight and
+   Party's over, side by side on one line (centered together, with the
+   hint, when shown, on its own line below), with the aliens still dancing
+   on its top edge. Clicking anywhere on the folded bar's background (or
+   on what's playing) unfolds it, a mouse shortcut beside the Unfold
+   button; Party's over still ends the party. The player stays mounted but clipped out of sight and
    inert, so folding never stops the music. If autoplay was blocked, the
    hint says to unfold the stand and press play. This matters most on
    phones: the open stand is about 430px tall at 375 × 812, and the folded
@@ -649,7 +650,7 @@ illustrations will move to it, so its parts live in one module,
 - **Ink outlines:** thick, dark (`INK.color`), with uneven weight and a slight
   wobble. The wobble is one shared SVG filter (`INK_WOBBLE`: `feTurbulence`
   plus `feDisplacementMap`), applied once per drawing, not per part.
-  Silhouettes use `INK.outline`; mouths, lids and ticks use `INK.detail`.
+  Silhouettes use `INK.outline`; mouths and lids use `INK.detail`.
   On a dark background, a drawing uses `INK_STICKER` instead: the same
   wobble plus a thin paper-white rim, so the dark ink still reads (the stand
   crew, the saucer and the space alien all do). See-through glass (the
@@ -662,8 +663,9 @@ illustrations will move to it, so its parts live in one module,
 - **Cross-hatching:** a shared cross-hatch pattern (two line sets, 4 units apart) fills the shadow crescent.
 - **Paper/marker texture:** a shared grain pattern (sparse speckle and soft
   streaks) over every fill.
-- **Motion ticks:** three short ink strokes (`InkTicks`) beside a moving part,
-  shown only at a move's peaks.
+- **No motion lines:** the guide's little strokes beside moving parts were
+  tried and dropped (Dec 2026): flashing on and off at each move's peak, they
+  read as strobing and pulled the eye. The motion itself carries the dance.
 - **Characters, not recolors:** each figure has its own body, face and moves.
 
 Everything is inline SVG with no raster images. `<InkDefs />` is mounted

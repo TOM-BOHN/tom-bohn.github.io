@@ -4,8 +4,8 @@ import { useId, type ReactNode } from 'react'
  * The site's hand-drawn illustration style ("ink"), shared by every inline
  * SVG drawn in it (Disco mode's aliens first). In words: thick, slightly
  * wobbly ink outlines; cel shading (one flat shadow tone per color) with
- * cross-hatching in the shadow; a paper/marker grain across the fills; and
- * little motion ticks beside moving parts. Spec: docs/specs/star-controls.md,
+ * cross-hatching in the shadow; and a paper/marker grain across the fills.
+ * No motion lines: they read as strobing. Spec: docs/specs/star-controls.md,
  * "Illustration style".
  *
  * <InkDefs /> is mounted once for the whole site (app/layout.tsx): the
@@ -25,7 +25,7 @@ export const INK = {
   outline: 2.2,
   /** Small shapes and features: horns, fists, smiles, lids. */
   medium: 1.7,
-  /** Fine inner lines: eye rims, fingers, ticks. */
+  /** Fine inner lines: eye rims, fingers. */
   detail: 1.3,
 } as const
 
@@ -181,20 +181,4 @@ export function InkStroke({ d, color, width }: { d: string; color: string; width
 /** A plain ink line (a mouth, a lid, a knuckle). */
 export function InkLine({ d, width = INK.detail }: { d: string; width?: number }) {
   return <path d={d} fill="none" stroke={INK.color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" />
-}
-
-/**
- * Three little motion ticks beside a moving part, fanning out from (x, y)
- * to the left (side -1) or right (side 1). Hidden unless a move shows them
- * (className and CSS decide when).
- */
-export function InkTicks({ x, y, side, className }: { x: number; y: number; side: 1 | -1; className?: string }) {
-  const s = side
-  return (
-    <g className={className}>
-      <InkLine d={`M${x} ${y - 3} l${3 * s} -2`} />
-      <InkLine d={`M${x + s} ${y} l${3.5 * s} 0`} />
-      <InkLine d={`M${x} ${y + 3} l${3 * s} 2`} />
-    </g>
-  )
 }
