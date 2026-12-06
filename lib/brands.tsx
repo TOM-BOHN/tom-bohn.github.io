@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react'
+import { Stroke } from '@/components/ui/icons'
 import {
   FaAws,
   FaChartArea,
@@ -79,19 +80,10 @@ interface BrandConfig extends Brand {
   match: string[]
 }
 
-/** Shared frame for the site's own page icons: 24px stroke icons, like components/ui/icons. */
-function SitePageIcon({ className, d }: { className?: string; d: string }) {
-  return (
-    <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={d} />
-    </svg>
-  )
-}
-
 /** The blog: a page with the site's ⟩ prompt and a line of text. */
 function BlogPageIcon({ className }: { className?: string }) {
   return (
-    <SitePageIcon
+    <Stroke
       className={className}
       d="M6 3h8l5 5v12a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1zM14 3v5h5M8.5 12l2.5 2-2.5 2M13 16h3.5"
     />
@@ -101,17 +93,26 @@ function BlogPageIcon({ className }: { className?: string }) {
 /** Learning: a mortarboard with its tassel. */
 function LearningPageIcon({ className }: { className?: string }) {
   return (
-    <SitePageIcon className={className} d="M12 4L2 9l10 5 10-5-10-5zM6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5M22 9v6" />
+    <Stroke className={className} d="M12 4L2 9l10 5 10-5-10-5zM6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5M22 9v6" />
   )
 }
 
 /**
+ * The site's own tile, for its page icons and for a link with no brand logo
+ * (BrandAvatar's letter): a white tile with the site's blue, fixed in every
+ * theme like the other logos' tiles.
+ */
+// Fixed hex, not theme tokens: brand tiles look the same in every theme.
+const WHITE_TILE = '#f6f8fa'
+export const SITE_TILE = { color: '#1170aa', bgColor: WHITE_TILE } as const
+
+/**
  * Pages on this site, matched by exact link id (keyword matching would catch
- * any "blog" or "learning" link). Theme colors, so they read as the site's own.
+ * any "blog" or "learning" link).
  */
 const SITE_PAGE_BRANDS: Record<string, Brand> = {
-  blog: { IconComponent: BlogPageIcon, color: 'var(--on-accent)', bgColor: 'var(--accent)' },
-  'learning-page': { IconComponent: LearningPageIcon, color: 'var(--on-accent)', bgColor: 'var(--accent)' },
+  blog: { IconComponent: BlogPageIcon, ...SITE_TILE },
+  'learning-page': { IconComponent: LearningPageIcon, ...SITE_TILE },
 }
 
 function AccredibleIcon({ className }: { className?: string }) {
@@ -130,7 +131,7 @@ const BRANDS: BrandConfig[] = [
   { match: ['trailhead', 'salesforce'], IconComponent: FaSalesforce, color: '#00a1e0', bgColor: '#e6f5fc' },
 
   // AI & Writing (AI tools + writing/publishing)
-  { match: ['github'], IconComponent: FaGithub, color: '#181717', bgColor: '#f6f8fa' },
+  { match: ['github'], IconComponent: FaGithub, color: '#181717', bgColor: WHITE_TILE },
   { match: ['cursor'], IconComponent: SiCursor, color: '#ffffff', bgColor: '#111827' },
   { match: ['chatgpt', 'openai'], IconComponent: RiOpenaiFill, color: '#0d0d0d', bgColor: '#f4f4f4' },
   { match: ['claude-code'], IconComponent: SiClaudecode, color: '#ffffff', bgColor: '#d97757' },

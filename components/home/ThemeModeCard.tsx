@@ -2,10 +2,14 @@
 
 import { useState } from 'react'
 import { useTheme } from '@/components/ThemeProvider'
-import { THEME_OPTIONS, ThemeIcon } from '@/components/Header'
+import { ThemeIcon } from '@/components/ui/ThemeIcon'
+import { THEMES, THEME_LABEL, type Theme } from '@/lib/theme'
 import { IconHeading } from '@/components/ui/IconBadge'
 import { EXPLORE_CARD_CONTROL, EXPLORE_CARD_GRID } from './exploreCard'
 import { highlightHeaderControl } from './highlightHeaderControl'
+import { AccentCard } from '@/components/ui/AccentCard'
+import { SegmentedControl } from '@/components/ui/SegmentedControl'
+import { ShowMeButton } from './ShowMeButton'
 
 /** Pulses the header's theme toggle. */
 const highlightHeaderToggle = () => highlightHeaderControl('[data-theme-toggle]')
@@ -17,9 +21,17 @@ const highlightHeaderToggle = () => highlightHeaderControl('[data-theme-toggle]'
 export function ThemeModeCard() {
   const { theme, setTheme } = useTheme()
   const [hasPicked, setHasPicked] = useState(false)
+  // The first pick also pulses the header toggle, so visitors learn where it lives.
+  const pickTheme = (option: Theme) => {
+    setTheme(option)
+    if (!hasPicked) {
+      setHasPicked(true)
+      highlightHeaderToggle()
+    }
+  }
 
   return (
-    <div className="glass-card rounded-xl p-8 border-l-4 border-l-accent md:col-span-2">
+    <AccentCard tone="accent" wide>
       <div className={EXPLORE_CARD_GRID}>
         <div>
           <IconHeading
@@ -29,7 +41,7 @@ export function ThemeModeCard() {
               </span>
             }
           >
-            Try Xanga Mode
+            Try Xanga mode
           </IconHeading>
           <p className="text-text-secondary leading-relaxed mb-3">
             Xanga was a blogging community from 1999 that peaked in the mid-2000s, known for loud custom
@@ -39,55 +51,31 @@ export function ThemeModeCard() {
           </p>
           <p className="text-text-secondary text-sm leading-relaxed">
             Switch here, or anytime with the theme toggle in the top-right corner of the header.{' '}
-            <button
-              type="button"
-              onClick={highlightHeaderToggle}
-              className="text-link hover:text-link-hover font-semibold underline underline-offset-2"
-            >
-              Show me
-            </button>
+            <ShowMeButton onClick={highlightHeaderToggle} />
           </p>
         </div>
 
         <div className={EXPLORE_CARD_CONTROL}>
-          <span id="theme-mode-label" className="text-sm font-semibold text-text-secondary">
+          <span className="text-sm font-semibold text-text-secondary" aria-hidden="true">
             Pick a look
           </span>
-          {/* Same 12px corners as the site's buttons; the chosen look uses the primary CTA color. */}
-          <div
-            role="radiogroup"
-            aria-labelledby="theme-mode-label"
-            className="theme-mode-group inline-flex gap-1 rounded-xl border border-border/60 bg-bg-secondary/40 p-1"
-          >
-            {THEME_OPTIONS.map((option) => {
-              const isActive = theme === option.value
-              return (
-                <button
-                  key={option.value}
-                  type="button"
-                  role="radio"
-                  aria-checked={isActive}
-                  onClick={() => {
-                    setTheme(option.value)
-                    if (!hasPicked) {
-                      setHasPicked(true)
-                      highlightHeaderToggle()
-                    }
-                  }}
-                  className={`theme-mode-option inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-semibold transition-colors focus:outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                    isActive
-                      ? 'bg-btn-primary text-btn-primary-text shadow-sm'
-                      : 'text-text-secondary hover:bg-bg-secondary hover:text-text-primary'
-                  }`}
-                >
-                  <ThemeIcon theme={option.value} />
-                  {option.label}
-                </button>
-              )
-            })}
-          </div>
+          <SegmentedControl
+            variant="prominent"
+            ariaLabel="Pick a look"
+            options={THEMES.map((option) => ({
+              id: option,
+              label: (
+                <>
+                  <ThemeIcon theme={option} />
+                  {THEME_LABEL[option]}
+                </>
+              ),
+            }))}
+            value={theme}
+            onChange={pickTheme}
+          />
         </div>
       </div>
-    </div>
+    </AccentCard>
   )
 }

@@ -1,6 +1,7 @@
 'use client'
 
 import { useDeferredValue, useMemo, useState } from 'react'
+import { countKeywords } from '@/lib/collections'
 import { replaceUrlParam, useUrlParam } from '@/lib/useUrlParam'
 
 /**
@@ -39,6 +40,9 @@ export function useListFilter(keywords: readonly string[]) {
   return { query, setQuery, search, keyword, toggleKeyword, clear, active: Boolean(search || keyword) }
 }
 
+/** What useListFilter returns; ListFilter takes it whole. */
+export type ListFilterState = ReturnType<typeof useListFilter>
+
 /** True when every word of the search appears somewhere in the text. */
 export function matchesSearch(text: string, search: string) {
   if (!search) return true
@@ -52,9 +56,7 @@ export function matchesSearch(text: string, search: string) {
  */
 export function useKeywordCounts<T>(items: readonly T[], keywordsOf: (item: T) => readonly string[], minCount = 1) {
   return useMemo(() => {
-    const counts = new Map<string, number>()
-    for (const item of items) for (const keyword of new Set(keywordsOf(item))) counts.set(keyword, (counts.get(keyword) || 0) + 1)
-    return [...counts.entries()]
+    return [...countKeywords(items, keywordsOf).entries()]
       .filter(([, count]) => count >= minCount)
       .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     // keywordsOf is expected to be a stable accessor

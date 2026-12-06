@@ -9,6 +9,12 @@
 */
 
 .dj-stand {
+  /* Lights buttons and their label: TrackPicker's h-8, so every control on the stand is one height. */
+  --dj-control-h: 32px;
+  /* Ink style (components/illustration/ink.tsx): INK.color edges on a
+     paper-white rim, the same look as the drawings on the stand. */
+  --dj-ink: #1a1424;
+  --dj-rim: hsl(45 100% 98% / 0.32);
   /* Brushed-metal finish: fine grain (an SVG noise tile), vertical brushing,
      a lit top edge and a cool steel base. */
   --dj-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -23,21 +29,35 @@
   align-items: center;
   gap: 18px;
   padding: 18px 22px calc(14px + env(safe-area-inset-bottom));
-  border: 1px solid hsl(0 0% 100% / 0.14);
-  border-bottom: 0;
   border-radius: 16px 16px 0 0;
+  /* Ink style: flat cel shading (a lit plate with a hard-edged shadow band)
+     under the grain; the hand-drawn edge is StandFrame's SVG. */
   background:
     var(--dj-grain),
-    repeating-linear-gradient(90deg, hsl(0 0% 100% / 0.022) 0 1px, transparent 1px 3px),
-    linear-gradient(hsl(0 0% 100% / 0.09), transparent 30%),
-    linear-gradient(165deg, #273141, #121822 70%);
-  /* A soft shadow behind the stand, plus a lit bevel along its top edge. */
+    linear-gradient(170deg, #2b3546 0 58%, #1c232f 58%);
+  /* A soft shadow behind the stand. */
   box-shadow:
     0 -6px 18px hsl(0 0% 0% / 0.45),
-    0 -24px 70px hsl(0 0% 0% / 0.6),
-    inset 0 1px 0 hsl(0 0% 100% / 0.16),
-    inset 0 -30px 40px hsl(0 0% 0% / 0.25);
+    0 -24px 70px hsl(0 0% 0% / 0.6);
   animation: dj-rise 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+  /* A click on the background folds or unfolds it (DjStand.tsx). */
+  cursor: pointer;
+}
+
+/* The hand-drawn edge (StandFrame in DjStand.tsx): behind the controls,
+   inside the stand's own stacking context, running off the bottom of the
+   screen with the stand. */
+.dj-stand-frame {
+  position: absolute;
+  inset: 0 0 -24px;
+  z-index: -1;
+  width: 100%;
+  height: calc(100% + 24px);
+  overflow: visible;
+  pointer-events: none;
+  /* Its own layer, so the wobble filter runs once instead of every time the
+     records spin or the meter bounces beside it. */
+  will-change: transform;
 }
 
 /* Corner screws. */
@@ -46,7 +66,8 @@
   position: absolute;
   inset: 8px;
   pointer-events: none;
-  --screw: radial-gradient(circle, #aab4c2 0 1.5px, #3a4352 2px 3.5px, transparent 4px);
+  /* Flat steel heads with an ink ring and a slot. */
+  --screw: radial-gradient(circle, #c6cfdb 0 2.2px, var(--dj-ink) 2.4px 3.4px, transparent 3.6px);
   background:
     var(--screw) top left / 10px 10px no-repeat,
     var(--screw) top right / 10px 10px no-repeat;
@@ -94,9 +115,10 @@ html[data-disco] [data-back-to-top] {
   display: flex;
   gap: 8px;
   padding: 6px;
+  border: 2px solid var(--dj-ink);
   border-radius: 8px;
   background: #05070a;
-  box-shadow: inset 0 0 0 1px hsl(0 0% 100% / 0.08);
+  box-shadow: 0 0 0 1px var(--dj-rim);
 }
 
 .dj-screen > iframe {
@@ -117,10 +139,11 @@ html[data-disco] [data-back-to-top] {
   flex: 1;
   height: 100%;
   border-radius: 2px;
-  background: linear-gradient(to top, #3ddc84 0 55%, #f5c542 55% 80%, var(--accent-orange, #fc7d0b) 80%);
+  background: linear-gradient(to top, #3ddc84 0 55%, #f5c542 55% 80%, var(--accent-orange) 80%);
+  outline: 1px solid var(--dj-ink);
   transform-origin: bottom;
   scale: 1 0.12;
-  opacity: 0.85;
+  opacity: 0.9;
 }
 
 .dj-stand[data-playing] .dj-vu > span {
@@ -132,7 +155,7 @@ html[data-disco] [data-back-to-top] {
   margin: 0;
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--accent-orange, #fc7d0b);
+  color: var(--accent-orange);
 }
 
 .dj-hint:empty {
@@ -173,7 +196,7 @@ html[data-disco] [data-back-to-top] {
 }
 
 .dj-lights-label {
-  line-height: 28px;
+  line-height: var(--dj-control-h);
   font-family: var(--font-mono, ui-monospace, monospace);
   font-size: 0.65rem;
   font-weight: 700;
@@ -182,58 +205,65 @@ html[data-disco] [data-back-to-top] {
   color: hsl(0 0% 100% / 0.55);
 }
 
+.dj-control {
+  border: 1.5px solid var(--dj-ink);
+  border-radius: 7px;
+  /* Cel shading: a flat face with a hard-edged shadow band, under the grain. */
+  background:
+    var(--dj-grain),
+    linear-gradient(#354055 0 68%, #262e3d 68%);
+  box-shadow: 0 0 0 1px var(--dj-rim);
+  color: hsl(0 0% 100% / 0.9);
+}
+
+.dj-control:not(:disabled, [aria-disabled="true"]):hover {
+  box-shadow: 0 0 0 1px hsl(45 100% 98% / 0.6);
+}
+
 .dj-light-button {
   display: inline-flex;
   justify-content: center;
   white-space: nowrap;
   align-items: center;
   gap: 6px;
-  height: 28px;
+  height: var(--dj-control-h);
   padding: 0 8px;
-  border: 1px solid hsl(0 0% 100% / 0.14);
-  border-radius: 6px;
-  background: linear-gradient(hsl(0 0% 100% / 0.08), hsl(0 0% 0% / 0.25));
-  box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.08), 0 1px 2px hsl(0 0% 0% / 0.5);
   font-size: 0.75rem;
   font-weight: 600;
-  color: hsl(0 0% 100% / 0.85);
 }
 
 .dj-light-button[aria-disabled="true"] {
   cursor: default;
 }
 
-.dj-light-button:not([aria-disabled="true"]):hover {
-  border-color: hsl(0 0% 100% / 0.3);
-}
-
 .dj-light-led {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--dj-ink);
   border-radius: 50%;
   background: #3a1f12;
-  box-shadow: inset 0 0 0 1px hsl(0 0% 0% / 0.5);
 }
 
 .dj-light-button[aria-pressed="true"],
 .dj-light-button[data-on] {
-  border-color: hsl(28 98% 52% / 0.6);
+  box-shadow: 0 0 0 1px hsl(28 98% 52% / 0.75);
   color: #fff;
 }
 
 .dj-light-button[aria-pressed="true"] .dj-light-led,
 .dj-light-button[data-on] .dj-light-led {
-  background: var(--accent-orange, #fc7d0b);
-  box-shadow: 0 0 6px var(--accent-orange, #fc7d0b);
+  background: var(--accent-orange);
+  box-shadow: 0 0 6px var(--accent-orange);
 }
 
 /* Hide text: the page fades away, leaving the stars, nebula, party
    lights, ball, header and stand. StarfieldEffects also makes the hidden
-   parts inert. */
-[data-page-content],
-body footer,
-[data-back-to-top] {
-  transition: opacity 0.6s ease;
+   parts inert. Back to top fades with its own transition (BackToTop.tsx). */
+@media (prefers-reduced-motion: no-preference) {
+  [data-page-content],
+  body footer {
+    transition: opacity 0.6s ease;
+  }
 }
 
 html[data-text-hidden] [data-page-content],
@@ -259,6 +289,103 @@ html[data-text-hidden] [data-back-to-top] {
 
   .dj-screen {
     padding: 4px;
+  }
+}
+
+/* Top row of the mixer: the track picker (or, folded, what's playing) and
+   the Fold button. */
+.dj-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dj-picker {
+  flex: 1;
+  min-width: 0;
+}
+
+.dj-now {
+  display: none;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 0.8rem;
+  color: hsl(0 0% 100% / 0.85);
+}
+
+.dj-now-label {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  /* A lighter orange: AA on the stand's lit top edge too. */
+  color: hsl(28 100% 64%);
+}
+
+/* Folded stand: one bar with what's playing, the Unfold button and Party's
+   over; the aliens still dance on its top edge. The mixer's box dissolves
+   (display: contents) so its top row and Party's over share one grid row
+   and line up, with the play hint, when shown, in its own row underneath.
+   Clicking the bar's background unfolds it (DjStand.tsx). The player stays mounted,
+   so folding never stops the music, but clipped out of sight (and inert,
+   DjStand.tsx); a CSS clip rather than toggling sr-only keeps the look
+   here. */
+.dj-stand[data-slim] {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 10px;
+  padding: 8px 14px calc(8px + env(safe-area-inset-bottom));
+}
+
+.dj-stand[data-slim] .dj-mixer {
+  display: contents;
+}
+
+.dj-stand[data-slim] .dj-top {
+  grid-area: 1 / 1;
+}
+
+.dj-stand[data-slim] .dj-side {
+  grid-area: 1 / 2;
+}
+
+.dj-stand[data-slim] .dj-hint {
+  grid-area: 2 / 1 / 3 / -1;
+}
+
+.dj-stand[data-slim] :is(.dj-deck, .dj-picker, .dj-lights) {
+  display: none;
+}
+
+.dj-stand[data-slim] .dj-now {
+  display: block;
+}
+
+.dj-stand[data-slim] .dj-screen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.dj-stand[data-slim] .dj-side {
+  align-self: center;
+}
+
+/* Phones: the title gets two lines, beside the two buttons. */
+@media (max-width: 639px) {
+  .dj-stand[data-slim] .dj-now {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    line-height: 1.25;
   }
 }
 
@@ -300,11 +427,7 @@ html[data-text-hidden] [data-back-to-top] {
   .dj-stand[data-leaving],
   .dj-stand[data-playing] .dj-spin,
   .dj-stand[data-playing] .dj-vu > span,
-  .dj-hint:empty {
-  display: none;
-}
-
-.dj-hint[data-show] {
+  .dj-hint[data-show] {
     animation: none;
   }
 

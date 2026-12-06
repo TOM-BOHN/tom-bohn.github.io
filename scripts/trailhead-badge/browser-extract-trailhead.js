@@ -27,16 +27,7 @@
   const extractMetadata = () => {
     console.log('Starting metadata extraction...\n');
     
-    // Wait a bit for dynamic content to load
     const pageText = document.body.innerText || document.body.textContent || '';
-    const fullHTML = document.body.innerHTML || '';
-    
-    console.log('Page text length:', pageText.length);
-    console.log('Full HTML length:', fullHTML.length);
-    
-    // Debug: Show all text that might contain relevant info
-    const debugText = pageText.substring(0, 5000);
-    console.log('First 5000 chars of page text:', debugText);
     
     // Look for Trailhead rank (Ranger status) - try multiple patterns
     const rangerPatterns = [

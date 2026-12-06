@@ -5,11 +5,19 @@ import { createContext, useContext } from 'react'
 export type SidebarSide = 'left' | 'right' | 'hide'
 export type VisibleSidebarSide = 'left' | 'right'
 
+/** The other side: where the swap button moves the sidebar, and where the chevrons point to bring it back. */
+export const oppositeSide = (side: VisibleSidebarSide): VisibleSidebarSide => (side === 'left' ? 'right' : 'left')
+
+/** The sidebar state as a data attribute value (`data-sidebar`, `data-xanga-sidebar`), read by app/xanga.css. */
+export const sidebarState = (collapsed: boolean) => (collapsed ? 'collapsed' : 'expanded')
+
 type XangaLayoutContextValue = {
   sidebarSide: SidebarSide
   setSidebarSide: (side: SidebarSide) => void
-  /** The side the sidebar was on before it was last hidden (defaults to 'right'). */
-  lastVisibleSide: VisibleSidebarSide
+  /** The sidebar is hidden (sidebarSide is 'hide'). */
+  collapsed: boolean
+  /** The side the sidebar sits on, or sat on before it was hidden (defaults to 'right'). */
+  side: VisibleSidebarSide
   /** Brings the sidebar back on whichever side it was on before it was hidden. */
   restoreSidebar: () => void
 }
@@ -30,17 +38,6 @@ export function XangaLayoutProvider({
   )
 }
 
-export function useXangaLayout() {
-  const ctx = useContext(XangaLayoutContext)
-  if (!ctx) {
-    throw new Error('useXangaLayout must be used within XangaLayoutProvider')
-  }
-  return ctx
-}
-
-
-
 export function useXangaLayoutOptional() {
   return useContext(XangaLayoutContext)
 }
-

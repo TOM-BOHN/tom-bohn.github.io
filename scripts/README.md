@@ -1,35 +1,58 @@
-# Scripts Directory
+# Scripts
 
-Build and data scripts for content sync and badge/credential processing.
+Build and data scripts, run from the repo root. This is the one list of them; other docs link here.
 
-## Structure
+## npm scripts
 
-| Folder | Purpose |
-|--------|---------|
-| `blog/` | Medium → `content/blog/` + `public/images/blog/` + homepage featured articles (`npm run sync:medium`) |
-| `projects/` | Archive images/screenshots for `content/projects/*.md` into `public/images/projects/` (`npm run projects:archive`); private full-text backups of cited sources into git-ignored `archive/sources/` plus Internet Archive snapshots (`npm run projects:sources`) |
-| `releases/` | Git history → `data/releases.json` for the Release Notes timeline: PRs grouped into initiatives and releases, scored for investment and visitor impact, with overrides from `content/releases/releases.yml` (`npm run releases`; see `scripts/releases/README.md`) |
-| `refactor/` | Refactoring safety net: snapshot a ref's markup and screenshots of every route, then check the working tree against it (`npm run refactor:baseline`, `npm run refactor:check`; see `scripts/refactor/README.md`) |
-| `starfield/` | `data/starfield.json` → `app/starfield-layers.css`: seeded random stars for the dark theme, one rule each with its own twinkle cycle (`npm run stars`, `--check` to verify it's current) |
-| `icons/` | Favicon / PWA PNG generation (`npm run generate:icons`) |
-| `og-image/` | Open Graph image generation (`npm run generate:og-image`) |
-| `credly-badge/` | Credly badge extract / process / organize (`npm run badges:credly`) |
-| `accredible-badge/` | Accredible (credential.net) pipeline (`npm run badges:accredible`) |
-| `trailhead-badge/` | Trailhead metadata pipeline (`npm run badges:trailhead`) |
-| `_shared/` | Shared helpers: `fs-json.js`, `cli.js`, `sh.js` (commands, git), `download-image.js` (badges); `static-export.js` (build a commit in a temp worktree, cached), `static-server.js`, `capture.js` (Playwright screenshots in each theme) and `pixel-diff.js`, used by `releases:shots` and `refactor:*` |
+| Script | Folder | Purpose |
+|--------|--------|---------|
+| `npm run sync:medium` | `blog/` | Medium → `content/blog/` + `public/images/blog/` + homepage featured articles (see `blog/README.md`) |
+| `npm run projects:archive` | `projects/` | Capture images and screenshots for `content/projects/*.md` into `public/images/projects/<slug>/` |
+| `npm run projects:sources` | `projects/` | Private full-text backups of cited third-party sources into git-ignored `archive/sources/` plus Internet Archive snapshots (own repos are skipped) |
+| `npm run projects:ds` | `projects/` | Capture the public MsDS repos (notebooks, charts, reports) and publish Data Science page figures |
+| `npm run projects:heroes` | `projects/` | Title-card hero images for project pages |
+| `npm run projects:check` | `projects/` | Quality gate for project pages; CI runs it on PRs that touch them |
+| `npm run releases` | `releases/` | Git history → `data/releases.json` for the Release Notes page, with overrides from `content/releases/releases.yml` (see `releases/README.md`) |
+| `npm run releases:shots` | `releases/` | Build each release in a temporary worktree and capture before/after screenshots |
+| `npm run refactor:baseline` / `refactor:check` | `refactor/` | Refactoring safety net: snapshot a ref's markup and screenshots of every route, then compare the working tree (see `refactor/README.md`) |
+| `npm run stars` | `starfield/` | `data/starfield.json` → `app/starfield-layers.css` and `components/starfield/starCount.ts` (`--check` runs before every build) |
+| `npm run generate:icons` | `icons/` | Favicon / PWA PNGs from `public/icons/icon.svg` |
+| `npm run generate:og-image` | `og-image/` | Open Graph image |
+| `npm run badges:credly` | `credly-badge/` | Credly badge process step |
+| `npm run badges:accredible` | `accredible-badge/` | Accredible (credential.net) process step |
+| `npm run badges:trailhead` | `trailhead-badge/` | Trailhead metadata process step |
 
-Each badge platform folder should include `README.md`, `INSTRUCTIONS.md`, and the platform scripts.
+Not run through npm: `ci/` holds the promotion workflow's tracking-issue script and issue/PR body templates (`.github/workflows/promote-sandbox-to-main.yml`).
 
-## Shared helpers
+## Shared helpers (`_shared/`)
+
+| File | What it gives you |
+|------|-------------------|
+| `fs-json.js` | `fromRoot`, `readJson`, `readYaml`, `writeJson` |
+| `cli.js` | `argv`, `flag`, `option` |
+| `sh.js` | `sh` (run a command), `git` |
+| `archive.js` | `sha256`, `today`, `mainCheckoutRoot` (capture scripts) |
+| `download-image.js` | `downloadImage`, `fetchImage`, `mediaType`, `IMAGE_EXT_BY_TYPE`, `sanitizeFilename` |
+| `badges.js` | Badge pipelines: provider files, category rule tables, `learning.json` updates |
+| `static-export.js`, `static-server.js`, `capture.js`, `pixel-diff.js` | Build a commit in a temp worktree (cached), serve it, screenshot it in each theme, diff pixels; used by `releases:shots` and `refactor:*` |
 
 ```js
 const { fromRoot, readJson, writeJson } = require('../_shared/fs-json')
 const { downloadImage, sanitizeFilename } = require('../_shared/download-image')
+const { badgeFiles, categorize, readLearning, writeLearning } = require('../_shared/badges')
 ```
 
 Prefer `fromRoot(...)` over mixing `process.cwd()` and `__dirname` so scripts behave the same no matter which directory you launch them from (always prefer running from the repo root).
 
-## Adding a Platform
+Project-page scripts also share `projects/_pages.js` (`pageSlugs`, `readPages`, `loadThemes`, `asDate`, `period`, a port of `formatPeriod` that `projects:check` keeps in parity).
+
+## Badge pipelines
+
+Each badge pipeline is extract (a DevTools snippet, self-contained, so it can't import shared code) → process (`npm run badges:*`, writes `data/badges/<platform>/cached.json`) → organize (run by hand; writes into `data/learning/learning.json`, which is now curated by hand, so review its diff before keeping it). Provider differences live in each script's config tables (`CATEGORY_RULES`, `GROUPS`); shared steps live in `_shared/badges.js`.
+
+Each badge platform folder should include `README.md`, `INSTRUCTIONS.md`, and the platform scripts.
+
+## Adding a badge platform
 
 ```
 scripts/

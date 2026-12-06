@@ -1,0 +1,184 @@
+import { useId, type ReactNode } from 'react'
+
+/*
+ * The site's hand-drawn illustration style ("ink"), shared by every inline
+ * SVG drawn in it (Disco mode's aliens first). In words: thick, slightly
+ * wobbly ink outlines; cel shading (one flat shadow tone per color) with
+ * cross-hatching in the shadow; and a paper/marker grain across the fills.
+ * No motion lines: they read as strobing. Spec: docs/specs/star-controls.md,
+ * "Illustration style".
+ *
+ * <InkDefs /> is mounted once for the whole site (app/layout.tsx): the
+ * filters and patterns are referenced by id from each drawing, never
+ * redefined.
+ */
+
+/**
+ * Ink colors and line weights. Weights are in the drawing's own user units,
+ * so give a drawing a viewBox close to its display size.
+ */
+export const INK = {
+  color: '#1a1424',
+  /** Inside an open mouth. */
+  cavity: '#3a1020',
+  /** Silhouettes. */
+  outline: 2.2,
+  /** Small shapes and features: horns, fists, smiles, lids. */
+  medium: 1.7,
+  /** Fine inner lines: eye rims, fingers. */
+  detail: 1.3,
+} as const
+
+/** A cel-shaded color: the flat base and its one shadow tone. */
+export interface Paint {
+  base: string
+  shade: string
+}
+
+/** The illustration palette: bright marker colors, each with its shadow tone. */
+export const PALETTE = {
+  lime: { base: '#a8e03a', shade: '#6b9e1c' },
+  sky: { base: '#8fd3f4', shade: '#4f9fcc' },
+  orange: { base: '#ff8a24', shade: '#cf5f0c' },
+  magenta: { base: '#d93ba6', shade: '#99237a' },
+  blue: { base: '#4b8df0', shade: '#2c5fb8' },
+  peach: { base: '#ffb48a', shade: '#e08a5f' },
+  pink: { base: '#ffa6c1', shade: '#e2728f' },
+  steel: { base: '#c6cfdb', shade: '#7f8b9d' },
+  bone: { base: '#f4ecdc', shade: '#cdbf9f' },
+  white: { base: '#fffdf7', shade: '#ddd6c6' },
+} as const satisfies Record<string, Paint>
+
+/** The shared filter and pattern ids (in <InkDefs />), for drawings that fill with the hatch or grain directly. */
+export const INK_IDS = {
+  wobble: 'ink-wobble',
+  sticker: 'ink-sticker',
+  grain: 'ink-grain',
+  paper: 'ink-paper',
+  /** The grain in pale speckles, for dark fills (vinyl, gunmetal) where dark speckles vanish. */
+  grainLight: 'ink-grain-light',
+  paperLight: 'ink-paper-light',
+  hatch: 'ink-hatch',
+} as const
+const IDS = INK_IDS
+
+/** An SVG paint or filter reference to an element id. */
+export const svgUrl = (id: string) => `url(#${id})`
+const url = svgUrl
+
+/** The hand-drawn wobble: apply to a whole drawing (one group), not to each part. */
+export const INK_WOBBLE = url(IDS.wobble)
+
+/**
+ * The wobble plus a thin paper-white rim around the whole drawing, like a
+ * sticker: for drawings on a dark background, where the dark ink outline
+ * would vanish. Same single filter pass per drawing.
+ */
+export const INK_STICKER = url(IDS.sticker)
+
+/**
+ * The shared filters and patterns, in a zero-size SVG (not display: none,
+ * which some browsers treat as "no defs"). Mounted once, site-wide, by
+ * app/layout.tsx; they cost nothing until a drawing references them. The
+ * wobble's region is 10% of the drawing's box on each side: enough for
+ * drawings 40 units and up (it displaces about a unit, plus half a stroke).
+ */
+export function InkDefs() {
+  return (
+    <svg aria-hidden="true" focusable="false" width="0" height="0" style={{ position: 'absolute', overflow: 'hidden' }}>
+      <defs>
+        <filter id={IDS.wobble} x="-10%" y="-10%" width="120%" height="120%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="1" seed="4" result="noise" />
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.8" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+        <filter id={IDS.sticker} x="-12%" y="-12%" width="124%" height="124%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="1" seed="4" result="noise" />
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.8" xChannelSelector="R" yChannelSelector="G" result="drawn" />
+          <feMorphology in="drawn" operator="dilate" radius="1.2" result="grown" />
+          <feFlood floodColor={PALETTE.white.base} floodOpacity="0.85" />
+          <feComposite in2="grown" operator="in" result="rim" />
+          <feMerge>
+            <feMergeNode in="rim" />
+            <feMergeNode in="drawn" />
+          </feMerge>
+        </filter>
+        {/* Sparse dark speckles and soft streaks, like marker on paper. */}
+        <filter id={IDS.grain} x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.5 0.25" numOctaves="2" seed="11" stitchTiles="stitch" />
+          <feColorMatrix values="0 0 0 0 0.1  0 0 0 0 0.08  0 0 0 0 0.14  1.3 0 0 0 -0.62" />
+        </filter>
+        <pattern id={IDS.paper} width="40" height="40" patternUnits="userSpaceOnUse">
+          <rect width="40" height="40" filter={url(IDS.grain)} />
+        </pattern>
+        <filter id={IDS.grainLight} x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.5 0.25" numOctaves="2" seed="11" stitchTiles="stitch" />
+          <feColorMatrix values="0 0 0 0 1  0 0 0 0 0.98  0 0 0 0 0.94  1 0 0 0 -0.55" />
+        </filter>
+        <pattern id={IDS.paperLight} width="40" height="40" patternUnits="userSpaceOnUse">
+          <rect width="40" height="40" filter={url(IDS.grainLight)} />
+        </pattern>
+        {/* Cross-hatching: two sets of lines, 4 units apart. */}
+        <pattern id={IDS.hatch} width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+          <path d="M0.5 0 V4 M0 3.5 H4" stroke={INK.color} strokeWidth="1" strokeOpacity="0.6" />
+        </pattern>
+      </defs>
+    </svg>
+  )
+}
+
+/** A closed ellipse as a path, for InkShape. */
+export const ellipsePath = (cx: number, cy: number, rx: number, ry: number) =>
+  `M${cx - rx} ${cy} a${rx} ${ry} 0 1 0 ${2 * rx} 0 a${rx} ${ry} 0 1 0 ${-2 * rx} 0 Z`
+
+/**
+ * A filled shape in the style: the shadow tone underneath with hatching,
+ * the base color offset toward the light (up and left) so a crescent of
+ * hatched shadow shows on the far side, any detail inside, the paper grain
+ * on top, and an ink outline.
+ */
+export function InkShape({
+  d,
+  paint,
+  light = [-3, -3],
+  weight = INK.outline,
+  children,
+}: {
+  d: string
+  paint: Paint
+  /** How far the lit part sits from the shape (sets the shadow crescent's width). */
+  light?: readonly [number, number]
+  weight?: number
+  children?: ReactNode
+}) {
+  const clip = useId()
+  return (
+    <>
+      <clipPath id={clip}>
+        <path d={d} />
+      </clipPath>
+      <path d={d} fill={paint.shade} />
+      <g clipPath={url(clip)}>
+        <path d={d} fill={url(IDS.hatch)} />
+        <path d={d} fill={paint.base} transform={`translate(${light[0]} ${light[1]})`} />
+        {children}
+        <path d={d} fill={url(IDS.paper)} />
+      </g>
+      <path d={d} fill="none" stroke={INK.color} strokeWidth={weight} strokeLinejoin="round" />
+    </>
+  )
+}
+
+/** A colored stroke (an arm, a stalk) with an ink edge on both sides. */
+export function InkStroke({ d, color, width }: { d: string; color: string; width: number }) {
+  return (
+    <>
+      <path d={d} fill="none" stroke={INK.color} strokeWidth={width + 2 * INK.detail} strokeLinecap="round" strokeLinejoin="round" />
+      <path d={d} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" />
+    </>
+  )
+}
+
+/** A plain ink line (a mouth, a lid, a knuckle). */
+export function InkLine({ d, width = INK.detail }: { d: string; width?: number }) {
+  return <path d={d} fill="none" stroke={INK.color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" />
+}

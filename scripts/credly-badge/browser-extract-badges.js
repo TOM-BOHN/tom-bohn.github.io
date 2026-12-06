@@ -7,7 +7,7 @@
  * 3. Copy and paste this entire script
  * 4. Press Enter
  * 5. Copy the JSON output
- * 6. Paste into data/badges/credly/raw.json or run the process script
+ * 6. Paste into data/badges/credly/raw.json, then run: npm run badges:credly
  */
 
 (function() {
@@ -134,7 +134,7 @@
   console.log('\nNext steps:');
   console.log('1. Copy the JSON above');
   console.log('2. Paste into data/badges/credly/raw.json');
-  console.log('3. Run: node scripts/fetch-credly-badges.js');
+  console.log('3. Run: npm run badges:credly');
   
   return uniqueBadges;
 })();

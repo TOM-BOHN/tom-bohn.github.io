@@ -6,6 +6,7 @@ import { RangeSlider } from '@/components/ui/RangeSlider'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { SparklesIcon } from '@/components/ui/icons'
 import {
+  DISCO_THRESHOLD,
   STAR_PRESETS,
   STAR_SETTINGS,
   formatStarSetting,
@@ -31,6 +32,9 @@ const MESSAGES = {
 } as const
 
 const PRESET_OPTIONS = STAR_PRESETS.map(({ id, label }) => ({ id, label }))
+
+/** Under the sliders: what pushing them all the way up does, so the music never comes as a surprise. */
+const DISCO_NOTE = `Turn the sliders up, past about ${Math.round(DISCO_THRESHOLD * 100)}% on average, and the stars throw a party: a mirror ball drops in, and a DJ stand starts playing music.`
 
 /**
  * ✨ header button (dark theme only) opening the star presets (Default /
@@ -102,6 +106,7 @@ export function StarControls() {
                 onChange={(value) => change(setting.id, value)}
               />
             ))}
+            <p className="text-xs text-text-secondary">{DISCO_NOTE}</p>
           </div>
         )}
       </HeaderPopover>

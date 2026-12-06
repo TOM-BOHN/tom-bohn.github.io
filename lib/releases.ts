@@ -1,8 +1,6 @@
-import path from 'path'
-import { readJsonFile } from './json'
+import { repoPath } from '@/lib/content'
+import { readJsonFile } from '@/lib/json'
 import type { ReleasesData } from './releaseModel'
-
-export * from './releaseModel'
 
 /** Build-time loader for data/releases.json (written by `npm run releases`). */
 const EMPTY: ReleasesData = {
@@ -14,5 +12,5 @@ const EMPTY: ReleasesData = {
 }
 
 export function getReleasesData(): ReleasesData {
-  return readJsonFile(path.join(process.cwd(), 'data', 'releases.json'), EMPTY)
+  return readJsonFile(repoPath('data/releases.json'), EMPTY)
 }

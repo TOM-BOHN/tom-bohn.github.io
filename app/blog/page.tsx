@@ -2,7 +2,8 @@ import type { Metadata } from 'next'
 import { getBlogPosts } from '@/lib/blog'
 import { PageShell } from '@/components/PageShell'
 import { PageHeader } from '@/components/PageHeader'
-import { BlogIndex, type BlogCard } from '@/components/blog/BlogIndex'
+import { BlogIndex } from '@/components/blog/BlogIndex'
+import { toBlogCard } from '@/lib/blogModel'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { secondaryButtonClass } from '@/components/ui/buttonStyles'
 import { FaRss } from 'react-icons/fa'
@@ -15,23 +16,9 @@ export const metadata: Metadata = pageMetadata({
     'Long-form writing by Thomas Bohn on data products, data governance, technical writing, and engineering leadership.',
 })
 
-export default async function Blog() {
-  const posts = await getBlogPosts()
-
+export default function Blog() {
   // Only ship what the cards need to the client (not the rendered HTML).
-  const cards: BlogCard[] = posts.map((post) => ({
-    slug: post.slug,
-    title: post.title,
-    subtitle: post.subtitle,
-    date: post.date,
-    excerpt: post.excerpt,
-    mediumUrl: post.mediumUrl,
-    heroImage: post.heroImage,
-    heroAlt: post.heroAlt,
-    tags: post.tags,
-    fullReadingTimeMinutes: post.fullReadingTimeMinutes,
-    readingTimeMinutes: post.readingTimeMinutes,
-  }))
+  const cards = getBlogPosts().map(toBlogCard)
 
   return (
     <PageShell>

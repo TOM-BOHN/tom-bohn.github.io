@@ -1,15 +1,18 @@
 'use client'
 
 import { useState } from 'react'
-import type { ReleaseScreenshot } from '@/lib/releaseModel'
+import { THUMB_SIZE, type ReleaseScreenshot } from '@/lib/releaseModel'
 import { plural } from '@/lib/format'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { CardSection } from './CardSection'
+import { eyebrowClass } from '@/components/ui/textStyles'
 
 const percent = (share: number) => `${Math.max(1, Math.round(share * 100))}%`
 
-const FRAME = 'aspect-[8/5] w-full rounded-md border border-border'
-const CAPTION = 'mt-1 font-mono text-[0.65rem] uppercase tracking-widest text-text-secondary'
+const FRAME = 'w-full rounded-md border border-border'
+/** Both frames keep the thumbnails' shape, so a missing Before lines up with its After. */
+const FRAME_STYLE = { aspectRatio: `${THUMB_SIZE.width} / ${THUMB_SIZE.height}` }
+const CAPTION = `mt-1 ${eyebrowClass} text-text-secondary`
 
 function Shot({ src, label, caption }: { src: string | null; label: string; caption: string }) {
   return (
@@ -19,14 +22,15 @@ function Shot({ src, label, caption }: { src: string | null; label: string; capt
         <img
           src={src}
           alt={`${label}, ${caption.toLowerCase()} this release`}
-          width={640}
-          height={400}
+          width={THUMB_SIZE.width}
+          height={THUMB_SIZE.height}
           loading="lazy"
           decoding="async"
           className={`${FRAME} bg-bg-primary object-cover object-top`}
+          style={FRAME_STYLE}
         />
       ) : (
-        <div className={`${FRAME} flex items-center justify-center border-dashed text-xs text-text-secondary`}>
+        <div className={`${FRAME} flex items-center justify-center border-dashed text-xs text-text-secondary`} style={FRAME_STYLE}>
           Didn&apos;t exist yet
         </div>
       )}
@@ -63,7 +67,7 @@ export function BeforeAfter({ shots }: { shots: ReleaseScreenshot[] }) {
   }))
   return (
     <CardSection title={`Before & after (${plural(shots.length, 'page')}${added ? `, ${added} new` : ''})`}>
-      <div className="rounded-md border border-border bg-bg-primary/40 p-2.5">
+      <div className="rounded-md border border-border bg-surface p-2.5">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <p className="text-xs text-text-secondary">
             <span className="font-semibold text-text-primary">{shot.label}</span>:{' '}

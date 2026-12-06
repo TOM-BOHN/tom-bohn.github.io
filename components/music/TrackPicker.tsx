@@ -1,6 +1,7 @@
 'use client'
 
 import { FaShuffle } from 'react-icons/fa6'
+import { focusRingClass } from '@/components/ui/buttonStyles'
 import type { MusicTrack } from '@/lib/playlists'
 
 interface TrackPickerProps {
@@ -9,10 +10,13 @@ interface TrackPickerProps {
   index: number | null
   onSelect: (index: number) => void
   onShuffle: () => void
-  /** Each place styles the controls its own way. */
+  /** Each place gives the controls its own look (border, colors, padding); size and focus ring are built in. */
   selectClassName: string
   buttonClassName: string
 }
+
+/** Every control is 32px tall (the shuffle button square), with the shared focus ring. */
+const CONTROL_CLASS = `h-8 ${focusRingClass}`
 
 /** Track dropdown plus a shuffle button, shared by Vibe Tunes and the DJ stand. */
 export function TrackPicker({ tracks, index, onSelect, onShuffle, selectClassName, buttonClassName }: TrackPickerProps) {
@@ -23,7 +27,7 @@ export function TrackPicker({ tracks, index, onSelect, onShuffle, selectClassNam
         value={index ?? ''}
         disabled={index === null}
         onChange={(e) => onSelect(Number(e.target.value))}
-        className={`${selectClassName} min-w-0 flex-1 truncate`}
+        className={`${CONTROL_CLASS} ${selectClassName} min-w-0 flex-1 truncate`}
       >
         {index === null && <option value="">Picking a track…</option>}
         {tracks.map((t, i) => (
@@ -36,7 +40,7 @@ export function TrackPicker({ tracks, index, onSelect, onShuffle, selectClassNam
         type="button"
         onClick={onShuffle}
         disabled={index === null || tracks.length < 2}
-        className={`${buttonClassName} flex shrink-0 items-center justify-center disabled:opacity-50`}
+        className={`${CONTROL_CLASS} w-8 ${buttonClassName} flex shrink-0 items-center justify-center disabled:opacity-50`}
         aria-label="Shuffle to a random track"
         title="Shuffle"
       >

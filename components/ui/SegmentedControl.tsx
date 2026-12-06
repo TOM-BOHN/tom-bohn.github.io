@@ -1,11 +1,37 @@
 'use client'
 
 import type { ReactNode } from 'react'
-import { toggleButtonClass, type ToggleSize } from './buttonStyles'
+import { focusRingClass, toggleButtonClass, type ToggleSize } from './buttonStyles'
 
 export interface SegmentedOption<T extends string> {
   id: T
   label: ReactNode
+}
+
+/**
+ * `toggle`: the quiet view switcher. `prominent`: bigger buttons with the
+ * pressed one in the primary CTA color, for a card's main control (Home's
+ * Light / Dark / Xanga switcher).
+ */
+type Variant = 'toggle' | 'prominent'
+
+const VARIANTS: Record<Variant, { group: string; button: (pressed: boolean, size: ToggleSize) => string }> = {
+  toggle: {
+    group: 'theme-control flex-wrap gap-0.5 rounded-md border border-border bg-bg-secondary p-0.5',
+    button: toggleButtonClass,
+  },
+  // theme-card on the unpressed buttons: in Xanga each reads as its own
+  // small flat box inside the group; the group and the pressed one are
+  // square too (theme-square, app/xanga.css).
+  prominent: {
+    group: 'theme-control theme-square flex-wrap gap-1 rounded-xl border border-border/60 bg-bg-secondary/40 p-1',
+    button: (pressed: boolean) =>
+      `inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-semibold transition-colors ${focusRingClass} ${
+        pressed
+          ? 'theme-square bg-btn-primary text-btn-primary-text shadow-sm'
+          : 'theme-card theme-hover text-text-secondary hover:bg-bg-secondary hover:text-text-primary'
+      }`,
+  },
 }
 
 /**
@@ -20,6 +46,7 @@ export function SegmentedControl<T extends string>({
   onChange,
   ariaLabel,
   size = 'md',
+  variant = 'toggle',
   className = '',
 }: {
   options: SegmentedOption<T>[]
@@ -27,13 +54,15 @@ export function SegmentedControl<T extends string>({
   onChange: (next: T) => void
   ariaLabel: string
   size?: ToggleSize
+  variant?: Variant
   className?: string
 }) {
+  const style = VARIANTS[variant]
   return (
     <div
       role="group"
       aria-label={ariaLabel}
-      className={`inline-flex flex-wrap gap-0.5 rounded-md border border-border bg-bg-secondary p-0.5 ${className}`}
+      className={`inline-flex ${style.group} ${className}`}
     >
       {options.map(({ id, label }) => (
         <button
@@ -41,7 +70,7 @@ export function SegmentedControl<T extends string>({
           type="button"
           aria-pressed={value === id}
           onClick={() => onChange(id)}
-          className={toggleButtonClass(value === id, size)}
+          className={style.button(value === id, size)}
         >
           {label}
         </button>

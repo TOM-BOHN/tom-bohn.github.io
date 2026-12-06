@@ -38,7 +38,10 @@ updates:
       include: scope
 
   - package-ecosystem: github-actions
-    directory: /
+    # Workflows, plus the local composite action they share.
+    directories:
+      - /
+      - /.github/actions/*
     schedule:
       interval: monthly
     open-pull-requests-limit: 3

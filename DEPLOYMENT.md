@@ -2,21 +2,11 @@
 
 This site is configured to deploy automatically to GitHub Pages using GitHub Actions.
 
-## Branch flow
-
-1. Merge feature / Dependabot PRs into **`sandbox`**
-2. `.github/workflows/promote-sandbox-to-main.yml` runs `npm run build`; on success it opens or updates a **sandbox → main** promotion PR for human review
-3. After that PR is merged into **`main`**, `.github/workflows/deploy.yml` builds and deploys to GitHub Pages
-
-Do not push application changes directly to `main`.
-
 ## Automatic Deployment
 
-1. Promote validated `sandbox` changes to `main` (see above)
-2. GitHub Actions builds and deploys the site (Node **20**, `npm ci`, `npm run build`)
-3. The site is available at [thomaslbohn.com](https://thomaslbohn.com) (and the `tom-bohn.github.io` GitHub Pages URL)
+PRs merge into **`sandbox`**; a human-reviewed **sandbox → main** promotion PR carries them to **`main`** (the flow and its failure handling: `.cursor/rules/sandbox-to-main-promotion.mdc`). Do not push application changes directly to `main`.
 
-Local builds should use the same Node major (see `.nvmrc` / `package.json` `engines`).
+A push to `main` runs `.github/workflows/deploy.yml`: the shared setup action (`.github/actions/setup`: Node from `.nvmrc`, `npm ci`), `npm run build`, then the GitHub Pages deploy. The site is available at [thomaslbohn.com](https://thomaslbohn.com) (and the `tom-bohn.github.io` GitHub Pages URL).
 
 ## Manual Deployment
 

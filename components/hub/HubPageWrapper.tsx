@@ -1,16 +1,17 @@
 import Link from 'next/link'
-import type { HubSectionData } from '@/lib/hub'
+import type { LinkSectionData } from '@/lib/linkModel'
 import { HubSection } from './HubSection'
 import { PageShell } from '@/components/PageShell'
 import { PageHeader } from '@/components/PageHeader'
 import { ScrollReveal } from '@/components/ScrollReveal'
+import { inlineLinkClass } from '@/components/ui/buttonStyles'
 
 /**
  * Hub sections hold one or two profiles each, so they render as an open
  * grid of cards: every profile is visible at a glance, with no accordions
  * to open first.
  */
-export function HubPageWrapper({ sections }: { sections: HubSectionData[] }) {
+export function HubPageWrapper({ sections }: { sections: LinkSectionData[] }) {
   return (
     <PageShell>
       <PageHeader
@@ -21,7 +22,7 @@ export function HubPageWrapper({ sections }: { sections: HubSectionData[] }) {
 
       <div className="grid gap-5 md:grid-cols-2">
         {sections.map((section, index) => (
-          <ScrollReveal key={section.id} className="h-full" delayMs={Math.min(index, 4) * 80}>
+          <ScrollReveal key={section.id} className="h-full" staggerIndex={index}>
             <HubSection section={section} />
           </ScrollReveal>
         ))}
@@ -29,8 +30,8 @@ export function HubPageWrapper({ sections }: { sections: HubSectionData[] }) {
 
       <p className="mt-8 text-text-secondary">
         Looking for the tools I use day to day? They&apos;re on{' '}
-        <Link href="/links/" className="text-link hover:text-link-hover font-semibold">Links</Link>. Want to talk?{' '}
-        <Link href="/contact/" className="text-link hover:text-link-hover font-semibold">Contact</Link> has the quickest
+        <Link href="/links/" className={inlineLinkClass}>Links</Link>. Want to talk?{' '}
+        <Link href="/contact/" className={inlineLinkClass}>Contact</Link> has the quickest
         ways to reach me.
       </p>
     </PageShell>

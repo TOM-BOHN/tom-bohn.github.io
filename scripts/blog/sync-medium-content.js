@@ -32,18 +32,22 @@ const path = require('path')
 const crypto = require('crypto')
 const matter = require('gray-matter')
 const { htmlToBlocks } = require('./medium-html')
+const { fetchImage } = require('../_shared/download-image')
+const { fromRoot, writeJson } = require('../_shared/fs-json')
 const {
   decodeHtmlEntities,
   normalizeWhitespace,
   looseKey,
   truncateAtSentence,
   countWords,
+  readingMinutes,
 } = require('./text')
+// Shared with lib/blogModel.ts ("Title: subtitle" separator).
+const BLOG_VOCAB = require('../../lib/blogVocab.json')
 
-const WORKSPACE_ROOT = path.resolve(__dirname, '..', '..')
-const BLOG_CONTENT_DIR = path.join(WORKSPACE_ROOT, 'content', 'blog')
-const BLOG_IMAGE_DIR = path.join(WORKSPACE_ROOT, 'public', 'images', 'blog')
-const HOMEPAGE_DATA_FILE = path.join(WORKSPACE_ROOT, 'data', 'medium-homepage.json')
+const BLOG_CONTENT_DIR = fromRoot('content/blog')
+const BLOG_IMAGE_DIR = fromRoot('public/images/blog')
+const HOMEPAGE_DATA_FILE = fromRoot('data/medium-homepage.json')
 // Marker used by the previous version of this script; still recognized so
 // older auto-synced files keep refreshing.
 const LEGACY_AUTO_SYNC_MARKER =
@@ -59,7 +63,7 @@ const BLOG_BODY_CHAR_LIMIT = Number(process.env.MEDIUM_BLOG_BODY_MAX || 3200)
 const INLINE_IMAGE_LIMIT = Number(process.env.MEDIUM_INLINE_IMAGE_MAX || 2)
 const DOWNLOAD_IMAGES = process.env.MEDIUM_DOWNLOAD_IMAGES !== 'false'
 const ADOPT_MANUAL = process.env.MEDIUM_ADOPT_MANUAL === 'true'
-const WORDS_PER_MINUTE = 225
+const TITLE_SEPARATOR = BLOG_VOCAB.titleSeparator
 
 // Topic tags shown on the blog index. Keep these aligned with the subjects
 // the site already talks about (About page, Projects themes).
@@ -169,10 +173,20 @@ function formatDate(dateValue) {
     : parsed.toISOString().slice(0, 10)
 }
 
+/**
+ * "Title: subtitle" → { title, subtitle } for frontmatter. The site's reader is
+ * splitTitle in lib/blogModel.ts; this one keeps the subtitle's case as written
+ * (the site shows a frontmatter subtitle verbatim).
+ */
 function splitTitle(fullTitle) {
-  const index = fullTitle.indexOf(': ')
+  const index = fullTitle.indexOf(TITLE_SEPARATOR)
   if (index < 0) return { title: fullTitle, subtitle: '' }
-  return { title: fullTitle.slice(0, index).trim(), subtitle: fullTitle.slice(index + 2).trim() }
+  return { title: fullTitle.slice(0, index).trim(), subtitle: fullTitle.slice(index + TITLE_SEPARATOR.length).trim() }
+}
+
+/** Frontmatter { title, subtitle } → "Title: subtitle" (fullPostTitle in lib/blogModel.ts). */
+function joinTitle({ title, subtitle }) {
+  return [title, subtitle].filter(Boolean).join(TITLE_SEPARATOR)
 }
 
 function isLowValue(block) {
@@ -307,7 +321,7 @@ function shapeArticle(item) {
     sections: chosen,
     moreSections,
     excerpt,
-    readingTime: Math.max(1, Math.round(words / WORDS_PER_MINUTE)),
+    readingTime: readingMinutes(words),
     tags: classifyTopics(fullTitle, allText, item.categories || []),
   }
 }
@@ -336,25 +350,15 @@ function renderBody(sections, mediumUrl, title = '') {
 // Images
 // ---------------------------------------------------------------------------
 
-const EXTENSION_BY_TYPE = {
-  'image/jpeg': 'jpg',
-  'image/png': 'png',
-  'image/gif': 'gif',
-  'image/webp': 'webp',
-  'image/svg+xml': 'svg',
-}
-
 async function downloadImage(src, slug) {
   const hash = crypto.createHash('sha1').update(src).digest('hex').slice(0, 10)
   const dir = path.join(BLOG_IMAGE_DIR, slug)
   const existing = fs.existsSync(dir) ? fs.readdirSync(dir).find((name) => name.startsWith(hash)) : null
   if (existing) return `/images/blog/${slug}/${existing}`
 
-  const response = await fetch(src, { headers: { 'user-agent': 'site-medium-sync' } })
-  if (!response.ok) throw new Error(`${response.status} for ${src}`)
-  const type = (response.headers.get('content-type') || '').split(';')[0].trim()
-  const ext = EXTENSION_BY_TYPE[type] || path.extname(new URL(src).pathname).slice(1) || 'img'
-  const bytes = Buffer.from(await response.arrayBuffer())
+  const image = await fetchImage(src, { userAgent: 'site-medium-sync' })
+  const ext = image.ext || path.extname(new URL(src).pathname).slice(1) || 'img'
+  const bytes = image.buffer
   fs.mkdirSync(dir, { recursive: true })
   const fileName = `${hash}.${ext}`
   fs.writeFileSync(path.join(dir, fileName), bytes)
@@ -406,7 +410,7 @@ function readExistingBlogPosts() {
         slug: fileName.replace(/\.md$/, ''),
         filePath,
         data: parsed.data,
-        title: [parsed.data.title, parsed.data.subtitle].filter(Boolean).join(': '),
+        title: joinTitle(parsed.data),
         excerpt: String(parsed.data.excerpt || ''),
         date: String(parsed.data.date || ''),
         mediumUrl: canonicalizeMediumUrl(parsed.data.mediumUrl),
@@ -442,7 +446,7 @@ async function buildPostFile(item, slug, existing) {
 
   const pinned = new Set(Array.isArray(existing?.data?.pinned) ? existing.data.pinned : [])
   const fullTitle = pinned.has('title')
-    ? [existing.data.title, existing.data.subtitle].filter(Boolean).join(': ')
+    ? joinTitle(existing.data)
     : shaped.fullTitle
   const { title, subtitle } = splitTitle(fullTitle)
 
@@ -523,7 +527,7 @@ function writeHomepageData(featuredArticles) {
     selectionStrategy: 'recency-plus-topic-relevance',
     featuredArticles,
   }
-  fs.writeFileSync(HOMEPAGE_DATA_FILE, `${JSON.stringify(payload, null, 2)}\n`, 'utf8')
+  writeJson(HOMEPAGE_DATA_FILE, payload)
 }
 
 // ---------------------------------------------------------------------------
@@ -581,7 +585,7 @@ async function main() {
     const { markdown, data } = await buildPostFile(item, slug, existing)
     fs.writeFileSync(filePath, markdown, 'utf8')
 
-    const record = { slug, filePath, title: [data.title, data.subtitle].filter(Boolean).join(': '), excerpt: data.excerpt, date: data.date, mediumUrl: item.url }
+    const record = { slug, filePath, title: joinTitle(data), excerpt: data.excerpt, date: data.date, mediumUrl: item.url }
     if (existing) {
       Object.assign(existing, record, { managed: true })
       updated.push(slug)

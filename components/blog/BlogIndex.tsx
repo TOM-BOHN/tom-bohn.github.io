@@ -3,30 +3,18 @@
 import { useMemo, useRef } from 'react'
 import Link from 'next/link'
 import { FaMedium } from 'react-icons/fa'
-import type { BlogPost } from '@/lib/blog'
+import { blogPostPath, type BlogCard } from '@/lib/blogModel'
 import { matchesSearch, useKeywordCounts, useListFilter } from '@/lib/useListFilter'
 import { ListFilter } from '@/components/ui/ListFilter'
-import { EmptyState } from '@/components/ui/EmptyState'
+import { NoMatches } from '@/components/ui/NoMatches'
 import { ScrollReveal } from '@/components/ScrollReveal'
 import { ArrowRightIcon } from '@/components/ui/icons'
 import { PostMeta } from './PostMeta'
-import { TagChip } from './TagChip'
+import { TagChip } from '@/components/ui/TagChip'
 import { plural } from '@/lib/format'
-
-export type BlogCard = Pick<
-  BlogPost,
-  | 'slug'
-  | 'title'
-  | 'subtitle'
-  | 'date'
-  | 'excerpt'
-  | 'mediumUrl'
-  | 'heroImage'
-  | 'heroAlt'
-  | 'tags'
-  | 'fullReadingTimeMinutes'
-  | 'readingTimeMinutes'
->
+import { focusRingClass, textLinkClass } from '@/components/ui/buttonStyles'
+import { SmartLink } from '@/components/ui/SmartLink'
+import { scrollBehavior } from '@/lib/usePrefersReducedMotion'
 
 const postCount = (count: number) => plural(count, 'post')
 const tagsOf = (post: BlogCard) => post.tags
@@ -42,7 +30,7 @@ export function BlogIndex({ posts }: { posts: BlogCard[] }) {
   const chooseFromCard = (tag: string) => {
     filter.toggleKeyword(tag)
     filterRef.current?.scrollIntoView({
-      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      behavior: scrollBehavior(),
       block: 'start',
     })
   }
@@ -58,45 +46,42 @@ export function BlogIndex({ posts }: { posts: BlogCard[] }) {
       <ListFilter
         ref={filterRef}
         noun="posts"
+        filter={filter}
         examples={['governance', 'leadership']}
-        query={filter.query}
-        onQueryChange={filter.setQuery}
         keywords={topics}
-        keyword={filter.keyword}
-        onKeyword={filter.toggleKeyword}
-        active={filter.active}
-        onClear={filter.clear}
         status={filter.active ? `${visible.length} of ${postCount(posts.length)} match` : postCount(posts.length)}
       />
 
       {visible.length === 0 && (
-        <EmptyState title="No posts match.">
-          <button type="button" onClick={filter.clear} className="text-link hover:text-link-hover font-semibold">
-            Clear the filter
-          </button>
-        </EmptyState>
+        <NoMatches noun="posts" onClear={filter.clear} />
       )}
 
       <div className="space-y-6">
         {visible.map((post, index) => (
-          <ScrollReveal key={post.slug} delayMs={Math.min(index, 4) * 60}>
-            <article className="blog-card glass-card rounded-xl overflow-hidden hover:border-accent transition-all">
+          <ScrollReveal key={post.slug} staggerIndex={index}>
+            <article className="group/card glass-card rounded-xl overflow-hidden hover:border-accent transition-all">
               <div className="flex flex-col md:flex-row">
                 {post.heroImage && (
                   <Link
-                    href={`/blog/${post.slug}/`}
-                    className="blog-card-thumb md:order-2 md:w-64 lg:w-72 shrink-0"
+                    href={blogPostPath(post.slug)}
+                    className="theme-card block aspect-2/1 shrink-0 overflow-hidden border-b border-border bg-bg-secondary md:order-2 md:aspect-auto md:w-64 md:border-b-0 md:border-l lg:w-72"
                     tabIndex={-1}
                     aria-hidden="true"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={post.heroImage} alt="" loading="lazy" decoding="async" />
+                    <img
+                      src={post.heroImage}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-400 motion-safe:group-hover/card:scale-[1.04]"
+                    />
                   </Link>
                 )}
                 <div className="flex-1 min-w-0 p-6">
                   <div className="flex items-start justify-between gap-4">
-                    <Link href={`/blog/${post.slug}/`} className="flex-1 group/title">
-                      <h2 className="text-xl sm:text-2xl font-semibold leading-snug text-text-primary group-hover/title:text-accent transition-colors text-balance">
+                    <Link href={blogPostPath(post.slug)} className={`flex-1 group/title rounded-sm ${focusRingClass}`}>
+                      <h2 className="text-xl sm:text-2xl font-semibold leading-snug text-link-title group-hover/title:text-accent transition-colors text-balance">
                         {post.title}
                       </h2>
                       {post.subtitle && (
@@ -106,16 +91,14 @@ export function BlogIndex({ posts }: { posts: BlogCard[] }) {
                       )}
                     </Link>
                     {post.mediumUrl && (
-                      <a
+                      <SmartLink
                         href={post.mediumUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="shrink-0 p-2 -m-1 hover:bg-bg-primary rounded-sm transition-colors"
+                        className={`theme-hover shrink-0 p-2 -m-1 hover:bg-bg-primary rounded-sm transition-colors ${focusRingClass}`}
                         title="Read on Medium"
-                        aria-label={`Read “${post.title}” on Medium (opens in a new tab)`}
+                        aria-label={`Read “${post.title}” on Medium`}
                       >
-                        <FaMedium className="w-5 h-5 text-text-secondary hover:text-accent-orange transition-colors" aria-hidden="true" />
-                      </a>
+                        <FaMedium className="w-5 h-5 text-link-muted hover:text-accent-orange transition-colors" aria-hidden="true" />
+                      </SmartLink>
                     )}
                   </div>
 
@@ -141,8 +124,8 @@ export function BlogIndex({ posts }: { posts: BlogCard[] }) {
                       <span />
                     )}
                     <Link
-                      href={`/blog/${post.slug}/`}
-                      className="inline-flex items-center gap-2 text-link hover:text-link-hover font-semibold group"
+                      href={blogPostPath(post.slug)}
+                      className={textLinkClass}
                     >
                       Read summary
                       <span className="sr-only">: {post.title}</span>

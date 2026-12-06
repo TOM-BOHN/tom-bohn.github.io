@@ -29,7 +29,7 @@ export const STAR_SETTINGS = [
   { id: 'color', label: 'Color', cssVar: '--star-color', min: 0, max: 1, step: 0.2, default: 0, unit: 'percent', attribute: 'data-star-color' },
 ] as const
 
-export type StarSetting = (typeof STAR_SETTINGS)[number]
+type StarSetting = (typeof STAR_SETTINGS)[number]
 export type StarSettingId = StarSetting['id']
 export type StarSettings = Record<StarSettingId, number>
 
@@ -85,7 +85,7 @@ export const STAR_PRESETS = [
   { id: 'high', label: 'High', settings: { brightness: 1.75, speed: 3.5, count: 1.75, size: 3, color: 0.8 } },
 ] as const satisfies readonly { id: string; label: string; settings: StarSettings }[]
 
-export type StarPreset = (typeof STAR_PRESETS)[number]
+type StarPreset = (typeof STAR_PRESETS)[number]
 export type StarPresetId = StarPreset['id']
 
 /** The preset the settings match exactly, or null once a slider has moved off it. */

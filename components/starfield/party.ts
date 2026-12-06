@@ -1,3 +1,5 @@
+import type { CSSProperties } from 'react'
+
 /**
  * Disco-session extras on the DJ stand (spec section 6b): the Lights tray
  * (party lights and Hide text). Not saved: they reset whenever Disco ends,
@@ -21,6 +23,15 @@ export interface PartyState {
   /** Party lights switched on. */
   lights: readonly PartyLightId[]
 }
+
+/** One of several flyers of a kind (saucers, space aliens): its place in the flock, and the flock's size. */
+export interface FlyerProps {
+  index: number
+  count: number
+}
+
+/** The flock position as CSS variables; the CSS spreads flyers out and parks them from these. */
+export const flockStyle = ({ index, count }: FlyerProps) => ({ '--flock-i': index, '--flock-n': count }) as CSSProperties
 
 export const PARTY_OFF: PartyState = { hideText: false, lights: [] }
 

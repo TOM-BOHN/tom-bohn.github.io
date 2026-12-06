@@ -24,11 +24,18 @@ export function randomTrackIndex(length: number, exclude?: number): number {
   return exclude === undefined ? Math.floor(Math.random() * length) : next >= exclude ? next + 1 : next
 }
 
+/**
+ * The SoundCloud player's accent (play button, progress). The embed takes a
+ * hex color in its URL, not a CSS variable, so it can't follow the theme:
+ * keep it close to the site's --accent-orange (#fc7d0b).
+ */
+const SOUNDCLOUD_ACCENT = '#ff6b00'
+
 /** The SoundCloud embed URL for a track, in the site's orange, without the related/comment clutter. */
 export function soundCloudEmbedSrc(trackUrl: string, { autoPlay = false } = {}): string {
   const params = new URLSearchParams({
     url: trackUrl,
-    color: '#ff6b00',
+    color: SOUNDCLOUD_ACCENT,
     auto_play: String(autoPlay),
     hide_related: 'true',
     show_comments: 'false',

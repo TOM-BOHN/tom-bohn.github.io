@@ -3,6 +3,8 @@ import Link from 'next/link'
 import { PageShell } from '@/components/PageShell'
 import { SmartLink } from '@/components/ui/SmartLink'
 import { SITE } from '@/lib/site'
+import { inlineLinkClass } from '@/components/ui/buttonStyles'
+import { cardLinkClass } from '@/components/ui/cardStyles'
 
 export const metadata: Metadata = {
   title: 'Page not found',
@@ -46,9 +48,9 @@ export default function NotFound() {
             <li key={item.href}>
               <Link
                 href={item.href}
-                className="group flex h-full flex-col rounded-lg border border-border bg-bg-secondary px-4 py-3 hover:border-accent-orange transition-colors"
+                className={`${cardLinkClass} flex h-full flex-col`}
               >
-                <span className="font-semibold text-text-primary group-hover:text-accent-orange transition-colors">
+                <span className="font-semibold text-link-title group-hover:text-accent transition-colors">
                   <span className="font-mono text-accent-orange" aria-hidden="true">⟩ </span>
                   {item.label}
                 </span>
@@ -60,10 +62,10 @@ export default function NotFound() {
 
         <p className="mt-6 text-sm text-text-secondary">
           Followed a link here from somewhere on this site?{' '}
-          <SmartLink href={SITE.issuesUrl} className="text-link hover:text-link-hover font-semibold">
+          <SmartLink href={SITE.issuesUrl} className={inlineLinkClass}>
             Report the broken link
           </SmartLink>{' '}
-          or <Link href="/contact/" className="text-link hover:text-link-hover font-semibold">get in touch</Link>.
+          or <Link href="/contact/" className={inlineLinkClass}>get in touch</Link>.
         </p>
       </div>
     </PageShell>

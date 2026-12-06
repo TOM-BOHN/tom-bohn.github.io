@@ -20,48 +20,37 @@ npm run build
 
 `npm run build` is the hard gate used by promotion CI. `npm run lint` is informational and may report pre-existing findings unrelated to your change.
 
-## Tech Stack
-
-- **Framework**: Next.js 16 (App Router, `output: 'export'`)
-- **Language**: TypeScript 6.0
-- **UI**: React 19 + Tailwind CSS 4
-- **Icons**: react-icons **^5.7** (Fa fallbacks for brands dropped from Simple Icons — see #101)
-- **Content**: Markdown (remark / react-markdown) with sanitize-html
-- **Drag & Drop**: @dnd-kit (V2ME)
-- **Fonts**: Next.js font optimization (Open Sans)
-- **Tooling**: ESLint 10, `playwright-core` + Puppeteer (screenshots / source capture), sharp (images)
+The stack is listed in [README.md](./README.md#tech-stack); exact versions are in `package.json`.
 
 ## Code conventions
 
 Every PR is reviewed against the code standards (`.cursor/skills/code-standards-review/SKILL.md`) and, when it changes what visitors see, the UX rules (`.cursor/skills/ux-design-review/SKILL.md`). The short version:
 
-- Reuse `PageShell` + `PageHeader` for page chrome and `ExpandCollapseControls` for expand/collapse pairs.
-- Detail pages (blog post, project) pass `titleAsLabel` to `PageHeader` so their own title is the only `<h1>`.
-- Format content dates with `formatContentDate` (`lib/dates.ts`); `new Date('YYYY-MM-DD').toLocaleDateString()` shows the previous day in US time zones.
-- Prefer types exported from `lib/*` over re-declaring interfaces in components.
+- Reuse the shared parts before writing new ones: the list is "Architecture map" and "Prefer when editing UI" in [AGENTS.md](./AGENTS.md).
+- Components import types and helpers from the client-safe `lib/*Model.ts` files, never from the loaders that read files (lint enforces this), and open new-tab links only through `SmartLink`.
+- Repo style: single quotes, no semicolons; don't run Prettier over a file.
 
 ## Branching
 
 1. Branch from `sandbox` (not `main`).
 2. Open PRs targeting **`sandbox`**.
-3. After merge, automation validates the build and may open a **sandbox → main** promotion PR for human review. Do not push to `main` or merge the promotion PR unless you own production releases.
+3. After merge, automation may open a **sandbox → main** promotion PR for human review (how it works: `.cursor/rules/sandbox-to-main-promotion.mdc`). Do not push to `main` or merge the promotion PR unless you own production releases.
 
-Dependabot also targets `sandbox`. If an upgrade fails `npm run build`, open a `migrate: …` issue and land a dedicated migration PR — do not forever-ignore. See `.cursor/skills/dependabot-upgrade/SKILL.md`. Temporary ignores (TypeScript majors → #109) must stay linked to open tracking issues.
+Dependabot also targets `sandbox`; when an upgrade breaks, follow "Dependency upgrades" in [AGENTS.md](./AGENTS.md).
 
 ## Project Structure
 
 ```
 tom-bohn.github.io/
-├── app/                  # App Router pages (about, blog, certifications, contact, hub, links, projects, v2me)
-├── components/           # Feature folders + shared PageShell / PageHeader / ExpandCollapseControls
-├── lib/                  # JSON/Markdown loaders (blog, projectPages, hub/learning, links, projects, v2me) + helpers (json, dates, urls)
-├── data/                 # Site JSON (hub, learning, links, projects, v2me, music, badges, medium-homepage)
-├── content/blog/         # Markdown posts (<slug>.md)
-├── content/projects/     # Project case-study pages (<slug>.md → /projects/<slug>/)
-├── scripts/              # Medium sync, project archiving, icons/OG, badge pipelines (+ scripts/_shared helpers)
+├── app/                  # App Router pages (page map: SITE.md) and global CSS
+├── components/           # Feature folders, shared chrome, components/ui/ primitives
+├── lib/                  # Build-time loaders, client-safe *Model.ts files, hooks and helpers
+├── data/                 # Site JSON (see data/README.md)
+├── content/              # Markdown: blog/, projects/, releases/
+├── scripts/              # npm scripts (see scripts/README.md) + scripts/_shared helpers
 ├── public/               # Static assets (blog/project images under public/images/)
 ├── archive/              # Private source backups (git-ignored; never commit)
-└── .github/              # deploy + promote-sandbox-to-main workflows, dependabot.yml
+└── .github/              # Workflows, shared setup action (.github/actions/setup), dependabot.yml
 ```
 
 ## Adding Content
@@ -85,15 +74,7 @@ Edit `data/links.json` (category → link arrays).
 ### Certifications & Learning
 
 Edit `data/learning/learning.json` (education, accomplished certification groups, planning goals).  
-Badge images live under `public/badges/`; pipelines:
-
-```bash
-npm run badges:credly
-npm run badges:accredible
-npm run badges:trailhead
-```
-
-See `scripts/README.md` and each folder’s `INSTRUCTIONS.md`.
+Badge images live under `public/badges/`; the badge pipelines (`npm run badges:*`) are described in `scripts/README.md` and each folder's `INSTRUCTIONS.md`.
 
 ### Hub
 
@@ -101,16 +82,16 @@ Edit `data/hub/hub.json`.
 
 ### Xanga mode
 
-Applets are registered in `components/xanga/applets/registry.tsx`. The Vibe Tunes playlist is `data/music.json` (`tracks[]` with `id`, `title`, `artist`, SoundCloud `url`, and public `link`); one track is picked at random per visit.
+Applets are registered in `components/xanga/applets/registry.tsx`. SoundCloud playlists live in `data/music.json` `playlists`: `vibe` (the Vibe Tunes applet) and `disco` (Disco mode's DJ stand); shared code is `lib/playlists.ts`, `lib/usePlaylist.ts` and `components/music/`.
 
 ### V2ME
 
-Edit `data/v2me.json`, or use the on-page editor and JSON download/upload.  
+`data/v2me.json` is the blank **template** every visitor starts from. Edits made on the page stay in the visitor's browser (localStorage, with JSON download/upload) and never change the repo; edit the JSON only to change the template.  
 `vision` is an object `{ id, title, description }` (legacy string vision is migrated on load).
 
 ### Page intros
 
-Every page that uses `PageHeader` (Hub, Links, Learning, Projects, V2ME, Blog, Contact) has a one- or two-sentence intro, passed as a plain string to `description`. Don't wrap it in your own `<p>` or size classes; `PageHeader` handles the styling so every intro looks the same. Home and About open with a name and bio instead and don't follow this pattern.
+Every page that uses `PageHeader` (About, Hub, Links, Learning, Projects, V2ME, Blog, Contact) has a one- or two-sentence intro, passed as a plain string to `description`. Don't wrap it in your own `<p>` or size classes; `PageHeader` handles the styling so every intro looks the same. Home opens with a name and bio instead and doesn't follow this pattern.
 
 **Template:** *what it is → how it's organized → what you can do.*
 
@@ -132,20 +113,7 @@ When a page's content changes (new sections, new actions), re-check its intro ag
 
 ## Scripts
 
-| Script | Purpose |
-|--------|---------|
-| `npm run sync:medium` | Import/refresh Medium posts (+ images) and homepage featured links |
-| `npm run projects:archive` | Capture images/screenshots for project pages into `public/images/projects/<slug>/` |
-| `npm run projects:ds` | Capture the MsDS repos (notebooks, charts, reports) and publish Data Science page figures |
-| `npm run projects:check` | Quality gate for project pages; CI runs it on PRs that touch them |
-| `npm run projects:sources` | Private full-text backups of cited third-party sources into git-ignored `archive/sources/` + Internet Archive snapshots (own repos are skipped) |
-| `npm run generate:icons` | Rebuild favicon / PWA PNGs |
-| `npm run generate:og-image` | Rebuild Open Graph image |
-| `npm run badges:credly` | Credly badge pipeline |
-| `npm run badges:accredible` | Accredible pipeline |
-| `npm run badges:trailhead` | Trailhead pipeline |
-
-Shared helpers: `scripts/_shared/download-image.js`, `scripts/_shared/fs-json.js`.
+Every `npm run` script is listed in [`scripts/README.md`](./scripts/README.md).
 
 ## Building for Production
 

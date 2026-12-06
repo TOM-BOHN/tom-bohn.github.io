@@ -32,21 +32,21 @@ export default function Contact() {
           </p>
         </ContactCard>
 
-        <ContactCard icon={FaLinkedin} title="LinkedIn" cta={{ href: SITE.linkedinUrl, label: 'Connect on LinkedIn' }} delayMs={100}>
+        <ContactCard icon={FaLinkedin} title="LinkedIn" cta={{ href: SITE.linkedinUrl, label: 'Connect on LinkedIn' }} staggerIndex={1}>
           <p>
             My work history, recommendations, and what I&apos;m working on now. Add a note with your connection request
             so I know where we met.
           </p>
         </ContactCard>
 
-        <ContactCard icon={FaLayerGroup} title="Hub" cta={{ href: '/hub/', label: 'Open the Hub' }} delayMs={200}>
+        <ContactCard icon={FaLayerGroup} title="Hub" cta={{ href: '/hub/', label: 'Open the Hub' }} staggerIndex={2}>
           <p>
             Every place to find me online on one page: credentials on Credly and Accredible, writing on Medium and
             Substack, plus GitHub and Trailhead.
           </p>
         </ContactCard>
 
-        <ContactCard icon={FaBug} title="Something broken?" cta={{ href: SITE.issuesUrl, label: 'Open an issue on GitHub' }} delayMs={300}>
+        <ContactCard icon={FaBug} title="Something broken?" cta={{ href: SITE.issuesUrl, label: 'Open an issue on GitHub' }} staggerIndex={3}>
           <p>
             A dead link, a page that looks wrong, or a typo: this site&apos;s source is public, so an issue on GitHub is
             the quickest way to get it fixed. Email works too if you don&apos;t use GitHub.

@@ -6,6 +6,7 @@ import {
   RELEASE_TIER_LABEL,
   areaLabels,
   isHeadline,
+  prCount,
   type Release,
   type ReleaseEra,
   type ReleaseInitiative,
@@ -19,9 +20,13 @@ import { SmartLink } from '@/components/ui/SmartLink'
 import { JUMP_BAR_SCROLL_MT as SCROLL_MT } from '@/components/ui/scrollOffsets'
 import { TimelineAxis, TimelineYear } from '@/components/ui/Timeline'
 import { groupBy } from '@/lib/collections'
-import { TagChip } from '@/components/blog/TagChip'
+import { TagChip } from '@/components/ui/TagChip'
 import { BeforeAfter } from './BeforeAfter'
 import { CardSection } from './CardSection'
+import { listLinkClass } from '@/components/ui/buttonStyles'
+import { eyebrowClass } from '@/components/ui/textStyles'
+import { dashedFrameClass, panelFrameClass } from '@/components/ui/cardStyles'
+import { ScrollReveal } from '@/components/ScrollReveal'
 
 /** A release, with the initiatives that pass the current filter. */
 export interface VisibleRelease {
@@ -36,53 +41,38 @@ const GUTTER = 'pl-10 sm:pl-12'
 /** Node centers sit on the axis line at left: 0.5rem + 1px. */
 const AXIS_CENTER = 9
 
-const TIER_TEXT: Record<ReleaseTier, string> = {
-  milestone: 'text-accent-orange',
-  major: 'text-accent-orange',
-  improvement: 'text-accent',
-  polish: 'text-text-secondary',
-  upkeep: 'text-text-secondary',
+/**
+ * How each tier looks: its text color, its dot on the axis (filled for a
+ * milestone, ringed otherwise), an initiative's bullet in a card, and the
+ * card's border.
+ */
+const TIER_STYLE: Record<ReleaseTier, { text: string; node: string; glyph: string; border: string }> = {
+  milestone: { text: 'text-accent-orange', node: 'bg-accent-orange text-on-accent-orange', glyph: '★', border: 'border-accent-orange/70' },
+  major: { text: 'text-accent-orange', node: 'border-[3px] border-accent-orange bg-bg-primary', glyph: '◆', border: 'border-accent-orange/40' },
+  improvement: { text: 'text-accent', node: 'border-2 border-accent bg-bg-primary', glyph: '•', border: 'border-accent/40' },
+  polish: { text: 'text-text-secondary', node: 'border-2 border-border bg-bg-primary', glyph: '•', border: 'border-border' },
+  upkeep: { text: 'text-text-secondary', node: 'border-2 border-border bg-bg-primary', glyph: '•', border: 'border-border' },
 }
 
-/** The release's dot on the axis: filled for a milestone, ringed otherwise. */
-const NODE_STYLE: Record<ReleaseTier, string> = {
-  milestone: 'bg-accent-orange text-on-accent-orange',
-  major: 'border-[3px] border-accent-orange bg-bg-primary',
-  improvement: 'border-2 border-accent bg-bg-primary',
-  polish: 'border-2 border-border bg-bg-primary',
-  upkeep: 'border-2 border-border bg-bg-primary',
-}
-
-/** An initiative's bullet in a card. */
-const TIER_GLYPH: Record<ReleaseTier, string> = {
-  milestone: '★',
-  major: '◆',
-  improvement: '•',
-  polish: '•',
-  upkeep: '•',
-}
-
-const CARD_BORDER: Record<ReleaseTier, string> = {
-  milestone: 'border-accent-orange/70',
-  major: 'border-accent-orange/40',
-  improvement: 'border-accent/40',
-  polish: 'border-border',
-  upkeep: 'border-border',
-}
+/** Node diameter (px) for the smallest release, plus up to this much for the biggest. */
+const NODE_MIN = 12
+const NODE_GROWTH = 14
+/** Node centers line up with the card's first line (px from the card top). */
+const NODE_TOP = 22
 
 /**
  * The release's dot on the axis. Size shows how much work went in
  * (investment, relative to the biggest release); style shows its tier.
  */
 function ReleaseNode({ release }: { release: Release }) {
-  const size = Math.round(12 + release.investment * 14)
+  const size = Math.round(NODE_MIN + release.investment * NODE_GROWTH)
   return (
     <span
       aria-hidden="true"
-      className={`absolute flex items-center justify-center rounded-full ring-4 ring-bg-primary ${NODE_STYLE[release.tier]}`}
-      style={{ width: size, height: size, left: AXIS_CENTER - size / 2, top: 22 - size / 2 }}
+      className={`absolute flex items-center justify-center rounded-full ring-4 ring-bg-primary ${TIER_STYLE[release.tier].node}`}
+      style={{ width: size, height: size, left: AXIS_CENTER - size / 2, top: NODE_TOP - size / 2 }}
     >
-      {release.tier === 'milestone' && <span className="text-[0.6rem] leading-none">{TIER_GLYPH.milestone}</span>}
+      {release.tier === 'milestone' && <span className="text-[0.6rem] leading-none">{TIER_STYLE.milestone.glyph}</span>}
     </span>
   )
 }
@@ -105,8 +95,8 @@ function InitiativeList({ initiatives }: { initiatives: ReleaseInitiative[] }) {
     <ul className="mt-3 space-y-1.5">
       {sorted.map((it) => (
         <li key={it.id} className="flex items-baseline gap-2 text-sm">
-          <span aria-hidden="true" className={`shrink-0 ${TIER_TEXT[it.tier]}`}>
-            {TIER_GLYPH[it.tier]}
+          <span aria-hidden="true" className={`shrink-0 ${TIER_STYLE[it.tier].text}`}>
+            {TIER_STYLE[it.tier].glyph}
           </span>
           <span className="min-w-0 text-text-primary">
             {it.title}
@@ -131,7 +121,7 @@ function PRList({ release }: { release: Release }) {
     <ul className="space-y-1 pl-9 text-sm">
       {releasePRs(release).map((pr) => (
         <li key={pr.number} className="flex gap-2">
-          <SmartLink href={pr.url} className="shrink-0 font-mono text-link hover:text-link-hover">
+          <SmartLink href={pr.url} className={`shrink-0 font-mono ${listLinkClass}`}>
             #{pr.number}
           </SmartLink>
           <span className="min-w-0 text-text-secondary">{pr.title}</span>
@@ -143,14 +133,16 @@ function PRList({ release }: { release: Release }) {
 
 interface ReleaseItemProps {
   item: VisibleRelease
+  /** Position in its year, for the entrance stagger. */
+  index: number
   onArea: (label: string) => void
   activeArea: string | null
 }
 
-function ReleaseCard({ item, onArea, activeArea }: ReleaseItemProps) {
+function ReleaseCard({ item, index, onArea, activeArea }: ReleaseItemProps) {
   const { release, initiatives } = item
-  const prCount = initiatives.reduce((n, it) => n + it.prs.length, 0)
-  const totalPRs = release.initiatives.reduce((n, it) => n + it.prs.length, 0)
+  const shownPRs = prCount(initiatives)
+  const totalPRs = prCount(release.initiatives)
   const hidden = release.initiatives.length - initiatives.length
   // The areas the shown work touches most, at most four.
   const areaCounts = new Map<string, number>()
@@ -163,34 +155,36 @@ function ReleaseCard({ item, onArea, activeArea }: ReleaseItemProps) {
   return (
     <li id={releaseAnchor(release.id)} className={`relative ${GUTTER} ${SCROLL_MT}`}>
       <ReleaseNode release={release} />
-      <article className={`rounded-lg border bg-bg-secondary/70 p-3 sm:p-4 ${CARD_BORDER[release.tier]}`}>
-        <p className="font-mono text-[0.7rem] uppercase tracking-widest">
-          <span className={TIER_TEXT[release.tier]}>{RELEASE_TIER_LABEL[release.tier]}</span>
-          <span className="text-text-secondary">
-            {' '}
-            · {formatDateRange(release.from, release.to)} · {plural(totalPRs, 'PR')}
-          </span>
-        </p>
-        <h4 className="mt-1 text-balance text-lg font-semibold leading-snug text-text-primary">{release.title}</h4>
-        {release.summary && <p className="mt-1 text-sm text-text-secondary">{release.summary}</p>}
-        {areas.length > 0 && (
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {areas.map((label) => (
-              <TagChip key={label} tag={label} active={activeArea === label} onClick={() => onArea(label)} />
-            ))}
-          </div>
-        )}
-        <InitiativeList initiatives={initiatives} />
-        {hidden > 0 && (
-          <p className="mt-2 text-xs text-text-secondary">
-            + {plural(hidden, 'smaller change')} ({plural(totalPRs - prCount, 'PR')}) not shown
+      <ScrollReveal staggerIndex={index}>
+        <article className={`${panelFrameClass} p-3 sm:p-4 ${TIER_STYLE[release.tier].border}`}>
+          <p className={eyebrowClass}>
+            <span className={TIER_STYLE[release.tier].text}>{RELEASE_TIER_LABEL[release.tier]}</span>
+            <span className="text-text-secondary">
+              {' '}
+              · {formatDateRange(release.from, release.to)} · {plural(totalPRs, 'PR')}
+            </span>
           </p>
-        )}
-        {release.screenshots && <BeforeAfter shots={release.screenshots} />}
-        <CardSection title={`Pull requests (${totalPRs})`}>
-          <PRList release={release} />
-        </CardSection>
-      </article>
+          <h4 className="mt-1 text-balance text-lg font-semibold leading-snug text-text-primary">{release.title}</h4>
+          {release.summary && <p className="mt-1 text-sm text-text-secondary">{release.summary}</p>}
+          {areas.length > 0 && (
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {areas.map((label) => (
+                <TagChip key={label} tag={label} active={activeArea === label} onClick={() => onArea(label)} />
+              ))}
+            </div>
+          )}
+          <InitiativeList initiatives={initiatives} />
+          {hidden > 0 && (
+            <p className="mt-2 text-xs text-text-secondary">
+              + {plural(hidden, 'smaller change')} ({plural(totalPRs - shownPRs, 'PR')}) not shown
+            </p>
+          )}
+          {release.screenshots && <BeforeAfter shots={release.screenshots} />}
+          <CardSection title={`Pull requests (${totalPRs})`}>
+            <PRList release={release} />
+          </CardSection>
+        </article>
+      </ScrollReveal>
     </li>
   )
 }
@@ -199,7 +193,7 @@ function ReleaseCard({ item, onArea, activeArea }: ReleaseItemProps) {
 function UpkeepBand({ item }: { item: VisibleRelease }) {
   const [open, setOpen] = useState(false)
   const { release, initiatives } = item
-  const prCount = release.initiatives.reduce((n, it) => n + it.prs.length, 0)
+  const prs = prCount(release.initiatives)
   return (
     <li id={releaseAnchor(release.id)} className={`relative ${GUTTER} ${SCROLL_MT}`}>
       <span aria-hidden="true" className="absolute left-[5px] top-2 bottom-2 w-2 rounded-full bg-border" />
@@ -208,7 +202,7 @@ function UpkeepBand({ item }: { item: VisibleRelease }) {
           <>
             Upkeep{' '}
             <span className="font-normal text-text-secondary">
-              · {formatDateRange(release.from, release.to)} · {plural(prCount, 'PR')}
+              · {formatDateRange(release.from, release.to)} · {plural(prs, 'PR')}
             </span>
           </>
         }
@@ -219,11 +213,12 @@ function UpkeepBand({ item }: { item: VisibleRelease }) {
               .join(' · ')}
           </span>
         }
+        variant="plain"
         isExpanded={open}
         onToggle={() => setOpen((v) => !v)}
         headingLevel={4}
         headingClassName="text-sm font-semibold text-text-secondary"
-        className="rounded-lg border border-dashed border-border/80"
+        className={dashedFrameClass}
         headerClassName="px-3 py-2"
         bodyClassName="px-3 pb-3"
       >
@@ -261,7 +256,7 @@ export function ReleaseTimeline({ items, eras, onArea, activeArea }: ReleaseTime
                 return [
                   showEra && (
                     <li key={`era-${era}`} className={`${GUTTER} pt-1`}>
-                      <p className="font-mono text-[0.7rem] uppercase tracking-widest text-text-secondary">
+                      <p className={`${eyebrowClass} text-text-secondary`}>
                         Era · <span className="text-text-primary">{eraTitle.get(era) ?? era}</span>
                       </p>
                     </li>
@@ -269,7 +264,7 @@ export function ReleaseTimeline({ items, eras, onArea, activeArea }: ReleaseTime
                   item.release.tier === 'upkeep' ? (
                     <UpkeepBand key={item.release.id} item={item} />
                   ) : (
-                    <ReleaseCard key={item.release.id} item={item} onArea={onArea} activeArea={activeArea} />
+                    <ReleaseCard key={item.release.id} item={item} index={i} onArea={onArea} activeArea={activeArea} />
                   ),
                 ]
               })}

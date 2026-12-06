@@ -19,12 +19,12 @@
  */
 const fs = require('fs')
 const path = require('path')
-const matter = require('gray-matter')
+const { fromRoot } = require('../_shared/fs-json')
+const { readPages, loadThemes, asDate, period } = require('./_pages')
 
-const ROOT = path.join(__dirname, '..', '..')
-const PROJECTS_DIR = path.join(ROOT, 'content', 'projects')
-const BLOG_DIR = path.join(ROOT, 'content', 'blog')
-const PUBLIC = path.join(ROOT, 'public')
+const ROOT = fromRoot()
+const BLOG_DIR = fromRoot('content/blog')
+const PUBLIC = fromRoot('public')
 
 const STATUSES = ['active', 'shipped']
 /** `YYYY` (year precision, for long-running work), `YYYY-MM`, or `YYYY-MM-DD`. */
@@ -45,22 +45,40 @@ const DS = {
 const words = (text) => String(text || '').split(/\s+/).filter(Boolean).length
 const exists = (publicPath) => fs.existsSync(path.join(PUBLIC, decodeURI(publicPath.split(/[?#]/)[0])))
 const sizeOf = (publicPath) => fs.statSync(path.join(PUBLIC, decodeURI(publicPath.split(/[?#]/)[0]))).size
-const asDate = (value) => (value instanceof Date ? value.toISOString().slice(0, 10) : String(value ?? ''))
 
-function loadPages() {
-  return fs
-    .readdirSync(PROJECTS_DIR)
-    .filter((name) => name.endsWith('.md') && name.toLowerCase() !== 'readme.md')
-    .map((name) => {
-      const file = path.join(PROJECTS_DIR, name)
-      const { data, content } = matter(fs.readFileSync(file, 'utf8'))
-      return { slug: name.replace(/\.md$/, ''), file, data, content }
-    })
+/** Period cases with the label lib/dates.ts formatPeriod gives (heroes.js title cards must agree). */
+const PERIOD_CASES = [
+  [['2023-10'], 'Oct 2023 – Present'],
+  [['2026-08', '2026-11'], 'Aug 2026 – Nov 2026'],
+  [['2026-08', '2026-08-20'], 'Aug 2026'],
+  [['2024'], '2024 – Present'],
+  [['2024', '2026'], '2024 – 2026'],
+  [['2024-01', '2025-12'], '2024 – 2025'],
+  [['2025-01', '2025-12'], '2025'],
+]
+
+/** lib/dates.ts formatPeriod, where this Node can load TypeScript (22.18+); null where it can't. */
+function tsFormatPeriod() {
+  try {
+    return require(path.join(ROOT, 'lib', 'dates.ts')).formatPeriod
+  } catch {
+    return null
+  }
 }
 
-function loadThemes() {
-  const raw = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'projects.json'), 'utf8'))
-  return new Map((raw.themes || []).map((theme) => [theme.id, theme]))
+/**
+ * Title cards (heroes.js) label the period with _pages.js `period`, a port of
+ * formatPeriod. Errors where the two disagree on the cases above or, where
+ * the TypeScript loads, on the checked pages' dates.
+ */
+function periodParity(pages) {
+  const ts = tsFormatPeriod()
+  const cases = PERIOD_CASES.map(([args, want]) => ({ args, want }))
+  if (ts) for (const { data } of pages) if (data.start) cases.push({ args: [data.start, data.end].filter(Boolean).map(asDate) })
+  return cases
+    .map(({ args, want = ts(...args) }) => ({ args, want, got: period(...args) }))
+    .filter(({ want, got }) => (want ?? '') !== got)
+    .map(({ args, want, got }) => `period(${args.join(', ')}): heroes.js "${got}", lib/dates.ts "${want}"`)
 }
 
 /** Does an on-site href point at a page this site builds? */
@@ -192,7 +210,7 @@ function checkDataSciencePage({ data, content, slug }, { error, warn }) {
 
 /** Runs the checks; returns the exit code (1 when any page has an error). */
 function run(only = []) {
-  const all = loadPages()
+  const all = readPages()
   const themes = loadThemes()
   const slugs = new Set(all.map((page) => page.slug))
   const pages = (only.length ? all.filter((page) => only.includes(page.slug)) : all).filter((page) => !page.data.draft)
@@ -212,6 +230,9 @@ function run(only = []) {
       if (annotate) console.log(`::${problem.level} file=${path.relative(ROOT, page.file)}::${problem.message}`)
     }
   }
+  const parity = periodParity(pages)
+  for (const message of parity) console.log(`✗ ${message}`)
+  errors += parity.length
   console.log(`\n${pages.length} page(s): ${errors} error(s), ${warnings} warning(s).`)
   if (pages.some((page) => page.data.theme === DS.theme)) {
     console.log('Data Science pages: accuracy and framing still need a read against the rubric (.cursor/skills/ds-project-pages/SKILL.md).')

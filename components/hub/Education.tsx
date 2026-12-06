@@ -1,7 +1,8 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import type { EducationEntry } from '@/lib/hub'
+import type { EducationEntry } from '@/lib/hubModel'
 import { CollapsiblePanel } from '@/components/ui/CollapsiblePanel'
+import { inlineLinkClass } from '@/components/ui/buttonStyles'
 
 function Detail({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -26,12 +27,11 @@ export function EducationCard({
 }) {
   return (
     <CollapsiblePanel
+      variant="item"
+      bodyClassName="space-y-3"
       headingLevel={3}
       isExpanded={isExpanded}
       onToggle={onToggle}
-      className="border border-border/60 rounded-lg bg-bg-primary mb-3 last:mb-0 overflow-hidden"
-      headingClassName="text-xl font-semibold text-text-primary"
-      bodyClassName="pr-4 pb-4 pl-12 space-y-3"
       title={entry.institution}
       subtitle={
         <span className="flex items-center gap-4">
@@ -69,7 +69,7 @@ export function EducationCard({
       )}
       {entry.projectsHref && (
         <Detail label="Projects">
-          <Link href={entry.projectsHref} className="text-accent hover:underline">
+          <Link href={entry.projectsHref} className={inlineLinkClass}>
             Read the write-ups of my course projects
           </Link>
         </Detail>

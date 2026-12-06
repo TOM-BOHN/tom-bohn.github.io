@@ -1,47 +1,52 @@
 'use client'
 
 import { useId, useState } from 'react'
-import type { CSSProperties } from 'react'
+import type { ComponentType, CSSProperties } from 'react'
+import { INK, INK_STICKER, InkLine, InkShape, PALETTE, ellipsePath, svgUrl } from '@/components/illustration/ink'
 import { SpaceAlien } from './Aliens'
-import type { PartyLightId } from './party'
+import { flockStyle, type FlyerProps, type PartyLightId } from './party'
+import { between, pick, type Range } from './random'
+import { useCrowdSize } from './useCrowdSize'
 
 /** Club-light colors on the ship's rim, chasing around it. */
 const SHIP_LIGHTS = ['#ff4fa3', '#ffd23f', '#3ddcff', '#7cff6b', '#b06bff', '#ff8a3d', '#3ddcff', '#ff4fa3', '#ffd23f']
 
-/** A flying saucer with a glass dome, a ring of club lights and a colored beam. */
-function Spaceship() {
-  const id = useId()
-  const hull = `${id}-hull`
-  const dome = `${id}-dome`
-  const beam = `${id}-beam`
+/**
+ * A flying saucer in the site's ink style (components/illustration/ink.tsx):
+ * a steel hull and a glass dome with a little pilot, a ring of club lights
+ * that glow in turn and a colored beam. The lights and the beam sit outside
+ * the drawing's wobble, so their glow doesn't re-filter the hull every frame.
+ * Saucers in a flock share the flight path, spread evenly around it; under
+ * reduced motion each parks in its own spot.
+ */
+function Spaceship(flyer: FlyerProps) {
+  const beam = `${useId()}-beam`
+  const pilot = PALETTE.lime
   return (
-    <div className="party-ship">
+    <div className="party-ship" style={flockStyle(flyer)}>
       <svg viewBox="0 0 200 150" className="party-ship-art">
         <defs>
-          <linearGradient id={hull} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#e9eef5" />
-            <stop offset="0.45" stopColor="#8d9aac" />
-            <stop offset="0.55" stopColor="#5b6778" />
-            <stop offset="1" stopColor="#262e3a" />
-          </linearGradient>
-          <radialGradient id={dome} cx="0.38" cy="0.3" r="0.8">
-            <stop offset="0" stopColor="#e6fbff" stopOpacity="0.95" />
-            <stop offset="0.35" stopColor="#7fd6ff" stopOpacity="0.55" />
-            <stop offset="1" stopColor="#1b4f8a" stopOpacity="0.5" />
-          </radialGradient>
           <linearGradient id={beam} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#b8f3ff" stopOpacity="0.55" />
             <stop offset="1" stopColor="#b06bff" stopOpacity="0" />
           </linearGradient>
         </defs>
-        <polygon points="82,72 118,72 168,150 32,150" fill={`url(#${beam})`} className="party-ship-beam" />
-        <line x1="100" y1="10" x2="100" y2="24" stroke="#9aa7b8" strokeWidth="1.5" />
-        <circle cx="100" cy="9" r="3" fill="#ff4fa3" className="party-ship-tip" />
-        <path d="M66 52 A34 30 0 0 1 134 52 Z" fill={`url(#${dome})`} stroke="#cfe9ff" strokeOpacity="0.5" />
-        <path d="M78 36 Q88 28 100 27" fill="none" stroke="#fff" strokeOpacity="0.7" strokeWidth="2" strokeLinecap="round" />
-        <ellipse cx="100" cy="58" rx="84" ry="16" fill={`url(#${hull})`} />
-        <ellipse cx="100" cy="54" rx="84" ry="9" fill="none" stroke="#fff" strokeOpacity="0.35" />
-        <ellipse cx="100" cy="66" rx="40" ry="7" fill="#1a2029" />
+        <polygon points="82,72 118,72 168,150 32,150" fill={svgUrl(beam)} className="party-ship-beam" />
+        <g filter={INK_STICKER}>
+          <InkLine d="M100 24 V12" width={INK.medium} />
+          <InkShape d="M66 52 A34 30 0 0 1 134 52 Z" paint={PALETTE.sky} light={[-3, -2]}>
+            {/* The pilot, peeking out over the rim. */}
+            <ellipse cx="100" cy="47" rx="11" ry="10" fill={pilot.base} stroke={INK.color} strokeWidth={INK.detail} />
+            <circle cx="96" cy="45" r="2" fill={INK.color} />
+            <circle cx="104" cy="45" r="2" fill={INK.color} />
+          </InkShape>
+          <InkLine d="M76 40 Q84 30 96 28" width={2.4} />
+          <InkShape d={ellipsePath(100, 58, 84, 16)} paint={PALETTE.steel} light={[-3, -4]}>
+            <path d={ellipsePath(100, 54, 84, 9)} fill="none" stroke={INK.color} strokeWidth={INK.detail} />
+          </InkShape>
+          <InkShape d={ellipsePath(100, 68, 40, 7)} paint={{ base: '#3a4252', shade: '#232833' }} light={[-2, -1.5]} weight={INK.medium} />
+        </g>
+        <circle cx="100" cy="9" r="3.4" fill="#ff4fa3" stroke={INK.color} strokeWidth={INK.detail} className="party-ship-tip" />
         {SHIP_LIGHTS.map((color, i) => {
           const angle = Math.PI * (0.08 + (0.84 * i) / (SHIP_LIGHTS.length - 1))
           return (
@@ -51,6 +56,8 @@ function Spaceship() {
               cy={60 + 9 * Math.sin(angle)}
               r="4"
               fill={color}
+              stroke={INK.color}
+              strokeWidth={INK.detail}
               className="party-ship-light"
               style={{ animationDelay: `${-i * 0.18}s`, color }}
             />
@@ -61,14 +68,17 @@ function Spaceship() {
   )
 }
 
+/** Each beam's angle in a laser fan, as a share of --tilt (party-lights.css). */
+const LASER_FAN = [-0.41, -0.21, 0, 0.21, 0.41]
+
 /** Fans of thin laser beams from the bottom corners, sweeping slowly. */
 function Lasers() {
   return (
     <div className="party-lasers">
       {(['left', 'right'] as const).map((side) => (
         <div key={side} className={`party-laser-fan party-laser-${side}`}>
-          {[-24, -12, 0, 12, 24].map((angle) => (
-            <span key={angle} style={{ rotate: `${angle}deg` }} />
+          {LASER_FAN.map((fan) => (
+            <span key={fan} style={{ '--fan': fan } as CSSProperties} />
           ))}
         </div>
       ))}
@@ -90,14 +100,17 @@ function Spotlights() {
 const POOLS = 5
 const POOL_HUES = [330, 190, 50, 280, 140, 20]
 const POOL_SECONDS = [6, 7.5, 9, 6.5, 8]
+/** Where a pool lands: anywhere across (% of the width), in the lower half of the screen above the DJ stand (% of the height). */
+const POOL_X: Range = [5, 95]
+const POOL_Y: Range = [38, 78]
+/** A pool's size, in vmax. */
+const POOL_SIZE: Range = [18, 32]
 
-const pick = <T,>(items: readonly T[]) => items[Math.floor(Math.random() * items.length)]
-
-/** A pool somewhere on the floor: anywhere across, in the lower half of the screen above the DJ stand. */
+/** A pool somewhere on the floor, in one of the pool colors. */
 const randomPool = () => ({
-  x: 5 + Math.random() * 90,
-  y: 38 + Math.random() * 40,
-  size: 18 + Math.random() * 14,
+  x: between(POOL_X),
+  y: between(POOL_Y),
+  size: between(POOL_SIZE),
   hue: pick(POOL_HUES),
 })
 
@@ -132,12 +145,18 @@ function DanceFloor() {
   )
 }
 
-const EFFECTS: Record<PartyLightId, () => React.JSX.Element | null> = {
+/** One to three flyers of a kind, more on bigger screens (useCrowdSize). */
+function Flock({ Flyer }: { Flyer: ComponentType<FlyerProps> }) {
+  const count = useCrowdSize()
+  return Array.from({ length: count }, (_, index) => <Flyer key={index} index={index} count={count} />)
+}
+
+const EFFECTS: Record<PartyLightId, () => React.ReactNode> = {
   spots: Spotlights,
   lasers: Lasers,
   floor: DanceFloor,
-  ship: Spaceship,
-  aliens: SpaceAlien,
+  ship: () => <Flock Flyer={Spaceship} />,
+  aliens: () => <Flock Flyer={SpaceAlien} />,
 }
 
 /**

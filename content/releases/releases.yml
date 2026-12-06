@@ -66,7 +66,7 @@ initiatives:
   # Refactoring milestone. Add each refactor PR here as it merges.
   - id: refactoring
     title: Code standards & refactoring
-    prs: [193, 194, 195, 200]
+    prs: [193, 194, 195, 197, 200, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 239, 240, 242, 243, 244, 245, 246]
     tier: milestone
   # The dark-theme star field, its controls, Disco mode and the DJ stand
   # (spec docs/specs/star-controls.md): one initiative, its own milestone.
@@ -74,6 +74,19 @@ initiatives:
     title: Star controls & Disco mode
     prs: [199, 201, 202, 203, 204]
     tier: milestone
+  # Disco mode redrawn in the hand-drawn ink style from the owner's style
+  # guide (docs/specs/star-controls.md, section 6d): its own release, the
+  # first step of moving the site's illustrations to that style.
+  - id: ink-style
+    title: "Hand-drawn Disco mode: the ink illustration style"
+    prs: [247, 248]
+    tier: major
+  # Frosted glass everywhere: one glass look for every large container (tint,
+  # blur, stars showing through) and entrance fades that keep the blur on.
+  - id: glass-containers
+    title: "Frosted glass containers: one look site-wide, blur from the first frame"
+    prs: [249, 250]
+    tier: improvement
 
 releases:
   # The January sandbox merges were one launch, not several releases.
@@ -101,11 +114,24 @@ releases:
   - split_before_pr: 193
     title: Refactoring
     tier: milestone
+  # Refactoring ran on past Disco mode, so its release starts before Disco
+  # and the Dec 4 release-notes refresh (#196) would stand alone between
+  # them: keep it with Refactoring, where it shipped.
+  - merge_prs: [193, 196]
   # Disco mode is its own milestone: the random star field (#199) through
   # the DJ stand (#204).
   - split_before_pr: 199
     title: Disco mode
     tier: milestone
+  # The ink-style redraw of Disco mode is its own release, not part of
+  # Refactoring or the original Disco mode.
+  - split_before_pr: 247
+    title: Hand-drawn Disco mode
+    tier: major
+  # The glass containers are site-wide polish, not part of the Disco redraw.
+  - split_before_pr: 249
+    title: Frosted glass containers
+    tier: improvement
 
 # Extra screenshots for `npm run releases:shots`: views a page only shows
 # after a toggle. Each is captured for the release holding the PR and the
@@ -120,6 +146,12 @@ shots:
     path: /releases/
   # Disco mode: the star settings at max (saved as the site saves them).
   - pr: 204
+    label: Disco mode
+    path: /
+    storage:
+      starfield: { brightness: 2, speed: 4, count: 2, size: 4, color: 1 }
+  # The ink-style redraw: the same Disco view, before and after.
+  - pr: 247
     label: Disco mode
     path: /
     storage:

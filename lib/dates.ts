@@ -1,3 +1,10 @@
+/** `value` as a US-style date ("Dec 4, 2026" with a short month), or undefined when it doesn't parse. */
+function usDate(value: string, options: Intl.DateTimeFormatOptions): string | undefined {
+  const parsed = new Date(value)
+  if (Number.isNaN(parsed.getTime())) return undefined
+  return parsed.toLocaleDateString('en-US', { year: 'numeric', day: 'numeric', ...options })
+}
+
 /**
  * Format a content date (usually `YYYY-MM-DD` from frontmatter or JSON) for
  * display.
@@ -10,14 +17,7 @@ export function formatContentDate(
   value: string,
   style: 'long' | 'short' = 'long'
 ): string {
-  const parsed = new Date(value)
-  if (Number.isNaN(parsed.getTime())) return value
-  return parsed.toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: style,
-    day: 'numeric',
-    timeZone: 'UTC',
-  })
+  return usDate(value, { month: style, timeZone: 'UTC' }) ?? value
 }
 
 /** "Oct 2023" from `YYYY-MM` or `YYYY-MM-DD` (UTC, like formatContentDate). */
@@ -71,4 +71,13 @@ export const DAY_MS = 24 * 3600 * 1000
 /** `YYYY-MM-DD` plus `days` (UTC, like formatContentDate). */
 export function addDaysIso(date: string, days: number): string {
   return new Date(Date.parse(date) + days * DAY_MS).toISOString().slice(0, 10)
+}
+
+/**
+ * A moment (an ISO or RFC 822 timestamp, such as a podcast's pubDate) as a
+ * short US date in the visitor's time zone: "Dec 4, 2026". Undefined when
+ * there's no value or it doesn't parse.
+ */
+export function formatTimestamp(value?: string): string | undefined {
+  return value ? usDate(value, { month: 'short' }) : undefined
 }

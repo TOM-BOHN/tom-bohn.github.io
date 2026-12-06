@@ -17,8 +17,6 @@ const TITLE_GAP = 20
 const PAD = 12
 /** Space the ball keeps above whatever comes after the title (e.g. an intro paragraph). */
 const CLEAR_BELOW = 24
-/** Half the content column (.container: 1200px less 2rem padding each side). Matches app/disco.css. */
-const CONTENT_HALF = 568
 
 type Span = { left: number; right: number; top: number }
 
@@ -98,7 +96,7 @@ function place(stage: HTMLElement) {
   const style = getComputedStyle(stage)
   const size = px(style, '--disco-ball-size')
   const width = stage.clientWidth
-  const cornerLeft = width - Math.max(px(style, '--disco-inset'), width / 2 - CONTENT_HALF) - size
+  const cornerLeft = width - Math.max(px(style, '--disco-inset'), width / 2 - px(style, '--content-half')) - size
 
   const main = document.querySelector('main')
   const title = main?.querySelector('h1')
@@ -149,7 +147,10 @@ export function useDiscoPlacement() {
     (stage: HTMLElement | null) => {
       if (!stage) return
       let frame = 0
+      // Cleared on cleanup, so a late web-font load can't place a stage that's gone.
+      let live = true
       const update = () => {
+        if (!live) return
         cancelAnimationFrame(frame)
         frame = requestAnimationFrame(() => place(stage))
       }
@@ -164,6 +165,7 @@ export function useDiscoPlacement() {
       main?.addEventListener('animationend', update)
       main?.addEventListener('transitionend', update)
       return () => {
+        live = false
         cancelAnimationFrame(frame)
         observer.disconnect()
         window.removeEventListener('resize', update)

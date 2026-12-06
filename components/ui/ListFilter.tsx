@@ -1,24 +1,23 @@
 'use client'
 
 import { forwardRef, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { TagChip } from '@/components/blog/TagChip'
+import { TagChip } from './TagChip'
 import { ChevronDownIcon } from '@/components/ui/icons'
+import { HEADER_SCROLL_MT } from './scrollOffsets'
+import type { ListFilterState } from '@/lib/useListFilter'
+import { fieldFocusClass, textButtonClass } from './buttonStyles'
 
 interface ListFilterProps {
   /** What's being filtered, for labels: "posts", "links", "projects". */
   noun: string
-  query: string
-  onQueryChange: (next: string) => void
+  /** The page's useListFilter state: query, keyword, and how to change or clear them. */
+  filter: ListFilterState
   /** Example searches for the placeholder, e.g. ["python", "docs"]. */
   examples?: string[]
   /** Keyword chips with counts, most used first. */
   keywords: [string, number][]
-  keyword: string | null
-  onKeyword: (next: string | null) => void
   /** Status line, announced politely: "12 of 40 links match". */
   status: string
-  active: boolean
-  onClear: () => void
   /** Extra controls beside the status line, e.g. a view toggle. */
   controls?: ReactNode
   /** What the keywords are, plural, for labels: "topics" (default), "groups". */
@@ -34,46 +33,42 @@ interface ListFilterProps {
 export const ListFilter = forwardRef<HTMLDivElement, ListFilterProps>(function ListFilter(
   {
     noun,
-    query,
-    onQueryChange,
+    filter,
     examples = [],
     keywords,
-    keyword,
-    onKeyword,
     status,
-    active,
-    onClear,
     controls,
     keywordNoun = 'topics',
   },
   ref,
 ) {
+  const { query, keyword } = filter
   // A keyword picked from a card may not be in the bar (too rare); show it anyway.
   const chips = keyword && !keywords.some(([k]) => k === keyword) ? [...keywords, [keyword, 0] as [string, number]] : keywords
   return (
-    <div ref={ref} className="mb-8 space-y-3 scroll-mt-24 fade-in-up fade-in-up-delay-1">
+    <div ref={ref} className={`mb-8 space-y-3 ${HEADER_SCROLL_MT} fade-in-up fade-in-up-delay-1`}>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <label className="relative block w-full sm:max-w-sm">
           <span className="sr-only">Filter {noun}</span>
           <input
             type="search"
             value={query}
-            onChange={(event) => onQueryChange(event.target.value)}
+            onChange={(event) => filter.setQuery(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === 'Escape' && query) {
                 event.preventDefault()
-                onQueryChange('')
+                filter.setQuery('')
               }
             }}
             placeholder={`Filter ${noun}${examples.length ? `, e.g. ${examples.map((e) => `“${e}”`).join(' or ')}` : ''}`}
-            className="w-full rounded-md border border-border bg-bg-secondary px-3 py-2 text-sm text-text-primary placeholder:text-text-secondary/70 focus:border-accent focus:outline-hidden"
+            className={`w-full rounded-md border border-border bg-bg-secondary px-3 py-2 text-sm text-text-primary placeholder:text-text-secondary/70 ${fieldFocusClass}`}
           />
         </label>
         <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-end">
           <p className="flex items-center gap-3 text-sm text-text-secondary" aria-live="polite">
             <span>{status}</span>
-            {active && (
-              <button type="button" onClick={onClear} className="text-link hover:text-link-hover font-semibold">
+            {filter.active && (
+              <button type="button" onClick={filter.clear} className={`px-1 ${textButtonClass}`}>
                 Clear
               </button>
             )}
@@ -83,8 +78,8 @@ export const ListFilter = forwardRef<HTMLDivElement, ListFilterProps>(function L
       </div>
       {chips.length > 1 && (
         <>
-          <KeywordSelect chips={chips} keyword={keyword} onKeyword={onKeyword} keywordNoun={keywordNoun} />
-          <KeywordRow chips={chips} keyword={keyword} onKeyword={onKeyword} noun={noun} keywordNoun={keywordNoun} />
+          <KeywordSelect chips={chips} keyword={keyword} onKeyword={filter.toggleKeyword} keywordNoun={keywordNoun} />
+          <KeywordRow chips={chips} keyword={keyword} onKeyword={filter.toggleKeyword} noun={noun} keywordNoun={keywordNoun} />
         </>
       )}
     </div>
@@ -106,7 +101,7 @@ function KeywordSelect({ chips, keyword, onKeyword, keywordNoun }: KeywordProps)
       <select
         value={keyword ?? ''}
         onChange={(event) => onKeyword(event.target.value || null)}
-        className={`w-full appearance-none rounded-md border bg-bg-secondary py-2 pl-3 pr-9 text-sm focus:border-accent focus:outline-hidden ${
+        className={`w-full appearance-none rounded-md border bg-bg-secondary py-2 pl-3 pr-9 text-sm ${fieldFocusClass} ${
           keyword ? 'border-accent-orange text-accent-orange' : 'border-border text-text-secondary'
         }`}
       >
@@ -195,7 +190,7 @@ function KeywordRow({ chips, keyword, onKeyword, noun, keywordNoun }: KeywordPro
           type="button"
           onClick={() => setExpanded((open) => !open)}
           aria-expanded={expanded}
-          className="shrink-0 whitespace-nowrap rounded-full px-2 py-1 text-xs font-semibold text-link hover:text-link-hover"
+          className={`shrink-0 whitespace-nowrap px-2 text-xs ${textButtonClass}`}
         >
           {expanded ? 'Show fewer' : `+${more} more`}
           <span className="sr-only"> {keywordNoun}</span>
