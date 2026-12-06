@@ -24,6 +24,7 @@ import { SmartLink } from '@/components/ui/SmartLink'
 import { GetInTouchButton, RequestVipButton } from '@/components/ui/ctaButtons'
 import { SITE, pageMetadata } from '@/lib/site'
 import { inlineLinkClass } from '@/components/ui/buttonStyles'
+import { glassPanelClass } from '@/components/ui/TitledCard'
 
 export const metadata: Metadata = pageMetadata({
   title: 'About',
@@ -71,6 +72,26 @@ function AboutSubsection({
   )
 }
 
+/** A top-level section (one of the OUTLINE headings) in the site's glass container, like the Home and Blog cards. */
+function AboutSection({
+  id,
+  title,
+  className = 'mb-10',
+  children,
+}: {
+  id: string
+  title: string
+  className?: string
+  children: ReactNode
+}) {
+  return (
+    <section id={id} className={`${glassPanelClass} ${JUMP_BAR_SCROLL_MT} ${className}`}>
+      <SectionHeading className="mb-6">{title}</SectionHeading>
+      {children}
+    </section>
+  )
+}
+
 export default function About() {
   return (
     <PageShell>
@@ -91,8 +112,7 @@ export default function About() {
         </div>
 
         <ScrollReveal>
-          <section id="about-me" className={`mb-10 ${JUMP_BAR_SCROLL_MT}`}>
-            <SectionHeading className="mb-6">ABOUT ME</SectionHeading>
+          <AboutSection id="about-me" title="ABOUT ME">
             <div className="text-text-secondary leading-loose space-y-5">
               <p>
                 I&apos;m a product manager and software designer with 15+ years of experience leading data-driven
@@ -127,7 +147,7 @@ export default function About() {
                 the intersection of data, AI, and product management.
               </p>
             </div>
-          </section>
+          </AboutSection>
         </ScrollReveal>
       </div>
 
@@ -136,7 +156,7 @@ export default function About() {
           clear of the footer. */}
       {EMOJI_SECTIONS.map(({ id, title, items }) => (
         <ScrollReveal key={id}>
-          <AboutSubsection id={id} title={title} className="mb-10">
+          <AboutSubsection id={id} title={title} className={`mb-10 ${glassPanelClass}`}>
             <LabeledList items={items} className="text-text-secondary leading-loose space-y-4" markerClassName="mt-1" />
           </AboutSubsection>
         </ScrollReveal>
@@ -145,8 +165,7 @@ export default function About() {
       <hr className="gradient-divider" />
 
       <ScrollReveal>
-        <section id="about-this-page" className={`mb-10 ${JUMP_BAR_SCROLL_MT}`}>
-          <SectionHeading className="mb-6">ABOUT THIS PAGE</SectionHeading>
+        <AboutSection id="about-this-page" title="ABOUT THIS PAGE">
           <div className="text-text-secondary leading-loose space-y-8">
             <p>
               This site is two things at once: my bio, and a working sample of how I build software. I design it
@@ -191,14 +210,13 @@ export default function About() {
               </p>
             </AboutSubsection>
           </div>
-        </section>
+        </AboutSection>
       </ScrollReveal>
 
       <hr className="gradient-divider" />
 
       <ScrollReveal>
-        <section id="vip-beta" className={`mb-10 ${JUMP_BAR_SCROLL_MT}`}>
-          <SectionHeading className="mb-6">VIP + BETA PROGRAM</SectionHeading>
+        <AboutSection id="vip-beta" title="VIP + BETA PROGRAM">
           <div className="text-text-secondary leading-loose space-y-8">
             <p>
               New pages start in a small VIP + Beta group before they open to everyone, so I can try ideas with a few
@@ -234,14 +252,13 @@ export default function About() {
               <RequestVipButton className={ABOUT_CTA_CLASS} />
             </AboutSubsection>
           </div>
-        </section>
+        </AboutSection>
       </ScrollReveal>
 
       <hr className="gradient-divider" />
 
       <ScrollReveal>
-        <section id="get-in-touch" className={JUMP_BAR_SCROLL_MT}>
-          <SectionHeading className="mb-4">GET IN TOUCH</SectionHeading>
+        <AboutSection id="get-in-touch" title="GET IN TOUCH" className="">
           <p className="text-text-secondary leading-relaxed mb-6">
             I&apos;m always glad to meet fellow product managers, data professionals, and technical leaders, whether
             it&apos;s about data products, AI strategy, or working together. The Contact page has my email and
@@ -252,7 +269,7 @@ export default function About() {
             lists every other profile.
           </p>
           <GetInTouchButton className={ABOUT_CTA_CLASS} />
-        </section>
+        </AboutSection>
       </ScrollReveal>
     </PageShell>
   )

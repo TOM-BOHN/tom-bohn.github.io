@@ -98,12 +98,21 @@ function LearningPageIcon({ className }: { className?: string }) {
 }
 
 /**
+ * The site's own tile, for its page icons and for a link with no brand logo
+ * (BrandAvatar's letter): a white tile with the site's blue, fixed in every
+ * theme like the other logos' tiles.
+ */
+// Fixed hex, not theme tokens: brand tiles look the same in every theme.
+const WHITE_TILE = '#f6f8fa'
+export const SITE_TILE = { color: '#1170aa', bgColor: WHITE_TILE } as const
+
+/**
  * Pages on this site, matched by exact link id (keyword matching would catch
- * any "blog" or "learning" link). Theme colors, so they read as the site's own.
+ * any "blog" or "learning" link).
  */
 const SITE_PAGE_BRANDS: Record<string, Brand> = {
-  blog: { IconComponent: BlogPageIcon, color: 'var(--on-accent)', bgColor: 'var(--accent)' },
-  'learning-page': { IconComponent: LearningPageIcon, color: 'var(--on-accent)', bgColor: 'var(--accent)' },
+  blog: { IconComponent: BlogPageIcon, ...SITE_TILE },
+  'learning-page': { IconComponent: LearningPageIcon, ...SITE_TILE },
 }
 
 function AccredibleIcon({ className }: { className?: string }) {
@@ -122,7 +131,7 @@ const BRANDS: BrandConfig[] = [
   { match: ['trailhead', 'salesforce'], IconComponent: FaSalesforce, color: '#00a1e0', bgColor: '#e6f5fc' },
 
   // AI & Writing (AI tools + writing/publishing)
-  { match: ['github'], IconComponent: FaGithub, color: '#181717', bgColor: '#f6f8fa' },
+  { match: ['github'], IconComponent: FaGithub, color: '#181717', bgColor: WHITE_TILE },
   { match: ['cursor'], IconComponent: SiCursor, color: '#ffffff', bgColor: '#111827' },
   { match: ['chatgpt', 'openai'], IconComponent: RiOpenaiFill, color: '#0d0d0d', bgColor: '#f4f4f4' },
   { match: ['claude-code'], IconComponent: SiClaudecode, color: '#ffffff', bgColor: '#d97757' },
