@@ -355,9 +355,11 @@ html[data-theme] :is(.site-header, .site-footer) nav a:is(:hover, :focus-visible
 }
 
 /* Fade In Up Animation */
+/* Entrance fade. Hidden only while it waits (backwards fill), then lets go:
+   a held opacity would make it a backdrop root, so glass cards inside it
+   (the Home intro) would blur nothing but this box instead of the sky. */
 .fade-in-up {
-  animation: fadeInUp 0.8s ease-out forwards;
-  opacity: 0;
+  animation: fadeInUp 0.8s ease-out backwards;
 }
 
 .fade-in-up-delay-1 {
@@ -517,7 +519,6 @@ html[data-theme] :is(.site-header, .site-footer) nav a:is(:hover, :focus-visible
 @media (prefers-reduced-motion: reduce) {
   .fade-in-up {
     animation: none;
-    opacity: 1;
   }
   .gradient-text,
   .float-animation,
