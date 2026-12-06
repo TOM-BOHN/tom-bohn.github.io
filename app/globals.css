@@ -354,17 +354,24 @@ html[data-theme] :is(.site-header, .site-footer) nav a:is(:hover, :focus-visible
   }
 }
 
-/* Fade In Up Animation */
-/* Entrance fade. Hidden only while it waits (backwards fill), then lets go.
-   Never fade a box that holds a glass card: while an element's opacity
-   animates, it is the backdrop root, so the card's blur can't reach the sky
-   until the fade ends and then snaps on. A container of glass cards uses
-   .fade-in-up-each instead: each child fades by itself, and a child that is
-   itself .fade-in-up-each passes the fade down to its own children (the
-   detail-page columns). */
-.fade-in-up,
-.fade-in-up-each > :not(.fade-in-up-each) {
-  animation: fadeInUp 0.8s ease-out var(--fade-delay, 0s) backwards;
+/* Entrance fades: .fade-in-up on load, .reveal (ScrollReveal) once
+   data-revealed is set. Hidden only while it waits (backwards fill), then
+   lets go. A fading box is the backdrop root for everything inside it, so a
+   glass card in it can't blur the sky until the fade ends, and the blur
+   snaps on. So the fade never lands on a box that holds a glass card: such
+   a box hands it down to each glass card and each part with no glass card
+   inside, however deep the cards sit. Without :has() nothing fades. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(.fade-in-up, .reveal[data-revealed]):not(:has(.glass-card)),
+  :is(.fade-in-up, .reveal[data-revealed]):has(.glass-card) > :is(.glass-card, :not(:has(.glass-card))),
+  :is(.fade-in-up, .reveal[data-revealed]) :not(.glass-card):has(.glass-card) > :is(.glass-card, :not(:has(.glass-card))) {
+    animation: fadeInUp 0.8s ease-out var(--fade-delay, 0s) backwards;
+  }
+  /* Waiting to scroll into view (a still, hidden box blurs nothing anyway).
+     :has(*) keeps a browser without :has() from hiding it for good. */
+  .reveal:not([data-revealed]):has(*) {
+    opacity: 0;
+  }
 }
 
 .fade-in-up-delay-1 {
@@ -522,10 +529,6 @@ html[data-theme] :is(.site-header, .site-footer) nav a:is(:hover, :focus-visible
    element shows its end state (entrances fully visible, no lift). Component
    utilities use Tailwind's motion-reduce: variant instead. */
 @media (prefers-reduced-motion: reduce) {
-  .fade-in-up,
-  .fade-in-up-each > * {
-    animation: none;
-  }
   .gradient-text,
   .float-animation,
   .icon-bounce:hover,

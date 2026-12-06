@@ -23,8 +23,8 @@ const FOCUS_SLACK_PX = 48
 
 /**
  * Document-relative top from layout offsets. Unlike getBoundingClientRect,
- * this ignores transforms, so ScrollReveal's slide-in (sections start shifted
- * down until revealed) doesn't make a section look lower than it is.
+ * this ignores transforms, so an entrance's slide-in (sections start shifted
+ * down while they fade in) doesn't make a section look lower than it is.
  */
 function layoutTop(el: HTMLElement) {
   let top = 0

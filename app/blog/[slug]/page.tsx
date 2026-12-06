@@ -105,7 +105,7 @@ export default async function BlogPostPage({ params }: { params: Params }) {
         }
       />
 
-      <article id={ARTICLE_ID} className="fade-in-up-each fade-in-up-delay-1">
+      <article id={ARTICLE_ID} className="fade-in-up fade-in-up-delay-1">
         <DetailHeader
           title={post.title}
           lead={post.subtitle}

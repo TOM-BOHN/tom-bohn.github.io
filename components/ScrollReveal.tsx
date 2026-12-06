@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion'
 
 interface ScrollRevealProps {
@@ -61,13 +61,14 @@ export function ScrollReveal({ children, className = '', staggerIndex = 0 }: Scr
     }
   }, [prefersReducedMotion])
 
+  // The fade itself is CSS (.reveal in app/globals.css): it skips any box
+  // that holds a glass card, so the card's blur is there from the first frame.
   return (
     <div
       ref={ref}
-      className={`transition-all duration-700 ease-out ${
-        visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
-      } ${className}`}
-      style={{ transitionDelay: visible ? `${Math.min(staggerIndex, STAGGER_MAX) * STAGGER_STEP_MS}ms` : '0ms' }}
+      className={`reveal ${className}`}
+      data-revealed={visible || undefined}
+      style={{ '--fade-delay': `${Math.min(staggerIndex, STAGGER_MAX) * STAGGER_STEP_MS}ms` } as CSSProperties}
     >
       {children}
     </div>
