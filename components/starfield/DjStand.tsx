@@ -10,7 +10,7 @@ import { useExitPresence } from '@/lib/usePresence'
 import { usePublishedHeight } from '@/lib/usePublishedHeight'
 import { toggleLight, type LightArt, type PartyState } from './party'
 import { StandAliens } from './Aliens'
-import { INK, INK_IDS, INK_STICKER, INK_WOBBLE, InkShape, InkStroke, PALETTE, ellipsePath, svgUrl, type Paint } from '@/components/illustration/ink'
+import { INK, INK_IDS, INK_STICKER, INK_WOBBLE, InkShape, InkStillShade, InkStroke, PALETTE, ellipsePath, svgUrl, type Paint } from '@/components/illustration/ink'
 import { ResetStarsButton } from './ResetStarsButton'
 import { useStarControls } from './useStarControls'
 
@@ -88,8 +88,7 @@ function Turntable({ tone }: { tone: keyof typeof LABEL_COLORS }) {
 
       {/* Still texture over the spinning parts, lit from the upper left like
           every ink drawing: a hatched shadow crescent and a pale grain. */}
-      <path d={PLATTER_SHADOW} fillRule="evenodd" fill={INK.color} fillOpacity="0.3" />
-      <path d={PLATTER_SHADOW} fillRule="evenodd" fill={svgUrl(INK_IDS.hatch)} />
+      <InkStillShade d={PLATTER_SHADOW} color={INK.color} opacity={0.3} />
       <circle cx="70" cy="75" r="64" fill={svgUrl(INK_IDS.paperLight)} opacity="0.6" />
 
       {/* Fixed glint: stays still while the record turns under it. */}
@@ -234,6 +233,7 @@ function Deck({
       ref={standRef}
       className="dj-stand"
       aria-label="DJ stand"
+      data-season={season.id}
       data-leaving={leaving || undefined}
       data-playing={playing || undefined}
       data-slim={slim || undefined}

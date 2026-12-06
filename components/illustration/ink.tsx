@@ -27,6 +27,8 @@ export const INK = {
   medium: 1.7,
   /** Fine inner lines: eye rims, fingers. */
   detail: 1.3,
+  /** Pure white highlights: glints, sparkles, a bulb's hot core. */
+  glint: '#ffffff',
 } as const
 
 /** A cel-shaded color: the flat base and its one shadow tone. */
@@ -47,6 +49,9 @@ export const PALETTE = {
   steel: { base: '#c6cfdb', shade: '#7f8b9d' },
   bone: { base: '#f4ecdc', shade: '#cdbf9f' },
   white: { base: '#fffdf7', shade: '#ddd6c6' },
+  red: { base: '#ef4a43', shade: '#a8261f' },
+  green: { base: '#3fb760', shade: '#22793a' },
+  gold: { base: '#ffd23f', shade: '#c99a12' },
 } as const satisfies Record<string, Paint>
 
 /** The shared filter and pattern ids (in <InkDefs />), for drawings that fill with the hatch or grain directly. */
@@ -164,6 +169,21 @@ export function InkShape({
         <path d={d} fill={url(IDS.paper)} />
       </g>
       <path d={d} fill="none" stroke={INK.color} strokeWidth={weight} strokeLinejoin="round" />
+    </>
+  )
+}
+
+/**
+ * A still shadow crescent laid over a moving or unfiltered surface (the
+ * mirror ball's facets, a spinning platter, the moon): the shade at partial
+ * opacity, then the same path cross-hatched. `d` is two offset shapes,
+ * filled even-odd.
+ */
+export function InkStillShade({ d, color, opacity }: { d: string; color: string; opacity: number }) {
+  return (
+    <>
+      <path d={d} fillRule="evenodd" fill={color} fillOpacity={opacity} />
+      <path d={d} fillRule="evenodd" fill={url(IDS.hatch)} />
     </>
   )
 }

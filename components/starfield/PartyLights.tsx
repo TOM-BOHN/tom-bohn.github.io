@@ -97,6 +97,27 @@ function Spotlights() {
   )
 }
 
+/** Aurora ribbons: their color pairs (hues) as CSS variables. */
+const AURORA_RIBBONS = [
+  { a: 140, b: 175 },
+  { a: 165, b: 280 },
+  { a: 120, b: 200 },
+]
+
+/**
+ * Winter's northern lights: three soft ribbons of green, teal and violet
+ * across the top of the sky, slowly rippling and drifting (app/winter.css).
+ */
+function Aurora() {
+  return (
+    <div className="party-aurora">
+      {AURORA_RIBBONS.map(({ a, b }, i) => (
+        <span key={i} style={{ '--aurora-a': a, '--aurora-b': b, '--aurora-i': i } as CSSProperties} />
+      ))}
+    </div>
+  )
+}
+
 /** Dance-floor pools of light: how many at once, their colors (hues) and how long each one lasts. */
 const POOLS = 5
 const POOL_HUES = [330, 190, 50, 280, 140, 20]
@@ -158,6 +179,7 @@ const EFFECTS: Required<LightArt> = {
   floor: DanceFloor,
   ship: () => <Flock Flyer={Spaceship} />,
   aliens: () => <Flock Flyer={SpaceAlien} />,
+  aurora: Aurora,
 }
 
 /**

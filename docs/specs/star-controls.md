@@ -690,8 +690,28 @@ snow, Santa's sleigh dropping presents, Christmas trees flanking the text).
   seasons (`PartyLightId`), so `PartyLights` and the stand's `STAND_DANCERS`
   map ids straight to their art with no per-season branching.
 - **Art:** `SEASON_ART` in `components/starfield/seasons.tsx`: the
-  centerpiece hung from `DiscoBall`'s stage (`MirrorBallWithBeams`,
-  `MoonArt`). Later phases add the header decor.
+  centerpiece hung from `DiscoBall`'s stage, which adds the beams
+  (`MirrorBall`, `MoonArt`) and an optional `HeaderDecor` shown during Disco
+  (Winter: `HolidayLights`).
+- **Winter, phase 2** (`app/winter.css` unless noted):
+  - **Moon** (`Moon.tsx`, look in `app/disco.css`): a full moon with
+    craters and a sleepy, happy face on its lit side; its dark side is a
+    crescent of mirror tiles that turn like the ball's (`SlidingFacets`,
+    shared with `MirrorBall.tsx`), with two slowly swelling sparkles and
+    silver-and-ice beams. No sway: with no string, a swinging moon reads as
+    a wobble.
+  - **Holiday lights** (`HolidayLights.tsx`): a wire swagged just under the
+    header, red / green / gold / blue bulbs, drawn once with one wobble;
+    each bulb's glow swells and fades on its own 2.4–3.6s clock (no
+    chasing, no blinking). Drops in with Disco, goes back up when it ends.
+    Shallow enough to stay clear of the page's first line; at z 39, under
+    the header, its popovers and sticky jump bars, so it never covers a
+    control. The moon hangs below it (`--disco-string` 30px, 28px on phones).
+  - **Aurora** party light: three soft blurred ribbons across the upper
+    sky, rippling and drifting on 22–36s loops.
+  - **Stand:** a scalloped snow cap along its top edge (the stand carries
+    `data-season` too).
+  - New paints in `PALETTE`: `red`, `green`, `gold`.
 - **CSS hook:** `data-season` on the centerpiece's stage (`.disco`), set in
   the same render as the art so placement measures the right size; season
   rules are scoped `.disco[data-season='winter'] …`. Later phases that dress

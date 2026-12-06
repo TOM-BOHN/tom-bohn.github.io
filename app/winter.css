@@ -1,0 +1,148 @@
+/*
+  Disco's Winter season (docs/specs/star-controls.md, section 6e): the
+  holiday lights on the header (components/starfield/HolidayLights.tsx),
+  the Aurora party light (PartyLights.tsx) and the DJ stand's snow cap. The
+  moon is in app/disco.css with the stage it shares with the mirror ball.
+
+  Layering: party lights (z 3) < content (z 10) < holiday lights (z 39) <
+  sticky jump bars (z 40) < Back to top and the stand (z 40s) < header and
+  its popovers (z 50): the string never covers a control. Safety: nothing flashes;
+  every glow swells and fades over seconds (WCAG 2.3.1). All still under
+  reduced motion.
+*/
+
+/* Holiday lights: a strip hung just under the header's bottom edge,
+   dropping out from behind it. Wider than any screen; the strip clips it. */
+.holiday-lights {
+  position: fixed;
+  top: calc(var(--site-header-h, 69px) - 6px);
+  left: 0;
+  right: 0;
+  z-index: 39;
+  overflow: hidden;
+  pointer-events: none;
+  animation: holiday-lights-drop 0.9s cubic-bezier(0.3, 1.3, 0.5, 1) both;
+}
+
+.holiday-lights[data-leaving] {
+  animation: holiday-lights-rise 0.6s ease-in forwards;
+}
+
+.holiday-lights svg {
+  display: block;
+}
+
+/* The inked wire and bulbs never change: their own layer, so the wobble
+   filter runs once while the glows over them twinkle. */
+.holiday-lights-ink {
+  will-change: transform;
+}
+
+.holiday-lights-glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  mix-blend-mode: screen;
+}
+
+/* Each bulb on its own slow clock (--twinkle-s, --twinkle-delay set per
+   bulb), so the string shimmers rather than chasing. */
+.holiday-bulb-light {
+  animation: holiday-twinkle var(--twinkle-s, 3s) ease-in-out var(--twinkle-delay, 0s) infinite alternate;
+}
+
+@keyframes holiday-twinkle {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 0.9;
+  }
+}
+
+@keyframes holiday-lights-drop {
+  from {
+    translate: 0 -100%;
+  }
+}
+
+@keyframes holiday-lights-rise {
+  to {
+    translate: 0 -100%;
+  }
+}
+
+/* Aurora: three wide, soft ribbons across the upper sky, each rippling
+   (skew) and drifting sideways on its own slow loop. */
+.party-aurora {
+  position: absolute;
+  inset: 0 0 45%;
+  mix-blend-mode: screen;
+  mask-image: linear-gradient(transparent, #000 15%, #000 55%, transparent);
+}
+
+.party-aurora span {
+  position: absolute;
+  left: -25%;
+  width: 150%;
+  height: 34%;
+  top: calc(8% + var(--aurora-i) * 18%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    hsl(var(--aurora-a) 90% 60% / 0.32) 20%,
+    hsl(var(--aurora-b) 90% 65% / 0.26) 45%,
+    hsl(var(--aurora-a) 90% 60% / 0.3) 70%,
+    transparent
+  );
+  border-radius: 50%;
+  filter: blur(28px);
+  animation: party-aurora-flow calc(22s + var(--aurora-i) * 7s) ease-in-out calc(var(--aurora-i) * -6s) infinite alternate;
+}
+
+@keyframes party-aurora-flow {
+  from {
+    transform: translateX(-8%) skewY(-6deg) scaleY(0.8);
+  }
+  to {
+    transform: translateX(8%) skewY(5deg) scaleY(1.15);
+  }
+}
+
+/* The DJ stand gets a cap of snow along its top edge: lumps of paper-white
+   with an ink edge, the same look as the drawings. */
+.dj-stand[data-season='winter']::after {
+  content: '';
+  position: absolute;
+  top: -12px;
+  left: 12px;
+  right: 12px;
+  height: 20px;
+  /* Behind the stand's controls (with its frame), so the folded stand's
+     title and buttons stay clear. */
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 100%, var(--dj-paper) 0 12px, transparent 12.5px) 0 100% / 34px 20px repeat-x,
+    linear-gradient(var(--dj-paper), var(--dj-paper)) 0 100% / 100% 8px no-repeat;
+  filter: drop-shadow(0 -1.5px 0 var(--dj-ink)) drop-shadow(0 1.5px 0 var(--dj-ink));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .holiday-lights,
+  .holiday-lights[data-leaving],
+  .holiday-bulb-light,
+  .party-aurora span {
+    animation: none;
+  }
+
+  .holiday-bulb-light {
+    opacity: 0.6;
+  }
+}
+
+@media print {
+  .holiday-lights {
+    display: none;
+  }
+}

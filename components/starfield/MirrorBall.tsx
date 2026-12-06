@@ -1,12 +1,11 @@
 'use client'
 
 import { useId, type CSSProperties } from 'react'
-import { INK, INK_IDS, INK_STICKER, PALETTE, ellipsePath, svgUrl } from '@/components/illustration/ink'
+import { INK, INK_IDS, INK_STICKER, InkStillShade, PALETTE, ellipsePath, svgUrl } from '@/components/illustration/ink'
 
 /* Mirror-ball art, in the site's ink style (components/illustration/ink.tsx).
-   A strip of square facets slides behind a round mask, so the ball looks
-   like it turns; the strip's shading repeats every FACET_PERIOD columns, and
-   the CSS slides it by exactly that much per loop (--facet-loop). Over it,
+   A strip of square facets (SlidingFacets) slides behind a round mask, so
+   the ball looks like it turns. Over it,
    still: a hatched shadow crescent, the paper grain, a glint, and the ink
    outline on a paper-white rim. Only the outline carries the wobble, so the
    turning facets never re-filter the drawing. */
@@ -14,19 +13,45 @@ const BALL = 120
 const C = BALL / 2
 const R = C - 4
 const FACET = 12
-const FACET_SHADES = [PALETTE.white.base, PALETTE.steel.base, PALETTE.steel.shade, PALETTE.white.shade, '#ffffff', PALETTE.steel.base]
-const FACET_PERIOD = FACET_SHADES.length
-const FACET_ROWS = BALL / FACET
-const FACET_COLS = BALL / FACET + FACET_PERIOD
-const facets = Array.from({ length: FACET_ROWS * FACET_COLS }, (_, i) => {
-  const row = Math.floor(i / FACET_COLS)
-  const col = i % FACET_COLS
-  return { x: (col - FACET_PERIOD) * FACET, y: row * FACET, fill: FACET_SHADES[(row * 2 + col) % FACET_PERIOD] }
-})
+const FACET_SHADES = [PALETTE.white.base, PALETTE.steel.base, PALETTE.steel.shade, PALETTE.white.shade, INK.glint, PALETTE.steel.base]
+
+/**
+ * A strip of square mirror facets that slides sideways forever (CSS
+ * .disco-ball-facets, by --facet-loop), so whatever round mask it sits behind
+ * looks like it turns. The shading repeats every `shades.length` columns,
+ * which is exactly one loop. Shared by the mirror ball and the winter moon.
+ */
+export function SlidingFacets({ size, facet = FACET, shades = FACET_SHADES }: { size: number; facet?: number; shades?: readonly string[] }) {
+  const period = shades.length
+  const rows = Math.ceil(size / facet)
+  const cols = Math.ceil(size / facet) + period
+  return (
+    <g className="disco-ball-facets" style={{ '--facet-loop': `${period * facet}px` } as CSSProperties}>
+      {Array.from({ length: rows * cols }, (_, i) => {
+        const row = Math.floor(i / cols)
+        const col = i % cols
+        return (
+          <rect
+            key={i}
+            x={(col - period) * facet}
+            y={row * facet}
+            width={facet}
+            height={facet}
+            fill={shades[(row * 2 + col) % period]}
+            stroke={INK.color}
+            strokeWidth="1"
+          />
+        )
+      })}
+    </g>
+  )
+}
+
 /** The shadow crescent: the ball less the lit part, offset toward the light (up and left). */
 const SHADOW = `${ellipsePath(C, C, R, R)} ${ellipsePath(C - 14, C - 14, R, R)}`
 
-function MirrorBall() {
+/** The Space season's centerpiece (its beams come from DiscoBall's stage). */
+export function MirrorBall() {
   const mask = `${useId()}-mask`
   return (
     <svg viewBox={`0 0 ${BALL} ${BALL}`} className="disco-ball-art" aria-hidden="true">
@@ -36,27 +61,12 @@ function MirrorBall() {
         </clipPath>
       </defs>
       <g clipPath={svgUrl(mask)}>
-        <g className="disco-ball-facets" style={{ '--facet-loop': `${FACET_PERIOD * FACET}px` } as CSSProperties}>
-          {facets.map((f, i) => (
-            <rect key={i} x={f.x} y={f.y} width={FACET} height={FACET} fill={f.fill} stroke={INK.color} strokeWidth="1" />
-          ))}
-        </g>
-        <path d={SHADOW} fillRule="evenodd" fill={PALETTE.steel.shade} fillOpacity="0.55" />
-        <path d={SHADOW} fillRule="evenodd" fill={svgUrl(INK_IDS.hatch)} />
+        <SlidingFacets size={BALL} />
+        <InkStillShade d={SHADOW} color={PALETTE.steel.shade} opacity={0.55} />
         <circle cx={C} cy={C} r={R} fill={svgUrl(INK_IDS.paper)} />
-        <path d="M30 42 Q38 28 54 24" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
+        <path d="M30 42 Q38 28 54 24" fill="none" stroke={INK.glint} strokeWidth="4" strokeLinecap="round" />
       </g>
       <circle cx={C} cy={C} r={R} fill="none" stroke={INK.color} strokeWidth={INK.outline + 1} filter={INK_STICKER} />
     </svg>
-  )
-}
-
-/** The Space season's centerpiece: the mirror ball, with a few soft beams of light turning around it. */
-export function MirrorBallWithBeams() {
-  return (
-    <>
-      <div className="disco-ball-beams" />
-      <MirrorBall />
-    </>
   )
 }
