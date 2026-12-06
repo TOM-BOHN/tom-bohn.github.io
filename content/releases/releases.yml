@@ -79,7 +79,7 @@ initiatives:
   # first step of moving the site's illustrations to that style.
   - id: ink-style
     title: "Hand-drawn Disco mode: the ink illustration style"
-    prs: [247]
+    prs: [247, 248]
     tier: major
 
 releases:

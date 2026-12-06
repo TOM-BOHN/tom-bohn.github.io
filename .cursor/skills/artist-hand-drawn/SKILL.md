@@ -3,7 +3,7 @@ name: artist-hand-drawn
 description: >-
   Draw or redraw site illustrations in the hand-drawn "ink" style from the
   owner's style guide: wobbly ink outlines, flat cel shading with
-  cross-hatched shadows, paper/marker grain and motion ticks, built from the
+  cross-hatched shadows and paper/marker grain, built from the
   shared kit in components/illustration/ink.tsx. Use when adding a new
   illustration, character or decorative SVG; when restyling an existing
   drawing, Disco mode part or decorative control to match the style; when
@@ -30,12 +30,11 @@ look stays consistent and is cheap to change in one place.
 
 | Part | Use it for |
 |------|------------|
-| `INK.color`, `INK.outline` / `medium` / `detail` | Line color and the three line weights (silhouettes / small shapes and features / fine lines and ticks). Weights are in the drawing's user units, so give each SVG a viewBox close to its display size. |
+| `INK.color`, `INK.outline` / `medium` / `detail` | Line color and the three line weights (silhouettes / small shapes and features / fine lines). Weights are in the drawing's user units, so give each SVG a viewBox close to its display size. |
 | `PALETTE` (`base` + `shade` per color) | Every fill. One flat shadow tone per color, no gradients. Add a new paint here, not inline in a drawing. |
 | `InkShape` | Any filled shape: shadow tone + hatching underneath, the base color offset toward the light (up and left), the paper grain, then the ink outline. Children are clipped inside it (a belly, a pilot in a dome). |
 | `InkStroke` | A colored stroke with ink edges on both sides (arms, stalks, a tonearm). |
 | `InkLine` | A plain ink line (mouths, lids, knuckles, glints' outlines). |
-| `InkTicks` | Three motion ticks beside a moving part, shown only at a move's peaks via CSS. |
 | `ellipsePath` | Circles and ellipses as paths, for `InkShape` and for crescents (`fillRule="evenodd"` of two offset ellipses). |
 | `INK_WOBBLE` | The hand-drawn wobble filter, on a light background. |
 | `INK_STICKER` | The wobble plus a paper-white rim, for drawings on a dark background (every Disco drawing). |
@@ -52,6 +51,10 @@ color at partial opacity, then the same path filled with the hatch.
   moves. Pick hues that stay distinct at display size: the Noodle's lime and
   the Blob's chartreuse read alike, so the Blob became light blue
   (`PALETTE.sky`). Compare every new hue against its neighbors on screen.
+- **No motion lines or flashing marks.** Strokes that pop in beside moving
+  hands and feet (the guide's motion ticks) read as strobing and were
+  removed at the owner's request; let the motion carry itself. Nothing in a
+  drawing should blink on and off.
 - **Light from the upper left**, everywhere: the base color's offset, the
   shadow crescents and the white glints all agree.
 - **Glass:** a flat pale tint (`PALETTE.sky.base` at low opacity), an ink

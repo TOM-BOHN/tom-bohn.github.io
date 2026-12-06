@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useState, type AnimationEvent, type ComponentType, type CSSProperties } from 'react'
 import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion'
-import { INK, INK_STICKER, InkLine, InkShape, InkStroke, InkTicks, PALETTE, ellipsePath, svgUrl, type Paint } from '@/components/illustration/ink'
+import { INK, INK_STICKER, InkLine, InkShape, InkStroke, PALETTE, ellipsePath, svgUrl, type Paint } from '@/components/illustration/ink'
 import { flockStyle, type FlyerProps } from './party'
 import { between, type Range } from './random'
 
@@ -111,8 +111,6 @@ function Mouth({ d, tongue }: { d: string; tongue: readonly [number, number, num
   )
 }
 
-const TICKS = 'dj-alien-ticks'
-
 /** The Noodle: a lime bean on noodle legs, eyes on stalks, a huge grin. Bends and kicks. */
 function Noodle() {
   const p = PALETTE.lime
@@ -130,8 +128,6 @@ function Noodle() {
       </g>
       <InkShape d="M22 62 C17 50 21 33 30 31 C39 29 42 40 39 53 C37 62 35 70 29 70 C25 70 23 67 22 62 Z" paint={p} />
       <Mouth d="M24.5 40.5 Q32 54 39 39.5 Q32 43.5 24.5 40.5 Z" tongue={[32, 47.6, 3]} />
-      <InkTicks x={53} y={63} side={1} className={TICKS} />
-      <InkTicks x={6} y={44} side={-1} className={TICKS} />
     </>
   )
 }
@@ -151,8 +147,6 @@ function Cyclops() {
       <InkShape d="M18 34 L42 34 L45 68 L15 68 Z" paint={p} light={[-2.4, -1]} />
       <Eye cx={30} cy={47} r={8.5} look={[0.18, 0.12]} />
       <InkLine d="M23 59 Q30 64.5 37 59" width={INK.medium} />
-      <InkTicks x={3} y={38} side={-1} className={TICKS} />
-      <InkTicks x={57} y={38} side={1} className={TICKS} />
     </>
   )
 }
@@ -176,8 +170,6 @@ function Blob() {
       <Eye cx={39.5} cy={40} r={3} />
       <InkLine d="M19 50 Q31 58 42 49" width={INK.medium} />
       <path d="M22.4 52 l2 4.5 l2 -3.8 Z M34.6 52.5 l2 3.8 l2 -4.5 Z" fill={PALETTE.white.base} stroke={INK.color} strokeWidth="0.9" strokeLinejoin="round" />
-      <InkTicks x={-2} y={28} side={-1} className={TICKS} />
-      <InkTicks x={62} y={28} side={1} className={TICKS} />
     </>
   )
 }
@@ -199,8 +191,6 @@ function Horned() {
       <Eye cx={34.5} cy={35} r={3} />
       <Mouth d="M24 42.5 Q30 50 36 42.5 Z" tongue={[30, 46, 2]} />
       <InkLine d="M28.2 59 q1.75 2 3.5 0" />
-      <InkTicks x={-2} y={40} side={-1} className={TICKS} />
-      <InkTicks x={62} y={40} side={1} className={TICKS} />
     </>
   )
 }

@@ -40,6 +40,8 @@
     0 -6px 18px hsl(0 0% 0% / 0.45),
     0 -24px 70px hsl(0 0% 0% / 0.6);
   animation: dj-rise 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+  /* A click on the background folds or unfolds it (DjStand.tsx). */
+  cursor: pointer;
 }
 
 /* The hand-drawn edge (StandFrame in DjStand.tsx): behind the controls,
@@ -325,15 +327,34 @@ html[data-text-hidden] [data-back-to-top] {
   color: hsl(28 100% 64%);
 }
 
-/* Folded stand: one bar with what's playing, the Fold button and Party's
-   over; the aliens still dance on its top edge. The player stays mounted,
+/* Folded stand: one bar with what's playing, the Unfold button and Party's
+   over; the aliens still dance on its top edge. The mixer's box dissolves
+   (display: contents) so its top row and Party's over share one grid row
+   and line up, with the play hint, when shown, in its own row underneath.
+   Clicking the bar's background unfolds it (DjStand.tsx). The player stays mounted,
    so folding never stops the music, but clipped out of sight (and inert,
    DjStand.tsx); a CSS clip rather than toggling sr-only keeps the look
    here. */
 .dj-stand[data-slim] {
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 10px;
+  gap: 4px 10px;
   padding: 8px 14px calc(8px + env(safe-area-inset-bottom));
+}
+
+.dj-stand[data-slim] .dj-mixer {
+  display: contents;
+}
+
+.dj-stand[data-slim] .dj-top {
+  grid-area: 1 / 1;
+}
+
+.dj-stand[data-slim] .dj-side {
+  grid-area: 1 / 2;
+}
+
+.dj-stand[data-slim] .dj-hint {
+  grid-area: 2 / 1 / 3 / -1;
 }
 
 .dj-stand[data-slim] :is(.dj-deck, .dj-picker, .dj-lights) {
@@ -351,10 +372,6 @@ html[data-text-hidden] [data-back-to-top] {
   padding: 0;
   overflow: hidden;
   clip-path: inset(50%);
-}
-
-.dj-stand[data-slim] .dj-mixer {
-  gap: 4px;
 }
 
 .dj-stand[data-slim] .dj-side {

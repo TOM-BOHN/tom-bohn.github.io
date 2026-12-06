@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useId, useState, type AnimationEventHandler, type Dispatch, type SetStateAction } from 'react'
+import { useEffect, useId, useState, type AnimationEventHandler, type MouseEvent, type Dispatch, type SetStateAction } from 'react'
 import { SoundCloudPlayer } from '@/components/music/SoundCloudPlayer'
 import { TrackPicker } from '@/components/music/TrackPicker'
 import { focusRingClass } from '@/components/ui/buttonStyles'
@@ -215,6 +215,13 @@ function Deck({
 
   const next = () => (tracks.length > 1 ? shuffle() : setRound((r) => r + 1))
 
+  // A click on the stand's background folds or unfolds it; its controls
+  // (and the player) keep their own clicks. A mouse shortcut only: the
+  // Fold / Unfold button is the keyboard and screen-reader way.
+  const foldOnBackground = (event: MouseEvent<HTMLElement>) => {
+    if (!(event.target as Element).closest('button, a, select, input, iframe')) setSlim((s) => !s)
+  }
+
   return (
     <aside
       ref={standRef}
@@ -223,6 +230,7 @@ function Deck({
       data-leaving={leaving || undefined}
       data-playing={playing || undefined}
       data-slim={slim || undefined}
+      onClick={foldOnBackground}
       onAnimationEnd={onAnimationEnd}
     >
       <StandFrame />
