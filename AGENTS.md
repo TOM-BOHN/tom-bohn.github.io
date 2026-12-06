@@ -75,6 +75,7 @@ Current temporary ignores (each must stay linked to an open issue):
 - Dependabot / blocked upgrades: `.cursor/skills/dependabot-upgrade/SKILL.md` + `.cursor/rules/dependabot-upgrades.mdc`
 - Project pages from public sources (gather links → `npm run projects:sources` → figures → product-first page): `.cursor/skills/project-page-archive/SKILL.md` (also linked at `.claude/skills/`)
 - Data Science project pages from the public `MsDS-*` repos (`npm run projects:ds` → read `brief.md` → what/why/how/results page → `--publish` figures → push the archive): `.cursor/skills/ds-project-pages/SKILL.md` (also linked at `.claude/skills/`)
+- Hand-drawn illustrations (the "ink" style from the owner's style guide: kit in `components/illustration/ink.tsx`, where to put the wobble filter so animations stay smooth, verifying animation and frame rate, a release of its own): `.cursor/skills/artist-hand-drawn/SKILL.md` (also linked at `.claude/skills/`)
 - Medium blog sync workflow: `.cursor/rules/medium-blog-sync.mdc` + `npm run sync:medium`
 - Badge pipelines: `npm run badges:credly` / `badges:accredible` / `badges:trailhead` (see `scripts/README.md`)
 - Site-wide refactoring (phased, one fresh session per phase; status table, safety net, findings register): `docs/plans/refactoring-plan.md`. Refactor PRs join the `refactoring` initiative in `content/releases/releases.yml`.
