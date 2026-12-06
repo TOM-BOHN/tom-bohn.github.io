@@ -3,7 +3,7 @@
 import { INK, InkFlat, InkLine, InkShape, InkStroke, PALETTE, ellipsePath } from '@/components/illustration/ink'
 import { Eye, Limb, Mouth, StandCrew, type CrewMember } from './StandCrew'
 
-/* The Winter season's stand crew (the Friends party light), drawn in the
+/* The Winter season's stand crew (the Holiday friends party light), drawn in the
    site's ink style (components/illustration/ink.tsx) on the same frame as
    the Aliens (StandCrew: a 60 × 84 box, feet on the stand at y 76–80): an
    elf, a snowman, a reindeer and a chimney. Moves: app/winter.css, reusing

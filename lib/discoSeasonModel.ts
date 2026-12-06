@@ -35,7 +35,7 @@ export const DISCO_SEASONS = [
     music: 'holiday music',
     lights: [
       { id: 'aurora', label: 'Aurora' },
-      { id: 'friends', label: 'Friends' },
+      { id: 'friends', label: 'Holiday friends' },
     ],
   },
 ] as const satisfies readonly {

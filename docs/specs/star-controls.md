@@ -714,7 +714,7 @@ snow, Santa's sleigh dropping presents, Christmas trees flanking the text).
   - **Stand:** a scalloped snow cap along its top edge (the stand carries
     `data-season` too).
   - New paints in `PALETTE`: `red`, `green`, `gold`.
-- **Winter, phase 3: the Friends** party light (`WinterFriends.tsx`, moves
+- **Winter, phase 3: the Holiday friends** party light (`WinterFriends.tsx`, moves
   in `app/winter.css`): four characters dance on the stand on the same
   frame, clock and keyframes as the aliens (`StandCrew.tsx`,
   `app/aliens.css`):
@@ -734,12 +734,12 @@ snow, Santa's sleigh dropping presents, Christmas trees flanking the text).
   reduced motion the friends stand still in the rest pose and the smoke
   hangs where it is.
 
-  Friends has no sky art, so `PartyLights` skips lights with none. Parts of
+  Holiday friends has no sky art, so `PartyLights` skips lights with none. Parts of
   one paint share an `InkShape` and the tiniest parts are `InkFlat`, because each
   shape's textures redraw under the wobble while a character dances. New
   paints: `wood`, `coal`. Measured on the static build at 6x CPU throttle,
   1280px (rAF frames per second, about ±3 between runs): Space 56 → 48 with
-  the Aliens on; Winter 47 → 34 with Friends, 33 with Aurora too. At 375px
+  the Aliens on; Winter 47 → 34 with Holiday friends, 33 with Aurora too. At 375px
   none of them drop below 58. The Winter base sits lower than Space's
   (header lights and moon).
 - **CSS hook:** `data-season` on the centerpiece's stage (`.disco`), set in
