@@ -4,7 +4,8 @@ import { useId, useState } from 'react'
 import type { ComponentType, CSSProperties } from 'react'
 import { INK, INK_STICKER, InkLine, InkShape, PALETTE, ellipsePath, svgUrl } from '@/components/illustration/ink'
 import { SpaceAlien } from './Aliens'
-import { flockStyle, type FlyerProps, type PartyLightId } from './party'
+import type { PartyLightId } from '@/lib/discoSeasonModel'
+import { flockStyle, type FlyerProps, type LightArt } from './party'
 import { between, pick, type Range } from './random'
 import { useCrowdSize } from './useCrowdSize'
 
@@ -151,7 +152,7 @@ function Flock({ Flyer }: { Flyer: ComponentType<FlyerProps> }) {
   return Array.from({ length: count }, (_, index) => <Flyer key={index} index={index} count={count} />)
 }
 
-const EFFECTS: Record<PartyLightId, () => React.ReactNode> = {
+const EFFECTS: Required<LightArt> = {
   spots: Spotlights,
   lasers: Lasers,
   floor: DanceFloor,

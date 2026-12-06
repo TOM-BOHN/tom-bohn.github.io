@@ -119,6 +119,35 @@ html[data-text-hidden] .disco {
     disco-beams-turn 30s linear infinite;
 }
 
+/* Winter: the moon takes the ball's place, glowing softly instead of
+   throwing beams (components/starfield/Moon.tsx). Bigger than the ball (a
+   moon should feel big) and with no visible string, just a small gap under
+   the header. */
+.disco[data-season='winter'] {
+  --disco-ball-size: 96px;
+  --disco-string: 8px;
+}
+
+/* No sway either: with nothing to hang from, a swinging moon reads as a wobble. */
+.disco[data-season='winter'] .disco-ball {
+  animation: disco-drop 1.2s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+
+.disco[data-season='winter'] .disco-ball-string {
+  background: none;
+}
+
+.disco-moon-art {
+  filter: drop-shadow(0 0 24px hsl(48 100% 85% / 0.45));
+}
+
+@media (max-width: 639px) {
+  .disco[data-season='winter'] {
+    --disco-ball-size: 44px;
+    --disco-string: 0px;
+  }
+}
+
 /* Leaving: the ball rises back under the header; its animationend unmounts it. */
 .disco-ball[data-leaving] {
   animation: disco-rise 0.8s ease-in forwards;

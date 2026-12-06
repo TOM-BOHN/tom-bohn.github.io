@@ -8,7 +8,7 @@ import { MAX_STARS, isMaxStars } from '@/lib/starfieldModel'
 import { usePlaylist } from '@/lib/usePlaylist'
 import { useExitPresence } from '@/lib/usePresence'
 import { usePublishedHeight } from '@/lib/usePublishedHeight'
-import { PARTY_LIGHTS, toggleLight, type PartyState } from './party'
+import { toggleLight, type LightArt, type PartyState } from './party'
 import { StandAliens } from './Aliens'
 import { INK, INK_IDS, INK_STICKER, INK_WOBBLE, InkShape, InkStroke, PALETTE, ellipsePath, svgUrl, type Paint } from '@/components/illustration/ink'
 import { ResetStarsButton } from './ResetStarsButton'
@@ -21,6 +21,11 @@ const PLAY_HINT = {
   open: '▶ Drop the beat: press play on the player',
   slim: '▶ Unfold the stand and press play',
 } as const
+
+/** Party lights that also put dancers on the stand's top edge. */
+const STAND_DANCERS: LightArt = {
+  aliens: StandAliens,
+}
 
 /** Every control on the stand shares one ink-style look (.dj-control, app/dj-stand.css). */
 const CONTROL_CLASS = 'dj-control text-xs'
@@ -168,7 +173,7 @@ interface DjStandProps {
 
 /**
  * Disco mode's DJ stand (spec section 6b): slides up from the bottom while
- * Disco is on, with the Disco playlist (it tries to start playing; if the
+ * Disco is on, with the season's playlist (it tries to start playing; if the
  * browser blocks that, a hint points at the player's play button), the
  * Lights tray (party lights, Max stars, and Hide text, which leaves only the
  * sky) and "Party's over" in the bottom-right corner. "Fold" slims it
@@ -178,8 +183,10 @@ interface DjStandProps {
  */
 export function DjStand({ show, ...deck }: DjStandProps) {
   const { rendered, leaving, onAnimationEnd } = useExitPresence(show, 'dj-drop')
+  const { season } = useStarControls()
   if (!rendered) return null
-  return <Deck {...deck} leaving={leaving} onAnimationEnd={onAnimationEnd} />
+  // Keyed by season: a new season's stand starts fresh, on its own playlist.
+  return <Deck key={season.id} {...deck} leaving={leaving} onAnimationEnd={onAnimationEnd} />
 }
 
 /** The stand itself, mounted for one Disco session (so each party starts on a fresh random track). Publishes its height as --dj-stand-h. */
@@ -190,8 +197,8 @@ function Deck({
   onAnimationEnd,
 }: Omit<DjStandProps, 'show'> & { leaving: boolean; onAnimationEnd: AnimationEventHandler }) {
   const standRef = usePublishedHeight<HTMLElement>('--dj-stand-h', { removeOnUnmount: true })
-  const { tracks, index, track, select, shuffle } = usePlaylist('disco')
-  const { settings, setAll } = useStarControls()
+  const { settings, setAll, season } = useStarControls()
+  const { tracks, index, track, select, shuffle } = usePlaylist(season.playlist)
   const maxed = isMaxStars(settings)
   const [playing, setPlaying] = useState(false)
   const [stalled, setStalled] = useState(false)
@@ -234,7 +241,10 @@ function Deck({
       onAnimationEnd={onAnimationEnd}
     >
       <StandFrame />
-      {party.lights.includes('aliens') && <StandAliens />}
+      {party.lights.map((id) => {
+        const Dancers = STAND_DANCERS[id]
+        return Dancers && <Dancers key={id} />
+      })}
       <Turntable tone="blue" />
 
       <div className="dj-mixer">
@@ -295,7 +305,7 @@ function Deck({
               pressed={party.hideText}
               onClick={() => onPartyChange((p) => ({ ...p, hideText: !p.hideText }))}
             />
-            {PARTY_LIGHTS.map((light) => (
+            {season.lights.map((light) => (
               <LightButton
                 key={light.id}
                 label={light.label}
