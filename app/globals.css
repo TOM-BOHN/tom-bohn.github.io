@@ -410,7 +410,8 @@ html[data-theme] :is(.site-header, .site-footer) nav a:is(:hover, :focus-visible
 /* Glassmorphism card; colors are the --glass-* tokens of each theme. */
 .glass-card {
   background: var(--glass-bg);
-  backdrop-filter: blur(12px);
+  /* Light, so small stars still show through as soft glows (12px erased them). */
+  backdrop-filter: blur(3px);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
