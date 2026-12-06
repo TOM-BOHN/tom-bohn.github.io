@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useState, type AnimationEvent, type ComponentType, type CSSProperties } from 'react'
 import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion'
-import { INK, INK_WOBBLE, InkLine, InkShape, InkStroke, InkTicks, PALETTE, ellipsePath, svgUrl, type Paint } from '@/components/illustration/ink'
+import { INK, INK_STICKER, INK_WOBBLE, InkLine, InkShape, InkStroke, InkTicks, PALETTE, ellipsePath, svgUrl, type Paint } from '@/components/illustration/ink'
 import { flockStyle, type FlyerProps } from './party'
 import { between, type Range } from './random'
 
@@ -98,10 +98,14 @@ function Eye({ cx, cy, r, look = [0.4, 0.4] }: { cx: number; cy: number; r: numb
 /** An open mouth: dark inside, a tongue, an ink rim. */
 function Mouth({ d, tongue }: { d: string; tongue: readonly [number, number, number] }) {
   const [cx, cy, r] = tongue
+  const clip = useId()
   return (
     <>
+      <clipPath id={clip}>
+        <path d={d} />
+      </clipPath>
       <path d={d} fill={INK.cavity} />
-      <ellipse cx={cx} cy={cy} rx={r} ry={r * 0.6} fill={PALETTE.pink.base} />
+      <ellipse cx={cx} cy={cy} rx={r} ry={r * 0.6} fill={PALETTE.pink.base} clipPath={svgUrl(clip)} />
       <path d={d} fill="none" stroke={INK.color} strokeWidth={INK.detail} strokeLinejoin="round" />
     </>
   )
@@ -126,7 +130,7 @@ function Noodle() {
       </g>
       <InkShape d="M22 62 C17 50 21 33 30 31 C39 29 42 40 39 53 C37 62 35 70 29 70 C25 70 23 67 22 62 Z" paint={p} />
       <Mouth d="M24.5 40.5 Q32 54 39 39.5 Q32 43.5 24.5 40.5 Z" tongue={[32, 47.6, 3]} />
-      <InkTicks x={45} y={70} side={1} className={TICKS} />
+      <InkTicks x={53} y={63} side={1} className={TICKS} />
       <InkTicks x={6} y={44} side={-1} className={TICKS} />
     </>
   )
@@ -137,8 +141,8 @@ function Cyclops() {
   const p = PALETTE.orange
   return (
     <>
-      <Limb d="M25 67 L24 73" paint={p} end="foot" width={4} className="dj-alien-leg dj-alien-leg-left" />
-      <Limb d="M35 67 L36 73" paint={p} end="foot" width={4} className="dj-alien-leg dj-alien-leg-right" />
+      <Limb d="M25 67 L24 76" paint={p} end="foot" width={4} className="dj-alien-leg dj-alien-leg-left" />
+      <Limb d="M35 67 L36 76" paint={p} end="foot" width={4} className="dj-alien-leg dj-alien-leg-right" />
       <Limb d="M17 50 L9 48 L8 39" paint={p} end="fist" width={4} className="dj-alien-arm dj-alien-arm-left" />
       <Limb d="M43 50 L51 48 L52 39" paint={p} end="fist" width={4} className="dj-alien-arm dj-alien-arm-right" />
       {/* The box's top face (lit) and side face (in shadow), then its front. */}
@@ -158,22 +162,22 @@ function Blob() {
   const p = PALETTE.chartreuse
   return (
     <>
-      <Limb d="M24 66 L23 72" paint={p} end="foot" className="dj-alien-leg dj-alien-leg-left" />
-      <Limb d="M36 66 L37 72" paint={p} end="foot" className="dj-alien-leg dj-alien-leg-right" />
+      <Limb d="M24 66 L23 75.5" paint={p} end="foot" className="dj-alien-leg dj-alien-leg-left" />
+      <Limb d="M36 66 L37 75.5" paint={p} end="foot" className="dj-alien-leg dj-alien-leg-right" />
       <Limb d="M15 40 Q7 36 5 28" paint={p} end="hand" className="dj-alien-arm dj-alien-arm-left" />
       <Limb d="M15 52 Q7 55 5 61" paint={p} end="hand" className="dj-alien-arm dj-alien-arm-left-low" />
       <Limb d="M45 40 Q53 36 55 28" paint={p} end="hand" className="dj-alien-arm dj-alien-arm-right" />
       <Limb d="M45 52 Q53 55 55 61" paint={p} end="hand" className="dj-alien-arm dj-alien-arm-right-low" />
       <InkShape d="M30 22 C41 22 47 32 47 44 C47 58 41 69 30 69 C19 69 13 58 13 45 C13 32 19 22 30 22 Z" paint={p}>
-        <ellipse cx="33" cy="60" rx="7" ry="5.5" fill={PALETTE.peach.base} />
+        <ellipse cx="33" cy="61" rx="7" ry="5.5" fill={PALETTE.peach.base} stroke={INK.color} strokeWidth={INK.detail} />
       </InkShape>
       <Eye cx={27} cy={37} r={6.8} look={[0.25, 0.15]} />
       <Eye cx={32} cy={26.5} r={2.6} />
       <Eye cx={39.5} cy={40} r={3} />
       <InkLine d="M19 50 Q31 58 42 49" width={INK.medium} />
-      <path d="M23 52.4 l1.6 3 l1.5 -2.5 Z M35 52.6 l1.5 2.6 l1.6 -3 Z" fill={PALETTE.white.base} stroke={INK.color} strokeWidth="0.9" strokeLinejoin="round" />
-      <InkTicks x={2} y={28} side={-1} className={TICKS} />
-      <InkTicks x={58} y={28} side={1} className={TICKS} />
+      <path d="M22.4 52 l2 4.5 l2 -3.8 Z M34.6 52.5 l2 3.8 l2 -4.5 Z" fill={PALETTE.white.base} stroke={INK.color} strokeWidth="0.9" strokeLinejoin="round" />
+      <InkTicks x={-2} y={28} side={-1} className={TICKS} />
+      <InkTicks x={62} y={28} side={1} className={TICKS} />
     </>
   )
 }
@@ -194,9 +198,9 @@ function Horned() {
       <Eye cx={25.5} cy={35} r={3} />
       <Eye cx={34.5} cy={35} r={3} />
       <Mouth d="M24 42.5 Q30 50 36 42.5 Z" tongue={[30, 46, 2]} />
-      <InkLine d="M29 59 q1 1.6 2 0" />
-      <InkTicks x={2} y={40} side={-1} className={TICKS} />
-      <InkTicks x={58} y={40} side={1} className={TICKS} />
+      <InkLine d="M28.2 59 q1.75 2 3.5 0" />
+      <InkTicks x={-2} y={40} side={-1} className={TICKS} />
+      <InkTicks x={62} y={40} side={1} className={TICKS} />
     </>
   )
 }
@@ -240,7 +244,8 @@ function Alien({ crew, index }: { crew: (typeof CREW)[number]; index: number }) 
       <ellipse cx="30" cy="80.5" rx="14" ry="2.4" fill={INK.color} fillOpacity="0.45" />
       {/* Keyed by move: a switch restarts every part's animation together, in phase. */}
       <g key={move.id} className="dj-alien-dancer" onAnimationIteration={onIteration}>
-        <g filter={INK_WOBBLE}>
+        {/* A paper-white rim, so the ink outline reads on the dark page. */}
+        <g filter={INK_STICKER}>
           <crew.Art />
         </g>
       </g>
@@ -302,7 +307,7 @@ function SpaceAlienArt() {
           <InkLine d="M46 56 q3.5 -4 7 0 q3.5 4 7 0 q3.5 -4 7 0" />
           <InkLine d="M50 51 q2.5 2.5 5 0 q2.5 -2.5 5 0 q2.5 2.5 5 0" />
         </InkShape>
-        <InkLine d="M36 64 Q60 40 84 64" width={INK.detail} />
+        <InkLine d="M35 64 Q60 24 85 64" width={INK.detail} />
         <g className="party-alien-lid">
           <ellipse cx="49" cy="77" rx="6.5" ry="5" fill={PALETTE.white.base} stroke={INK.color} strokeWidth={INK.detail} />
           <ellipse cx="71" cy="77" rx="6.5" ry="5" fill={PALETTE.white.base} stroke={INK.color} strokeWidth={INK.detail} />

@@ -634,10 +634,13 @@ illustrations will move to it, so its parts live in one module,
   wobble. The wobble is one shared SVG filter (`INK_WOBBLE`: `feTurbulence`
   plus `feDisplacementMap`), applied once per drawing, not per part.
   Silhouettes use `INK.outline`; mouths, lids and ticks use `INK.detail`.
+  On a dark background, a drawing uses `INK_STICKER` instead: the same
+  wobble plus a thin paper-white rim, so the dark ink still reads (the stand
+  crew does; the space alien has its glass bubble and glow).
 - **Cel shading:** one flat shadow tone per color (`PALETTE`: base and
   shade). `InkShape` lays the base color over the shadow, offset toward the
   light, so a crescent of shadow shows on the far side.
-- **Cross-hatching:** a shared hatch pattern fills the shadow crescent.
+- **Cross-hatching:** a shared cross-hatch pattern (two line sets, 4 units apart) fills the shadow crescent.
 - **Paper/marker texture:** a shared grain pattern (sparse speckle and soft
   streaks) over every fill.
 - **Motion ticks:** three short ink strokes (`InkTicks`) beside a moving part,

@@ -48,7 +48,7 @@ export const PALETTE = {
   white: { base: '#fffdf7', shade: '#ddd6c6' },
 } as const satisfies Record<string, Paint>
 
-const IDS = { wobble: 'ink-wobble', grain: 'ink-grain', paper: 'ink-paper', hatch: 'ink-hatch' } as const
+const IDS = { wobble: 'ink-wobble', sticker: 'ink-sticker', grain: 'ink-grain', paper: 'ink-paper', hatch: 'ink-hatch' } as const
 
 /** An SVG paint or filter reference to an element id. */
 export const svgUrl = (id: string) => `url(#${id})`
@@ -56,6 +56,13 @@ const url = svgUrl
 
 /** The hand-drawn wobble: apply to a whole drawing (one group), not to each part. */
 export const INK_WOBBLE = url(IDS.wobble)
+
+/**
+ * The wobble plus a thin paper-white rim around the whole drawing, like a
+ * sticker: for drawings on a dark background, where the dark ink outline
+ * would vanish. Same single filter pass per drawing.
+ */
+export const INK_STICKER = url(IDS.sticker)
 
 /**
  * The shared filters and patterns, in a zero-size SVG (not display: none,
@@ -72,16 +79,28 @@ export function InkDefs() {
           <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="1" seed="4" result="noise" />
           <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.8" xChannelSelector="R" yChannelSelector="G" />
         </filter>
+        <filter id={IDS.sticker} x="-12%" y="-12%" width="124%" height="124%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="1" seed="4" result="noise" />
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.8" xChannelSelector="R" yChannelSelector="G" result="drawn" />
+          <feMorphology in="drawn" operator="dilate" radius="1.2" result="grown" />
+          <feFlood floodColor={PALETTE.white.base} floodOpacity="0.85" />
+          <feComposite in2="grown" operator="in" result="rim" />
+          <feMerge>
+            <feMergeNode in="rim" />
+            <feMergeNode in="drawn" />
+          </feMerge>
+        </filter>
         {/* Sparse dark speckles and soft streaks, like marker on paper. */}
         <filter id={IDS.grain} x="0" y="0" width="100%" height="100%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.85 0.35" numOctaves="2" seed="11" stitchTiles="stitch" />
+          <feTurbulence type="fractalNoise" baseFrequency="0.5 0.25" numOctaves="2" seed="11" stitchTiles="stitch" />
           <feColorMatrix values="0 0 0 0 0.1  0 0 0 0 0.08  0 0 0 0 0.14  1.3 0 0 0 -0.62" />
         </filter>
         <pattern id={IDS.paper} width="40" height="40" patternUnits="userSpaceOnUse">
           <rect width="40" height="40" filter={url(IDS.grain)} />
         </pattern>
-        <pattern id={IDS.hatch} width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
-          <line x1="0.5" y1="0" x2="0.5" y2="3" stroke={INK.color} strokeWidth="0.75" strokeOpacity="0.55" />
+        {/* Cross-hatching: two sets of lines, 4 units apart. */}
+        <pattern id={IDS.hatch} width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+          <path d="M0.5 0 V4 M0 3.5 H4" stroke={INK.color} strokeWidth="1" strokeOpacity="0.6" />
         </pattern>
       </defs>
     </svg>
@@ -101,7 +120,7 @@ export const ellipsePath = (cx: number, cy: number, rx: number, ry: number) =>
 export function InkShape({
   d,
   paint,
-  light = [-1.8, -1.8],
+  light = [-3, -3],
   weight = INK.outline,
   children,
 }: {

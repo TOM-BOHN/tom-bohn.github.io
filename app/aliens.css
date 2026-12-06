@@ -154,7 +154,7 @@ html[data-disco] body:has(.dj-aliens) {
     animation-name: alien-sway-arm-right;
   }
 
-  /* ...and waves both hands overhead, with a little hop. */
+  /* ...and waves both hands up by its head, with a little hop. */
   .dj-alien[data-move="horned-wave"] .dj-alien-dancer {
     animation-name: alien-hop-small;
   }
