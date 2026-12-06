@@ -7,7 +7,7 @@
   with moves that suit its body: the Noodle bends and kicks, the Cyclops
   flexes and bounces, the Blob waves all four arms and shimmies, the Horned
   one sways and waves. Every move starts and ends in the rest pose, so
-  Aliens.tsx can switch moves at the end of a loop without a jump. Space alien: now and then a sleepy
+  the crew (StandCrew.tsx) can switch moves at the end of a loop without a jump. Space alien: now and then a sleepy
   one floats across the sky (in the party-lights layer, behind the page),
   bobbing in its bubble. Nothing flashes; under reduced motion the crew
   stands still and the space alien stays parked.
@@ -39,16 +39,18 @@ html[data-disco] body:has(.dj-aliens) {
 }
 
 /* Pivots: the whole dancer turns on its feet; limbs turn on their joints
-   (set from the art, Aliens.tsx). */
+   (set from the art by Limb, StandCrew.tsx). */
 .dj-alien-dancer {
   transform-origin: 30px 80px;
 }
 
-/* Dance moves only when motion is welcome: these rules are more specific
+/* Dance moves, named by shape and shared by every stand crew (Aliens.tsx,
+   WinterFriends.tsx; a part a character lacks, like stalks, just sits out),
+   only when motion is welcome: these rules are more specific
    than the reduced-motion reset at the bottom, so they live inside this
    query instead of being switched off there. */
 @media (prefers-reduced-motion: no-preference) {
-  /* Every move part loops forever at the move's beat (--beat, Aliens.tsx),
+  /* Every move part loops forever at the move's beat (--beat, StandCrew.tsx),
      easing in and out between poses. */
   .dj-alien :is(.dj-alien-dancer, .dj-alien-arm, .dj-alien-leg, .dj-alien-stalks) {
     animation-duration: var(--beat);
@@ -57,105 +59,105 @@ html[data-disco] body:has(.dj-aliens) {
   }
 
   /* The Noodle bends side to side, eye stalks swaying the other way. */
-  .dj-alien[data-move="noodle-bend"] .dj-alien-dancer {
+  .dj-alien[data-move="bend"] .dj-alien-dancer {
     animation-name: alien-bend;
   }
-  .dj-alien[data-move="noodle-bend"] .dj-alien-stalks {
+  .dj-alien[data-move="bend"] .dj-alien-stalks {
     animation-name: alien-stalks;
   }
-  .dj-alien[data-move="noodle-bend"] .dj-alien-arm-left {
+  .dj-alien[data-move="bend"] .dj-alien-arm-left {
     animation-name: alien-noodle-arm-left;
   }
-  .dj-alien[data-move="noodle-bend"] .dj-alien-arm-right {
+  .dj-alien[data-move="bend"] .dj-alien-arm-right {
     animation-name: alien-noodle-arm-right;
   }
 
   /* ...and kicks: one leg flies up, arms flail, the body leans back. */
-  .dj-alien[data-move="noodle-kick"] .dj-alien-dancer {
+  .dj-alien[data-move="kick"] .dj-alien-dancer {
     animation-name: alien-lean;
   }
-  .dj-alien[data-move="noodle-kick"] .dj-alien-stalks {
+  .dj-alien[data-move="kick"] .dj-alien-stalks {
     animation-name: alien-stalks;
   }
-  .dj-alien[data-move="noodle-kick"] .dj-alien-leg-right {
+  .dj-alien[data-move="kick"] .dj-alien-leg-right {
     animation-name: alien-kick;
   }
-  .dj-alien[data-move="noodle-kick"] .dj-alien-leg-left {
+  .dj-alien[data-move="kick"] .dj-alien-leg-left {
     animation-name: alien-plant;
   }
-  .dj-alien[data-move="noodle-kick"] .dj-alien-arm-left {
+  .dj-alien[data-move="kick"] .dj-alien-arm-left {
     animation-name: alien-flail-left;
   }
-  .dj-alien[data-move="noodle-kick"] .dj-alien-arm-right {
+  .dj-alien[data-move="kick"] .dj-alien-arm-right {
     animation-name: alien-flail-right;
   }
 
   /* The Cyclops flexes: fists squeeze in, the box squashes. */
-  .dj-alien[data-move="cyclops-flex"] .dj-alien-dancer {
+  .dj-alien[data-move="flex"] .dj-alien-dancer {
     animation-name: alien-squash-twice;
   }
-  .dj-alien[data-move="cyclops-flex"] .dj-alien-arm-left {
+  .dj-alien[data-move="flex"] .dj-alien-arm-left {
     animation-name: alien-flex-left;
   }
-  .dj-alien[data-move="cyclops-flex"] .dj-alien-arm-right {
+  .dj-alien[data-move="flex"] .dj-alien-arm-right {
     animation-name: alien-flex-right;
   }
 
   /* ...and bounces: squash, hop, squash, fists pumping out. */
-  .dj-alien[data-move="cyclops-bounce"] .dj-alien-dancer {
+  .dj-alien[data-move="bounce"] .dj-alien-dancer {
     animation-name: alien-bounce;
   }
-  .dj-alien[data-move="cyclops-bounce"] .dj-alien-leg-left {
+  .dj-alien[data-move="bounce"] .dj-alien-leg-left {
     animation-name: alien-splay-left;
   }
-  .dj-alien[data-move="cyclops-bounce"] .dj-alien-leg-right {
+  .dj-alien[data-move="bounce"] .dj-alien-leg-right {
     animation-name: alien-splay-right;
   }
-  .dj-alien[data-move="cyclops-bounce"] .dj-alien-arm-left {
+  .dj-alien[data-move="bounce"] .dj-alien-arm-left {
     animation-name: alien-pump-out-left;
   }
-  .dj-alien[data-move="cyclops-bounce"] .dj-alien-arm-right {
+  .dj-alien[data-move="bounce"] .dj-alien-arm-right {
     animation-name: alien-pump-out-right;
   }
 
   /* The Blob waves all four arms, in turn. */
-  .dj-alien[data-move="blob-wave"] .dj-alien-dancer {
+  .dj-alien[data-move="wave"] .dj-alien-dancer {
     animation-name: alien-sway-small;
   }
-  .dj-alien[data-move="blob-wave"] :is(.dj-alien-arm-left, .dj-alien-arm-right-low) {
+  .dj-alien[data-move="wave"] :is(.dj-alien-arm-left, .dj-alien-arm-right-low) {
     animation-name: alien-wave-a;
   }
-  .dj-alien[data-move="blob-wave"] :is(.dj-alien-arm-right, .dj-alien-arm-left-low) {
+  .dj-alien[data-move="wave"] :is(.dj-alien-arm-right, .dj-alien-arm-left-low) {
     animation-name: alien-wave-b;
   }
 
   /* ...and shimmies side to side, arms swinging. */
-  .dj-alien[data-move="blob-shimmy"] .dj-alien-dancer {
+  .dj-alien[data-move="shimmy"] .dj-alien-dancer {
     animation-name: alien-shimmy;
   }
-  .dj-alien[data-move="blob-shimmy"] .dj-alien-arm {
+  .dj-alien[data-move="shimmy"] .dj-alien-arm {
     animation-name: alien-shimmy-arms;
   }
 
   /* The Horned one sways, arms trailing. */
-  .dj-alien[data-move="horned-sway"] .dj-alien-dancer {
+  .dj-alien[data-move="sway"] .dj-alien-dancer {
     animation-name: alien-sway;
   }
-  .dj-alien[data-move="horned-sway"] .dj-alien-arm-left {
+  .dj-alien[data-move="sway"] .dj-alien-arm-left {
     animation-name: alien-sway-arm-left;
   }
-  .dj-alien[data-move="horned-sway"] .dj-alien-arm-right {
+  .dj-alien[data-move="sway"] .dj-alien-arm-right {
     animation-name: alien-sway-arm-right;
   }
 
   /* ...and waves both hands up by its head, with a little hop. */
-  .dj-alien[data-move="horned-wave"] .dj-alien-dancer {
+  .dj-alien[data-move="hop-wave"] .dj-alien-dancer {
     animation-name: alien-hop-small;
   }
-  .dj-alien[data-move="horned-wave"] .dj-alien-arm-left {
+  .dj-alien[data-move="hop-wave"] .dj-alien-arm-left {
     animation-name: alien-wave-up-left;
   }
-  .dj-alien[data-move="horned-wave"] .dj-alien-arm-right {
+  .dj-alien[data-move="hop-wave"] .dj-alien-arm-right {
     animation-name: alien-wave-up-right;
   }
 }

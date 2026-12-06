@@ -5,7 +5,7 @@ import type { ComponentType, CSSProperties } from 'react'
 import { INK, INK_STICKER, InkLine, InkShape, PALETTE, ellipsePath, svgUrl } from '@/components/illustration/ink'
 import { SpaceAlien } from './Aliens'
 import type { PartyLightId } from '@/lib/discoSeasonModel'
-import { flockStyle, type FlyerProps, type LightArt } from './party'
+import { flockStyle, type FlyerProps } from './party'
 import { between, pick, type Range } from './random'
 import { useCrowdSize } from './useCrowdSize'
 
@@ -173,13 +173,15 @@ function Flock({ Flyer }: { Flyer: ComponentType<FlyerProps> }) {
   return Array.from({ length: count }, (_, index) => <Flyer key={index} index={index} count={count} />)
 }
 
-const EFFECTS: Required<LightArt> = {
+/** Sky art per light; `null` for a light that only dances on the stand (DjStand's STAND_DANCERS). */
+const EFFECTS: Record<PartyLightId, ComponentType | null> = {
   spots: Spotlights,
   lasers: Lasers,
   floor: DanceFloor,
   ship: () => <Flock Flyer={Spaceship} />,
   aliens: () => <Flock Flyer={SpaceAlien} />,
   aurora: Aurora,
+  friends: null,
 }
 
 /**
@@ -189,13 +191,14 @@ const EFFECTS: Required<LightArt> = {
  * app/party-lights.css.
  */
 export function PartyLights({ on }: { on: readonly PartyLightId[] }) {
-  if (on.length === 0) return null
+  const effects = on.flatMap((id) => {
+    const Effect = EFFECTS[id]
+    return Effect ? [<Effect key={id} />] : []
+  })
+  if (effects.length === 0) return null
   return (
     <div className="party-lights" aria-hidden="true">
-      {on.map((id) => {
-        const Effect = EFFECTS[id]
-        return <Effect key={id} />
-      })}
+      {effects}
     </div>
   )
 }

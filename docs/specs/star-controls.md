@@ -442,7 +442,9 @@ screen (pinned, centered) and slides away when Disco ends. It holds:
      helmet in a 24s pass, bobbing, blinking and looking around. Under
      reduced motion the crew stands still in the rest pose (the moves are
      only defined for `prefers-reduced-motion: no-preference`), and the space alien stays parked, down a diagonal from the upper
-     left. `components/starfield/Aliens.tsx`, `app/aliens.css`.
+     left. `components/starfield/Aliens.tsx`, `app/aliens.css`; the crew
+     machinery (the dancer clock, limbs, eyes, mouths) is shared in
+     `StandCrew.tsx`, so another season's crew is only drawings and moves.
 
    Saucers and space aliens come in flocks sized to the screen
    (`useCrowdSize`): 1 on a phone, 2 on a laptop, 3 on a big desktop.
@@ -463,7 +465,7 @@ screen (pinned, centered) and slides away when Disco ends. It holds:
    bar: what's playing ("Now playing", "Paused" or "Not playing", then
    title and artist; two lines on phones), the button (now "Unfold") and
    Party's over, side by side on one line (centered together, with the
-   hint, when shown, on its own line below), with the aliens still dancing
+   hint, when shown, on its own line below), with the season's dancers still dancing
    on its top edge. Clicking the stand's background folds or unfolds it
    (open: anywhere but a control, the turntables included; folded: the
    bar or what's playing), a mouse shortcut beside the Fold / Unfold
@@ -712,6 +714,34 @@ snow, Santa's sleigh dropping presents, Christmas trees flanking the text).
   - **Stand:** a scalloped snow cap along its top edge (the stand carries
     `data-season` too).
   - New paints in `PALETTE`: `red`, `green`, `gold`.
+- **Winter, phase 3: the Holiday friends** party light (`WinterFriends.tsx`, moves
+  in `app/winter.css`): four characters dance on the stand on the same
+  frame, clock and keyframes as the aliens (`StandCrew.tsx`,
+  `app/aliens.css`):
+  - **The Elf:** a green tunic with a zigzag hem and a gold belt, pointy
+    ears, red shoes, a long floppy hat with a gold bell. Hops and kicks.
+  - **The Snowman:** three snowballs, coal buttons, a top hat with a red
+    band, a carrot nose, a red scarf and twig arms. Sways and waves.
+  - **The Reindeer:** brown, with branching antlers, a cream belly and
+    muzzle and a shiny red nose. Bounces and shimmies.
+  - **The Chimney:** red bricks under a snow-capped rim, a happy face and
+    two puffs of smoke that drift up and thin out twice a beat. Hops with
+    its arms up, then squashes and flexes.
+
+  Moves are named by shape (`bounce`, `kick`, `bend`, `flex`, `wave`,
+  `shimmy`, `sway`, `hop-wave`) and written once in `app/aliens.css`, so a
+  crew picks its routine from them and needs no move CSS of its own. Under
+  reduced motion the friends stand still in the rest pose and the smoke
+  hangs where it is.
+
+  Holiday friends has no sky art, so `PartyLights` skips lights with none. Parts of
+  one paint share an `InkShape` and the tiniest parts are `InkFlat`, because each
+  shape's textures redraw under the wobble while a character dances. New
+  paints: `wood`, `coal`. Measured on the static build at 6x CPU throttle,
+  1280px (rAF frames per second, about ±3 between runs): Space 56 → 48 with
+  the Aliens on; Winter 47 → 34 with Holiday friends, 33 with Aurora too. At 375px
+  none of them drop below 58. The Winter base sits lower than Space's
+  (header lights and moon).
 - **CSS hook:** `data-season` on the centerpiece's stage (`.disco`), set in
   the same render as the art so placement measures the right size; season
   rules are scoped `.disco[data-season='winter'] …`. Later phases that dress

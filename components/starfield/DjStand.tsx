@@ -10,6 +10,7 @@ import { useExitPresence } from '@/lib/usePresence'
 import { usePublishedHeight } from '@/lib/usePublishedHeight'
 import { toggleLight, type LightArt, type PartyState } from './party'
 import { StandAliens } from './Aliens'
+import { StandFriends } from './WinterFriends'
 import { INK, INK_IDS, INK_STICKER, INK_WOBBLE, InkShape, InkStillShade, InkStroke, PALETTE, ellipsePath, svgUrl, type Paint } from '@/components/illustration/ink'
 import { ResetStarsButton } from './ResetStarsButton'
 import { useStarControls } from './useStarControls'
@@ -25,6 +26,7 @@ const PLAY_HINT = {
 /** Party lights that also put dancers on the stand's top edge. */
 const STAND_DANCERS: LightArt = {
   aliens: StandAliens,
+  friends: StandFriends,
 }
 
 /** Every control on the stand shares one ink-style look (.dj-control, app/dj-stand.css). */
@@ -176,7 +178,7 @@ interface DjStandProps {
  * browser blocks that, a hint points at the player's play button), the
  * Lights tray (party lights, Max stars, and Hide text, which leaves only the
  * sky) and "Party's over" in the bottom-right corner. "Fold" slims it
- * to one bar (what's playing, the dancing aliens if on, Party's over), mostly
+ * to one bar (what's playing, the season's dancers if on, Party's over), mostly
  * for phones. Leaving Disco unmounts the deck, which stops the music.
  * Look: app/dj-stand.css.
  */

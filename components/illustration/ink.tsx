@@ -52,6 +52,8 @@ export const PALETTE = {
   red: { base: '#ef4a43', shade: '#a8261f' },
   green: { base: '#3fb760', shade: '#22793a' },
   gold: { base: '#ffd23f', shade: '#c99a12' },
+  wood: { base: '#a8703f', shade: '#6f4422' },
+  coal: { base: '#433d52', shade: '#24202e' },
 } as const satisfies Record<string, Paint>
 
 /** The shared filter and pattern ids (in <InkDefs />), for drawings that fill with the hatch or grain directly. */
@@ -196,6 +198,11 @@ export function InkStroke({ d, color, width }: { d: string; color: string; width
       <path d={d} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" />
     </>
   )
+}
+
+/** A part too small to show hatching (a bell, a button nose): a flat fill with a thin ink rim. */
+export function InkFlat({ d, paint }: { d: string; paint: Paint }) {
+  return <path d={d} fill={paint.base} stroke={INK.color} strokeWidth={INK.detail} strokeLinejoin="round" />
 }
 
 /** A plain ink line (a mouth, a lid, a knuckle). */

@@ -1,7 +1,8 @@
 /*
   Disco's Winter season (docs/specs/star-controls.md, section 6e): the
   holiday lights on the header (components/starfield/HolidayLights.tsx),
-  the Aurora party light (PartyLights.tsx) and the DJ stand's snow cap. The
+  the Aurora party light (PartyLights.tsx), the DJ stand's snow cap and the
+  Friends dancing on it (WinterFriends.tsx). The
   moon is in app/disco.css with the stage it shares with the mirror ball.
 
   Layering: party lights (z 3) < content (z 10) < holiday lights (z 39) <
@@ -126,6 +127,31 @@
     radial-gradient(circle at 50% 100%, var(--dj-paper) 0 12px, transparent 12.5px) 0 100% / 34px 20px repeat-x,
     linear-gradient(var(--dj-paper), var(--dj-paper)) 0 100% / 100% 8px no-repeat;
   filter: drop-shadow(0 -1.5px 0 var(--dj-ink)) drop-shadow(0 1.5px 0 var(--dj-ink));
+}
+
+/* The Friends on the stand (components/starfield/WinterFriends.tsx) dance
+   the crew's moves (app/aliens.css). The chimney's smoke drifts up and thins
+   out, twice a beat, only when motion is welcome. */
+@media (prefers-reduced-motion: no-preference) {
+  .dj-chimney-smoke {
+    animation: chimney-puff calc(var(--beat) * 2) ease-out infinite;
+  }
+}
+
+@keyframes chimney-puff {
+  from {
+    translate: 0 4px;
+    scale: 0.6;
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  to {
+    translate: 3px -6px;
+    scale: 1.15;
+    opacity: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
