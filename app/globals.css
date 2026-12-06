@@ -64,11 +64,12 @@
   --color-chip: var(--chip);
   --color-chip-text: var(--chip-text);
   /* Toggle buttons (toggleButtonClass, SegmentedControl): the pressed fill
-     and text, and the text of an idle one on hover. Orange in light and
-     dark; Xanga's light blue. */
+     and text, an idle one's text and its hover. Orange in light and dark;
+     Xanga's light blue, with blue idle text. */
   --color-toggle-on: var(--toggle-on);
   --color-toggle-on-text: var(--toggle-on-text);
   --color-toggle-hover-text: var(--toggle-hover-text);
+  --color-toggle-idle-text: var(--toggle-idle-text);
   /* The one translucent surface for cards and panels (.glass-card,
      panelFrameClass), so every page's containers match. */
   --color-surface: var(--glass-bg);
@@ -162,6 +163,7 @@
   --toggle-on: color-mix(in oklab, var(--accent-orange) 15%, transparent);
   --toggle-on-text: var(--accent-orange-text);
   --toggle-hover-text: var(--toggle-on-text);
+  --toggle-idle-text: var(--link-muted);
   /* .glass-card surface, also every panel's fill (bg-surface): one opacity,
      midway between the old glass cards and Release Notes panels. */
   --glass-bg: rgba(255, 255, 255, 0.825);
@@ -262,6 +264,7 @@
   --toggle-on: var(--accent-navy-light);
   --toggle-on-text: var(--bg-primary);
   --toggle-hover-text: var(--link-hover);
+  --toggle-idle-text: var(--link);
   /* .glass-card: the card look itself comes from the theme-card rule in
      app/xanga.css; these are the parts it leaves alone. The surface token
      is for fills that aren't theme-card frames. */

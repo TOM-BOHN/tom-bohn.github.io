@@ -34,7 +34,7 @@ const MESSAGES = {
 const PRESET_OPTIONS = STAR_PRESETS.map(({ id, label }) => ({ id, label }))
 
 /** Under the sliders: what pushing them all the way up does, so the music never comes as a surprise. */
-const DISCO_NOTE = `Turn the sliders up past about ${Math.round(DISCO_THRESHOLD * 100)}% and the stars throw a party: a mirror ball drops in, and a DJ stand starts playing music.`
+const DISCO_NOTE = `Turn the sliders up, past about ${Math.round(DISCO_THRESHOLD * 100)}% on average, and the stars throw a party: a mirror ball drops in, and a DJ stand starts playing music.`
 
 /**
  * ✨ header button (dark theme only) opening the star presets (Default /

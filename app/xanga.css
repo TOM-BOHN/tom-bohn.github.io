@@ -210,7 +210,7 @@ html[data-theme="xanga"] .xanga-rail-btn:is(:hover, :focus-visible) {
   background-color: var(--accent-light);
   color: var(--bg-primary);
 }
-html[data-theme="xanga"] .xanga-rail-btn:hover .xanga-rail-grip {
+html[data-theme="xanga"] .xanga-rail-btn:is(:hover, :focus-visible) .xanga-rail-grip {
   background-image: radial-gradient(circle, var(--bg-primary) 1.2px, transparent 1.6px);
   opacity: 1;
 }
