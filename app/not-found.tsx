@@ -21,7 +21,7 @@ const destinations = [
 export default function NotFound() {
   return (
     <PageShell>
-      <div className="mx-auto max-w-2xl py-8 sm:py-16 fade-in-up">
+      <div className="mx-auto max-w-2xl py-8 sm:py-16 fade-in-up-each">
         <div className="glass-card rounded-xl overflow-hidden">
           <div className="flex items-center gap-2 border-b border-border px-4 py-2" aria-hidden="true">
             <span className="h-3 w-3 rounded-full bg-accent-orange/70" />
