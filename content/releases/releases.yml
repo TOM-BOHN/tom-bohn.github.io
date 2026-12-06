@@ -74,6 +74,13 @@ initiatives:
     title: Star controls & Disco mode
     prs: [199, 201, 202, 203, 204]
     tier: milestone
+  # Disco mode redrawn in the hand-drawn ink style from the owner's style
+  # guide (docs/specs/star-controls.md, section 6d): its own release, the
+  # first step of moving the site's illustrations to that style.
+  - id: ink-style
+    title: "Hand-drawn Disco mode: the ink illustration style"
+    prs: [247]
+    tier: major
 
 releases:
   # The January sandbox merges were one launch, not several releases.
@@ -110,6 +117,11 @@ releases:
   - split_before_pr: 199
     title: Disco mode
     tier: milestone
+  # The ink-style redraw of Disco mode is its own release, not part of
+  # Refactoring or the original Disco mode.
+  - split_before_pr: 247
+    title: Hand-drawn Disco mode
+    tier: major
 
 # Extra screenshots for `npm run releases:shots`: views a page only shows
 # after a toggle. Each is captured for the release holding the PR and the
@@ -124,6 +136,12 @@ shots:
     path: /releases/
   # Disco mode: the star settings at max (saved as the site saves them).
   - pr: 204
+    label: Disco mode
+    path: /
+    storage:
+      starfield: { brightness: 2, speed: 4, count: 2, size: 4, color: 1 }
+  # The ink-style redraw: the same Disco view, before and after.
+  - pr: 247
     label: Disco mode
     path: /
     storage:
