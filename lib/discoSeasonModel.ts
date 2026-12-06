@@ -30,11 +30,9 @@ export const DISCO_SEASONS = [
     id: 'winter',
     label: 'Winter',
     emoji: '🌕',
-    // Until the winter playlist lands (data/music.json), the party plays the Disco set.
-    playlist: 'disco',
+    playlist: 'winter',
     arrival: 'a big moon comes out',
-    // 'holiday music' once the winter playlist lands.
-    music: 'music',
+    music: 'holiday music',
     lights: [{ id: 'aurora', label: 'Aurora' }],
   },
 ] as const satisfies readonly {
