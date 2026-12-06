@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useState, type AnimationEvent, type ComponentType, type CSSProperties } from 'react'
 import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion'
-import { INK, INK_STICKER, INK_WOBBLE, InkLine, InkShape, InkStroke, InkTicks, PALETTE, ellipsePath, svgUrl, type Paint } from '@/components/illustration/ink'
+import { INK, INK_STICKER, InkLine, InkShape, InkStroke, InkTicks, PALETTE, ellipsePath, svgUrl, type Paint } from '@/components/illustration/ink'
 import { flockStyle, type FlyerProps } from './party'
 import { between, type Range } from './random'
 
@@ -157,9 +157,9 @@ function Cyclops() {
   )
 }
 
-/** The Blob: a round chartreuse blob with three eyes, fangs, a peach belly and four arms. Waves and shimmies. */
+/** The Blob: a round light-blue blob with three eyes, fangs, a peach belly and four arms. Waves and shimmies. */
 function Blob() {
-  const p = PALETTE.chartreuse
+  const p = PALETTE.sky
   return (
     <>
       <Limb d="M24 66 L23 75.5" paint={p} end="foot" className="dj-alien-leg dj-alien-leg-left" />
@@ -288,18 +288,12 @@ const randomFlight = () => {
 
 /** The space alien: a sleepy blue head with its pink brain showing, in a glass bubble helmet. */
 function SpaceAlienArt() {
-  const glass = `${useId()}-glass`
   const p = PALETTE.blue
   return (
     <svg viewBox="0 0 120 150" className="party-alien-art">
-      <defs>
-        <radialGradient id={glass} cx="0.35" cy="0.3" r="0.8">
-          <stop offset="0" stopColor="#e6fbff" stopOpacity="0.32" />
-          <stop offset="0.6" stopColor="#7fd6ff" stopOpacity="0.08" />
-          <stop offset="1" stopColor="#3ddcff" stopOpacity="0.24" />
-        </radialGradient>
-      </defs>
-      <g filter={INK_WOBBLE}>
+      {/* The bubble's glass: a flat pale tint behind the alien. */}
+      <circle cx="60" cy="72" r="47" fill={PALETTE.sky.base} fillOpacity="0.14" />
+      <g filter={INK_STICKER}>
         <InkShape d="M36 118 C38 100 82 100 84 118 Z" paint={p} />
         <InkShape d={ellipsePath(60, 74, 28, 24)} paint={p} light={[-3, -2.5]} />
         {/* The brain, under a glass skullcap. */}
@@ -320,9 +314,14 @@ function SpaceAlienArt() {
           <InkLine d="M42 77 H56 M64 77 H78" width={INK.medium} />
         </g>
         <InkLine d="M52 89 Q61 92 69 87" width={INK.medium} />
+        {/* The helmet's collar. */}
+        <InkShape d={ellipsePath(60, 117, 30, 6)} paint={PALETTE.steel} light={[-2, -1.5]} />
       </g>
-      <circle cx="60" cy="72" r="47" fill={svgUrl(glass)} stroke="#cfe9ff" strokeOpacity="0.7" strokeWidth="2" />
-      <path d="M28 52 Q36 34 56 28" stroke="#fff" strokeOpacity="0.45" strokeWidth="3" fill="none" strokeLinecap="round" />
+      {/* The bubble's rim: ink on a paper-white edge (the sticker look, without
+          filtering the see-through glass), and a white glint. */}
+      <circle cx="60" cy="72" r="47" fill="none" stroke={PALETTE.white.base} strokeOpacity="0.85" strokeWidth={INK.outline + 2.4} />
+      <circle cx="60" cy="72" r="47" fill="none" stroke={INK.color} strokeWidth={INK.outline} />
+      <path d="M28 52 Q36 34 56 28" stroke={PALETTE.white.base} strokeOpacity="0.75" strokeWidth="3" fill="none" strokeLinecap="round" />
     </svg>
   )
 }

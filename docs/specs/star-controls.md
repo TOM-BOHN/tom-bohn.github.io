@@ -411,9 +411,10 @@ screen (pinned, centered) and slides away when Disco ends. It holds:
      that fade up, linger and fade out over 6–9s at random spots in the
      lower half of the screen, as if club lights were shining on the floor.
      Each pool picks a new random spot, size and color while it's dark.
-   - **Spaceship:** an SVG flying saucer (glass dome, metal hull, a ring of
-     club lights that glow in turn, a colored beam) drifting on a 56s loop
-     around the sky, bobbing as it goes.
+   - **Spaceship:** a flying saucer in the ink illustration style (a steel
+     hull, a glass dome with a little lime pilot peeking out, a ring of club
+     lights that glow in turn, a colored beam) drifting on a 56s loop around
+     the sky, bobbing as it goes.
    - **Aliens:** four characters dance along the stand's top edge, drawn
      in the site's ink illustration style (see "Illustration style" below).
      Each one is its own character, with moves that suit its body:
@@ -421,7 +422,7 @@ screen (pinned, centered) and slides away when Disco ends. It holds:
        grin. It bends side to side and kicks.
      - **The Cyclops:** an orange box with one big eye. It flexes its fists
        and bounces (squash and stretch).
-     - **The Blob:** a round chartreuse blob with three eyes, little fangs, a
+     - **The Blob:** a round light-blue blob with three eyes, little fangs, a
        peach belly and four arms. It waves all four in turn and shimmies.
      - **The Horned one:** a magenta pear with small horns and a belly
        button. It sways and waves both hands with a little hop.
@@ -636,7 +637,10 @@ illustrations will move to it, so its parts live in one module,
   Silhouettes use `INK.outline`; mouths, lids and ticks use `INK.detail`.
   On a dark background, a drawing uses `INK_STICKER` instead: the same
   wobble plus a thin paper-white rim, so the dark ink still reads (the stand
-  crew does; the space alien has its glass bubble and glow).
+  crew, the saucer and the space alien all do). See-through glass (the
+  alien's bubble) stays outside the filter, with its rim drawn as a white
+  stroke under the ink; glowing parts (the saucer's lights) do too, so their
+  animation doesn't re-filter the drawing every frame.
 - **Cel shading:** one flat shadow tone per color (`PALETTE`: base and
   shade). `InkShape` lays the base color over the shadow, offset toward the
   light, so a crescent of shadow shows on the far side.

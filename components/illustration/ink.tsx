@@ -38,12 +38,13 @@ export interface Paint {
 /** The illustration palette: bright marker colors, each with its shadow tone. */
 export const PALETTE = {
   lime: { base: '#a8e03a', shade: '#6b9e1c' },
-  chartreuse: { base: '#c9dc3a', shade: '#8ca21d' },
+  sky: { base: '#8fd3f4', shade: '#4f9fcc' },
   orange: { base: '#ff8a24', shade: '#cf5f0c' },
   magenta: { base: '#d93ba6', shade: '#99237a' },
   blue: { base: '#4b8df0', shade: '#2c5fb8' },
   peach: { base: '#ffb48a', shade: '#e08a5f' },
   pink: { base: '#ffa6c1', shade: '#e2728f' },
+  steel: { base: '#c6cfdb', shade: '#7f8b9d' },
   bone: { base: '#f4ecdc', shade: '#cdbf9f' },
   white: { base: '#fffdf7', shade: '#ddd6c6' },
 } as const satisfies Record<string, Paint>
