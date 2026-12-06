@@ -1,6 +1,6 @@
 # Refactoring plan: code standards across the whole site
 
-Status: **in progress** (R0–R10 and R3b done; R11, UI nits from the owner's pre-promotion walkthrough, is next; Dec 5, 2026). Deferred rows and owner decisions are listed under Results.
+Status: **done** (R0–R11 and R3b done; R11's UI nits N1–N19 merged Dec 6, 2026). Deferred rows and owner decisions are listed under Results.
 Owner approves each phase's PR.
 Findings register: [`refactoring-findings.md`](refactoring-findings.md).
 Safety net usage: [`scripts/refactor/README.md`](../../scripts/refactor/README.md).
@@ -148,7 +148,7 @@ The scanning session merges all reviewer reports into
 | R9 | Badge and asset pipelines (P10); owns `scripts/_shared` while it runs | R0 | everything | M | done | [#209](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/209) |
 | R9b | Other scripts and Release Notes: T16 `_shared` helpers for blog/projects scripts, P11 recheck findings, `heroes.js` parity | R9 | R3–R8 | M | done | [#232](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/232) |
 | R10 | Build, CI, config, docs (P12); refresh `AGENTS.md` architecture map; final metrics | all | — | M | done | [#234](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/234), [#235](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/235) |
-| R11 | UI nits from the owner's local walkthrough before promotion (see [R11: UI nits](#r11-ui-nits)) | R10, R3b | — | S–M | todo | |
+| R11 | UI nits from the owner's local walkthrough before promotion (see [R11: UI nits](#r11-ui-nits)) | R10, R3b | — | S–M | done | [#243](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/243), [#244](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/244), [#245](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/245) |
 
 \* R2a and R2b both switch import lines in some components. Run them in
 parallel only if R2b lands its model files first and R2a rebases; otherwise
