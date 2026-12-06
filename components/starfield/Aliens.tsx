@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useState, type AnimationEvent, type ComponentType, type CSSProperties } from 'react'
 import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion'
-import { INK, INK_WOBBLE, InkLine, InkShape, InkStroke, InkTicks, PALETTE, ellipsePath, type Paint } from '@/components/illustration/ink'
+import { INK, INK_WOBBLE, InkLine, InkShape, InkStroke, InkTicks, PALETTE, ellipsePath, svgUrl, type Paint } from '@/components/illustration/ink'
 import { flockStyle, type FlyerProps } from './party'
 import { between, type Range } from './random'
 
@@ -40,11 +40,14 @@ function Hand({ x, y, angle, paint }: { x: number; y: number; angle: number; pai
   )
 }
 
+/** How far a foot points out past its ankle, away from the body. */
+const TOE_OUT = 1.5
+
 /** A fist at (x, y): a round knuckle ball with two knuckle lines. */
 function Fist({ x, y, paint }: { x: number; y: number; paint: Paint }) {
   return (
     <>
-      <InkShape d={ellipsePath(x, y, 4.4, 4)} paint={paint} light={[-1, -1]} weight={INK.detail + 0.4} />
+      <InkShape d={ellipsePath(x, y, 4.4, 4)} paint={paint} light={[-1, -1]} weight={INK.medium} />
       <InkLine d={`M${x - 2} ${y - 1.2} q1 1 2 0 q1 -1 2 0`} />
     </>
   )
@@ -52,7 +55,7 @@ function Fist({ x, y, paint }: { x: number; y: number; paint: Paint }) {
 
 /**
  * An arm or leg that turns on its first point (the joint, set as the
- * transform origin) and ends in a hand, a fist, a foot or nothing.
+ * transform origin) and ends in a hand, a fist or a foot.
  */
 function Limb({
   d,
@@ -63,7 +66,7 @@ function Limb({
 }: {
   d: string
   paint: Paint
-  end: 'hand' | 'fist' | 'foot' | 'none'
+  end: 'hand' | 'fist' | 'foot'
   width?: number
   className: string
 }) {
@@ -76,7 +79,7 @@ function Limb({
       <InkStroke d={d} color={paint.base} width={width} />
       {end === 'hand' && <Hand x={x} y={y} angle={Math.atan2(y - py, x - px)} paint={paint} />}
       {end === 'fist' && <Fist x={x} y={y} paint={paint} />}
-      {end === 'foot' && <InkShape d={ellipsePath(x + (x < 30 ? -1.5 : 1.5), y + 2, 4.6, 2.5)} paint={paint} light={[-0.8, -0.8]} />}
+      {end === 'foot' && <InkShape d={ellipsePath(x + Math.sign(x - jx || x - px) * TOE_OUT, y + 2, 4.6, 2.5)} paint={paint} light={[-0.8, -0.8]} />}
     </g>
   )
 }
@@ -87,7 +90,7 @@ function Eye({ cx, cy, r, look = [0.4, 0.4] }: { cx: number; cy: number; r: numb
     <>
       <circle cx={cx} cy={cy} r={r} fill={PALETTE.white.base} stroke={INK.color} strokeWidth={INK.detail} />
       <circle cx={cx + look[0] * r} cy={cy + look[1] * r} r={r * 0.46} fill={INK.color} />
-      <circle cx={cx + look[0] * r + r * 0.2} cy={cy + look[1] * r - r * 0.2} r={r * 0.14} fill="#fff" />
+      <circle cx={cx + look[0] * r + r * 0.2} cy={cy + look[1] * r - r * 0.2} r={r * 0.14} fill={PALETTE.white.base} />
     </>
   )
 }
@@ -97,7 +100,7 @@ function Mouth({ d, tongue }: { d: string; tongue: readonly [number, number, num
   const [cx, cy, r] = tongue
   return (
     <>
-      <path d={d} fill="#3a1020" />
+      <path d={d} fill={INK.cavity} />
       <ellipse cx={cx} cy={cy} rx={r} ry={r * 0.6} fill={PALETTE.pink.base} />
       <path d={d} fill="none" stroke={INK.color} strokeWidth={INK.detail} strokeLinejoin="round" />
     </>
@@ -138,12 +141,12 @@ function Cyclops() {
       <Limb d="M35 67 L36 73" paint={p} end="foot" width={4} className="dj-alien-leg dj-alien-leg-right" />
       <Limb d="M17 50 L9 48 L8 39" paint={p} end="fist" width={4} className="dj-alien-arm dj-alien-arm-left" />
       <Limb d="M43 50 L51 48 L52 39" paint={p} end="fist" width={4} className="dj-alien-arm dj-alien-arm-right" />
-      {/* The box's top and side faces, then its front. */}
-      <path d="M18 34 L23 30 L47 30 L42 34 Z" fill={p.base} stroke={INK.color} strokeWidth={INK.outline} strokeLinejoin="round" />
-      <path d="M42 34 L47 30 L49.5 63 L45 68 Z" fill={p.shade} stroke={INK.color} strokeWidth={INK.outline} strokeLinejoin="round" />
+      {/* The box's top face (lit) and side face (in shadow), then its front. */}
+      <InkShape d="M18 34 L23 30 L47 30 L42 34 Z" paint={{ base: p.base, shade: p.base }} light={[0, 0]} />
+      <InkShape d="M42 34 L47 30 L49.5 63 L45 68 Z" paint={{ base: p.shade, shade: p.shade }} light={[0, 0]} />
       <InkShape d="M18 34 L42 34 L45 68 L15 68 Z" paint={p} light={[-2.4, -1]} />
       <Eye cx={30} cy={47} r={8.5} look={[0.18, 0.12]} />
-      <InkLine d="M23 59 Q30 64.5 37 59" width={INK.detail + 0.3} />
+      <InkLine d="M23 59 Q30 64.5 37 59" width={INK.medium} />
       <InkTicks x={3} y={38} side={-1} className={TICKS} />
       <InkTicks x={57} y={38} side={1} className={TICKS} />
     </>
@@ -167,7 +170,7 @@ function Blob() {
       <Eye cx={27} cy={37} r={6.8} look={[0.25, 0.15]} />
       <Eye cx={32} cy={26.5} r={2.6} />
       <Eye cx={39.5} cy={40} r={3} />
-      <InkLine d="M19 50 Q31 58 42 49" width={INK.detail + 0.3} />
+      <InkLine d="M19 50 Q31 58 42 49" width={INK.medium} />
       <path d="M23 52.4 l1.6 3 l1.5 -2.5 Z M35 52.6 l1.5 2.6 l1.6 -3 Z" fill={PALETTE.white.base} stroke={INK.color} strokeWidth="0.9" strokeLinejoin="round" />
       <InkTicks x={2} y={28} side={-1} className={TICKS} />
       <InkTicks x={58} y={28} side={1} className={TICKS} />
@@ -185,8 +188,8 @@ function Horned() {
       <Limb d="M35 70 L36 75" paint={p} end="foot" className="dj-alien-leg dj-alien-leg-right" />
       <Limb d="M16 49 Q8 47 5 40" paint={p} end="hand" className="dj-alien-arm dj-alien-arm-left" />
       <Limb d="M44 49 Q52 47 55 40" paint={p} end="hand" className="dj-alien-arm dj-alien-arm-right" />
-      <InkShape d="M22 29 L17.5 17 L27.5 25.5 Z" paint={horn} light={[-0.8, -0.8]} weight={INK.detail + 0.4} />
-      <InkShape d="M38 29 L42.5 17 L32.5 25.5 Z" paint={horn} light={[-0.8, -0.8]} weight={INK.detail + 0.4} />
+      <InkShape d="M22 29 L17.5 17 L27.5 25.5 Z" paint={horn} light={[-0.8, -0.8]} weight={INK.medium} />
+      <InkShape d="M38 29 L42.5 17 L32.5 25.5 Z" paint={horn} light={[-0.8, -0.8]} weight={INK.medium} />
       <InkShape d="M30 24 C39 24 43 32 43 42 C49 50 49 66 40 71 L20 71 C11 66 11 50 17 42 C17 32 21 24 30 24 Z" paint={p} />
       <Eye cx={25.5} cy={35} r={3} />
       <Eye cx={34.5} cy={35} r={3} />
@@ -234,8 +237,9 @@ function Alien({ crew, index }: { crew: (typeof CREW)[number]; index: number }) 
   return (
     <svg viewBox="0 0 60 84" className="dj-alien" data-alien={crew.id} data-move={move.id} style={style}>
       {/* A soft shadow on the stand, so the crew stands on something. */}
-      <ellipse cx="30" cy="80.5" rx="14" ry="2.4" fill="#000" fillOpacity="0.4" />
-      <g className="dj-alien-dancer" onAnimationIteration={onIteration}>
+      <ellipse cx="30" cy="80.5" rx="14" ry="2.4" fill={INK.color} fillOpacity="0.45" />
+      {/* Keyed by move: a switch restarts every part's animation together, in phase. */}
+      <g key={move.id} className="dj-alien-dancer" onAnimationIteration={onIteration}>
         <g filter={INK_WOBBLE}>
           <crew.Art />
         </g>
@@ -294,7 +298,7 @@ function SpaceAlienArt() {
         <InkShape d="M36 118 C38 100 82 100 84 118 Z" paint={p} />
         <InkShape d={ellipsePath(60, 74, 28, 24)} paint={p} light={[-3, -2.5]} />
         {/* The brain, under a glass skullcap. */}
-        <InkShape d={ellipsePath(60, 56, 17, 10)} paint={PALETTE.pink} light={[-1.2, -1.2]} weight={INK.detail + 0.4}>
+        <InkShape d={ellipsePath(60, 56, 17, 10)} paint={PALETTE.pink} light={[-1.2, -1.2]} weight={INK.medium}>
           <InkLine d="M46 56 q3.5 -4 7 0 q3.5 4 7 0 q3.5 -4 7 0" />
           <InkLine d="M50 51 q2.5 2.5 5 0 q2.5 -2.5 5 0 q2.5 2.5 5 0" />
         </InkShape>
@@ -308,11 +312,11 @@ function SpaceAlienArt() {
           </g>
           {/* Heavy, half-shut lids: the sleepy look. */}
           <path d="M42.5 77 a6.5 5 0 0 1 13 0 Z M64.5 77 a6.5 5 0 0 1 13 0 Z" fill={p.base} />
-          <InkLine d="M42 77 H56 M64 77 H78" width={INK.detail + 0.3} />
+          <InkLine d="M42 77 H56 M64 77 H78" width={INK.medium} />
         </g>
-        <InkLine d="M52 89 Q61 92 69 87" width={INK.detail + 0.2} />
+        <InkLine d="M52 89 Q61 92 69 87" width={INK.medium} />
       </g>
-      <circle cx="60" cy="72" r="47" fill={`url(#${glass})`} stroke="#cfe9ff" strokeOpacity="0.7" strokeWidth="2" />
+      <circle cx="60" cy="72" r="47" fill={svgUrl(glass)} stroke="#cfe9ff" strokeOpacity="0.7" strokeWidth="2" />
       <path d="M28 52 Q36 34 56 28" stroke="#fff" strokeOpacity="0.45" strokeWidth="3" fill="none" strokeLinecap="round" />
     </svg>
   )

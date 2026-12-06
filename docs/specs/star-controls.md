@@ -427,8 +427,9 @@ screen (pinned, centered) and slides away when Disco ends. It holds:
        button. It sways and waves both hands with a little hop.
 
      Each character runs a routine of its moves, about 4s each. Every move
-     starts and ends in the rest pose, so `Aliens.tsx` switches moves at
-     the end of a loop without a jump. Little ink motion ticks show beside
+     starts and ends in the rest pose, and `Aliens.tsx` switches moves at
+     the end of a loop, restarting every part together, so a switch never
+     jumps. Little ink motion ticks show beside
      moving parts at a move's peaks. The page's bottom padding grows to keep
      the crew clear of content. The payoff: now and then (first after
      6–14s, then every 25–55s) a sleepy blue space alien, with its pink
@@ -643,10 +644,11 @@ illustrations will move to it, so its parts live in one module,
   shown only at a move's peaks.
 - **Characters, not recolors:** each figure has its own body, face and moves.
 
-Everything is inline SVG with no raster images. Mount `<InkDefs />` once
-wherever the style is drawn (here: by `StarfieldEffects`, while the Aliens
-light is on); the filters and patterns are referenced by id. Filter regions
-are kept tight. At 375px the crew holds 60fps with the stand open or folded.
+Everything is inline SVG with no raster images. `<InkDefs />` is mounted
+once for the whole site (`app/layout.tsx`), and every drawing references its
+filters and patterns by id. Line weights come in three sizes: `outline`,
+`medium` and `detail`. Filter regions
+are kept tight. Measured at 375px on a Mac (no CPU throttling): 60fps with the crew dancing, stand open or folded. The wobble filter re-renders each drawing every frame while it moves, so each drawing gets one wobble, not one per part.
 
 ## 7. Accessibility and safety
 

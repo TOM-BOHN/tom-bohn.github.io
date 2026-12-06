@@ -8,16 +8,24 @@ import { useId, type ReactNode } from 'react'
  * little motion ticks beside moving parts. Spec: docs/specs/star-controls.md,
  * "Illustration style".
  *
- * Mount <InkDefs /> once on any page that draws in the style: the filters
- * and patterns are referenced by id from each drawing, never redefined.
+ * <InkDefs /> is mounted once for the whole site (app/layout.tsx): the
+ * filters and patterns are referenced by id from each drawing, never
+ * redefined.
  */
 
-/** Ink color and line weights, in the drawing's own units (1 unit ≈ 1px at stand size). */
+/**
+ * Ink colors and line weights. Weights are in the drawing's own user units,
+ * so give a drawing a viewBox close to its display size.
+ */
 export const INK = {
   color: '#1a1424',
+  /** Inside an open mouth. */
+  cavity: '#3a1020',
   /** Silhouettes. */
   outline: 2.2,
-  /** Inner lines: mouths, eyelids, knuckles, ticks. */
+  /** Small shapes and features: horns, fists, smiles, lids. */
+  medium: 1.7,
+  /** Fine inner lines: eye rims, fingers, ticks. */
   detail: 1.3,
 } as const
 
@@ -41,27 +49,32 @@ export const PALETTE = {
 } as const satisfies Record<string, Paint>
 
 const IDS = { wobble: 'ink-wobble', grain: 'ink-grain', paper: 'ink-paper', hatch: 'ink-hatch' } as const
-const url = (id: string) => `url(#${id})`
+
+/** An SVG paint or filter reference to an element id. */
+export const svgUrl = (id: string) => `url(#${id})`
+const url = svgUrl
 
 /** The hand-drawn wobble: apply to a whole drawing (one group), not to each part. */
 export const INK_WOBBLE = url(IDS.wobble)
 
 /**
  * The shared filters and patterns, in a zero-size SVG (not display: none,
- * which some browsers treat as "no defs"). Regions are kept tight: the
- * wobble only displaces by about a unit, so it needs a few units of margin.
+ * which some browsers treat as "no defs"). Mounted once, site-wide, by
+ * app/layout.tsx; they cost nothing until a drawing references them. The
+ * wobble's region is 10% of the drawing's box on each side: enough for
+ * drawings 40 units and up (it displaces about a unit, plus half a stroke).
  */
 export function InkDefs() {
   return (
     <svg aria-hidden="true" focusable="false" width="0" height="0" style={{ position: 'absolute', overflow: 'hidden' }}>
       <defs>
-        <filter id={IDS.wobble} x="-6%" y="-6%" width="112%" height="112%">
+        <filter id={IDS.wobble} x="-10%" y="-10%" width="120%" height="120%">
           <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="1" seed="4" result="noise" />
           <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.8" xChannelSelector="R" yChannelSelector="G" />
         </filter>
         {/* Sparse dark speckles and soft streaks, like marker on paper. */}
         <filter id={IDS.grain} x="0" y="0" width="100%" height="100%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.85 0.35" numOctaves="2" seed="11" />
+          <feTurbulence type="fractalNoise" baseFrequency="0.85 0.35" numOctaves="2" seed="11" stitchTiles="stitch" />
           <feColorMatrix values="0 0 0 0 0.1  0 0 0 0 0.08  0 0 0 0 0.14  1.3 0 0 0 -0.62" />
         </filter>
         <pattern id={IDS.paper} width="40" height="40" patternUnits="userSpaceOnUse">
