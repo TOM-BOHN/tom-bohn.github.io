@@ -14,8 +14,7 @@ export function ProfileHero() {
       <RoleLine className="fade-in-up" />
 
       <div className="grid md:grid-cols-2 gap-12 mb-16">
-        {/* Each part fades in by itself (fade-in-up-each), so the glass panel's blur is there from the start. */}
-        <div className="fade-in-up-each fade-in-up-delay-1">
+        <div className="fade-in-up fade-in-up-delay-1">
           <h1 className="text-6xl md:text-7xl font-bold mb-6">
             <span className="gradient-text">{SITE.name}</span>
           </h1>

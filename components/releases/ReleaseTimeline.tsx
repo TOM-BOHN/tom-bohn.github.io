@@ -26,6 +26,7 @@ import { CardSection } from './CardSection'
 import { listLinkClass } from '@/components/ui/buttonStyles'
 import { eyebrowClass } from '@/components/ui/textStyles'
 import { dashedFrameClass, panelFrameClass } from '@/components/ui/cardStyles'
+import { ScrollReveal } from '@/components/ScrollReveal'
 
 /** A release, with the initiatives that pass the current filter. */
 export interface VisibleRelease {
@@ -132,11 +133,13 @@ function PRList({ release }: { release: Release }) {
 
 interface ReleaseItemProps {
   item: VisibleRelease
+  /** Position in its year, for the entrance stagger. */
+  index: number
   onArea: (label: string) => void
   activeArea: string | null
 }
 
-function ReleaseCard({ item, onArea, activeArea }: ReleaseItemProps) {
+function ReleaseCard({ item, index, onArea, activeArea }: ReleaseItemProps) {
   const { release, initiatives } = item
   const shownPRs = prCount(initiatives)
   const totalPRs = prCount(release.initiatives)
@@ -152,34 +155,36 @@ function ReleaseCard({ item, onArea, activeArea }: ReleaseItemProps) {
   return (
     <li id={releaseAnchor(release.id)} className={`relative ${GUTTER} ${SCROLL_MT}`}>
       <ReleaseNode release={release} />
-      <article className={`${panelFrameClass} p-3 sm:p-4 ${TIER_STYLE[release.tier].border}`}>
-        <p className={eyebrowClass}>
-          <span className={TIER_STYLE[release.tier].text}>{RELEASE_TIER_LABEL[release.tier]}</span>
-          <span className="text-text-secondary">
-            {' '}
-            · {formatDateRange(release.from, release.to)} · {plural(totalPRs, 'PR')}
-          </span>
-        </p>
-        <h4 className="mt-1 text-balance text-lg font-semibold leading-snug text-text-primary">{release.title}</h4>
-        {release.summary && <p className="mt-1 text-sm text-text-secondary">{release.summary}</p>}
-        {areas.length > 0 && (
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {areas.map((label) => (
-              <TagChip key={label} tag={label} active={activeArea === label} onClick={() => onArea(label)} />
-            ))}
-          </div>
-        )}
-        <InitiativeList initiatives={initiatives} />
-        {hidden > 0 && (
-          <p className="mt-2 text-xs text-text-secondary">
-            + {plural(hidden, 'smaller change')} ({plural(totalPRs - shownPRs, 'PR')}) not shown
+      <ScrollReveal staggerIndex={index}>
+        <article className={`${panelFrameClass} p-3 sm:p-4 ${TIER_STYLE[release.tier].border}`}>
+          <p className={eyebrowClass}>
+            <span className={TIER_STYLE[release.tier].text}>{RELEASE_TIER_LABEL[release.tier]}</span>
+            <span className="text-text-secondary">
+              {' '}
+              · {formatDateRange(release.from, release.to)} · {plural(totalPRs, 'PR')}
+            </span>
           </p>
-        )}
-        {release.screenshots && <BeforeAfter shots={release.screenshots} />}
-        <CardSection title={`Pull requests (${totalPRs})`}>
-          <PRList release={release} />
-        </CardSection>
-      </article>
+          <h4 className="mt-1 text-balance text-lg font-semibold leading-snug text-text-primary">{release.title}</h4>
+          {release.summary && <p className="mt-1 text-sm text-text-secondary">{release.summary}</p>}
+          {areas.length > 0 && (
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {areas.map((label) => (
+                <TagChip key={label} tag={label} active={activeArea === label} onClick={() => onArea(label)} />
+              ))}
+            </div>
+          )}
+          <InitiativeList initiatives={initiatives} />
+          {hidden > 0 && (
+            <p className="mt-2 text-xs text-text-secondary">
+              + {plural(hidden, 'smaller change')} ({plural(totalPRs - shownPRs, 'PR')}) not shown
+            </p>
+          )}
+          {release.screenshots && <BeforeAfter shots={release.screenshots} />}
+          <CardSection title={`Pull requests (${totalPRs})`}>
+            <PRList release={release} />
+          </CardSection>
+        </article>
+      </ScrollReveal>
     </li>
   )
 }
@@ -259,7 +264,7 @@ export function ReleaseTimeline({ items, eras, onArea, activeArea }: ReleaseTime
                   item.release.tier === 'upkeep' ? (
                     <UpkeepBand key={item.release.id} item={item} />
                   ) : (
-                    <ReleaseCard key={item.release.id} item={item} onArea={onArea} activeArea={activeArea} />
+                    <ReleaseCard key={item.release.id} item={item} index={i} onArea={onArea} activeArea={activeArea} />
                   ),
                 ]
               })}

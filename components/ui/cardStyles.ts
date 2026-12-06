@@ -7,8 +7,8 @@ import { focusRingClass } from './buttonStyles'
 /** The frame alone, for cards that don't react to hover (a nested panel, a progress card). */
 export const cardFrameClass = 'theme-card rounded-lg border border-border/60 bg-bg-primary'
 
-/** A tinted panel (release cards, chart figures, the release legend) on the site's one card surface. Add the border color. */
-export const panelFrameClass = 'theme-card rounded-lg border bg-surface'
+/** A tinted panel (release cards, chart figures, the release legend) on the site's one card surface, frosted like the glass cards. Add the border color. */
+export const panelFrameClass = 'theme-card glass rounded-lg border bg-surface'
 
 /** A dashed placeholder frame around a group of minor items. */
 export const dashedFrameClass = 'theme-card theme-dashed rounded-lg border border-dashed border-border/80'

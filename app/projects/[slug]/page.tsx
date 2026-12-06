@@ -114,7 +114,7 @@ export default async function ProjectDetailPage({ params }: { params: Params }) 
         }
       />
 
-      <article className="fade-in-up-each fade-in-up-delay-1">
+      <article className="fade-in-up fade-in-up-delay-1">
         <DetailHeader
           title={page.title}
           lead={page.summary}

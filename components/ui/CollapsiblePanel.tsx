@@ -16,14 +16,14 @@ const ITEM = {
 
 /**
  * The accordion looks. `section` is a top-level group on a page (Learning,
- * Links, Projects themes, V2ME); `item` is a panel nested inside one (a
+ * Links, Projects themes, V2ME), the same glass panel as the Hub's sections; `item` is a panel nested inside one (a
  * degree, a certification program, a goal) and `itemDone` the same tinted as
  * finished; `plain` has no frame, for panels that style themselves (release
  * cards). The *ClassName props add to these.
  */
 const VARIANTS = {
   section: {
-    frame: 'theme-card border-2 border-border rounded-lg bg-bg-secondary overflow-hidden',
+    frame: 'glass-card glass-static rounded-xl overflow-hidden',
     heading: 'text-2xl font-semibold text-text-primary',
     header: 'px-4 py-3',
     body: 'px-4 pb-4',
