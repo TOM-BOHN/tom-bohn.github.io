@@ -73,7 +73,7 @@ function Flow({ label, steps }: { label?: string; steps: Step[] }) {
 
 function Diagram({ title, intro, children }: { title: string; intro: ReactNode; children: ReactNode }) {
   return (
-    <section className="theme-card rounded-lg border border-border bg-bg-secondary/40 p-3 sm:p-4">
+    <section className="theme-card rounded-lg border border-border bg-surface p-3 sm:p-4">
       <h3 className="text-base font-semibold text-text-primary">{title}</h3>
       <p className="mb-3 mt-0.5 text-sm text-text-secondary">{intro}</p>
       <div className="space-y-3">{children}</div>

@@ -76,5 +76,5 @@ export type ToggleSize = keyof typeof TOGGLE_SIZE
  */
 export const toggleButtonClass = (pressed: boolean, size: ToggleSize = 'md') =>
   `inline-flex min-h-8 items-center justify-center rounded font-semibold transition-colors ${focusRingClass} ${TOGGLE_SIZE[size]} ${
-    pressed ? 'bg-accent-orange/15 text-accent-orange' : 'text-link-muted hover:text-accent-orange'
+    pressed ? 'bg-toggle-on text-toggle-on-text' : 'text-link-muted hover:text-toggle-hover-text'
   }`

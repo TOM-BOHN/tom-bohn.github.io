@@ -17,7 +17,7 @@ type Variant = 'toggle' | 'prominent'
 
 const VARIANTS: Record<Variant, { group: string; button: (pressed: boolean, size: ToggleSize) => string }> = {
   toggle: {
-    group: 'flex-wrap gap-0.5 rounded-md border border-border bg-bg-secondary p-0.5',
+    group: 'theme-control flex-wrap gap-0.5 rounded-md border border-border bg-bg-secondary p-0.5',
     button: toggleButtonClass,
   },
   // theme-card on the unpressed buttons: in Xanga each reads as its own

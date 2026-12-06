@@ -98,12 +98,19 @@ function LearningPageIcon({ className }: { className?: string }) {
 }
 
 /**
+ * The site's own tile, for its page icons and for a link with no brand logo
+ * (BrandAvatar's letter): a white tile with the site's blue, fixed in every
+ * theme like the other logos' tiles.
+ */
+export const SITE_TILE = { color: '#1170aa', bgColor: '#f6f8fa' } as const
+
+/**
  * Pages on this site, matched by exact link id (keyword matching would catch
- * any "blog" or "learning" link). Theme colors, so they read as the site's own.
+ * any "blog" or "learning" link).
  */
 const SITE_PAGE_BRANDS: Record<string, Brand> = {
-  blog: { IconComponent: BlogPageIcon, color: 'var(--on-accent)', bgColor: 'var(--accent)' },
-  'learning-page': { IconComponent: LearningPageIcon, color: 'var(--on-accent)', bgColor: 'var(--accent)' },
+  blog: { IconComponent: BlogPageIcon, ...SITE_TILE },
+  'learning-page': { IconComponent: LearningPageIcon, ...SITE_TILE },
 }
 
 function AccredibleIcon({ className }: { className?: string }) {

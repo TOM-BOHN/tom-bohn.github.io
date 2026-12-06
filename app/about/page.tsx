@@ -24,6 +24,7 @@ import { SmartLink } from '@/components/ui/SmartLink'
 import { GetInTouchButton, RequestVipButton } from '@/components/ui/ctaButtons'
 import { SITE, pageMetadata } from '@/lib/site'
 import { inlineLinkClass } from '@/components/ui/buttonStyles'
+import { glassPanelClass } from '@/components/ui/TitledCard'
 
 export const metadata: Metadata = pageMetadata({
   title: 'About',
@@ -35,6 +36,8 @@ export const metadata: Metadata = pageMetadata({
 /** Shared width for the page's two calls to action (Request VIP access and
  *  Get in touch), which sit close together, so they read as a matched pair. */
 const ABOUT_CTA_CLASS = 'w-full justify-center sm:w-60'
+/** Each top-level section sits in the site's glass container, like the Home and Blog cards. */
+const SECTION_CLASS = `${glassPanelClass} ${JUMP_BAR_SCROLL_MT}`
 
 /** The page's four top-level headings, shown in the sticky "On this page" bar. */
 const OUTLINE = [
@@ -91,7 +94,7 @@ export default function About() {
         </div>
 
         <ScrollReveal>
-          <section id="about-me" className={`mb-10 ${JUMP_BAR_SCROLL_MT}`}>
+          <section id="about-me" className={`mb-10 ${SECTION_CLASS}`}>
             <SectionHeading className="mb-6">ABOUT ME</SectionHeading>
             <div className="text-text-secondary leading-loose space-y-5">
               <p>
@@ -136,7 +139,7 @@ export default function About() {
           clear of the footer. */}
       {EMOJI_SECTIONS.map(({ id, title, items }) => (
         <ScrollReveal key={id}>
-          <AboutSubsection id={id} title={title} className="mb-10">
+          <AboutSubsection id={id} title={title} className={`mb-10 ${glassPanelClass}`}>
             <LabeledList items={items} className="text-text-secondary leading-loose space-y-4" markerClassName="mt-1" />
           </AboutSubsection>
         </ScrollReveal>
@@ -145,7 +148,7 @@ export default function About() {
       <hr className="gradient-divider" />
 
       <ScrollReveal>
-        <section id="about-this-page" className={`mb-10 ${JUMP_BAR_SCROLL_MT}`}>
+        <section id="about-this-page" className={`mb-10 ${SECTION_CLASS}`}>
           <SectionHeading className="mb-6">ABOUT THIS PAGE</SectionHeading>
           <div className="text-text-secondary leading-loose space-y-8">
             <p>
@@ -197,7 +200,7 @@ export default function About() {
       <hr className="gradient-divider" />
 
       <ScrollReveal>
-        <section id="vip-beta" className={`mb-10 ${JUMP_BAR_SCROLL_MT}`}>
+        <section id="vip-beta" className={`mb-10 ${SECTION_CLASS}`}>
           <SectionHeading className="mb-6">VIP + BETA PROGRAM</SectionHeading>
           <div className="text-text-secondary leading-loose space-y-8">
             <p>
@@ -240,7 +243,7 @@ export default function About() {
       <hr className="gradient-divider" />
 
       <ScrollReveal>
-        <section id="get-in-touch" className={JUMP_BAR_SCROLL_MT}>
+        <section id="get-in-touch" className={SECTION_CLASS}>
           <SectionHeading className="mb-4">GET IN TOUCH</SectionHeading>
           <p className="text-text-secondary leading-relaxed mb-6">
             I&apos;m always glad to meet fellow product managers, data professionals, and technical leaders, whether

@@ -59,6 +59,19 @@
   --color-status-orange: var(--status-orange);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
+  /* Tag chips (TagChip): the outline and text of a chip that links or
+     filters. The theme's border and quiet link color; peach in Xanga. */
+  --color-chip: var(--chip);
+  --color-chip-text: var(--chip-text);
+  /* Toggle buttons (toggleButtonClass, SegmentedControl): the pressed fill
+     and text, and the text of an idle one on hover. Orange in light and
+     dark; Xanga's light blue. */
+  --color-toggle-on: var(--toggle-on);
+  --color-toggle-on-text: var(--toggle-on-text);
+  --color-toggle-hover-text: var(--toggle-hover-text);
+  /* The one translucent surface for cards and panels (.glass-card,
+     panelFrameClass), so every page's containers match. */
+  --color-surface: var(--glass-bg);
 }
 
 /*
@@ -144,8 +157,14 @@
      checks: CVD-separated, inside each mode's lightness band. */
   --chart-1: #fc7d0b;
   --chart-2: #1170aa;
-  /* .glass-card surface */
-  --glass-bg: rgba(255, 255, 255, 0.95);
+  --chip: var(--border);
+  --chip-text: var(--link-muted);
+  --toggle-on: color-mix(in oklab, var(--accent-orange) 15%, transparent);
+  --toggle-on-text: var(--accent-orange);
+  --toggle-hover-text: var(--accent-orange);
+  /* .glass-card surface, also every panel's fill (bg-surface): one opacity,
+     midway between the old glass cards and Release Notes panels. */
+  --glass-bg: rgba(255, 255, 255, 0.825);
   --glass-border: var(--border);
   --glass-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
   --glass-hover-border: var(--accent);
@@ -179,7 +198,7 @@
   --link-hover: var(--accent-orange-text);
   --chart-1: #e8730c;
   --chart-2: #3d9be9;
-  --glass-bg: rgba(17, 26, 46, 0.8);
+  --glass-bg: rgba(17, 26, 46, 0.75);
   --glass-border: rgba(95, 162, 206, 0.15);
   --glass-shadow: none;
   --glass-hover-border: var(--accent-orange);
@@ -237,8 +256,16 @@
   --xanga-hairline: rgba(95, 162, 206, 0.35);
   --xanga-hairline-hover: rgba(95, 162, 206, 0.6);
   --xanga-hover-bg: #121a2c;
+  /* Peach tag chips and light-blue toggles: quieter than the orange. */
+  --chip: color-mix(in srgb, var(--accent-light) 55%, transparent);
+  --chip-text: var(--accent-light);
+  --toggle-on: var(--accent-navy-light);
+  --toggle-on-text: var(--bg-primary);
+  --toggle-hover-text: var(--link-hover);
   /* .glass-card: the card look itself comes from the theme-card rule in
-     app/xanga.css; these are the parts it leaves alone. */
+     app/xanga.css; these are the parts it leaves alone. The surface token
+     is for fills that aren't theme-card frames. */
+  --glass-bg: color-mix(in srgb, var(--bg-secondary) 75%, transparent);
   --glass-shadow: none;
   --glass-hover-shadow: 0 16px 48px rgba(252, 125, 11, 0.18);
 }
@@ -259,11 +286,11 @@ html[data-theme="dark"] body {
   line-height: 1.6;
 }
 
-/* Header nav hover, every theme: orange text, on the link and what it holds
+/* Header and footer page-link hover, every theme: orange text, on the link and what it holds
    (unlayered, so it beats the links' own color utilities, and it outranks
-   Xanga's `.site-header nav a` link color in app/xanga.css). */
-html[data-theme] .site-header nav a:is(:hover, :focus-visible),
-html[data-theme] .site-header nav a:is(:hover, :focus-visible) * {
+   Xanga's header and footer link color in app/xanga.css). */
+html[data-theme] :is(.site-header, .site-footer) nav a:is(:hover, :focus-visible),
+html[data-theme] :is(.site-header, .site-footer) nav a:is(:hover, :focus-visible) * {
   color: var(--accent-orange-text);
 }
 
@@ -372,6 +399,14 @@ html[data-theme] .site-header nav a:is(:hover, :focus-visible) * {
   transform: translateY(-6px);
   border-color: var(--glass-hover-border);
   box-shadow: var(--glass-hover-shadow);
+}
+
+/* A glass card that holds a page section (glassPanelClass): it isn't a
+   link, so it stays put on hover. */
+.glass-card.glass-static:hover {
+  transform: none;
+  border-color: var(--glass-border);
+  box-shadow: var(--glass-shadow);
 }
 
 /* Gradient Button Style. All solid CTA buttons share this one style so they

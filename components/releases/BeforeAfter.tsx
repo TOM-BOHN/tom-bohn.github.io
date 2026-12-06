@@ -67,7 +67,7 @@ export function BeforeAfter({ shots }: { shots: ReleaseScreenshot[] }) {
   }))
   return (
     <CardSection title={`Before & after (${plural(shots.length, 'page')}${added ? `, ${added} new` : ''})`}>
-      <div className="rounded-md border border-border bg-bg-primary/40 p-2.5">
+      <div className="rounded-md border border-border bg-surface p-2.5">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <p className="text-xs text-text-secondary">
             <span className="font-semibold text-text-primary">{shot.label}</span>:{' '}
