@@ -12,6 +12,7 @@ import { PERSON_JSON_LD, SITE, pageMetadata } from '@/lib/site'
 import { DEFAULT_THEME, THEME_INIT_SCRIPT } from '@/lib/theme'
 import { FIGURE_HOSTS } from '@/lib/projectModel'
 import { JsonLd } from '@/components/seo/JsonLd'
+import { InkDefs } from '@/components/illustration/ink'
 
 const openSans = Open_Sans({ 
   subsets: ['latin'],
@@ -95,6 +96,8 @@ export default function RootLayout({
         <meta name="referrer" content="strict-origin-when-cross-origin" />
       </head>
       <body className={`${openSans.className} ${openSans.variable}`} suppressHydrationWarning>
+        {/* The ink illustration style's shared filters and patterns, once for the site. */}
+        <InkDefs />
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-100 focus:rounded-sm focus:bg-accent focus:px-4 focus:py-2 focus:text-on-accent focus:shadow-lg"

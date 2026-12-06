@@ -325,6 +325,11 @@ localStorage 'starfield' ──useStoredJson──▶ useStarfield ──▶ Sta
 
 ### 6a. Mirror ball
 
+The ball is drawn in the ink illustration style (section 6d): inked facets
+slide behind a still overlay (a hatched shadow crescent, the paper grain, a
+glint) and a wobbly ink outline on a paper-white rim. Only the outline is
+filtered, so the turning facets never re-filter the drawing.
+
 - **Trigger:** `isDisco(settings)` (the sliders together at 80% or more of
   their range), exposed as
   `disco` by `useStarControls`. `StarfieldEffects` mounts
@@ -411,25 +416,35 @@ screen (pinned, centered) and slides away when Disco ends. It holds:
      that fade up, linger and fade out over 6–9s at random spots in the
      lower half of the screen, as if club lights were shining on the floor.
      Each pool picks a new random spot, size and color while it's dark.
-   - **Spaceship:** an SVG flying saucer (glass dome, metal hull, a ring of
-     club lights that glow in turn, a colored beam) drifting on a 56s loop
-     around the sky, bobbing as it goes.
-   - **Aliens:** four little aliens dance along the stand's top edge, each
-     doing a real, family-friendly dance move: the **Floss** (green: straight
-     arms swing side to side, hips the other way), the **Robot** (violet:
-     square elbows, popping pose to pose and holding), the **Sprinkler**
-     (cyan: hand behind the head, the other arm steps across in three short
-     moves and sweeps back) and the **Running
-     Man** (pink: knees lift in turn, fists pumping). Each alien has outlined
-     limbs with hands and feet, shiny eyes and rosy cheeks, and is drawn as
-     one group: limbs only turn on their joints, so nothing comes loose, and
-     every move eases (no stepped jumps); the page's bottom padding grows to keep them clear of
-     content. The payoff: now and then (first after 6–14s, then every
-     25–55s) a bigger alien in a bubble helmet, with one big eye, waving
-     tentacles, doing the Disco Point, floats across the sky in a 24s
-     pass. Under reduced motion the crew stands still and the space alien
-     stays parked, down a diagonal from the upper left. `components/starfield/Aliens.tsx`,
-     `app/aliens.css`.
+   - **Spaceship:** a flying saucer in the ink illustration style (a steel
+     hull, a glass dome with a little lime pilot peeking out, a ring of club
+     lights that glow in turn, a colored beam) drifting on a 56s loop around
+     the sky, bobbing as it goes.
+   - **Aliens:** four characters dance along the stand's top edge, drawn
+     in the site's ink illustration style (see "Illustration style" below).
+     Each one is its own character, with moves that suit its body:
+     - **The Noodle:** a lime bean on noodle legs, eyes on stalks, a huge
+       grin. It bends side to side and kicks.
+     - **The Cyclops:** an orange box with one big eye. It flexes its fists
+       and bounces (squash and stretch).
+     - **The Blob:** a round light-blue blob with three eyes, little fangs, a
+       peach belly and four arms. It waves all four in turn and shimmies.
+     - **The Horned one:** a magenta pear with small horns and a belly
+       button. It sways and waves both hands with a little hop.
+
+     Each character runs a routine of its moves, about 4s each. Every move
+     starts and ends in the rest pose, and `Aliens.tsx` switches moves at
+     the end of a loop, restarting every part together, so a switch never
+     jumps. Little ink motion ticks show beside
+     moving parts at a move's peaks. The page's bottom padding grows to keep
+     the crew clear of content. The payoff: now and then (first after
+     6–14s, then every 25–55s) a sleepy blue space alien, with its pink
+     brain showing under a glass skullcap, floats across the sky in a bubble
+     helmet in a 24s pass, bobbing, blinking and looking around. Under
+     reduced motion the crew stands still in the rest pose (the moves are
+     only defined for `prefers-reduced-motion: no-preference`; no ticks
+     show), and the space alien stays parked, down a diagonal from the upper
+     left. `components/starfield/Aliens.tsx`, `app/aliens.css`.
 
    Saucers and space aliens come in flocks sized to the screen
    (`useCrowdSize`): 1 on a phone, 2 on a laptop, 3 on a big desktop.
@@ -458,13 +473,23 @@ screen (pinned, centered) and slides away when Disco ends. It holds:
 
 #### Look and layout
 
-- **Artwork:** two inline SVG turntables: a brushed platter with strobe dots,
-  a vinyl record (22 fine grooves, darker track gaps, a printed
-  "THOMASLBOHN.COM · DISCO MIX" label in accent blue / orange, 33⅓), a fixed
-  gloss highlight that stays still while the record turns under it, a
-  tonearm resting on the record and a pitch fader. The stand is brushed
-  metal: an SVG-noise grain tile, fine vertical brushing, a lit top bevel,
-  corner screws and a soft shadow behind it. The working
+- **Artwork:** in the ink illustration style (section 6d). Two inline SVG
+  turntables: a steel platter with strobe dots, a vinyl record (22 fine
+  grooves, inked track gaps, a printed "THOMASLBOHN.COM · DISCO MIX" label
+  in light blue / orange, 33⅓), a fixed white glint that stays still while
+  the record turns under it, a tonearm resting on the record and a pitch
+  fader. Only the still parts (the platter's rim, the arm, the fader) are
+  wobbled, so the spin never re-filters the drawing. A still hatched shadow
+  crescent and a pale grain (`INK_IDS.paperLight`, for dark fills) lie over
+  the spinning record. Every control on the stand (track picker, shuffle,
+  Fold, the light buttons, Party's over) shares one `.dj-control` look: an
+  ink edge on a paper-white rim and a flat face with a hard shadow band under
+  the grain. The screws, LEDs, level meter and player screen have ink edges
+  too. The frame SVG sits on its own layer (`will-change`), so its filter
+  isn't redone while the records spin. The stand is a flat,
+  cel-shaded plate (a hard-edged shadow band under the grain tile) with a
+  hand-drawn ink edge on a paper-white rim (`StandFrame`, an SVG behind the
+  controls), corner screws and a soft shadow behind it. The working
   controls are real HTML laid over slots in the art, not SVG shapes, so they
   stay accessible and keyboard friendly. The iframe sits in the mixer's
   "screen" slot.
@@ -610,6 +635,42 @@ the Default preset in the popover):**
   animating out.
 - No confirmation dialog: the reset is cheap to redo (five sliders) and
   should be instant when it's needed.
+
+### 6d. Illustration style
+
+![The style guide: hand-drawn cartoon aliens on top of the DJ stand (the Noodle, the Cyclops, a three-eyed blob, a horned magenta alien and a sleepy space alien in a bubble), fading from white paper to the starfield, with notes on cel shading, thick hand-drawn outlines, cross-hatching and paper/marker texture](images/dancing-aliens-style-guide.jpg)
+
+Source: the owner's style guide, [dancing-aliens-style-guide.pdf](images/dancing-aliens-style-guide.pdf). Both files live under `docs/` only, so they don't ship with the site.
+
+The aliens are the first drawings in the site's ink style. If it works, other
+illustrations will move to it, so its parts live in one module,
+`components/illustration/ink.tsx`, and every drawing reuses them.
+
+- **Ink outlines:** thick, dark (`INK.color`), with uneven weight and a slight
+  wobble. The wobble is one shared SVG filter (`INK_WOBBLE`: `feTurbulence`
+  plus `feDisplacementMap`), applied once per drawing, not per part.
+  Silhouettes use `INK.outline`; mouths, lids and ticks use `INK.detail`.
+  On a dark background, a drawing uses `INK_STICKER` instead: the same
+  wobble plus a thin paper-white rim, so the dark ink still reads (the stand
+  crew, the saucer and the space alien all do). See-through glass (the
+  alien's bubble) stays outside the filter, with its rim drawn as a white
+  stroke under the ink; glowing parts (the saucer's lights) do too, so their
+  animation doesn't re-filter the drawing every frame.
+- **Cel shading:** one flat shadow tone per color (`PALETTE`: base and
+  shade). `InkShape` lays the base color over the shadow, offset toward the
+  light, so a crescent of shadow shows on the far side.
+- **Cross-hatching:** a shared cross-hatch pattern (two line sets, 4 units apart) fills the shadow crescent.
+- **Paper/marker texture:** a shared grain pattern (sparse speckle and soft
+  streaks) over every fill.
+- **Motion ticks:** three short ink strokes (`InkTicks`) beside a moving part,
+  shown only at a move's peaks.
+- **Characters, not recolors:** each figure has its own body, face and moves.
+
+Everything is inline SVG with no raster images. `<InkDefs />` is mounted
+once for the whole site (`app/layout.tsx`), and every drawing references its
+filters and patterns by id. Line weights come in three sizes: `outline`,
+`medium` and `detail`. Filter regions
+are kept tight. Measured at 375px on a Mac (no CPU throttling): 60fps with the crew dancing, stand open or folded. The wobble filter re-renders each drawing every frame while it moves, so each drawing gets one wobble, not one per part.
 
 ## 7. Accessibility and safety
 

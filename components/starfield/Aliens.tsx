@@ -1,143 +1,264 @@
 'use client'
 
-import { useEffect, useId, useState, type AnimationEvent, type CSSProperties } from 'react'
+import { useEffect, useId, useState, type AnimationEvent, type ComponentType, type CSSProperties } from 'react'
 import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion'
+import { INK, INK_STICKER, InkLine, InkShape, InkStroke, InkTicks, PALETTE, ellipsePath, svgUrl, type Paint } from '@/components/illustration/ink'
 import { flockStyle, type FlyerProps } from './party'
 import { between, type Range } from './random'
 
-/* The Aliens party light: four little aliens dancing on the DJ stand's top
-   edge (StandAliens, inside the stand), and now and then a bigger alien in a
-   bubble helmet floating and dancing across the sky (SpaceAlien, in the
-   party-lights layer). Decorative and hidden from assistive tech. Look:
-   app/aliens.css. */
+/* The Aliens party light, drawn in the site's ink style
+   (components/illustration/ink.tsx): four characters dancing on the DJ
+   stand's top edge (StandAliens) — the Noodle, the Cyclops, the Blob and the
+   Horned one — and now and then a sleepy space alien in a bubble helmet
+   floating across the sky (SpaceAlien, in the party-lights layer).
+   Decorative and hidden from assistive tech. Moves: app/aliens.css. */
 
-/**
- * The stand crew: each does a real (family-friendly) dance move, with its
- * own starting arm pose; app/aliens.css animates the move. In the alien's
- * 60 × 84 box the shoulders sit at (21, 46) and (39, 46), the hips at
- * (26, 62) and (34, 62), and the feet on the floor at y 80.
- */
-const CREW = [
-  {
-    // The Floss: straight arms swing together side to side while the hips swing the other way.
-    move: 'floss',
-    color: '#7cff6b',
-    arms: ['M21 46 L17 56 L15 65', 'M39 46 L43 56 L45 65'],
-  },
-  {
-    // The Robot: elbows bent square, popping smoothly from pose to pose.
-    move: 'robot',
-    color: '#b06bff',
-    arms: ['M21 46 L12 47 L12 38', 'M39 46 L48 47 L48 56'],
-  },
-  {
-    // The Sprinkler: one hand behind the head, the other arm out, stepping across and sweeping back.
-    move: 'sprinkler',
-    color: '#3ddcff',
-    arms: ['M21 46 L14 37 L21 25', 'M39 46 L50 44 L57 42'],
-  },
-  {
-    // The Running Man: knees lift in turn, fists pumping.
-    move: 'running-man',
-    color: '#ff4fa3',
-    arms: ['M21 46 L15 52 L18 58', 'M39 46 L45 52 L42 58'],
-  },
-] as const
+/** How long each alien dances one move before the next, in seconds. */
+const MOVE_S = 4
+/** Loops of a move that fill about MOVE_S. */
+const loopsOf = (beat: number) => Math.max(1, Math.round(MOVE_S / beat))
 
-const OUTLINE = '#0b0f16'
+/** A limb path's points, control points included ("M25 45 Q15 40 10 47" → [[25, 45], [15, 40], [10, 47]]). */
+const pointsOf = (path: string) => {
+  const n = path.trim().split(/[\sMLQC]+/).filter(Boolean).map(Number)
+  return Array.from({ length: n.length / 2 }, (_, i) => [n[2 * i], n[2 * i + 1]] as const)
+}
 
-/** The last point of a limb path ("M21 46 L17 56 L15 65" → [15, 65]), where the hand goes. */
-const endOf = (path: string) => path.trim().split(/[\sML]+/).filter(Boolean).slice(-2).map(Number) as [number, number]
-
-/** A limb's stroke: a dark outline under the colored line. */
-function LimbStroke({ d, color }: { d: string; color: string }) {
+/** A three-fingered hand at (x, y), its fingers fanning out along `angle` (radians). */
+function Hand({ x, y, angle, paint }: { x: number; y: number; angle: number; paint: Paint }) {
+  const fingers = [-0.7, 0, 0.7].map((spread) => {
+    const a = angle + spread
+    return `M${x} ${y} l${(3.4 * Math.cos(a)).toFixed(2)} ${(3.4 * Math.sin(a)).toFixed(2)}`
+  })
   return (
     <>
-      <path d={d} stroke={OUTLINE} strokeOpacity="0.45" strokeWidth="5.6" />
-      <path d={d} stroke={color} strokeWidth="3.6" />
+      {fingers.map((d) => (
+        <InkStroke key={d} d={d} color={paint.base} width={1.7} />
+      ))}
+      <circle cx={x} cy={y} r="2.4" fill={paint.base} stroke={INK.color} strokeWidth={INK.detail} />
     </>
   )
 }
 
-/** An arm: the limb, ending in a hand. */
-function Limb({ d, color, className }: { d: string; color: string; className: string }) {
-  const [x, y] = endOf(d)
+/** How far a foot points out past its ankle, away from the body. */
+const TOE_OUT = 1.5
+
+/** A fist at (x, y): a round knuckle ball with two knuckle lines. */
+function Fist({ x, y, paint }: { x: number; y: number; paint: Paint }) {
   return (
-    <g className={className}>
-      <LimbStroke d={d} color={color} />
-      <circle cx={x} cy={y} r="2.9" fill={color} stroke={OUTLINE} strokeOpacity="0.45" strokeWidth="1" />
+    <>
+      <InkShape d={ellipsePath(x, y, 4.4, 4)} paint={paint} light={[-1, -1]} weight={INK.medium} />
+      <InkLine d={`M${x - 2} ${y - 1.2} q1 1 2 0 q1 -1 2 0`} />
+    </>
+  )
+}
+
+/**
+ * An arm or leg that turns on its first point (the joint, set as the
+ * transform origin) and ends in a hand, a fist or a foot.
+ */
+function Limb({
+  d,
+  paint,
+  end,
+  width = 3.4,
+  className,
+}: {
+  d: string
+  paint: Paint
+  end: 'hand' | 'fist' | 'foot'
+  width?: number
+  className: string
+}) {
+  const points = pointsOf(d)
+  const [jx, jy] = points[0]
+  const [px, py] = points[points.length - 2]
+  const [x, y] = points[points.length - 1]
+  return (
+    <g className={className} style={{ transformOrigin: `${jx}px ${jy}px` }}>
+      <InkStroke d={d} color={paint.base} width={width} />
+      {end === 'hand' && <Hand x={x} y={y} angle={Math.atan2(y - py, x - px)} paint={paint} />}
+      {end === 'fist' && <Fist x={x} y={y} paint={paint} />}
+      {end === 'foot' && <InkShape d={ellipsePath(x + Math.sign(x - jx || x - px) * TOE_OUT, y + 2, 4.6, 2.5)} paint={paint} light={[-0.8, -0.8]} />}
     </g>
   )
 }
 
-/** A leg from the hip, with a rounded foot. */
-function Leg({ side, color, skin }: { side: 'left' | 'right'; color: string; skin: string }) {
-  const hip = side === 'left' ? 26 : 34
-  const ankle = side === 'left' ? 25 : 35
-  const toe = side === 'left' ? -2.5 : 2.5
-  const d = `M${hip} 60 L${ankle} 75`
+/** A googly eye: white with an ink rim and a pupil (in its own group, so a look can move it). */
+function Eye({ cx, cy, r, look = [0.4, 0.4] }: { cx: number; cy: number; r: number; look?: readonly [number, number] }) {
   return (
-    <g className={`dj-alien-leg dj-alien-leg-${side}`}>
-      <LimbStroke d={d} color={color} />
-      <ellipse cx={ankle + toe} cy="77.5" rx="4.8" ry="2.6" fill={skin} stroke={OUTLINE} strokeOpacity="0.45" strokeWidth="1" />
-    </g>
+    <>
+      <circle cx={cx} cy={cy} r={r} fill={PALETTE.white.base} stroke={INK.color} strokeWidth={INK.detail} />
+      <circle cx={cx + look[0] * r} cy={cy + look[1] * r} r={r * 0.46} fill={INK.color} />
+      <circle cx={cx + look[0] * r + r * 0.2} cy={cy + look[1] * r - r * 0.2} r={r * 0.14} fill={PALETTE.white.base} />
+    </>
   )
 }
 
-/** A little alien: big head, antennae, shiny eyes, rosy cheeks, hands and feet. */
-function Alien({ color, move, arms, index }: { color: string; move: string; arms: readonly [string, string]; index: number }) {
-  const id = useId()
-  const skin = `${id}-skin`
-  const fill = `url(#${skin})`
+/** An open mouth: dark inside, a tongue, an ink rim. */
+function Mouth({ d, tongue }: { d: string; tongue: readonly [number, number, number] }) {
+  const [cx, cy, r] = tongue
+  const clip = useId()
   return (
-    <svg
-      viewBox="0 0 60 84"
-      className="dj-alien"
-      data-move={move}
-      style={{ '--alien': color, animationDelay: `${-index * 0.13}s` } as CSSProperties}
-    >
-      <defs>
-        <radialGradient id={skin} cx="0.38" cy="0.3" r="0.85">
-          <stop offset="0" stopColor="#fff" stopOpacity="0.6" />
-          <stop offset="0.35" stopColor={color} />
-          <stop offset="1" stopColor={color} stopOpacity="0.75" />
-        </radialGradient>
-      </defs>
-      {/* One group, so every part moves together and nothing comes loose. */}
-      <g className="dj-alien-dancer">
-        <Leg side="left" color={color} skin={fill} />
-        <Leg side="right" color={color} skin={fill} />
-        <Limb d={arms[0]} color={color} className="dj-alien-arm dj-alien-arm-left" />
-        <Limb d={arms[1]} color={color} className="dj-alien-arm dj-alien-arm-right" />
-        <ellipse cx="30" cy="52" rx="10.5" ry="12" fill={fill} stroke={OUTLINE} strokeOpacity="0.45" />
-        <ellipse cx="30" cy="54" rx="5.5" ry="7" fill="#fff" fillOpacity="0.25" />
-        <g className="dj-alien-antennae">
-          <path d="M23 16 Q19 8 15 4.5" stroke={color} strokeWidth="2" fill="none" strokeLinecap="round" />
-          <path d="M37 16 Q41 8 45 4.5" stroke={color} strokeWidth="2" fill="none" strokeLinecap="round" />
-          <circle cx="15" cy="4.5" r="3" fill="#fff" stroke={color} className="dj-alien-tip" />
-          <circle cx="45" cy="4.5" r="3" fill="#fff" stroke={color} className="dj-alien-tip" />
+    <>
+      <clipPath id={clip}>
+        <path d={d} />
+      </clipPath>
+      <path d={d} fill={INK.cavity} />
+      <ellipse cx={cx} cy={cy} rx={r} ry={r * 0.6} fill={PALETTE.pink.base} clipPath={svgUrl(clip)} />
+      <path d={d} fill="none" stroke={INK.color} strokeWidth={INK.detail} strokeLinejoin="round" />
+    </>
+  )
+}
+
+const TICKS = 'dj-alien-ticks'
+
+/** The Noodle: a lime bean on noodle legs, eyes on stalks, a huge grin. Bends and kicks. */
+function Noodle() {
+  const p = PALETTE.lime
+  return (
+    <>
+      <Limb d="M27 66 Q22 72 21 76" paint={p} end="foot" className="dj-alien-leg dj-alien-leg-left" />
+      <Limb d="M33 66 Q37 72 38 76" paint={p} end="foot" className="dj-alien-leg dj-alien-leg-right" />
+      <Limb d="M25 45 Q15 40 10 47" paint={p} end="hand" className="dj-alien-arm dj-alien-arm-left" />
+      <Limb d="M37 44 Q47 37 52 43" paint={p} end="hand" className="dj-alien-arm dj-alien-arm-right" />
+      <g className="dj-alien-stalks" style={{ transformOrigin: '31px 33px' }}>
+        <InkStroke d="M28 33 Q24 25 23 18" color={p.base} width={2.4} />
+        <InkStroke d="M34 33 Q38 24 40 17" color={p.base} width={2.4} />
+        <Eye cx={23} cy={15} r={4.6} />
+        <Eye cx={40} cy={14} r={4.6} look={[-0.4, 0.4]} />
+      </g>
+      <InkShape d="M22 62 C17 50 21 33 30 31 C39 29 42 40 39 53 C37 62 35 70 29 70 C25 70 23 67 22 62 Z" paint={p} />
+      <Mouth d="M24.5 40.5 Q32 54 39 39.5 Q32 43.5 24.5 40.5 Z" tongue={[32, 47.6, 3]} />
+      <InkTicks x={53} y={63} side={1} className={TICKS} />
+      <InkTicks x={6} y={44} side={-1} className={TICKS} />
+    </>
+  )
+}
+
+/** The Cyclops: an orange box with one big eye, flexing. Flexes and bounces. */
+function Cyclops() {
+  const p = PALETTE.orange
+  return (
+    <>
+      <Limb d="M25 67 L24 76" paint={p} end="foot" width={4} className="dj-alien-leg dj-alien-leg-left" />
+      <Limb d="M35 67 L36 76" paint={p} end="foot" width={4} className="dj-alien-leg dj-alien-leg-right" />
+      <Limb d="M17 50 L9 48 L8 39" paint={p} end="fist" width={4} className="dj-alien-arm dj-alien-arm-left" />
+      <Limb d="M43 50 L51 48 L52 39" paint={p} end="fist" width={4} className="dj-alien-arm dj-alien-arm-right" />
+      {/* The box's top face (lit) and side face (in shadow), then its front. */}
+      <InkShape d="M18 34 L23 30 L47 30 L42 34 Z" paint={{ base: p.base, shade: p.base }} light={[0, 0]} />
+      <InkShape d="M42 34 L47 30 L49.5 63 L45 68 Z" paint={{ base: p.shade, shade: p.shade }} light={[0, 0]} />
+      <InkShape d="M18 34 L42 34 L45 68 L15 68 Z" paint={p} light={[-2.4, -1]} />
+      <Eye cx={30} cy={47} r={8.5} look={[0.18, 0.12]} />
+      <InkLine d="M23 59 Q30 64.5 37 59" width={INK.medium} />
+      <InkTicks x={3} y={38} side={-1} className={TICKS} />
+      <InkTicks x={57} y={38} side={1} className={TICKS} />
+    </>
+  )
+}
+
+/** The Blob: a round light-blue blob with three eyes, fangs, a peach belly and four arms. Waves and shimmies. */
+function Blob() {
+  const p = PALETTE.sky
+  return (
+    <>
+      <Limb d="M24 66 L23 75.5" paint={p} end="foot" className="dj-alien-leg dj-alien-leg-left" />
+      <Limb d="M36 66 L37 75.5" paint={p} end="foot" className="dj-alien-leg dj-alien-leg-right" />
+      <Limb d="M15 40 Q7 36 5 28" paint={p} end="hand" className="dj-alien-arm dj-alien-arm-left" />
+      <Limb d="M15 52 Q7 55 5 61" paint={p} end="hand" className="dj-alien-arm dj-alien-arm-left-low" />
+      <Limb d="M45 40 Q53 36 55 28" paint={p} end="hand" className="dj-alien-arm dj-alien-arm-right" />
+      <Limb d="M45 52 Q53 55 55 61" paint={p} end="hand" className="dj-alien-arm dj-alien-arm-right-low" />
+      <InkShape d="M30 22 C41 22 47 32 47 44 C47 58 41 69 30 69 C19 69 13 58 13 45 C13 32 19 22 30 22 Z" paint={p}>
+        <ellipse cx="33" cy="61" rx="7" ry="5.5" fill={PALETTE.peach.base} stroke={INK.color} strokeWidth={INK.detail} />
+      </InkShape>
+      <Eye cx={27} cy={37} r={6.8} look={[0.25, 0.15]} />
+      <Eye cx={32} cy={26.5} r={2.6} />
+      <Eye cx={39.5} cy={40} r={3} />
+      <InkLine d="M19 50 Q31 58 42 49" width={INK.medium} />
+      <path d="M22.4 52 l2 4.5 l2 -3.8 Z M34.6 52.5 l2 3.8 l2 -4.5 Z" fill={PALETTE.white.base} stroke={INK.color} strokeWidth="0.9" strokeLinejoin="round" />
+      <InkTicks x={-2} y={28} side={-1} className={TICKS} />
+      <InkTicks x={62} y={28} side={1} className={TICKS} />
+    </>
+  )
+}
+
+/** The Horned one: a magenta pear with little horns and a belly button. Sways and waves. */
+function Horned() {
+  const p = PALETTE.magenta
+  const horn = PALETTE.bone
+  return (
+    <>
+      <Limb d="M25 70 L24 75" paint={p} end="foot" className="dj-alien-leg dj-alien-leg-left" />
+      <Limb d="M35 70 L36 75" paint={p} end="foot" className="dj-alien-leg dj-alien-leg-right" />
+      <Limb d="M16 49 Q8 47 5 40" paint={p} end="hand" className="dj-alien-arm dj-alien-arm-left" />
+      <Limb d="M44 49 Q52 47 55 40" paint={p} end="hand" className="dj-alien-arm dj-alien-arm-right" />
+      <InkShape d="M22 29 L17.5 17 L27.5 25.5 Z" paint={horn} light={[-0.8, -0.8]} weight={INK.medium} />
+      <InkShape d="M38 29 L42.5 17 L32.5 25.5 Z" paint={horn} light={[-0.8, -0.8]} weight={INK.medium} />
+      <InkShape d="M30 24 C39 24 43 32 43 42 C49 50 49 66 40 71 L20 71 C11 66 11 50 17 42 C17 32 21 24 30 24 Z" paint={p} />
+      <Eye cx={25.5} cy={35} r={3} />
+      <Eye cx={34.5} cy={35} r={3} />
+      <Mouth d="M24 42.5 Q30 50 36 42.5 Z" tongue={[30, 46, 2]} />
+      <InkLine d="M28.2 59 q1.75 2 3.5 0" />
+      <InkTicks x={-2} y={40} side={-1} className={TICKS} />
+      <InkTicks x={62} y={40} side={1} className={TICKS} />
+    </>
+  )
+}
+
+/**
+ * The stand crew. Each character dances its own routine (moves that suit its
+ * body); every move starts and ends in the rest pose, so it can switch at the
+ * end of any loop without a jump. `beat`: one loop, in seconds (--beat).
+ */
+const CREW: { id: string; Art: ComponentType; routine: readonly { id: string; beat: number }[] }[] = [
+  { id: 'noodle', Art: Noodle, routine: [{ id: 'noodle-bend', beat: 1.4 }, { id: 'noodle-kick', beat: 1.2 }] },
+  { id: 'cyclops', Art: Cyclops, routine: [{ id: 'cyclops-flex', beat: 1.2 }, { id: 'cyclops-bounce', beat: 1 }] },
+  { id: 'blob', Art: Blob, routine: [{ id: 'blob-wave', beat: 1.6 }, { id: 'blob-shimmy', beat: 1 }] },
+  { id: 'horned', Art: Horned, routine: [{ id: 'horned-sway', beat: 1.6 }, { id: 'horned-wave', beat: 1.2 }] },
+]
+
+/** Stagger between neighbors popping up on the stand. */
+const RISE_STAGGER_S = 0.13
+
+/**
+ * One crew member: its drawing (wobbled as a whole by the ink filter) in a
+ * dancer group that is the routine's clock. Under reduced motion no move is
+ * defined (app/aliens.css), so it stands in the rest pose and never switches.
+ */
+function Alien({ crew, index }: { crew: (typeof CREW)[number]; index: number }) {
+  const [step, setStep] = useState({ move: index % crew.routine.length, loop: 0 })
+  const move = crew.routine[step.move]
+
+  // The dancer group's own loop is the clock (its children's events bubble up too).
+  const onIteration = (event: AnimationEvent<SVGGElement>) => {
+    if (event.target !== event.currentTarget) return
+    setStep(({ move: m, loop }) =>
+      loop + 1 < loopsOf(crew.routine[m].beat) ? { move: m, loop: loop + 1 } : { move: (m + 1) % crew.routine.length, loop: 0 },
+    )
+  }
+
+  const style = { '--beat': `${move.beat}s`, animationDelay: `${-index * RISE_STAGGER_S}s` } as CSSProperties
+  return (
+    <svg viewBox="0 0 60 84" className="dj-alien" data-alien={crew.id} data-move={move.id} style={style}>
+      {/* A soft shadow on the stand, so the crew stands on something. */}
+      <ellipse cx="30" cy="80.5" rx="14" ry="2.4" fill={INK.color} fillOpacity="0.45" />
+      {/* Keyed by move: a switch restarts every part's animation together, in phase. */}
+      <g key={move.id} className="dj-alien-dancer" onAnimationIteration={onIteration}>
+        {/* A paper-white rim, so the ink outline reads on the dark page. */}
+        <g filter={INK_STICKER}>
+          <crew.Art />
         </g>
-        <ellipse cx="30" cy="26" rx="18" ry="15" fill={fill} stroke={OUTLINE} strokeOpacity="0.45" />
-        <ellipse cx="23" cy="25" rx="5" ry="6" fill="#fff" stroke={OUTLINE} strokeOpacity="0.3" strokeWidth="0.8" />
-        <ellipse cx="37" cy="25" rx="5" ry="6" fill="#fff" stroke={OUTLINE} strokeOpacity="0.3" strokeWidth="0.8" />
-        <circle cx="24" cy="26" r="2.8" fill="#10141b" />
-        <circle cx="36" cy="26" r="2.8" fill="#10141b" />
-        <circle cx="25" cy="24.8" r="1" fill="#fff" />
-        <circle cx="37" cy="24.8" r="1" fill="#fff" />
-        <ellipse cx="17.5" cy="31" rx="2.6" ry="1.6" fill="#ff6fa8" fillOpacity="0.45" />
-        <ellipse cx="42.5" cy="31" rx="2.6" ry="1.6" fill="#ff6fa8" fillOpacity="0.45" />
-        <path d="M25 33 Q30 37.5 35 33" stroke="#10141b" strokeWidth="1.6" fill="none" strokeLinecap="round" />
       </g>
     </svg>
   )
 }
 
-/** Four aliens dancing along the DJ stand's top edge. */
+/** The four characters dancing along the DJ stand's top edge. */
 export function StandAliens() {
   return (
     <div className="dj-aliens" aria-hidden="true">
-      {CREW.map((alien, i) => (
-        <Alien key={alien.move} color={alien.color} move={alien.move} arms={alien.arms} index={i} />
+      {CREW.map((crew, i) => (
+        <Alien key={crew.id} crew={crew} index={i} />
       ))}
     </div>
   )
@@ -165,52 +286,49 @@ const randomFlight = () => {
   } as CSSProperties
 }
 
-/** The space alien: one big eye, a bubble helmet, tentacles, doing the Disco Point. */
+/** The space alien: a sleepy blue head with its pink brain showing, in a glass bubble helmet. */
 function SpaceAlienArt() {
-  const id = useId()
-  const glass = `${id}-glass`
-  const skin = `${id}-skin`
+  const p = PALETTE.blue
   return (
     <svg viewBox="0 0 120 150" className="party-alien-art">
-      <defs>
-        <radialGradient id={glass} cx="0.35" cy="0.3" r="0.8">
-          <stop offset="0" stopColor="#e6fbff" stopOpacity="0.45" />
-          <stop offset="0.5" stopColor="#7fd6ff" stopOpacity="0.12" />
-          <stop offset="1" stopColor="#3ddcff" stopOpacity="0.3" />
-        </radialGradient>
-        <radialGradient id={skin} cx="0.4" cy="0.3" r="0.9">
-          <stop offset="0" stopColor="#ffd1f0" />
-          <stop offset="0.4" stopColor="#ff6fc0" />
-          <stop offset="1" stopColor="#8f2f9f" />
-        </radialGradient>
-      </defs>
-      {[44, 60, 76].map((x, i) => (
-        <path
-          key={x}
-          d={`M${x} 88 q-8 12 0 22 q8 10 0 22`}
-          className="party-alien-tentacle"
-          stroke="#ff6fc0"
-          style={{ animationDelay: `${-i * 0.3}s`, transformOrigin: `${x}px 88px` }}
-        />
-      ))}
-      <path d="M36 66 L18 52 L12 32" className="party-alien-arm party-alien-arm-up" stroke="#ff6fc0" />
-      <path d="M84 66 L100 74 L108 88" className="party-alien-arm party-alien-arm-down" stroke="#ff6fc0" />
-      <ellipse cx="60" cy="66" rx="26" ry="24" fill={`url(#${skin})`} />
-      <ellipse cx="60" cy="60" rx="12" ry="12" fill="#fff" />
-      <circle cx="61" cy="61" r="6.5" fill="#3ddcff" className="party-alien-eye" />
-      <circle cx="61" cy="61" r="3" fill="#0b0f16" className="party-alien-eye" />
-      <circle cx="57" cy="57" r="2" fill="#fff" />
-      <path d="M52 76 Q60 82 68 76" stroke="#3a0d3f" strokeWidth="2" fill="none" strokeLinecap="round" />
-      <ellipse cx="60" cy="90" rx="30" ry="6" fill="#8d9aac" stroke="#e9eef5" strokeOpacity="0.6" />
-      <circle cx="60" cy="56" r="44" fill={`url(#${glass})`} stroke="#cfe9ff" strokeOpacity="0.55" strokeWidth="1.5" />
-      <path d="M30 40 Q38 22 58 18" stroke="#fff" strokeOpacity="0.6" strokeWidth="3" fill="none" strokeLinecap="round" />
+      {/* The bubble's glass: a flat pale tint behind the alien. */}
+      <circle cx="60" cy="72" r="47" fill={PALETTE.sky.base} fillOpacity="0.14" />
+      <g filter={INK_STICKER}>
+        <InkShape d="M36 118 C38 100 82 100 84 118 Z" paint={p} />
+        <InkShape d={ellipsePath(60, 74, 28, 24)} paint={p} light={[-3, -2.5]} />
+        {/* The brain, under a glass skullcap. */}
+        <InkShape d={ellipsePath(60, 56, 17, 10)} paint={PALETTE.pink} light={[-1.2, -1.2]} weight={INK.medium}>
+          <InkLine d="M46 56 q3.5 -4 7 0 q3.5 4 7 0 q3.5 -4 7 0" />
+          <InkLine d="M50 51 q2.5 2.5 5 0 q2.5 -2.5 5 0 q2.5 2.5 5 0" />
+        </InkShape>
+        <InkLine d="M35 64 Q60 24 85 64" width={INK.detail} />
+        <g className="party-alien-lid">
+          <ellipse cx="49" cy="77" rx="6.5" ry="5" fill={PALETTE.white.base} stroke={INK.color} strokeWidth={INK.detail} />
+          <ellipse cx="71" cy="77" rx="6.5" ry="5" fill={PALETTE.white.base} stroke={INK.color} strokeWidth={INK.detail} />
+          <g className="party-alien-eye">
+            <circle cx="49" cy="79" r="2.6" fill={INK.color} />
+            <circle cx="71" cy="79" r="2.6" fill={INK.color} />
+          </g>
+          {/* Heavy, half-shut lids: the sleepy look. */}
+          <path d="M42.5 77 a6.5 5 0 0 1 13 0 Z M64.5 77 a6.5 5 0 0 1 13 0 Z" fill={p.base} />
+          <InkLine d="M42 77 H56 M64 77 H78" width={INK.medium} />
+        </g>
+        <InkLine d="M52 89 Q61 92 69 87" width={INK.medium} />
+        {/* The helmet's collar. */}
+        <InkShape d={ellipsePath(60, 117, 30, 6)} paint={PALETTE.steel} light={[-2, -1.5]} />
+      </g>
+      {/* The bubble's rim: ink on a paper-white edge (the sticker look, without
+          filtering the see-through glass), and a white glint. */}
+      <circle cx="60" cy="72" r="47" fill="none" stroke={PALETTE.white.base} strokeOpacity="0.85" strokeWidth={INK.outline + 2.4} />
+      <circle cx="60" cy="72" r="47" fill="none" stroke={INK.color} strokeWidth={INK.outline} />
+      <path d="M28 52 Q36 34 56 28" stroke={PALETTE.white.base} strokeOpacity="0.75" strokeWidth="3" fill="none" strokeLinecap="round" />
     </svg>
   )
 }
 
 /**
  * Now and then (first after 6–14s, then every 25–55s) a space alien floats
- * across the sky, dancing as it goes; each alien in a flock keeps its own
+ * across the sky, bobbing as it goes; each alien in a flock keeps its own
  * random schedule. Under reduced motion each stays parked, down a diagonal
  * from the upper left.
  */
