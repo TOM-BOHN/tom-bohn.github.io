@@ -621,6 +621,10 @@ the Default preset in the popover):**
 
 ### 6d. Illustration style
 
+![The style guide: hand-drawn cartoon aliens on top of the DJ stand (the Noodle, the Cyclops, a three-eyed blob, a horned magenta alien and a sleepy space alien in a bubble), fading from white paper to the starfield, with notes on cel shading, thick hand-drawn outlines, cross-hatching and paper/marker texture](images/dancing-aliens-style-guide.jpg)
+
+Source: the owner's style guide, [dancing-aliens-style-guide.pdf](images/dancing-aliens-style-guide.pdf). Both files live under `docs/` only, so they don't ship with the site.
+
 The aliens are the first drawings in the site's ink style. If it works, other
 illustrations will move to it, so its parts live in one module,
 `components/illustration/ink.tsx`, and every drawing reuses them.
