@@ -414,38 +414,30 @@ screen (pinned, centered) and slides away when Disco ends. It holds:
    - **Spaceship:** an SVG flying saucer (glass dome, metal hull, a ring of
      club lights that glow in turn, a colored beam) drifting on a 56s loop
      around the sky, bobbing as it goes.
-   - **Aliens:** four little cartoon aliens dance along the stand's top
-     edge. They're drawn flat and cel-shaded, like a cartoon: one ink outline,
-     a base color with a darker shade on the far side, freckles, a belly
-     patch, mitten hands, sneakers, big eyes that blink now and then and an
-     open smile, with a soft shadow under their feet. Each works through a
-     routine of real, family-friendly moves, about 4s each, starting at a
-     different point:
-     - the **Floss**: arms swing together side to side, hips the other way;
-     - the **Robot**: square poses, held, then a glide to the next;
-     - the **Sprinkler**: a hand behind the head, the other arm steps
-       across and sweeps back;
-     - the **Running Man**: knees lift in turn, fists pumping;
-     - the **Disco Point**: hand on hip, the other arm points up and out,
-       then down across the belly;
-     - the **Twist**: hips twist one way, arms swing the other;
-     - **Raise the Roof**: mittens pumping beside the head, with a
-       squash-and-stretch hop.
+   - **Aliens:** four characters dance along the stand's top edge, drawn
+     in the site's ink illustration style (see "Illustration style" below).
+     Each one is its own character, with moves that suit its body:
+     - **The Noodle:** a lime bean on noodle legs, eyes on stalks, a huge
+       grin. It bends side to side and kicks.
+     - **The Cyclops:** an orange box with one big eye. It flexes its fists
+       and bounces (squash and stretch).
+     - **The Blob:** a round chartreuse blob with three eyes, little fangs, a
+       peach belly and four arms. It waves all four in turn and shimmies.
+     - **The Horned one:** a magenta pear with small horns and a belly
+       button. It sways and waves both hands with a little hop.
 
-     The arms sit over the body and under the head, so a hand on the hip or
-     pointing across shows.
-
-     Every move starts and ends in the same rest pose, so `Aliens.tsx`
-     switches moves at the end of a loop without a jump. Limbs only turn on
-     their joints, and every move eases. The page's bottom padding grows to
-     keep the crew clear of content. The payoff: now and then (first after
-     6–14s, then every 25–55s) a bigger alien in a bubble helmet floats
-     across the sky in a 24s pass, in the same cartoon style, with one big
-     blinking eye and waving tentacles, doing the Disco Point. Under reduced
-     motion the crew stands still in the rest pose (the moves and blinks are
-     only defined for `prefers-reduced-motion: no-preference`), and the space
-     alien stays parked, down a diagonal from the upper left.
-     `components/starfield/Aliens.tsx`, `app/aliens.css`.
+     Each character runs a routine of its moves, about 4s each. Every move
+     starts and ends in the rest pose, so `Aliens.tsx` switches moves at
+     the end of a loop without a jump. Little ink motion ticks show beside
+     moving parts at a move's peaks. The page's bottom padding grows to keep
+     the crew clear of content. The payoff: now and then (first after
+     6–14s, then every 25–55s) a sleepy blue space alien, with its pink
+     brain showing under a glass skullcap, floats across the sky in a bubble
+     helmet in a 24s pass, bobbing, blinking and looking around. Under
+     reduced motion the crew stands still in the rest pose (the moves are
+     only defined for `prefers-reduced-motion: no-preference`; no ticks
+     show), and the space alien stays parked, down a diagonal from the upper
+     left. `components/starfield/Aliens.tsx`, `app/aliens.css`.
 
    Saucers and space aliens come in flocks sized to the screen
    (`useCrowdSize`): 1 on a phone, 2 on a laptop, 3 on a big desktop.
@@ -626,6 +618,31 @@ the Default preset in the popover):**
   animating out.
 - No confirmation dialog: the reset is cheap to redo (five sliders) and
   should be instant when it's needed.
+
+### 6d. Illustration style
+
+The aliens are the first drawings in the site's ink style. If it works, other
+illustrations will move to it, so its parts live in one module,
+`components/illustration/ink.tsx`, and every drawing reuses them.
+
+- **Ink outlines:** thick, dark (`INK.color`), with uneven weight and a slight
+  wobble. The wobble is one shared SVG filter (`INK_WOBBLE`: `feTurbulence`
+  plus `feDisplacementMap`), applied once per drawing, not per part.
+  Silhouettes use `INK.outline`; mouths, lids and ticks use `INK.detail`.
+- **Cel shading:** one flat shadow tone per color (`PALETTE`: base and
+  shade). `InkShape` lays the base color over the shadow, offset toward the
+  light, so a crescent of shadow shows on the far side.
+- **Cross-hatching:** a shared hatch pattern fills the shadow crescent.
+- **Paper/marker texture:** a shared grain pattern (sparse speckle and soft
+  streaks) over every fill.
+- **Motion ticks:** three short ink strokes (`InkTicks`) beside a moving part,
+  shown only at a move's peaks.
+- **Characters, not recolors:** each figure has its own body, face and moves.
+
+Everything is inline SVG with no raster images. Mount `<InkDefs />` once
+wherever the style is drawn (here: by `StarfieldEffects`, while the Aliens
+light is on); the filters and patterns are referenced by id. Filter regions
+are kept tight. At 375px the crew holds 60fps with the stand open or folded.
 
 ## 7. Accessibility and safety
 

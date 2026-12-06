@@ -1,0 +1,149 @@
+import { useId, type ReactNode } from 'react'
+
+/*
+ * The site's hand-drawn illustration style ("ink"), shared by every inline
+ * SVG drawn in it (Disco mode's aliens first). In words: thick, slightly
+ * wobbly ink outlines; cel shading (one flat shadow tone per color) with
+ * cross-hatching in the shadow; a paper/marker grain across the fills; and
+ * little motion ticks beside moving parts. Spec: docs/specs/star-controls.md,
+ * "Illustration style".
+ *
+ * Mount <InkDefs /> once on any page that draws in the style: the filters
+ * and patterns are referenced by id from each drawing, never redefined.
+ */
+
+/** Ink color and line weights, in the drawing's own units (1 unit ≈ 1px at stand size). */
+export const INK = {
+  color: '#1a1424',
+  /** Silhouettes. */
+  outline: 2.2,
+  /** Inner lines: mouths, eyelids, knuckles, ticks. */
+  detail: 1.3,
+} as const
+
+/** A cel-shaded color: the flat base and its one shadow tone. */
+export interface Paint {
+  base: string
+  shade: string
+}
+
+/** The illustration palette: bright marker colors, each with its shadow tone. */
+export const PALETTE = {
+  lime: { base: '#a8e03a', shade: '#6b9e1c' },
+  chartreuse: { base: '#c9dc3a', shade: '#8ca21d' },
+  orange: { base: '#ff8a24', shade: '#cf5f0c' },
+  magenta: { base: '#d93ba6', shade: '#99237a' },
+  blue: { base: '#4b8df0', shade: '#2c5fb8' },
+  peach: { base: '#ffb48a', shade: '#e08a5f' },
+  pink: { base: '#ffa6c1', shade: '#e2728f' },
+  bone: { base: '#f4ecdc', shade: '#cdbf9f' },
+  white: { base: '#fffdf7', shade: '#ddd6c6' },
+} as const satisfies Record<string, Paint>
+
+const IDS = { wobble: 'ink-wobble', grain: 'ink-grain', paper: 'ink-paper', hatch: 'ink-hatch' } as const
+const url = (id: string) => `url(#${id})`
+
+/** The hand-drawn wobble: apply to a whole drawing (one group), not to each part. */
+export const INK_WOBBLE = url(IDS.wobble)
+
+/**
+ * The shared filters and patterns, in a zero-size SVG (not display: none,
+ * which some browsers treat as "no defs"). Regions are kept tight: the
+ * wobble only displaces by about a unit, so it needs a few units of margin.
+ */
+export function InkDefs() {
+  return (
+    <svg aria-hidden="true" focusable="false" width="0" height="0" style={{ position: 'absolute', overflow: 'hidden' }}>
+      <defs>
+        <filter id={IDS.wobble} x="-6%" y="-6%" width="112%" height="112%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="1" seed="4" result="noise" />
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.8" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+        {/* Sparse dark speckles and soft streaks, like marker on paper. */}
+        <filter id={IDS.grain} x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.85 0.35" numOctaves="2" seed="11" />
+          <feColorMatrix values="0 0 0 0 0.1  0 0 0 0 0.08  0 0 0 0 0.14  1.3 0 0 0 -0.62" />
+        </filter>
+        <pattern id={IDS.paper} width="40" height="40" patternUnits="userSpaceOnUse">
+          <rect width="40" height="40" filter={url(IDS.grain)} />
+        </pattern>
+        <pattern id={IDS.hatch} width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+          <line x1="0.5" y1="0" x2="0.5" y2="3" stroke={INK.color} strokeWidth="0.75" strokeOpacity="0.55" />
+        </pattern>
+      </defs>
+    </svg>
+  )
+}
+
+/** A closed ellipse as a path, for InkShape. */
+export const ellipsePath = (cx: number, cy: number, rx: number, ry: number) =>
+  `M${cx - rx} ${cy} a${rx} ${ry} 0 1 0 ${2 * rx} 0 a${rx} ${ry} 0 1 0 ${-2 * rx} 0 Z`
+
+/**
+ * A filled shape in the style: the shadow tone underneath with hatching,
+ * the base color offset toward the light (up and left) so a crescent of
+ * hatched shadow shows on the far side, any detail inside, the paper grain
+ * on top, and an ink outline.
+ */
+export function InkShape({
+  d,
+  paint,
+  light = [-1.8, -1.8],
+  weight = INK.outline,
+  children,
+}: {
+  d: string
+  paint: Paint
+  /** How far the lit part sits from the shape (sets the shadow crescent's width). */
+  light?: readonly [number, number]
+  weight?: number
+  children?: ReactNode
+}) {
+  const clip = useId()
+  return (
+    <>
+      <clipPath id={clip}>
+        <path d={d} />
+      </clipPath>
+      <path d={d} fill={paint.shade} />
+      <g clipPath={url(clip)}>
+        <path d={d} fill={url(IDS.hatch)} />
+        <path d={d} fill={paint.base} transform={`translate(${light[0]} ${light[1]})`} />
+        {children}
+        <path d={d} fill={url(IDS.paper)} />
+      </g>
+      <path d={d} fill="none" stroke={INK.color} strokeWidth={weight} strokeLinejoin="round" />
+    </>
+  )
+}
+
+/** A colored stroke (an arm, a stalk) with an ink edge on both sides. */
+export function InkStroke({ d, color, width }: { d: string; color: string; width: number }) {
+  return (
+    <>
+      <path d={d} fill="none" stroke={INK.color} strokeWidth={width + 2 * INK.detail} strokeLinecap="round" strokeLinejoin="round" />
+      <path d={d} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" />
+    </>
+  )
+}
+
+/** A plain ink line (a mouth, a lid, a knuckle). */
+export function InkLine({ d, width = INK.detail }: { d: string; width?: number }) {
+  return <path d={d} fill="none" stroke={INK.color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" />
+}
+
+/**
+ * Three little motion ticks beside a moving part, fanning out from (x, y)
+ * to the left (side -1) or right (side 1). Hidden unless a move shows them
+ * (className and CSS decide when).
+ */
+export function InkTicks({ x, y, side, className }: { x: number; y: number; side: 1 | -1; className?: string }) {
+  const s = side
+  return (
+    <g className={className}>
+      <InkLine d={`M${x} ${y - 3} l${3 * s} -2`} />
+      <InkLine d={`M${x + s} ${y} l${3.5 * s} 0`} />
+      <InkLine d={`M${x} ${y + 3} l${3 * s} 2`} />
+    </g>
+  )
+}

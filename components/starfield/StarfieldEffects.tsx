@@ -8,6 +8,7 @@ import { DiscoBall } from './DiscoBall'
 import { DjStand } from './DjStand'
 import { PARTY_OFF } from './party'
 import { PartyLights } from './PartyLights'
+import { InkDefs } from '@/components/illustration/ink'
 import { useStarControls } from './useStarControls'
 
 /** What Hide text hides and makes inert: the page content column, the footer and Back to top. */
@@ -73,6 +74,8 @@ export function StarfieldEffects() {
       <DiscoBall show={disco} />
       {FEATURES.djStand && (
         <>
+          {/* The ink style's shared filters and patterns, for the aliens (crew and space alien). */}
+          {stand && party.lights.includes('aliens') && <InkDefs />}
           <PartyLights on={stand ? party.lights : []} />
           <DjStand show={disco} party={party} onPartyChange={setParty} />
         </>
