@@ -3,6 +3,7 @@
 import { useId, useState, type ReactNode } from 'react'
 import { textButtonClass } from '@/components/ui/buttonStyles'
 import { eyebrowClass } from '@/components/ui/textStyles'
+import { dividerClass, panelFrameClass } from '@/components/ui/cardStyles'
 
 /*
   The frame every Release Notes chart shares: a card with an eyebrow title, a
@@ -27,7 +28,7 @@ export function ChartFigure({ title, caption, captionClassName, children, table 
   const tableId = useId()
   const [open, setOpen] = useState(false)
   return (
-    <figure className="min-w-0 rounded-lg border border-border bg-bg-secondary/70 p-3 sm:p-4">
+    <figure className={`${panelFrameClass} min-w-0 border-border p-3 sm:p-4`}>
       <figcaption className="flex flex-wrap items-baseline justify-between gap-2">
         <span className={`${eyebrowClass} text-text-secondary`}>{title}</span>
         <button
@@ -59,6 +60,6 @@ export function ChartFigure({ title, caption, captionClassName, children, table 
 
 /** A header cell and a row of the table view, styled alike in every chart. */
 export const HEAD_CELL = 'py-1 pr-3 font-semibold'
-export const ROW = 'border-t border-border/60'
+export const ROW = `${dividerClass} border-border/60`
 export const ROW_HEAD = 'py-1 pr-3 font-normal'
 export const CELL = 'py-1 pr-3'

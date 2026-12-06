@@ -27,8 +27,8 @@ interface ExpandCollapseControlsProps {
 
 const VARIANT_CLASSES = {
   solid:
-    'bg-btn-secondary text-btn-secondary-text border-btn-secondary-border hover:bg-btn-secondary-hover hover:text-btn-secondary-hover-text hover:border-btn-secondary-hover',
-  subtle: 'border-border/60 text-accent hover:bg-bg-secondary',
+    'bg-btn-secondary text-btn-secondary-text border-btn-secondary-border hover:bg-btn-secondary-hover hover:text-btn-secondary-hover-text hover:border-btn-secondary-hover-border',
+  subtle: 'theme-control theme-hover border-border/60 text-accent hover:bg-bg-secondary',
 } as const
 
 /**

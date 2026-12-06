@@ -139,7 +139,7 @@ export function MarkdownItemCard({
       onToggle={onToggle}
       actionsPlacement="inline"
       bodyOverflow="visible-when-open"
-      className="rounded-sm border border-border/60 bg-bg-primary p-3"
+      className="theme-control theme-well rounded-sm border border-border/60 bg-bg-primary p-3"
       leading={leading}
       headingClassName={`py-1.5 text-sm font-medium ${done ? 'text-text-secondary line-through' : 'text-text-primary'}`}
       bodyClassName="pt-2 sm:pl-8"

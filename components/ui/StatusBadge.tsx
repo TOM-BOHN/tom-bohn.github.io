@@ -5,9 +5,9 @@ const TONES = {
   accent: 'border-accent/60 bg-accent/10 text-accent',
   /** In progress, active. */
   /* Text in the hover shade: the plain orange is too light to read at 12px on light backgrounds. */
-  orange: 'border-accent-orange/60 bg-accent-orange/10 text-accent-orange-hover',
+  orange: 'border-accent-orange/60 bg-accent-orange/10 text-status-orange',
   /** A kind rather than a state (a project phase). */
-  neutral: 'border-text-secondary/40 bg-text-secondary/10 text-text-secondary',
+  neutral: 'theme-control border-text-secondary/40 bg-text-secondary/10 text-text-secondary',
 } as const
 export type StatusTone = keyof typeof TONES
 

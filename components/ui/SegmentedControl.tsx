@@ -20,13 +20,15 @@ const VARIANTS: Record<Variant, { group: string; button: (pressed: boolean, size
     group: 'flex-wrap gap-0.5 rounded-md border border-border bg-bg-secondary p-0.5',
     button: toggleButtonClass,
   },
+  // theme-card on the unpressed buttons: in Xanga each reads as its own
+  // small flat box inside the group (app/xanga.css).
   prominent: {
-    group: 'flex-wrap gap-1 rounded-xl border border-border/60 bg-bg-secondary/40 p-1',
+    group: 'theme-control flex-wrap gap-1 rounded-xl border border-border/60 bg-bg-secondary/40 p-1',
     button: (pressed: boolean) =>
       `inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-semibold transition-colors ${focusRingClass} ${
         pressed
           ? 'bg-btn-primary text-btn-primary-text shadow-sm'
-          : 'text-text-secondary hover:bg-bg-secondary hover:text-text-primary'
+          : 'theme-card theme-hover text-text-secondary hover:bg-bg-secondary hover:text-text-primary'
       }`,
   },
 }

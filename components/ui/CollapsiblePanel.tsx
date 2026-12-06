@@ -23,13 +23,13 @@ const ITEM = {
  */
 const VARIANTS = {
   section: {
-    frame: 'border-2 border-border rounded-lg bg-bg-secondary overflow-hidden',
+    frame: 'theme-card border-2 border-border rounded-lg bg-bg-secondary overflow-hidden',
     heading: 'text-2xl font-semibold text-text-primary',
     header: 'px-4 py-3',
     body: 'px-4 pb-4',
   },
   item: ITEM,
-  itemDone: { ...ITEM, frame: 'border border-accent/40 rounded-lg bg-bg-secondary overflow-hidden' },
+  itemDone: { ...ITEM, frame: 'theme-card border border-accent/40 rounded-lg bg-bg-secondary overflow-hidden' },
   plain: { frame: '', heading: '', header: '', body: '' },
 } as const
 

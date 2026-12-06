@@ -65,7 +65,7 @@ function Flow({ label, steps }: { label?: string; steps: Step[] }) {
 
 function Diagram({ title, intro, children }: { title: string; intro: ReactNode; children: ReactNode }) {
   return (
-    <section className="rounded-lg border border-border bg-bg-secondary/40 p-3 sm:p-4">
+    <section className="theme-card rounded-lg border border-border bg-bg-secondary/40 p-3 sm:p-4">
       <h3 className="text-base font-semibold text-text-primary">{title}</h3>
       <p className="mb-3 mt-0.5 text-sm text-text-secondary">{intro}</p>
       <div className="space-y-3">{children}</div>
@@ -78,10 +78,10 @@ export function PipelineDiagrams() {
     <>
       <ul className="mb-5 flex flex-wrap gap-x-5 gap-y-1 text-xs text-text-secondary" aria-label="Legend">
         <li className="flex items-center gap-1.5">
-          <span aria-hidden="true" className="h-3 w-5 rounded-sm border border-border bg-bg-secondary/70" /> Step
+          <span aria-hidden="true" className="theme-control h-3 w-5 rounded-sm border border-border bg-bg-secondary/70" /> Step
         </li>
         <li className="flex items-center gap-1.5">
-          <span aria-hidden="true" className="h-3 w-5 rounded-sm border border-dashed border-border" /> Automatic
+          <span aria-hidden="true" className="theme-control h-3 w-5 rounded-sm border border-dashed border-border" /> Automatic
         </li>
         <li className="flex items-center gap-1.5">
           <span aria-hidden="true" className="h-3 w-5 rounded-sm border border-accent-orange bg-accent-orange/10" /> Needs my approval

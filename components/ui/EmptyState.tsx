@@ -6,7 +6,7 @@ import type { ReactNode } from 'react'
  */
 const LOOKS = {
   card: { frame: 'text-center py-12 glass-card rounded-xl fade-in-up fade-in-up-delay-1', title: 'text-text-secondary' },
-  inline: { frame: 'rounded-lg border border-dashed border-border px-4 py-6 text-center', title: 'text-sm text-text-secondary' },
+  inline: { frame: 'theme-card rounded-lg border border-dashed border-border px-4 py-6 text-center', title: 'text-sm text-text-secondary' },
 } as const
 
 export function EmptyState({

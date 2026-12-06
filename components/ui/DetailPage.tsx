@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { listLinkClass } from './buttonStyles'
 import { HEADER_SCROLL_MT } from './scrollOffsets'
+import { dividerClass } from './cardStyles'
 
 /*
  * The parts a detail page (a blog post, a project) is built from, so both
@@ -21,7 +22,7 @@ export function DetailHeader({
   children?: ReactNode
 }) {
   return (
-    <header className="mb-8">
+    <header className="detail-header mb-8">
       {eyebrow && <div className="mb-3">{eyebrow}</div>}
       <h1 className="max-w-4xl text-3xl sm:text-4xl font-bold leading-tight text-text-primary text-balance">{title}</h1>
       {lead && <p className="mt-3 max-w-3xl text-lg text-text-secondary leading-relaxed text-balance">{lead}</p>}
@@ -41,7 +42,7 @@ export function HeroFigure({ src, alt = '', caption }: { src: string; alt?: stri
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={src} alt={caption ? '' : alt} className="mx-auto w-full h-auto max-h-120 object-contain" fetchPriority="high" />
       {caption && (
-        <figcaption className="px-4 py-2 text-center text-sm text-text-secondary border-t border-border">{caption}</figcaption>
+        <figcaption className={`${dividerClass} border-border px-4 py-2 text-center text-sm text-text-secondary`}>{caption}</figcaption>
       )}
     </figure>
   )

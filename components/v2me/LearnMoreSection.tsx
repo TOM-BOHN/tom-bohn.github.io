@@ -4,6 +4,7 @@ import { CollapsiblePanel } from '@/components/ui/CollapsiblePanel'
 import { SmartLink } from '@/components/ui/SmartLink'
 import { inlineLinkClass } from '@/components/ui/buttonStyles'
 import { LIST_SECTIONS, VISION_SECTION } from '@/lib/v2meModel'
+import { dividerClass } from '@/components/ui/cardStyles'
 
 interface LearnMoreSectionProps {
   isExpanded: boolean
@@ -18,10 +19,10 @@ export function LearnMoreSection({ isExpanded, onToggle }: LearnMoreSectionProps
       title="What is a V2MOM?"
       isExpanded={isExpanded}
       onToggle={onToggle}
-      className="mb-4 overflow-hidden rounded-lg border border-border bg-bg-secondary"
+      className="theme-card mb-4 overflow-hidden rounded-lg border border-border bg-bg-secondary"
       headerClassName="px-4 py-1"
       headingClassName="py-1.5 text-sm font-medium text-text-secondary"
-      bodyClassName="border-t border-border/60 pb-4 pl-12 pr-4 pt-2"
+      bodyClassName={`${dividerClass} border-border/60 pb-4 pl-12 pr-4 pt-2`}
     >
       <div className="space-y-3 text-sm text-text-secondary">
         <p>

@@ -6,6 +6,7 @@ import { SmartLink } from '@/components/ui/SmartLink'
 import { TagChip } from '@/components/ui/TagChip'
 import { eyebrowClass } from '@/components/ui/textStyles'
 import { glassCardClass } from '@/components/ui/TitledCard'
+import { dividerClass } from '@/components/ui/cardStyles'
 
 export interface ProjectFact {
   label: string
@@ -49,7 +50,7 @@ export function ProjectFacts({
         ))}
       </dl>
       {stack.length > 0 && (
-        <div className="border-t border-border pt-4">
+        <div className={`${dividerClass} border-border pt-4`}>
           <p className={`${eyebrowClass} text-text-secondary mb-2`}>Stack</p>
           <ul className="flex flex-wrap gap-2" aria-label="Stack">
             {stack.map((item) => (

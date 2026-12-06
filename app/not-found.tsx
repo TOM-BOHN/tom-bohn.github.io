@@ -50,7 +50,7 @@ export default function NotFound() {
                 href={item.href}
                 className={`${cardLinkClass} flex h-full flex-col`}
               >
-                <span className="font-semibold text-text-primary group-hover:text-accent transition-colors">
+                <span className="font-semibold text-link-title group-hover:text-accent transition-colors">
                   <span className="font-mono text-accent-orange" aria-hidden="true">⟩ </span>
                   {item.label}
                 </span>

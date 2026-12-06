@@ -239,7 +239,7 @@ export function SortableMarkdownListSection({
         ref={addButtonRef}
         type="button"
         onClick={addItem}
-        className={`w-full mt-2 min-h-8 px-3 py-2 border border-dashed border-border rounded-sm bg-bg-primary hover:bg-bg-secondary text-text-secondary hover:text-text-primary transition-colors text-sm ${focusRingClass}`}
+        className={`theme-control theme-well w-full mt-2 min-h-8 px-3 py-2 border border-dashed border-border rounded-sm bg-bg-primary hover:bg-bg-secondary text-text-secondary hover:text-text-primary transition-colors text-sm ${focusRingClass}`}
       >
         <span aria-hidden="true">+ </span>Add {withArticle(noun)}
       </button>

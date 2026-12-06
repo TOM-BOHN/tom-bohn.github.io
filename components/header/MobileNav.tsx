@@ -37,7 +37,7 @@ export function MobileNav({ open, pathname, ref }: { open: boolean; pathname: st
       ref={ref}
       id={TRAY_ID}
       // A landmark, but via role: a <nav> here would pick up the `header nav a`
-      // link-color rules (app/globals.css, app/xanga.css) meant for the bar.
+      // link-color rules (`.site-header nav a` in app/globals.css and app/xanga.css) meant for the bar.
       role="navigation"
       aria-label="Site menu"
       // Collapsed to zero height, but its links would still be in the tab

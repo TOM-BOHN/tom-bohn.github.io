@@ -124,8 +124,7 @@ export function JumpBar({
     <nav
       ref={navRef}
       aria-label={label}
-      // about-jump-bar: the Xanga theme's hook in app/xanga.css until that selector is renamed to jump-bar.
-      className={`jump-bar about-jump-bar sticky ${JUMP_BAR_STICKY_TOP} z-40 -mx-2 mb-10 flex items-center gap-x-5 overflow-x-auto whitespace-nowrap border-b border-border/60 bg-bg-primary/90 px-2 py-1 text-sm font-mono backdrop-blur-xs md:flex-wrap md:overflow-visible md:whitespace-normal`}
+      className={`jump-bar sticky ${JUMP_BAR_STICKY_TOP} z-40 -mx-2 mb-10 flex items-center gap-x-5 overflow-x-auto whitespace-nowrap border-b border-border/60 bg-bg-primary/90 px-2 py-1 text-sm font-mono backdrop-blur-xs md:flex-wrap md:overflow-visible md:whitespace-normal`}
     >
       <span className="hidden sm:inline text-text-secondary uppercase tracking-wider text-xs">{label}</span>
       {items.map((item) => (

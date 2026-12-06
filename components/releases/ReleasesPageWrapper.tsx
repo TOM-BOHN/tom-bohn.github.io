@@ -19,6 +19,7 @@ import { JUMP_BAR_SCROLL_MT } from '@/components/ui/scrollOffsets'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { ReleaseTimeline, releaseAnchor, type VisibleRelease } from './ReleaseTimeline'
+import { panelFrameClass } from '@/components/ui/cardStyles'
 
 /** The page's three sections, in the sticky "On this page" bar (as on About). */
 const OUTLINE = [
@@ -43,7 +44,7 @@ const LATEST_STATS = ['routes', 'projects', 'posts'] as const
 function Stat({ value, label }: { value: string | number; label: string }) {
   return (
     // Label first in the markup (dt before dd), number first on screen.
-    <div className="flex flex-col-reverse rounded-lg border border-border bg-bg-secondary/70 px-3 py-2.5">
+    <div className={`${panelFrameClass} flex flex-col-reverse border-border px-3 py-2.5`}>
       <dt className="text-xs uppercase tracking-wider text-text-secondary">{label}</dt>
       <dd className="font-mono text-2xl font-bold tabular-nums text-text-primary">{value}</dd>
     </div>

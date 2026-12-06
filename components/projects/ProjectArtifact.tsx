@@ -6,7 +6,7 @@ import { isRealUrl } from '@/lib/urls'
 import { SmartLink } from '@/components/ui/SmartLink'
 import { ArrowRightIcon } from '@/components/ui/icons'
 import { textLinkSmClass } from '@/components/ui/buttonStyles'
-import { cardClass } from '@/components/ui/cardStyles'
+import { cardClass, dividerClass } from '@/components/ui/cardStyles'
 import { StatusBadge, type StatusTone } from '@/components/ui/StatusBadge'
 
 interface ProjectArtifactProps {
@@ -46,7 +46,7 @@ export function ProjectArtifact({ artifact }: ProjectArtifactProps) {
         <p className="text-text-secondary text-sm mb-3 flex-1">{artifact.description}</p>
       )}
       {(artifact.date || link) && (
-        <div className="flex items-center justify-between mt-auto pt-2 border-t border-border/60">
+        <div className={`${dividerClass} border-border/60 flex items-center justify-between mt-auto pt-2`}>
           {artifact.date ? (
             <span className="text-text-secondary text-xs">{formatContentDate(artifact.date, 'short')}</span>
           ) : (

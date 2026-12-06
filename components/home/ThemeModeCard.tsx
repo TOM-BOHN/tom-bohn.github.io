@@ -62,7 +62,6 @@ export function ThemeModeCard() {
           <SegmentedControl
             variant="prominent"
             ariaLabel="Pick a look"
-            className="theme-mode-group"
             options={THEMES.map((option) => ({
               id: option,
               label: (

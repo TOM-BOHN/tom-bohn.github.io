@@ -26,7 +26,7 @@ export const focusRingInsetClass =
 export const disabledControlClass =
   'disabled:opacity-40 disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:pointer-events-none'
 
-const SECONDARY_BASE = `inline-flex items-center gap-2 whitespace-nowrap rounded-xl border border-btn-secondary-border bg-btn-secondary text-btn-secondary-text font-semibold transition-colors hover:border-btn-secondary-hover hover:bg-btn-secondary-hover hover:text-btn-secondary-hover-text ${focusRingClass}`
+const SECONDARY_BASE = `inline-flex items-center gap-2 whitespace-nowrap rounded-xl border border-btn-secondary-border bg-btn-secondary text-btn-secondary-text font-semibold transition-colors hover:border-btn-secondary-hover-border hover:bg-btn-secondary-hover hover:text-btn-secondary-hover-text ${focusRingClass}`
 
 /** Quiet outline button (theme tokens): Back, Share, RSS, Copy, and similar secondary actions. */
 export const secondaryButtonClass = `${SECONDARY_BASE} h-10 px-4 text-sm`
@@ -76,5 +76,5 @@ export type ToggleSize = keyof typeof TOGGLE_SIZE
  */
 export const toggleButtonClass = (pressed: boolean, size: ToggleSize = 'md') =>
   `inline-flex min-h-8 items-center justify-center rounded font-semibold transition-colors ${focusRingClass} ${TOGGLE_SIZE[size]} ${
-    pressed ? 'bg-accent-orange/15 text-accent-orange' : 'text-text-secondary hover:text-accent-orange'
+    pressed ? 'bg-accent-orange/15 text-accent-orange' : 'text-link-muted hover:text-accent-orange'
   }`

@@ -22,7 +22,7 @@ function BadgeImageView({ badge }: { badge: BadgeImage }) {
 
   const content = (
     <div
-      className="relative aspect-square w-full rounded-lg overflow-hidden border-2 border-border hover:border-accent transition-all motion-reduce:transition-none group bg-bg-secondary"
+      className="theme-card relative aspect-square w-full rounded-lg overflow-hidden border-2 border-border hover:border-accent transition-all motion-reduce:transition-none group bg-bg-secondary"
       title={badge.alt}
     >
       {imageError ? (
@@ -42,7 +42,7 @@ function BadgeImageView({ badge }: { badge: BadgeImage }) {
 
   if (!badge.url) return content
   return (
-    <SmartLink href={badge.url} className={`block rounded-lg ${focusRingClass}`}>
+    <SmartLink href={badge.url} className={`theme-card block rounded-lg ${focusRingClass}`}>
       {content}
     </SmartLink>
   )
