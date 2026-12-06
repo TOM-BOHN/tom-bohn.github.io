@@ -18,20 +18,11 @@ Visit the site at [thomaslbohn.com](https://thomaslbohn.com)
 
 ## Features
 
-- **Home** — Introduction and featured Medium articles
-- **About** — Professional background and personal highlights
-- **Blog** — Medium-synced article summaries (headings, lists, local images) with topic tags, a filterable index (`?topic=`), and a full-width article layout with a sticky sidebar
-- **Contact** — Email and LinkedIn
-- **Projects** — Theme-based portfolio with expand/collapse controls, plus case-study pages at `/projects/<slug>/` with credited publisher figures, archived screenshots, and a Sources list
-- **Links** — Curated directory of tools and docs
-- **Certifications & Learning** — Credentials, education, and learning goals
-- **Hub** — Linktree-style online presence
-- **V2ME** — Interactive V2MOM-style planner (Vision, Values, Methods, Obstacles, Measures) with drag-and-drop, markdown editing, and JSON import/export
-- **Xanga Mode** — Nostalgic theme with sidebar applets: Vibe Tunes SoundCloud player (random track per visit from `data/music.json`), Now Listening, Xanga History, hit counter, and more
+Home, About, Blog (Medium-synced summaries with topic filters), Contact, Hub, Links, Learning, Projects (case-study pages with credited figures and sources), V2ME (an interactive V2MOM planner) and Release Notes (the site's own history). Three themes: light, dark (a twinkling star field, with a Disco mode) and Xanga (a nostalgic layout with sidebar applets). The page map, with each page's data source, is in [SITE.md](./SITE.md).
 
 ## Development
 
-Requires **Node.js 20+** (see `.nvmrc` / `package.json` `engines`). CI uses Node 20.
+Requires **Node.js 20+**. CI reads the version from `.nvmrc`.
 
 ```bash
 npm install
@@ -40,54 +31,27 @@ npm run build    # static export → out/
 npm run lint     # ESLint (informational in promotion CI)
 ```
 
-Useful content scripts:
-
-```bash
-npm run sync:medium       # Import/refresh Medium posts (+ images) and homepage featured links
-npm run projects:archive  # Capture images/screenshots for project pages → public/images/projects/
-npm run projects:sources  # Private backups of cited sources → archive/sources/ (git-ignored)
-npm run generate:icons    # Regenerate PWA/favicon PNGs from public/icons/icon.svg
-npm run generate:og-image # Regenerate Open Graph image
-npm run badges:credly     # Credly badge pipeline
-npm run badges:accredible # Accredible credential pipeline
-npm run badges:trailhead  # Trailhead metadata pipeline
-```
+Content, image, badge, Release Notes and refactoring scripts are listed in [`scripts/README.md`](./scripts/README.md).
 
 ## Project Structure
 
 ```
-├── app/                  # Next.js App Router pages
-├── components/           # React components (hub, links, projects, v2me, xanga, shared chrome)
-├── content/blog/         # Markdown blog posts (<slug>.md)
-├── content/projects/     # Project case-study pages (<slug>.md → /projects/<slug>/)
-├── data/                 # JSON data (hub, learning, links, projects, v2me, music, badges, Medium homepage)
-├── lib/                  # Data loaders and shared helpers (json, blog, projectPages, dates, …)
-├── scripts/              # Medium sync, project archiving, icons/OG, badge pipelines
+├── app/                  # Next.js App Router pages and global CSS
+├── components/           # Feature folders, shared chrome, components/ui/ primitives
+├── content/              # Markdown: blog/, projects/, releases/
+├── data/                 # Site JSON (see data/README.md)
+├── lib/                  # Build-time loaders, client-safe *Model.ts files, hooks and helpers
+├── scripts/              # Content, image, badge, Release Notes and refactoring scripts
 ├── public/               # Static assets (icons, images incl. blog/ + projects/, badges, education)
 ├── archive/              # Private source backups (git-ignored; never commit or publish)
-└── .github/              # Workflows + Dependabot config
+└── .github/              # Workflows, the shared setup action, Dependabot config
 ```
 
-Shared UI building blocks:
-
-- `components/PageShell.tsx` — stars/nebula backgrounds + content column
-- `components/PageHeader.tsx` — role typewriter + ⟩ TITLE + optional actions
-- `components/ExpandCollapseControls.tsx` — expand/collapse control pair
+The shared components, hooks and loaders to reuse are mapped in [AGENTS.md](./AGENTS.md).
 
 ## Branching & Deployment
 
-| Branch | Role |
-|--------|------|
-| `sandbox` | Integration branch for PRs (Dependabot and feature work target here) |
-| `main` | Production; deploys to GitHub Pages |
-
-After a PR merges into `sandbox`, `.github/workflows/promote-sandbox-to-main.yml` runs `npm run build`. If the build passes and `sandbox` is ahead of `main`, it opens (or updates) a **sandbox → main** promotion PR for human review. Merging that PR triggers `.github/workflows/deploy.yml`.
-
-See `DEPLOYMENT.md` for custom domain / HTTPS details and `.cursor/rules/sandbox-to-main-promotion.mdc` for the promotion contract.
-
-## Custom Domain
-
-The `CNAME` under `public/` is included in the static export for `thomaslbohn.com`.
+PRs target **`sandbox`**; a human-reviewed **sandbox → main** promotion PR deploys to GitHub Pages. The full flow, including what happens when the build fails, is in [`.cursor/rules/sandbox-to-main-promotion.mdc`](./.cursor/rules/sandbox-to-main-promotion.mdc); domain, DNS and HTTPS are in [DEPLOYMENT.md](./DEPLOYMENT.md).
 
 ## Content Management
 
@@ -100,8 +64,9 @@ The `CNAME` under `public/` is included in the static export for `thomaslbohn.co
 | Learning / certifications | `data/learning/learning.json` |
 | Projects | `data/projects.json` (themes + artifacts) |
 | Project pages | `content/projects/<slug>.md` (see `content/projects/README.md`) |
-| Xanga Vibe Tunes playlist | `data/music.json` |
-| V2ME | `data/v2me.json` (also editable in the UI) |
+| SoundCloud playlists (Xanga Vibe Tunes, Disco DJ stand) | `data/music.json` `playlists`: `vibe` and `disco` |
+| V2ME | `data/v2me.json` is the blank template; visitors' edits stay in their browser |
+| Release Notes | `data/releases.json`, generated by `npm run releases` (overrides in `content/releases/`) |
 | Badge pipelines | `data/badges/{credly,accredible,trailhead}/` + `scripts/*-badge/` |
 
 ## Design System
@@ -110,9 +75,8 @@ Custom Tailwind theme with a Tableau color-blind–friendly blue–orange palett
 
 ## Dependency & Security Maintenance
 
-- Dependabot: `.github/dependabot.yml` — weekly grouped npm updates on `sandbox`. Tailwind is on **v4** (majors no longer ignored; closed #102). Temporary ignore remains for TypeScript majors (#109). `react-icons` is on **^5.7** (Fa fallbacks for brands dropped from Simple Icons — see #101).
+- Dependabot (`.github/dependabot.yml`) opens grouped updates against `sandbox`. When an upgrade breaks, follow "Dependency upgrades" in [AGENTS.md](./AGENTS.md), which also lists the current temporary ignores.
 - After dependency changes, run `npm audit` and `npm run build`.
-- Prefer merging Dependabot PRs into `sandbox`, never directly to `main`.
 - Vulnerability reporting: [SECURITY.md](./SECURITY.md).
 
 ## Contributing

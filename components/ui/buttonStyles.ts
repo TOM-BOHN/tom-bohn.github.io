@@ -3,7 +3,7 @@
  * corners, as .gradient-btn in globals.css) so every button on a page reads as
  * one family:
  *   - primary: the filled gradient CTA, compact size for in-content actions.
- *     Full-size hero CTAs ("Get in touch") use plain `gradient-btn`.
+ *     Full-size hero CTAs ("Get in touch") use `ctaButtonClass`.
  *   - secondary: quiet outline for Back, Share, RSS, Copy, and similar.
  * Navigation that isn't an action ("More about me →") is a text link, not a
  * button: see textLinkClass. Every interactive style here (except the bare
@@ -33,6 +33,9 @@ export const secondaryButtonClass = `${SECONDARY_BASE} h-10 px-4 text-sm`
 
 /** Compact secondary button for tight spaces such as header trays. */
 export const secondaryButtonSmClass = `${SECONDARY_BASE} h-8 px-3 text-xs`
+
+/** Full-size gradient call to action, for hero CTAs ("Get in touch"). */
+export const ctaButtonClass = `gradient-btn ${focusRingClass}`
 
 /** Filled call-to-action button (theme tokens), e.g. "Read on Medium": the compact gradient CTA. */
 export const primaryButtonClass = `gradient-btn gradient-btn-compact whitespace-nowrap ${focusRingClass}`

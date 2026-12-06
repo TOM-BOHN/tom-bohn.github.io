@@ -183,6 +183,38 @@ being built inside a feature folder.
 - The Refactoring release note summary (`content/releases/2026-12-f.md`)
   is updated to cover the whole effort, then deployed with the deploy skill.
 
+## Results (after R10, before R3b)
+
+R3b (Xanga tokenization) is still in scope and scheduled after R10; these
+numbers will be refreshed once it lands. Measured with the R1 method (ts/tsx/js/css lines; generated
+`starfield-layers.css` excluded) at R1's `4ba6675` and at the end of R10.
+
+| Metric | Before (R1) | After R10, before R3b | Change |
+|---|---|---|---|
+| `app` lines | 4,451 | 3,926 | −525 (−12%) |
+| of which CSS | 2,935 | 2,638 | −297 (−10%) |
+| `components` lines | 8,871 | 9,047 | +176 (+2%) |
+| `lib` lines | 2,165 | 2,751 | +586 (+27%) |
+| `scripts` lines | 7,237 | 7,028 | −209 (−3%) |
+| **Total** | **22,724** | **22,752** | **+28 (0%)** |
+| Files over 300 lines | 14 (5 TS/TSX, 3 CSS, 6 scripts) | 10 (0 TS/TSX, 5 CSS, 5 scripts) | −4 |
+| `npm run lint` warnings | 0 | 0 | — |
+| Register rows open | 237 findings | 0 open | 229 rows fixed, 6 fixed with a deferred remainder, 10 deferred (245 rows, 17 pointer rows aside) |
+
+Reading it: the total held flat because the work traded copies for shared
+parts rather than deleting features. Code left the feature folders and pages
+(`app` and `scripts` shrank; `globals.css` went from 1,613 to 478 lines once
+Xanga and Markdown styles moved to their own files) and landed in reusable
+places: `lib` grew by the client-safe `*Model.ts` files, hooks
+(`useFetched`, `useExitPresence`, `useExpandCollapseTokens`, …) and helpers
+(`collections.ts`, `dates.ts`), and `components/ui` by the shared primitives
+listed in `AGENTS.md`. No component is over 300 lines any more; what remains
+is CSS (`aliens`, `dj-stand`, `globals`, `prose`, `xanga`) and five capture
+or sync scripts. Duplicated blocks (jscpd) weren't measured. The deferred
+rows are the R3b Xanga tokenization (scheduled after R10), owner decisions (badge organize
+scripts, CNAME files) and changes that can only be checked on live pages or
+would change committed outputs (og-image seed, badge downloads).
+
 ## Guardrails
 
 - Behavior and visuals unchanged unless a finding says otherwise; intended

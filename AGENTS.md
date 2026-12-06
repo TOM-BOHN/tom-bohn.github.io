@@ -16,18 +16,23 @@ Personal site: Next.js 16 App Router, React 19, TypeScript, Tailwind CSS **4**, 
 
 | Area | Path | Notes |
 |------|------|--------|
-| Routes | `app/` | Home, about, blog, certifications, contact, hub, links, projects, releases, v2me |
-| UI | `components/` | Feature folders (`about/`, `blog/`, `home/`, `hub/`, `links/`, `projects/`, `v2me/`, `xanga/`) + shared chrome |
+| Routes | `app/` | Home, about, blog, certifications, contact, hub, links, projects, releases, v2me, `feed.xml` (RSS) |
+| UI | `components/` | Feature folders (`about/`, `blog/`, `home/`, `hub/`, `links/`, `projects/`, `releases/`, `v2me/`, `xanga/`, `starfield/` for the star field and Disco mode, `music/` for the shared SoundCloud player) + shared chrome (`header/` holds the Header's nav and theme menu; `seo/`) |
 | Shared chrome | `PageShell`, `PageHeader`, `ExpandCollapseControls` | Prefer these over copying stars/nebula + ⟩ TITLE blocks |
-| UI primitives | `components/ui/` | `CollapsiblePanel` (accessible accordion), `SmartLink` (internal vs new-tab; the only place `target="_blank"` may appear, lint-enforced), `TagChip`, `JumpBar` (sticky "On this page" bar; `onNavigate`), `ShareButton`, `BrandAvatar` (+ `lib/brands.tsx` registry), `SectionHeading`, `IconBadge` / `IconHeading` (card icon + title), `EmptyState`, `icons.tsx`, `buttonStyles.ts` (buttons, link styles `inlineLinkClass` / `textLinkClass` / `textButtonClass`, `fieldFocusClass`, focus rings baked in), `scrollOffsets.ts` (header and jump-bar offsets) |
+| UI primitives | `components/ui/` | `CollapsiblePanel` (accessible accordion: `variant` section/item, `leading` slot before the title, `actions` slot, `bodyOverflow`), `SmartLink` (internal vs new-tab; the only place `target="_blank"` may appear, lint-enforced), `TagChip`, `JumpBar` (sticky "On this page" bar; `onNavigate`), `ListFilter` + `NoMatches`, `EmptyState` (`variant` card/inline), `LinkTile` (brand-avatar link tile), `StatusBadge` (tones), `ProgressBar`, `SegmentedControl`, `RangeSlider`, `HeaderPopover`, `Timeline` (`TimelineAxis`/`TimelineYear`), `LabeledList`, `TitledCard` / `AccentCard`, `ShareButton`, `BrandAvatar` (+ `lib/brands.tsx` registry), `SectionHeading`, `IconBadge` / `IconHeading`, `ThemeIcon`, `ctaButtons.tsx`, `icons.tsx` |
+| Detail pages | `components/ui/DetailPage.tsx` | `DetailHeader`, `HeroFigure` (caption separate from alt), `DetailColumns` (sticky, height-capped sidebar), `DetailSection`, `RelatedLinkList`; shared by blog posts and project pages |
+| Style constants | `components/ui/*Styles.ts`, `scrollOffsets.ts` | `buttonStyles.ts` (buttons, `inlineLinkClass` / `textLinkClass` / `textButtonClass`, `fieldFocusClass`, focus rings baked in), `cardStyles.ts` (`cardFrameClass`, `cardLinkClass`), `textStyles.ts` (`eyebrowClass`, `chevronTitleClass`), `scrollOffsets.ts` (header and jump-bar offsets); Xanga applets use `components/xanga/applets/appletStyles.ts` |
 | Navigation | `lib/nav.ts` | `NAV_SECTIONS` feeds the header and the footer page list; add a page there once |
 | Site identity | `lib/site.ts` | `SITE` (email, profile URLs, description, issues URL), `mailto()`, `VIP_MAILTO`, `pageMetadata()` for per-page canonical/OG (detail pages pass `image` + `type: 'article'`), `PERSON_JSON_LD`; structured data renders through `components/seo/JsonLd.tsx` |
 | Data loaders | `lib/` | Thin, synchronous JSON/Markdown loaders (`blog`, `projects`, `projectPages`, `hub`, `links`, `v2me`, `releases`); shared `lib/json.ts` `readJsonFile`, `lib/content.ts` (`listMarkdownSlugs`, `resolveContentFile`), `lib/markdown.ts` `renderMarkdown` (the one sanitized GFM pipeline) |
 | Models | `lib/*Model.ts` | Client-safe types, labels, validation and pure helpers, no Node imports (`blogModel`, `projectModel`, `hubModel`, `linkModel`, `v2meModel`, `releaseModel`, `starfieldModel`); lint blocks `components/**` from importing loaders (a new fs loader joins the `no-restricted-imports` regex in `eslint.config.mjs`) |
+| Hooks and helpers | `lib/` | State: `useExpandedSet`, `useExpandCollapseTokens` (page-level expand/collapse), `useListFilter`, `useUrlParam`, `localStore` → `useStoredString` / `useStoredJson` / `useLocalStorageChoice`, `useCopyToClipboard`. Effects: `useFetched` (abortable client fetch with loading/error), `useExitPresence` (`lib/usePresence.ts`, exit animations), `useDismiss`, `usePrefersReducedMotion`. Pure: `collections.ts` (`groupBy`, `newestFirst`, `countKeywords`), `dates.ts` (date formatters; see "Prefer when editing UI"), `format.ts` (`plural`, `escapeMarkup`, `NEW_TAB_LABEL`), `theme.ts` (themes, first-paint script), `features.ts` (feature flags) |
+| Feature parts | `lib/`, `components/<feature>/` | Projects: `toProjectCard` (`lib/projectModel.ts`) → `ProjectCard` / `ProjectThumbnail`. Xanga applets: `appletStyles.ts`, fetches through `useFetched`, podcast feeds in `lib/podcasts.ts`. Release Notes charts: `ChartFigure` frame + `chartData.ts`, `GrowthChart`, `InvestmentImpactChart` |
 | Site JSON | `data/` | Hub, learning, links, projects, v2me, music (Vibe Tunes + Disco playlists), badges, Medium homepage |
 | Blog posts | `content/blog/` | `<slug>.md` + frontmatter; sync via `npm run sync:medium` (images → `public/images/blog/<slug>/`; `source: medium` posts are refreshed, `pinned:` keeps hand edits; see `scripts/blog/README.md`) |
 | Project pages | `content/projects/` | Child pages at `/projects/<slug>/`; archived images/screenshots in `public/images/projects/<slug>/` via `npm run projects:archive`; cited sources backed up privately to git-ignored `archive/sources/` via `npm run projects:sources` (never commit that folder here or publish it; `archive/` is a clone of the private repo `TOM-BOHN/tom-bohn-site-archive`; agents **must** commit and push new captures there after every capture run, without asking: see the skill's Step 3b) (see `content/projects/README.md`) |
-| Scripts | `scripts/` | Medium, icons/OG, badge pipelines; shared helpers in `scripts/_shared/` |
+| Scripts | `scripts/` | One table of every npm script in `scripts/README.md`. Shared helpers in `scripts/_shared/` (`fs-json`, `cli`, `sh`, `archive.js`, `download-image.js` with `fetchImage`, `badges.js`, and the build/serve/capture/diff set behind `releases:shots` and `refactor:*`); project-page scripts share `scripts/projects/_pages.js`; CI's tracking-issue script and body templates are in `scripts/ci/` |
+| CI | `.github/` | `deploy.yml`, `project-pages.yml`, `promote-sandbox-to-main.yml`; each installs through the composite `.github/actions/setup` (Node from `.nvmrc`, `npm ci`) |
 | Static assets | `public/` | Icons, images, badges, education |
 
 ### Data ownership (don’t invent parallel files)
@@ -51,7 +56,7 @@ Personal site: Next.js 16 App Router, React 19, TypeScript, Tailwind CSS **4**, 
 - The four list sections (Values / Methods / Obstacles / Measures) are rows of `LIST_SECTIONS` in `lib/v2meModel.ts` (title, subtitle, noun, `tracked`), rendered by `components/v2me/SortableMarkdownListSection.tsx`; add a section there, not as a wrapper file. Every entry, the vision included, is a `MarkdownItemCard` (h3 accordion, edit / preview). All five sections use the `V2MeSection` frame (h2 > button with `aria-expanded`, inert body).
 - `lib/v2meModel.ts` holds the types and validation with no Node imports, so client code can use it; `lib/v2me.ts` is the build-time loader.
 - Page-level expand/collapse uses **React state + incrementing tokens** (`itemTokens`, read with `useExpandCollapseTokens` in `lib/useExpandCollapseTokens.ts`) — do not reintroduce `window` CustomEvents.
-- JSON upload must accept object-shaped `vision`, not only legacy strings.
+- JSON upload must accept object-shaped `vision`, not only legacy strings; download and upload live in `lib/v2meFile.ts`.
 
 ## Dependency upgrades
 
@@ -75,15 +80,18 @@ Current temporary ignores (each must stay linked to an open issue):
 - Site-wide refactoring (phased, one fresh session per phase; status table, safety net, findings register): `docs/plans/refactoring-plan.md`. Refactor PRs join the `refactoring` initiative in `content/releases/releases.yml`.
 - Page intro copy (`PageHeader` `description`): template + 12-point rubric in `CONTRIBUTING.md` → "Page intros"; ship at 11+/12
 - Human docs: `SITE.md` (site reader), `README.md`, `CONTRIBUTING.md`, `QUICKSTART.md`, `DEPLOYMENT.md`, `SECURITY.md`
-- Runtime: Node **20+** (`.nvmrc`, `engines`). TypeScript is currently **6.0**; TS **7** is deferred until `typescript-eslint` supports it ([#109](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/109)).
+- Runtime: Node **20+** (`.nvmrc`, which CI reads, and `engines`). TypeScript pin: see "Dependency upgrades" above.
 
 ## Prefer when editing UI
 
 - Reuse `PageShell` + `PageHeader` for page chrome.
 - Reuse `ExpandCollapseControls` for expand/collapse button pairs.
-- Accordions: `CollapsiblePanel` + `useExpandedSet` (`lib/useExpandedSet.ts`); keep links and controls in its `actions` slot, never inside the toggle button.
+- Accordions: `CollapsiblePanel` + `useExpandedSet` (`lib/useExpandedSet.ts`); keep links and controls in its `actions` slot (drag handles and icons before the title in `leading`), never inside the toggle button.
+- Blog posts and project pages build from `components/ui/DetailPage.tsx`; a new detail page does too. Project cards go through `toProjectCard` → `ProjectCard`.
+- Cards and tiles reuse `LinkTile`, `StatusBadge`, `cardStyles.ts` and `eyebrowClass` rather than retyping class strings.
+- Client fetches use `useFetched`; enter/exit animations use `useExitPresence`; group, sort and count lists with `lib/collections.ts`.
 - New pages export `metadata = pageMetadata({ title, description, path })` so each gets its own canonical URL; don't hardcode the email or profile URLs (use `SITE`).
-- Format content dates with `formatContentDate` (`lib/dates.ts`), months/periods with `formatContentMonth` / `formatPeriod`; `new Date('YYYY-MM-DD').toLocaleDateString()` shows the previous day in US time zones.
+- Format content dates with `formatContentDate` (`lib/dates.ts`), months/periods with `formatContentMonth` / `formatPeriod`, date-times with `formatTimestamp`; `new Date('YYYY-MM-DD').toLocaleDateString()` shows the previous day in US time zones.
 - Card lists (Blog, Links, Projects) filter with `useListFilter` (`lib/useListFilter.ts`: `?q=` text + `?topic=` keyword) and the shared `ListFilter` bar (`components/ui/ListFilter.tsx`); a new card list reuses them. Other query-string state uses `useUrlParam` / `replaceUrlParam` (`lib/useUrlParam.ts`).
 - Project status labels, `PROJECT_STATUSES` and `FIGURE_HOSTS` come from `lib/projectModel.ts` (client-safe; `lib/projects.ts` / `lib/projectPages.ts` read files and can't be imported by components).
 - Escape text for generated HTML/XML with `escapeMarkup` (`lib/format.ts`); the new-tab screen-reader text is `NEW_TAB_LABEL`.
