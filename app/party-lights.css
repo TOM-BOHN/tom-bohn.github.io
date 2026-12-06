@@ -26,12 +26,16 @@
 }
 
 /* Spaceship: drifts on a long loop around the sky, bobbing as it goes. */
+/* Saucers in a flock (--flock-i of --flock-n, PartyLights.tsx) share the
+   loop, spread evenly around it. */
 .party-ship {
+  --ship-loop: 56s;
   position: absolute;
   top: 0;
   left: 0;
   width: clamp(110px, 14vw, 180px);
-  animation: party-ship-fly 56s ease-in-out infinite;
+  animation: party-ship-fly var(--ship-loop) ease-in-out infinite;
+  animation-delay: calc(var(--ship-loop) * var(--flock-i, 0) / var(--flock-n, 1) * -1);
 }
 
 .party-ship-art {
@@ -65,6 +69,9 @@
 }
 
 .party-laser-fan {
+  /* --side: 1 on the left, -1 on the right (mirrored sweeps). */
+  --sweep-from: calc(var(--tilt) * -0.14 * var(--side));
+  --sweep-to: calc(var(--tilt) * 0.65 * var(--side));
   position: absolute;
   bottom: -2vh;
   width: 0;
@@ -74,15 +81,13 @@
 
 .party-laser-left {
   left: 4vw;
-  --sweep-from: calc(var(--tilt) * -0.14);
-  --sweep-to: calc(var(--tilt) * 0.65);
+  --side: 1;
   --laser: 120 100% 60%;
 }
 
 .party-laser-right {
   right: 4vw;
-  --sweep-from: calc(var(--tilt) * 0.14);
-  --sweep-to: calc(var(--tilt) * -0.65);
+  --side: -1;
   --laser: 320 100% 65%;
   animation-delay: -3.5s;
 }
@@ -92,7 +97,9 @@
   bottom: 0;
   left: -1px;
   width: 2px;
-  /* Never shorter than the screen is tall, past the 85% fade. */
+  /* Never shorter than the screen is tall, past the 85% fade. The plain
+     height is the fallback for browsers without hypot(). */
+  height: 140vh;
   height: max(var(--beam) * 1.05, 125vh);
   rotate: calc(var(--tilt) * var(--fan));
   transform-origin: bottom center;
@@ -116,8 +123,13 @@
   --spot-h: max(var(--beam) * 1.1, 175vh);
   --spot-w: min(var(--spot-h) * 0.36, 60vw);
   --spot-x: 23vw;
+  --sweep-from: calc(var(--tilt) * -0.48 * var(--side));
+  --sweep-to: calc(var(--tilt) * 0.38 * var(--side));
   position: absolute;
   top: -10vh;
+  /* Plain sizes first: the fallback for browsers without hypot(). */
+  width: 46vw;
+  height: 130vh;
   width: var(--spot-w);
   height: var(--spot-h);
   transform-origin: top center;
@@ -128,16 +140,14 @@
 
 .party-spot-left {
   left: calc(var(--spot-x) - var(--spot-w) / 2);
+  --side: 1;
   --spot: 45 100% 85%;
-  --sweep-from: calc(var(--tilt) * -0.48);
-  --sweep-to: calc(var(--tilt) * 0.38);
 }
 
 .party-spot-right {
   right: calc(var(--spot-x) - var(--spot-w) / 2);
+  --side: -1;
   --spot: 200 100% 80%;
-  --sweep-from: calc(var(--tilt) * 0.48);
-  --sweep-to: calc(var(--tilt) * -0.38);
   animation-delay: -4.5s;
 }
 
@@ -250,9 +260,9 @@
     opacity: 0.6;
   }
 
-  /* Parked across the top instead of flying (--park-x per saucer). */
+  /* Parked across the top instead of flying, one spot per saucer. */
   .party-ship {
-    translate: var(--park-x, 70vw) 16vh;
+    translate: calc(70vw - var(--flock-i, 0) * 24vw) 16vh;
   }
 
   .party-laser-fan,

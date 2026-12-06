@@ -15,6 +15,11 @@ import { useStarControls } from './useStarControls'
 
 /** How long to wait for the music to start before suggesting the player's own play button. */
 const AUTOPLAY_GRACE_MS = 2500
+/** The hint when autoplay was blocked: where the play button is, open or folded. */
+const PLAY_HINT = {
+  open: '▶ Drop the beat: press play on the player',
+  slim: '▶ Unfold the stand and press play',
+} as const
 
 const CONTROL_CLASS = 'rounded-lg border border-white/15 bg-black/40 text-xs text-white/90'
 
@@ -161,7 +166,7 @@ interface DjStandProps {
  * Disco is on, with the Disco playlist (it tries to start playing; if the
  * browser blocks that, a hint points at the player's play button), the
  * Lights tray (party lights, Max stars, and Hide text, which leaves only the
- * sky) and "Party's over" in the bottom-right corner. "Fold stand" slims it
+ * sky) and "Party's over" in the bottom-right corner. "Fold" slims it
  * to one bar (what's playing, the dancing aliens if on, Party's over), mostly
  * for phones. Leaving Disco unmounts the deck, which stops the music.
  * Look: app/dj-stand.css.
@@ -185,10 +190,11 @@ function Deck({
   const maxed = isMaxStars(settings)
   const [playing, setPlaying] = useState(false)
   const [stalled, setStalled] = useState(false)
-  // Slim: folded down to one bar (what's playing, the fold button, Party's
-  // over), for phones above all. The player stays mounted, just out of sight,
-  // so folding never stops the music.
+  // Folded to one bar (app/dj-stand.css, [data-slim]).
   const [slim, setSlim] = useState(false)
+  // Played at least once, so the folded bar says Paused rather than Not playing.
+  const [started, setStarted] = useState(false)
+  const showHint = stalled && !playing
   // Bumped when the only track ends, so it plays again (a new player instance).
   const [round, setRound] = useState(0)
 
@@ -231,13 +237,16 @@ function Deck({
                   buttonClassName={CONTROL_CLASS}
                 />
               </div>
-              <p className="dj-now">
-                <span className="dj-now-label">{playing ? 'Now playing' : 'Paused'}</span> {track.title} · {track.artist}
+              <p className="dj-now" title={`${track.title} · ${track.artist}`}>
+                <span className="dj-now-label">{playing ? 'Now playing' : started ? 'Paused' : 'Not playing'}</span>{' '}
+                {track.title} · {track.artist}
               </p>
             </>
           )}
-          <button type="button" onClick={() => setSlim((s) => !s)} className={`dj-light-button dj-fold ${focusRingClass}`}>
-            {slim ? 'Open stand' : 'Fold stand'}
+          {/* The label says what it does; no aria-expanded on top of a changing label. */}
+          <button type="button" onClick={() => setSlim((s) => !s)} className={`${CONTROL_CLASS} h-8 shrink-0 px-3 ${focusRingClass}`}>
+            {slim ? 'Unfold' : 'Fold'}
+            <span className="sr-only"> the stand</span>
           </button>
         </div>
         {track && (
@@ -247,13 +256,16 @@ function Deck({
                 key={`${track.id}-${round}`}
                 track={track}
                 autoPlay
-                onPlayingChange={setPlaying}
+                onPlayingChange={(now) => {
+                  setPlaying(now)
+                  if (now) setStarted(true)
+                }}
                 onFinish={next}
               />
               <VuMeter />
             </div>
-            <p className="dj-hint" data-show={(stalled && !playing) || undefined} aria-live="polite">
-              {stalled && !playing ? (slim ? '▶ Open the stand and press play' : '▶ Drop the beat: press play on the player') : ''}
+            <p className="dj-hint" data-show={showHint || undefined} aria-live="polite">
+              {showHint ? PLAY_HINT[slim ? 'slim' : 'open'] : ''}
             </p>
           </>
         )}

@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useState, type AnimationEvent, type CSSProperties } from 'react'
 import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion'
+import { flockStyle, type FlyerProps } from './party'
 import { between, type Range } from './random'
 
 /* The Aliens party light: four little aliens dancing on the DJ stand's top
@@ -213,7 +214,7 @@ function SpaceAlienArt() {
  * random schedule. Under reduced motion each stays parked, down a diagonal
  * from the upper left.
  */
-export function SpaceAlien({ index }: { index: number }) {
+export function SpaceAlien(flyer: FlyerProps) {
   const reducedMotion = usePrefersReducedMotion()
   const [flight, setFlight] = useState<CSSProperties | null>(null)
   const [visits, setVisits] = useState(0)
@@ -232,9 +233,8 @@ export function SpaceAlien({ index }: { index: number }) {
   }
 
   if (!reducedMotion && !flight) return null
-  const park = { '--park-x': `${6 + index * 28}vw`, '--park-y': `${18 + index * 14}vh` } as CSSProperties
   return (
-    <div className="party-alien" style={{ ...park, ...flight }} onAnimationEnd={onAnimationEnd}>
+    <div className="party-alien" style={{ ...flockStyle(flyer), ...flight }} onAnimationEnd={onAnimationEnd}>
       <SpaceAlienArt />
     </div>
   )

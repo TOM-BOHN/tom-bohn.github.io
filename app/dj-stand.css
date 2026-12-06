@@ -266,7 +266,7 @@ html[data-text-hidden] [data-back-to-top] {
 }
 
 /* Top row of the mixer: the track picker (or, folded, what's playing) and
-   the fold button. */
+   the Fold button. */
 .dj-top {
   display: flex;
   align-items: center;
@@ -276,10 +276,6 @@ html[data-text-hidden] [data-back-to-top] {
 .dj-picker {
   flex: 1;
   min-width: 0;
-}
-
-.dj-fold {
-  flex-shrink: 0;
 }
 
 .dj-now {
@@ -300,12 +296,15 @@ html[data-text-hidden] [data-back-to-top] {
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--accent-orange);
+  /* A lighter orange: AA on the stand's lit top edge too. */
+  color: hsl(28 100% 64%);
 }
 
-/* Slim (folded) stand: one bar with what's playing, the fold button and
-   Party's over; the aliens still dance on its top edge. The player stays
-   mounted (so the music keeps going), clipped out of sight. */
+/* Folded stand: one bar with what's playing, the Fold button and Party's
+   over; the aliens still dance on its top edge. The player stays mounted,
+   so folding never stops the music, but clipped out of sight (and inert,
+   DjStand.tsx); a CSS clip rather than toggling sr-only keeps the look
+   here. */
 .dj-stand[data-slim] {
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 10px;
@@ -335,6 +334,17 @@ html[data-text-hidden] [data-back-to-top] {
 
 .dj-stand[data-slim] .dj-side {
   align-self: center;
+}
+
+/* Phones: the title gets two lines, beside the two buttons. */
+@media (max-width: 639px) {
+  .dj-stand[data-slim] .dj-now {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    line-height: 1.25;
+  }
 }
 
 @keyframes dj-rise {
