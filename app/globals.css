@@ -358,15 +358,15 @@ html[data-theme] :is(.site-header, .site-footer) nav a:is(:hover, :focus-visible
    scrolls into view. Hidden only while it waits (backwards fill), then
    lets go. A fading box is the backdrop root for everything inside it, so a
    glass card in it can't blur the sky until the fade ends, and the blur
-   snaps on. So the fade never lands on a box that holds a glass card: such
-   a box hands it down to each glass card and each part with no glass card
-   inside, however deep the cards sit. Without :has() nothing fades. A part
+   snaps on. So the fade never lands on a box that holds a glass card (or
+   .glass panel): such a box hands it down to each glass card and each part
+   with no glass card inside, however deep the cards sit. Without :has() nothing fades. A part
    that gets the fade loses its own animation for 0.8s, so keep a
    self-animating element (.float-animation) one level inside it. */
 @media (prefers-reduced-motion: no-preference) {
-  .fade-in-up:not(:has(.glass-card)),
-  .fade-in-up:has(.glass-card) > :is(.glass-card, :not(:has(.glass-card))),
-  .fade-in-up :not(.glass-card):has(.glass-card) > :is(.glass-card, :not(:has(.glass-card))) {
+  .fade-in-up:not(:has(.glass-card, .glass)),
+  .fade-in-up:has(.glass-card, .glass) > :is(.glass-card, .glass, :not(:has(.glass-card, .glass))),
+  .fade-in-up :not(.glass-card, .glass):has(.glass-card, .glass) > :is(.glass-card, .glass, :not(:has(.glass-card, .glass))) {
     animation: fadeInUp 0.8s ease-out var(--fade-delay, 0s) backwards;
   }
   /* Waiting to scroll into view (a still, hidden box blurs nothing anyway).
@@ -407,11 +407,17 @@ html[data-theme] :is(.site-header, .site-footer) nav a:is(:hover, :focus-visible
   z-index: 0;
 }
 
+/* The one frosted-glass blur: glass cards, and panels with their own frame
+   (panelFrameClass adds .glass). Light, so small stars still show through as
+   soft glows (12px erased them). The entrance fade looks for these two. */
+.glass-card,
+.glass {
+  backdrop-filter: blur(4px);
+}
+
 /* Glassmorphism card; colors are the --glass-* tokens of each theme. */
 .glass-card {
   background: var(--glass-bg);
-  /* Light, so small stars still show through as soft glows (12px erased them). */
-  backdrop-filter: blur(4px);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
