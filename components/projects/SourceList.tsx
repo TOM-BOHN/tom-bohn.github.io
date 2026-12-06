@@ -5,6 +5,7 @@ import { DetailSection } from '@/components/ui/DetailPage'
 import { ArchiveIcon, ExternalIcon } from '@/components/ui/icons'
 import { SmartLink } from '@/components/ui/SmartLink'
 import { eyebrowClass } from '@/components/ui/textStyles'
+import { dividerClass } from '@/components/ui/cardStyles'
 
 /*
  * Laid out by the list's own width (a container query), so Xanga's narrower
@@ -34,7 +35,7 @@ export function SourceList({ links }: { links: ProjectLink[] }) {
         </>
       }
     >
-      <ol className="@container border-t border-border">
+      <ol className={`${dividerClass} @container border-border`}>
         {links.map((link) => {
           const archivedOn = waybackDate(link.archived)
           return (

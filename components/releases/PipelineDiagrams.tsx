@@ -28,14 +28,22 @@ function Arrow() {
 /** Box height for a flow whose steps have a detail line: label + detail, so every box matches. */
 const TALL = 'min-h-[3.25rem]'
 
+/**
+ * One look per kind of step, shared by the step boxes and the legend's
+ * swatches. theme-control: in Xanga, where the border color is already
+ * orange, plain steps take the hairline so the approval step stands out.
+ */
+const STEP_KINDS = {
+  step: { label: 'Step', style: 'theme-control border-border bg-bg-secondary/70' },
+  auto: { label: 'Automatic', style: 'theme-control border-dashed border-border' },
+  gate: { label: 'Needs my approval', style: 'border-accent-orange bg-accent-orange/10' },
+} as const
+
+const kindOf = (step: Step): keyof typeof STEP_KINDS => (step.gate ? 'gate' : step.auto ? 'auto' : 'step')
+
 function StepBox({ step, tall }: { step: Step; tall: boolean }) {
-  const style = step.gate
-    ? 'border-accent-orange bg-accent-orange/10'
-    : step.auto
-      ? 'border-dashed border-border'
-      : 'border-border bg-bg-secondary/70'
   return (
-    <span className={`inline-flex flex-col justify-center rounded-md border px-2.5 py-1.5 ${tall ? TALL : ''} ${style}`}>
+    <span className={`inline-flex flex-col justify-center rounded-md border px-2.5 py-1.5 ${tall ? TALL : ''} ${STEP_KINDS[kindOf(step)].style}`}>
       <span className="text-sm font-semibold text-text-primary">
         {step.gate && <span className="sr-only">Approval step: </span>}
         {step.label}
@@ -65,7 +73,7 @@ function Flow({ label, steps }: { label?: string; steps: Step[] }) {
 
 function Diagram({ title, intro, children }: { title: string; intro: ReactNode; children: ReactNode }) {
   return (
-    <section className="rounded-lg border border-border bg-bg-secondary/40 p-3 sm:p-4">
+    <section className="theme-card rounded-lg border border-border bg-bg-secondary/40 p-3 sm:p-4">
       <h3 className="text-base font-semibold text-text-primary">{title}</h3>
       <p className="mb-3 mt-0.5 text-sm text-text-secondary">{intro}</p>
       <div className="space-y-3">{children}</div>
@@ -77,15 +85,11 @@ export function PipelineDiagrams() {
   return (
     <>
       <ul className="mb-5 flex flex-wrap gap-x-5 gap-y-1 text-xs text-text-secondary" aria-label="Legend">
-        <li className="flex items-center gap-1.5">
-          <span aria-hidden="true" className="h-3 w-5 rounded-sm border border-border bg-bg-secondary/70" /> Step
-        </li>
-        <li className="flex items-center gap-1.5">
-          <span aria-hidden="true" className="h-3 w-5 rounded-sm border border-dashed border-border" /> Automatic
-        </li>
-        <li className="flex items-center gap-1.5">
-          <span aria-hidden="true" className="h-3 w-5 rounded-sm border border-accent-orange bg-accent-orange/10" /> Needs my approval
-        </li>
+        {Object.entries(STEP_KINDS).map(([kind, { label, style }]) => (
+          <li key={kind} className="flex items-center gap-1.5">
+            <span aria-hidden="true" className={`h-3 w-5 rounded-sm border ${style}`} /> {label}
+          </li>
+        ))}
       </ul>
       <div className="grid gap-4">
         <Diagram title="How code ships" intro="Every change, from a typo to a new page, takes the same path to the live site.">

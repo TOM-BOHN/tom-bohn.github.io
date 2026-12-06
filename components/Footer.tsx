@@ -6,7 +6,7 @@ import { FOOTER_ONLY_ITEMS, NAV_SECTIONS } from '@/lib/nav'
 import { SmartLink } from '@/components/ui/SmartLink'
 import { focusRingClass } from '@/components/ui/buttonStyles'
 
-const LINK_COLOR = 'text-text-secondary hover:text-accent-orange transition-colors'
+const LINK_COLOR = 'text-link-muted hover:text-accent-orange transition-colors'
 /** 32px square tap target around each 20px icon. */
 const ICON_LINK = `inline-flex h-8 w-8 items-center justify-center rounded-sm ${LINK_COLOR} ${focusRingClass}`
 
@@ -20,7 +20,7 @@ export function Footer() {
   const currentYear = new Date().getFullYear()
 
   return (
-    <footer className="border-t border-border bg-bg-secondary py-8 mt-auto">
+    <footer className="site-footer border-t border-border bg-bg-secondary py-8 mt-auto">
       <div className="container mx-auto px-4 max-w-7xl">
         <div className="text-text-secondary text-sm">
           {/* Every page, so long pages and the mobile layout don't need a trip back to the header. */}

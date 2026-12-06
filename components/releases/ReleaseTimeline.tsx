@@ -25,6 +25,7 @@ import { BeforeAfter } from './BeforeAfter'
 import { CardSection } from './CardSection'
 import { listLinkClass } from '@/components/ui/buttonStyles'
 import { eyebrowClass } from '@/components/ui/textStyles'
+import { dashedFrameClass, panelFrameClass } from '@/components/ui/cardStyles'
 
 /** A release, with the initiatives that pass the current filter. */
 export interface VisibleRelease {
@@ -151,7 +152,7 @@ function ReleaseCard({ item, onArea, activeArea }: ReleaseItemProps) {
   return (
     <li id={releaseAnchor(release.id)} className={`relative ${GUTTER} ${SCROLL_MT}`}>
       <ReleaseNode release={release} />
-      <article className={`rounded-lg border bg-bg-secondary/70 p-3 sm:p-4 ${TIER_STYLE[release.tier].border}`}>
+      <article className={`${panelFrameClass} p-3 sm:p-4 ${TIER_STYLE[release.tier].border}`}>
         <p className={eyebrowClass}>
           <span className={TIER_STYLE[release.tier].text}>{RELEASE_TIER_LABEL[release.tier]}</span>
           <span className="text-text-secondary">
@@ -212,7 +213,7 @@ function UpkeepBand({ item }: { item: VisibleRelease }) {
         onToggle={() => setOpen((v) => !v)}
         headingLevel={4}
         headingClassName="text-sm font-semibold text-text-secondary"
-        className="rounded-lg border border-dashed border-border/80"
+        className={dashedFrameClass}
         headerClassName="px-3 py-2"
         bodyClassName="px-3 pb-3"
       >

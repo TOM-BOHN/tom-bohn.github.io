@@ -23,7 +23,7 @@ export function V2MeProgress({ progress }: V2MeProgressProps) {
       <ProgressBar
         value={progress}
         labelledBy={labelId}
-        className="w-full h-3 border border-border"
+        className="theme-control w-full h-3 border border-border"
         fillClassName="bg-linear-to-r from-accent to-accent-orange"
       />
       <p className="text-xs text-text-secondary mt-1">Based on completed Methods and Measures</p>

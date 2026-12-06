@@ -47,15 +47,12 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   })
 }
 
-/**
- * A newer/older post link in the sidebar's "More posts" nav. `post-nav-card`
- * has no CSS of its own: app/xanga.css styles every class containing "card".
- */
+/** A newer/older post link in the sidebar's "More posts" nav. */
 function PostNavCard({ label, post }: { label: string; post: Pick<BlogPost, 'slug' | 'title'> }) {
   return (
     <Link
       href={blogPostPath(post.slug)}
-      className={`post-nav-card flex flex-col gap-[0.35rem] rounded-xl border border-border bg-bg-secondary px-5 py-4 hover:border-accent motion-safe:transition motion-safe:duration-200 motion-safe:hover:-translate-y-0.5 ${focusRingClass}`}
+      className={`theme-card flex flex-col gap-[0.35rem] rounded-xl border border-border bg-bg-secondary px-5 py-4 hover:border-accent motion-safe:transition motion-safe:duration-200 motion-safe:hover:-translate-y-0.5 ${focusRingClass}`}
     >
       <span className={`${eyebrowClass} text-accent-orange-text`}>{label}</span>
       <span className="font-semibold text-text-primary">{post.title}</span>

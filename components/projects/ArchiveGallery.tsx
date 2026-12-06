@@ -3,6 +3,7 @@ import { formatContentDate } from '@/lib/dates'
 import { hostOf } from '@/lib/sources'
 import { DetailSection } from '@/components/ui/DetailPage'
 import { SmartLink } from '@/components/ui/SmartLink'
+import { dividerClass } from '@/components/ui/cardStyles'
 
 /** Images and screenshots captured into the repo by `npm run projects:archive`. */
 export function ArchiveGallery({ assets, title }: { assets: ArchivedAsset[]; title: string }) {
@@ -26,7 +27,7 @@ export function ArchiveGallery({ assets, title }: { assets: ArchivedAsset[]; tit
                   className="w-full aspect-video object-contain"
                 />
               </SmartLink>
-              <figcaption className="p-3 text-sm text-text-secondary border-t border-border">
+              <figcaption className={`${dividerClass} border-border p-3 text-sm text-text-secondary`}>
                 {asset.caption && <span className="block text-text-primary">{asset.caption}</span>}
                 <span className="font-mono text-xs">
                   {asset.kind === 'screenshot' ? 'Screenshot' : 'Image'} · captured{' '}

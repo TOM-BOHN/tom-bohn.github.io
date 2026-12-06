@@ -10,6 +10,7 @@ import { groupBy } from '@/lib/collections'
 import { eyebrowClass } from '@/components/ui/textStyles'
 import { focusRingClass } from '@/components/ui/buttonStyles'
 import { ProjectCard, ProjectThumbnail } from './ProjectCard'
+import { dashedFrameClass } from '@/components/ui/cardStyles'
 
 export interface TimelineEntry {
   page: ProjectPageCard
@@ -172,11 +173,11 @@ function MinorItem({ entry }: { entry: TimelineEntry }) {
     <li>
       <Link
         href={projectPath(page.slug)}
-        className={`group flex min-w-0 items-center gap-3 rounded-md px-2 py-1.5 hover:bg-bg-secondary/70 transition-colors ${focusRingClass}`}
+        className={`group flex min-w-0 items-center gap-3 theme-hover rounded-md px-2 py-1.5 hover:bg-bg-secondary/70 transition-colors ${focusRingClass}`}
       >
         {page.hero && <ProjectThumbnail src={page.hero} className="h-8 w-12" />}
         <span className="min-w-0 flex-1">
-          <span className="block text-sm font-medium leading-snug text-text-primary group-hover:text-accent-orange transition-colors">
+          <span className="block text-sm font-medium leading-snug text-link-title group-hover:text-accent-orange transition-colors">
             {page.title}
           </span>
           <span className="block text-xs text-text-secondary">
@@ -257,7 +258,7 @@ export function ProjectTimeline({ entries }: { entries: TimelineEntry[] }) {
                 )}
                 {minor.length > 0 && (
                   <div className={`${GUTTER} @4xl:pl-0`}>
-                    <div className="rounded-lg border border-dashed border-border/80 p-2">
+                    <div className={`${dashedFrameClass} p-2`}>
                       <h3 className={`px-2 pb-1 pt-0.5 ${eyebrowClass} text-text-secondary`}>
                         Side projects
                       </h3>

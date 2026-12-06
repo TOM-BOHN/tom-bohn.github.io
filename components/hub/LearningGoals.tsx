@@ -33,7 +33,7 @@ export function LearningGoals({ goals, isExpanded, onToggle }: LearningGoalsProp
     <div className={`${cardFrameClass} p-4`}>
       <div className="mb-4">
         <div className="flex items-center justify-between mb-2">
-          <h3 className="text-xl font-semibold text-accent">Progress</h3>
+          <h3 className="text-xl font-semibold text-accent-heading">Progress</h3>
           <span className="text-text-secondary">
             {completedCount} of {goals.length} done
           </span>

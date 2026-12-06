@@ -62,10 +62,9 @@ export function BlogIndex({ posts }: { posts: BlogCard[] }) {
             <article className="group/card glass-card rounded-xl overflow-hidden hover:border-accent transition-all">
               <div className="flex flex-col md:flex-row">
                 {post.heroImage && (
-                  // blog-card-thumb is only a hook: app/xanga.css frames every class containing "card".
                   <Link
                     href={blogPostPath(post.slug)}
-                    className="blog-card-thumb block aspect-2/1 shrink-0 overflow-hidden border-b border-border bg-bg-secondary md:order-2 md:aspect-auto md:w-64 md:border-b-0 md:border-l lg:w-72"
+                    className="theme-card block aspect-2/1 shrink-0 overflow-hidden border-b border-border bg-bg-secondary md:order-2 md:aspect-auto md:w-64 md:border-b-0 md:border-l lg:w-72"
                     tabIndex={-1}
                     aria-hidden="true"
                   >
@@ -82,7 +81,7 @@ export function BlogIndex({ posts }: { posts: BlogCard[] }) {
                 <div className="flex-1 min-w-0 p-6">
                   <div className="flex items-start justify-between gap-4">
                     <Link href={blogPostPath(post.slug)} className={`flex-1 group/title rounded-sm ${focusRingClass}`}>
-                      <h2 className="text-xl sm:text-2xl font-semibold leading-snug text-text-primary group-hover/title:text-accent transition-colors text-balance">
+                      <h2 className="text-xl sm:text-2xl font-semibold leading-snug text-link-title group-hover/title:text-accent transition-colors text-balance">
                         {post.title}
                       </h2>
                       {post.subtitle && (
@@ -94,11 +93,11 @@ export function BlogIndex({ posts }: { posts: BlogCard[] }) {
                     {post.mediumUrl && (
                       <SmartLink
                         href={post.mediumUrl}
-                        className={`shrink-0 p-2 -m-1 hover:bg-bg-primary rounded-sm transition-colors ${focusRingClass}`}
+                        className={`theme-hover shrink-0 p-2 -m-1 hover:bg-bg-primary rounded-sm transition-colors ${focusRingClass}`}
                         title="Read on Medium"
                         aria-label={`Read “${post.title}” on Medium`}
                       >
-                        <FaMedium className="w-5 h-5 text-text-secondary hover:text-accent-orange transition-colors" aria-hidden="true" />
+                        <FaMedium className="w-5 h-5 text-link-muted hover:text-accent-orange transition-colors" aria-hidden="true" />
                       </SmartLink>
                     )}
                   </div>

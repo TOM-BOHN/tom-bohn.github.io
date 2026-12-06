@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from 'react'
 import { CollapsiblePanel } from '@/components/ui/CollapsiblePanel'
+import { dividerClass } from '@/components/ui/cardStyles'
 
 /**
  * A release card's collapsed sub-row ("Before & after", "Pull requests"):
@@ -17,7 +18,7 @@ export function CardSection({ title, children }: { title: string; children: Reac
       onToggle={() => setOpen((v) => !v)}
       headingLevel={5}
       headingClassName="text-sm font-semibold text-text-secondary"
-      className="mt-3 border-t border-border/70"
+      className={`${dividerClass} mt-3 border-border/70`}
       headerClassName="pt-2"
       bodyClassName="pb-1"
     >

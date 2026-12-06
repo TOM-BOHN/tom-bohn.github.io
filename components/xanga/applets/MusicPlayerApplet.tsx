@@ -19,7 +19,7 @@ export function MusicPlayerApplet() {
         onSelect={select}
         onShuffle={shuffle}
         selectClassName="vibe-tunes-control border border-border bg-bg-primary px-1.5 text-xs text-text-primary"
-        buttonClassName="vibe-tunes-control border border-border text-xs text-text-secondary hover:text-(--accent-orange)"
+        buttonClassName="vibe-tunes-control border border-border text-xs text-text-secondary enabled:hover:text-(--accent-orange)"
       />
 
       {/* Same-height box holds the space until the client picks a track. */}

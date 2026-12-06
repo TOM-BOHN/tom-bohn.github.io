@@ -27,6 +27,8 @@
   /* Orange for text: --accent-orange is a fill color and too light to read
      as text on light backgrounds (2.6:1). Text uses this one. */
   --color-accent-orange-text: var(--accent-orange-text);
+  /* Accent used for a section heading (Xanga reads them in text-primary). */
+  --color-accent-heading: var(--accent-heading);
   --color-danger: var(--danger);
   --color-on-accent: var(--on-accent);
   --color-on-accent-orange: var(--on-accent-orange);
@@ -43,9 +45,18 @@
   --color-btn-secondary-border: var(--btn-secondary-border);
   --color-btn-secondary-hover: var(--btn-secondary-hover-bg);
   --color-btn-secondary-hover-text: var(--btn-secondary-hover-text);
+  --color-btn-secondary-hover-border: var(--btn-secondary-hover-border);
   --color-border: var(--border);
   --color-link: var(--link);
   --color-link-hover: var(--link-hover);
+  /* Quiet link text (rest color of a link that lights up on hover) and a
+     linked card title. Plain text colors here; Xanga shows them orange. */
+  --color-link-muted: var(--link-muted);
+  --color-link-title: var(--link-title);
+  /* StatusBadge text: "done" in the accent (peach in Xanga), and an
+     orange readable at 12px for "in progress". */
+  --color-status-accent: var(--status-accent);
+  --color-status-orange: var(--status-orange);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
 }
@@ -96,6 +107,7 @@
   --accent-orange: #fc7d0b; /* Bright Orange */
   --accent-orange-hover: #c85200; /* Dark Orange/Brown for hover */
   --accent-orange-text: #b04800; /* 5.6:1 on white */
+  --accent-heading: var(--accent);
   --danger: #c62828; /* destructive actions, 5.6:1 on white */
   /* Text/icon color to use ON TOP OF an --accent or --accent-orange
      background. --accent is dark enough here for white to read clearly;
@@ -120,9 +132,14 @@
   --btn-secondary-border: var(--border);
   --btn-secondary-hover-bg: var(--accent);
   --btn-secondary-hover-text: var(--on-accent);
+  --btn-secondary-hover-border: var(--btn-secondary-hover-bg);
   --border: #c8d0d9; /* Very Light Gray from palette */
   --link: var(--accent);
   --link-hover: var(--accent-orange-text);
+  --link-muted: var(--text-secondary);
+  --link-title: var(--text-primary);
+  --status-accent: var(--accent);
+  --status-orange: var(--accent-orange-hover);
   /* Chart series (Release Notes charts). Validated with the dataviz palette
      checks: CVD-separated, inside each mode's lightness band. */
   --chart-1: #fc7d0b;
@@ -181,6 +198,7 @@
   --accent-orange: #fc7d0b;
   --accent-orange-hover: #c85200;
   --accent-orange-text: var(--accent-orange);
+  --accent-heading: var(--text-primary);
   --danger: #f87171;
   --accent-light: #ffbc79; /* Tableau Light Peach */
   --accent-navy: #1170aa; /* Tableau Dark Blue */
@@ -206,6 +224,12 @@
   --border-navy: #1170aa; /* Tableau Dark Blue */
   --link: #5fa2ce; /* Tableau Medium Blue */
   --link-hover: #ffbc79; /* Tableau Light Peach */
+  --link-muted: var(--accent-orange);
+  --link-title: var(--accent-orange);
+  /* Xanga's accent is its orange, so the "done" badge takes the peach
+     to stay apart from the "in progress" one. */
+  --status-accent: var(--text-primary);
+  --status-orange: var(--accent-orange);
   --chart-1: #e8730c;
   --chart-2: #3d9be9;
   /* Muted hairline borders and hover well for content inside the shell
@@ -213,11 +237,9 @@
   --xanga-hairline: rgba(95, 162, 206, 0.35);
   --xanga-hairline-hover: rgba(95, 162, 206, 0.6);
   --xanga-hover-bg: #121a2c;
-  /* .glass-card: app/xanga.css restyles cards; these keep the base look. */
-  --glass-bg: rgba(255, 255, 255, 0.03);
-  --glass-border: rgba(255, 255, 255, 0.08);
+  /* .glass-card: the card look itself comes from the theme-card rule in
+     app/xanga.css; these are the parts it leaves alone. */
   --glass-shadow: none;
-  --glass-hover-border: var(--glass-border);
   --glass-hover-shadow: 0 16px 48px rgba(252, 125, 11, 0.18);
 }
 
@@ -237,13 +259,12 @@ html[data-theme="dark"] body {
   line-height: 1.6;
 }
 
-/* Header nav hover, every theme: orange text. Specificity matches Xanga's
-   nav link color rule (app/xanga.css), and this one comes later. */
-html[data-theme] body header nav a:is(:hover, :focus-visible) {
-  color: var(--accent-orange-text) !important;
-}
-html[data-theme] body header nav a:is(:hover, :focus-visible) * {
-  color: var(--accent-orange-text) !important;
+/* Header nav hover, every theme: orange text, on the link and what it holds
+   (unlayered, so it beats the links' own color utilities, and it outranks
+   Xanga's `.site-header nav a` link color in app/xanga.css). */
+html[data-theme] .site-header nav a:is(:hover, :focus-visible),
+html[data-theme] .site-header nav a:is(:hover, :focus-visible) * {
+  color: var(--accent-orange-text);
 }
 
 /* Utility classes. Only the side padding is set here: this rule is
@@ -369,10 +390,7 @@ html[data-theme] body header nav a:is(:hover, :focus-visible) * {
   border-radius: 12px;
   border: none;
   background: linear-gradient(135deg, var(--btn-primary-from) 0%, var(--btn-primary-to) 100%);
-  /* !important: in Xanga mode, the generic "body a" link-color rule has
-     higher selector specificity than this class alone and would otherwise
-     win even without !important on its side. */
-  color: var(--btn-primary-text) !important;
+  color: var(--btn-primary-text);
   font-weight: 600;
   cursor: pointer;
   transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);

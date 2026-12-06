@@ -48,7 +48,7 @@ export function Header() {
   return (
     <header
       ref={headerRef}
-      className="border-b border-border bg-bg-primary/90 sticky top-0 z-50 backdrop-blur-xs"
+      className="site-header border-b border-border bg-bg-primary/90 sticky top-0 z-50 backdrop-blur-xs"
       data-xanga-sidebar={xangaSidebar}
     >
       <div className="container mx-auto px-4 py-4">
