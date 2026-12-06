@@ -1,22 +1,27 @@
 'use client'
 
 import { useId, useState } from 'react'
-import type { CSSProperties } from 'react'
+import type { ComponentType, CSSProperties } from 'react'
 import { SpaceAlien } from './Aliens'
-import type { PartyLightId } from './party'
+import { flockStyle, type FlyerProps, type PartyLightId } from './party'
 import { between, pick, type Range } from './random'
+import { useCrowdSize } from './useCrowdSize'
 
 /** Club-light colors on the ship's rim, chasing around it. */
 const SHIP_LIGHTS = ['#ff4fa3', '#ffd23f', '#3ddcff', '#7cff6b', '#b06bff', '#ff8a3d', '#3ddcff', '#ff4fa3', '#ffd23f']
 
-/** A flying saucer with a glass dome, a ring of club lights and a colored beam. */
-function Spaceship() {
+/**
+ * A flying saucer with a glass dome, a ring of club lights and a colored
+ * beam. Saucers in a flock share the flight path, spread evenly around it;
+ * under reduced motion each parks in its own spot.
+ */
+function Spaceship(flyer: FlyerProps) {
   const id = useId()
   const hull = `${id}-hull`
   const dome = `${id}-dome`
   const beam = `${id}-beam`
   return (
-    <div className="party-ship">
+    <div className="party-ship" style={flockStyle(flyer)}>
       <svg viewBox="0 0 200 150" className="party-ship-art">
         <defs>
           <linearGradient id={hull} x1="0" y1="0" x2="0" y2="1">
@@ -62,14 +67,17 @@ function Spaceship() {
   )
 }
 
+/** Each beam's angle in a laser fan, as a share of --tilt (party-lights.css). */
+const LASER_FAN = [-0.41, -0.21, 0, 0.21, 0.41]
+
 /** Fans of thin laser beams from the bottom corners, sweeping slowly. */
 function Lasers() {
   return (
     <div className="party-lasers">
       {(['left', 'right'] as const).map((side) => (
         <div key={side} className={`party-laser-fan party-laser-${side}`}>
-          {[-24, -12, 0, 12, 24].map((angle) => (
-            <span key={angle} style={{ rotate: `${angle}deg` }} />
+          {LASER_FAN.map((fan) => (
+            <span key={fan} style={{ '--fan': fan } as CSSProperties} />
           ))}
         </div>
       ))}
@@ -136,12 +144,18 @@ function DanceFloor() {
   )
 }
 
-const EFFECTS: Record<PartyLightId, () => React.JSX.Element | null> = {
+/** One to three flyers of a kind, more on bigger screens (useCrowdSize). */
+function Flock({ Flyer }: { Flyer: ComponentType<FlyerProps> }) {
+  const count = useCrowdSize()
+  return Array.from({ length: count }, (_, index) => <Flyer key={index} index={index} count={count} />)
+}
+
+const EFFECTS: Record<PartyLightId, () => React.ReactNode> = {
   spots: Spotlights,
   lasers: Lasers,
   floor: DanceFloor,
-  ship: Spaceship,
-  aliens: SpaceAlien,
+  ship: () => <Flock Flyer={Spaceship} />,
+  aliens: () => <Flock Flyer={SpaceAlien} />,
 }
 
 /**

@@ -401,6 +401,12 @@ screen (pinned, centered) and slides away when Disco ends. It holds:
      over 9s.
    - **Lasers:** two fans of thin green and pink beams from the bottom
      corners, sweeping over 7s.
+
+     Spotlights and lasers scale to the window, so they look alike on every
+     screen. Their beams run the length of the window's diagonal, never
+     shorter than the light needs to reach the bottom. Their angles are
+     shares of the diagonal's angle (`--tilt`, CSS `atan2`), so a phone gets
+     narrower sweeps than a laptop.
    - **Dance floor:** big round pools of colored light (five at a time)
      that fade up, linger and fade out over 6–9s at random spots in the
      lower half of the screen, as if club lights were shining on the floor.
@@ -422,19 +428,33 @@ screen (pinned, centered) and slides away when Disco ends. It holds:
      25–55s) a bigger alien in a bubble helmet, with one big eye, waving
      tentacles, doing the Disco Point, floats across the sky in a 24s
      pass. Under reduced motion the crew stands still and the space alien
-     stays parked in the upper left. `components/starfield/Aliens.tsx`,
+     stays parked, down a diagonal from the upper left. `components/starfield/Aliens.tsx`,
      `app/aliens.css`.
+
+   Saucers and space aliens come in flocks sized to the screen
+   (`useCrowdSize`): 1 on a phone, 2 on a laptop, 3 on a big desktop.
+   Saucers spread evenly around their loop, and each alien keeps its own
+   random schedule.
 
    They sit behind the page content (z 3, under the ball), use only
    `translate` / `rotate` / `opacity`, and nothing changes brightness more
    than about once a second (WCAG 2.3.1). Under reduced motion they hold
-   still (the ship parks in the upper right; the floor pools stay lit where
+   still (saucers park along the top, aliens down a diagonal from the upper left; the floor pools stay lit where
    they are). Measured at 60fps with all five on. Adding one means a row in `PARTY_LIGHTS`, a component in
    `PartyLights.tsx` and its CSS in `app/party-lights.css`.
 5. **Max stars:** the last button in the Lights tray; pushes every slider to
    max (`MAX_STARS`). It's an action, not a toggle: its LED stays lit and it's
    `aria-disabled` while every slider is at max.
 6. **Party's over:** one-click reset (section 6c).
+7. **Fold:** a button beside the track picker slims the stand to one
+   bar: what's playing ("Now playing", "Paused" or "Not playing", then
+   title and artist; two lines on phones), the button (now "Unfold") and
+   Party's over, with the aliens still dancing
+   on its top edge. The player stays mounted but clipped out of sight and
+   inert, so folding never stops the music. If autoplay was blocked, the
+   hint says to unfold the stand and press play. This matters most on
+   phones: the open stand is about 430px tall at 375 × 812, and the folded
+   one is 72px. Not saved: each Disco session starts open.
 
 #### Look and layout
 

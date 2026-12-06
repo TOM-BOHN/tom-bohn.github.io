@@ -411,9 +411,10 @@ html[data-disco] body:has(.dj-aliens) {
     animation: none;
   }
 
-  /* Parked in the upper left instead of flying past. */
+  /* Parked instead of flying past, each one further down a diagonal from
+     the upper left (--flock-i, PartyLights.tsx). */
   .party-alien {
-    translate: 6vw 18vh;
+    translate: calc(6vw + var(--flock-i, 0) * 28vw) calc(18vh + var(--flock-i, 0) * 14vh);
   }
 }
 
