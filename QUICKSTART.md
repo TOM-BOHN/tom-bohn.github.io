@@ -67,44 +67,32 @@ Edit `data/links.json` (categories → link objects with `id`, `title`, `url`, o
 
 ### Certifications & Learning
 
-Edit `data/learning/learning.json`. Refresh badge extracts with:
-
-```bash
-npm run badges:credly
-npm run badges:accredible
-npm run badges:trailhead
-```
-
-Then wire image paths into `learning.json`. Details: `data/learning/README.md`.
+Edit `data/learning/learning.json`. Badge extracts refresh with `npm run badges:*` (see `scripts/README.md`); then wire image paths into `learning.json`. Details: `data/learning/README.md`.
 
 ### Hub
 
 Edit `data/hub/hub.json`.
 
-### Xanga Vibe Tunes
+### SoundCloud playlists
 
-Edit `data/music.json` (SoundCloud tracks; one is picked at random per visit).
+Edit `data/music.json` `playlists`: `vibe` (Xanga's Vibe Tunes applet) and `disco` (Disco mode's DJ stand).
 
 ### V2ME
 
-Edit `data/v2me.json` or use the page UI (drag-and-drop, markdown edit, JSON import/export).
+`data/v2me.json` is the blank template. Edits on the page (drag-and-drop, markdown edit, JSON import/export) stay in the visitor's browser and don't change the file.
 
 ## Themes
 
-The header theme tray supports light, dark, and Xanga modes. New visitors start in dark mode; a choice is stored in `localStorage` and applied before first paint.
+Light, dark (with the star field and Disco mode) and Xanga; how they work is in `SITE.md`.
 
 ## Customization
 
-- Colors / theme tokens: `app/globals.css` (`:root` / `[data-theme]` + `@theme inline`)
+- Colors / theme tokens: `app/globals.css` (`:root` / `[data-theme]` + `@theme inline`); Xanga overrides in `app/xanga.css`, Markdown styles in `app/prose.css`
 - Shared page chrome: `components/PageShell.tsx`, `components/PageHeader.tsx`
-
-## Tech Stack (short)
-
-Next.js 16 · React 19 · TypeScript 6.0 · Tailwind CSS 4 · remark / react-markdown · @dnd-kit
 
 ## Deployment
 
-Work lands on `sandbox` first. A passing build opens a human-reviewed **sandbox → main** promotion PR; merging to `main` deploys via GitHub Actions. Details: `DEPLOYMENT.md` and `README.md`. Page map: `SITE.md`.
+Work lands on `sandbox` first; a human-reviewed **sandbox → main** promotion PR deploys it (details: `.cursor/rules/sandbox-to-main-promotion.mdc`). Stack: `README.md`. Page map: `SITE.md`.
 
 ## Built with Cursor AI
 
