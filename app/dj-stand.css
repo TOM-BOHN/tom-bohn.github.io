@@ -25,21 +25,30 @@
   align-items: center;
   gap: 18px;
   padding: 18px 22px calc(14px + env(safe-area-inset-bottom));
-  border: 1px solid hsl(0 0% 100% / 0.14);
-  border-bottom: 0;
   border-radius: 16px 16px 0 0;
+  /* Ink style: flat cel shading (a lit plate with a hard-edged shadow band)
+     under the grain; the hand-drawn edge is StandFrame's SVG. */
   background:
     var(--dj-grain),
-    repeating-linear-gradient(90deg, hsl(0 0% 100% / 0.022) 0 1px, transparent 1px 3px),
-    linear-gradient(hsl(0 0% 100% / 0.09), transparent 30%),
-    linear-gradient(165deg, #273141, #121822 70%);
-  /* A soft shadow behind the stand, plus a lit bevel along its top edge. */
+    linear-gradient(170deg, #2b3546 0 58%, #1c232f 58%);
+  /* A soft shadow behind the stand. */
   box-shadow:
     0 -6px 18px hsl(0 0% 0% / 0.45),
-    0 -24px 70px hsl(0 0% 0% / 0.6),
-    inset 0 1px 0 hsl(0 0% 100% / 0.16),
-    inset 0 -30px 40px hsl(0 0% 0% / 0.25);
+    0 -24px 70px hsl(0 0% 0% / 0.6);
   animation: dj-rise 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+}
+
+/* The hand-drawn edge (StandFrame in DjStand.tsx): behind the controls,
+   inside the stand's own stacking context, running off the bottom of the
+   screen with the stand. */
+.dj-stand-frame {
+  position: absolute;
+  inset: 0 0 -24px;
+  z-index: -1;
+  width: 100%;
+  height: calc(100% + 24px);
+  overflow: visible;
+  pointer-events: none;
 }
 
 /* Corner screws. */

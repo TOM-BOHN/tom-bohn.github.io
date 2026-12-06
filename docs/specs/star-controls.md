@@ -325,6 +325,11 @@ localStorage 'starfield' ──useStoredJson──▶ useStarfield ──▶ Sta
 
 ### 6a. Mirror ball
 
+The ball is drawn in the ink illustration style (section 6d): inked facets
+slide behind a still overlay (a hatched shadow crescent, the paper grain, a
+glint) and a wobbly ink outline on a paper-white rim. Only the outline is
+filtered, so the turning facets never re-filter the drawing.
+
 - **Trigger:** `isDisco(settings)` (the sliders together at 80% or more of
   their range), exposed as
   `disco` by `useStarControls`. `StarfieldEffects` mounts
@@ -468,13 +473,16 @@ screen (pinned, centered) and slides away when Disco ends. It holds:
 
 #### Look and layout
 
-- **Artwork:** two inline SVG turntables: a brushed platter with strobe dots,
-  a vinyl record (22 fine grooves, darker track gaps, a printed
-  "THOMASLBOHN.COM · DISCO MIX" label in accent blue / orange, 33⅓), a fixed
-  gloss highlight that stays still while the record turns under it, a
-  tonearm resting on the record and a pitch fader. The stand is brushed
-  metal: an SVG-noise grain tile, fine vertical brushing, a lit top bevel,
-  corner screws and a soft shadow behind it. The working
+- **Artwork:** in the ink illustration style (section 6d). Two inline SVG
+  turntables: a steel platter with strobe dots, a vinyl record (22 fine
+  grooves, inked track gaps, a printed "THOMASLBOHN.COM · DISCO MIX" label
+  in light blue / orange, 33⅓), a fixed white glint that stays still while
+  the record turns under it, a tonearm resting on the record and a pitch
+  fader. Only the still parts (the platter's rim, the arm, the fader) are
+  wobbled, so the spin never re-filters the drawing. The stand is a flat,
+  cel-shaded plate (a hard-edged shadow band under the grain tile) with a
+  hand-drawn ink edge on a paper-white rim (`StandFrame`, an SVG behind the
+  controls), corner screws and a soft shadow behind it. The working
   controls are real HTML laid over slots in the art, not SVG shapes, so they
   stay accessible and keyboard friendly. The iframe sits in the mixer's
   "screen" slot.

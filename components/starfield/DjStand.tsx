@@ -10,6 +10,7 @@ import { useExitPresence } from '@/lib/usePresence'
 import { usePublishedHeight } from '@/lib/usePublishedHeight'
 import { PARTY_LIGHTS, toggleLight, type PartyState } from './party'
 import { StandAliens } from './Aliens'
+import { INK, INK_STICKER, INK_WOBBLE, InkShape, InkStroke, PALETTE, ellipsePath, type Paint } from '@/components/illustration/ink'
 import { ResetStarsButton } from './ResetStarsButton'
 import { useStarControls } from './useStarControls'
 
@@ -29,90 +30,85 @@ const TRACK_GAPS = [33.2, 42.1, 50.8]
 /** Strobe dots around the platter edge (they ride round with it). */
 const STROBE_DOTS = Array.from({ length: 48 }, (_, i) => (i / 48) * Math.PI * 2)
 
-/** Record label colors per deck: highlight, then edge. */
-const LABEL_COLORS = {
-  blue: ['#9fd3f5', '#3d7fb0'],
-  orange: ['#ffc48a', '#d8620a'],
-} as const
+/** Record label colors per deck. */
+const LABEL_COLORS = { blue: PALETTE.sky, orange: PALETTE.orange } as const
+/** The record's vinyl and the stand's dark plate (tonearm base, headshell). */
+const VINYL = '#141218'
+const PLATE: Paint = { base: '#3a4252', shade: '#232833' }
 
 /**
- * A turntable, drawn as a deck: a brushed platter with strobe dots, a vinyl
- * record (grooves, track gaps, a printed label), a fixed gloss highlight, a
- * tonearm resting on the record and a pitch fader. The record and platter
- * spin while the music plays (CSS); the highlight and arm stay put, which is
- * what makes the spin read as real.
+ * A turntable in the site's ink style (components/illustration/ink.tsx): a
+ * steel platter with strobe dots, a vinyl record (grooves, track gaps, a
+ * printed label), a white glint, a tonearm resting on the record and a pitch
+ * fader. The record and platter spin while the music plays (CSS); the glint
+ * and arm stay put, which is what makes the spin read as real. Only the
+ * still parts (the platter's rim, the arm, the fader) carry the wobble, so
+ * the spin never re-filters the drawing.
  */
 function Turntable({ tone }: { tone: keyof typeof LABEL_COLORS }) {
-  const id = useId()
-  const ids = { platter: `${id}p`, vinyl: `${id}v`, label: `${id}l`, sheen: `${id}s`, metal: `${id}m`, arc: `${id}a` }
-  const labelColor = LABEL_COLORS[tone]
-  const url = (key: keyof typeof ids) => `url(#${ids[key]})`
+  const arc = `${useId()}-arc`
+  const label = LABEL_COLORS[tone]
+  const steel = PALETTE.steel
   return (
     <svg viewBox="0 0 170 150" className="dj-deck" aria-hidden="true">
       <defs>
-        <radialGradient id={ids.platter}>
-          <stop offset="0.85" stopColor="#3a4352" />
-          <stop offset="0.93" stopColor="#8592a3" />
-          <stop offset="1" stopColor="#2a313c" />
-        </radialGradient>
-        <radialGradient id={ids.vinyl}>
-          <stop offset="0" stopColor="#1c1c1f" />
-          <stop offset="0.7" stopColor="#0b0b0d" />
-          <stop offset="1" stopColor="#050506" />
-        </radialGradient>
-        <radialGradient id={ids.label} cx="0.4" cy="0.35">
-          <stop offset="0" stopColor={labelColor[0]} />
-          <stop offset="1" stopColor={labelColor[1]} />
-        </radialGradient>
-        <linearGradient id={ids.sheen} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0.3" stopColor="#fff" stopOpacity="0" />
-          <stop offset="0.5" stopColor="#fff" stopOpacity="0.16" />
-          <stop offset="0.7" stopColor="#fff" stopOpacity="0" />
-        </linearGradient>
-        <linearGradient id={ids.metal} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#f2f5f9" />
-          <stop offset="0.5" stopColor="#9aa6b6" />
-          <stop offset="1" stopColor="#4d5868" />
-        </linearGradient>
-        <path id={ids.arc} d="M 70 75 m -12.5 0 a 12.5 12.5 0 1 1 25 0 a 12.5 12.5 0 1 1 -25 0" />
+        <path id={arc} d="M 70 75 m -12.5 0 a 12.5 12.5 0 1 1 25 0 a 12.5 12.5 0 1 1 -25 0" />
       </defs>
 
       {/* Platter and record: everything in this group spins. */}
       <g className="dj-spin">
-        <circle cx="70" cy="75" r="64" fill={url('platter')} />
+        <circle cx="70" cy="75" r="64" fill={steel.shade} />
         {STROBE_DOTS.map((a, i) => (
-          <circle key={i} cx={70 + 61.5 * Math.cos(a)} cy={75 + 61.5 * Math.sin(a)} r="0.9" fill="#c9d2de" opacity="0.7" />
+          <circle key={i} cx={70 + 61.5 * Math.cos(a)} cy={75 + 61.5 * Math.sin(a)} r="0.9" fill={steel.base} />
         ))}
-        <circle cx="70" cy="75" r="57" fill={url('vinyl')} />
+        <circle cx="70" cy="75" r="57" fill={VINYL} stroke={INK.color} strokeWidth={INK.detail} />
         {GROOVES.map((r, i) => (
-          <circle key={r} cx="70" cy="75" r={r} fill="none" stroke="#fff" strokeOpacity={i % 3 === 0 ? 0.07 : 0.035} strokeWidth="0.6" />
+          <circle key={r} cx="70" cy="75" r={r} fill="none" stroke="#fff" strokeOpacity={i % 3 === 0 ? 0.08 : 0.04} strokeWidth="0.6" />
         ))}
         {TRACK_GAPS.map((r) => (
-          <circle key={r} cx="70" cy="75" r={r} fill="none" stroke="#000" strokeWidth="1.3" />
+          <circle key={r} cx="70" cy="75" r={r} fill="none" stroke={INK.color} strokeWidth={INK.detail} />
         ))}
-        <circle cx="70" cy="75" r="19" fill={url('label')} />
-        <text fontSize="4.6" fontWeight="700" letterSpacing="0.6" fill="#0b1220" fillOpacity="0.8">
-          <textPath href={`#${ids.arc}`}>THOMASLBOHN.COM · DISCO MIX ·</textPath>
+        <circle cx="70" cy="75" r="19" fill={label.base} stroke={INK.color} strokeWidth={INK.detail} />
+        <text fontSize="4.6" fontWeight="700" letterSpacing="0.6" fill={INK.color} fillOpacity="0.85">
+          <textPath href={`#${arc}`}>THOMASLBOHN.COM · DISCO MIX ·</textPath>
         </text>
-        <text x="70" y="88" textAnchor="middle" fontSize="4" fill="#0b1220" fillOpacity="0.7">
+        <text x="70" y="88" textAnchor="middle" fontSize="4" fill={INK.color} fillOpacity="0.75">
           33⅓
         </text>
-        <circle cx="70" cy="75" r="2.2" fill={url('metal')} />
+        <circle cx="70" cy="75" r="2.2" fill={steel.base} stroke={INK.color} strokeWidth="0.8" />
       </g>
 
-      {/* Fixed gloss: stays still while the record turns under it. */}
-      <circle cx="70" cy="75" r="57" fill={url('sheen')} className="dj-sheen" />
+      {/* Fixed glint: stays still while the record turns under it. */}
+      <path d="M30 52 Q40 32 62 26" fill="none" stroke={PALETTE.white.base} strokeOpacity="0.55" strokeWidth="3" strokeLinecap="round" />
 
-      {/* Tonearm: base, counterweight, arm and headshell resting on the record. */}
-      <circle cx="148" cy="26" r="11" fill="#1a2029" stroke="#000" strokeOpacity="0.5" />
-      <circle cx="148" cy="26" r="7" fill={url('metal')} />
-      <rect x="152" y="8" width="8" height="10" rx="2" fill="#2b333f" transform="rotate(28 156 13)" />
-      <path d="M148 26 L146 70 Q145 86 124 100" fill="none" stroke={url('metal')} strokeWidth="2.6" strokeLinecap="round" />
-      <rect x="114" y="96" width="14" height="8" rx="1.5" fill="#2b333f" stroke="#9aa6b6" strokeWidth="0.6" transform="rotate(-34 121 100)" />
+      {/* The still parts, wobbled once: the platter's rim, the tonearm and the pitch fader. */}
+      <g filter={INK_STICKER}>
+        <circle cx="70" cy="75" r="64" fill="none" stroke={INK.color} strokeWidth={INK.outline} />
+        <InkShape d={ellipsePath(148, 26, 11, 11)} paint={PLATE} light={[-2, -2]} />
+        <InkShape d={ellipsePath(148, 26, 6.5, 6.5)} paint={steel} light={[-1.5, -1.5]} weight={INK.medium} />
+        <rect x="152" y="8" width="8" height="10" rx="2" fill={PLATE.base} stroke={INK.color} strokeWidth={INK.medium} transform="rotate(28 156 13)" />
+        <InkStroke d="M148 26 L146 70 Q145 86 124 100" color={steel.base} width={2.6} />
+        <rect x="114" y="96" width="14" height="8" rx="1.5" fill={PLATE.base} stroke={INK.color} strokeWidth={INK.medium} transform="rotate(-34 121 100)" />
+        <rect x="152" y="62" width="4" height="70" rx="2" fill={INK.color} />
+        <rect x="147" y="90" width="14" height="8" rx="2" fill={steel.base} stroke={INK.color} strokeWidth={INK.medium} />
+      </g>
+    </svg>
+  )
+}
 
-      {/* Pitch fader */}
-      <rect x="152" y="62" width="4" height="70" rx="2" fill="#05070a" />
-      <rect x="147" y="90" width="14" height="8" rx="2" fill={url('metal')} />
+/**
+ * The stand's hand-drawn edge: an ink outline on a paper-white rim, wobbled
+ * once, behind the controls (app/dj-stand.css). It runs off the bottom of
+ * the screen, where the stand does. Static, so it's filtered only when the
+ * stand changes size.
+ */
+function StandFrame() {
+  return (
+    <svg className="dj-stand-frame" aria-hidden="true" focusable="false">
+      <g filter={INK_WOBBLE}>
+        <rect width="100%" height="100%" rx="16" fill="none" stroke={PALETTE.white.base} strokeOpacity="0.8" strokeWidth={INK.outline + 3} />
+        <rect width="100%" height="100%" rx="16" fill="none" stroke={INK.color} strokeWidth={INK.outline + 0.6} />
+      </g>
     </svg>
   )
 }
@@ -220,6 +216,7 @@ function Deck({
       data-slim={slim || undefined}
       onAnimationEnd={onAnimationEnd}
     >
+      <StandFrame />
       {party.lights.includes('aliens') && <StandAliens />}
       <Turntable tone="blue" />
 

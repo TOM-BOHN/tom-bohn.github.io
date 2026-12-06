@@ -49,7 +49,9 @@ export const PALETTE = {
   white: { base: '#fffdf7', shade: '#ddd6c6' },
 } as const satisfies Record<string, Paint>
 
-const IDS = { wobble: 'ink-wobble', sticker: 'ink-sticker', grain: 'ink-grain', paper: 'ink-paper', hatch: 'ink-hatch' } as const
+/** The shared filter and pattern ids (in <InkDefs />), for drawings that fill with the hatch or grain directly. */
+export const INK_IDS = { wobble: 'ink-wobble', sticker: 'ink-sticker', grain: 'ink-grain', paper: 'ink-paper', hatch: 'ink-hatch' } as const
+const IDS = INK_IDS
 
 /** An SVG paint or filter reference to an element id. */
 export const svgUrl = (id: string) => `url(#${id})`
