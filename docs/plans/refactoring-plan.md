@@ -1,6 +1,6 @@
 # Refactoring plan: code standards across the whole site
 
-Status: **in progress** (R0–R10 and R3b done; R11, UI nits from the owner's pre-promotion walkthrough, is next; Dec 5, 2026). Deferred rows and owner decisions are listed under Results.
+Status: **done** (R0–R11 and R3b done; R11's UI nits N1–N19 merged Dec 6, 2026). Deferred rows and owner decisions are listed under Results.
 Owner approves each phase's PR.
 Findings register: [`refactoring-findings.md`](refactoring-findings.md).
 Safety net usage: [`scripts/refactor/README.md`](../../scripts/refactor/README.md).
@@ -148,7 +148,7 @@ The scanning session merges all reviewer reports into
 | R9 | Badge and asset pipelines (P10); owns `scripts/_shared` while it runs | R0 | everything | M | done | [#209](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/209) |
 | R9b | Other scripts and Release Notes: T16 `_shared` helpers for blog/projects scripts, P11 recheck findings, `heroes.js` parity | R9 | R3–R8 | M | done | [#232](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/232) |
 | R10 | Build, CI, config, docs (P12); refresh `AGENTS.md` architecture map; final metrics | all | — | M | done | [#234](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/234), [#235](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/235) |
-| R11 | UI nits from the owner's local walkthrough before promotion (see [R11: UI nits](#r11-ui-nits)) | R10, R3b | — | S–M | todo | |
+| R11 | UI nits from the owner's local walkthrough before promotion (see [R11: UI nits](#r11-ui-nits)) | R10, R3b | — | S–M | done | [#243](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/243), [#244](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/244), [#245](https://github.com/TOM-BOHN/tom-bohn.github.io/pull/245) |
 
 \* R2a and R2b both switch import lines in some components. Run them in
 parallel only if R2b lands its model files first and R2a rebases; otherwise
@@ -185,25 +185,25 @@ Listed Dec 5, 2026 from the owner's walkthrough (N2–N13 are Xanga; N14–N17 a
 
 | Id | Page / component | Theme · width | Nit | Expected | Status |
 |---|---|---|---|---|---|
-| N1 | Hub: custom icons | light · dark | Custom icons sit on a blue tile, unlike the other logos | White tile like most logos, or a tile that follows light/dark like the other icons | todo |
-| N2 | Tags (Blog, Projects, Release Notes, all pages) | Xanga | Tag chips are orange; too much orange across the site | Peach tag chips | todo |
-| N3 | Search / filter box (`ListFilter`, everywhere it's used) | Xanga | Outline is thick, bold orange | Thinner border, a quieter color | todo |
-| N4 | Toggle buttons (`SegmentedControl` / `toggleButtonClass`, e.g. Release Notes) | Xanga | Bright orange toggles | Quieter scheme; consider the light-blue button style | todo |
-| N5 | Release Notes: the 3 main containers and the BAN numbers | Xanga | Each section and each BAN number has its own border inside the page box (double borders) | Drop the section borders and hide the BAN borders; no double border doing double duty with padding | todo |
-| N6 | Projects | Xanga | Double borders | Hide the inner border of each double border | todo |
-| N7 | Sidebar | Xanga | Sidebar background is black | Default dark navy, like the other sections | todo |
-| N8 | Footer page links | Xanga | Not the header's link color | Link blue, like the header page links | todo |
-| N9 | Boxes site-wide | Xanga | Double-bordered boxes | Hide the inner border and its padding | todo |
-| N10 | Hub: custom icons | Xanga | Orange custom icons | Follow the light/dark icon treatment if possible, otherwise the white-tile version | todo |
-| N11 | Contact: Copy button | Xanga | Too bold for the theme | Subtle, like in light and dark | todo |
-| N12 | About, VIP + Beta (and similar pages) | Xanga | Too many container borders; headings get their own borders | One outer box per page; no heading borders | todo |
-| N13 | Sidebar tray rail and the change-sides button | Xanga | Hover color | Peach highlight on hover | todo |
-| N14 | Star controls tooltip / tip text | dark | The tip text sounds robotic | Rewrite in a natural voice (CONTRIBUTING page-intro rubric) | todo |
-| N15 | Disco: spotlights and lasers | dark · all sizes | Beam length is fixed | Scale beams to the window so they reach the bottom on tall screens and look alike on every size | todo |
-| N16 | Disco: DJ stand | dark · phone especially | Stand takes most of a phone screen | A slim / tray mode that hides most of the stand, keeps the dancing aliens (if on) and shows what's playing. Bigger than a nit: may split into its own task | todo |
-| N17 | Disco: saucers and flying aliens | dark · all sizes | Fixed count | Scale with screen size: at least 1 and at most about 3 of each type | todo |
-| N18 | About: About me, About this page, VIP + Beta, Get in touch | all | Sections sit on the bare page, unlike the Home and Blog cards | The same translucent container as the Home and Blog cards (`.glass-card`), through one shared class or component; Xanga keeps N12's one outer box | todo |
-| N19 | Release Notes cards and their parts | all | Lighter surfaces than the containers on other pages (`panelFrameClass`, `/40` fills) | One surface site-wide at an opacity about midway between the two, through the shared tokens; text keeps WCAG AA contrast | todo |
+| N1 | Hub: custom icons | light · dark | Custom icons sit on a blue tile, unlike the other logos | White tile like most logos, or a tile that follows light/dark like the other icons | fixed (#244) |
+| N2 | Tags (Blog, Projects, Release Notes, all pages) | Xanga | Tag chips are orange; too much orange across the site | Peach tag chips | fixed (#244) |
+| N3 | Search / filter box (`ListFilter`, everywhere it's used) | Xanga | Outline is thick, bold orange | Thinner border, a quieter color | fixed (#244) |
+| N4 | Toggle buttons (`SegmentedControl` / `toggleButtonClass`, e.g. Release Notes) | Xanga | Bright orange toggles | Quieter scheme; consider the light-blue button style | fixed (#244) |
+| N5 | Release Notes: the 3 main containers and the BAN numbers | Xanga | Each section and each BAN number has its own border inside the page box (double borders) | Drop the section borders and hide the BAN borders; no double border doing double duty with padding | fixed (#244) |
+| N6 | Projects | Xanga | Double borders | Hide the inner border of each double border | fixed (#244) |
+| N7 | Sidebar | Xanga | Sidebar background is black | Default dark navy, like the other sections | fixed (#244) |
+| N8 | Footer page links | Xanga | Not the header's link color | Link blue, like the header page links | fixed (#244) |
+| N9 | Boxes site-wide | Xanga | Double-bordered boxes | Hide the inner border and its padding | fixed (#244) |
+| N10 | Hub: custom icons | Xanga | Orange custom icons | Follow the light/dark icon treatment if possible, otherwise the white-tile version | fixed (#244) |
+| N11 | Contact: Copy button | Xanga | Too bold for the theme | Subtle, like in light and dark | fixed (#244) |
+| N12 | About, VIP + Beta (and similar pages) | Xanga | Too many container borders; headings get their own borders | One outer box per page; no heading borders | fixed (#244) |
+| N13 | Sidebar tray rail and the change-sides button | Xanga | Hover color | Peach highlight on hover | fixed (#244) |
+| N14 | Star controls tooltip / tip text | dark | The tip text sounds robotic | Rewrite in a natural voice (CONTRIBUTING page-intro rubric) | fixed (#244) |
+| N15 | Disco: spotlights and lasers | dark · all sizes | Beam length is fixed | Scale beams to the window so they reach the bottom on tall screens and look alike on every size | fixed (#245) |
+| N16 | Disco: DJ stand | dark · phone especially | Stand takes most of a phone screen | A slim / tray mode that hides most of the stand, keeps the dancing aliens (if on) and shows what's playing. Bigger than a nit: may split into its own task | fixed (#245) |
+| N17 | Disco: saucers and flying aliens | dark · all sizes | Fixed count | Scale with screen size: at least 1 and at most about 3 of each type | fixed (#245) |
+| N18 | About: About me, About this page, VIP + Beta, Get in touch | all | Sections sit on the bare page, unlike the Home and Blog cards | The same translucent container as the Home and Blog cards (`.glass-card`), through one shared class or component; Xanga keeps N12's one outer box | fixed (#244) |
+| N19 | Release Notes cards and their parts | all | Lighter surfaces than the containers on other pages (`panelFrameClass`, `/40` fills) | One surface site-wide at an opacity about midway between the two, through the shared tokens; text keeps WCAG AA contrast | fixed (#244) |
 
 How R11 runs: same process as the other phases. Branch from
 `origin/sandbox`, run `refactor:baseline` / `refactor:check` (the intended

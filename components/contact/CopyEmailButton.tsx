@@ -16,7 +16,7 @@ export function CopyEmailButton({ email }: { email: string }) {
       <button
         type="button"
         onClick={() => copy(email)}
-        className={secondaryButtonClass}
+        className={`theme-quiet ${secondaryButtonClass}`}
       >
         {status === 'copied' ? (
           <FaCheck className="w-3.5 h-3.5 text-accent" aria-hidden="true" />

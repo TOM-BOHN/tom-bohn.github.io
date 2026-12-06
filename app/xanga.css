@@ -15,16 +15,21 @@
       theme-card     a card or panel frame: flat, square, navy fill, hairline
                      border (cardStyles.ts frames, CollapsiblePanel…;
                      .glass-card counts as one too). Bare <article> and
-                     <section> in the main column get the same box. A
-                     card inside a link lights up when the link is hovered.
+                     <section> get no box: the page box already frames
+                     them, and a second frame inside it is a double border.
+                     A card inside a link lights up when the link is hovered.
       theme-dashed   a dashed card frame keeps its dashes (dashedFrameClass)
       theme-square   square corners on a control that isn't a card
+      theme-quiet    re-points the secondary button tokens inside it to the
+                     quiet outline (as in the page-header actions)
     and, inside the main column only:
       theme-control  a small outlined control or chip: 1px hairline
       theme-divider  a rule between parts of a card: hairline top border
                      (dividerClass)
       theme-hover    a control whose hover tint is the page color: navy well
       theme-well     a box filled with the page color: navy well instead of black
+      theme-plain    a frame that merges into the page box: no border, fill
+                     or padding (About's section cards, the BAN tiles)
     plus site-header, site-footer, detail-header, page-shell / page-box
     (PageShell), jump-bar, page-header-actions, and the Xanga parts' own
     xanga-* classes.
@@ -133,12 +138,14 @@ html[data-theme="xanga"] .xanga-shell {
 }
 
 /* Sidebar tray (desktop): the rail and the applet panel live in ONE
-   recessed tray - shared border + darker well background - with the rail as
+   recessed tray - shared border, inset shadow and the page box's navy - with the rail as
    the tray's handle along its inner edge. Collapsed, only the handle is left,
    like a closed drawer. Mobile keeps the plain stacked sidebar. */
 @media (min-width: 1024px) {
   html[data-theme="xanga"] .xanga-tray {
-    background-color: var(--bg-primary);
+    /* The page box's navy (--bg-secondary), so the tray reads as part of
+       the same surface. */
+    background-color: var(--bg-secondary);
     border: var(--xanga-tray-border) solid var(--border-navy);
     box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.5), inset 4px 4px 10px rgba(0, 0, 0, 0.45);
   }
@@ -202,10 +209,10 @@ html[data-theme="xanga"] .xanga-rail-swap {
   border-bottom: 2px solid var(--border-navy);
 }
 html[data-theme="xanga"] .xanga-rail-btn:is(:hover, :focus-visible) {
-  background-color: var(--accent);
+  background-color: var(--accent-light);
   color: var(--bg-primary);
 }
-html[data-theme="xanga"] .xanga-rail-btn:hover .xanga-rail-grip {
+html[data-theme="xanga"] .xanga-rail-btn:is(:hover, :focus-visible) .xanga-rail-grip {
   background-image: radial-gradient(circle, var(--bg-primary) 1.2px, transparent 1.6px);
   opacity: 1;
 }
@@ -235,9 +242,9 @@ html[data-theme="xanga"] :is(.site-header, .detail-header) {
 html[data-theme="xanga"] .site-header a {
   text-decoration: none;
 }
-/* Header nav links (and the logo) in the link blue; the hover color is in
-   globals.css. */
-html[data-theme="xanga"] .site-header nav a {
+/* Header and footer page links (and the logo) in the link blue; the hover
+   color is in globals.css. */
+html[data-theme="xanga"] :is(.site-header, .site-footer) nav a {
   color: var(--link);
 }
 html[data-theme="xanga"] .site-footer {
@@ -249,9 +256,10 @@ html[data-theme="xanga"] .site-footer {
    V2ME, Hub, Links, Learning, Projects): transparent with a hairline
    outline and orange icons/text, slightly darker navy on hover - like the
    in-section controls - instead of solid blue blocks. Done by re-pointing
-   the secondary button tokens inside the header actions, so Back/Share on
-   blog posts stay blue. */
-html[data-theme="xanga"] .page-header-actions {
+   the secondary button tokens inside the header actions, or any
+   .theme-quiet region (Contact's Copy button), so Back/Share on blog posts
+   stay blue. */
+html[data-theme="xanga"] :is(.page-header-actions, .theme-quiet) {
   --btn-secondary-bg: transparent;
   --btn-secondary-text: var(--accent);
   --btn-secondary-border: var(--xanga-hairline);
@@ -263,8 +271,7 @@ html[data-theme="xanga"] .page-header-actions {
 /* Cards and panels: flat, square, navy fill, hairline border. Only cards
    that are links light up orange on hover; containers (accordions,
    expand/collapse pills) stay put when you hover the buttons inside them. */
-html[data-theme="xanga"] :is(.theme-card, .glass-card),
-html[data-theme="xanga"] .xanga-main-content :is(article, section) {
+html[data-theme="xanga"] :is(.theme-card, .glass-card) {
   background-color: var(--bg-secondary);
   border: 1px solid var(--xanga-hairline);
   border-radius: 0;
@@ -283,11 +290,13 @@ html[data-theme="xanga"] .theme-dashed {
 html[data-theme="xanga"] .theme-square {
   border-radius: 0;
 }
-/* Bare sections and articles get a little breathing room (cards keep their
-   own padding). */
-html[data-theme="xanga"] .xanga-main-content :is(article, section):not(.theme-card, .glass-card) {
-  padding: 12px 14px;
-  margin: 8px 0;
+/* A frame that merges into the page box (one outer box per page): no
+   border, fill, padding or hover lift of its own. */
+html[data-theme="xanga"] .xanga-main-content .theme-plain {
+  border-width: 0;
+  background-color: transparent;
+  backdrop-filter: none;
+  padding: 0;
 }
 
 /* Small outlined controls, chips, dividers and hover tints in the
@@ -315,9 +324,10 @@ html[data-theme="xanga"] .jump-bar {
   background-color: color-mix(in srgb, var(--bg-secondary) 94%, transparent);
 }
 
-/* Form fields: navy, a heavy orange frame (text color: @layer base above). */
+/* Form fields: navy, a 1px blue hairline (text color: @layer base above);
+   focus adds the orange ring. */
 html[data-theme="xanga"] :is(input, textarea, select) {
-  border: 2px solid var(--border);
+  border: 1px solid var(--xanga-hairline-hover);
   background-color: var(--bg-secondary);
   padding: 8px;
   font-family: inherit;

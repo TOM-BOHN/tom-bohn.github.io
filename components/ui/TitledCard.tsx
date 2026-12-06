@@ -5,6 +5,13 @@ import { eyebrowClass } from './textStyles'
 export const glassCardClass = 'glass-card rounded-xl p-5'
 
 /**
+ * The glass card as the container of a page section of prose (About): it
+ * isn't a link, so it doesn't lift on hover, and in Xanga it merges into
+ * the page box (theme-plain) so the page reads as one outer box.
+ */
+export const glassPanelClass = `${glassCardClass} glass-static theme-plain sm:p-6`
+
+/**
  * A glass card under a small eyebrow heading: detail-page sidebar cards, Hub
  * groups. A list of links is a `nav`; anything else a `section`.
  */

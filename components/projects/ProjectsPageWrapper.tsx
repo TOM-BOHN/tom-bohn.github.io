@@ -127,7 +127,7 @@ export function ProjectsPageWrapper({ themes, pagesByTheme }: ProjectsPageWrappe
                     type="button"
                     aria-pressed={showSide}
                     onClick={() => setSide(showSide ? 'hide' : 'show')}
-                    className={`border border-border ${toggleButtonClass(showSide)}`}
+                    className={`theme-control border border-border ${toggleButtonClass(showSide)}`}
                   >
                     Side projects
                   </button>
