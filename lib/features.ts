@@ -1,3 +1,5 @@
+import type { DiscoSeasonId } from '@/lib/discoSeasonModel'
+
 /**
  * Site-wide feature switches. The site is a static export, so these are read
  * at build time: changing one takes a PR and a deploy.
@@ -15,4 +17,16 @@ export const FEATURES = {
    * starControls. Off: Disco keeps the mirror ball, with no stand and no audio.
    */
   djStand: true,
+  /**
+   * The Disco season visitors get (DISCO_SEASONS in lib/discoSeasonModel.ts):
+   * `space` (mirror ball, aliens) or `winter` (moon, holiday party). Flip it
+   * with a PR and a deploy. Spec: docs/specs/star-controls.md (section 6e).
+   */
+  discoSeason: 'space' as DiscoSeasonId,
+  /**
+   * A Space / Winter picker in the star popover, for trying every season on
+   * the live site. The choice is saved in the visitor's browser. Off: the
+   * picker is gone and everyone gets discoSeason.
+   */
+  seasonPicker: true,
 } as const

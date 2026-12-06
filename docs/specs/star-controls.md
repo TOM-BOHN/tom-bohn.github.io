@@ -676,6 +676,38 @@ filters and patterns by id. Line weights come in three sizes: `outline`,
 `medium` and `detail`. Filter regions
 are kept tight. Measured at 375px on a Mac (no CPU throttling): 60fps with the crew dancing, stand open or folded. The wobble filter re-renders each drawing every frame while it moves, so each drawing gets one wobble, not one per part.
 
+### 6e. Seasons
+
+Disco mode's look is a **season**. `space` is the original (mirror ball,
+lasers, spaceship, aliens) and stays the default; `winter` is the holiday
+party (a big moon, a Christmas playlist, an elf, a snowman, a reindeer and a
+chimney dancing on the stand, holiday lights twinkling along the header,
+snow, Santa's sleigh dropping presents, Christmas trees flanking the text).
+
+- **One table:** `DISCO_SEASONS` in `lib/discoSeasonModel.ts` (client-safe)
+  holds each season's label, emoji, playlist id (`data/music.json`), Lights
+  tray and the words in the star popover's note. Light ids are unique across
+  seasons (`PartyLightId`), so `PartyLights` and the stand's `STAND_DANCERS`
+  map ids straight to their art with no per-season branching.
+- **Art:** `SEASON_ART` in `components/starfield/seasons.tsx`: the
+  centerpiece hung from `DiscoBall`'s stage (`MirrorBallWithBeams`,
+  `MoonArt`). Later phases add the header decor.
+- **CSS hook:** `data-season` on the centerpiece's stage (`.disco`), set in
+  the same render as the art so placement measures the right size; season
+  rules are scoped `.disco[data-season='winter'] …`. Later phases that dress
+  the stand or header add the same attribute there.
+- **Which season:** `FEATURES.discoSeason`, chosen at build time (a PR and a
+  deploy flip it). While `FEATURES.seasonPicker` is on, a Space / Winter
+  picker in the star popover overrides it for that browser
+  (localStorage `disco-season`), so either season can be tried on the live
+  site. Changing season resets the party (lights off) and remounts the stand
+  on the new season's playlist: it slides up again, unfolded, on a fresh
+  random track. That's intended: a new season is a new party.
+- **Build plan:** 1) groundwork with Space unchanged and a Winter stub
+  (moon, no lights); 2) moon, header lights, winter playlist, stand dressing;
+  3) stand characters; 4) snow, Santa and falling presents; 5) Christmas
+  trees; 6) reviews, release note, launch flip.
+
 ## 7. Accessibility and safety
 
 - **Flashing:** no element changes brightness more than 3 times per second
@@ -719,6 +751,9 @@ export const FEATURES = {
   PR to `sandbox` → promotion to `main` (a few minutes).
 - `FEATURES` gives later toggles (Xanga extras, experiments) a home instead
   of more one-off constants.
+- `discoSeason` (`'space'` | `'winter'`) picks the Disco season everyone
+  gets; `seasonPicker` shows a picker in the star popover so any season can
+  be tried on the live site (section 6e).
 
 ## 9. Build plan
 

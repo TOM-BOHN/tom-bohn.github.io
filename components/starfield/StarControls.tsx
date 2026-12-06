@@ -5,6 +5,9 @@ import { HeaderPopover } from '@/components/ui/HeaderPopover'
 import { RangeSlider } from '@/components/ui/RangeSlider'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { SparklesIcon } from '@/components/ui/icons'
+import { eyebrowClass } from '@/components/ui/textStyles'
+import { DISCO_SEASONS, discoSeason, type DiscoSeason } from '@/lib/discoSeasonModel'
+import { FEATURES } from '@/lib/features'
 import {
   DISCO_THRESHOLD,
   STAR_PRESETS,
@@ -20,8 +23,6 @@ import { STAR_TRIGGER_ID } from './ids'
 import { ResetStarsButton } from './ResetStarsButton'
 import { useStarControls } from './useStarControls'
 
-const DISCO_LABEL = '🪩 Disco mode'
-
 /** Status messages (no emoji: screen readers read it aloud), announced only for the visitor's own changes, never on page load. */
 const MESSAGES = {
   discoOn: 'Disco mode on.',
@@ -29,23 +30,37 @@ const MESSAGES = {
   reset: 'Stars reset.',
   resetDisco: 'Stars reset. Disco off.',
   preset: (label: string) => `Stars set to ${label}.`,
+  season: (label: string) => `Disco season set to ${label}.`,
 } as const
 
-const PRESET_OPTIONS = STAR_PRESETS.map(({ id, label }) => ({ id, label }))
+/** The popover's small headings (Stars, Disco mode, Disco season). */
+const LABEL_CLASS = `${eyebrowClass} font-semibold`
 
-/** Under the sliders: what pushing them all the way up does, so the music never comes as a surprise. */
-const DISCO_NOTE = `Turn the sliders up, past about ${Math.round(DISCO_THRESHOLD * 100)}% on average, and the stars throw a party: a mirror ball drops in, and a DJ stand starts playing music.`
+const PRESET_OPTIONS = STAR_PRESETS.map(({ id, label }) => ({ id, label }))
+const SEASON_OPTIONS = DISCO_SEASONS.map(({ id, emoji, label }) => ({
+  id,
+  label: (
+    <>
+      <span aria-hidden="true">{emoji}</span> {label}
+    </>
+  ),
+}))
+
+/** Under the sliders: what pushing them all the way up does in this season, so the music never comes as a surprise. */
+const discoNote = ({ arrival, music }: DiscoSeason) =>
+  `Turn the sliders up, past about ${Math.round(DISCO_THRESHOLD * 100)}% on average, and the stars throw a party: ${arrival}, and a DJ stand starts playing ${music}.`
 
 /**
  * ✨ header button (dark theme only) opening the star presets (Default /
  * Medium / High, STAR_PRESETS) and the sliders, one per row of
- * STAR_SETTINGS, for fine-tuning. During Disco a power button beside it ends
+ * STAR_SETTINGS, for fine-tuning, and (while FEATURES.seasonPicker is on)
+ * the Disco season picker. During Disco a power button beside it ends
  * the party in one click. The sliders write settings; StarfieldEffects
  * applies them. The `.star-controls` wrapper is hidden by CSS outside the dark
  * theme, so the buttons never flash in light or Xanga before hydration.
  */
 export function StarControls() {
-  const { enabled, disco, settings, setSetting, setAll } = useStarControls()
+  const { enabled, disco, settings, setSetting, setAll, season, setSeason } = useStarControls()
   const [announcement, setAnnouncement] = useState('')
   if (!enabled) return null
 
@@ -63,6 +78,10 @@ export function StarControls() {
     if (id === 'default') announceReset()
     else setAnnouncement(`${MESSAGES.preset(preset.label)}${disco ? ` ${MESSAGES.discoOff}` : ''}`)
     setAll(preset.settings)
+  }
+  const chooseSeason = (id: DiscoSeason['id']) => {
+    setAnnouncement(MESSAGES.season(discoSeason(id).label))
+    setSeason(id)
   }
 
   return (
@@ -83,9 +102,13 @@ export function StarControls() {
       >
         {() => (
           <div className="space-y-4">
-            <div className="flex items-baseline justify-between text-xs font-mono font-semibold uppercase tracking-wider">
+            <div className={`flex items-baseline justify-between ${LABEL_CLASS}`}>
               <p className="text-accent">Stars</p>
-              {disco && <p className="text-accent-orange">{DISCO_LABEL}</p>}
+              {disco && (
+                <p className="text-accent-orange">
+                  <span aria-hidden="true">{season.emoji}</span> Disco mode
+                </p>
+              )}
             </div>
             <SegmentedControl
               options={PRESET_OPTIONS}
@@ -106,7 +129,19 @@ export function StarControls() {
                 onChange={(value) => change(setting.id, value)}
               />
             ))}
-            <p className="text-xs text-text-secondary">{DISCO_NOTE}</p>
+            <p className="text-xs text-text-secondary">{discoNote(season)}</p>
+            {FEATURES.seasonPicker && (
+              <div className="space-y-2">
+                <p className={`${LABEL_CLASS} text-accent`}>Disco season</p>
+                <SegmentedControl
+                  options={SEASON_OPTIONS}
+                  value={season.id}
+                  onChange={chooseSeason}
+                  ariaLabel="Disco season"
+                  className="w-full [&>button]:flex-1"
+                />
+              </div>
+            )}
           </div>
         )}
       </HeaderPopover>
