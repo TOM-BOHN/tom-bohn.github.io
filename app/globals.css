@@ -200,7 +200,8 @@
   --link-hover: var(--accent-orange-text);
   --chart-1: #e8730c;
   --chart-2: #3d9be9;
-  --glass-bg: rgba(17, 26, 46, 0.75);
+  /* Lighter than light mode's, so the star field shows through. */
+  --glass-bg: rgba(17, 26, 46, 0.65);
   --glass-border: rgba(95, 162, 206, 0.15);
   --glass-shadow: none;
   --glass-hover-border: var(--accent-orange);
@@ -354,17 +355,24 @@ html[data-theme] :is(.site-header, .site-footer) nav a:is(:hover, :focus-visible
 }
 
 /* Fade In Up Animation */
-.fade-in-up {
-  animation: fadeInUp 0.8s ease-out forwards;
-  opacity: 0;
+/* Entrance fade. Hidden only while it waits (backwards fill), then lets go.
+   Never fade a box that holds a glass card: while an element's opacity
+   animates, it is the backdrop root, so the card's blur can't reach the sky
+   until the fade ends and then snaps on. A container of glass cards uses
+   .fade-in-up-each instead: each child fades by itself, and a child that is
+   itself .fade-in-up-each passes the fade down to its own children (the
+   detail-page columns). */
+.fade-in-up,
+.fade-in-up-each > :not(.fade-in-up-each) {
+  animation: fadeInUp 0.8s ease-out var(--fade-delay, 0s) backwards;
 }
 
 .fade-in-up-delay-1 {
-  animation-delay: 0.15s;
+  --fade-delay: 0.15s;
 }
 
 .fade-in-up-delay-2 {
-  animation-delay: 0.3s;
+  --fade-delay: 0.3s;
 }
 
 @keyframes fadeInUp {
@@ -514,9 +522,9 @@ html[data-theme] :is(.site-header, .site-footer) nav a:is(:hover, :focus-visible
    element shows its end state (entrances fully visible, no lift). Component
    utilities use Tailwind's motion-reduce: variant instead. */
 @media (prefers-reduced-motion: reduce) {
-  .fade-in-up {
+  .fade-in-up,
+  .fade-in-up-each > * {
     animation: none;
-    opacity: 1;
   }
   .gradient-text,
   .float-animation,

@@ -52,14 +52,15 @@ export function HeroFigure({ src, alt = '', caption }: { src: string; alt?: stri
  * Body column plus a sidebar that sticks on wide screens (scrolling itself if
  * taller than the window) and falls below on phones. The sidebar's padding,
  * offset by a negative margin, leaves room inside its scroll box for card
- * hover lift, shadows and focus rings.
+ * hover lift, shadows and focus rings. Inside an entrance fade, each card and
+ * block fades by itself (fade-in-up-each), so glass cards blur from the start.
  */
 export function DetailColumns({ children, sidebar, sidebarLabel }: { children: ReactNode; sidebar: ReactNode; sidebarLabel: string }) {
   return (
-    <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_18rem] xl:gap-12">
-      <div className="min-w-0">{children}</div>
+    <div className="fade-in-up-each grid gap-10 lg:grid-cols-[minmax(0,1fr)_18rem] xl:gap-12">
+      <div className="fade-in-up-each min-w-0">{children}</div>
       <aside
-        className="space-y-6 lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:-m-3 lg:p-3"
+        className="fade-in-up-each space-y-6 lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:-m-3 lg:p-3"
         aria-label={sidebarLabel}
       >
         {sidebar}
