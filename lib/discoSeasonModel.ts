@@ -32,7 +32,7 @@ export const DISCO_SEASONS = [
     emoji: '🌕',
     playlist: 'winter',
     arrival: 'a big moon comes out',
-    music: 'Christmas funk',
+    music: 'holiday music',
     lights: [{ id: 'aurora', label: 'Aurora' }],
   },
 ] as const satisfies readonly {

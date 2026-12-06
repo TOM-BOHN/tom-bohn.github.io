@@ -68,55 +68,6 @@
     "winter": {
       "tracks": [
         {
-          "id": "funky-little-drummer-boy",
-          "title": "Funky Little Drummer Boy",
-          "artist": "Sharon Jones & the Dap-Kings",
-          "url": "https://soundcloud.com/sharon-jones-and-the-dap-kings/funky-little-drummer-boy",
-          "link": "https://soundcloud.com/sharon-jones-and-the-dap-kings/funky-little-drummer-boy"
-        },
-        {
-          "id": "aint-no-chimneys-in-the-projects",
-          "title": "Ain't No Chimneys in the Projects",
-          "artist": "Sharon Jones & the Dap-Kings",
-          "url": "https://soundcloud.com/sharon-jones-and-the-dap-kings/aint-no-chimneys-in-the-2",
-          "link": "https://soundcloud.com/sharon-jones-and-the-dap-kings/aint-no-chimneys-in-the-2"
-        },
-        {
-          "id": "big-bulbs",
-          "title": "Big Bulbs (feat. Saun & Starr)",
-          "artist": "Sharon Jones & the Dap-Kings",
-          "url": "https://soundcloud.com/sharon-jones-and-the-dap-kings/big-bulbs",
-          "link": "https://soundcloud.com/sharon-jones-and-the-dap-kings/big-bulbs"
-        },
-        {
-          "id": "please-come-home-for-christmas",
-          "title": "Please Come Home for Christmas",
-          "artist": "Sharon Jones & the Dap-Kings",
-          "url": "https://soundcloud.com/sharon-jones-and-the-dap-kings/please-come-home-for-christmas",
-          "link": "https://soundcloud.com/sharon-jones-and-the-dap-kings/please-come-home-for-christmas"
-        },
-        {
-          "id": "white-christmas",
-          "title": "White Christmas",
-          "artist": "Sharon Jones & the Dap-Kings",
-          "url": "https://soundcloud.com/daptone-records/sharon-jones-the-dap-kings-white-christmas",
-          "link": "https://soundcloud.com/daptone-records/sharon-jones-the-dap-kings-white-christmas"
-        },
-        {
-          "id": "sha-la-da-la-la",
-          "title": "Sha La Da La La (Christmas Time)",
-          "artist": "The Sha La Das",
-          "url": "https://soundcloud.com/daptone-records/sha-la-da-la-la",
-          "link": "https://soundcloud.com/daptone-records/sha-la-da-la-la"
-        },
-        {
-          "id": "christmas-in-la",
-          "title": "Christmas in L.A. (feat. Theo Katzman & David T. Walker)",
-          "artist": "Vulfpeck",
-          "url": "https://soundcloud.com/vulfpeck/christmas-in-l-a-feat-theo",
-          "link": "https://soundcloud.com/vulfpeck/christmas-in-l-a-feat-theo"
-        },
-        {
           "id": "jingle-bell-rock",
           "title": "Jingle Bell Rock",
           "artist": "Bobby Helms",
