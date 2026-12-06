@@ -418,6 +418,6 @@ Distinct findings by pillar and by the phase that fixes them. A row's phase is i
 | P12 | 13 | 1 |  |  |  |  |  |  |  |  |  |  |  |  | 12 |  |
 | **total** | **237** | **56** | **15** | **20** | **17** | **0** | **15** | **6** | **11** | **7** | **21** | **26** | **10** | **19** | **12** | **2** |
 
-Status after R10: no row is open. The Xanga rows (P9-01 step 2, P9U-06, T7's Xanga hover colour) are deferred to R3b, which is still in scope and scheduled after R10. Of the 245 finding rows (pointer rows aside), 229 are fixed, 6 are fixed with a deferred remainder and 10 are deferred with a reason; all 16 themes are fixed (T7 and T12 each leave a small deferred remainder).
+Status after R3b (final): no row is open. Of the 245 finding rows (pointer rows aside), 231 are fixed, 5 are fixed with a deferred remainder and 9 are deferred with a reason; all 16 themes are fixed (T12 leaves a small deferred remainder).
 
 Absorbed by themes (counted in the theme's phase above): T1 7, T2 8, T3 3, T4 6, T5 6, T6 4, T7 9, T8 5, T9 8, T10 2, T11 4, T12 4, T13 3, T14 2, T15 3, T16 5. Pointer rows ("(= …)") not counted: 25.
