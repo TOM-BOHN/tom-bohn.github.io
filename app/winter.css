@@ -9,10 +9,11 @@
   (below) is shared by the ground drift and the header ledge. The moon is
   in app/disco.css with the stage it shares with the mirror ball.
 
-  Layering: party lights (z 3) < content (z 10) < holiday lights and the
-  snow ledge (--header-decor-z, 39) < sticky jump bars (z 40) < Back to top
-  and the stand (z 40s) < header and its popovers (z 50): the string never
-  covers a control. Safety: nothing flashes; every glow swells and fades
+  Layering: party lights (z 3) < content (z 10) < sticky jump bars (z 40) <
+  stand (z 40s) < header (z 50) < snow ledge (--header-snow-z) < holiday
+  lights (--holiday-lights-z) < header popovers (--header-popover-z): header,
+  then frost on its bottom edge, then the bulb string on top. Decor is
+  pointer-events: none. Safety: nothing flashes; every glow swells and fades
   over seconds (WCAG 2.3.1). All still under reduced motion.
 */
 
@@ -39,7 +40,8 @@
   top: calc(var(--site-header-h, 69px) - var(--holiday-lights-tuck));
   left: 0;
   right: 0;
-  z-index: var(--header-decor-z);
+  /* Above the snow ledge so bulbs sit on the frost, not under it. */
+  z-index: var(--holiday-lights-z);
   /* Clip the long swag sideways; let bulb bloom reach up to the snow ledge. */
   overflow-x: clip;
   overflow-y: visible;

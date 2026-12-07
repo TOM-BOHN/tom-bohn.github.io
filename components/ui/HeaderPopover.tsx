@@ -1,6 +1,7 @@
 'use client'
 
-import { useCallback, useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { headerIconButtonClass } from './buttonStyles'
 import { useDismiss } from '@/lib/useDismiss'
 
@@ -27,7 +28,9 @@ interface HeaderPopoverProps {
 /**
  * Header icon button that opens a small tray under it. Closes on an outside
  * tap, when focus moves out, or on Escape (returning focus to the trigger).
- * Used by the theme menu and the star settings.
+ * Used by the theme menu and the star settings. The tray portals to `body`
+ * above the holiday lights / snow ledge (app/party-lights.css
+ * --header-popover-z).
  */
 export function HeaderPopover({
   icon,
@@ -40,7 +43,9 @@ export function HeaderPopover({
   children,
 }: HeaderPopoverProps) {
   const [open, setOpen] = useState(false)
+  const [place, setPlace] = useState<{ top: number; right: number } | null>(null)
   const containerRef = useRef<HTMLDivElement>(null)
+  const popupRef = useRef<HTMLDivElement>(null)
   const generatedId = useId()
   /** A caller-supplied id lets other controls hand focus back to this trigger. */
   const triggerId = triggerProps?.id ?? generatedId
@@ -55,7 +60,33 @@ export function HeaderPopover({
     focusTrigger()
   }, [hide, focusTrigger])
 
-  useDismiss(open, [containerRef], hide, focusTrigger)
+  useDismiss(open, [containerRef, popupRef], hide, focusTrigger)
+
+  const syncPlace = useCallback(() => {
+    const trigger = document.getElementById(triggerId)
+    if (!trigger) return
+    const box = trigger.getBoundingClientRect()
+    setPlace({ top: box.bottom + 8, right: window.innerWidth - box.right })
+  }, [triggerId])
+
+  useLayoutEffect(() => {
+    if (!open) {
+      setPlace(null)
+      return
+    }
+    syncPlace()
+  }, [open, syncPlace])
+
+  useEffect(() => {
+    if (!open) return
+    const onScrollOrResize = () => syncPlace()
+    window.addEventListener('resize', onScrollOrResize)
+    window.addEventListener('scroll', onScrollOrResize, true)
+    return () => {
+      window.removeEventListener('resize', onScrollOrResize)
+      window.removeEventListener('scroll', onScrollOrResize, true)
+    }
+  }, [open, syncPlace])
 
   return (
     <div className="relative" ref={containerRef}>
@@ -74,16 +105,22 @@ export function HeaderPopover({
         {icon}
       </button>
 
-      {open && (
-        <div
-          id={popupId}
-          role={popupRole}
-          aria-label={popupLabel}
-          className={`absolute right-0 top-full z-20 mt-2 overflow-hidden rounded-sm border border-border bg-bg-primary shadow-lg ${popupClassName}`}
-        >
-          {children(close)}
-        </div>
-      )}
+      {open &&
+        place &&
+        createPortal(
+          <div
+            ref={popupRef}
+            id={popupId}
+            role={popupRole}
+            aria-label={popupLabel}
+            data-header-popover=""
+            className={`fixed z-[60] overflow-hidden rounded-sm border border-border bg-bg-primary shadow-lg ${popupClassName}`}
+            style={{ top: place.top, right: place.right }}
+          >
+            {children(close)}
+          </div>,
+          document.body,
+        )}
     </div>
   )
 }
