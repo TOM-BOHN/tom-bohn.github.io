@@ -28,9 +28,9 @@
   --holiday-twinkle-rest: 0.6;
   /* How far the strip hangs below the header. */
   --holiday-lights-below: calc(var(--holiday-lights-h) - var(--holiday-lights-tuck));
-  /* Sticky jump bars pin under the header (scrollOffsets.ts). Stay 0: the
-     lights hang behind the bar (z 39 < 40). A clearance shelf + navy fill
-     left a dead band and cut lines — don't bring that back. */
+  /* Sticky jump bars / scroll margins (scrollOffsets.ts). 0 until lights hang;
+     then a short nudge so "On this page" clears the bulb glass — not the
+     full strip, and no navy fill shelf (that read as a cut line). */
   --holiday-lights-clearance: 0px;
 }
 
@@ -45,9 +45,13 @@
   animation: holiday-lights-drop 0.9s cubic-bezier(0.3, 1.3, 0.5, 1) both;
 }
 
-/* While the lights hang, step page content below the bulbs (on top of
-   PageShell's padding) and scroll-pad pages without a jump bar. Jump bars
-   stay flush under the header — they cover the strip where they overlap. */
+/* While the lights hang: short sticky clearance, content stepped below the
+   strip, scroll-pad pages without a jump bar. Soft glow may still kiss the
+   bar; keep this smaller than --holiday-lights-below. */
+html:has(.holiday-lights:not([data-leaving])) {
+  --holiday-lights-clearance: 20px;
+}
+
 html:has(.holiday-lights:not([data-leaving])):not(:has(.jump-bar)) {
   scroll-padding-top: calc(var(--site-header-h, 69px) + var(--holiday-lights-below));
 }
@@ -57,10 +61,15 @@ html:has(.holiday-lights:not([data-leaving])) .page-shell {
 }
 
 /* The step snaps in (a page that loads with Disco on doesn't slide under
-   the reader) and slides back up in step with the lights as they rise away. */
+   the reader) and slides back up in step with the lights as they rise away.
+   Sticky jump bars ease their pin only on leave (enter snaps clear). */
 @media (prefers-reduced-motion: no-preference) {
   html:has(.holiday-lights[data-leaving]) .page-shell {
     transition: margin-top var(--header-decor-rise-s) ease;
+  }
+
+  html:has(.holiday-lights[data-leaving]) .jump-bar {
+    transition: top var(--header-decor-rise-s) ease;
   }
 }
 
