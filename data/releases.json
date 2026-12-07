@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-06T14:30:02-06:00",
+  "generatedAt": "2026-12-06T18:53:36-06:00",
   "totals": {
-    "prs": 146,
-    "releases": 15,
+    "prs": 160,
+    "releases": 16,
     "firstMerge": "2026-01-12",
     "lastMerge": "2026-12-06"
   },
@@ -193,7 +193,7 @@
     },
     {
       "week": "2026-11-30",
-      "prs": 96
+      "prs": 110
     }
   ],
   "eras": [
@@ -224,15 +224,156 @@
   ],
   "releases": [
     {
+      "id": "2026-12-j",
+      "title": "Disco seasons",
+      "summary": "Disco mode now has seasons, and Winter is the one it opens in. Turn the stars up and a big moon with a sleepy face and a crescent of mirror tiles rises where the mirror ball hung, a string of holiday lights drops in under the header, and the DJ stand plays Christmas classics under a cap of snow. Its Lights tray gains an aurora, falling snow that slowly settles into drifts and gathers on the header's edge, Santa's sleigh dropping presents that pile up at the bottom of the screen, two tall Christmas trees beside the text on wide screens, and the Holiday friends (an elf, a snowman, a reindeer and a dancing chimney) on the stand. A Space / Winter toggle in the star settings brings back the original look, and the choice is remembered. Everything is drawn in the same hand-drawn ink style, nothing flashes, and it all holds still for visitors who prefer reduced motion.",
+      "era": "content",
+      "from": "2026-12-06",
+      "to": "2026-12-06",
+      "tier": "major",
+      "investment": 0.76,
+      "impact": 0.363,
+      "commit": "08d2435eca2da6a2bc47c8dd3e7f78bcf525b1a1",
+      "visual": {
+        "change": 0,
+        "pages": [
+          {
+            "page": "/",
+            "label": "Home",
+            "change": 0
+          },
+          {
+            "page": "/about/",
+            "label": "About",
+            "change": 0
+          },
+          {
+            "page": "/blog/",
+            "label": "Blog",
+            "change": 0
+          },
+          {
+            "page": "/projects/",
+            "label": "Projects",
+            "change": 0
+          },
+          {
+            "page": "/hub/",
+            "label": "Hub",
+            "change": 0
+          }
+        ]
+      },
+      "screenshots": [
+        {
+          "page": "/",
+          "label": "Winter Disco",
+          "kind": "mode",
+          "change": 0.168,
+          "before": "/images/releases/b3a9a82/winter-disco.webp",
+          "after": "/images/releases/08d2435/winter-disco.webp"
+        }
+      ],
+      "growth": {
+        "routes": 12,
+        "projects": 26,
+        "posts": 7,
+        "badges": 41
+      },
+      "initiatives": [
+        {
+          "id": "disco-seasons",
+          "title": "Disco seasons: a Winter holiday party",
+          "tier": "major",
+          "kind": "design",
+          "areas": [
+            "design",
+            "docs",
+            "xanga"
+          ],
+          "investment": 0.761,
+          "impact": 0.363,
+          "prs": [
+            {
+              "number": 254,
+              "title": "Disco seasons, phase 1: Space becomes a season, Winter stub and picker",
+              "mergedAt": "2026-12-06T15:53:24-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/254"
+            },
+            {
+              "number": 255,
+              "title": "Disco seasons, phase 2: Winter moon, holiday lights, aurora, snow cap",
+              "mergedAt": "2026-12-06T16:11:49-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/255"
+            },
+            {
+              "number": 256,
+              "title": "Disco seasons, phase 3: Winter Friends dance on the stand",
+              "mergedAt": "2026-12-06T16:37:51-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/256"
+            },
+            {
+              "number": 257,
+              "title": "Disco seasons, phase 4: Snow, and Santa dropping presents that pile up",
+              "mergedAt": "2026-12-06T17:05:20-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/257"
+            },
+            {
+              "number": 258,
+              "title": "Disco seasons, phase 5: Christmas trees beside the text column",
+              "mergedAt": "2026-12-06T17:16:31-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/258"
+            },
+            {
+              "number": 259,
+              "title": "Disco seasons, phase 6: Release Notes initiative and launch notes",
+              "mergedAt": "2026-12-06T18:21:17-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/259"
+            },
+            {
+              "number": 260,
+              "title": "Disco seasons: keep the Space / Winter picker at launch",
+              "mergedAt": "2026-12-06T18:22:31-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/260"
+            },
+            {
+              "number": 261,
+              "title": "Disco cleanup: stand crew CSS, shared sky box, page column token, InkFlat, anchor offset",
+              "mergedAt": "2026-12-06T18:39:30-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/261"
+            },
+            {
+              "number": 262,
+              "title": "Winter Disco: snow that settles (drift + header ledge)",
+              "mergedAt": "2026-12-06T18:39:50-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/262"
+            },
+            {
+              "number": 263,
+              "title": "Winter polish: winter.css split by light, the ledge rises away, the page clears the bulbs",
+              "mergedAt": "2026-12-06T18:49:53-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/263"
+            },
+            {
+              "number": 264,
+              "title": "Launch Winter Disco: winter is the default season",
+              "mergedAt": "2026-12-06T18:53:36-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/264"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "2026-12-i",
       "title": "Frosted glass containers",
       "era": "content",
       "from": "2026-12-06",
       "to": "2026-12-06",
       "tier": "improvement",
-      "investment": 0.492,
+      "investment": 0.588,
       "impact": 0.242,
-      "commit": "866b07ffe47303c46e700849640e7fd8d9078cac",
+      "commit": "b3a9a8297ee13f6e03076f614544d779146afa39",
       "visual": {
         "change": 0.059,
         "pages": [
@@ -270,7 +411,7 @@
           "kind": "page",
           "change": 0.182,
           "before": "/images/releases/4438c49/home.webp",
-          "after": "/images/releases/866b07f/home.webp"
+          "after": "/images/releases/b3a9a82/home.webp"
         },
         {
           "page": "/projects/",
@@ -278,7 +419,7 @@
           "kind": "page",
           "change": 0.113,
           "before": "/images/releases/4438c49/projects.webp",
-          "after": "/images/releases/866b07f/projects.webp"
+          "after": "/images/releases/b3a9a82/projects.webp"
         },
         {
           "page": "/",
@@ -286,7 +427,7 @@
           "kind": "mode",
           "change": 0.07,
           "before": "/images/releases/4438c49/home-xanga.webp",
-          "after": "/images/releases/866b07f/home-xanga.webp"
+          "after": "/images/releases/b3a9a82/home-xanga.webp"
         }
       ],
       "growth": {
@@ -341,6 +482,52 @@
               "title": "Disco playlist: add Eiffel 65, Blue (Da Ba Dee)",
               "mergedAt": "2026-12-06T14:30:02-06:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/251"
+            }
+          ]
+        },
+        {
+          "id": "release-notes-252",
+          "title": "Dependency & security upkeep",
+          "tier": "upkeep",
+          "kind": "upkeep",
+          "areas": [
+            "design",
+            "docs"
+          ],
+          "investment": 0.389,
+          "impact": 0,
+          "prs": [
+            {
+              "number": 252,
+              "title": "Release notes refresh",
+              "mergedAt": "2026-12-06T14:33:54-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/252"
+            }
+          ]
+        },
+        {
+          "id": "upkeep-2026-12-06",
+          "title": "Dependency & security upkeep",
+          "tier": "upkeep",
+          "kind": "upkeep",
+          "areas": [
+            "deps",
+            "pipeline"
+          ],
+          "investment": 0.258,
+          "impact": 0,
+          "prs": [
+            {
+              "number": 237,
+              "title": "Chore(ci)(deps): bump actions/setup-node from 7.1.0 to 7.2.0 in /.github/actions/setup in the github-actions group across 1 directory",
+              "mergedAt": "2026-12-06T15:40:55-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/237"
+            },
+            {
+              "number": 238,
+              "title": "Chore(deps)(deps): bump the npm_and_yarn group with 5 updates",
+              "mergedAt": "2026-12-06T15:40:59-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/238"
             }
           ]
         }
@@ -652,10 +839,10 @@
       "to": "2026-12-06",
       "tier": "milestone",
       "investment": 1,
-      "impact": 0.415,
+      "impact": 0.413,
       "commit": "cafeaed3e6454946f3a41ae07972e852aa19ccdc",
       "visual": {
-        "change": 0.127,
+        "change": 0.125,
         "pages": [
           {
             "page": "/",
@@ -670,12 +857,12 @@
           {
             "page": "/blog/",
             "label": "Blog",
-            "change": 0.154
+            "change": 0.147
           },
           {
             "page": "/projects/",
             "label": "Projects",
-            "change": 0.166
+            "change": 0.164
           },
           {
             "page": "/hub/",
@@ -697,7 +884,7 @@
           "page": "/projects/",
           "label": "Projects",
           "kind": "page",
-          "change": 0.166,
+          "change": 0.164,
           "before": "/images/releases/52c5977/projects.webp",
           "after": "/images/releases/cafeaed/projects.webp"
         },
@@ -713,7 +900,7 @@
           "page": "/blog/",
           "label": "Blog",
           "kind": "page",
-          "change": 0.154,
+          "change": 0.147,
           "before": "/images/releases/52c5977/blog.webp",
           "after": "/images/releases/cafeaed/blog.webp"
         },
@@ -759,7 +946,7 @@
             "xanga"
           ],
           "investment": 1,
-          "impact": 0.415,
+          "impact": 0.413,
           "prs": [
             {
               "number": 193,
@@ -1193,10 +1380,10 @@
       "to": "2026-12-03",
       "tier": "major",
       "investment": 0.712,
-      "impact": 0.485,
+      "impact": 0.489,
       "commit": "f2643ac83d7b2705b93d2c71fde7ea141c2187fd",
       "visual": {
-        "change": 0.064,
+        "change": 0.069,
         "pages": [
           {
             "page": "/",
@@ -1211,12 +1398,12 @@
           {
             "page": "/blog/",
             "label": "Blog",
-            "change": 0.127
+            "change": 0.135
           },
           {
             "page": "/projects/",
             "label": "Projects",
-            "change": 0.195
+            "change": 0.209
           },
           {
             "page": "/hub/",
@@ -1230,7 +1417,7 @@
           "page": "/projects/?view=timeline",
           "label": "Projects timeline",
           "kind": "mode",
-          "change": 0.211,
+          "change": 0.223,
           "before": "/images/releases/5706801/projects-timeline.webp",
           "after": "/images/releases/f2643ac/projects-timeline.webp"
         },
@@ -1238,7 +1425,7 @@
           "page": "/projects/",
           "label": "Projects",
           "kind": "page",
-          "change": 0.195,
+          "change": 0.209,
           "before": "/images/releases/5706801/projects.webp",
           "after": "/images/releases/f2643ac/projects.webp"
         },
@@ -1246,7 +1433,7 @@
           "page": "/blog/",
           "label": "Blog",
           "kind": "page",
-          "change": 0.127,
+          "change": 0.135,
           "before": "/images/releases/5706801/blog.webp",
           "after": "/images/releases/f2643ac/blog.webp"
         },
@@ -1277,7 +1464,7 @@
             "projects"
           ],
           "investment": 0.362,
-          "impact": 0.246,
+          "impact": 0.249,
           "prs": [
             {
               "number": 166,
@@ -1299,7 +1486,7 @@
             "projects"
           ],
           "investment": 0.551,
-          "impact": 0.442,
+          "impact": 0.446,
           "prs": [
             {
               "number": 168,
@@ -1327,7 +1514,7 @@
             "projects"
           ],
           "investment": 0.598,
-          "impact": 0.485,
+          "impact": 0.489,
           "prs": [
             {
               "number": 172,
@@ -1365,7 +1552,7 @@
             "hub"
           ],
           "investment": 0.357,
-          "impact": 0.246,
+          "impact": 0.249,
           "prs": [
             {
               "number": 180,
@@ -1385,10 +1572,10 @@
       "to": "2026-12-03",
       "tier": "major",
       "investment": 0.788,
-      "impact": 0.611,
+      "impact": 0.615,
       "commit": "57068019e27a872ad49cfc590814d4d46fd14508",
       "visual": {
-        "change": 0.331,
+        "change": 0.337,
         "pages": [
           {
             "page": "/",
@@ -1403,7 +1590,7 @@
           {
             "page": "/blog/",
             "label": "Blog",
-            "change": 0.316
+            "change": 0.347
           },
           {
             "page": "/projects/",
@@ -1430,7 +1617,7 @@
           "page": "/blog/",
           "label": "Blog",
           "kind": "page",
-          "change": 0.316,
+          "change": 0.347,
           "before": "/images/releases/2142e8a/blog.webp",
           "after": "/images/releases/5706801/blog.webp"
         },
@@ -1497,7 +1684,7 @@
             "v2me"
           ],
           "investment": 0.703,
-          "impact": 0.611,
+          "impact": 0.615,
           "prs": [
             {
               "number": 155,
@@ -1528,7 +1715,7 @@
             "home"
           ],
           "investment": 0.26,
-          "impact": 0.436,
+          "impact": 0.441,
           "prs": [
             {
               "number": 159,
@@ -1553,7 +1740,7 @@
             "projects"
           ],
           "investment": 0.568,
-          "impact": 0.609,
+          "impact": 0.614,
           "prs": [
             {
               "number": 161,
@@ -1577,7 +1764,7 @@
             "projects"
           ],
           "investment": 0.506,
-          "impact": 0.611,
+          "impact": 0.615,
           "prs": [
             {
               "number": 162,
@@ -1603,10 +1790,10 @@
       "to": "2026-12-02",
       "tier": "major",
       "investment": 0.761,
-      "impact": 0.666,
+      "impact": 0.671,
       "commit": "2142e8a00199a551f8219663a4418128ee7eb085",
       "visual": {
-        "change": 0.077,
+        "change": 0.085,
         "pages": [
           {
             "page": "/",
@@ -1621,7 +1808,7 @@
           {
             "page": "/blog/",
             "label": "Blog",
-            "change": 0.267
+            "change": 0.308
           },
           {
             "page": "/projects/",
@@ -1657,7 +1844,7 @@
           "page": "/blog/",
           "label": "Blog",
           "kind": "page",
-          "change": 0.267,
+          "change": 0.308,
           "before": "/images/releases/130aa77/blog.webp",
           "after": "/images/releases/2142e8a/blog.webp"
         },
@@ -1690,7 +1877,7 @@
             "projects"
           ],
           "investment": 0.606,
-          "impact": 0.666,
+          "impact": 0.671,
           "prs": [
             {
               "number": 137,
@@ -1716,7 +1903,7 @@
             "xanga"
           ],
           "investment": 0.446,
-          "impact": 0.255,
+          "impact": 0.261,
           "prs": [
             {
               "number": 142,
@@ -1741,7 +1928,7 @@
             "xanga"
           ],
           "investment": 0.25,
-          "impact": 0.255,
+          "impact": 0.261,
           "prs": [
             {
               "number": 146,
@@ -1764,7 +1951,7 @@
             "projects"
           ],
           "investment": 0.52,
-          "impact": 0.487,
+          "impact": 0.492,
           "prs": [
             {
               "number": 141,
@@ -1810,7 +1997,7 @@
             "projects"
           ],
           "investment": 0.458,
-          "impact": 0.294,
+          "impact": 0.3,
           "prs": [
             {
               "number": 153,
