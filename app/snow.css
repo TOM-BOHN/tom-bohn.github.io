@@ -74,6 +74,19 @@
   }
 }
 
+/* LightPresence leave: the drift sinks away with the snowfall fade. */
+@media (prefers-reduced-motion: no-preference) {
+  .party-light-snow[data-leaving] .party-snow-drift {
+    animation: snow-drift-sink 0.55s ease-in forwards;
+  }
+}
+
+@keyframes snow-drift-sink {
+  to {
+    translate: 0 100%;
+  }
+}
+
 @keyframes snow-ledge-gather {
   from {
     scale: 1 0;
@@ -99,6 +112,7 @@
   .party-snow-layer,
   .party-snow-layer i,
   .party-snow-drift,
+  .party-light-snow[data-leaving] .party-snow-drift,
   .snow-ledge {
     animation: none;
   }

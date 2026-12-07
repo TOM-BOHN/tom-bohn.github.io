@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useState } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import type { ComponentType, CSSProperties } from 'react'
 import { INK, INK_STICKER, InkFlat, InkLine, InkShape, PALETTE, ellipsePath, svgUrl } from '@/components/illustration/ink'
 import { useExitPresence } from '@/lib/usePresence'
@@ -11,6 +11,9 @@ import type { PartyLightId } from '@/lib/discoSeasonModel'
 import { flockStyle, type FlyerProps } from './party'
 import { between, pick, type Range } from './random'
 import { useCrowdSize } from './useCrowdSize'
+
+/** Shared CSS exit name (app/party-lights.css); trees retract with it. */
+const LIGHT_FADE_OUT = 'party-light-fade-out'
 
 /** Club-light colors on the ship's rim, chasing around it. */
 const SHIP_LIGHTS = ['#ff4fa3', '#ffd23f', '#3ddcff', '#7cff6b', '#b06bff', '#ff8a3d', '#3ddcff', '#ff4fa3', '#ffd23f']
@@ -242,22 +245,51 @@ const artFor = (on: readonly PartyLightId[], art: Partial<Record<PartyLightId, C
     return Effect ? [<Effect key={id} />] : []
   })
 
+/** Sky lights that have art (stand-only lights like Holiday friends stay out). */
+const SKY_LIGHT_IDS = (Object.keys(EFFECTS) as PartyLightId[]).filter((id) => EFFECTS[id])
+
+/**
+ * Keeps one sky light mounted through its CSS exit (party-light-fade-out),
+ * so turning a Lights tray button off retracts or fades instead of popping.
+ */
+function LightPresence({ id, show, children }: { id: PartyLightId; show: boolean; children: ReactNode }) {
+  const { rendered, leaving, onAnimationEnd } = useExitPresence(show, LIGHT_FADE_OUT)
+  if (!rendered) return null
+  return (
+    <div
+      className={`party-light party-light-${id}`}
+      data-leaving={leaving || undefined}
+      onAnimationEnd={(event) => {
+        // Ignore bubbled ends from child art (tree-retract, snow-drift-sink, …).
+        if (event.target === event.currentTarget) onAnimationEnd(event)
+      }}
+    >
+      {children}
+    </div>
+  )
+}
+
 /**
  * The party lights switched on from the DJ stand. Decorative: behind the
  * page content (a piece that hangs from the header sits above it, in its
- * own layer), no pointer events, hidden from assistive tech. Slow motion
- * only (nothing flashes), and still under reduced motion. Look:
- * app/party-lights.css.
+ * own layer), no pointer events, hidden from assistive tech. Each light
+ * fades or retracts in and out (LightPresence); still under reduced motion.
+ * Look: app/party-lights.css (and app/trees.css, app/snow.css, app/santa.css,
+ * app/winter.css for season-specific enter/exit).
  */
 export function PartyLights({ on }: { on: readonly PartyLightId[] }) {
-  const sky = artFor(on, EFFECTS)
   return (
     <>
-      {sky.length > 0 && (
-        <div className="party-lights" aria-hidden="true">
-          {sky}
-        </div>
-      )}
+      <div className="party-lights" aria-hidden="true">
+        {SKY_LIGHT_IDS.map((id) => {
+          const Effect = EFFECTS[id]
+          return Effect ? (
+            <LightPresence key={id} id={id} show={on.includes(id)}>
+              <Effect />
+            </LightPresence>
+          ) : null
+        })}
+      </div>
       <HeaderLayer on={on} />
     </>
   )

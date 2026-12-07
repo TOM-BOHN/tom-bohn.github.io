@@ -1,10 +1,10 @@
 'use client'
 
-import { useEffect, useId, useState, type AnimationEventHandler, type MouseEvent, type Dispatch, type SetStateAction } from 'react'
+import { useEffect, useId, useState, type AnimationEventHandler, type ComponentType, type MouseEvent, type Dispatch, type SetStateAction } from 'react'
 import { SoundCloudPlayer } from '@/components/music/SoundCloudPlayer'
 import { TrackPicker } from '@/components/music/TrackPicker'
 import { focusRingClass } from '@/components/ui/buttonStyles'
-import { seasonLights } from '@/lib/discoSeasonModel'
+import { seasonLights, type PartyLightId } from '@/lib/discoSeasonModel'
 import { MAX_STARS, isMaxStars } from '@/lib/starfieldModel'
 import { usePlaylist } from '@/lib/usePlaylist'
 import { useExitPresence } from '@/lib/usePresence'
@@ -28,6 +28,29 @@ const PLAY_HINT = {
 const STAND_DANCERS: LightArt = {
   aliens: StandAliens,
   friends: StandFriends,
+}
+
+/** CSS exit for the stand crew sinking back into the stand (app/stand-crew.css). */
+const CREW_SINK = 'crew-sink'
+
+/**
+ * Keeps a stand crew mounted while it sinks away (crew-rise on enter lives on
+ * each dancer; this wrapper only handles the leave).
+ */
+function StandDancers({ show, Dancers }: { show: boolean; Dancers: ComponentType }) {
+  const { rendered, leaving, onAnimationEnd } = useExitPresence(show, CREW_SINK)
+  if (!rendered) return null
+  return (
+    <div
+      className="dj-crew-presence"
+      data-leaving={leaving || undefined}
+      onAnimationEnd={(event) => {
+        if (event.target === event.currentTarget) onAnimationEnd(event)
+      }}
+    >
+      <Dancers />
+    </div>
+  )
 }
 
 /** Every control on the stand shares one ink-style look (.dj-control, app/dj-stand.css). */
@@ -247,9 +270,9 @@ function Deck({
       onAnimationEnd={onAnimationEnd}
     >
       <StandFrame />
-      {party.lights.map((id) => {
+      {(Object.keys(STAND_DANCERS) as PartyLightId[]).map((id) => {
         const Dancers = STAND_DANCERS[id]
-        return Dancers && <Dancers key={id} />
+        return Dancers ? <StandDancers key={id} show={party.lights.includes(id)} Dancers={Dancers} /> : null
       })}
       <Turntable tone="blue" />
 

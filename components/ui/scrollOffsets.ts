@@ -3,19 +3,23 @@
  * its rendered height as --site-header-h; 69px is its one-row height, used
  * before that runs) and of a sticky `JumpBar` under it (which publishes
  * --jump-bar-h the same way; 2.75rem is its one-row height). Anchors land
- * 1.75rem below the bar. Tailwind only sees whole class names, so each is written
- * out in full here, the one place these numbers live. Not a client module,
- * so server pages can import it.
+ * 1.75rem below the bar. Winter Disco's holiday lights hang below the header
+ * and set `--holiday-lights-clearance` (app/winter.css) so the jump bar pins
+ * under the bulbs instead of under them. Tailwind only sees whole class
+ * names, so each is written out in full here, the one place these numbers
+ * live. Not a client module, so server pages can import it.
  */
 
 /** Scroll margin for anchors on a page without a jump bar: the header plus 1rem. */
-export const HEADER_SCROLL_MT = 'scroll-mt-[calc(var(--site-header-h,69px)+1rem)]'
+export const HEADER_SCROLL_MT = 'scroll-mt-[calc(var(--site-header-h,69px)+var(--holiday-lights-clearance,0px)+1rem)]'
 
 /** Scroll margin for sections and anchors on a page with a sticky jump bar. */
-export const JUMP_BAR_SCROLL_MT = 'scroll-mt-[calc(var(--site-header-h,69px)+var(--jump-bar-h,2.75rem)+1.75rem)]'
+export const JUMP_BAR_SCROLL_MT =
+  'scroll-mt-[calc(var(--site-header-h,69px)+var(--holiday-lights-clearance,0px)+var(--jump-bar-h,2.75rem)+1.75rem)]'
 
-/** Where the jump bar sticks: right under the header. */
-export const JUMP_BAR_STICKY_TOP = 'top-[var(--site-header-h,69px)]'
+/** Where the jump bar sticks: under the header, and under hanging holiday lights when they're up. */
+export const JUMP_BAR_STICKY_TOP = 'top-[calc(var(--site-header-h,69px)+var(--holiday-lights-clearance,0px))]'
 
 /** From md up, sticks a side column (About's photo) just under the jump bar. */
-export const MD_STICKY_BELOW_JUMP_BAR = 'md:sticky md:top-[calc(var(--site-header-h,69px)+var(--jump-bar-h,2.75rem)+1.75rem)]'
+export const MD_STICKY_BELOW_JUMP_BAR =
+  'md:sticky md:top-[calc(var(--site-header-h,69px)+var(--holiday-lights-clearance,0px)+var(--jump-bar-h,2.75rem)+1.75rem)]'

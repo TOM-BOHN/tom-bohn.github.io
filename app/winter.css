@@ -28,6 +28,9 @@
   --holiday-twinkle-rest: 0.6;
   /* How far the strip hangs below the header. */
   --holiday-lights-below: calc(var(--holiday-lights-h) - var(--holiday-lights-tuck));
+  /* Sticky jump bars and scroll margins read this (components/ui/scrollOffsets.ts);
+     0 until the lights hang (set below). */
+  --holiday-lights-clearance: 0px;
 }
 
 .holiday-lights {
@@ -42,12 +45,15 @@
 }
 
 /* While the lights hang, the page starts below the bulbs, not under them:
-   its content steps down by the strip's overhang (on top of PageShell's
-   own padding), and anchor jumps and scrollIntoView land below it too
-   (added to each target's own scroll-margin), except on pages with a
-   sticky jump bar, which already covers the strip. */
+   clearance for sticky jump bars and scroll margins (scrollOffsets.ts),
+   content stepped down by the strip's overhang (on top of PageShell's
+   own padding), and scroll-padding for pages without a jump bar. */
+html:has(.holiday-lights:not([data-leaving])) {
+  --holiday-lights-clearance: var(--holiday-lights-below);
+}
+
 html:has(.holiday-lights:not([data-leaving])):not(:has(.jump-bar)) {
-  scroll-padding-top: var(--holiday-lights-below);
+  scroll-padding-top: calc(var(--site-header-h, 69px) + var(--holiday-lights-below));
 }
 
 html:has(.holiday-lights:not([data-leaving])) .page-shell {
@@ -55,10 +61,15 @@ html:has(.holiday-lights:not([data-leaving])) .page-shell {
 }
 
 /* The step snaps in (a page that loads with Disco on doesn't slide under
-   the reader) and slides back up in step with the lights as they rise away. */
+   the reader) and slides back up in step with the lights as they rise away.
+   Sticky jump bars ease their pin with the same timing. */
 @media (prefers-reduced-motion: no-preference) {
   html:has(.holiday-lights[data-leaving]) .page-shell {
     transition: margin-top var(--header-decor-rise-s) ease;
+  }
+
+  .jump-bar {
+    transition: top var(--header-decor-rise-s) ease;
   }
 }
 
@@ -203,11 +214,26 @@ html:has(.holiday-lights:not([data-leaving])) .page-shell {
   }
 }
 
+/* Aurora ribbons ease in a little from above (on top of party-light-fade-in). */
+@media (prefers-reduced-motion: no-preference) {
+  .party-light-aurora:not([data-leaving]) .party-aurora {
+    animation: aurora-settle 1s ease-out both;
+  }
+}
+
+@keyframes aurora-settle {
+  from {
+    translate: 0 -12%;
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .holiday-lights,
   .holiday-lights[data-leaving],
   .holiday-bulb-light,
-  .party-aurora span {
+  .party-aurora span,
+  .party-light-aurora .party-aurora {
     animation: none;
   }
 

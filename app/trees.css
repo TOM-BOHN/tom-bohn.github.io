@@ -38,6 +38,36 @@
   scale: -1 1;
 }
 
+/* Grow up from the ground when Trees turns on; sink back when it turns off
+   (LightPresence keeps the layer mounted through party-light-fade-out). */
+@media (prefers-reduced-motion: no-preference) {
+  .party-light-trees:not([data-leaving]) .party-tree {
+    animation: tree-sprout 0.85s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  }
+
+  .party-light-trees:not([data-leaving]) .party-tree-right {
+    animation-delay: 0.12s;
+  }
+
+  .party-light-trees[data-leaving] .party-tree {
+    animation: tree-retract 0.55s ease-in forwards;
+  }
+}
+
+@keyframes tree-sprout {
+  from {
+    translate: 0 110%;
+    opacity: 0;
+  }
+}
+
+@keyframes tree-retract {
+  to {
+    translate: 0 110%;
+    opacity: 0;
+  }
+}
+
 .party-tree-light {
   filter: drop-shadow(0 0 4px currentColor);
   animation: holiday-twinkle var(--twinkle-s) ease-in-out var(--twinkle-delay) infinite alternate;
@@ -50,7 +80,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .party-tree-light,
-  .party-tree-star {
+  .party-tree-star,
+  .party-light-trees .party-tree {
     animation: none;
   }
 
