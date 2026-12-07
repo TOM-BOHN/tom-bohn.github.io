@@ -2,6 +2,7 @@
 
 import { useCallback } from 'react'
 import { usePathname } from 'next/navigation'
+import { DISCO_SEASON_IDS, discoSeason, type DiscoSeasonId } from '@/lib/discoSeasonModel'
 
 /**
  * Marks text the ball must stay clear of at its widest. Its value is the
@@ -90,6 +91,7 @@ function firstGap(spans: Span[], start: number, size: number) {
  * line, and kept CLEAR_BELOW above what follows), at the first spot right of it where the ball and its string touch
  * no text or controls. If that spot is past the top-right corner (or there's
  * no title), clear the overrides so app/disco.css's corner spot applies.
+ * Seasons with `anchorBesideTitle: false` (Winter) stay in the corner.
  * Writes CSS variables on the stage, so placing never re-renders React.
  */
 function place(stage: HTMLElement) {
@@ -97,6 +99,18 @@ function place(stage: HTMLElement) {
   const size = px(style, '--disco-ball-size')
   const width = stage.clientWidth
   const cornerLeft = width - Math.max(px(style, '--disco-inset'), width / 2 - px(style, '--content-half')) - size
+
+  const seasonId = stage.dataset.season
+  if (
+    seasonId &&
+    (DISCO_SEASON_IDS as readonly string[]).includes(seasonId) &&
+    !discoSeason(seasonId as DiscoSeasonId).anchorBesideTitle
+  ) {
+    stage.style.removeProperty('--disco-left')
+    stage.style.removeProperty('--disco-string')
+    delete stage.dataset.anchored
+    return
+  }
 
   const main = document.querySelector('main')
   const title = main?.querySelector('h1')

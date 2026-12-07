@@ -10,9 +10,9 @@ import { useDiscoPlacement } from './useDiscoPlacement'
  * the moon) with soft beams turning behind it (their colors follow the
  * season, app/disco.css), on a stage marked with its season (data-season, the hook for
  * season CSS in app/disco.css). Drops from under the header when `show` turns on and rises away when it
- * turns off (instantly under reduced motion). Hangs beside the page title,
- * clear of the text around it, when there's room, else in the top-right
- * corner, and scrolls away with the page. Decorative only:
+ * turns off (instantly under reduced motion). Placement follows the season's
+ * `anchorBesideTitle` (beside the title when there's room, else the top-right
+ * corner; Winter stays in the corner), and scrolls away with the page. Decorative only:
  * hidden from assistive tech, no pointer events, below the page content.
  * Look: app/disco.css.
  */
