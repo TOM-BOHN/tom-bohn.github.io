@@ -804,8 +804,8 @@ snow, Santa's sleigh dropping presents, Christmas trees flanking the text).
 - **Launch and after (phase 6):** Release Notes groups PRs #254–#258 as the
   `disco-seasons` initiative, a release of its own with a Winter Disco
   screenshot (`content/releases/releases.yml`; add the launch PR there too).
-  Launch is one PR in `lib/features.ts`: `discoSeason: 'winter'`,
-  `seasonPicker: false`. After the holidays, a PR back to `'space'`.
+  Launch is one line in `lib/features.ts`: `discoSeason: 'winter'`, with
+  `seasonPicker` left on. After the holidays, a PR back to `'space'`.
 - **Decisions (owner, Dec 2026):**
   - **Moon:** a face, and a bit of disco-ball sparkle (for example mirror
     facets or glints catching the light across its surface). No Santa
@@ -813,13 +813,15 @@ snow, Santa's sleigh dropping presents, Christmas trees flanking the text).
   - **Presents** pile up at the bottom of the screen (a capped pile).
   - **Aurora** joins the winter Lights tray (slow ribbons, no flashing).
   - **Stars** keep their rainbow colors in winter.
-  - **Launch:** the picker is off (`seasonPicker: false`). Winter works like
-    Space: turning the stars up unlocks the holiday music and toys.
+  - **Launch:** the picker stays on (`seasonPicker: true`), so visitors can
+    switch between Space and Winter; the deployed season is the default
+    until they pick. Winter works like Space: turning the stars up unlocks
+    the holiday music and toys. (Changed from "picker off" in Dec 2026.)
 - **Build plan:** 1) groundwork with Space unchanged and a Winter stub
   (moon, no lights); 2) moon with a face and sparkle, header lights, winter
   playlist, stand dressing, Aurora light; 3) stand characters; 4) snow,
   Santa and falling presents that pile up; 5) Christmas trees; 6) reviews,
-  release note, launch flip (`discoSeason: 'winter'`, picker off).
+  release note, launch flip (`discoSeason: 'winter'`, picker kept).
 
 ## 7. Accessibility and safety
 
