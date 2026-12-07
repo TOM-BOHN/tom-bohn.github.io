@@ -24,9 +24,9 @@ export const FEATURES = {
    */
   discoSeason: 'space' as DiscoSeasonId,
   /**
-   * A Space / Winter picker in the star popover, for trying every season on
-   * the live site. The choice is saved in the visitor's browser. Off: the
-   * picker is gone and everyone gets discoSeason.
+   * A Space / Winter picker in the star popover, so visitors can pick a
+   * season; it stays on at launch (owner's call). The choice is saved in the
+   * visitor's browser. Off: the picker is gone and everyone gets discoSeason.
    */
   seasonPicker: true,
 } as const
