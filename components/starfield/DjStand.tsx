@@ -134,8 +134,9 @@ function StandFrame() {
 
 /** Winter stand snow paint (matches chimney caps / friends). */
 const STAND_SNOW = PALETTE.white
-/** Leave the rounded ends to the corner drapes. */
-const CAP_INSET = 34
+/** Pack runs nearly rim-to-rim under the corner drapes (was 34 — too narrow
+ *  once the base got taller, leaving a short white block in the middle). */
+const CAP_INSET = 8
 
 /**
  * One corner of Winter's stand snow: piles over the rounded rim, wraps the
