@@ -90,13 +90,23 @@ function firstGap(spans: Span[], start: number, size: number) {
  * line, and kept CLEAR_BELOW above what follows), at the first spot right of it where the ball and its string touch
  * no text or controls. If that spot is past the top-right corner (or there's
  * no title), clear the overrides so app/disco.css's corner spot applies.
- * Writes CSS variables on the stage, so placing never re-renders React.
+ * Winter keeps the corner: a moon belongs in the sky to the right, not beside
+ * the title (Space still anchors). Writes CSS variables on the stage, so
+ * placing never re-renders React.
  */
 function place(stage: HTMLElement) {
   const style = getComputedStyle(stage)
   const size = px(style, '--disco-ball-size')
   const width = stage.clientWidth
   const cornerLeft = width - Math.max(px(style, '--disco-inset'), width / 2 - px(style, '--content-half')) - size
+
+  // Winter: stay in the top-right corner (same resting place phones use).
+  if (stage.dataset.season === 'winter') {
+    stage.style.removeProperty('--disco-left')
+    stage.style.removeProperty('--disco-string')
+    delete stage.dataset.anchored
+    return
+  }
 
   const main = document.querySelector('main')
   const title = main?.querySelector('h1')

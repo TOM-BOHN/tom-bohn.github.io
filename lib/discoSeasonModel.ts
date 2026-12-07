@@ -41,7 +41,7 @@ export const DISCO_SEASONS = [
   {
     id: 'winter',
     label: 'Winter',
-    emoji: '🌕',
+    emoji: '❄️',
     playlist: 'winter',
     arrival: 'a big moon comes out',
     music: 'holiday music',

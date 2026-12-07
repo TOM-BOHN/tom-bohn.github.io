@@ -42,3 +42,6 @@ next-env.d.ts
 # local Claude Code launch config and session worktrees
 /.claude/launch.json
 /.claude/worktrees/
+
+# Local review artifacts
+tmp/
