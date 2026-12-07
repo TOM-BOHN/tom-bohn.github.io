@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { useCallback, useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { headerIconButtonClass } from './buttonStyles'
 import { useDismiss } from '@/lib/useDismiss'
@@ -29,8 +29,7 @@ interface HeaderPopoverProps {
  * Header icon button that opens a small tray under it. Closes on an outside
  * tap, when focus moves out, or on Escape (returning focus to the trigger).
  * Used by the theme menu and the star settings. The tray portals to `body`
- * above the holiday lights / snow ledge (app/party-lights.css
- * --header-popover-z).
+ * above holiday lights (app/party-lights.css `--header-popover-z`).
  */
 export function HeaderPopover({
   icon,
@@ -53,7 +52,10 @@ export function HeaderPopover({
 
   /** Focus the trigger (found by id, so render never reads a ref). */
   const focusTrigger = useCallback(() => document.getElementById(triggerId)?.focus(), [triggerId])
-  const hide = useCallback(() => setOpen(false), [])
+  const hide = useCallback(() => {
+    setOpen(false)
+    setPlace(null)
+  }, [])
   /** Close and hand focus back to the trigger: what the tray's own controls call. */
   const close = useCallback(() => {
     hide()
@@ -62,31 +64,26 @@ export function HeaderPopover({
 
   useDismiss(open, [containerRef, popupRef], hide, focusTrigger)
 
-  const syncPlace = useCallback(() => {
+  const placeFromTrigger = useCallback(() => {
     const trigger = document.getElementById(triggerId)
-    if (!trigger) return
+    if (!trigger) return null
     const box = trigger.getBoundingClientRect()
-    setPlace({ top: box.bottom + 8, right: window.innerWidth - box.right })
+    return { top: box.bottom + 8, right: window.innerWidth - box.right }
   }, [triggerId])
-
-  useLayoutEffect(() => {
-    if (!open) {
-      setPlace(null)
-      return
-    }
-    syncPlace()
-  }, [open, syncPlace])
 
   useEffect(() => {
     if (!open) return
-    const onScrollOrResize = () => syncPlace()
+    const onScrollOrResize = () => {
+      const next = placeFromTrigger()
+      if (next) setPlace(next)
+    }
     window.addEventListener('resize', onScrollOrResize)
     window.addEventListener('scroll', onScrollOrResize, true)
     return () => {
       window.removeEventListener('resize', onScrollOrResize)
       window.removeEventListener('scroll', onScrollOrResize, true)
     }
-  }, [open, syncPlace])
+  }, [open, placeFromTrigger])
 
   return (
     <div className="relative" ref={containerRef}>
@@ -94,7 +91,15 @@ export function HeaderPopover({
         {...triggerProps}
         id={triggerId}
         type="button"
-        onClick={() => setOpen((isOpen) => !isOpen)}
+        onClick={() => {
+          if (open) {
+            hide()
+            return
+          }
+          const next = placeFromTrigger()
+          if (next) setPlace(next)
+          setOpen(true)
+        }}
         aria-haspopup={popupRole === 'dialog' ? 'dialog' : undefined}
         aria-expanded={open}
         aria-controls={open ? popupId : undefined}
@@ -114,8 +119,8 @@ export function HeaderPopover({
             role={popupRole}
             aria-label={popupLabel}
             data-header-popover=""
-            className={`fixed z-[60] overflow-hidden rounded-sm border border-border bg-bg-primary shadow-lg ${popupClassName}`}
-            style={{ top: place.top, right: place.right }}
+            className={`fixed overflow-hidden rounded-sm border border-border bg-bg-primary shadow-lg ${popupClassName}`}
+            style={{ top: place.top, right: place.right, zIndex: 'var(--header-popover-z)' }}
           >
             {children(close)}
           </div>,

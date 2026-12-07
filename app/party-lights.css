@@ -45,20 +45,6 @@
   --header-popover-z: 60;
 }
 
-/* Unused while header snow is suppressed; keep the hook for a future ledge. */
-.party-lights-header {
-  position: fixed;
-  top: var(--site-header-h, 69px);
-  left: 0;
-  right: 0;
-  height: var(--header-decor-h);
-  z-index: var(--header-decor-z);
-  pointer-events: none;
-}
-
-/* Snow ledge leave is snow-ledge-melt in app/snow.css (melt in place).
-   Holiday lights still use header-decor-rise on .holiday-lights. */
-
 /* A light that needs the whole layer as its box (the saucer and the space
    alien size themselves instead): one shared rule. */
 .party-sky {
@@ -343,19 +329,8 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .party-lights-header[data-leaving] {
-    animation: none;
-  }
-
-  .snow-ledge {
-    animation: none;
-  }
-}
-
 @media print {
-  .party-lights,
-  .party-lights-header {
+  .party-lights {
     display: none;
   }
 }

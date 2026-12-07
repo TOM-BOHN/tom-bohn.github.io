@@ -6,15 +6,16 @@
   smoke (WinterFriends.tsx). Winter's other party lights have their own
   files: app/snow.css (Snow and the snow that settles), app/santa.css
   (Santa and his presents) and app/trees.css (the Trees). The snowbank look
-  (below) is shared by the ground drift and the header ledge. The moon is
-  in app/disco.css with the stage it shares with the mirror ball.
+  (below) is shared by the ground drift. The moon is in app/disco.css with
+  the stage it shares with the mirror ball.
 
   Layering: party lights (z 3) < content (z 10) < frost bridge (38) <
   holiday lights (--holiday-lights-z, 39) < sticky jump bars (z 40) <
   stand (z 40s) < header (z 50) < header popovers (--header-popover-z).
-  Lights hang under On this page (not over its label). No header snow
-  ledge. Decor is pointer-events: none. Safety: nothing flashes; every glow
-  swells and fades over seconds (WCAG 2.3.1). All still under reduced motion.
+  Lights hang under On this page (not over its label). Header frost on the
+  wire is suppressed. Decor is pointer-events: none. Safety: nothing flashes;
+  every glow swells and fades over seconds (WCAG 2.3.1). All still under
+  reduced motion.
 */
 
 /* Holiday lights: a strip hung just under the header's bottom edge,
@@ -42,7 +43,7 @@
   right: 0;
   /* Under the jump bar (z 40) so On this page stays readable over the wire. */
   z-index: var(--holiday-lights-z);
-  /* Clip the long swag sideways; let bulb bloom reach up to the snow ledge. */
+  /* Clip the long swag sideways; let bulb bloom reach up toward the header. */
   overflow-x: clip;
   overflow-y: visible;
   pointer-events: none;
@@ -201,15 +202,12 @@ html:has(.holiday-lights:not([data-leaving])):has(.jump-bar[data-stuck]) body::b
   }
 }
 
-/* Snow banks: irregular paper-white mounds with ink outline (no icicles on
-   the ground drift — that matches the stand's textured piles). One wide tile
-   (~220px) repeats. Ledge = thin wire frost under the header (sparse drips
-   only there, so bulbs stay clear). Outlined with --snowbank-edge. */
+/* Snow banks: irregular paper-white mounds with ink outline (no icicles —
+   matches the stand's textured piles). One wide tile (~220px) repeats.
+   Outlined with --snowbank-edge. */
 :root {
   --snowbank-tile: 220px;
   --snowbank-row: 32px;
-  /* Header ledge: thin continuous pack on the wire (lights sit on it). */
-  --snowbank-ledge-row: 20px;
   --snowbank-pack: 12px;
   --snow-paper: var(--ink-paper);
   /*
@@ -244,31 +242,6 @@ html:has(.holiday-lights:not([data-leaving])):has(.jump-bar[data-stuck]) body::b
     radial-gradient(ellipse 5px 5px at 64% 60%, var(--snow-paper) 70%, transparent 71%),
     radial-gradient(ellipse 4px 3px at 78% 58%, var(--snow-paper) 70%, transparent 71%),
     radial-gradient(ellipse 5px 4px at 92% 63%, var(--snow-paper) 70%, transparent 71%);
-  /*
-    Header ledge only: a thin pack on the cord + shallow lip scallops +
-    sparse pointed drips. No fat hanging mounds (those buried the bulbs).
-  */
-  --snowbank-ledge:
-    linear-gradient(var(--snow-paper), var(--snow-paper)) 0 0 / 100% 8px no-repeat,
-    radial-gradient(ellipse 7px 4px at 7% 8px, var(--snow-paper) 72%, transparent 73%),
-    radial-gradient(ellipse 4px 3px at 16% 9px, var(--snow-paper) 72%, transparent 73%),
-    radial-gradient(ellipse 6px 3.5px at 27% 8px, var(--snow-paper) 72%, transparent 73%),
-    radial-gradient(ellipse 3.5px 3px at 38% 9px, var(--snow-paper) 72%, transparent 73%),
-    radial-gradient(ellipse 8px 4px at 50% 7px, var(--snow-paper) 72%, transparent 73%),
-    radial-gradient(ellipse 5px 3px at 61% 9px, var(--snow-paper) 72%, transparent 73%),
-    radial-gradient(ellipse 6.5px 3.5px at 73% 8px, var(--snow-paper) 72%, transparent 73%),
-    radial-gradient(ellipse 4px 3px at 84% 9px, var(--snow-paper) 72%, transparent 73%),
-    radial-gradient(ellipse 5.5px 3.5px at 94% 8px, var(--snow-paper) 72%, transparent 73%),
-    linear-gradient(to bottom, var(--snow-paper) 0 42%, transparent 100%) 11px 7px / 2px 14px no-repeat,
-    linear-gradient(to bottom, var(--snow-paper) 0 35%, transparent 100%) 29px 6px / 1.5px 10px no-repeat,
-    linear-gradient(to bottom, var(--snow-paper) 0 48%, transparent 100%) 47px 7px / 2px 17px no-repeat,
-    linear-gradient(to bottom, var(--snow-paper) 0 30%, transparent 100%) 68px 6px / 1.4px 9px no-repeat,
-    linear-gradient(to bottom, var(--snow-paper) 0 45%, transparent 100%) 91px 7px / 1.8px 15px no-repeat,
-    linear-gradient(to bottom, var(--snow-paper) 0 38%, transparent 100%) 118px 6px / 1.5px 12px no-repeat,
-    linear-gradient(to bottom, var(--snow-paper) 0 50%, transparent 100%) 142px 7px / 2.1px 18px no-repeat,
-    linear-gradient(to bottom, var(--snow-paper) 0 33%, transparent 100%) 169px 6px / 1.4px 11px no-repeat,
-    linear-gradient(to bottom, var(--snow-paper) 0 44%, transparent 100%) 193px 7px / 1.7px 13px no-repeat;
-  --snowbank-hanging: var(--snowbank-ledge);
   --snowbank: var(--snowbank-cap);
   --snowbank-edge: drop-shadow(0 -1.2px 0 var(--ink)) drop-shadow(0 1.2px 0 var(--ink));
 }
@@ -290,7 +263,7 @@ html:has(.holiday-lights:not([data-leaving])):has(.jump-bar[data-stuck]) body::b
    Fold / Party’s over buttons room under the lip (app/dj-stand.css slim pad
    is only 8px without this). */
 .dj-stand[data-season='winter'][data-slim] {
-  padding-top: 28px;
+  padding-top: 36px;
 }
 
 /* Right corner: flip from the stand's right rim so one path dresses both ends. */
