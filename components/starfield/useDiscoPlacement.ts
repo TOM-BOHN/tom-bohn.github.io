@@ -160,6 +160,9 @@ export function useDiscoPlacement() {
       const observer = new ResizeObserver(update)
       const main = document.querySelector('main')
       if (main) observer.observe(main)
+      // The centerpiece's own size (a season switch swaps the ball for the moon).
+      const art = stage.querySelector('.disco-ball-art')
+      if (art) observer.observe(art)
       window.addEventListener('resize', update)
       // Entrance animations (fade-in-up) move content without resizing it.
       main?.addEventListener('animationend', update)

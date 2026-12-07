@@ -13,13 +13,13 @@
 
 /* Stage: a strip across the top of the page, just under the header. It
    scrolls with the page (absolute, not fixed), so the ball never sits behind
-   body text, and it clips the beams so they can't widen the page. */
+   body text, and it clips the beams so they can't widen the page. Disco's
+   art lines up with the text column through --content-half (app/globals.css). */
 .disco {
   --disco-ball-size: 56px;
   --disco-string: 32px;
   --disco-beams: 360px;
   --disco-inset: 32px; /* px: read by useDiscoPlacement */
-  --content-half: 568px; /* half the .container column (1200px less 2rem padding each side); px: read by useDiscoPlacement */
   position: absolute;
   top: var(--site-header-h, 69px);
   left: 0;
@@ -119,6 +119,62 @@ html[data-text-hidden] .disco {
     disco-beams-turn 30s linear infinite;
 }
 
+/* Winter: the moon takes the ball's place (components/starfield/Moon.tsx):
+   its mirror side throws soft silver-and-ice beams, and two sparkles on it
+   swell and fade slowly. Bigger than the ball (a
+   moon should feel big) and with no visible string, just a gap under the
+   header that clears the holiday lights (app/winter.css). */
+.disco[data-season='winter'] {
+  --disco-ball-size: 96px;
+  --disco-string: 30px;
+}
+
+/* No sway either: with nothing to hang from, a swinging moon reads as a wobble. */
+.disco[data-season='winter'] .disco-ball {
+  animation: disco-drop 1.2s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+
+.disco[data-season='winter'] .disco-ball-string {
+  background: none;
+}
+
+.disco[data-season='winter'] .disco-ball-beams {
+  background: repeating-conic-gradient(
+    transparent 0deg,
+    hsl(200 100% 85% / 0.2) 1.5deg,
+    transparent 3deg 30deg,
+    hsl(0 0% 100% / 0.18) 31.5deg,
+    transparent 33deg 60deg,
+    hsl(265 100% 85% / 0.16) 61.5deg,
+    transparent 63deg 90deg
+  );
+}
+
+.disco-moon-art {
+  filter: drop-shadow(0 0 24px hsl(48 100% 85% / 0.45));
+}
+
+/* A slow swell, never a blink: well under one brightness change a second. */
+.disco-moon-glint {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: disco-glint 2.6s ease-in-out infinite alternate;
+}
+
+@keyframes disco-glint {
+  from {
+    scale: 0.5;
+    opacity: 0.4;
+  }
+}
+
+@media (max-width: 639px) {
+  .disco[data-season='winter'] {
+    --disco-ball-size: 44px;
+    --disco-string: 28px;
+  }
+}
+
 /* Leaving: the ball rises back under the header; its animationend unmounts it. */
 .disco-ball[data-leaving] {
   animation: disco-rise 0.8s ease-in forwards;
@@ -169,7 +225,8 @@ html[data-text-hidden] .disco {
   .disco-ball,
   .disco-ball[data-leaving],
   .disco-ball-facets,
-  .disco-ball-beams {
+  .disco-ball-beams,
+  .disco-moon-glint {
     animation: none;
   }
 }

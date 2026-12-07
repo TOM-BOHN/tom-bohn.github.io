@@ -25,6 +25,43 @@
   --tilt: atan2(100vw, 100vh);
 }
 
+/* A party light's piece that hangs from the header (PartyLights.tsx
+   HEADER_EFFECTS: Winter's snow ledge): above the page, with the season's
+   header decor (--header-decor-z, under sticky jump bars, the stand and the
+   header with its popovers), so it never covers a control. */
+:root {
+  --header-decor-z: 39;
+  /* Room under the header for a hanging piece: how far the layer rises to
+     put it back out of sight. */
+  --header-decor-h: 40px;
+  /* Going back up (header-decor-rise, below). */
+  --header-decor-rise-s: 0.6s;
+  --header-decor-rise: header-decor-rise var(--header-decor-rise-s) ease-in forwards;
+}
+
+.party-lights-header {
+  position: fixed;
+  top: var(--site-header-h, 69px);
+  left: 0;
+  right: 0;
+  height: var(--header-decor-h);
+  z-index: var(--header-decor-z);
+  pointer-events: none;
+}
+
+/* Kept up while its pieces rise back under the header (HeaderLayer,
+   PartyLights.tsx). */
+.party-lights-header[data-leaving] {
+  animation: var(--header-decor-rise);
+}
+
+/* A light that needs the whole layer as its box (the saucer and the space
+   alien size themselves instead): one shared rule. */
+.party-sky {
+  position: absolute;
+  inset: 0;
+}
+
 /* Spaceship: drifts on a long loop around the sky, bobbing as it goes. */
 /* Saucers in a flock (--flock-i of --flock-n, PartyLights.tsx) share the
    loop, spread evenly around it. */
@@ -63,8 +100,6 @@
 
 /* Lasers: two fans of thin beams from the bottom corners. */
 .party-lasers {
-  position: absolute;
-  inset: 0;
   mix-blend-mode: screen;
 }
 
@@ -110,8 +145,6 @@
 
 /* Spotlights: soft cones from the top, sweeping across each other. */
 .party-spots {
-  position: absolute;
-  inset: 0;
   mix-blend-mode: screen;
 }
 
@@ -155,8 +188,6 @@
    fade out (over seconds, never a flash); each moves to a new random spot
    while dark (PartyLights.tsx). */
 .party-floor {
-  position: absolute;
-  inset: 0;
   mix-blend-mode: screen;
 }
 
@@ -271,8 +302,24 @@
   }
 }
 
+/* Going back up under the header (when Disco ends, or its light goes off):
+   the season's header decor and the pieces in this layer, which stays up
+   until they're gone (useExitPresence in HolidayLights.tsx, PartyLights.tsx). */
+@keyframes header-decor-rise {
+  to {
+    translate: 0 -100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .party-lights-header[data-leaving] {
+    animation: none;
+  }
+}
+
 @media print {
-  .party-lights {
+  .party-lights,
+  .party-lights-header {
     display: none;
   }
 }

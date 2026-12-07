@@ -1,0 +1,81 @@
+import type { PlaylistId } from '@/lib/playlists'
+
+/**
+ * Disco seasons: one row per look Disco mode can take. The row says what's
+ * the same kind of thing in every season (its playlist, its Lights tray, the
+ * words in the star popover); the art for each lives in
+ * components/starfield/seasons.tsx. `space` is the original look. The
+ * deployed season is FEATURES.discoSeason (lib/features.ts). Client-safe (no
+ * React, no DOM). Spec: docs/specs/star-controls.md (section 6e).
+ */
+
+/**
+ * A row of a season's Lights tray. `wideOnly`: the light only shows where
+ * there's room beside the text column, so on narrower screens its button and
+ * its art (both `data-wide-only`) hide (app/dj-stand.css).
+ */
+interface LightRow {
+  id: string
+  label: string
+  wideOnly?: boolean
+}
+
+export const DISCO_SEASONS = [
+  {
+    id: 'space',
+    label: 'Space',
+    emoji: '🪩',
+    playlist: 'disco',
+    /** What arrives with Disco, for the popover's note: "…the stars throw a party: <arrival>, and a DJ stand starts playing <music>." */
+    arrival: 'a mirror ball drops in',
+    music: 'music',
+    /** The party lights on the DJ stand's Lights tray, in order, after Max stars and Hide text. */
+    lights: [
+      { id: 'spots', label: 'Spotlights' },
+      { id: 'lasers', label: 'Lasers' },
+      { id: 'floor', label: 'Dance floor' },
+      { id: 'ship', label: 'Spaceship' },
+      { id: 'aliens', label: 'Aliens' },
+    ],
+  },
+  {
+    id: 'winter',
+    label: 'Winter',
+    emoji: '🌕',
+    playlist: 'winter',
+    arrival: 'a big moon comes out',
+    music: 'holiday music',
+    lights: [
+      { id: 'aurora', label: 'Aurora' },
+      { id: 'snow', label: 'Snow' },
+      { id: 'santa', label: 'Santa' },
+      { id: 'trees', label: 'Trees', wideOnly: true },
+      { id: 'friends', label: 'Holiday friends' },
+    ],
+  },
+] as const satisfies readonly {
+  id: string
+  label: string
+  emoji: string
+  playlist: PlaylistId
+  arrival: string
+  music: string
+  lights: readonly LightRow[]
+}[]
+
+export type DiscoSeason = (typeof DISCO_SEASONS)[number]
+export type DiscoSeasonId = DiscoSeason['id']
+
+/** Every party light across the seasons. Ids are unique site-wide, so one effect map serves them all. */
+export type PartyLightId = DiscoSeason['lights'][number]['id']
+
+/** A season's Lights tray row, with its id narrowed to the known lights. */
+export type PartyLight = LightRow & { id: PartyLightId }
+
+/** A season's Lights tray rows, widened from the const table so optional fields (`wideOnly`) can be read. */
+export const seasonLights = (season: DiscoSeason): readonly PartyLight[] => season.lights
+
+export const DISCO_SEASON_IDS: readonly DiscoSeasonId[] = DISCO_SEASONS.map((s) => s.id)
+
+/** A season's row. */
+export const discoSeason = (id: DiscoSeasonId): DiscoSeason => DISCO_SEASONS.find((s) => s.id === id)!

@@ -11,7 +11,7 @@ export interface MusicTrack {
   link: string
 }
 
-/** Playlist ids in data/music.json: `vibe` (Xanga Vibe Tunes), `disco` (DJ stand). */
+/** Playlist ids in data/music.json: `vibe` (Xanga Vibe Tunes), `disco` and `winter` (the DJ stand, by Disco season). */
 export type PlaylistId = keyof typeof musicData.playlists
 
 /** A playlist's tracks (client-safe: the JSON is bundled, no file reads). */

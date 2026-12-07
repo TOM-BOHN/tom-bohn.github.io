@@ -4,13 +4,15 @@ import { useEffect, useId, useState, type AnimationEventHandler, type MouseEvent
 import { SoundCloudPlayer } from '@/components/music/SoundCloudPlayer'
 import { TrackPicker } from '@/components/music/TrackPicker'
 import { focusRingClass } from '@/components/ui/buttonStyles'
+import { seasonLights } from '@/lib/discoSeasonModel'
 import { MAX_STARS, isMaxStars } from '@/lib/starfieldModel'
 import { usePlaylist } from '@/lib/usePlaylist'
 import { useExitPresence } from '@/lib/usePresence'
 import { usePublishedHeight } from '@/lib/usePublishedHeight'
-import { PARTY_LIGHTS, toggleLight, type PartyState } from './party'
+import { toggleLight, type LightArt, type PartyState } from './party'
 import { StandAliens } from './Aliens'
-import { INK, INK_IDS, INK_STICKER, INK_WOBBLE, InkShape, InkStroke, PALETTE, ellipsePath, svgUrl, type Paint } from '@/components/illustration/ink'
+import { StandFriends } from './WinterFriends'
+import { INK, INK_IDS, INK_STICKER, INK_WOBBLE, InkFlat, InkShape, InkStillShade, InkStroke, PALETTE, ellipsePath, svgUrl, type Paint } from '@/components/illustration/ink'
 import { ResetStarsButton } from './ResetStarsButton'
 import { useStarControls } from './useStarControls'
 
@@ -21,6 +23,12 @@ const PLAY_HINT = {
   open: '▶ Drop the beat: press play on the player',
   slim: '▶ Unfold the stand and press play',
 } as const
+
+/** Party lights that also put dancers on the stand's top edge. */
+const STAND_DANCERS: LightArt = {
+  aliens: StandAliens,
+  friends: StandFriends,
+}
 
 /** Every control on the stand shares one ink-style look (.dj-control, app/dj-stand.css). */
 const CONTROL_CLASS = 'dj-control text-xs'
@@ -71,7 +79,7 @@ function Turntable({ tone }: { tone: keyof typeof LABEL_COLORS }) {
         {TRACK_GAPS.map((r) => (
           <circle key={r} cx="70" cy="75" r={r} fill="none" stroke={INK.color} strokeWidth={INK.detail} />
         ))}
-        <circle cx="70" cy="75" r="19" fill={label.base} stroke={INK.color} strokeWidth={INK.detail} />
+        <InkFlat d={ellipsePath(70, 75, 19, 19)} paint={label} />
         <text fontSize="4.6" fontWeight="700" letterSpacing="0.6" fill={INK.color} fillOpacity="0.85">
           <textPath href={`#${arc}`}>THOMASLBOHN.COM · DISCO MIX ·</textPath>
         </text>
@@ -83,8 +91,7 @@ function Turntable({ tone }: { tone: keyof typeof LABEL_COLORS }) {
 
       {/* Still texture over the spinning parts, lit from the upper left like
           every ink drawing: a hatched shadow crescent and a pale grain. */}
-      <path d={PLATTER_SHADOW} fillRule="evenodd" fill={INK.color} fillOpacity="0.3" />
-      <path d={PLATTER_SHADOW} fillRule="evenodd" fill={svgUrl(INK_IDS.hatch)} />
+      <InkStillShade d={PLATTER_SHADOW} color={INK.color} opacity={0.3} />
       <circle cx="70" cy="75" r="64" fill={svgUrl(INK_IDS.paperLight)} opacity="0.6" />
 
       {/* Fixed glint: stays still while the record turns under it. */}
@@ -128,17 +135,20 @@ interface LightButtonProps {
   pressed?: boolean
   /** An action that's done: LED lit, button disabled. */
   lit?: boolean
+  /** Only on screens with room beside the text column (PartyLight.wideOnly). */
+  wideOnly?: boolean
   onClick?: () => void
 }
 
 /** One LED button in the Lights tray: a toggle (`pressed`) or an action (`lit` once done). */
-function LightButton({ label, pressed, lit, onClick }: LightButtonProps) {
+function LightButton({ label, pressed, lit, wideOnly, onClick }: LightButtonProps) {
   return (
     <button
       type="button"
       aria-pressed={pressed}
       aria-disabled={lit || undefined}
       data-on={lit || undefined}
+      data-wide-only={wideOnly || undefined}
       onClick={onClick}
       className={`dj-control dj-light-button ${focusRingClass}`}
     >
@@ -168,18 +178,20 @@ interface DjStandProps {
 
 /**
  * Disco mode's DJ stand (spec section 6b): slides up from the bottom while
- * Disco is on, with the Disco playlist (it tries to start playing; if the
+ * Disco is on, with the season's playlist (it tries to start playing; if the
  * browser blocks that, a hint points at the player's play button), the
  * Lights tray (party lights, Max stars, and Hide text, which leaves only the
  * sky) and "Party's over" in the bottom-right corner. "Fold" slims it
- * to one bar (what's playing, the dancing aliens if on, Party's over), mostly
+ * to one bar (what's playing, the season's dancers if on, Party's over), mostly
  * for phones. Leaving Disco unmounts the deck, which stops the music.
  * Look: app/dj-stand.css.
  */
 export function DjStand({ show, ...deck }: DjStandProps) {
   const { rendered, leaving, onAnimationEnd } = useExitPresence(show, 'dj-drop')
+  const { season } = useStarControls()
   if (!rendered) return null
-  return <Deck {...deck} leaving={leaving} onAnimationEnd={onAnimationEnd} />
+  // Keyed by season: a new season's stand starts fresh, on its own playlist.
+  return <Deck key={season.id} {...deck} leaving={leaving} onAnimationEnd={onAnimationEnd} />
 }
 
 /** The stand itself, mounted for one Disco session (so each party starts on a fresh random track). Publishes its height as --dj-stand-h. */
@@ -190,8 +202,8 @@ function Deck({
   onAnimationEnd,
 }: Omit<DjStandProps, 'show'> & { leaving: boolean; onAnimationEnd: AnimationEventHandler }) {
   const standRef = usePublishedHeight<HTMLElement>('--dj-stand-h', { removeOnUnmount: true })
-  const { tracks, index, track, select, shuffle } = usePlaylist('disco')
-  const { settings, setAll } = useStarControls()
+  const { settings, setAll, season } = useStarControls()
+  const { tracks, index, track, select, shuffle } = usePlaylist(season.playlist)
   const maxed = isMaxStars(settings)
   const [playing, setPlaying] = useState(false)
   const [stalled, setStalled] = useState(false)
@@ -227,6 +239,7 @@ function Deck({
       ref={standRef}
       className="dj-stand"
       aria-label="DJ stand"
+      data-season={season.id}
       data-leaving={leaving || undefined}
       data-playing={playing || undefined}
       data-slim={slim || undefined}
@@ -234,7 +247,10 @@ function Deck({
       onAnimationEnd={onAnimationEnd}
     >
       <StandFrame />
-      {party.lights.includes('aliens') && <StandAliens />}
+      {party.lights.map((id) => {
+        const Dancers = STAND_DANCERS[id]
+        return Dancers && <Dancers key={id} />
+      })}
       <Turntable tone="blue" />
 
       <div className="dj-mixer">
@@ -295,10 +311,11 @@ function Deck({
               pressed={party.hideText}
               onClick={() => onPartyChange((p) => ({ ...p, hideText: !p.hideText }))}
             />
-            {PARTY_LIGHTS.map((light) => (
+            {seasonLights(season).map((light) => (
               <LightButton
                 key={light.id}
                 label={light.label}
+                wideOnly={light.wideOnly}
                 pressed={party.lights.includes(light.id)}
                 onClick={() => onPartyChange((p) => toggleLight(p, light.id))}
               />

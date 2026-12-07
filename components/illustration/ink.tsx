@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from 'react'
+import { useId, type ReactNode, type SVGProps } from 'react'
 
 /*
  * The site's hand-drawn illustration style ("ink"), shared by every inline
@@ -27,6 +27,8 @@ export const INK = {
   medium: 1.7,
   /** Fine inner lines: eye rims, fingers. */
   detail: 1.3,
+  /** Pure white highlights: glints, sparkles, a bulb's hot core. */
+  glint: '#ffffff',
 } as const
 
 /** A cel-shaded color: the flat base and its one shadow tone. */
@@ -47,6 +49,11 @@ export const PALETTE = {
   steel: { base: '#c6cfdb', shade: '#7f8b9d' },
   bone: { base: '#f4ecdc', shade: '#cdbf9f' },
   white: { base: '#fffdf7', shade: '#ddd6c6' },
+  red: { base: '#ef4a43', shade: '#a8261f' },
+  green: { base: '#3fb760', shade: '#22793a' },
+  gold: { base: '#ffd23f', shade: '#c99a12' },
+  wood: { base: '#a8703f', shade: '#6f4422' },
+  coal: { base: '#433d52', shade: '#24202e' },
 } as const satisfies Record<string, Paint>
 
 /** The shared filter and pattern ids (in <InkDefs />), for drawings that fill with the hatch or grain directly. */
@@ -168,6 +175,21 @@ export function InkShape({
   )
 }
 
+/**
+ * A still shadow crescent laid over a moving or unfiltered surface (the
+ * mirror ball's facets, a spinning platter, the moon): the shade at partial
+ * opacity, then the same path cross-hatched. `d` is two offset shapes,
+ * filled even-odd.
+ */
+export function InkStillShade({ d, color, opacity }: { d: string; color: string; opacity: number }) {
+  return (
+    <>
+      <path d={d} fillRule="evenodd" fill={color} fillOpacity={opacity} />
+      <path d={d} fillRule="evenodd" fill={url(IDS.hatch)} />
+    </>
+  )
+}
+
 /** A colored stroke (an arm, a stalk) with an ink edge on both sides. */
 export function InkStroke({ d, color, width }: { d: string; color: string; width: number }) {
   return (
@@ -176,6 +198,15 @@ export function InkStroke({ d, color, width }: { d: string; color: string; width
       <path d={d} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" />
     </>
   )
+}
+
+/**
+ * A part too small to show hatching (a bell, a button nose, a bulb): a flat
+ * fill with a thin ink rim. Only the paint's base is used, so a lone color
+ * can pass as `{ base }`; other path props (a class, a style) pass through.
+ */
+export function InkFlat({ d, paint, ...rest }: { d: string; paint: Pick<Paint, 'base'> } & Omit<SVGProps<SVGPathElement>, 'd' | 'fill'>) {
+  return <path d={d} fill={paint.base} stroke={INK.color} strokeWidth={INK.detail} strokeLinejoin="round" {...rest} />
 }
 
 /** A plain ink line (a mouth, a lid, a knuckle). */

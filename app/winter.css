@@ -1,0 +1,223 @@
+/*
+  Disco's Winter season (docs/specs/star-controls.md, section 6e): the
+  holiday lights on the header (components/starfield/HolidayLights.tsx),
+  the Aurora party light (PartyLights.tsx), the DJ stand's snow cap and the
+  Holiday friends' chimney smoke (WinterFriends.tsx). Winter's other party
+  lights have their own files: app/snow.css (Snow and the snow that
+  settles), app/santa.css (Santa and his presents) and app/trees.css (the
+  Trees). The snowbank look (below) is the season's: the stand's cap, the
+  drift and the ledge share it. The moon is in app/disco.css with the stage
+  it shares with the mirror ball.
+
+  Layering: party lights (z 3) < content (z 10) < holiday lights and the
+  snow ledge (--header-decor-z, 39) < sticky jump bars (z 40) < Back to top
+  and the stand (z 40s) < header and its popovers (z 50): the string never
+  covers a control. Safety: nothing flashes; every glow swells and fades
+  over seconds (WCAG 2.3.1). All still under reduced motion.
+*/
+
+/* Holiday lights: a strip hung just under the header's bottom edge,
+   dropping out from behind it. Wider than any screen; the strip clips it. */
+:root {
+  /* The lights' strip: its height (HolidayLights.tsx HEIGHT) and how far it
+     tucks up under the header. */
+  --holiday-lights-h: 36px;
+  --holiday-lights-tuck: 6px;
+  /* A twinkling bulb's brightness when it holds still (reduced motion); the
+     Trees' lights share it (app/trees.css). */
+  --holiday-twinkle-rest: 0.6;
+  /* How far the strip hangs below the header. */
+  --holiday-lights-below: calc(var(--holiday-lights-h) - var(--holiday-lights-tuck));
+}
+
+.holiday-lights {
+  position: fixed;
+  top: calc(var(--site-header-h, 69px) - var(--holiday-lights-tuck));
+  left: 0;
+  right: 0;
+  z-index: var(--header-decor-z);
+  overflow: hidden;
+  pointer-events: none;
+  animation: holiday-lights-drop 0.9s cubic-bezier(0.3, 1.3, 0.5, 1) both;
+}
+
+/* While the lights hang, the page starts below the bulbs, not under them:
+   its content steps down by the strip's overhang (on top of PageShell's
+   own padding), and anchor jumps and scrollIntoView land below it too
+   (added to each target's own scroll-margin), except on pages with a
+   sticky jump bar, which already covers the strip. */
+html:has(.holiday-lights:not([data-leaving])):not(:has(.jump-bar)) {
+  scroll-padding-top: var(--holiday-lights-below);
+}
+
+html:has(.holiday-lights:not([data-leaving])) .page-shell {
+  margin-top: var(--holiday-lights-below);
+}
+
+/* The step snaps in (a page that loads with Disco on doesn't slide under
+   the reader) and slides back up in step with the lights as they rise away. */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.holiday-lights[data-leaving]) .page-shell {
+    transition: margin-top var(--header-decor-rise-s) ease;
+  }
+}
+
+.holiday-lights[data-leaving] {
+  animation: var(--header-decor-rise);
+}
+
+.holiday-lights svg {
+  display: block;
+}
+
+/* The inked wire and bulbs never change: their own layer, so the wobble
+   filter runs once while the glows over them twinkle. */
+.holiday-lights-ink {
+  will-change: transform;
+}
+
+.holiday-lights-glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  mix-blend-mode: screen;
+}
+
+/* Each bulb on its own slow clock (--twinkle-s, --twinkle-delay set per
+   bulb), so the string shimmers rather than chasing. */
+.holiday-bulb-light {
+  animation: holiday-twinkle var(--twinkle-s, 3s) ease-in-out var(--twinkle-delay, 0s) infinite alternate;
+}
+
+@keyframes holiday-twinkle {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 0.9;
+  }
+}
+
+@keyframes holiday-lights-drop {
+  from {
+    translate: 0 -100%;
+  }
+}
+
+/* Aurora: three wide, soft ribbons across the upper sky, each rippling
+   (skew) and drifting sideways on its own slow loop. */
+.party-aurora {
+  /* The upper sky only. */
+  bottom: 45%;
+  mix-blend-mode: screen;
+  mask-image: linear-gradient(transparent, #000 15%, #000 55%, transparent);
+}
+
+.party-aurora span {
+  position: absolute;
+  left: -25%;
+  width: 150%;
+  height: 34%;
+  top: calc(8% + var(--aurora-i) * 18%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    hsl(var(--aurora-a) 90% 60% / 0.32) 20%,
+    hsl(var(--aurora-b) 90% 65% / 0.26) 45%,
+    hsl(var(--aurora-a) 90% 60% / 0.3) 70%,
+    transparent
+  );
+  border-radius: 50%;
+  filter: blur(28px);
+  animation: party-aurora-flow calc(22s + var(--aurora-i) * 7s) ease-in-out calc(var(--aurora-i) * -6s) infinite alternate;
+}
+
+@keyframes party-aurora-flow {
+  from {
+    transform: translateX(-8%) skewY(-6deg) scaleY(0.8);
+  }
+  to {
+    transform: translateX(8%) skewY(5deg) scaleY(1.15);
+  }
+}
+
+/* A bank of snow in the ink style: a row of paper-white lumps (radius
+   --snowbank-r, every --snowbank-gap) in the top --snowbank-row of the box,
+   solid below, outlined in ink (--snowbank-edge). Its lumps hang down
+   instead (--snowbank-hanging) for snow under a ledge. The stand's snow
+   cap, the ground drift and the header ledge all use it. */
+:root {
+  --snowbank-row: 20px;
+  --snowbank-r: 12px;
+  --snowbank-gap: 34px;
+  --snowbank-lump: var(--ink-paper) 0 var(--snowbank-r), transparent calc(var(--snowbank-r) + 0.5px);
+  --snowbank-fill: linear-gradient(var(--ink-paper), var(--ink-paper));
+  --snowbank:
+    radial-gradient(circle at 50% 100%, var(--snowbank-lump)) 0 0 / var(--snowbank-gap) var(--snowbank-row) repeat-x,
+    var(--snowbank-fill) 0 100% / 100% calc(100% - var(--snowbank-r)) no-repeat;
+  --snowbank-hanging:
+    radial-gradient(circle at 50% 0%, var(--snowbank-lump)) 0 100% / var(--snowbank-gap) var(--snowbank-row) repeat-x,
+    var(--snowbank-fill) 0 0 / 100% calc(100% - var(--snowbank-r)) no-repeat;
+  --snowbank-edge: drop-shadow(0 -1.5px 0 var(--ink)) drop-shadow(0 1.5px 0 var(--ink));
+}
+
+/* The DJ stand gets a cap of snow along its top edge: lumps of paper-white
+   with an ink edge, the same look as the drawings. */
+.dj-stand[data-season='winter']::after {
+  content: '';
+  position: absolute;
+  top: calc(var(--snowbank-r) * -1);
+  left: 12px;
+  right: 12px;
+  height: var(--snowbank-row);
+  /* Behind the stand's controls (with its frame), so the folded stand's
+     title and buttons stay clear. */
+  z-index: -1;
+  pointer-events: none;
+  background: var(--snowbank);
+  filter: var(--snowbank-edge);
+}
+
+/* The Friends on the stand (components/starfield/WinterFriends.tsx) dance
+   the crew's moves (app/stand-crew.css). The chimney's smoke drifts up and thins
+   out, twice a beat, only when motion is welcome. */
+@media (prefers-reduced-motion: no-preference) {
+  .dj-chimney-smoke {
+    animation: chimney-puff calc(var(--beat) * 2) ease-out infinite;
+  }
+}
+
+@keyframes chimney-puff {
+  from {
+    translate: 0 4px;
+    scale: 0.6;
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  to {
+    translate: 3px -6px;
+    scale: 1.15;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .holiday-lights,
+  .holiday-lights[data-leaving],
+  .holiday-bulb-light,
+  .party-aurora span {
+    animation: none;
+  }
+
+  .holiday-bulb-light {
+    opacity: var(--holiday-twinkle-rest);
+  }
+}
+
+@media print {
+  .holiday-lights {
+    display: none;
+  }
+}

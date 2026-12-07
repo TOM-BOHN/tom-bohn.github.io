@@ -1,21 +1,12 @@
-import type { CSSProperties } from 'react'
+import type { ComponentType, CSSProperties } from 'react'
+import type { PartyLightId } from '@/lib/discoSeasonModel'
 
 /**
  * Disco-session extras on the DJ stand (spec section 6b): the Lights tray
- * (party lights and Hide text). Not saved: they reset whenever Disco ends,
+ * (party lights and Hide text). Each season has its own party lights
+ * (DISCO_SEASONS in lib/discoSeasonModel.ts). Not saved: they reset whenever Disco ends,
  * so no visitor lands on a page with its text hidden.
  */
-
-/** The party lights, in Lights tray order after Max stars and Hide text (rendered by PartyLights). */
-export const PARTY_LIGHTS = [
-  { id: 'spots', label: 'Spotlights' },
-  { id: 'lasers', label: 'Lasers' },
-  { id: 'floor', label: 'Dance floor' },
-  { id: 'ship', label: 'Spaceship' },
-  { id: 'aliens', label: 'Aliens' },
-] as const
-
-export type PartyLightId = (typeof PARTY_LIGHTS)[number]['id']
 
 export interface PartyState {
   /** Page text faded out, so only the sky is left. */
@@ -32,6 +23,13 @@ export interface FlyerProps {
 
 /** The flock position as CSS variables; the CSS spreads flyers out and parks them from these. */
 export const flockStyle = ({ index, count }: FlyerProps) => ({ '--flock-i': index, '--flock-n': count }) as CSSProperties
+
+/** A light's own slow twinkle clock (the n-th bulb), so a string of them shimmers instead of chasing. CSS: --twinkle-s, --twinkle-delay. */
+export const twinkleStyle = (n: number) =>
+  ({ '--twinkle-s': `${2.4 + ((n * 7) % 5) * 0.3}s`, '--twinkle-delay': `${-((n * 11) % 13) * 0.37}s` }) as CSSProperties
+
+/** The art for each party light (PartyLights' sky effects, the stand's dancers). */
+export type LightArt = Partial<Record<PartyLightId, ComponentType>>
 
 export const PARTY_OFF: PartyState = { hideText: false, lights: [] }
 

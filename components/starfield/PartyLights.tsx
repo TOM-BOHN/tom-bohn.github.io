@@ -2,9 +2,13 @@
 
 import { useId, useState } from 'react'
 import type { ComponentType, CSSProperties } from 'react'
-import { INK, INK_STICKER, InkLine, InkShape, PALETTE, ellipsePath, svgUrl } from '@/components/illustration/ink'
+import { INK, INK_STICKER, InkFlat, InkLine, InkShape, PALETTE, ellipsePath, svgUrl } from '@/components/illustration/ink'
+import { useExitPresence } from '@/lib/usePresence'
 import { SpaceAlien } from './Aliens'
-import { flockStyle, type FlyerProps, type PartyLightId } from './party'
+import { ChristmasTrees } from './ChristmasTrees'
+import { Santa } from './Santa'
+import type { PartyLightId } from '@/lib/discoSeasonModel'
+import { flockStyle, type FlyerProps } from './party'
 import { between, pick, type Range } from './random'
 import { useCrowdSize } from './useCrowdSize'
 
@@ -36,7 +40,7 @@ function Spaceship(flyer: FlyerProps) {
           <InkLine d="M100 24 V12" width={INK.medium} />
           <InkShape d="M66 52 A34 30 0 0 1 134 52 Z" paint={PALETTE.sky} light={[-3, -2]}>
             {/* The pilot, peeking out over the rim. */}
-            <ellipse cx="100" cy="47" rx="11" ry="10" fill={pilot.base} stroke={INK.color} strokeWidth={INK.detail} />
+            <InkFlat d={ellipsePath(100, 47, 11, 10)} paint={pilot} />
             <circle cx="96" cy="45" r="2" fill={INK.color} />
             <circle cx="104" cy="45" r="2" fill={INK.color} />
           </InkShape>
@@ -46,18 +50,14 @@ function Spaceship(flyer: FlyerProps) {
           </InkShape>
           <InkShape d={ellipsePath(100, 68, 40, 7)} paint={{ base: '#3a4252', shade: '#232833' }} light={[-2, -1.5]} weight={INK.medium} />
         </g>
-        <circle cx="100" cy="9" r="3.4" fill="#ff4fa3" stroke={INK.color} strokeWidth={INK.detail} className="party-ship-tip" />
+        <InkFlat d={ellipsePath(100, 9, 3.4, 3.4)} paint={{ base: '#ff4fa3' }} className="party-ship-tip" />
         {SHIP_LIGHTS.map((color, i) => {
           const angle = Math.PI * (0.08 + (0.84 * i) / (SHIP_LIGHTS.length - 1))
           return (
-            <circle
+            <InkFlat
               key={i}
-              cx={100 - 72 * Math.cos(angle)}
-              cy={60 + 9 * Math.sin(angle)}
-              r="4"
-              fill={color}
-              stroke={INK.color}
-              strokeWidth={INK.detail}
+              d={ellipsePath(100 - 72 * Math.cos(angle), 60 + 9 * Math.sin(angle), 4, 4)}
+              paint={{ base: color }}
               className="party-ship-light"
               style={{ animationDelay: `${-i * 0.18}s`, color }}
             />
@@ -74,7 +74,7 @@ const LASER_FAN = [-0.41, -0.21, 0, 0.21, 0.41]
 /** Fans of thin laser beams from the bottom corners, sweeping slowly. */
 function Lasers() {
   return (
-    <div className="party-lasers">
+    <div className="party-sky party-lasers">
       {(['left', 'right'] as const).map((side) => (
         <div key={side} className={`party-laser-fan party-laser-${side}`}>
           {LASER_FAN.map((fan) => (
@@ -89,12 +89,77 @@ function Lasers() {
 /** Two soft searchlight cones from the top, crossing back and forth. */
 function Spotlights() {
   return (
-    <div className="party-spots">
+    <div className="party-sky party-spots">
       <span className="party-spot party-spot-left" />
       <span className="party-spot party-spot-right" />
     </div>
   )
 }
+
+/** Aurora ribbons: their color pairs (hues) as CSS variables. */
+const AURORA_RIBBONS = [
+  { a: 140, b: 175 },
+  { a: 165, b: 280 },
+  { a: 120, b: 200 },
+]
+
+/**
+ * Winter's northern lights: three soft ribbons of green, teal and violet
+ * across the top of the sky, slowly rippling and drifting (app/winter.css).
+ */
+function Aurora() {
+  return (
+    <div className="party-sky party-aurora">
+      {AURORA_RIBBONS.map(({ a, b }, i) => (
+        <span key={i} style={{ '--aurora-a': a, '--aurora-b': b, '--aurora-i': i } as CSSProperties} />
+      ))}
+    </div>
+  )
+}
+
+/**
+ * Snow: three layers of flakes, small and slow at the back to big and quick
+ * at the front. Each layer is one tile of flakes repeated across the sky,
+ * falling exactly one tile per loop (so it never jumps) and swaying on its
+ * own; only transforms move, so it costs next to nothing. `tile` and `size`
+ * in px, `fall` in s.
+ */
+const SNOW_LAYERS = [
+  { size: 2, tile: 170, flakes: 9, fall: 16, sway: 7, opacity: 0.55 },
+  { size: 3, tile: 250, flakes: 8, fall: 11, sway: 5, opacity: 0.75 },
+  { size: 5, tile: 360, flakes: 6, fall: 7.5, sway: 4, opacity: 0.9 },
+]
+/** Spreads a tile's flakes evenly but irregularly (the golden ratio), the same on every visit. */
+const GOLDEN = 0.618034
+
+/** A layer's tile of flakes, as soft white dots (background images). */
+const snowTile = ({ size, tile, flakes }: (typeof SNOW_LAYERS)[number]) =>
+  Array.from({ length: flakes }, (_, i) => {
+    const x = Math.round(((i * GOLDEN + 0.13) % 1) * tile)
+    const y = Math.round(((i + 0.5) / flakes) * tile)
+    return `radial-gradient(circle ${size}px at ${x}px ${y}px, #fff 45%, transparent)`
+  }).join(', ')
+
+/** Winter's snowfall and the snow that settles (app/snow.css); still under reduced motion. */
+function Snow() {
+  return (
+    <div className="party-sky party-snow">
+      <span className="party-snow-drift" />
+      {SNOW_LAYERS.map((layer) => (
+        <span
+          key={layer.tile}
+          className="party-snow-layer"
+          style={{ '--snow-sway': `${layer.sway}s`, opacity: layer.opacity } as CSSProperties}
+        >
+          <i style={{ '--tile': `${layer.tile}px`, '--snow-fall': `${layer.fall}s`, backgroundImage: snowTile(layer) } as CSSProperties} />
+        </span>
+      ))}
+    </div>
+  )
+}
+
+/** Snow's ledge gathering under the header (HEADER_EFFECTS). */
+const SnowLedge = () => <div className="snow-ledge" />
 
 /** Dance-floor pools of light: how many at once, their colors (hues) and how long each one lasts. */
 const POOLS = 5
@@ -123,7 +188,7 @@ function DanceFloor() {
   const [pools, setPools] = useState(() => Array.from({ length: POOLS }, randomPool))
   const move = (index: number) => setPools((all) => all.map((pool, i) => (i === index ? randomPool() : pool)))
   return (
-    <div className="party-floor">
+    <div className="party-sky party-floor">
       {pools.map((pool, i) => (
         <span
           key={i}
@@ -151,28 +216,68 @@ function Flock({ Flyer }: { Flyer: ComponentType<FlyerProps> }) {
   return Array.from({ length: count }, (_, index) => <Flyer key={index} index={index} count={count} />)
 }
 
-const EFFECTS: Record<PartyLightId, () => React.ReactNode> = {
+/** Sky art per light; `null` for a light that only dances on the stand (DjStand's STAND_DANCERS). */
+const EFFECTS: Record<PartyLightId, ComponentType | null> = {
   spots: Spotlights,
   lasers: Lasers,
   floor: DanceFloor,
   ship: () => <Flock Flyer={Spaceship} />,
   aliens: () => <Flock Flyer={SpaceAlien} />,
+  aurora: Aurora,
+  snow: Snow,
+  santa: Santa,
+  trees: ChristmasTrees,
+  friends: null,
 }
+
+/** A light's piece that hangs from the header, above the page (the party lights' header layer). */
+const HEADER_EFFECTS: Partial<Record<PartyLightId, ComponentType>> = {
+  snow: SnowLedge,
+}
+
+/** The art for the lights that are on, from one of the maps above. */
+const artFor = (on: readonly PartyLightId[], art: Partial<Record<PartyLightId, ComponentType | null>>) =>
+  on.flatMap((id) => {
+    const Effect = art[id]
+    return Effect ? [<Effect key={id} />] : []
+  })
 
 /**
  * The party lights switched on from the DJ stand. Decorative: behind the
- * page content, no pointer events, hidden from assistive tech. Slow motion
+ * page content (a piece that hangs from the header sits above it, in its
+ * own layer), no pointer events, hidden from assistive tech. Slow motion
  * only (nothing flashes), and still under reduced motion. Look:
  * app/party-lights.css.
  */
 export function PartyLights({ on }: { on: readonly PartyLightId[] }) {
-  if (on.length === 0) return null
+  const sky = artFor(on, EFFECTS)
   return (
-    <div className="party-lights" aria-hidden="true">
-      {on.map((id) => {
-        const Effect = EFFECTS[id]
-        return <Effect key={id} />
-      })}
+    <>
+      {sky.length > 0 && (
+        <div className="party-lights" aria-hidden="true">
+          {sky}
+        </div>
+      )}
+      <HeaderLayer on={on} />
+    </>
+  )
+}
+
+/**
+ * The header pieces of the lights that are on (HEADER_EFFECTS). When the
+ * last one goes off, or Disco ends, the layer keeps the pieces it showed
+ * while they rise back under the header with the holiday lights
+ * (header-decor-rise, app/party-lights.css).
+ */
+function HeaderLayer({ on }: { on: readonly PartyLightId[] }) {
+  const ids = on.filter((id) => HEADER_EFFECTS[id])
+  const { rendered, leaving, onAnimationEnd } = useExitPresence(ids.length > 0, 'header-decor-rise')
+  const [shown, setShown] = useState(ids)
+  if (ids.length > 0 && ids.join() !== shown.join()) setShown(ids)
+  if (!rendered) return null
+  return (
+    <div className="party-lights-header" aria-hidden="true" data-leaving={leaving || undefined} onAnimationEnd={onAnimationEnd}>
+      {artFor(leaving ? shown : ids, HEADER_EFFECTS)}
     </div>
   )
 }
