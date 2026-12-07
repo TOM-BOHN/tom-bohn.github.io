@@ -153,9 +153,9 @@ function StandSnowDrape() {
         light={[-1.6, -1.4]}
         weight={INK.medium}
       />
-      <InkShape d={ellipsePath(10, -7, 9, 7)} paint={STAND_SNOW} light={[-1.2, -1]} weight={INK.detail} />
-      <InkShape d={ellipsePath(24, -9, 8, 6.5)} paint={STAND_SNOW} light={[-1.2, -1]} weight={INK.detail} />
-      <InkShape d={ellipsePath(36, -5, 7, 5.5)} paint={STAND_SNOW} light={[-1, -0.8]} weight={INK.detail} />
+      <InkShape d={ellipsePath(10, -2, 9, 7)} paint={STAND_SNOW} light={[-1.2, -1]} weight={INK.detail} />
+      <InkShape d={ellipsePath(24, -4, 8, 6.5)} paint={STAND_SNOW} light={[-1.2, -1]} weight={INK.detail} />
+      <InkShape d={ellipsePath(36, 0, 7, 5.5)} paint={STAND_SNOW} light={[-1, -0.8]} weight={INK.detail} />
       <InkShape d={ellipsePath(-4, 12, 7, 8)} paint={STAND_SNOW} light={[-1, -1]} weight={INK.detail} />
       <InkShape d={ellipsePath(-1, 26, 6, 7)} paint={STAND_SNOW} light={[-1, -1]} weight={INK.detail} />
     </>
@@ -172,15 +172,14 @@ function standSnowCap(width: number) {
   while (x < end) {
     const rx = 7 + ((i * 5) % 6)
     const ry = 5.5 + ((i * 3) % 4)
-    // Clump centers stay put; the raised pack (below) covers ≥50% of each.
-    mounds.push({ cx: x, cy: -5 - ((i * 2) % 5), rx, ry })
-    if (i % 2 === 0) mounds.push({ cx: x + 8, cy: -2 - (i % 3), rx: 5 + (i % 3), ry: 4 + (i % 2) })
+    // Same x rhythm; cy sits in the raised pack so ≥50% overlaps base snow.
+    mounds.push({ cx: x, cy: 0 - ((i * 2) % 4), rx, ry })
+    if (i % 2 === 0) mounds.push({ cx: x + 8, cy: 2 - (i % 3), rx: 5 + (i % 3), ry: 4 + (i % 2) })
     x += 16 + ((i * 7) % 12)
     i += 1
   }
-  // Base rises behind/above clump centers so ≥50% of each mound sits on
-  // snow, not sky; clumps keep their positions. Bottom hugs the rim (~8).
-  const pack = `M${start} 8 L${start} -22 Q${(start + end) / 2} -26 ${end} -22 L${end} 8 Z`
+  // Tall opaque base (top ~-24) behind the clumps; bottom hugs the rim.
+  const pack = `M${start} 10 L${start} -24 Q${(start + end) / 2} -28 ${end} -24 L${end} 10 Z`
   return { pack, mounds }
 }
 
@@ -203,10 +202,9 @@ function StandSnow() {
   const { pack, mounds } = useMemo(() => standSnowCap(width), [width])
   return (
     <svg ref={svgRef} className="dj-stand-snow" aria-hidden="true" focusable="false">
+      {/* Pack outside the wobble filter so displacement can't clip the tall base. */}
+      <path d={pack} fill={STAND_SNOW.base} stroke={INK.color} strokeWidth={INK.detail} strokeLinejoin="round" />
       <g filter={INK_WOBBLE}>
-        {/* Flat underlay first so the raised pack stays opaque behind clumps. */}
-        <InkFlat d={pack} paint={STAND_SNOW} />
-        <InkShape d={pack} paint={STAND_SNOW} light={[-1.2, -1]} weight={INK.detail} />
         {mounds.map(({ cx, cy, rx, ry }) => (
           <InkShape key={`m-${cx.toFixed(1)}-${ry}`} d={ellipsePath(cx, cy, rx, ry)} paint={STAND_SNOW} light={[-1.2, -1]} weight={INK.detail} />
         ))}
