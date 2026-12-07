@@ -87,6 +87,14 @@ initiatives:
     title: "Frosted glass containers: one look site-wide, blur from the first frame"
     prs: [249, 250]
     tier: improvement
+  # Disco seasons (docs/specs/star-controls.md, section 6e): the original
+  # look becomes the Space season, and a Winter holiday season adds the moon,
+  # header lights, aurora, Holiday friends, snow, Santa and his presents, and
+  # Christmas trees. One initiative; add its closeout and launch PRs here.
+  - id: disco-seasons
+    title: "Disco seasons: a Winter holiday party"
+    prs: [254, 255, 256, 257, 258]
+    tier: major
 
 releases:
   # The January sandbox merges were one launch, not several releases.
@@ -132,6 +140,10 @@ releases:
   - split_before_pr: 249
     title: Frosted glass containers
     tier: improvement
+  # Disco seasons is its own release, after the glass containers.
+  - split_before_pr: 254
+    title: Disco seasons
+    tier: major
 
 # Extra screenshots for `npm run releases:shots`: views a page only shows
 # after a toggle. Each is captured for the release holding the PR and the
@@ -156,3 +168,11 @@ shots:
     path: /
     storage:
       starfield: { brightness: 2, speed: 4, count: 2, size: 4, color: 1 }
+  # Disco seasons: the same Disco view in the Winter season (the picker's
+  # saved choice; the deployed season once Winter launches).
+  - pr: 258
+    label: Winter Disco
+    path: /
+    storage:
+      starfield: { brightness: 2, speed: 4, count: 2, size: 4, color: 1 }
+      disco-season: winter
