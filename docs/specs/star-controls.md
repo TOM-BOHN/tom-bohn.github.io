@@ -707,9 +707,11 @@ snow, Santa's sleigh dropping presents, Christmas trees flanking the text).
     header, red / green / gold / blue bulbs, drawn once with one wobble;
     each bulb's glow swells and fades on its own 2.4–3.6s clock (no
     chasing, no blinking). Drops in with Disco, goes back up when it ends.
-    Shallow enough to stay clear of the page's first line; at z 39, under
-    the header, its popovers and sticky jump bars, so it never covers a
-    control. The moon hangs below it (`--disco-string` 30px, 28px on phones).
+    While it hangs, the page content steps down by the strip's overhang
+    (`--holiday-lights-below`, a margin on `.page-shell`) and anchor jumps
+    land below it (`scroll-padding-top`), so it never covers the first line.
+    At z 39 (`--header-decor-z`), under the header, its popovers and sticky
+    jump bars, so it never covers a control. The moon hangs below it (`--disco-string` 30px, 28px on phones).
   - **Aurora** party light: three soft blurred ribbons across the upper
     sky, rippling and drifting on 22–36s loops.
   - **Stand:** a scalloped snow cap along its top edge (the stand carries
@@ -739,7 +741,8 @@ snow, Santa's sleigh dropping presents, Christmas trees flanking the text).
   one paint share an `InkShape` and the tiniest parts are `InkFlat`, because each
   shape's textures redraw under the wobble while a character dances. New
   paints: `wood`, `coal`.
-- **Winter, phase 4: Snow and Santa** (look in `app/winter.css`):
+- **Winter, phase 4: Snow and Santa** (look in `app/snow.css` and
+  `app/santa.css`):
   - **Snow** (`PartyLights.tsx`): three layers of soft flakes, small and
     slow at the back to big and quick at the front. Each layer is one tile
     of flakes repeated across the sky that falls exactly one tile per loop
@@ -764,18 +767,21 @@ snow, Santa's sleigh dropping presents, Christmas trees flanking the text).
     pile goes when the light goes off. Under reduced motion, Santa is
     parked in the sky (on screen at any width) over a small pile spread
     along the bottom.
-- **Winter: snow that settles** (after phase 5; look in `app/winter.css`):
+- **Winter: snow that settles** (after phase 5; look in `app/snow.css`):
   while Snow is on, a drift rises slowly from the bottom of the sky (about
   2.5 minutes, up to 24–40px: in front of the presents and the trees'
   trunks, which sink in, behind the page and the stand), and a ledge of snow
   gathers along the header's lower edge over the holiday lights' wire, its
-  lumps hanging down (about 2 minutes). Transforms only; both go when Snow
-  goes off, and stand full and still under reduced motion. The ledge is
-  portaled to the page body so it can sit with the header lights above the
-  page. The stand's snow cap, the drift and the ledge share one look
+  lumps hanging down (about 2 minutes). Transforms only. The drift goes at
+  once when Snow goes off; the ledge rises back under the header (with the
+  holiday lights when Disco ends: the shared `header-decor-rise`). Both
+  stand full and still under reduced motion. The ledge lives in the party
+  lights' header layer (`HEADER_EFFECTS` in `PartyLights.tsx`,
+  `.party-lights-header`), which sits with the header lights above the
+  page and stays up while its pieces rise away. The stand's snow cap, the drift and the ledge share one look
   (`--snowbank`, `--snowbank-hanging`, `--snowbank-edge`).
 - **Winter, phase 5: Trees** (`ChristmasTrees.tsx`, look in
-  `app/winter.css`): a tall ink tree in each bottom corner, either side of
+  `app/trees.css`): a tall ink tree in each bottom corner, either side of
   the text column, behind the page and behind the presents (Santa's layer
   sits one above). Three scalloped tiers with gold tinsel and baubles, drawn
   once with one wobble; twelve bulbs along the tinsel and the star on top sit

@@ -113,8 +113,7 @@ export function Mouth({ d, tongue }: { d: string; tongue: readonly [number, numb
  * y 76–80) and its routine. Each character dances its own routine (moves
  * that suit its body); every move starts and ends in the rest pose, so it
  * can switch at the end of any loop without a jump. `beat`: one loop, in
- * seconds (--beat). Moves are CSS rules on [data-move] (app/stand-crew.css,
- * app/winter.css).
+ * seconds (--beat). Moves are CSS rules on [data-move] (app/stand-crew.css).
  */
 export interface CrewMember {
   id: string

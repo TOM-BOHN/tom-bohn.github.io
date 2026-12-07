@@ -1,0 +1,105 @@
+/*
+  Winter's Snow party light (components/starfield/PartyLights.tsx; spec:
+  docs/specs/star-controls.md, section 6e): falling snow, the snow that
+  settles while it's on (a drift beside the text column and a ledge under
+  the header), drawn in Winter's snowbank look (app/winter.css). Safety and
+  layering: app/winter.css.
+*/
+
+:root {
+  /* Settling snow: quick at first, slowing as it builds. */
+  --snow-settle-ease: cubic-bezier(0.25, 0.6, 0.4, 1);
+  /* How far the ledge tucks up under the header's bottom border. */
+  --snow-ledge-tuck: 2px;
+}
+
+/* Snow: each layer sways side to side; inside it, a tile of flakes
+   (PartyLights.tsx) repeated across a box one tile taller than the screen
+   falls exactly one tile per loop, so the loop never shows. */
+.party-snow-layer {
+  position: absolute;
+  inset: 0 -12px;
+  animation: party-snow-sway var(--snow-sway) ease-in-out infinite alternate;
+}
+
+.party-snow-layer i {
+  position: absolute;
+  inset: calc(var(--tile) * -1) 0 0;
+  background-size: var(--tile) var(--tile);
+  animation: party-snow-fall var(--snow-fall) linear infinite;
+}
+
+/* Snow that settles while the light is on: a drift rising slowly from the
+   bottom of the sky (in front of the presents and the trees' trunks, which
+   sink into it; behind the page), and a ledge gathering along the header's
+   lower edge, over the holiday lights' wire. Both grow over a couple of
+   minutes, transforms only. The drift goes at once when the light goes off;
+   the ledge rises back under the header with its layer (header-decor-rise,
+   app/party-lights.css). */
+.party-snow-drift {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  /* Half a present deep or so: the pile and the trunks sink in, not under. */
+  height: clamp(24px, 4dvh, 40px);
+  z-index: 2;
+  background: var(--snowbank);
+  filter: var(--snowbank-edge);
+  /* Only beside the text column (like the trees), fading out at its edges:
+     never a pale band behind the page's text. */
+  --drift-room: max(2rem, 50% - var(--content-half));
+  mask-image: linear-gradient(90deg, #000 calc(var(--drift-room) - 24px), transparent var(--drift-room) calc(100% - var(--drift-room)), #000 calc(100% - var(--drift-room) + 24px));
+  animation: snow-drift-rise 150s var(--snow-settle-ease) both;
+}
+
+/* In the party lights' header layer (app/party-lights.css), drawn after the
+   holiday lights: over their wire. */
+.snow-ledge {
+  position: absolute;
+  top: calc(var(--snow-ledge-tuck) * -1);
+  left: 0;
+  right: 0;
+  height: var(--snowbank-row);
+  transform-origin: top;
+  background: var(--snowbank-hanging);
+  /* Ink below only: its top is tucked under the header's border. */
+  filter: drop-shadow(0 1.5px 0 var(--ink));
+  animation: snow-ledge-gather 120s var(--snow-settle-ease) both;
+}
+
+@keyframes snow-drift-rise {
+  from {
+    translate: 0 100%;
+  }
+}
+
+@keyframes snow-ledge-gather {
+  from {
+    scale: 1 0;
+  }
+}
+
+@keyframes party-snow-fall {
+  to {
+    translate: 0 var(--tile);
+  }
+}
+
+@keyframes party-snow-sway {
+  from {
+    translate: -10px 0;
+  }
+  to {
+    translate: 10px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .party-snow-layer,
+  .party-snow-layer i,
+  .party-snow-drift,
+  .snow-ledge {
+    animation: none;
+  }
+}

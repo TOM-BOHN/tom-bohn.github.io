@@ -1,19 +1,19 @@
 /*
   Disco's Winter season (docs/specs/star-controls.md, section 6e): the
   holiday lights on the header (components/starfield/HolidayLights.tsx),
-  the Aurora and Snow party lights (PartyLights.tsx) with the snow that
-  settles (a drift and a ledge under the header, in one shared snowbank
-  look), Santa and his presents (Santa.tsx), the Trees
-  (ChristmasTrees.tsx), the DJ stand's snow cap and the Holiday friends
-  dancing on it (WinterFriends.tsx). The moon is in app/disco.css with the
-  stage it shares with the mirror ball.
+  the Aurora party light (PartyLights.tsx), the DJ stand's snow cap and the
+  Holiday friends' chimney smoke (WinterFriends.tsx). Winter's other party
+  lights have their own files: app/snow.css (Snow and the snow that
+  settles), app/santa.css (Santa and his presents) and app/trees.css (the
+  Trees). The snowbank look (below) is the season's: the stand's cap, the
+  drift and the ledge share it. The moon is in app/disco.css with the stage
+  it shares with the mirror ball.
 
   Layering: party lights (z 3) < content (z 10) < holiday lights and the
-  snow ledge (--header-decor-z, 39) <
-  sticky jump bars (z 40) < Back to top and the stand (z 40s) < header and
-  its popovers (z 50): the string never covers a control. Safety: nothing flashes;
-  every glow swells and fades over seconds (WCAG 2.3.1). All still under
-  reduced motion.
+  snow ledge (--header-decor-z, 39) < sticky jump bars (z 40) < Back to top
+  and the stand (z 40s) < header and its popovers (z 50): the string never
+  covers a control. Safety: nothing flashes; every glow swells and fades
+  over seconds (WCAG 2.3.1). All still under reduced motion.
 */
 
 /* Holiday lights: a strip hung just under the header's bottom edge,
@@ -23,6 +23,11 @@
      tucks up under the header. */
   --holiday-lights-h: 36px;
   --holiday-lights-tuck: 6px;
+  /* A twinkling bulb's brightness when it holds still (reduced motion); the
+     Trees' lights share it (app/trees.css). */
+  --holiday-twinkle-rest: 0.6;
+  /* How far the strip hangs below the header. */
+  --holiday-lights-below: calc(var(--holiday-lights-h) - var(--holiday-lights-tuck));
 }
 
 .holiday-lights {
@@ -36,15 +41,29 @@
   animation: holiday-lights-drop 0.9s cubic-bezier(0.3, 1.3, 0.5, 1) both;
 }
 
-/* While the lights hang, anchor jumps and scrollIntoView land below the
-   bulbs, not under them: the strip hangs past the header by its height less
-   its tuck. Added to each target's own scroll-margin. */
-html:has(.holiday-lights:not([data-leaving])) {
-  scroll-padding-top: calc(var(--holiday-lights-h) - var(--holiday-lights-tuck));
+/* While the lights hang, the page starts below the bulbs, not under them:
+   its content steps down by the strip's overhang (on top of PageShell's
+   own padding), and anchor jumps and scrollIntoView land below it too
+   (added to each target's own scroll-margin), except on pages with a
+   sticky jump bar, which already covers the strip. */
+html:has(.holiday-lights:not([data-leaving])):not(:has(.jump-bar)) {
+  scroll-padding-top: var(--holiday-lights-below);
+}
+
+html:has(.holiday-lights:not([data-leaving])) .page-shell {
+  margin-top: var(--holiday-lights-below);
+}
+
+/* The step snaps in (a page that loads with Disco on doesn't slide under
+   the reader) and slides back up in step with the lights as they rise away. */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.holiday-lights[data-leaving]) .page-shell {
+    transition: margin-top var(--header-decor-rise-s) ease;
+  }
 }
 
 .holiday-lights[data-leaving] {
-  animation: holiday-lights-rise 0.6s ease-in forwards;
+  animation: var(--header-decor-rise);
 }
 
 .holiday-lights svg {
@@ -81,12 +100,6 @@ html:has(.holiday-lights:not([data-leaving])) {
 
 @keyframes holiday-lights-drop {
   from {
-    translate: 0 -100%;
-  }
-}
-
-@keyframes holiday-lights-rise {
-  to {
     translate: 0 -100%;
   }
 }
@@ -146,216 +159,6 @@ html:has(.holiday-lights:not([data-leaving])) {
     radial-gradient(circle at 50% 0%, var(--snowbank-lump)) 0 100% / var(--snowbank-gap) var(--snowbank-row) repeat-x,
     var(--snowbank-fill) 0 0 / 100% calc(100% - var(--snowbank-r)) no-repeat;
   --snowbank-edge: drop-shadow(0 -1.5px 0 var(--ink)) drop-shadow(0 1.5px 0 var(--ink));
-  /* Settling snow: quick at first, slowing as it builds. */
-  --snow-settle-ease: cubic-bezier(0.25, 0.6, 0.4, 1);
-  /* How far the ledge tucks up under the header's bottom border. */
-  --snow-ledge-tuck: 2px;
-}
-
-/* Snow: each layer sways side to side; inside it, a tile of flakes
-   (PartyLights.tsx) repeated across a box one tile taller than the screen
-   falls exactly one tile per loop, so the loop never shows. */
-.party-snow-layer {
-  position: absolute;
-  inset: 0 -12px;
-  animation: party-snow-sway var(--snow-sway) ease-in-out infinite alternate;
-}
-
-.party-snow-layer i {
-  position: absolute;
-  inset: calc(var(--tile) * -1) 0 0;
-  background-size: var(--tile) var(--tile);
-  animation: party-snow-fall var(--snow-fall) linear infinite;
-}
-
-/* Snow that settles while the light is on: a drift rising slowly from the
-   bottom of the sky (in front of the presents and the trees' trunks, which
-   sink into it; behind the page), and a ledge gathering along the header's
-   lower edge, over the holiday lights' wire. Both grow over a couple of
-   minutes, transforms only, and go at once when the light goes off (or
-   when Disco ends, while the holiday lights rise away). */
-.party-snow-drift {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  /* Half a present deep or so: the pile and the trunks sink in, not under. */
-  height: clamp(24px, 4dvh, 40px);
-  z-index: 2;
-  background: var(--snowbank);
-  filter: var(--snowbank-edge);
-  /* Only beside the text column (like the trees), fading out at its edges:
-     never a pale band behind the page's text. */
-  --drift-room: max(2rem, 50% - var(--content-half));
-  mask-image: linear-gradient(90deg, #000 calc(var(--drift-room) - 24px), transparent var(--drift-room) calc(100% - var(--drift-room)), #000 calc(100% - var(--drift-room) + 24px));
-  animation: snow-drift-rise 150s var(--snow-settle-ease) both;
-}
-
-/* In the party lights' header layer (app/party-lights.css), drawn after the
-   holiday lights: over their wire. */
-.snow-ledge {
-  position: absolute;
-  top: calc(var(--snow-ledge-tuck) * -1);
-  left: 0;
-  right: 0;
-  height: var(--snowbank-row);
-  transform-origin: top;
-  background: var(--snowbank-hanging);
-  /* Ink below only: its top is tucked under the header's border. */
-  filter: drop-shadow(0 1.5px 0 var(--ink));
-  animation: snow-ledge-gather 120s var(--snow-settle-ease) both;
-}
-
-@keyframes snow-drift-rise {
-  from {
-    translate: 0 100%;
-  }
-}
-
-@keyframes snow-ledge-gather {
-  from {
-    scale: 1 0;
-  }
-}
-
-@keyframes party-snow-fall {
-  to {
-    translate: 0 var(--tile);
-  }
-}
-
-@keyframes party-snow-sway {
-  from {
-    translate: -10px 0;
-  }
-  to {
-    translate: 10px 0;
-  }
-}
-
-/* Santa (components/starfield/Santa.tsx): the sleigh crosses the sky in a
-   straight, steady line (so a present's drop point follows from its time),
-   bobbing as it goes. --sleigh and --present are widths in px. Parked under
-   reduced motion. */
-.santa {
-  /* The presents pile in front of the Trees. */
-  z-index: 1;
-  /* A pile row's height: boxes sit a little into the ones below. */
-  --present-step: calc(var(--present) * 0.92);
-}
-
-.santa-sleigh {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: var(--sleigh);
-  animation: santa-fly var(--fly-s) linear both;
-}
-
-.santa-sleigh-art {
-  display: block;
-  width: 100%;
-  overflow: visible;
-  filter: drop-shadow(0 6px 16px hsl(45 100% 75% / 0.3));
-  animation: santa-bob 1.7s ease-in-out infinite alternate;
-}
-
-/* Rudolph's nose glows (slowly: no flashing). */
-.santa-nose {
-  filter: drop-shadow(0 0 5px #ff4f4f);
-  animation: party-glow 1.8s ease-in-out infinite alternate;
-}
-
-/* A present: landed in its pile column (--column, --row), it falls there
-   from the sack (--from-x, --from-y), tumbling (--spin) and settling
-   upright, over --fall seconds. Fades in as it leaves the sack, so it waits
-   unseen until its moment (animation-delay). */
-.santa-present {
-  position: absolute;
-  left: calc(var(--column) * var(--present));
-  bottom: calc(var(--row) * var(--present-step));
-  width: var(--present);
-  animation: santa-present-fall var(--fall) cubic-bezier(0.45, 0, 0.9, 0.6) both;
-}
-
-.santa-present-art {
-  display: block;
-  width: 100%;
-  overflow: visible;
-}
-
-@keyframes santa-fly {
-  from {
-    translate: var(--fly-from) var(--fly-y);
-  }
-  to {
-    translate: var(--fly-to) calc(var(--fly-y) - var(--fly-climb));
-  }
-}
-
-@keyframes santa-bob {
-  from {
-    transform: translateY(-4px) rotate(-1.5deg);
-  }
-  to {
-    transform: translateY(4px) rotate(1.5deg);
-  }
-}
-
-@keyframes santa-present-fall {
-  from {
-    opacity: 0;
-    rotate: var(--spin);
-    /* From centered on the sack to its place in the pile. */
-    translate: calc(var(--from-x) - var(--present) / 2 - var(--column) * var(--present))
-      calc(var(--from-y) - var(--present) / 2 - 100dvh + var(--row) * var(--present-step) + var(--present));
-  }
-  4% {
-    opacity: 1;
-  }
-}
-
-/* Christmas trees (ChristmasTrees.tsx) in the bottom corners, either side
-   of the text column, behind the page and behind Santa's presents, which
-   pile up at their feet. Only at 64rem and up (data-wide-only,
-   app/dj-stand.css). The star glows and the lights swell in turn, slowly:
-   nothing blinks. */
-.party-trees {
-  z-index: 0;
-  /* Room beside the text column (--content-half, app/globals.css), and the tree's width:
-     the room, kept between 150 and 250px. */
-  --tree-room: max(2rem, 50vw - var(--content-half));
-  --tree-w: clamp(150px, var(--tree-room), 250px);
-  /* Where the room is narrower than the tree, it leans off the screen's
-     edge, so only its outer branches (a fifth of it) cross into the column. */
-  --tree-out: min(0px, var(--tree-room) - var(--tree-w) * 0.8);
-}
-
-.party-tree {
-  position: absolute;
-  bottom: 0;
-  width: var(--tree-w);
-  overflow: visible;
-  filter: drop-shadow(0 0 18px hsl(140 60% 50% / 0.25));
-}
-
-.party-tree-left {
-  left: var(--tree-out);
-}
-
-.party-tree-right {
-  right: var(--tree-out);
-  scale: -1 1;
-}
-
-.party-tree-light {
-  filter: drop-shadow(0 0 4px currentColor);
-  animation: holiday-twinkle var(--twinkle-s) ease-in-out var(--twinkle-delay) infinite alternate;
-}
-
-.party-tree-star {
-  filter: drop-shadow(0 0 8px hsl(48 100% 65%));
-  animation: party-glow 2.4s ease-in-out infinite alternate;
 }
 
 /* The DJ stand gets a cap of snow along its top edge: lumps of paper-white
@@ -404,29 +207,12 @@ html:has(.holiday-lights:not([data-leaving])) {
   .holiday-lights,
   .holiday-lights[data-leaving],
   .holiday-bulb-light,
-  .party-aurora span,
-  .party-snow-layer,
-  .party-snow-layer i,
-  .party-snow-drift,
-  .snow-ledge,
-  .santa-sleigh,
-  .santa-sleigh-art,
-  .santa-nose,
-  .santa-present,
-  .party-tree-light,
-  .party-tree-star {
+  .party-aurora span {
     animation: none;
   }
 
-  /* Santa parked in the sky instead of flying past (Santa.tsx gives it no
-     flight), toward the right but all on screen. */
-  .santa-sleigh {
-    translate: min(64vw, 100vw - var(--sleigh) - 16px) 12vh;
-  }
-
-  .holiday-bulb-light,
-  .party-tree-light {
-    opacity: 0.6;
+  .holiday-bulb-light {
+    opacity: var(--holiday-twinkle-rest);
   }
 }
 

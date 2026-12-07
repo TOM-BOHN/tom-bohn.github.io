@@ -9,7 +9,7 @@ import { twinkleStyle } from './party'
    ink.tsx), standing in the bottom corners either side of the text column,
    with a glowing star on top and lights that swell and fade in turn. Only
    on screens wide enough to have room beside the text (the light's button
-   is wide-only too). Look: app/winter.css. */
+   is wide-only too). Look: app/trees.css. */
 
 /** The tiers, bottom up (drawn in that order, so each sits over the one below): scalloped triangles in a 200 × 340 box. */
 const TIERS = [

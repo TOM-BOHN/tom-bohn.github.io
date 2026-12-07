@@ -6,8 +6,8 @@ import { Eye, Limb, Mouth, StandCrew, type CrewMember } from './StandCrew'
 /* The Winter season's stand crew (the Holiday friends party light), drawn in the
    site's ink style (components/illustration/ink.tsx) on the same frame as
    the Aliens (StandCrew: a 60 × 84 box, feet on the stand at y 76–80): an
-   elf, a snowman, a reindeer and a chimney. Moves: app/winter.css, reusing
-   the crew's keyframes in app/stand-crew.css.
+   elf, a snowman, a reindeer and a chimney. Moves: app/stand-crew.css
+   (the chimney's smoke: app/winter.css).
 
    Every InkShape adds two textures under the wobble filter, which redraws
    while a character dances: parts of one paint share a shape, and the
