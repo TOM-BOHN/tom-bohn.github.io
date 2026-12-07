@@ -1,13 +1,14 @@
 /*
   Disco's Winter season (docs/specs/star-controls.md, section 6e): the
   holiday lights on the header (components/starfield/HolidayLights.tsx),
-  the Aurora party light (PartyLights.tsx), the DJ stand's snow cap and the
-  Holiday friends' chimney smoke (WinterFriends.tsx). Winter's other party
-  lights have their own files: app/snow.css (Snow and the snow that
-  settles), app/santa.css (Santa and his presents) and app/trees.css (the
-  Trees). The snowbank look (below) is the season's: the stand's cap, the
-  drift and the ledge share it. The moon is in app/disco.css with the stage
-  it shares with the mirror ball.
+  the Aurora party light (PartyLights.tsx), the DJ stand's snow (top bank
+  here; corner wraps in DjStand.tsx StandSnow) and the Holiday friends'
+  chimney smoke (WinterFriends.tsx). Winter's other party lights have their
+  own files: app/snow.css (Snow and the snow that settles), app/santa.css
+  (Santa and his presents) and app/trees.css (the Trees). The snowbank look
+  (below) is the season's: the stand's cap, the drift and the ledge share
+  it. The moon is in app/disco.css with the stage it shares with the mirror
+  ball.
 
   Layering: party lights (z 3) < content (z 10) < holiday lights and the
   snow ledge (--header-decor-z, 39) < sticky jump bars (z 40) < Back to top
@@ -247,14 +248,33 @@ html:has(.holiday-lights:not([data-leaving])):has(.jump-bar[data-stuck]) body::b
   --snowbank-edge: drop-shadow(0 -1.2px 0 var(--ink)) drop-shadow(0 1.2px 0 var(--ink));
 }
 
-/* DJ stand snow cap: drapes past the corners, tapers/fades at the ends,
-   icicles hang over the face. Behind controls (z -1). */
+/* DJ stand snow: the top bank (CSS) meets edge-aware corner wraps
+   (StandSnow in DjStand.tsx) that follow the 16px radius and hang down
+   each outer face. Behind controls (z -1). */
+.dj-stand-snow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* Right corner: flip from the stand's right rim so one path dresses both ends. */
+.dj-stand-snow-drape-right {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  transform: translate(100%, 0) scale(-1, 1);
+}
+
 .dj-stand[data-season='winter']::after {
   content: '';
   position: absolute;
   top: -12px;
-  left: -10px;
-  right: -10px;
+  /* Leave the rounded ends to StandSnow's corner drapes. */
+  left: 34px;
+  right: 34px;
   height: var(--snowbank-row);
   z-index: -1;
   pointer-events: none;
@@ -262,21 +282,6 @@ html:has(.holiday-lights:not([data-leaving])):has(.jump-bar[data-stuck]) body::b
   background-size: var(--snowbank-tile) 100%;
   background-repeat: repeat-x;
   filter: var(--snowbank-edge);
-  /* Soft overhang: full in the middle, fades off the rounded ends. */
-  mask-image: linear-gradient(
-    90deg,
-    transparent 0%,
-    #000 7%,
-    #000 93%,
-    transparent 100%
-  );
-  -webkit-mask-image: linear-gradient(
-    90deg,
-    transparent 0%,
-    #000 7%,
-    #000 93%,
-    transparent 100%
-  );
 }
 
 /* The Friends on the stand (components/starfield/WinterFriends.tsx) dance

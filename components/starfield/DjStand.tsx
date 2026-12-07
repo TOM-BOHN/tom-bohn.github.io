@@ -132,6 +132,55 @@ function StandFrame() {
   )
 }
 
+/**
+ * One corner of Winter's stand snow: piles over the rounded rim, wraps the
+ * 16px radius, and drapes down the outer face with irregular mounds and
+ * icicles (mirrored for the right end). Coords: (0,0) = stand's top-left
+ * corner. Look: app/winter.css.
+ */
+function StandSnowDrape() {
+  const snow = PALETTE.white
+  return (
+    <g filter={INK_WOBBLE}>
+      {/* Continuous wrap: side hang → around the outer corner → along the top. */}
+      <InkShape
+        d="M-5 46 C-11 40 -9 32 -7 24 C-11 16 -9 8 -3 2 C-6 -9 8 -15 20 -11 C30 -15 40 -9 46 -3 C50 1 48 7 42 9 C32 4 22 9 14 14 C6 20 3 30 1 38 C-1 44 1 48 -5 46 Z"
+        paint={snow}
+        light={[-1.6, -1.4]}
+        weight={INK.medium}
+      />
+      {/* Extra mounds on the wrap so the corner doesn't read as one blob. */}
+      <InkShape d={ellipsePath(10, -7, 9, 7)} paint={snow} light={[-1.2, -1]} weight={INK.detail} />
+      <InkShape d={ellipsePath(24, -9, 8, 6.5)} paint={snow} light={[-1.2, -1]} weight={INK.detail} />
+      <InkShape d={ellipsePath(36, -5, 7, 5.5)} paint={snow} light={[-1, -0.8]} weight={INK.detail} />
+      <InkShape d={ellipsePath(-4, 14, 6.5, 8)} paint={snow} light={[-1, -1]} weight={INK.detail} />
+      <InkShape d={ellipsePath(-2, 28, 5.5, 7)} paint={snow} light={[-1, -1]} weight={INK.detail} />
+      {/* Icicles hanging off the side drape. */}
+      <InkShape d={ellipsePath(-5, 34, 2.3, 10)} paint={snow} light={[-0.6, -0.6]} weight={INK.detail} />
+      <InkShape d={ellipsePath(1, 40, 1.8, 8)} paint={snow} light={[-0.6, -0.6]} weight={INK.detail} />
+      <InkShape d={ellipsePath(-3, 48, 2.1, 12)} paint={snow} light={[-0.6, -0.6]} weight={INK.detail} />
+    </g>
+  )
+}
+
+/**
+ * Winter snow on the stand's ends: edge-aware wraps that drape down each
+ * side. The top bank between them is the CSS ::after in app/winter.css.
+ */
+function StandSnow() {
+  return (
+    <svg className="dj-stand-snow" aria-hidden="true" focusable="false">
+      <g className="dj-stand-snow-drape">
+        <StandSnowDrape />
+      </g>
+      {/* Same drape, mirrored from the right rim (app/winter.css). */}
+      <g className="dj-stand-snow-drape dj-stand-snow-drape-right">
+        <StandSnowDrape />
+      </g>
+    </svg>
+  )
+}
+
 interface LightButtonProps {
   label: string
   /** A toggle's state (aria-pressed); leave out for an action button. */
@@ -250,6 +299,7 @@ function Deck({
       onAnimationEnd={onAnimationEnd}
     >
       <StandFrame />
+      {season.id === 'winter' ? <StandSnow /> : null}
       {(Object.keys(STAND_DANCERS) as PartyLightId[]).map((id) => {
         const Dancers = STAND_DANCERS[id]
         return Dancers ? (
