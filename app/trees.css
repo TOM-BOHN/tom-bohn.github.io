@@ -1,8 +1,10 @@
 /*
   Winter's Trees party light (components/starfield/ChristmasTrees.tsx;
-  spec: docs/specs/star-controls.md, section 6e). Their lights twinkle on
-  the holiday lights' keyframes (app/winter.css). Safety and layering:
-  app/winter.css.
+  spec: docs/specs/star-controls.md, section 6e). Bulbs and the top star
+  use tree-twinkle / tree-star-sparkle here; shared clocks come from
+  twinkleStyle (--twinkle-s / --twinkle-delay). Reduced-motion rest
+  opacity is --holiday-twinkle-rest (app/winter.css). Safety and
+  layering: app/winter.css.
 */
 
 /* Christmas trees (ChristmasTrees.tsx) in the bottom corners, either side
@@ -70,16 +72,18 @@
   }
 }
 
-.party-tree-light {
+.party-tree-light,
+.party-tree-star {
   transform-box: fill-box;
   transform-origin: center;
+}
+
+.party-tree-light {
   filter: drop-shadow(0 0 3px currentColor) drop-shadow(0 0 10px currentColor);
   animation: tree-twinkle var(--twinkle-s) ease-in-out var(--twinkle-delay) infinite alternate;
 }
 
 .party-tree-star {
-  transform-box: fill-box;
-  transform-origin: center;
   filter: drop-shadow(0 0 6px hsl(48 100% 70%)) drop-shadow(0 0 16px hsl(48 100% 55% / 0.85));
   animation: tree-star-sparkle 1.6s ease-in-out infinite alternate;
 }
@@ -87,13 +91,13 @@
 /* Brighter swing than the header string: bulbs swell and a soft bloom pulses. */
 @keyframes tree-twinkle {
   from {
-    opacity: 0.18;
-    scale: 0.82;
+    opacity: 0.22;
+    scale: 0.88;
     filter: drop-shadow(0 0 2px currentColor);
   }
   to {
     opacity: 1;
-    scale: 1.2;
+    scale: 1.12;
     filter: drop-shadow(0 0 5px currentColor) drop-shadow(0 0 14px currentColor);
   }
 }
