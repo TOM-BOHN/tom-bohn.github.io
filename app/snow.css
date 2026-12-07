@@ -57,20 +57,21 @@
   animation: snow-drift-rise 150s var(--snow-settle-ease) both;
 }
 
-/* In the party lights' header layer (app/party-lights.css), drawn after the
-   holiday lights: over their wire. Icicles grow downward as it gathers. */
+/* In the party lights' header layer (app/party-lights.css): frost on the
+   holiday wire with sparse pointed icicles. Stays short so bulb glass
+   stays clear (app/winter.css --snowbank-ledge). Grows downward as it gathers. */
 .snow-ledge {
   position: absolute;
   top: calc(var(--snow-ledge-tuck) * -1);
   left: 0;
   right: 0;
-  height: var(--snowbank-row);
+  height: var(--snowbank-ledge-row);
   transform-origin: top;
-  background: var(--snowbank-hanging);
+  background: var(--snowbank-ledge);
   background-size: var(--snowbank-tile) 100%;
   background-repeat: repeat-x;
   /* Ink below only: its top is tucked under the header's border. */
-  filter: drop-shadow(0 1.5px 0 var(--ink));
+  filter: drop-shadow(0 1.2px 0 var(--ink));
   animation: snow-ledge-gather 120s var(--snow-settle-ease) both;
   mask-image: linear-gradient(90deg, transparent 0%, #000 3%, #000 97%, transparent 100%);
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 3%, #000 97%, transparent 100%);

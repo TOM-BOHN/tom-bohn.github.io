@@ -190,13 +190,16 @@ html:has(.holiday-lights:not([data-leaving])):has(.jump-bar[data-stuck]) body::b
   }
 }
 
-/* Snow banks in the ink style: irregular paper-white mounds + hanging
-   icicles (not a metronome of equal scallops). One wide tile (~220px)
-   repeats. Cap = mounds up / icicles down (stand + ground). Hanging =
-   mounds down under a ledge (header). Outlined with --snowbank-edge. */
+/* Snow banks in the ink style: irregular paper-white mounds + thin
+   pointed icicles (not equal scallops or fat hanging eggs). One wide tile
+   (~220px) repeats. Cap = mounds up / icicles down (stand + ground).
+   Ledge = thin wire frost under the header + sparse drips that leave the
+   holiday bulbs clear. Outlined with --snowbank-edge. */
 :root {
   --snowbank-tile: 220px;
   --snowbank-row: 36px;
+  /* Header ledge: short so frost sits on the wire, not over the glass. */
+  --snowbank-ledge-row: 22px;
   --snowbank-pack: 14px;
   --snow-paper: var(--ink-paper);
   /* Irregular mound + icicle tile (positions/% of the tile). */
@@ -223,27 +226,35 @@ html:has(.holiday-lights:not([data-leaving])):has(.jump-bar[data-stuck]) body::b
     radial-gradient(ellipse 2.5px 14px at 74% 31px, var(--snow-paper) 70%, transparent 71%),
     radial-gradient(ellipse 2.1px 10px at 85% 29px, var(--snow-paper) 70%, transparent 71%),
     radial-gradient(ellipse 2.3px 12px at 95% 30px, var(--snow-paper) 70%, transparent 71%);
-  --snowbank-hanging:
-    linear-gradient(var(--snow-paper), var(--snow-paper)) 0 calc(100% - var(--snowbank-pack) - 11px) / 100% 11px no-repeat,
-    radial-gradient(ellipse 15px 12px at 6% calc(100% - 14px), var(--snow-paper) 72%, transparent 73%),
-    radial-gradient(ellipse 10px 14px at 16% calc(100% - 12px), var(--snow-paper) 72%, transparent 73%),
-    radial-gradient(ellipse 13px 10px at 27% calc(100% - 15px), var(--snow-paper) 72%, transparent 73%),
-    radial-gradient(ellipse 8px 11px at 37% calc(100% - 13px), var(--snow-paper) 72%, transparent 73%),
-    radial-gradient(ellipse 16px 13px at 48% calc(100% - 11px), var(--snow-paper) 72%, transparent 73%),
-    radial-gradient(ellipse 11px 9px at 59% calc(100% - 15px), var(--snow-paper) 72%, transparent 73%),
-    radial-gradient(ellipse 14px 12px at 70% calc(100% - 12px), var(--snow-paper) 72%, transparent 73%),
-    radial-gradient(ellipse 9px 13px at 81% calc(100% - 14px), var(--snow-paper) 72%, transparent 73%),
-    radial-gradient(ellipse 12px 10px at 92% calc(100% - 13px), var(--snow-paper) 72%, transparent 73%),
-    radial-gradient(ellipse 2.4px 11px at 9% calc(100% - 30px), var(--snow-paper) 70%, transparent 71%),
-    radial-gradient(ellipse 1.8px 8px at 18% calc(100% - 28px), var(--snow-paper) 70%, transparent 71%),
-    radial-gradient(ellipse 2.6px 15px at 29% calc(100% - 32px), var(--snow-paper) 70%, transparent 71%),
-    radial-gradient(ellipse 2px 9px at 41% calc(100% - 29px), var(--snow-paper) 70%, transparent 71%),
-    radial-gradient(ellipse 2.8px 13px at 52% calc(100% - 33px), var(--snow-paper) 70%, transparent 71%),
-    radial-gradient(ellipse 1.7px 7px at 63% calc(100% - 27px), var(--snow-paper) 70%, transparent 71%),
-    radial-gradient(ellipse 2.5px 14px at 74% calc(100% - 31px), var(--snow-paper) 70%, transparent 71%),
-    radial-gradient(ellipse 2.1px 10px at 85% calc(100% - 29px), var(--snow-paper) 70%, transparent 71%),
-    radial-gradient(ellipse 2.3px 12px at 95% calc(100% - 30px), var(--snow-paper) 70%, transparent 71%);
-  /* Back-compat aliases used by snow.css. */
+  /*
+    Header ledge only: a thin pack on the cord + shallow lip scallops +
+    sparse pointed drips. No fat hanging mounds (those buried the bulbs).
+    Icicles are 1–2px wide linear tapers so glass stays readable.
+  */
+  --snowbank-ledge:
+    linear-gradient(var(--snow-paper), var(--snow-paper)) 0 0 / 100% 8px no-repeat,
+    /* Shallow frost under the pack (covers wire/sockets, not glass). */
+    radial-gradient(ellipse 7px 4px at 7% 8px, var(--snow-paper) 72%, transparent 73%),
+    radial-gradient(ellipse 4px 3px at 16% 9px, var(--snow-paper) 72%, transparent 73%),
+    radial-gradient(ellipse 6px 3.5px at 27% 8px, var(--snow-paper) 72%, transparent 73%),
+    radial-gradient(ellipse 3.5px 3px at 38% 9px, var(--snow-paper) 72%, transparent 73%),
+    radial-gradient(ellipse 8px 4px at 50% 7px, var(--snow-paper) 72%, transparent 73%),
+    radial-gradient(ellipse 5px 3px at 61% 9px, var(--snow-paper) 72%, transparent 73%),
+    radial-gradient(ellipse 6.5px 3.5px at 73% 8px, var(--snow-paper) 72%, transparent 73%),
+    radial-gradient(ellipse 4px 3px at 84% 9px, var(--snow-paper) 72%, transparent 73%),
+    radial-gradient(ellipse 5.5px 3.5px at 94% 8px, var(--snow-paper) 72%, transparent 73%),
+    /* Pointed icicles: skinny top-heavy tapers, uneven lengths/gaps. */
+    linear-gradient(to bottom, var(--snow-paper) 0 42%, transparent 100%) 11px 7px / 2px 14px no-repeat,
+    linear-gradient(to bottom, var(--snow-paper) 0 35%, transparent 100%) 29px 6px / 1.5px 10px no-repeat,
+    linear-gradient(to bottom, var(--snow-paper) 0 48%, transparent 100%) 47px 7px / 2px 17px no-repeat,
+    linear-gradient(to bottom, var(--snow-paper) 0 30%, transparent 100%) 68px 6px / 1.4px 9px no-repeat,
+    linear-gradient(to bottom, var(--snow-paper) 0 45%, transparent 100%) 91px 7px / 1.8px 15px no-repeat,
+    linear-gradient(to bottom, var(--snow-paper) 0 38%, transparent 100%) 118px 6px / 1.5px 12px no-repeat,
+    linear-gradient(to bottom, var(--snow-paper) 0 50%, transparent 100%) 142px 7px / 2.1px 18px no-repeat,
+    linear-gradient(to bottom, var(--snow-paper) 0 33%, transparent 100%) 169px 6px / 1.4px 11px no-repeat,
+    linear-gradient(to bottom, var(--snow-paper) 0 44%, transparent 100%) 193px 7px / 1.7px 13px no-repeat;
+  /* Back-compat: older ledge references. */
+  --snowbank-hanging: var(--snowbank-ledge);
   --snowbank: var(--snowbank-cap);
   --snowbank-edge: drop-shadow(0 -1.2px 0 var(--ink)) drop-shadow(0 1.2px 0 var(--ink));
 }
