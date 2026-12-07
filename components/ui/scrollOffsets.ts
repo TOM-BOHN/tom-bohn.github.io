@@ -4,9 +4,8 @@
  * before that runs) and of a sticky `JumpBar` under it (which publishes
  * --jump-bar-h the same way; 2.75rem is its one-row height). Anchors land
  * 1.75rem below the bar. Winter Disco's holiday lights hang below the header
- * and set `--holiday-lights-clearance` (app/winter.css) so the jump bar pins
- * under the bulbs (a navy bridge fills the gap so page content doesn't show
- * through). Tailwind only sees whole class
+ * and may set `--holiday-lights-clearance` (app/winter.css; kept at 0 so the
+ * jump bar pins under the header and the lights hang behind it). Tailwind only sees whole class
  * names, so each is written out in full here, the one place these numbers
  * live. Not a client module, so server pages can import it.
  */

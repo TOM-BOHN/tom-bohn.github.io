@@ -28,9 +28,9 @@
   --holiday-twinkle-rest: 0.6;
   /* How far the strip hangs below the header. */
   --holiday-lights-below: calc(var(--holiday-lights-h) - var(--holiday-lights-tuck));
-  /* Sticky jump bars sit under the bulbs' glass, not the full glow strip —
-     soft bloom may kiss the bar. (scrollOffsets.ts reads this; 0 until the
-     lights hang, set below.) */
+  /* Sticky jump bars pin under the header (scrollOffsets.ts). Stay 0: the
+     lights hang behind the bar (z 39 < 40). A clearance shelf + navy fill
+     left a dead band and cut lines — don't bring that back. */
   --holiday-lights-clearance: 0px;
 }
 
@@ -45,38 +45,9 @@
   animation: holiday-lights-drop 0.9s cubic-bezier(0.3, 1.3, 0.5, 1) both;
 }
 
-/* While the lights hang, the page starts below the bulbs, not under them:
-   clearance for sticky jump bars and scroll margins (scrollOffsets.ts),
-   content stepped down by the strip's overhang (on top of PageShell's
-   own padding), and scroll-padding for pages without a jump bar. */
-html:has(.holiday-lights:not([data-leaving])) {
-  /* ~bulb glass under the tuck, not the empty glow padding under the strip. */
-  --holiday-lights-clearance: calc(var(--holiday-lights-below) - 12px);
-}
-
-/* Full-bleed navy under the bulbs (and through the sticky jump bar when
-   present) so scrolling page content never shows in the header→bar gap or
-   beside the bar. Under the lights (--header-decor-z − 1); the bar itself
-   goes transparent so its content-width box doesn't draw a cut line. */
-html:has(.holiday-lights:not([data-leaving])) body::before {
-  content: '';
-  position: fixed;
-  /* Tuck 1px under the header border so the seam doesn't flash. */
-  top: calc(var(--site-header-h, 69px) - 1px);
-  left: 0;
-  right: 0;
-  height: calc(1px + var(--holiday-lights-clearance));
-  background-color: var(--bg-primary);
-  z-index: calc(var(--header-decor-z) - 1);
-  pointer-events: none;
-}
-
-html:has(.holiday-lights:not([data-leaving])):has(.jump-bar) body::before {
-  height: calc(1px + var(--holiday-lights-clearance) + var(--jump-bar-h, 2.75rem));
-  /* Full-bleed rule where the jump bar's own border-b used to sit. */
-  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--border) 60%, transparent);
-}
-
+/* While the lights hang, step page content below the bulbs (on top of
+   PageShell's padding) and scroll-pad pages without a jump bar. Jump bars
+   stay flush under the header — they cover the strip where they overlap. */
 html:has(.holiday-lights:not([data-leaving])):not(:has(.jump-bar)) {
   scroll-padding-top: calc(var(--site-header-h, 69px) + var(--holiday-lights-below));
 }
@@ -85,22 +56,11 @@ html:has(.holiday-lights:not([data-leaving])) .page-shell {
   margin-top: var(--holiday-lights-below);
 }
 
-html:has(.holiday-lights:not([data-leaving])) .jump-bar {
-  background-color: transparent;
-  backdrop-filter: none;
-  border-bottom-color: transparent;
-}
-
 /* The step snaps in (a page that loads with Disco on doesn't slide under
-   the reader) and slides back up in step with the lights as they rise away.
-   Sticky jump bars ease their pin only on leave (enter snaps clear). */
+   the reader) and slides back up in step with the lights as they rise away. */
 @media (prefers-reduced-motion: no-preference) {
   html:has(.holiday-lights[data-leaving]) .page-shell {
     transition: margin-top var(--header-decor-rise-s) ease;
-  }
-
-  html:has(.holiday-lights[data-leaving]) .jump-bar {
-    transition: top var(--header-decor-rise-s) ease;
   }
 }
 
