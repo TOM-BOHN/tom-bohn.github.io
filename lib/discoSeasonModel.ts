@@ -54,7 +54,7 @@ export const DISCO_SEASONS = [
       { id: 'snow', label: 'Snow' },
       { id: 'santa', label: 'Santa' },
       { id: 'trees', label: 'Trees', wideOnly: true },
-      { id: 'friends', label: 'Holiday friends' },
+      { id: 'friends', label: 'Friends' },
     ],
   },
 ] as const satisfies readonly {
