@@ -37,6 +37,8 @@
   /* Going back up (header-decor-rise, below). */
   --header-decor-rise-s: 0.6s;
   --header-decor-rise: header-decor-rise var(--header-decor-rise-s) ease-in forwards;
+  /* Sky light leave (party-light-fade-out and season retracts stay in sync). */
+  --party-light-leave-s: 0.55s;
 }
 
 .party-lights-header {
@@ -60,6 +62,32 @@
 .party-sky {
   position: absolute;
   inset: 0;
+}
+
+/* One Lights-tray effect (PartyLights LightPresence): fills the sky layer and
+   fades in/out so toggling never pops. Season-specific enters (trees sprout,
+   snow drift, …) live on the child art. */
+.party-light {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: party-light-fade-in 0.7s ease-out both;
+}
+
+.party-light[data-leaving] {
+  animation: party-light-fade-out var(--party-light-leave-s) ease-in forwards;
+}
+
+@keyframes party-light-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes party-light-fade-out {
+  to {
+    opacity: 0;
+  }
 }
 
 /* Spaceship: drifts on a long loop around the sky, bobbing as it goes. */
@@ -275,6 +303,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .party-light,
+  .party-light[data-leaving],
   .party-ship,
   .party-ship-art,
   .party-ship-beam,

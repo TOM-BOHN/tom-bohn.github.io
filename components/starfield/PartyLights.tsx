@@ -3,7 +3,7 @@
 import { useId, useState } from 'react'
 import type { ComponentType, CSSProperties } from 'react'
 import { INK, INK_STICKER, InkFlat, InkLine, InkShape, PALETTE, ellipsePath, svgUrl } from '@/components/illustration/ink'
-import { useExitPresence } from '@/lib/usePresence'
+import { ExitPresence, useExitPresence } from '@/lib/usePresence'
 import { SpaceAlien } from './Aliens'
 import { ChristmasTrees } from './ChristmasTrees'
 import { Santa } from './Santa'
@@ -11,6 +11,9 @@ import type { PartyLightId } from '@/lib/discoSeasonModel'
 import { flockStyle, type FlyerProps } from './party'
 import { between, pick, type Range } from './random'
 import { useCrowdSize } from './useCrowdSize'
+
+/** Shared CSS exit name (app/party-lights.css); trees retract with it. */
+const LIGHT_FADE_OUT = 'party-light-fade-out'
 
 /** Club-light colors on the ship's rim, chasing around it. */
 const SHIP_LIGHTS = ['#ff4fa3', '#ffd23f', '#3ddcff', '#7cff6b', '#b06bff', '#ff8a3d', '#3ddcff', '#ff4fa3', '#ffd23f']
@@ -242,22 +245,30 @@ const artFor = (on: readonly PartyLightId[], art: Partial<Record<PartyLightId, C
     return Effect ? [<Effect key={id} />] : []
   })
 
+/** Sky lights that have art (stand-only lights like Holiday friends stay out). */
+const SKY_LIGHT_IDS = (Object.keys(EFFECTS) as PartyLightId[]).filter((id) => EFFECTS[id])
+
 /**
  * The party lights switched on from the DJ stand. Decorative: behind the
  * page content (a piece that hangs from the header sits above it, in its
- * own layer), no pointer events, hidden from assistive tech. Slow motion
- * only (nothing flashes), and still under reduced motion. Look:
- * app/party-lights.css.
+ * own layer), no pointer events, hidden from assistive tech. Each light
+ * fades or retracts in and out (ExitPresence); still under reduced motion.
+ * Look: app/party-lights.css (and app/trees.css, app/snow.css, app/santa.css,
+ * app/winter.css for season-specific enter/exit).
  */
 export function PartyLights({ on }: { on: readonly PartyLightId[] }) {
-  const sky = artFor(on, EFFECTS)
   return (
     <>
-      {sky.length > 0 && (
-        <div className="party-lights" aria-hidden="true">
-          {sky}
-        </div>
-      )}
+      <div className="party-lights" aria-hidden="true">
+        {SKY_LIGHT_IDS.map((id) => {
+          const Effect = EFFECTS[id]
+          return Effect ? (
+            <ExitPresence key={id} show={on.includes(id)} exitAnimation={LIGHT_FADE_OUT} className={`party-light party-light-${id}`}>
+              <Effect />
+            </ExitPresence>
+          ) : null
+        })}
+      </div>
       <HeaderLayer on={on} />
     </>
   )
