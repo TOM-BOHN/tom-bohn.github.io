@@ -90,10 +90,10 @@ initiatives:
   # Disco seasons (docs/specs/star-controls.md, section 6e): the original
   # look becomes the Space season, and a Winter holiday season adds the moon,
   # header lights, aurora, Holiday friends, snow, Santa and his presents, and
-  # Christmas trees. One initiative; add its closeout and launch PRs here.
+  # Christmas trees, the cleanup, settling snow and the launch: one initiative.
   - id: disco-seasons
     title: "Disco seasons: a Winter holiday party"
-    prs: [254, 255, 256, 257, 258]
+    prs: [254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264]
     tier: major
 
 releases:
