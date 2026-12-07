@@ -28,10 +28,9 @@
   --holiday-twinkle-rest: 0.6;
   /* How far the strip hangs below the header. */
   --holiday-lights-below: calc(var(--holiday-lights-h) - var(--holiday-lights-tuck));
-  /* Extra air under the bulbs for sticky jump-bar links. */
-  --holiday-lights-air: 6px;
-  /* Sticky jump bars and scroll margins read this (components/ui/scrollOffsets.ts);
-     0 until the lights hang (set below). */
+  /* Sticky jump bars sit under the bulbs' glass, not the full glow strip —
+     soft bloom may kiss the bar. (scrollOffsets.ts reads this; 0 until the
+     lights hang, set below.) */
   --holiday-lights-clearance: 0px;
 }
 
@@ -51,7 +50,23 @@
    content stepped down by the strip's overhang (on top of PageShell's
    own padding), and scroll-padding for pages without a jump bar. */
 html:has(.holiday-lights:not([data-leaving])) {
-  --holiday-lights-clearance: calc(var(--holiday-lights-below) + var(--holiday-lights-air));
+  /* ~bulb glass under the tuck, not the empty glow padding under the strip. */
+  --holiday-lights-clearance: calc(var(--holiday-lights-below) - 12px);
+}
+
+/* Navy bridge in the header→jump-bar gap (under the bulbs, over scrolling
+   page content) so the sticky "On this page" bar doesn't float over the
+   page. Same --bg-primary as the header / jump bar. */
+html:has(.holiday-lights:not([data-leaving])) body::before {
+  content: '';
+  position: fixed;
+  top: var(--site-header-h, 69px);
+  left: 0;
+  right: 0;
+  height: var(--holiday-lights-clearance);
+  background-color: var(--bg-primary);
+  z-index: calc(var(--header-decor-z) - 1);
+  pointer-events: none;
 }
 
 html:has(.holiday-lights:not([data-leaving])):not(:has(.jump-bar)) {
@@ -60,6 +75,12 @@ html:has(.holiday-lights:not([data-leaving])):not(:has(.jump-bar)) {
 
 html:has(.holiday-lights:not([data-leaving])) .page-shell {
   margin-top: var(--holiday-lights-below);
+}
+
+/* Continuous navy with the bridge above it (no frosted gap). */
+html:has(.holiday-lights:not([data-leaving])) .jump-bar {
+  background-color: var(--bg-primary);
+  backdrop-filter: none;
 }
 
 /* The step snaps in (a page that loads with Disco on doesn't slide under
