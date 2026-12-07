@@ -51,11 +51,8 @@
   pointer-events: none;
 }
 
-/* Kept up while its pieces rise back under the header (HeaderLayer,
-   PartyLights.tsx). */
-.party-lights-header[data-leaving] {
-  animation: var(--header-decor-rise);
-}
+/* Snow ledge leave is snow-ledge-melt in app/snow.css (melt in place).
+   Holiday lights still use header-decor-rise on .holiday-lights. */
 
 /* A light that needs the whole layer as its box (the saucer and the space
    alien size themselves instead): one shared rule. */
@@ -343,6 +340,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   .party-lights-header[data-leaving] {
+    animation: none;
+  }
+
+  .snow-ledge {
     animation: none;
   }
 }

@@ -229,30 +229,30 @@ function inkSnowBank(width: number, height: number, step = 20) {
 }
 
 /**
- * Wire frost: overlapping mounds along the cord (no full-width slab). Top
- * sits under the header; bottom scallops + sparse drips read as snow, not a
- * white bar when the gather animation runs.
+ * Wire frost: overlapping mounds centered on the header’s bottom edge (the
+ * ledge box straddles that seam). Fixed in place — gather/melt is opacity +
+ * thickness in CSS, not a slide.
  */
 function inkSnowLedge(width: number, height: number) {
+  const mid = height * 0.42
   const mounds: { cx: number; cy: number; rx: number; ry: number }[] = []
   let x = 4
   let i = 0
   while (x < width - 4) {
-    const rx = 7 + ((i * 4) % 6)
-    const ry = 4 + ((i * 3) % 4)
-    /* Sit low in the ledge box so the bulk hangs below the header edge
-       (y≈0 is tucked under the bar and reads as a flat white strip). */
-    const cy = 6 + (i % 4) + ry * 0.15
+    const rx = 8 + ((i * 4) % 6)
+    const ry = 4.5 + ((i * 3) % 4)
+    const cy = mid + ((i % 5) - 2) * 0.6
     mounds.push({ cx: x, cy, rx, ry })
-    if (i % 3 !== 1) mounds.push({ cx: x + rx * 0.65, cy: cy + 1.5, rx: 4 + (i % 3), ry: 2.8 + (i % 2) })
+    if (i % 3 !== 1) mounds.push({ cx: x + rx * 0.65, cy: cy + 1.2, rx: 4.5 + (i % 3), ry: 3 + (i % 2) })
     x += 14 + ((i * 5) % 9)
     i += 1
   }
   const drips = [36, 110, 195, 310, 455, 600, 760, 920, 1085, 1260]
     .filter((dx) => dx < width - 8)
     .map((dx, n) => {
-      const h = 8 + (n % 4) * 2.4
-      return `M${dx} 10 Q${dx - 1.4} ${10 + h * 0.55} ${dx} ${10 + h} Q${dx + 1.4} ${10 + h * 0.55} ${dx} 10 Z`
+      const y0 = mid + 2
+      const h = 7 + (n % 4) * 2.2
+      return `M${dx} ${y0} Q${dx - 1.4} ${y0 + h * 0.55} ${dx} ${y0 + h} Q${dx + 1.4} ${y0 + h * 0.55} ${dx} ${y0} Z`
     })
   return { mounds, drips }
 }
@@ -319,11 +319,10 @@ function Snow() {
   )
 }
 
-/** Snow's ledge gathering under the header (HEADER_EFFECTS). */
+/** Snow's ledge on the header seam (HEADER_EFFECTS): fixed; accumulate / melt in CSS. */
 function SnowLedge() {
-  const ledgeRef = useLeaveFromCurrent<HTMLDivElement>('.party-lights-header', 'translate', '0 -110%', '--header-decor-rise-s')
   return (
-    <div ref={ledgeRef} className="snow-ledge">
+    <div className="snow-ledge">
       <SnowLedgeArt />
     </div>
   )
@@ -439,15 +438,17 @@ export function PartyLights({ on }: { on: readonly PartyLightId[] }) {
   )
 }
 
+/** CSS exit name for header snow (app/snow.css): melt in place, no slide. */
+const HEADER_SNOW_MELT = 'snow-ledge-melt'
+
 /**
- * The header pieces of the lights that are on (HEADER_EFFECTS). When the
- * last one goes off, or Disco ends, the layer keeps the pieces it showed
- * while they rise back under the header with the holiday lights
- * (header-decor-rise, app/party-lights.css).
+ * The header pieces of the lights that are on (HEADER_EFFECTS). Snow on the
+ * header seam melts away in place when the last piece goes off (or Disco
+ * ends) — it does not slide up with the holiday-lights string.
  */
 function HeaderLayer({ on }: { on: readonly PartyLightId[] }) {
   const ids = on.filter((id) => HEADER_EFFECTS[id])
-  const { rendered, leaving, onAnimationEnd } = useExitPresence(ids.length > 0, 'header-decor-rise')
+  const { rendered, leaving, onAnimationEnd } = useExitPresence(ids.length > 0, HEADER_SNOW_MELT)
   const [shown, setShown] = useState(ids)
   if (ids.length > 0 && ids.join() !== shown.join()) setShown(ids)
   if (!rendered) return null

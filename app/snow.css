@@ -10,8 +10,10 @@
 :root {
   /* Settling snow: quick at first, slowing as it builds. */
   --snow-settle-ease: cubic-bezier(0.25, 0.6, 0.4, 1);
-  /* How far the ledge tucks up under the header's bottom border. */
-  --snow-ledge-tuck: 2px;
+  /* Center the ledge on the header’s bottom edge (half the ledge height). */
+  --snow-ledge-tuck: 14px;
+  /* Melt away when Snow turns off (HeaderLayer exit name). */
+  --snow-ledge-melt-s: 2.2s;
 }
 
 /* Snow: each layer sways side to side; inside it, a tile of flakes
@@ -34,9 +36,8 @@
   Settled snow: ink-drawn bank (GroundSnowDrift / SnowLedgeArt in
   PartyLights.tsx) — same paper grain + mounds as the DJ-stand snow. Layer
   order across lights: snow < trees < Santa presents (party-light-* z below).
-  Drift rises from the ground; ledge drops from under the header (translate,
-  not scale — scale read as a flat white box). Leave freezes live progress
-  in PartyLights.tsx.
+  Drift rises from the ground. Header ledge stays fixed on the heading’s
+  bottom edge and accumulates / melts (opacity + thickness), never slides.
 */
 .party-snow-drift {
   position: absolute;
@@ -57,15 +58,16 @@
   overflow: visible;
 }
 
-/* Wire frost under the header: short, scalloped ink lip (no solid slab). */
+/* Fixed on the header seam: thickens in as frost builds, melts out in place. */
 .snow-ledge {
   position: absolute;
   top: calc(var(--snow-ledge-tuck) * -1);
   left: 0;
   right: 0;
-  /* A little taller so hanging mounds + drips clear the header seam. */
-  height: calc(var(--snowbank-ledge-row) + 6px);
-  translate: 0 0;
+  height: calc(var(--snowbank-ledge-row) + 8px);
+  transform-origin: top center;
+  opacity: 1;
+  scale: 1 1;
   animation: snow-ledge-gather 120s var(--snow-settle-ease) both;
   mask-image: linear-gradient(90deg, transparent 0%, #000 3%, #000 97%, transparent 100%);
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 3%, #000 97%, transparent 100%);
@@ -77,9 +79,32 @@
   }
 }
 
+/* Accumulate: thin frost line → full mounds (fixed position). */
 @keyframes snow-ledge-gather {
   from {
-    translate: 0 -110%;
+    opacity: 0;
+    scale: 1 0.2;
+  }
+}
+
+/* Header layer leave (PartyLights HeaderLayer): melt, don’t slide. */
+.party-lights-header {
+  transform-origin: top center;
+}
+
+.party-lights-header[data-leaving] {
+  animation: snow-ledge-melt var(--snow-ledge-melt-s) ease-in forwards;
+}
+
+.party-lights-header[data-leaving] .snow-ledge {
+  /* Freeze accumulation wherever it is; the host melts the layer. */
+  animation-play-state: paused;
+}
+
+@keyframes snow-ledge-melt {
+  to {
+    opacity: 0;
+    scale: 1 0.15;
   }
 }
 
@@ -121,7 +146,8 @@
   .party-snow-layer,
   .party-snow-layer i,
   .party-snow-drift,
-  .snow-ledge {
+  .snow-ledge,
+  .party-lights-header[data-leaving] {
     animation: none;
     transition: none;
   }
