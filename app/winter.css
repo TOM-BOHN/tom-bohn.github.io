@@ -189,41 +189,94 @@ html:has(.holiday-lights:not([data-leaving])):has(.jump-bar[data-stuck]) body::b
   }
 }
 
-/* A bank of snow in the ink style: a row of paper-white lumps (radius
-   --snowbank-r, every --snowbank-gap) in the top --snowbank-row of the box,
-   solid below, outlined in ink (--snowbank-edge). Its lumps hang down
-   instead (--snowbank-hanging) for snow under a ledge. The stand's snow
-   cap, the ground drift and the header ledge all use it. */
+/* Snow banks in the ink style: irregular paper-white mounds + hanging
+   icicles (not a metronome of equal scallops). One wide tile (~220px)
+   repeats. Cap = mounds up / icicles down (stand + ground). Hanging =
+   mounds down under a ledge (header). Outlined with --snowbank-edge. */
 :root {
-  --snowbank-row: 20px;
-  --snowbank-r: 12px;
-  --snowbank-gap: 34px;
-  --snowbank-lump: var(--ink-paper) 0 var(--snowbank-r), transparent calc(var(--snowbank-r) + 0.5px);
-  --snowbank-fill: linear-gradient(var(--ink-paper), var(--ink-paper));
-  --snowbank:
-    radial-gradient(circle at 50% 100%, var(--snowbank-lump)) 0 0 / var(--snowbank-gap) var(--snowbank-row) repeat-x,
-    var(--snowbank-fill) 0 100% / 100% calc(100% - var(--snowbank-r)) no-repeat;
+  --snowbank-tile: 220px;
+  --snowbank-row: 36px;
+  --snowbank-pack: 14px;
+  --snow-paper: var(--ink-paper);
+  /* Irregular mound + icicle tile (positions/% of the tile). */
+  --snowbank-cap:
+    /* Soft pack under the mounds. */
+    linear-gradient(var(--snow-paper), var(--snow-paper)) 0 var(--snowbank-pack) / 100% 11px no-repeat,
+    /* Mounds — uneven sizes and spacing. */
+    radial-gradient(ellipse 15px 12px at 6% 14px, var(--snow-paper) 72%, transparent 73%),
+    radial-gradient(ellipse 10px 14px at 16% 12px, var(--snow-paper) 72%, transparent 73%),
+    radial-gradient(ellipse 13px 10px at 27% 15px, var(--snow-paper) 72%, transparent 73%),
+    radial-gradient(ellipse 8px 11px at 37% 13px, var(--snow-paper) 72%, transparent 73%),
+    radial-gradient(ellipse 16px 13px at 48% 11px, var(--snow-paper) 72%, transparent 73%),
+    radial-gradient(ellipse 11px 9px at 59% 15px, var(--snow-paper) 72%, transparent 73%),
+    radial-gradient(ellipse 14px 12px at 70% 12px, var(--snow-paper) 72%, transparent 73%),
+    radial-gradient(ellipse 9px 13px at 81% 14px, var(--snow-paper) 72%, transparent 73%),
+    radial-gradient(ellipse 12px 10px at 92% 13px, var(--snow-paper) 72%, transparent 73%),
+    /* Icicles — thin drips of varying length. */
+    radial-gradient(ellipse 2.4px 11px at 9% 30px, var(--snow-paper) 70%, transparent 71%),
+    radial-gradient(ellipse 1.8px 8px at 18% 28px, var(--snow-paper) 70%, transparent 71%),
+    radial-gradient(ellipse 2.6px 15px at 29% 32px, var(--snow-paper) 70%, transparent 71%),
+    radial-gradient(ellipse 2px 9px at 41% 29px, var(--snow-paper) 70%, transparent 71%),
+    radial-gradient(ellipse 2.8px 13px at 52% 33px, var(--snow-paper) 70%, transparent 71%),
+    radial-gradient(ellipse 1.7px 7px at 63% 27px, var(--snow-paper) 70%, transparent 71%),
+    radial-gradient(ellipse 2.5px 14px at 74% 31px, var(--snow-paper) 70%, transparent 71%),
+    radial-gradient(ellipse 2.1px 10px at 85% 29px, var(--snow-paper) 70%, transparent 71%),
+    radial-gradient(ellipse 2.3px 12px at 95% 30px, var(--snow-paper) 70%, transparent 71%);
   --snowbank-hanging:
-    radial-gradient(circle at 50% 0%, var(--snowbank-lump)) 0 100% / var(--snowbank-gap) var(--snowbank-row) repeat-x,
-    var(--snowbank-fill) 0 0 / 100% calc(100% - var(--snowbank-r)) no-repeat;
-  --snowbank-edge: drop-shadow(0 -1.5px 0 var(--ink)) drop-shadow(0 1.5px 0 var(--ink));
+    linear-gradient(var(--snow-paper), var(--snow-paper)) 0 calc(100% - var(--snowbank-pack) - 11px) / 100% 11px no-repeat,
+    radial-gradient(ellipse 15px 12px at 6% calc(100% - 14px), var(--snow-paper) 72%, transparent 73%),
+    radial-gradient(ellipse 10px 14px at 16% calc(100% - 12px), var(--snow-paper) 72%, transparent 73%),
+    radial-gradient(ellipse 13px 10px at 27% calc(100% - 15px), var(--snow-paper) 72%, transparent 73%),
+    radial-gradient(ellipse 8px 11px at 37% calc(100% - 13px), var(--snow-paper) 72%, transparent 73%),
+    radial-gradient(ellipse 16px 13px at 48% calc(100% - 11px), var(--snow-paper) 72%, transparent 73%),
+    radial-gradient(ellipse 11px 9px at 59% calc(100% - 15px), var(--snow-paper) 72%, transparent 73%),
+    radial-gradient(ellipse 14px 12px at 70% calc(100% - 12px), var(--snow-paper) 72%, transparent 73%),
+    radial-gradient(ellipse 9px 13px at 81% calc(100% - 14px), var(--snow-paper) 72%, transparent 73%),
+    radial-gradient(ellipse 12px 10px at 92% calc(100% - 13px), var(--snow-paper) 72%, transparent 73%),
+    radial-gradient(ellipse 2.4px 11px at 9% calc(100% - 30px), var(--snow-paper) 70%, transparent 71%),
+    radial-gradient(ellipse 1.8px 8px at 18% calc(100% - 28px), var(--snow-paper) 70%, transparent 71%),
+    radial-gradient(ellipse 2.6px 15px at 29% calc(100% - 32px), var(--snow-paper) 70%, transparent 71%),
+    radial-gradient(ellipse 2px 9px at 41% calc(100% - 29px), var(--snow-paper) 70%, transparent 71%),
+    radial-gradient(ellipse 2.8px 13px at 52% calc(100% - 33px), var(--snow-paper) 70%, transparent 71%),
+    radial-gradient(ellipse 1.7px 7px at 63% calc(100% - 27px), var(--snow-paper) 70%, transparent 71%),
+    radial-gradient(ellipse 2.5px 14px at 74% calc(100% - 31px), var(--snow-paper) 70%, transparent 71%),
+    radial-gradient(ellipse 2.1px 10px at 85% calc(100% - 29px), var(--snow-paper) 70%, transparent 71%),
+    radial-gradient(ellipse 2.3px 12px at 95% calc(100% - 30px), var(--snow-paper) 70%, transparent 71%);
+  /* Back-compat aliases used by snow.css. */
+  --snowbank: var(--snowbank-cap);
+  --snowbank-edge: drop-shadow(0 -1.2px 0 var(--ink)) drop-shadow(0 1.2px 0 var(--ink));
 }
 
-/* The DJ stand gets a cap of snow along its top edge: lumps of paper-white
-   with an ink edge, the same look as the drawings. */
+/* DJ stand snow cap: drapes past the corners, tapers/fades at the ends,
+   icicles hang over the face. Behind controls (z -1). */
 .dj-stand[data-season='winter']::after {
   content: '';
   position: absolute;
-  top: calc(var(--snowbank-r) * -1);
-  left: 12px;
-  right: 12px;
+  top: -12px;
+  left: -10px;
+  right: -10px;
   height: var(--snowbank-row);
-  /* Behind the stand's controls (with its frame), so the folded stand's
-     title and buttons stay clear. */
   z-index: -1;
   pointer-events: none;
-  background: var(--snowbank);
+  background: var(--snowbank-cap);
+  background-size: var(--snowbank-tile) 100%;
+  background-repeat: repeat-x;
   filter: var(--snowbank-edge);
+  /* Soft overhang: full in the middle, fades off the rounded ends. */
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 7%,
+    #000 93%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 7%,
+    #000 93%,
+    transparent 100%
+  );
 }
 
 /* The Friends on the stand (components/starfield/WinterFriends.tsx) dance

@@ -2,8 +2,9 @@
   Winter's Snow party light (components/starfield/PartyLights.tsx; spec:
   docs/specs/star-controls.md, section 6e): falling snow, the snow that
   settles while it's on (a full-bleed drift along the bottom of the sky,
-  behind the DJ stand, and a ledge under the header), drawn in Winter's
-  snowbank look (app/winter.css). Safety and layering: app/winter.css.
+  behind the DJ stand, and a ledge under the header). Drift + ledge use
+  the irregular mound/icicle banks in app/winter.css. Safety and
+  layering: app/winter.css.
 */
 
 :root {
@@ -42,16 +43,22 @@
   left: 0;
   right: 0;
   bottom: 0;
-  /* Half a present deep or so: the pile and the trunks sink in, not under. */
-  height: clamp(24px, 4dvh, 40px);
+  /* Room for uneven mounds + icicle tips; trunks/presents still sink in. */
+  height: clamp(36px, 6dvh, 56px);
   z-index: 2;
-  background: var(--snowbank);
+  /* Two offset tiles so the repeat reads less mechanical. */
+  background:
+    var(--snowbank-cap),
+    var(--snowbank-cap);
+  background-size: var(--snowbank-tile) 100%, calc(var(--snowbank-tile) * 1.18) 92%;
+  background-position: 0 0, 48px 4px;
+  background-repeat: repeat-x;
   filter: var(--snowbank-edge);
   animation: snow-drift-rise 150s var(--snow-settle-ease) both;
 }
 
 /* In the party lights' header layer (app/party-lights.css), drawn after the
-   holiday lights: over their wire. */
+   holiday lights: over their wire. Icicles grow downward as it gathers. */
 .snow-ledge {
   position: absolute;
   top: calc(var(--snow-ledge-tuck) * -1);
@@ -60,9 +67,13 @@
   height: var(--snowbank-row);
   transform-origin: top;
   background: var(--snowbank-hanging);
+  background-size: var(--snowbank-tile) 100%;
+  background-repeat: repeat-x;
   /* Ink below only: its top is tucked under the header's border. */
   filter: drop-shadow(0 1.5px 0 var(--ink));
   animation: snow-ledge-gather 120s var(--snow-settle-ease) both;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 3%, #000 97%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 3%, #000 97%, transparent 100%);
 }
 
 @keyframes snow-drift-rise {
