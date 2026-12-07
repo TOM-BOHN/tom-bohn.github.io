@@ -71,13 +71,18 @@ function Tree({ side }: { side: 'left' | 'right' }) {
           <InkFlat key={`${x}-${y}`} d={ellipsePath(x, y, 6, 6)} paint={paint} />
         ))}
       </g>
+      {/* Solid bulbs + star stay put; shimmer layers on top pulse (app/trees.css). */}
       {LIGHTS.map(([x, y], i) => {
         const color = HOLIDAY_BULBS[i % HOLIDAY_BULBS.length].base
         return (
-          <InkFlat key={`${x}-${y}`} d={ellipsePath(x, y, 4, 4)} paint={{ base: color }} className="party-tree-light" style={{ color, ...twinkleStyle(i) }} />
+          <g key={`${x}-${y}`}>
+            <InkFlat d={ellipsePath(x, y, 4, 4)} paint={{ base: color }} className="party-tree-light" />
+            <circle cx={x} cy={y} r="7" fill={color} className="party-tree-light-shimmer" style={{ color, ...twinkleStyle(i) }} />
+          </g>
         )
       })}
       <path d={starPath(STAR)} fill={PALETTE.gold.base} stroke={INK.color} strokeWidth={INK.medium} strokeLinejoin="round" className="party-tree-star" />
+      <circle cx={STAR.x} cy={STAR.y} r={STAR.r * 1.35} fill={PALETTE.gold.base} className="party-tree-star-shimmer" />
     </svg>
   )
 }
