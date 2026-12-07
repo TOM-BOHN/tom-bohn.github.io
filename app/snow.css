@@ -77,7 +77,7 @@
 /* LightPresence leave: the drift sinks away with the snowfall fade. */
 @media (prefers-reduced-motion: no-preference) {
   .party-light-snow[data-leaving] .party-snow-drift {
-    animation: snow-drift-sink 0.55s ease-in forwards;
+    animation: snow-drift-sink var(--party-light-leave-s) ease-in forwards;
   }
 }
 

@@ -37,6 +37,8 @@
   /* Going back up (header-decor-rise, below). */
   --header-decor-rise-s: 0.6s;
   --header-decor-rise: header-decor-rise var(--header-decor-rise-s) ease-in forwards;
+  /* Sky light leave (party-light-fade-out and season retracts stay in sync). */
+  --party-light-leave-s: 0.55s;
 }
 
 .party-lights-header {
@@ -73,7 +75,7 @@
 }
 
 .party-light[data-leaving] {
-  animation: party-light-fade-out 0.55s ease-in forwards;
+  animation: party-light-fade-out var(--party-light-leave-s) ease-in forwards;
 }
 
 @keyframes party-light-fade-in {

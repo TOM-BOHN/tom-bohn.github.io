@@ -28,6 +28,8 @@
   --holiday-twinkle-rest: 0.6;
   /* How far the strip hangs below the header. */
   --holiday-lights-below: calc(var(--holiday-lights-h) - var(--holiday-lights-tuck));
+  /* Extra air under the bulbs for sticky jump-bar links. */
+  --holiday-lights-air: 6px;
   /* Sticky jump bars and scroll margins read this (components/ui/scrollOffsets.ts);
      0 until the lights hang (set below). */
   --holiday-lights-clearance: 0px;
@@ -49,8 +51,7 @@
    content stepped down by the strip's overhang (on top of PageShell's
    own padding), and scroll-padding for pages without a jump bar. */
 html:has(.holiday-lights:not([data-leaving])) {
-  /* A little air under the bulbs so sticky "On this page" links stay clear. */
-  --holiday-lights-clearance: calc(var(--holiday-lights-below) + 6px);
+  --holiday-lights-clearance: calc(var(--holiday-lights-below) + var(--holiday-lights-air));
 }
 
 html:has(.holiday-lights:not([data-leaving])):not(:has(.jump-bar)) {
@@ -63,13 +64,13 @@ html:has(.holiday-lights:not([data-leaving])) .page-shell {
 
 /* The step snaps in (a page that loads with Disco on doesn't slide under
    the reader) and slides back up in step with the lights as they rise away.
-   Sticky jump bars ease their pin with the same timing. */
+   Sticky jump bars ease their pin only on leave (enter snaps clear). */
 @media (prefers-reduced-motion: no-preference) {
   html:has(.holiday-lights[data-leaving]) .page-shell {
     transition: margin-top var(--header-decor-rise-s) ease;
   }
 
-  .jump-bar {
+  html:has(.holiday-lights[data-leaving]) .jump-bar {
     transition: top var(--header-decor-rise-s) ease;
   }
 }

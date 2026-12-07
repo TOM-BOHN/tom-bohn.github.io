@@ -37,13 +37,13 @@ html[data-disco] body:has(.dj-crew) {
   --glide: cubic-bezier(0.37, 0, 0.63, 1);
 }
 
-/* StandDancers (DjStand.tsx): sink back into the stand when the light goes off. */
+/* ExitPresence (DjStand.tsx): sink the crew as one; freeze member dance moves. */
 .dj-crew-presence[data-leaving] {
   animation: crew-sink 0.45s ease-in forwards;
 }
 
 .dj-crew-presence[data-leaving] .dj-crew-member {
-  animation: crew-sink 0.45s ease-in forwards;
+  animation: none;
 }
 
 /* Pivots: the whole dancer turns on its feet; limbs turn on their joints
@@ -429,8 +429,7 @@ html[data-disco] body:has(.dj-crew) {
 @media (prefers-reduced-motion: reduce) {
   .dj-crew-member,
   .dj-crew-member *,
-  .dj-crew-presence[data-leaving],
-  .dj-crew-presence[data-leaving] .dj-crew-member {
+  .dj-crew-presence[data-leaving] {
     animation: none;
   }
 }

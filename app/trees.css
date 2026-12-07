@@ -50,7 +50,7 @@
   }
 
   .party-light-trees[data-leaving] .party-tree {
-    animation: tree-retract 0.55s ease-in forwards;
+    animation: tree-retract var(--party-light-leave-s) ease-in forwards;
   }
 }
 

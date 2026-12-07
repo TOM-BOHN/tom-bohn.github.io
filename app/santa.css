@@ -19,11 +19,11 @@
 /* LightPresence leave: presents and sleigh ease away with the sky fade. */
 @media (prefers-reduced-motion: no-preference) {
   .party-light-santa[data-leaving] .santa-sleigh {
-    animation: santa-fly-away 0.55s ease-in forwards;
+    animation: santa-fly-away var(--party-light-leave-s) ease-in forwards;
   }
 
   .party-light-santa[data-leaving] .santa-present {
-    animation: santa-present-sink 0.55s ease-in forwards;
+    animation: santa-present-sink var(--party-light-leave-s) ease-in forwards;
   }
 }
 
