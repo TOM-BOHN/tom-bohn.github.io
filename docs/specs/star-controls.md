@@ -764,6 +764,16 @@ snow, Santa's sleigh dropping presents, Christmas trees flanking the text).
     pile goes when the light goes off. Under reduced motion, Santa is
     parked in the sky (on screen at any width) over a small pile spread
     along the bottom.
+- **Winter: snow that settles** (after phase 5; look in `app/winter.css`):
+  while Snow is on, a drift rises slowly from the bottom of the sky (about
+  2.5 minutes, up to 24–40px: in front of the presents and the trees'
+  trunks, which sink in, behind the page and the stand), and a ledge of snow
+  gathers along the header's lower edge over the holiday lights' wire, its
+  lumps hanging down (about 2 minutes). Transforms only; both go when Snow
+  goes off, and stand full and still under reduced motion. The ledge is
+  portaled to the page body so it can sit with the header lights above the
+  page. The stand's snow cap, the drift and the ledge share one look
+  (`--snowbank`, `--snowbank-hanging`, `--snowbank-edge`).
 - **Winter, phase 5: Trees** (`ChristmasTrees.tsx`, look in
   `app/winter.css`): a tall ink tree in each bottom corner, either side of
   the text column, behind the page and behind the presents (Santa's layer
@@ -784,7 +794,7 @@ snow, Santa's sleigh dropping presents, Christmas trees flanking the text).
   | 1280px | nothing on | one light | all lights |
   |---|---|---|---|
   | Space | 60 | Aliens 48 | 43 |
-  | Winter | 40 | Snow 40, Santa 39, Trees 40, Holiday friends 36 | 33 |
+  | Winter | 40 | Snow 40 (with settling snow 41), Santa 39, Trees 40, Holiday friends 36 | 33 |
 
   At 375px everything stays at 54 or above. Winter's lower base is the
   header lights and the moon together (hiding either one brings it back to

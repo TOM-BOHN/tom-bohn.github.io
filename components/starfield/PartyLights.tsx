@@ -143,6 +143,7 @@ const snowTile = ({ size, tile, flakes }: (typeof SNOW_LAYERS)[number]) =>
 function Snow() {
   return (
     <div className="party-sky party-snow">
+      <span className="party-snow-drift" />
       {SNOW_LAYERS.map((layer) => (
         <span
           key={layer.tile}
@@ -155,6 +156,9 @@ function Snow() {
     </div>
   )
 }
+
+/** Snow's ledge gathering under the header (HEADER_EFFECTS). */
+const SnowLedge = () => <div className="snow-ledge" />
 
 /** Dance-floor pools of light: how many at once, their colors (hues) and how long each one lasts. */
 const POOLS = 5
@@ -225,21 +229,40 @@ const EFFECTS: Record<PartyLightId, ComponentType | null> = {
   friends: null,
 }
 
+/** A light's piece that hangs from the header, above the page (the party lights' header layer). */
+const HEADER_EFFECTS: Partial<Record<PartyLightId, ComponentType>> = {
+  snow: SnowLedge,
+}
+
+/** The art for the lights that are on, from one of the maps above. */
+const artFor = (on: readonly PartyLightId[], art: Partial<Record<PartyLightId, ComponentType | null>>) =>
+  on.flatMap((id) => {
+    const Effect = art[id]
+    return Effect ? [<Effect key={id} />] : []
+  })
+
 /**
  * The party lights switched on from the DJ stand. Decorative: behind the
- * page content, no pointer events, hidden from assistive tech. Slow motion
+ * page content (a piece that hangs from the header sits above it, in its
+ * own layer), no pointer events, hidden from assistive tech. Slow motion
  * only (nothing flashes), and still under reduced motion. Look:
  * app/party-lights.css.
  */
 export function PartyLights({ on }: { on: readonly PartyLightId[] }) {
-  const effects = on.flatMap((id) => {
-    const Effect = EFFECTS[id]
-    return Effect ? [<Effect key={id} />] : []
-  })
-  if (effects.length === 0) return null
+  const sky = artFor(on, EFFECTS)
+  const header = artFor(on, HEADER_EFFECTS)
   return (
-    <div className="party-lights" aria-hidden="true">
-      {effects}
-    </div>
+    <>
+      {sky.length > 0 && (
+        <div className="party-lights" aria-hidden="true">
+          {sky}
+        </div>
+      )}
+      {header.length > 0 && (
+        <div className="party-lights-header" aria-hidden="true">
+          {header}
+        </div>
+      )}
+    </>
   )
 }
