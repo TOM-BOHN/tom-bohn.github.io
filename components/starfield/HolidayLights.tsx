@@ -9,8 +9,13 @@ import { twinkleStyle } from './party'
 const SWAG = 150
 /** Enough swags to span a wide screen; the strip clips the rest. */
 const SWAGS = 26
-/** The strip's height; matches --holiday-lights-h (app/winter.css). */
-const HEIGHT = 36
+/** Soft bloom radius around each bulb; the strip must clear bulb center + this (with a little scale headroom). */
+const GLOW_R = 16
+/** Hot core of the glow (ellipse radii). */
+const CORE_RX = 2
+const CORE_RY = 3.6
+/** The strip's height; matches --holiday-lights-h (app/winter.css). Clears GLOW_R at peak sparkle. */
+const HEIGHT = 48
 /** The wire's ends and how low it dips, per swag: shallow, so the strip's overhang (the page steps down by it) stays small. */
 const WIRE_TOP = 5
 const WIRE_SAG = 14
@@ -94,8 +99,8 @@ export function HolidayLights({ show }: { show: boolean }) {
         </defs>
         {BULBS.map((bulb) => (
           <g key={bulb.x} className="holiday-bulb-light" transform={hang(bulb)} style={bulb.style}>
-            <circle cx={bulb.x} cy={bulb.y + BULB_DROP} r="12" fill={svgUrl(`${glowId}-${bulb.paintIndex}`)} />
-            <ellipse cx={bulb.x - 1} cy={bulb.y + CORE_DROP} rx="1.6" ry="3" fill={INK.glint} />
+            <circle cx={bulb.x} cy={bulb.y + BULB_DROP} r={GLOW_R} fill={svgUrl(`${glowId}-${bulb.paintIndex}`)} />
+            <ellipse cx={bulb.x - 1} cy={bulb.y + CORE_DROP} rx={CORE_RX} ry={CORE_RY} fill={INK.glint} />
           </g>
         ))}
       </svg>

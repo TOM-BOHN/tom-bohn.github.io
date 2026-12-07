@@ -21,7 +21,7 @@
 :root {
   /* The lights' strip: its height (HolidayLights.tsx HEIGHT) and how far it
      tucks up under the header. */
-  --holiday-lights-h: 36px;
+  --holiday-lights-h: 48px;
   --holiday-lights-tuck: 6px;
   /* A twinkling bulb's brightness when it holds still (reduced motion); the
      Trees' lights share it (app/trees.css). */
@@ -96,18 +96,23 @@ html:has(.holiday-lights:not([data-leaving])) .page-shell {
   mix-blend-mode: screen;
 }
 
-/* Each bulb on its own slow clock (--twinkle-s, --twinkle-delay set per
-   bulb), so the string shimmers rather than chasing. */
+/* Each bulb on its own clock (--twinkle-s, --twinkle-delay set per bulb),
+   so the string sparkles rather than chasing. Opacity + bloom only: stays
+   under one brightness change a second (WCAG 2.3.1). */
 .holiday-bulb-light {
-  animation: holiday-twinkle var(--twinkle-s, 3s) ease-in-out var(--twinkle-delay, 0s) infinite alternate;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: holiday-twinkle var(--twinkle-s, 1.8s) ease-in-out var(--twinkle-delay, 0s) infinite alternate;
 }
 
 @keyframes holiday-twinkle {
   from {
-    opacity: 0.25;
+    opacity: 0.2;
+    scale: 0.9;
   }
   to {
-    opacity: 0.9;
+    opacity: 1;
+    scale: 1.12;
   }
 }
 
