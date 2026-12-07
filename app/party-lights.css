@@ -25,12 +25,14 @@
   --tilt: atan2(100vw, 100vh);
 }
 
-/* A party light's piece that hangs from the header (PartyLights.tsx
-   HEADER_EFFECTS: Winter's snow ledge): above the page, with the season's
-   header decor (--header-decor-z, under sticky jump bars, the stand and the
-   header with its popovers), so it never covers a control. */
+/* Header decor depth (back → front): frost bridge (38) < holiday lights
+   (--holiday-lights-z, 39) < sticky jump bar (40) < stand (45) < header
+   (50) < header popovers (60). Lights stay under On this page so the wire
+   doesn't cut the label. Decor is pointer-events: none. */
 :root {
   --header-decor-z: 39;
+  /* Alias kept for older comments / bridge math; lights hang at this layer. */
+  --holiday-lights-z: var(--header-decor-z);
   /* Room under the header for a hanging piece: how far the layer rises to
      put it back out of sight. */
   --header-decor-h: 40px;
@@ -39,22 +41,8 @@
   --header-decor-rise: header-decor-rise var(--header-decor-rise-s) ease-in forwards;
   /* Sky light leave (party-light-fade-out and season retracts stay in sync). */
   --party-light-leave-s: 0.55s;
-}
-
-.party-lights-header {
-  position: fixed;
-  top: var(--site-header-h, 69px);
-  left: 0;
-  right: 0;
-  height: var(--header-decor-h);
-  z-index: var(--header-decor-z);
-  pointer-events: none;
-}
-
-/* Kept up while its pieces rise back under the header (HeaderLayer,
-   PartyLights.tsx). */
-.party-lights-header[data-leaving] {
-  animation: var(--header-decor-rise);
+  /* Header trays (theme / stars) sit above the lights string. */
+  --header-popover-z: 60;
 }
 
 /* A light that needs the whole layer as its box (the saucer and the space
@@ -341,15 +329,8 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .party-lights-header[data-leaving] {
-    animation: none;
-  }
-}
-
 @media print {
-  .party-lights,
-  .party-lights-header {
+  .party-lights {
     display: none;
   }
 }

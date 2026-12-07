@@ -12,7 +12,17 @@
   the crew stands still.
 */
 
-/* Crew: a row standing on the stand's top edge (the stand is the containing block). */
+/* ExitPresence wrapper (DjStand.tsx): must stay out of the stand's 3-column
+   grid. In flow it steals a cell and Cubism's the decks/mixer (Holiday
+   friends / Aliens). Absolute over the stand; the crew inside pins to the
+   top edge. Also the sink target on leave. */
+.dj-crew-presence {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Crew: a row standing on the stand's top edge (presence is the containing block). */
 .dj-crew {
   position: absolute;
   bottom: calc(100% - 4px);

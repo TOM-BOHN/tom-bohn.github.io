@@ -1,6 +1,7 @@
 'use client'
 
-import { useCallback, useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { useCallback, useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { headerIconButtonClass } from './buttonStyles'
 import { useDismiss } from '@/lib/useDismiss'
 
@@ -27,7 +28,8 @@ interface HeaderPopoverProps {
 /**
  * Header icon button that opens a small tray under it. Closes on an outside
  * tap, when focus moves out, or on Escape (returning focus to the trigger).
- * Used by the theme menu and the star settings.
+ * Used by the theme menu and the star settings. The tray portals to `body`
+ * above holiday lights (app/party-lights.css `--header-popover-z`).
  */
 export function HeaderPopover({
   icon,
@@ -40,7 +42,9 @@ export function HeaderPopover({
   children,
 }: HeaderPopoverProps) {
   const [open, setOpen] = useState(false)
+  const [place, setPlace] = useState<{ top: number; right: number } | null>(null)
   const containerRef = useRef<HTMLDivElement>(null)
+  const popupRef = useRef<HTMLDivElement>(null)
   const generatedId = useId()
   /** A caller-supplied id lets other controls hand focus back to this trigger. */
   const triggerId = triggerProps?.id ?? generatedId
@@ -48,14 +52,38 @@ export function HeaderPopover({
 
   /** Focus the trigger (found by id, so render never reads a ref). */
   const focusTrigger = useCallback(() => document.getElementById(triggerId)?.focus(), [triggerId])
-  const hide = useCallback(() => setOpen(false), [])
+  const hide = useCallback(() => {
+    setOpen(false)
+    setPlace(null)
+  }, [])
   /** Close and hand focus back to the trigger: what the tray's own controls call. */
   const close = useCallback(() => {
     hide()
     focusTrigger()
   }, [hide, focusTrigger])
 
-  useDismiss(open, [containerRef], hide, focusTrigger)
+  useDismiss(open, [containerRef, popupRef], hide, focusTrigger)
+
+  const placeFromTrigger = useCallback(() => {
+    const trigger = document.getElementById(triggerId)
+    if (!trigger) return null
+    const box = trigger.getBoundingClientRect()
+    return { top: box.bottom + 8, right: window.innerWidth - box.right }
+  }, [triggerId])
+
+  useEffect(() => {
+    if (!open) return
+    const onScrollOrResize = () => {
+      const next = placeFromTrigger()
+      if (next) setPlace(next)
+    }
+    window.addEventListener('resize', onScrollOrResize)
+    window.addEventListener('scroll', onScrollOrResize, true)
+    return () => {
+      window.removeEventListener('resize', onScrollOrResize)
+      window.removeEventListener('scroll', onScrollOrResize, true)
+    }
+  }, [open, placeFromTrigger])
 
   return (
     <div className="relative" ref={containerRef}>
@@ -63,7 +91,15 @@ export function HeaderPopover({
         {...triggerProps}
         id={triggerId}
         type="button"
-        onClick={() => setOpen((isOpen) => !isOpen)}
+        onClick={() => {
+          if (open) {
+            hide()
+            return
+          }
+          const next = placeFromTrigger()
+          if (next) setPlace(next)
+          setOpen(true)
+        }}
         aria-haspopup={popupRole === 'dialog' ? 'dialog' : undefined}
         aria-expanded={open}
         aria-controls={open ? popupId : undefined}
@@ -74,16 +110,22 @@ export function HeaderPopover({
         {icon}
       </button>
 
-      {open && (
-        <div
-          id={popupId}
-          role={popupRole}
-          aria-label={popupLabel}
-          className={`absolute right-0 top-full z-20 mt-2 overflow-hidden rounded-sm border border-border bg-bg-primary shadow-lg ${popupClassName}`}
-        >
-          {children(close)}
-        </div>
-      )}
+      {open &&
+        place &&
+        createPortal(
+          <div
+            ref={popupRef}
+            id={popupId}
+            role={popupRole}
+            aria-label={popupLabel}
+            data-header-popover=""
+            className={`fixed overflow-hidden rounded-sm border border-border bg-bg-primary shadow-lg ${popupClassName}`}
+            style={{ top: place.top, right: place.right, zIndex: 'var(--header-popover-z)' }}
+          >
+            {children(close)}
+          </div>,
+          document.body,
+        )}
     </div>
   )
 }
