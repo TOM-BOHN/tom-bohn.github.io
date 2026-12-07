@@ -60,7 +60,7 @@ export function JumpBar({
   const linkRefs = useRef<Map<string, HTMLAnchorElement>>(new Map())
   const [activeHref, setActiveHref] = useState(items[0]?.href ?? '')
   const [indicator, setIndicator] = useState<{ left: number; top: number; width: number } | null>(null)
-  /** True once sticky pin engages (Winter lights use this for the navy clearance bridge). */
+  /** True once sticky pin engages (Winter lights use this for the frosted clearance bridge). */
   const [stuck, setStuck] = useState(false)
   // After a click, keep the clicked link underlined while the page finishes
   // jumping, so the scroll handler can't briefly pick the previous section.

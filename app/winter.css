@@ -4,10 +4,10 @@
   the Aurora party light (PartyLights.tsx), the DJ stand's snow (StandSnow
   in DjStand.tsx: ink cap + corner wraps) and the Holiday friends' chimney
   smoke (WinterFriends.tsx). Winter's other party lights have their own
-  files: app/snow.css (Snow and the snow that settles), app/santa.css
-  (Santa and his presents) and app/trees.css (the Trees). The snowbank look
-  (below) is shared by the ground drift. The moon is in app/disco.css with
-  the stage it shares with the mirror ball.
+  files: app/snow.css (Snow flakes + ground drift), app/santa.css (Santa
+  and his presents) and app/trees.css (the Trees). Ground and stand snow
+  are ink SVG (PartyLights / DjStand), not CSS banks. The moon is in
+  app/disco.css with the stage it shares with the mirror ball.
 
   Layering: party lights (z 3) < content (z 10) < frost bridge (38) <
   holiday lights (--holiday-lights-z, 39) < sticky jump bars (z 40) <
@@ -200,50 +200,6 @@ html:has(.holiday-lights:not([data-leaving])):has(.jump-bar[data-stuck]) body::b
   to {
     transform: translateX(8%) skewY(5deg) scaleY(1.15);
   }
-}
-
-/* Snow banks: irregular paper-white mounds with ink outline (no icicles —
-   matches the stand's textured piles). One wide tile (~220px) repeats.
-   Outlined with --snowbank-edge. */
-:root {
-  --snowbank-tile: 220px;
-  --snowbank-row: 32px;
-  --snowbank-pack: 12px;
-  --snow-paper: var(--ink-paper);
-  /*
-    Ground drift: image list only (no per-layer sizes). The element sets one
-    tile size so every mound shares it — overriding sizes was flattening the
-    bank into a solid bar. Dense overlapping piles, no icicles.
-  */
-  --snowbank-cap:
-    /* Pack under the ridge (transparent above so mound tops read). */
-    linear-gradient(to bottom, transparent 0 30%, var(--snow-paper) 30%),
-    /* Large piles along the top silhouette. */
-    radial-gradient(ellipse 18px 14px at 5% 40%, var(--snow-paper) 72%, transparent 73%),
-    radial-gradient(ellipse 14px 16px at 18% 32%, var(--snow-paper) 72%, transparent 73%),
-    radial-gradient(ellipse 16px 12px at 32% 42%, var(--snow-paper) 72%, transparent 73%),
-    radial-gradient(ellipse 12px 15px at 46% 28%, var(--snow-paper) 72%, transparent 73%),
-    radial-gradient(ellipse 19px 13px at 60% 38%, var(--snow-paper) 72%, transparent 73%),
-    radial-gradient(ellipse 13px 11px at 74% 44%, var(--snow-paper) 72%, transparent 73%),
-    radial-gradient(ellipse 17px 15px at 88% 30%, var(--snow-paper) 72%, transparent 73%),
-    /* Mid mounds for grain. */
-    radial-gradient(ellipse 9px 8px at 11% 52%, var(--snow-paper) 72%, transparent 73%),
-    radial-gradient(ellipse 7px 9px at 25% 48%, var(--snow-paper) 72%, transparent 73%),
-    radial-gradient(ellipse 10px 7px at 39% 55%, var(--snow-paper) 72%, transparent 73%),
-    radial-gradient(ellipse 8px 8px at 53% 46%, var(--snow-paper) 72%, transparent 73%),
-    radial-gradient(ellipse 11px 9px at 67% 50%, var(--snow-paper) 72%, transparent 73%),
-    radial-gradient(ellipse 7px 7px at 81% 48%, var(--snow-paper) 72%, transparent 73%),
-    radial-gradient(ellipse 9px 8px at 95% 54%, var(--snow-paper) 72%, transparent 73%),
-    /* Small stipple mounds. */
-    radial-gradient(ellipse 5px 4px at 8% 62%, var(--snow-paper) 70%, transparent 71%),
-    radial-gradient(ellipse 4px 5px at 22% 58%, var(--snow-paper) 70%, transparent 71%),
-    radial-gradient(ellipse 6px 4px at 36% 64%, var(--snow-paper) 70%, transparent 71%),
-    radial-gradient(ellipse 4px 4px at 50% 56%, var(--snow-paper) 70%, transparent 71%),
-    radial-gradient(ellipse 5px 5px at 64% 60%, var(--snow-paper) 70%, transparent 71%),
-    radial-gradient(ellipse 4px 3px at 78% 58%, var(--snow-paper) 70%, transparent 71%),
-    radial-gradient(ellipse 5px 4px at 92% 63%, var(--snow-paper) 70%, transparent 71%);
-  --snowbank: var(--snowbank-cap);
-  --snowbank-edge: drop-shadow(0 -1.2px 0 var(--ink)) drop-shadow(0 1.2px 0 var(--ink));
 }
 
 /* DJ stand snow (StandSnow in DjStand.tsx): one ink drawing — mid-span

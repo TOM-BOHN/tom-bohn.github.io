@@ -2,8 +2,8 @@
   Winter's Snow party light (components/starfield/PartyLights.tsx; spec:
   docs/specs/star-controls.md, section 6e): falling snow and a ground drift
   along the bottom of the sky (behind the DJ stand). Header / lights frost
-  is suppressed. Drift uses the textured mound banks in app/winter.css.
-  Safety and layering: app/winter.css.
+  is suppressed. Drift is ink SVG in PartyLights.tsx. Safety and layering:
+  app/winter.css.
 */
 
 :root {
