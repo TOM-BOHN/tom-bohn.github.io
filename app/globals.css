@@ -4,6 +4,7 @@
 @import './disco.css';
 @import './dj-stand.css';
 @import './party-lights.css';
+@import './stand-crew.css';
 @import './aliens.css';
 @import './winter.css';
 @import './xanga.css';
@@ -300,11 +301,29 @@ html[data-theme] :is(.site-header, .site-footer) nav a:is(:hover, :focus-visible
   color: var(--accent-orange-text);
 }
 
+/* The page column: .container's width and its side padding on wider
+   screens. --content-half is half the text column inside it, for art that
+   lines up with the text (Disco's ball and trees, app/disco.css,
+   app/winter.css). Registered as a length so it computes to px, which
+   useDiscoPlacement reads. */
+@property --content-half {
+  syntax: '<length>';
+  inherits: true;
+  /* Fallback only; matches the :root calc below (1200px / 2 - 2rem). */
+  initial-value: 568px;
+}
+
+:root {
+  --container-max: 1200px;
+  --container-pad: 2rem;
+  --content-half: calc(var(--container-max) / 2 - var(--container-pad));
+}
+
 /* Utility classes. Only the side padding is set here: this rule is
    unlayered, so a `padding` shorthand would override Tailwind's py-*
    utilities and leave pages flush against the footer. */
 .container {
-  max-width: 1200px;
+  max-width: var(--container-max);
   margin-left: auto;
   margin-right: auto;
   padding-left: 1rem;
@@ -313,8 +332,8 @@ html[data-theme] :is(.site-header, .site-footer) nav a:is(:hover, :focus-visible
 
 @media (min-width: 768px) {
   .container {
-    padding-left: 2rem;
-    padding-right: 2rem;
+    padding-left: var(--container-pad);
+    padding-right: var(--container-pad);
   }
 }
 

@@ -1,13 +1,14 @@
 'use client'
 
 import { useId, useState, type AnimationEvent, type ComponentType, type CSSProperties } from 'react'
-import { INK, INK_STICKER, InkLine, InkShape, InkStroke, PALETTE, ellipsePath, svgUrl, type Paint } from '@/components/illustration/ink'
+import { INK, INK_STICKER, InkFlat, InkLine, InkShape, InkStroke, PALETTE, ellipsePath, svgUrl, type Paint } from '@/components/illustration/ink'
 
 /* The DJ stand's dancing crew, shared by every season (the Aliens, the
    winter friends): the parts characters are built from (limbs that turn on
    their joints, googly eyes, open mouths) and the dancer that runs a
-   character's routine. Classes keep their first crew's names (.dj-alien*):
-   layout and the shared moves are in app/aliens.css. */
+   character's routine. Classes are .dj-crew* (the row .dj-crew, a character
+   .dj-crew-member, its parts .dj-crew-dancer/-arm/-leg/-stalks); layout and
+   the shared moves are in app/stand-crew.css. */
 
 /** How long each character dances one move before the next, in seconds. */
 const MOVE_S = 4
@@ -31,7 +32,7 @@ function Hand({ x, y, angle, paint }: { x: number; y: number; angle: number; pai
       {fingers.map((d) => (
         <InkStroke key={d} d={d} color={paint.base} width={1.7} />
       ))}
-      <circle cx={x} cy={y} r="2.4" fill={paint.base} stroke={INK.color} strokeWidth={INK.detail} />
+      <InkFlat d={ellipsePath(x, y, 2.4, 2.4)} paint={paint} />
     </>
   )
 }
@@ -84,7 +85,7 @@ export function Limb({
 export function Eye({ cx, cy, r, look = [0.4, 0.4] }: { cx: number; cy: number; r: number; look?: readonly [number, number] }) {
   return (
     <>
-      <circle cx={cx} cy={cy} r={r} fill={PALETTE.white.base} stroke={INK.color} strokeWidth={INK.detail} />
+      <InkFlat d={ellipsePath(cx, cy, r, r)} paint={PALETTE.white} />
       <circle cx={cx + look[0] * r} cy={cy + look[1] * r} r={r * 0.46} fill={INK.color} />
       <circle cx={cx + look[0] * r + r * 0.2} cy={cy + look[1] * r - r * 0.2} r={r * 0.14} fill={PALETTE.white.base} />
     </>
@@ -112,7 +113,7 @@ export function Mouth({ d, tongue }: { d: string; tongue: readonly [number, numb
  * y 76–80) and its routine. Each character dances its own routine (moves
  * that suit its body); every move starts and ends in the rest pose, so it
  * can switch at the end of any loop without a jump. `beat`: one loop, in
- * seconds (--beat). Moves are CSS rules on [data-move] (app/aliens.css,
+ * seconds (--beat). Moves are CSS rules on [data-move] (app/stand-crew.css,
  * app/winter.css).
  */
 export interface CrewMember {
@@ -127,7 +128,7 @@ const RISE_STAGGER_S = 0.13
 /**
  * One crew member: its drawing (wobbled as a whole by the ink filter) in a
  * dancer group that is the routine's clock. Under reduced motion no move is
- * defined (app/aliens.css), so it stands in the rest pose and never switches.
+ * defined (app/stand-crew.css), so it stands in the rest pose and never switches.
  */
 function Dancer({ crew, index }: { crew: CrewMember; index: number }) {
   const [step, setStep] = useState({ move: index % crew.routine.length, loop: 0 })
@@ -143,11 +144,11 @@ function Dancer({ crew, index }: { crew: CrewMember; index: number }) {
 
   const style = { '--beat': `${move.beat}s`, animationDelay: `${-index * RISE_STAGGER_S}s` } as CSSProperties
   return (
-    <svg viewBox="0 0 60 84" className="dj-alien" data-alien={crew.id} data-move={move.id} style={style}>
+    <svg viewBox="0 0 60 84" className="dj-crew-member" data-crew={crew.id} data-move={move.id} style={style}>
       {/* A soft shadow on the stand, so the crew stands on something. */}
       <ellipse cx="30" cy="80.5" rx="14" ry="2.4" fill={INK.color} fillOpacity="0.45" />
       {/* Keyed by move: a switch restarts every part's animation together, in phase. */}
-      <g key={move.id} className="dj-alien-dancer" onAnimationIteration={onIteration}>
+      <g key={move.id} className="dj-crew-dancer" onAnimationIteration={onIteration}>
         {/* A paper-white rim, so the ink outline reads on the dark page. */}
         <g filter={INK_STICKER}>
           <crew.Art />
@@ -160,7 +161,7 @@ function Dancer({ crew, index }: { crew: CrewMember; index: number }) {
 /** A season's characters dancing along the DJ stand's top edge (the Aliens, the winter friends). */
 export function StandCrew({ crew }: { crew: readonly CrewMember[] }) {
   return (
-    <div className="dj-aliens" aria-hidden="true">
+    <div className="dj-crew" aria-hidden="true">
       {crew.map((member, i) => (
         <Dancer key={member.id} crew={member} index={i} />
       ))}

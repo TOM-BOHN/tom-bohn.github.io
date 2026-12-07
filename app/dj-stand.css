@@ -340,7 +340,7 @@ html[data-text-hidden] [data-back-to-top] {
 }
 
 /* Folded stand: one bar with what's playing, the Unfold button and Party's
-   over; the aliens still dance on its top edge. The mixer's box dissolves
+   over; the stand crew (app/stand-crew.css) still dances on its top edge. The mixer's box dissolves
    (display: contents) so its top row and Party's over share one grid row
    and line up, with the play hint, when shown, in its own row underneath.
    Clicking the bar's background unfolds it (DjStand.tsx). The player stays mounted,

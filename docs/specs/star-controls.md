@@ -433,7 +433,7 @@ screen (pinned, centered) and slides away when Disco ends. It holds:
        button. It sways and waves both hands with a little hop.
 
      Each character runs a routine of its moves, about 4s each. Every move
-     starts and ends in the rest pose, and `Aliens.tsx` switches moves at
+     starts and ends in the rest pose, and `StandCrew.tsx` switches moves at
      the end of a loop, restarting every part together, so a switch never
      jumps. The page's bottom padding grows to keep
      the crew clear of content. The payoff: now and then (first after
@@ -442,9 +442,10 @@ screen (pinned, centered) and slides away when Disco ends. It holds:
      helmet in a 24s pass, bobbing, blinking and looking around. Under
      reduced motion the crew stands still in the rest pose (the moves are
      only defined for `prefers-reduced-motion: no-preference`), and the space alien stays parked, down a diagonal from the upper
-     left. `components/starfield/Aliens.tsx`, `app/aliens.css`; the crew
-     machinery (the dancer clock, limbs, eyes, mouths) is shared in
-     `StandCrew.tsx`, so another season's crew is only drawings and moves.
+     left. `components/starfield/Aliens.tsx`, `app/aliens.css` (the space
+     alien); the crew machinery (the dancer clock, limbs, eyes, mouths) is
+     shared in `StandCrew.tsx`, and its row, moves and keyframes
+     (`.dj-crew*`) in `app/stand-crew.css`, so another season's crew is only drawings and moves.
 
    Saucers and space aliens come in flocks sized to the screen
    (`useCrowdSize`): 1 on a phone, 2 on a laptop, 3 on a big desktop.
@@ -714,10 +715,10 @@ snow, Santa's sleigh dropping presents, Christmas trees flanking the text).
   - **Stand:** a scalloped snow cap along its top edge (the stand carries
     `data-season` too).
   - New paints in `PALETTE`: `red`, `green`, `gold`.
-- **Winter, phase 3: the Holiday friends** party light (`WinterFriends.tsx`, moves
-  in `app/winter.css`): four characters dance on the stand on the same
+- **Winter, phase 3: the Holiday friends** party light (`WinterFriends.tsx`; the
+  chimney's smoke in `app/winter.css`): four characters dance on the stand on the same
   frame, clock and keyframes as the aliens (`StandCrew.tsx`,
-  `app/aliens.css`):
+  `app/stand-crew.css`):
   - **The Elf:** a green tunic with a zigzag hem and a gold belt, pointy
     ears, red shoes, a long floppy hat with a gold bell. Hops and kicks.
   - **The Snowman:** three snowballs, coal buttons, a top hat with a red
@@ -729,7 +730,7 @@ snow, Santa's sleigh dropping presents, Christmas trees flanking the text).
     its arms up, then squashes and flexes.
 
   Moves are named by shape (`bounce`, `kick`, `bend`, `flex`, `wave`,
-  `shimmy`, `sway`, `hop-wave`) and written once in `app/aliens.css`, so a
+  `shimmy`, `sway`, `hop-wave`) and written once in `app/stand-crew.css`, so a
   crew picks its routine from them and needs no move CSS of its own. Under
   reduced motion the friends stand still in the rest pose and the smoke
   hangs where it is.

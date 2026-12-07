@@ -9,6 +9,7 @@ import { twinkleStyle } from './party'
 const SWAG = 150
 /** Enough swags to span a wide screen; the strip clips the rest. */
 const SWAGS = 26
+/** The strip's height; matches --holiday-lights-h (app/winter.css). */
 const HEIGHT = 36
 /** The wire's ends and how low it dips, per swag: shallow, so the bulbs stay clear of the page's first line. */
 const WIRE_TOP = 5

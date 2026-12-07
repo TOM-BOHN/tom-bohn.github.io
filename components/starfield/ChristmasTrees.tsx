@@ -74,17 +74,7 @@ function Tree({ side }: { side: 'left' | 'right' }) {
       {LIGHTS.map(([x, y], i) => {
         const color = HOLIDAY_BULBS[i % HOLIDAY_BULBS.length].base
         return (
-          <circle
-            key={`${x}-${y}`}
-            cx={x}
-            cy={y}
-            r="4"
-            fill={color}
-            stroke={INK.color}
-            strokeWidth={INK.detail}
-            className="party-tree-light"
-            style={{ color, ...twinkleStyle(i) }}
-          />
+          <InkFlat key={`${x}-${y}`} d={ellipsePath(x, y, 4, 4)} paint={{ base: color }} className="party-tree-light" style={{ color, ...twinkleStyle(i) }} />
         )
       })}
       <path d={starPath(STAR)} fill={PALETTE.gold.base} stroke={INK.color} strokeWidth={INK.medium} strokeLinejoin="round" className="party-tree-star" />
@@ -95,7 +85,7 @@ function Tree({ side }: { side: 'left' | 'right' }) {
 /** A tree in each bottom corner, either side of the text column. */
 export function ChristmasTrees() {
   return (
-    <div className="party-trees" data-wide-only>
+    <div className="party-sky party-trees" data-wide-only>
       <Tree side="left" />
       <Tree side="right" />
     </div>
