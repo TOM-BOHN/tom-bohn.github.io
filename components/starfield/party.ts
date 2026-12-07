@@ -24,9 +24,9 @@ export interface FlyerProps {
 /** The flock position as CSS variables; the CSS spreads flyers out and parks them from these. */
 export const flockStyle = ({ index, count }: FlyerProps) => ({ '--flock-i': index, '--flock-n': count }) as CSSProperties
 
-/** A light's own slow twinkle clock (the n-th bulb), so a string of them shimmers instead of chasing. CSS: --twinkle-s, --twinkle-delay. */
+/** A light's own twinkle clock (the n-th bulb), so a string sparkles instead of chasing. ~1.1–2.1s alternate: lively, still under WCAG 2.3.1. CSS: --twinkle-s, --twinkle-delay. */
 export const twinkleStyle = (n: number) =>
-  ({ '--twinkle-s': `${2.4 + ((n * 7) % 5) * 0.3}s`, '--twinkle-delay': `${-((n * 11) % 13) * 0.37}s` }) as CSSProperties
+  ({ '--twinkle-s': `${1.1 + ((n * 7) % 5) * 0.25}s`, '--twinkle-delay': `${-((n * 11) % 13) * 0.29}s` }) as CSSProperties
 
 /** The art for each party light (PartyLights' sky effects, the stand's dancers). */
 export type LightArt = Partial<Record<PartyLightId, ComponentType>>
