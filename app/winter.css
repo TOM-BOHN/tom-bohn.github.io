@@ -14,9 +14,16 @@
 
 /* Holiday lights: a strip hung just under the header's bottom edge,
    dropping out from behind it. Wider than any screen; the strip clips it. */
+:root {
+  /* The lights' strip: its height (HolidayLights.tsx HEIGHT) and how far it
+     tucks up under the header. */
+  --holiday-lights-h: 36px;
+  --holiday-lights-tuck: 6px;
+}
+
 .holiday-lights {
   position: fixed;
-  top: calc(var(--site-header-h, 69px) - 6px);
+  top: calc(var(--site-header-h, 69px) - var(--holiday-lights-tuck));
   left: 0;
   right: 0;
   z-index: 39;
@@ -26,10 +33,10 @@
 }
 
 /* While the lights hang, anchor jumps and scrollIntoView land below the
-   bulbs, not under them: the strip (HolidayLights.tsx HEIGHT, 36px) hangs
-   30px past the header. Added to each target's own scroll-margin. */
+   bulbs, not under them: the strip hangs past the header by its height less
+   its tuck. Added to each target's own scroll-margin. */
 html:has(.holiday-lights:not([data-leaving])) {
-  scroll-padding-top: 30px;
+  scroll-padding-top: calc(var(--holiday-lights-h) - var(--holiday-lights-tuck));
 }
 
 .holiday-lights[data-leaving] {

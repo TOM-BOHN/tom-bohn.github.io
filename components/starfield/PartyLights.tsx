@@ -49,18 +49,14 @@ function Spaceship(flyer: FlyerProps) {
           </InkShape>
           <InkShape d={ellipsePath(100, 68, 40, 7)} paint={{ base: '#3a4252', shade: '#232833' }} light={[-2, -1.5]} weight={INK.medium} />
         </g>
-        <circle cx="100" cy="9" r="3.4" fill="#ff4fa3" stroke={INK.color} strokeWidth={INK.detail} className="party-ship-tip" />
+        <InkFlat d={ellipsePath(100, 9, 3.4, 3.4)} paint={{ base: '#ff4fa3' }} className="party-ship-tip" />
         {SHIP_LIGHTS.map((color, i) => {
           const angle = Math.PI * (0.08 + (0.84 * i) / (SHIP_LIGHTS.length - 1))
           return (
-            <circle
+            <InkFlat
               key={i}
-              cx={100 - 72 * Math.cos(angle)}
-              cy={60 + 9 * Math.sin(angle)}
-              r="4"
-              fill={color}
-              stroke={INK.color}
-              strokeWidth={INK.detail}
+              d={ellipsePath(100 - 72 * Math.cos(angle), 60 + 9 * Math.sin(angle), 4, 4)}
+              paint={{ base: color }}
               className="party-ship-light"
               style={{ animationDelay: `${-i * 0.18}s`, color }}
             />

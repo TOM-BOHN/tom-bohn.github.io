@@ -6,8 +6,9 @@ import { INK, INK_STICKER, InkFlat, InkLine, InkShape, InkStroke, PALETTE, ellip
 /* The DJ stand's dancing crew, shared by every season (the Aliens, the
    winter friends): the parts characters are built from (limbs that turn on
    their joints, googly eyes, open mouths) and the dancer that runs a
-   character's routine. Classes keep their first crew's names (.dj-crew-member*):
-   layout and the shared moves are in app/stand-crew.css. */
+   character's routine. Classes are .dj-crew* (the row .dj-crew, a character
+   .dj-crew-member, its parts .dj-crew-dancer/-arm/-leg/-stalks); layout and
+   the shared moves are in app/stand-crew.css. */
 
 /** How long each character dances one move before the next, in seconds. */
 const MOVE_S = 4
@@ -143,7 +144,7 @@ function Dancer({ crew, index }: { crew: CrewMember; index: number }) {
 
   const style = { '--beat': `${move.beat}s`, animationDelay: `${-index * RISE_STAGGER_S}s` } as CSSProperties
   return (
-    <svg viewBox="0 0 60 84" className="dj-crew-member" data-alien={crew.id} data-move={move.id} style={style}>
+    <svg viewBox="0 0 60 84" className="dj-crew-member" data-crew={crew.id} data-move={move.id} style={style}>
       {/* A soft shadow on the stand, so the crew stands on something. */}
       <ellipse cx="30" cy="80.5" rx="14" ry="2.4" fill={INK.color} fillOpacity="0.45" />
       {/* Keyed by move: a switch restarts every part's animation together, in phase. */}

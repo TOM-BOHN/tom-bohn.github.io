@@ -25,8 +25,8 @@
   --tilt: atan2(100vw, 100vh);
 }
 
-/* A light that fills the sky (every one but the flyers, which are their
-   own size): one box over the whole layer. */
+/* A light that needs the whole layer as its box (the saucer and the space
+   alien size themselves instead): one shared rule. */
 .party-sky {
   position: absolute;
   inset: 0;

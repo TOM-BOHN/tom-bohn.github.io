@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from 'react'
+import { useId, type ReactNode, type SVGProps } from 'react'
 
 /*
  * The site's hand-drawn illustration style ("ink"), shared by every inline
@@ -200,9 +200,13 @@ export function InkStroke({ d, color, width }: { d: string; color: string; width
   )
 }
 
-/** A part too small to show hatching (a bell, a button nose): a flat fill with a thin ink rim. */
-export function InkFlat({ d, paint }: { d: string; paint: Paint }) {
-  return <path d={d} fill={paint.base} stroke={INK.color} strokeWidth={INK.detail} strokeLinejoin="round" />
+/**
+ * A part too small to show hatching (a bell, a button nose, a bulb): a flat
+ * fill with a thin ink rim. Only the paint's base is used, so a lone color
+ * can pass as `{ base }`; other path props (a class, a style) pass through.
+ */
+export function InkFlat({ d, paint, ...rest }: { d: string; paint: Pick<Paint, 'base'> } & Omit<SVGProps<SVGPathElement>, 'd' | 'fill'>) {
+  return <path d={d} fill={paint.base} stroke={INK.color} strokeWidth={INK.detail} strokeLinejoin="round" {...rest} />
 }
 
 /** A plain ink line (a mouth, a lid, a knuckle). */

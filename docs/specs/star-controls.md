@@ -433,7 +433,7 @@ screen (pinned, centered) and slides away when Disco ends. It holds:
        button. It sways and waves both hands with a little hop.
 
      Each character runs a routine of its moves, about 4s each. Every move
-     starts and ends in the rest pose, and `Aliens.tsx` switches moves at
+     starts and ends in the rest pose, and `StandCrew.tsx` switches moves at
      the end of a loop, restarting every part together, so a switch never
      jumps. The page's bottom padding grows to keep
      the crew clear of content. The payoff: now and then (first after
@@ -715,8 +715,8 @@ snow, Santa's sleigh dropping presents, Christmas trees flanking the text).
   - **Stand:** a scalloped snow cap along its top edge (the stand carries
     `data-season` too).
   - New paints in `PALETTE`: `red`, `green`, `gold`.
-- **Winter, phase 3: the Holiday friends** party light (`WinterFriends.tsx`, moves
-  in `app/winter.css`): four characters dance on the stand on the same
+- **Winter, phase 3: the Holiday friends** party light (`WinterFriends.tsx`; the
+  chimney's smoke in `app/winter.css`): four characters dance on the stand on the same
   frame, clock and keyframes as the aliens (`StandCrew.tsx`,
   `app/stand-crew.css`):
   - **The Elf:** a green tunic with a zigzag hem and a gold belt, pointy

@@ -45,15 +45,15 @@ const SERVER_WIDTH = 1280
 /** Wrapping paper and ribbon for a present. */
 interface Wrap {
   paper: Paint
-  ribbon: string
+  ribbon: Paint
 }
 
 const WRAPS: readonly Wrap[] = [
-  { paper: PALETTE.red, ribbon: PALETTE.gold.base },
-  { paper: PALETTE.green, ribbon: PALETTE.white.base },
-  { paper: PALETTE.blue, ribbon: PALETTE.white.base },
-  { paper: PALETTE.gold, ribbon: PALETTE.red.base },
-  { paper: PALETTE.pink, ribbon: PALETTE.green.base },
+  { paper: PALETTE.red, ribbon: PALETTE.gold },
+  { paper: PALETTE.green, ribbon: PALETTE.white },
+  { paper: PALETTE.blue, ribbon: PALETTE.white },
+  { paper: PALETTE.gold, ribbon: PALETTE.red },
+  { paper: PALETTE.pink, ribbon: PALETTE.green },
 ]
 
 /** A present in the pile: its column (from the left) and row (from the bottom). */
@@ -81,9 +81,9 @@ function PresentArt({ wrap: { paper, ribbon } }: { wrap: Wrap }) {
     <svg viewBox="0 0 40 40" className="santa-present-art">
       <g filter={INK_STICKER}>
         <InkShape d="M5 16 H35 V37 H5 Z M3 10 H37 V17 H3 Z" paint={paper} light={[-1.5, -1]}>
-          <rect x="17.5" y="8" width="5" height="30" fill={ribbon} />
+          <rect x="17.5" y="8" width="5" height="30" fill={ribbon.base} />
         </InkShape>
-        <path d="M20 10 C13 2 8 6 12 9 C14 10.5 17 10.5 20 10 C23 10.5 26 10.5 28 9 C32 6 27 2 20 10 Z" fill={ribbon} stroke={INK.color} strokeWidth={INK.detail} strokeLinejoin="round" />
+        <InkFlat d="M20 10 C13 2 8 6 12 9 C14 10.5 17 10.5 20 10 C23 10.5 26 10.5 28 9 C32 6 27 2 20 10 Z" paint={ribbon} />
         <InkLine d="M17.5 17 V37 M22.5 17 V37" />
       </g>
     </svg>
@@ -141,7 +141,7 @@ function SleighArt() {
         </InkShape>
         <InkStroke d="M8 88 H104 Q124 88 126 72 M40 74 L36 88 M96 74 L98 88" color={PALETTE.gold.base} width={3} />
       </g>
-      <circle cx={NOSE.x} cy={NOSE.y} r="3.2" fill={PALETTE.red.base} stroke={INK.color} strokeWidth={INK.detail} className="santa-nose" />
+      <InkFlat d={ellipsePath(NOSE.x, NOSE.y, 3.2, 3.2)} paint={PALETTE.red} className="santa-nose" />
     </svg>
   )
 }

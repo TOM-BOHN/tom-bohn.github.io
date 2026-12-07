@@ -22,19 +22,19 @@
   width: 100%;
   overflow: visible;
   filter: drop-shadow(0 0 14px hsl(210 100% 70% / 0.35));
-  animation: alien-float 3s ease-in-out infinite alternate;
+  animation: party-alien-float 3s ease-in-out infinite alternate;
 }
 
 .party-alien-lid {
   transform-origin: 60px 77px;
-  animation: alien-blink 5.2s ease-in-out infinite;
+  animation: party-alien-blink 5.2s ease-in-out infinite;
 }
 
 .party-alien-eye {
-  animation: alien-look 4s ease-in-out infinite alternate;
+  animation: party-alien-look 4s ease-in-out infinite alternate;
 }
 
-@keyframes alien-blink {
+@keyframes party-alien-blink {
   0%,
   93%,
   100% {
@@ -45,7 +45,7 @@
   }
 }
 
-@keyframes alien-look {
+@keyframes party-alien-look {
   from {
     translate: -2px 0;
   }
@@ -54,7 +54,7 @@
   }
 }
 
-@keyframes alien-float {
+@keyframes party-alien-float {
   from {
     translate: 0 -10px;
     rotate: -8deg;
