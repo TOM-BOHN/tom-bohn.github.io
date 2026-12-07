@@ -9,11 +9,12 @@
   (below) is shared by the ground drift and the header ledge. The moon is
   in app/disco.css with the stage it shares with the mirror ball.
 
-  Layering: party lights (z 3) < content (z 10) < sticky jump bars (z 40) <
-  stand (z 40s) < header (z 50) < holiday lights (--holiday-lights-z) <
-  header popovers (--header-popover-z). No header snow ledge. Decor is
-  pointer-events: none. Safety: nothing flashes; every glow swells and fades
-  over seconds (WCAG 2.3.1). All still under reduced motion.
+  Layering: party lights (z 3) < content (z 10) < frost bridge (38) <
+  holiday lights (--holiday-lights-z, 39) < sticky jump bars (z 40) <
+  stand (z 40s) < header (z 50) < header popovers (--header-popover-z).
+  Lights hang under On this page (not over its label). No header snow
+  ledge. Decor is pointer-events: none. Safety: nothing flashes; every glow
+  swells and fades over seconds (WCAG 2.3.1). All still under reduced motion.
 */
 
 /* Holiday lights: a strip hung just under the header's bottom edge,
@@ -39,7 +40,7 @@
   top: calc(var(--site-header-h, 69px) - var(--holiday-lights-tuck));
   left: 0;
   right: 0;
-  /* Above the snow ledge so bulbs sit on the frost, not under it. */
+  /* Under the jump bar (z 40) so On this page stays readable over the wire. */
   z-index: var(--holiday-lights-z);
   /* Clip the long swag sideways; let bulb bloom reach up to the snow ledge. */
   overflow-x: clip;
@@ -52,7 +53,12 @@
    role typewriter clears the bulbs without a full lights-height gap. Soft
    glow may still kiss; keep clearance smaller than --holiday-lights-below. */
 html:has(.holiday-lights:not([data-leaving])) {
-  --holiday-lights-clearance: 6px;
+  /* Pin On this page just under the bulb hang (--holiday-lights-below:
+     48 − 6). Plain px so JumpBar's stuck check can parse it (calc()/var()
+     breaks parseFloat). The bar lives inside .page-shell (z 10), so lights
+     paint over it if they overlap — clearance must match the hang. Frost
+     bridge fills this gap. Separate from .page-shell's typewriter step. */
+  --holiday-lights-clearance: 42px;
 }
 
 html:has(.holiday-lights:not([data-leaving])):not(:has(.jump-bar)) {

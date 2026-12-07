@@ -25,13 +25,14 @@
   --tilt: atan2(100vw, 100vh);
 }
 
-/* Header decor depth (back → front): site header (z 50) < snow ledge
-   (--header-snow-z) < holiday lights (--holiday-lights-z). Both decor
-   layers are pointer-events: none; header popovers portal above them. */
+/* Header decor depth (back → front): frost bridge (38) < holiday lights
+   (--holiday-lights-z, 39) < sticky jump bar (40) < stand (45) < header
+   (50) < header popovers (60). Lights stay under On this page so the wire
+   doesn't cut the label. Decor is pointer-events: none. */
 :root {
-  --header-decor-z: 39; /* legacy bridge / older refs */
-  --header-snow-z: 51;
-  --holiday-lights-z: 52;
+  --header-decor-z: 39;
+  /* Alias kept for older comments / bridge math; lights hang at this layer. */
+  --holiday-lights-z: var(--header-decor-z);
   /* Room under the header for a hanging piece: how far the layer rises to
      put it back out of sight. */
   --header-decor-h: 40px;
@@ -44,13 +45,14 @@
   --header-popover-z: 60;
 }
 
+/* Unused while header snow is suppressed; keep the hook for a future ledge. */
 .party-lights-header {
   position: fixed;
   top: var(--site-header-h, 69px);
   left: 0;
   right: 0;
   height: var(--header-decor-h);
-  z-index: var(--header-snow-z);
+  z-index: var(--header-decor-z);
   pointer-events: none;
 }
 

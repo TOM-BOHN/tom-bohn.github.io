@@ -75,8 +75,20 @@ export function JumpBar({
     if (!nav) return
     const style = getComputedStyle(document.documentElement)
     const cssPx = (name: string, fallback: number) => {
-      const n = parseFloat(style.getPropertyValue(name))
-      return Number.isFinite(n) ? n : fallback
+      const raw = style.getPropertyValue(name).trim()
+      // Custom props may be `12px` or still `calc(...)` / `var(...)` — only
+      // a plain length parses; otherwise resolve via a probe element.
+      if (raw && !raw.includes('(')) {
+        const n = parseFloat(raw)
+        if (Number.isFinite(n)) return n
+      }
+      if (!nav || !raw) return fallback
+      const probe = document.createElement('div')
+      probe.style.cssText = `position:absolute;visibility:hidden;height:var(${name});`
+      nav.appendChild(probe)
+      const resolved = parseFloat(getComputedStyle(probe).height)
+      probe.remove()
+      return Number.isFinite(resolved) ? resolved : fallback
     }
     const pin = cssPx('--site-header-h', 69) + cssPx('--holiday-lights-clearance', 0)
     setStuck(nav.getBoundingClientRect().top <= pin + 1)
