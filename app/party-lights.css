@@ -31,6 +31,12 @@
    header with its popovers), so it never covers a control. */
 :root {
   --header-decor-z: 39;
+  /* Room under the header for a hanging piece: how far the layer rises to
+     put it back out of sight. */
+  --header-decor-h: 40px;
+  /* Going back up (header-decor-rise, below). */
+  --header-decor-rise-s: 0.6s;
+  --header-decor-rise: header-decor-rise var(--header-decor-rise-s) ease-in forwards;
 }
 
 .party-lights-header {
@@ -38,8 +44,15 @@
   top: var(--site-header-h, 69px);
   left: 0;
   right: 0;
+  height: var(--header-decor-h);
   z-index: var(--header-decor-z);
   pointer-events: none;
+}
+
+/* Kept up while its pieces rise back under the header (HeaderLayer,
+   PartyLights.tsx). */
+.party-lights-header[data-leaving] {
+  animation: var(--header-decor-rise);
 }
 
 /* A light that needs the whole layer as its box (the saucer and the space
@@ -295,6 +308,12 @@
 @keyframes header-decor-rise {
   to {
     translate: 0 -100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .party-lights-header[data-leaving] {
+    animation: none;
   }
 }
 

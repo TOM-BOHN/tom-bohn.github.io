@@ -1,8 +1,8 @@
 /*
   Winter's Santa party light (components/starfield/Santa.tsx; spec:
   docs/specs/star-controls.md, section 6e): the sleigh crossing the sky and
-  the presents it drops, which pile up along the bottom. Safety: nothing flashes; every glow swells and fades over seconds
-  (WCAG 2.3.1). All still under reduced motion.
+  the presents it drops, which pile up along the bottom. Safety and
+  layering: app/winter.css.
 */
 
 /* Santa (components/starfield/Santa.tsx): the sleigh crosses the sky in a

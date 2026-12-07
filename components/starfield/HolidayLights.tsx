@@ -11,7 +11,7 @@ const SWAG = 150
 const SWAGS = 26
 /** The strip's height; matches --holiday-lights-h (app/winter.css). */
 const HEIGHT = 36
-/** The wire's ends and how low it dips, per swag: shallow, so the bulbs stay clear of the page's first line. */
+/** The wire's ends and how low it dips, per swag: shallow, so the strip's overhang (the page steps down by it) stays small. */
 const WIRE_TOP = 5
 const WIRE_SAG = 14
 /** Where the bulbs hang along each swag (0 to 1). */

@@ -3,16 +3,17 @@
   holiday lights on the header (components/starfield/HolidayLights.tsx),
   the Aurora party light (PartyLights.tsx), the DJ stand's snow cap and the
   Holiday friends' chimney smoke (WinterFriends.tsx). Winter's other party
-  lights have their own files: app/snow.css (Snow, the snow that settles,
-  and the snowbank look the cap shares), app/santa.css (Santa and his
-  presents) and app/trees.css (the Trees). The moon is in app/disco.css
-  with the stage it shares with the mirror ball.
+  lights have their own files: app/snow.css (Snow and the snow that
+  settles), app/santa.css (Santa and his presents) and app/trees.css (the
+  Trees). The snowbank look (below) is the season's: the stand's cap, the
+  drift and the ledge share it. The moon is in app/disco.css with the stage
+  it shares with the mirror ball.
 
   Layering: party lights (z 3) < content (z 10) < holiday lights and the
   snow ledge (--header-decor-z, 39) < sticky jump bars (z 40) < Back to top
   and the stand (z 40s) < header and its popovers (z 50): the string never
-  covers a control. Safety: nothing flashes; every glow swells and fades over seconds
-  (WCAG 2.3.1). All still under reduced motion.
+  covers a control. Safety: nothing flashes; every glow swells and fades
+  over seconds (WCAG 2.3.1). All still under reduced motion.
 */
 
 /* Holiday lights: a strip hung just under the header's bottom edge,
@@ -22,6 +23,9 @@
      tucks up under the header. */
   --holiday-lights-h: 36px;
   --holiday-lights-tuck: 6px;
+  /* A twinkling bulb's brightness when it holds still (reduced motion); the
+     Trees' lights share it (app/trees.css). */
+  --holiday-twinkle-rest: 0.6;
   /* How far the strip hangs below the header. */
   --holiday-lights-below: calc(var(--holiday-lights-h) - var(--holiday-lights-tuck));
 }
@@ -40,8 +44,9 @@
 /* While the lights hang, the page starts below the bulbs, not under them:
    its content steps down by the strip's overhang (on top of PageShell's
    own padding), and anchor jumps and scrollIntoView land below it too
-   (added to each target's own scroll-margin). */
-html:has(.holiday-lights:not([data-leaving])) {
+   (added to each target's own scroll-margin), except on pages with a
+   sticky jump bar, which already covers the strip. */
+html:has(.holiday-lights:not([data-leaving])):not(:has(.jump-bar)) {
   scroll-padding-top: var(--holiday-lights-below);
 }
 
@@ -49,14 +54,16 @@ html:has(.holiday-lights:not([data-leaving])) .page-shell {
   margin-top: var(--holiday-lights-below);
 }
 
+/* The step snaps in (a page that loads with Disco on doesn't slide under
+   the reader) and slides back up in step with the lights as they rise away. */
 @media (prefers-reduced-motion: no-preference) {
-  .page-shell {
-    transition: margin-top 0.6s ease;
+  html:has(.holiday-lights[data-leaving]) .page-shell {
+    transition: margin-top var(--header-decor-rise-s) ease;
   }
 }
 
 .holiday-lights[data-leaving] {
-  animation: header-decor-rise 0.6s ease-in forwards;
+  animation: var(--header-decor-rise);
 }
 
 .holiday-lights svg {
@@ -134,6 +141,26 @@ html:has(.holiday-lights:not([data-leaving])) .page-shell {
   }
 }
 
+/* A bank of snow in the ink style: a row of paper-white lumps (radius
+   --snowbank-r, every --snowbank-gap) in the top --snowbank-row of the box,
+   solid below, outlined in ink (--snowbank-edge). Its lumps hang down
+   instead (--snowbank-hanging) for snow under a ledge. The stand's snow
+   cap, the ground drift and the header ledge all use it. */
+:root {
+  --snowbank-row: 20px;
+  --snowbank-r: 12px;
+  --snowbank-gap: 34px;
+  --snowbank-lump: var(--ink-paper) 0 var(--snowbank-r), transparent calc(var(--snowbank-r) + 0.5px);
+  --snowbank-fill: linear-gradient(var(--ink-paper), var(--ink-paper));
+  --snowbank:
+    radial-gradient(circle at 50% 100%, var(--snowbank-lump)) 0 0 / var(--snowbank-gap) var(--snowbank-row) repeat-x,
+    var(--snowbank-fill) 0 100% / 100% calc(100% - var(--snowbank-r)) no-repeat;
+  --snowbank-hanging:
+    radial-gradient(circle at 50% 0%, var(--snowbank-lump)) 0 100% / var(--snowbank-gap) var(--snowbank-row) repeat-x,
+    var(--snowbank-fill) 0 0 / 100% calc(100% - var(--snowbank-r)) no-repeat;
+  --snowbank-edge: drop-shadow(0 -1.5px 0 var(--ink)) drop-shadow(0 1.5px 0 var(--ink));
+}
+
 /* The DJ stand gets a cap of snow along its top edge: lumps of paper-white
    with an ink edge, the same look as the drawings. */
 .dj-stand[data-season='winter']::after {
@@ -185,7 +212,7 @@ html:has(.holiday-lights:not([data-leaving])) .page-shell {
   }
 
   .holiday-bulb-light {
-    opacity: 0.6;
+    opacity: var(--holiday-twinkle-rest);
   }
 }
 

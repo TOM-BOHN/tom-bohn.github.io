@@ -1,8 +1,8 @@
 /*
   Winter's Trees party light (components/starfield/ChristmasTrees.tsx;
   spec: docs/specs/star-controls.md, section 6e). Their lights twinkle on
-  the holiday lights' keyframes (app/winter.css). Safety: nothing flashes; every glow swells and fades over seconds
-  (WCAG 2.3.1). All still under reduced motion.
+  the holiday lights' keyframes (app/winter.css). Safety and layering:
+  app/winter.css.
 */
 
 /* Christmas trees (ChristmasTrees.tsx) in the bottom corners, either side
@@ -12,8 +12,8 @@
    nothing blinks. */
 .party-trees {
   z-index: 0;
-  /* Room beside the text column (--content-half, app/globals.css), and the tree's width:
-     the room, kept between 150 and 250px. */
+  /* Room beside the text column (--content-half, app/globals.css), and
+     the tree's width: the room, kept between 150 and 250px. */
   --tree-room: max(2rem, 50vw - var(--content-half));
   --tree-w: clamp(150px, var(--tree-room), 250px);
   /* Where the room is narrower than the tree, it leans off the screen's
@@ -54,8 +54,7 @@
     animation: none;
   }
 
-  /* Resting at the holiday lights' brightness (app/winter.css). */
   .party-tree-light {
-    opacity: 0.6;
+    opacity: var(--holiday-twinkle-rest);
   }
 }
