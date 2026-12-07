@@ -25,6 +25,23 @@
   --tilt: atan2(100vw, 100vh);
 }
 
+/* A party light's piece that hangs from the header (PartyLights.tsx
+   HEADER_EFFECTS: Winter's snow ledge): above the page, with the season's
+   header decor (--header-decor-z, under sticky jump bars, the stand and the
+   header with its popovers), so it never covers a control. */
+:root {
+  --header-decor-z: 39;
+}
+
+.party-lights-header {
+  position: fixed;
+  top: var(--site-header-h, 69px);
+  left: 0;
+  right: 0;
+  z-index: var(--header-decor-z);
+  pointer-events: none;
+}
+
 /* A light that needs the whole layer as its box (the saucer and the space
    alien size themselves instead): one shared rule. */
 .party-sky {
@@ -273,7 +290,8 @@
 }
 
 @media print {
-  .party-lights {
+  .party-lights,
+  .party-lights-header {
     display: none;
   }
 }

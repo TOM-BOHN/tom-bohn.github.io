@@ -301,6 +301,14 @@ html[data-theme] :is(.site-header, .site-footer) nav a:is(:hover, :focus-visible
   color: var(--accent-orange-text);
 }
 
+/* The ink illustration style in CSS (components/illustration/ink.tsx):
+   its ink (INK.color) and paper white (PALETTE.white.base), for CSS-drawn
+   parts that match the drawings (the DJ stand's rim, Winter's snow). */
+:root {
+  --ink: #1a1424;
+  --ink-paper: #fffdf7;
+}
+
 /* The page column: .container's width and its side padding on wider
    screens. --content-half is half the text column inside it, for art that
    lines up with the text (Disco's ball and trees, app/disco.css,

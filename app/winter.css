@@ -1,11 +1,15 @@
 /*
   Disco's Winter season (docs/specs/star-controls.md, section 6e): the
   holiday lights on the header (components/starfield/HolidayLights.tsx),
-  the Aurora party light (PartyLights.tsx), the DJ stand's snow cap and the
-  Friends dancing on it (WinterFriends.tsx). The
-  moon is in app/disco.css with the stage it shares with the mirror ball.
+  the Aurora and Snow party lights (PartyLights.tsx) with the snow that
+  settles (a drift and a ledge under the header, in one shared snowbank
+  look), Santa and his presents (Santa.tsx), the Trees
+  (ChristmasTrees.tsx), the DJ stand's snow cap and the Holiday friends
+  dancing on it (WinterFriends.tsx). The moon is in app/disco.css with the
+  stage it shares with the mirror ball.
 
-  Layering: party lights (z 3) < content (z 10) < holiday lights (z 39) <
+  Layering: party lights (z 3) < content (z 10) < holiday lights and the
+  snow ledge (--header-decor-z, 39) <
   sticky jump bars (z 40) < Back to top and the stand (z 40s) < header and
   its popovers (z 50): the string never covers a control. Safety: nothing flashes;
   every glow swells and fades over seconds (WCAG 2.3.1). All still under
@@ -26,7 +30,7 @@
   top: calc(var(--site-header-h, 69px) - var(--holiday-lights-tuck));
   left: 0;
   right: 0;
-  z-index: 39;
+  z-index: var(--header-decor-z);
   overflow: hidden;
   pointer-events: none;
   animation: holiday-lights-drop 0.9s cubic-bezier(0.3, 1.3, 0.5, 1) both;
@@ -124,6 +128,30 @@ html:has(.holiday-lights:not([data-leaving])) {
   }
 }
 
+/* A bank of snow in the ink style: a row of paper-white lumps (radius
+   --snowbank-r, every --snowbank-gap) in the top --snowbank-row of the box,
+   solid below, outlined in ink (--snowbank-edge). Its lumps hang down
+   instead (--snowbank-hanging) for snow under a ledge. The stand's snow
+   cap, the ground drift and the header ledge all use it. */
+:root {
+  --snowbank-row: 20px;
+  --snowbank-r: 12px;
+  --snowbank-gap: 34px;
+  --snowbank-lump: var(--ink-paper) 0 var(--snowbank-r), transparent calc(var(--snowbank-r) + 0.5px);
+  --snowbank-fill: linear-gradient(var(--ink-paper), var(--ink-paper));
+  --snowbank:
+    radial-gradient(circle at 50% 100%, var(--snowbank-lump)) 0 0 / var(--snowbank-gap) var(--snowbank-row) repeat-x,
+    var(--snowbank-fill) 0 100% / 100% calc(100% - var(--snowbank-r)) no-repeat;
+  --snowbank-hanging:
+    radial-gradient(circle at 50% 0%, var(--snowbank-lump)) 0 100% / var(--snowbank-gap) var(--snowbank-row) repeat-x,
+    var(--snowbank-fill) 0 0 / 100% calc(100% - var(--snowbank-r)) no-repeat;
+  --snowbank-edge: drop-shadow(0 -1.5px 0 var(--ink)) drop-shadow(0 1.5px 0 var(--ink));
+  /* Settling snow: quick at first, slowing as it builds. */
+  --snow-settle-ease: cubic-bezier(0.25, 0.6, 0.4, 1);
+  /* How far the ledge tucks up under the header's bottom border. */
+  --snow-ledge-tuck: 2px;
+}
+
 /* Snow: each layer sways side to side; inside it, a tile of flakes
    (PartyLights.tsx) repeated across a box one tile taller than the screen
    falls exactly one tile per loop, so the loop never shows. */
@@ -138,6 +166,56 @@ html:has(.holiday-lights:not([data-leaving])) {
   inset: calc(var(--tile) * -1) 0 0;
   background-size: var(--tile) var(--tile);
   animation: party-snow-fall var(--snow-fall) linear infinite;
+}
+
+/* Snow that settles while the light is on: a drift rising slowly from the
+   bottom of the sky (in front of the presents and the trees' trunks, which
+   sink into it; behind the page), and a ledge gathering along the header's
+   lower edge, over the holiday lights' wire. Both grow over a couple of
+   minutes, transforms only, and go at once when the light goes off (or
+   when Disco ends, while the holiday lights rise away). */
+.party-snow-drift {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  /* Half a present deep or so: the pile and the trunks sink in, not under. */
+  height: clamp(24px, 4dvh, 40px);
+  z-index: 2;
+  background: var(--snowbank);
+  filter: var(--snowbank-edge);
+  /* Only beside the text column (like the trees), fading out at its edges:
+     never a pale band behind the page's text. */
+  --drift-room: max(2rem, 50% - var(--content-half));
+  mask-image: linear-gradient(90deg, #000 calc(var(--drift-room) - 24px), transparent var(--drift-room) calc(100% - var(--drift-room)), #000 calc(100% - var(--drift-room) + 24px));
+  animation: snow-drift-rise 150s var(--snow-settle-ease) both;
+}
+
+/* In the party lights' header layer (app/party-lights.css), drawn after the
+   holiday lights: over their wire. */
+.snow-ledge {
+  position: absolute;
+  top: calc(var(--snow-ledge-tuck) * -1);
+  left: 0;
+  right: 0;
+  height: var(--snowbank-row);
+  transform-origin: top;
+  background: var(--snowbank-hanging);
+  /* Ink below only: its top is tucked under the header's border. */
+  filter: drop-shadow(0 1.5px 0 var(--ink));
+  animation: snow-ledge-gather 120s var(--snow-settle-ease) both;
+}
+
+@keyframes snow-drift-rise {
+  from {
+    translate: 0 100%;
+  }
+}
+
+@keyframes snow-ledge-gather {
+  from {
+    scale: 1 0;
+  }
 }
 
 @keyframes party-snow-fall {
@@ -285,18 +363,16 @@ html:has(.holiday-lights:not([data-leaving])) {
 .dj-stand[data-season='winter']::after {
   content: '';
   position: absolute;
-  top: -12px;
+  top: calc(var(--snowbank-r) * -1);
   left: 12px;
   right: 12px;
-  height: 20px;
+  height: var(--snowbank-row);
   /* Behind the stand's controls (with its frame), so the folded stand's
      title and buttons stay clear. */
   z-index: -1;
   pointer-events: none;
-  background:
-    radial-gradient(circle at 50% 100%, var(--dj-paper) 0 12px, transparent 12.5px) 0 100% / 34px 20px repeat-x,
-    linear-gradient(var(--dj-paper), var(--dj-paper)) 0 100% / 100% 8px no-repeat;
-  filter: drop-shadow(0 -1.5px 0 var(--dj-ink)) drop-shadow(0 1.5px 0 var(--dj-ink));
+  background: var(--snowbank);
+  filter: var(--snowbank-edge);
 }
 
 /* The Friends on the stand (components/starfield/WinterFriends.tsx) dance
@@ -331,6 +407,8 @@ html:has(.holiday-lights:not([data-leaving])) {
   .party-aurora span,
   .party-snow-layer,
   .party-snow-layer i,
+  .party-snow-drift,
+  .snow-ledge,
   .santa-sleigh,
   .santa-sleigh-art,
   .santa-nose,

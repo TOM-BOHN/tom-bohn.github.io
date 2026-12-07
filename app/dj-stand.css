@@ -11,11 +11,6 @@
 .dj-stand {
   /* Lights buttons and their label: TrackPicker's h-8, so every control on the stand is one height. */
   --dj-control-h: 32px;
-  /* Ink style (components/illustration/ink.tsx): INK.color edges on a
-     paper-white rim, the same look as the drawings on the stand. */
-  --dj-ink: #1a1424;
-  /* Paper white: PALETTE.white.base (the snow cap, app/winter.css). */
-  --dj-paper: #fffdf7;
   --dj-rim: hsl(45 100% 98% / 0.32);
   /* Brushed-metal finish: fine grain (an SVG noise tile), vertical brushing,
      a lit top edge and a cool steel base. */
@@ -69,7 +64,7 @@
   inset: 8px;
   pointer-events: none;
   /* Flat steel heads with an ink ring and a slot. */
-  --screw: radial-gradient(circle, #c6cfdb 0 2.2px, var(--dj-ink) 2.4px 3.4px, transparent 3.6px);
+  --screw: radial-gradient(circle, #c6cfdb 0 2.2px, var(--ink) 2.4px 3.4px, transparent 3.6px);
   background:
     var(--screw) top left / 10px 10px no-repeat,
     var(--screw) top right / 10px 10px no-repeat;
@@ -117,7 +112,7 @@ html[data-disco] [data-back-to-top] {
   display: flex;
   gap: 8px;
   padding: 6px;
-  border: 2px solid var(--dj-ink);
+  border: 2px solid var(--ink);
   border-radius: 8px;
   background: #05070a;
   box-shadow: 0 0 0 1px var(--dj-rim);
@@ -142,7 +137,7 @@ html[data-disco] [data-back-to-top] {
   height: 100%;
   border-radius: 2px;
   background: linear-gradient(to top, #3ddc84 0 55%, #f5c542 55% 80%, var(--accent-orange) 80%);
-  outline: 1px solid var(--dj-ink);
+  outline: 1px solid var(--ink);
   transform-origin: bottom;
   scale: 1 0.12;
   opacity: 0.9;
@@ -208,7 +203,7 @@ html[data-disco] [data-back-to-top] {
 }
 
 .dj-control {
-  border: 1.5px solid var(--dj-ink);
+  border: 1.5px solid var(--ink);
   border-radius: 7px;
   /* Cel shading: a flat face with a hard-edged shadow band, under the grain. */
   background:
@@ -241,7 +236,7 @@ html[data-disco] [data-back-to-top] {
 .dj-light-led {
   width: 8px;
   height: 8px;
-  border: 1px solid var(--dj-ink);
+  border: 1px solid var(--ink);
   border-radius: 50%;
   background: #3a1f12;
 }
