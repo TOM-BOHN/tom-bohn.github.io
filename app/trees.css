@@ -9,13 +9,13 @@
 */
 
 /* Christmas trees (ChristmasTrees.tsx) in the bottom corners, either side
-   of the text column, behind the page and behind Santa's presents, which
-   pile up at their feet. Only at 64rem and up (data-wide-only,
+   of the text column, behind the page and behind Santa's presents (presents
+   stack above via .party-light-santa). Only at 64rem and up (data-wide-only,
    app/dj-stand.css). Bigger viewports get bigger trees (vmin + room beside
    the column). The star and bulbs sparkle in turn: lively, not a blink
    (WCAG 2.3.1). */
 .party-trees {
-  z-index: 0;
+  /* Stack vs snow / presents is on .party-light-trees (app/snow.css). */
   /* Room beside the text column (--content-half, app/globals.css). Width
      grows with the page (vmin) and with leftover side room; when the room
      is tight the tree leans off-screen (--tree-out). */

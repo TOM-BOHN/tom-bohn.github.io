@@ -30,62 +30,42 @@
   animation: party-snow-fall var(--snow-fall) linear infinite;
 }
 
-/* Snow that settles while the light is on: a full-width drift rising slowly
-   from the bottom of the sky (in front of the presents and the trees'
-   trunks, which sink into it; behind the DJ stand at z 45 — party lights
-   sit at z 3), and a ledge gathering along the header's lower edge, over
-   the holiday lights' wire. Both grow over a couple of minutes, transforms
-   only. The drift goes at once when the light goes off; the ledge rises
-   back under the header with its layer (header-decor-rise,
-   app/party-lights.css). */
+/*
+  Settled snow: ink-drawn bank (GroundSnowDrift / SnowLedgeArt in
+  PartyLights.tsx) — same paper grain + mounds as the DJ-stand snow. Layer
+  order across lights: snow < trees < Santa presents (party-light-* z below).
+  Drift rises from the ground; ledge drops from under the header (translate,
+  not scale — scale read as a flat white box). Leave freezes live progress
+  in PartyLights.tsx.
+*/
 .party-snow-drift {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  /* Room for textured mound piles; trunks/presents still sink in. */
   height: clamp(40px, 7dvh, 64px);
-  z-index: 2;
-  /* One shared tile size for every mound layer (see --snowbank-cap). */
-  background-image: var(--snowbank-cap);
-  background-size: var(--snowbank-tile) 100%;
-  background-position: 0 0;
-  background-repeat: repeat-x;
-  filter: var(--snowbank-edge);
-  /* Resting style is fully risen; the rise animation brings it up.
-     Leave freezes the live value in PartyLights.tsx, then transitions out. */
+  z-index: 0;
   translate: 0 0;
   animation: snow-drift-rise 150s var(--snow-settle-ease) both;
 }
 
-/* Second offset pass for variance — same texture, shifted. */
-.party-snow-drift::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: var(--snowbank-cap);
-  background-size: calc(var(--snowbank-tile) * 1.18) 92%;
-  background-position: 40px 4px;
-  background-repeat: repeat-x;
-  pointer-events: none;
+.party-snow-drift-art,
+.snow-ledge-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 
-/* In the party lights' header layer (app/party-lights.css): frost on the
-   holiday wire with sparse pointed icicles. Stays short so bulb glass
-   stays clear (app/winter.css --snowbank-ledge). Grows downward as it gathers. */
+/* Wire frost under the header: short, scalloped ink lip (no solid slab). */
 .snow-ledge {
   position: absolute;
   top: calc(var(--snow-ledge-tuck) * -1);
   left: 0;
   right: 0;
-  height: var(--snowbank-ledge-row);
-  transform-origin: top;
-  background: var(--snowbank-ledge);
-  background-size: var(--snowbank-tile) 100%;
-  background-repeat: repeat-x;
-  /* Ink below only: its top is tucked under the header's border. */
-  filter: drop-shadow(0 1.2px 0 var(--ink));
-  scale: 1 1;
+  /* A little taller so hanging mounds + drips clear the header seam. */
+  height: calc(var(--snowbank-ledge-row) + 6px);
+  translate: 0 0;
   animation: snow-ledge-gather 120s var(--snow-settle-ease) both;
   mask-image: linear-gradient(90deg, transparent 0%, #000 3%, #000 97%, transparent 100%);
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 3%, #000 97%, transparent 100%);
@@ -99,8 +79,21 @@
 
 @keyframes snow-ledge-gather {
   from {
-    scale: 1 0;
+    translate: 0 -110%;
   }
+}
+
+/* Sky depth: ground snow behind trees; presents in front of trees. */
+.party-light-snow {
+  z-index: 1;
+}
+
+.party-light-trees {
+  z-index: 2;
+}
+
+.party-light-santa {
+  z-index: 3;
 }
 
 /*

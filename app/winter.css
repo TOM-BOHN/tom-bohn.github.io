@@ -47,19 +47,22 @@
   animation: holiday-lights-drop 0.9s cubic-bezier(0.3, 1.3, 0.5, 1) both;
 }
 
-/* While the lights hang: short sticky clearance, content stepped below the
-   strip, scroll-pad pages without a jump bar. Soft glow may still kiss the
-   bar; keep this smaller than --holiday-lights-below. */
+/* While the lights hang: short sticky clearance + a half-strip step so the
+   role typewriter clears the bulbs without a full lights-height gap. Soft
+   glow may still kiss; keep clearance smaller than --holiday-lights-below. */
 html:has(.holiday-lights:not([data-leaving])) {
-  --holiday-lights-clearance: 12px;
+  --holiday-lights-clearance: 6px;
 }
 
 html:has(.holiday-lights:not([data-leaving])):not(:has(.jump-bar)) {
-  scroll-padding-top: calc(var(--site-header-h, 69px) + var(--holiday-lights-below));
+  scroll-padding-top: calc(var(--site-header-h, 69px) + var(--holiday-lights-below) * 0.5);
 }
 
 html:has(.holiday-lights:not([data-leaving])) .page-shell {
-  margin-top: var(--holiday-lights-below);
+  /* Half the lights hang + half the usual pt-8 so the role typewriter sits
+     just under the bulbs instead of a full strip below them. */
+  margin-top: calc(var(--holiday-lights-below) * 0.45);
+  padding-top: 1rem;
 }
 
 /* Clearance bridge while lights hang + a jump bar exists; collapsed until

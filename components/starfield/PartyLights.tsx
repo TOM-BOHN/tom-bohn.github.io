@@ -1,8 +1,8 @@
 'use client'
 
-import { useEffect, useId, useRef, useState } from 'react'
-import type { ComponentType, CSSProperties } from 'react'
-import { INK, INK_STICKER, InkFlat, InkLine, InkShape, PALETTE, ellipsePath, svgUrl } from '@/components/illustration/ink'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import type { ComponentType, CSSProperties, Ref } from 'react'
+import { INK, INK_IDS, INK_STICKER, INK_WOBBLE, InkFlat, InkLine, InkShape, PALETTE, ellipsePath, svgUrl } from '@/components/illustration/ink'
 import { ExitPresence, useExitPresence } from '@/lib/usePresence'
 import { SpaceAlien } from './Aliens'
 import { ChristmasTrees } from './ChristmasTrees'
@@ -196,12 +196,116 @@ function useLeaveFromCurrent<T extends HTMLElement>(
   return ref
 }
 
+/** Ink snow paint — same paper white as the DJ-stand bank (DjStand StandSnow). */
+const SKY_SNOW = PALETTE.white
+/** Ground-bank drawing width in SVG units (stretched to the viewport). */
+const DRIFT_W = 1400
+const DRIFT_H = 56
+/** Header ledge drawing width / height in SVG units. */
+const LEDGE_W = 1400
+const LEDGE_H = 28
+
+/** Scalloped pack + mound dots, same silhouette language as StandSnow's rim. */
+function inkSnowBank(width: number, height: number, step = 20) {
+  const top = height * 0.55
+  const mounds: { cx: number; cy: number; rx: number; ry: number }[] = []
+  let pack = `M0 ${height} L0 ${top}`
+  let x = 0
+  let i = 0
+  while (x < width) {
+    const rx = 8 + ((i * 5) % 8)
+    const ry = 6 + ((i * 3) % 6)
+    const cy = top - 4 - ((i * 3) % 7)
+    mounds.push({ cx: x + rx, cy, rx, ry })
+    if (i % 2 === 0) mounds.push({ cx: x + rx + 10, cy: cy + 4, rx: 5 + (i % 3), ry: 4 + (i % 2) })
+    const next = Math.min(width, x + step + ((i * 7) % 10))
+    const peak = top - 16 - ((i * 5) % 9)
+    pack += ` Q${(x + next) / 2} ${peak} ${next} ${top - 2 - (i % 4)}`
+    x = next
+    i += 1
+  }
+  pack += ` L${width} ${height} Z`
+  return { pack, mounds }
+}
+
+/**
+ * Wire frost: overlapping mounds along the cord (no full-width slab). Top
+ * sits under the header; bottom scallops + sparse drips read as snow, not a
+ * white bar when the gather animation runs.
+ */
+function inkSnowLedge(width: number, height: number) {
+  const mounds: { cx: number; cy: number; rx: number; ry: number }[] = []
+  let x = 4
+  let i = 0
+  while (x < width - 4) {
+    const rx = 7 + ((i * 4) % 6)
+    const ry = 4 + ((i * 3) % 4)
+    /* Sit low in the ledge box so the bulk hangs below the header edge
+       (y≈0 is tucked under the bar and reads as a flat white strip). */
+    const cy = 6 + (i % 4) + ry * 0.15
+    mounds.push({ cx: x, cy, rx, ry })
+    if (i % 3 !== 1) mounds.push({ cx: x + rx * 0.65, cy: cy + 1.5, rx: 4 + (i % 3), ry: 2.8 + (i % 2) })
+    x += 14 + ((i * 5) % 9)
+    i += 1
+  }
+  const drips = [36, 110, 195, 310, 455, 600, 760, 920, 1085, 1260]
+    .filter((dx) => dx < width - 8)
+    .map((dx, n) => {
+      const h = 8 + (n % 4) * 2.4
+      return `M${dx} 10 Q${dx - 1.4} ${10 + h * 0.55} ${dx} ${10 + h} Q${dx + 1.4} ${10 + h * 0.55} ${dx} 10 Z`
+    })
+  return { mounds, drips }
+}
+
+/**
+ * Ground snow bank: ink mounds + paper grain like the DJ-stand snow
+ * (app/snow.css positions/animates the wrapper).
+ */
+function GroundSnowDrift({ driftRef }: { driftRef: Ref<HTMLSpanElement | null> }) {
+  const { pack, mounds } = useMemo(() => inkSnowBank(DRIFT_W, DRIFT_H), [])
+  return (
+    <span ref={driftRef} className="party-snow-drift">
+      {/* xMidYMax slice: keep ink grain unstretched, pin the bank to the ground. */}
+      <svg className="party-snow-drift-art" viewBox={`0 0 ${DRIFT_W} ${DRIFT_H}`} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <InkShape d={pack} paint={SKY_SNOW} light={[-1.4, -1.2]} weight={INK.detail} />
+        <path d={pack} fill={svgUrl(INK_IDS.paper)} pointerEvents="none" />
+        <g filter={INK_WOBBLE}>
+          {mounds.map(({ cx, cy, rx, ry }) => (
+            <InkShape key={`${cx.toFixed(0)}-${ry}`} d={ellipsePath(cx, cy, rx, ry)} paint={SKY_SNOW} light={[-1.2, -1]} weight={INK.detail} />
+          ))}
+        </g>
+      </svg>
+    </span>
+  )
+}
+
+/** Header-wire frost in the same ink language (no flat white box on gather). */
+function SnowLedgeArt() {
+  const { mounds, drips } = useMemo(() => inkSnowLedge(LEDGE_W, LEDGE_H), [])
+  return (
+    <svg className="snow-ledge-art" viewBox={`0 0 ${LEDGE_W} ${LEDGE_H}`} preserveAspectRatio="xMidYMin meet" aria-hidden="true">
+      <g filter={INK_WOBBLE}>
+        {mounds.map(({ cx, cy, rx, ry }) => (
+          <InkShape key={`l-${cx.toFixed(0)}-${rx}`} d={ellipsePath(cx, cy, rx, ry)} paint={SKY_SNOW} light={[-1, -0.8]} weight={INK.detail} />
+        ))}
+        {drips.map((d) => (
+          <InkShape key={d.slice(0, 18)} d={d} paint={SKY_SNOW} light={[-0.6, -0.4]} weight={INK.detail} />
+        ))}
+      </g>
+      {/* Paper grain over the mounds only (clip to their union via stacked fills). */}
+      {mounds.map(({ cx, cy, rx, ry }) => (
+        <path key={`p-${cx.toFixed(0)}`} d={ellipsePath(cx, cy, rx, ry)} fill={svgUrl(INK_IDS.paper)} pointerEvents="none" />
+      ))}
+    </svg>
+  )
+}
+
 /** Winter's snowfall and the snow that settles (app/snow.css); still under reduced motion. */
 function Snow() {
   const driftRef = useLeaveFromCurrent<HTMLSpanElement>('.party-light-snow', 'translate', '0 100%', '--party-light-leave-s')
   return (
     <div className="party-sky party-snow">
-      <span ref={driftRef} className="party-snow-drift" />
+      <GroundSnowDrift driftRef={driftRef} />
       {SNOW_LAYERS.map((layer) => (
         <span
           key={layer.tile}
@@ -217,8 +321,12 @@ function Snow() {
 
 /** Snow's ledge gathering under the header (HEADER_EFFECTS). */
 function SnowLedge() {
-  const ledgeRef = useLeaveFromCurrent<HTMLDivElement>('.party-lights-header', 'scale', '1 0', '--header-decor-rise-s')
-  return <div ref={ledgeRef} className="snow-ledge" />
+  const ledgeRef = useLeaveFromCurrent<HTMLDivElement>('.party-lights-header', 'translate', '0 -110%', '--header-decor-rise-s')
+  return (
+    <div ref={ledgeRef} className="snow-ledge">
+      <SnowLedgeArt />
+    </div>
+  )
 }
 
 /** Dance-floor pools of light: how many at once, their colors (hues) and how long each one lasts. */
