@@ -3,8 +3,8 @@
   docs/specs/star-controls.md, section 6e): falling snow, the snow that
   settles while it's on (a full-bleed drift along the bottom of the sky,
   behind the DJ stand, and a ledge under the header). Drift + ledge use
-  the irregular mound/icicle banks in app/winter.css. Safety and
-  layering: app/winter.css.
+  the textured mound banks in app/winter.css. Safety and layering:
+  app/winter.css.
 */
 
 :root {
@@ -43,18 +43,28 @@
   left: 0;
   right: 0;
   bottom: 0;
-  /* Room for uneven mounds + icicle tips; trunks/presents still sink in. */
-  height: clamp(36px, 6dvh, 56px);
+  /* Room for textured mound piles; trunks/presents still sink in. */
+  height: clamp(40px, 7dvh, 64px);
   z-index: 2;
-  /* Two offset tiles so the repeat reads less mechanical. */
-  background:
-    var(--snowbank-cap),
-    var(--snowbank-cap);
-  background-size: var(--snowbank-tile) 100%, calc(var(--snowbank-tile) * 1.18) 92%;
-  background-position: 0 0, 48px 4px;
+  /* One shared tile size for every mound layer (see --snowbank-cap). */
+  background-image: var(--snowbank-cap);
+  background-size: var(--snowbank-tile) 100%;
+  background-position: 0 0;
   background-repeat: repeat-x;
   filter: var(--snowbank-edge);
   animation: snow-drift-rise 150s var(--snow-settle-ease) both;
+}
+
+/* Second offset pass for variance — same texture, shifted. */
+.party-snow-drift::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: var(--snowbank-cap);
+  background-size: calc(var(--snowbank-tile) * 1.18) 92%;
+  background-position: 40px 4px;
+  background-repeat: repeat-x;
+  pointer-events: none;
 }
 
 /* In the party lights' header layer (app/party-lights.css): frost on the
