@@ -114,29 +114,23 @@ html:has(.holiday-lights:not([data-leaving])):has(.jump-bar[data-stuck]) body::b
   animation: var(--header-decor-rise);
 }
 
-.holiday-lights svg {
+.holiday-lights-art {
   display: block;
 }
 
-/* The inked wire and bulbs never change: their own layer, so the wobble
-   filter runs once while the glows over them twinkle. */
+/* Ink + glow share one SVG; glow screens over the bulbs. */
 .holiday-lights-ink {
   will-change: transform;
 }
 
 .holiday-lights-glow {
-  position: absolute;
-  top: 0;
-  left: 0;
   mix-blend-mode: screen;
 }
 
 /* Each bulb on its own clock (--twinkle-s, --twinkle-delay set per bulb),
-   so the string sparkles rather than chasing. Opacity + bloom only: stays
-   under one brightness change a second (WCAG 2.3.1). */
+   so the string sparkles rather than chasing. Origin is the glass center
+   (set inline). Opacity + bloom only: WCAG 2.3.1. */
 .holiday-bulb-light {
-  transform-box: fill-box;
-  transform-origin: center;
   animation: holiday-twinkle var(--twinkle-s, 1.8s) ease-in-out var(--twinkle-delay, 0s) infinite alternate;
 }
 

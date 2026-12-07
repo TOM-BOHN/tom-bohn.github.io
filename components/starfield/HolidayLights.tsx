@@ -1,7 +1,7 @@
 'use client'
 
-import { useId } from 'react'
-import { INK, INK_STICKER, InkShape, PALETTE, ellipsePath, svgUrl } from '@/components/illustration/ink'
+import { useId, type CSSProperties } from 'react'
+import { INK, InkShape, PALETTE, ellipsePath, svgUrl } from '@/components/illustration/ink'
 import { useExitPresence } from '@/lib/usePresence'
 import { twinkleStyle } from './party'
 
@@ -11,9 +11,11 @@ const SWAG = 150
 const SWAGS = 26
 /** Soft bloom radius around each bulb; the strip must clear bulb center + this (with a little scale headroom). */
 const GLOW_R = 16
-/** Hot core of the glow (ellipse radii). */
-const CORE_RX = 2
-const CORE_RY = 3.6
+/** Specular shimmer on the glass face (upper-left). */
+const GLINT_RX = 1.5
+const GLINT_RY = 2.1
+const GLINT_DX = -1.3
+const GLINT_DY = -2.2
 /** The strip's height; matches --holiday-lights-h (app/winter.css). Clears GLOW_R at peak sparkle. */
 const HEIGHT = 48
 /** The wire's ends and how low it dips, per swag: shallow, so the strip's overhang (the page steps down by it) stays small. */
@@ -23,9 +25,8 @@ const WIRE_SAG = 14
 const BULB_STOPS = [0.14, 0.38, 0.62, 0.86]
 /** Holiday bulb colors, in the order they repeat (shared with the Trees' lights). */
 export const HOLIDAY_BULBS = [PALETTE.red, PALETTE.green, PALETTE.gold, PALETTE.blue]
-/** How far a bulb's glass hangs below its socket (its center), and its hot core a little above that. */
+/** How far a bulb's glass center hangs below its socket. */
 const BULB_DROP = 11
-const CORE_DROP = BULB_DROP - 2
 
 /** A point on a swag's curve (quadratic, from (x0, WIRE_TOP) through the sag to (x0 + SWAG, WIRE_TOP)). */
 const onSwag = (x0: number, t: number) => ({
@@ -38,6 +39,7 @@ const WIRE = Array.from({ length: SWAGS }, (_, i) => `M${i * SWAG} ${WIRE_TOP} Q
 const BULBS = Array.from({ length: SWAGS * BULB_STOPS.length }, (_, i) => {
   const { x, y } = onSwag(Math.floor(i / BULB_STOPS.length) * SWAG, BULB_STOPS[i % BULB_STOPS.length])
   return {
+    i,
     x,
     y,
     paintIndex: i % HOLIDAY_BULBS.length,
@@ -63,46 +65,81 @@ function Bulb({ x, y, paint, tilt }: BulbSpec) {
   )
 }
 
+/** Soft bloom + specular shimmer, hung on the same socket as the ink bulb. */
+function BulbGlow({ x, y, tilt, paintIndex, style, glowId }: BulbSpec & { glowId: string }) {
+  const glassX = x
+  const glassY = y + BULB_DROP
+  return (
+    <g
+      className="holiday-bulb-light"
+      transform={hang({ x, y, tilt })}
+      style={
+        {
+          ...style,
+          transformBox: 'view-box',
+          transformOrigin: `${glassX}px ${glassY}px`,
+        } as CSSProperties
+      }
+    >
+      <circle cx={glassX} cy={glassY} r={GLOW_R} fill={svgUrl(`${glowId}-${paintIndex}`)} />
+      <ellipse cx={glassX + GLINT_DX} cy={glassY + GLINT_DY} rx={GLINT_RX} ry={GLINT_RY} fill={INK.glint} />
+    </g>
+  )
+}
+
 /**
  * The Winter season's header decor: a string of holiday lights swagged along
  * the bottom edge of the header, in the site's ink style
  * (components/illustration/ink.tsx). It drops in when Disco starts and goes
- * back up under the header when it ends. Two layers: the wire and bulbs,
- * drawn once with one wobble on a layer of their own (rasterized once), and
- * over them the light: each bulb's soft glow and hot core, swelling and
- * fading on its own slow clock. Decorative: no pointer events, hidden from
- * assistive tech, under the header and its popovers. Look: app/winter.css.
+ * back up under the header when it ends. Ink and glow share one SVG with the
+ * same user-space displacement so shimmers stay on the glass while the strip
+ * wobbles; each bulb's bloom twinkles on its own clock. Decorative: no
+ * pointer events, hidden from assistive tech. Look: app/winter.css.
  */
 export function HolidayLights({ show }: { show: boolean }) {
   const { rendered, leaving, onAnimationEnd } = useExitPresence(show, 'header-decor-rise')
-  const glowId = useId()
+  const uid = useId()
   if (!rendered) return null
-  const box = { width: SWAG * SWAGS, height: HEIGHT, viewBox: `0 0 ${SWAG * SWAGS} ${HEIGHT}` }
+  const width = SWAG * SWAGS
+  // Same user-space noise for ink + glow so displacement can't drift them apart.
+  const filterBox = { filterUnits: 'userSpaceOnUse' as const, x: -24, y: -24, width: width + 48, height: HEIGHT + 48 }
   return (
     <div className="holiday-lights" aria-hidden="true" data-leaving={leaving || undefined} onAnimationEnd={onAnimationEnd}>
-      <svg {...box} className="holiday-lights-ink">
-        <g filter={INK_STICKER}>
-          <path d={WIRE} fill="none" stroke={INK.color} strokeWidth={INK.medium} />
-          {BULBS.map((bulb) => (
-            <Bulb key={bulb.x} {...bulb} />
-          ))}
-        </g>
-      </svg>
-      <svg {...box} className="holiday-lights-glow">
+      <svg width={width} height={HEIGHT} viewBox={`0 0 ${width} ${HEIGHT}`} className="holiday-lights-art">
         <defs>
+          <filter id={`${uid}-displace`} {...filterBox}>
+            <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="1" seed="4" result="noise" />
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.8" xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+          <filter id={`${uid}-sticker`} {...filterBox}>
+            <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="1" seed="4" result="noise" />
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.8" xChannelSelector="R" yChannelSelector="G" result="drawn" />
+            <feMorphology in="drawn" operator="dilate" radius="1.2" result="grown" />
+            <feFlood floodColor={PALETTE.white.base} floodOpacity="0.85" />
+            <feComposite in2="grown" operator="in" result="rim" />
+            <feMerge>
+              <feMergeNode in="rim" />
+              <feMergeNode in="drawn" />
+            </feMerge>
+          </filter>
           {HOLIDAY_BULBS.map((paint, i) => (
-            <radialGradient key={paint.base} id={`${glowId}-${i}`}>
+            <radialGradient key={paint.base} id={`${uid}-${i}`}>
               <stop offset="0" stopColor={paint.base} stopOpacity="0.9" />
               <stop offset="1" stopColor={paint.base} stopOpacity="0" />
             </radialGradient>
           ))}
         </defs>
-        {BULBS.map((bulb) => (
-          <g key={bulb.x} className="holiday-bulb-light" transform={hang(bulb)} style={bulb.style}>
-            <circle cx={bulb.x} cy={bulb.y + BULB_DROP} r={GLOW_R} fill={svgUrl(`${glowId}-${bulb.paintIndex}`)} />
-            <ellipse cx={bulb.x - 1} cy={bulb.y + CORE_DROP} rx={CORE_RX} ry={CORE_RY} fill={INK.glint} />
-          </g>
-        ))}
+        <g className="holiday-lights-ink" filter={svgUrl(`${uid}-sticker`)}>
+          <path d={WIRE} fill="none" stroke={INK.color} strokeWidth={INK.medium} />
+          {BULBS.map((bulb) => (
+            <Bulb key={bulb.i} {...bulb} />
+          ))}
+        </g>
+        <g className="holiday-lights-glow" filter={svgUrl(`${uid}-displace`)}>
+          {BULBS.map((bulb) => (
+            <BulbGlow key={bulb.i} {...bulb} glowId={uid} />
+          ))}
+        </g>
       </svg>
     </div>
   )
