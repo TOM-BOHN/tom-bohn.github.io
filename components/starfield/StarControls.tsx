@@ -40,9 +40,10 @@ const PRESET_OPTIONS = STAR_PRESETS.map(({ id, label }) => ({ id, label }))
 const SEASON_OPTIONS = DISCO_SEASONS.map(({ id, emoji, label }) => ({
   id,
   label: (
-    <>
-      <span aria-hidden="true">{emoji}</span> {label}
-    </>
+    <span className="inline-flex items-center gap-1.5">
+      <span aria-hidden="true">{emoji}</span>
+      {label}
+    </span>
   ),
 }))
 
@@ -105,8 +106,9 @@ export function StarControls() {
             <div className={`flex items-baseline justify-between ${LABEL_CLASS}`}>
               <p className="text-accent">Stars</p>
               {disco && (
-                <p className="text-accent-orange">
-                  <span aria-hidden="true">{season.emoji}</span> Disco mode
+                <p className="inline-flex items-center gap-1.5 text-accent-orange">
+                  <span aria-hidden="true">{season.emoji}</span>
+                  Disco mode
                 </p>
               )}
             </div>
