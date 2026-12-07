@@ -206,9 +206,10 @@ function StandSnow() {
   const { pack, mounds } = useMemo(() => standSnowCap(width), [width])
   return (
     <svg ref={svgRef} className="dj-stand-snow" aria-hidden="true" focusable="false">
+      {/* Pack outside wobble: displacement was washing the paper grain into a slab. */}
+      <InkShape d={pack} paint={STAND_SNOW} light={[-1.4, -1.2]} weight={INK.detail} />
+      <path d={pack} fill={svgUrl(INK_IDS.paper)} pointerEvents="none" />
       <g filter={INK_WOBBLE}>
-        {/* InkShape pack restores hatch + paper grain (plain fill was the white slab). */}
-        <InkShape d={pack} paint={STAND_SNOW} light={[-1.4, -1.2]} weight={INK.detail} />
         {mounds.map(({ cx, cy, rx, ry }) => (
           <InkShape key={`m-${cx.toFixed(1)}-${ry}`} d={ellipsePath(cx, cy, rx, ry)} paint={STAND_SNOW} light={[-1.2, -1]} weight={INK.detail} />
         ))}
