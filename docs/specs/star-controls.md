@@ -801,6 +801,11 @@ snow, Santa's sleigh dropping presents, Christmas trees flanking the text).
   site. Changing season resets the party (lights off) and remounts the stand
   on the new season's playlist: it slides up again, unfolded, on a fresh
   random track. That's intended: a new season is a new party.
+- **Launch and after (phase 6):** Release Notes groups PRs #254–#258 as the
+  `disco-seasons` initiative, a release of its own with a Winter Disco
+  screenshot (`content/releases/releases.yml`; add the launch PR there too).
+  Launch is one PR in `lib/features.ts`: `discoSeason: 'winter'`,
+  `seasonPicker: false`. After the holidays, a PR back to `'space'`.
 - **Decisions (owner, Dec 2026):**
   - **Moon:** a face, and a bit of disco-ball sparkle (for example mirror
     facets or glints catching the light across its surface). No Santa
