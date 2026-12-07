@@ -29,8 +29,8 @@
   /* How far the strip hangs below the header. */
   --holiday-lights-below: calc(var(--holiday-lights-h) - var(--holiday-lights-tuck));
   /* Sticky jump bars / scroll margins (scrollOffsets.ts). 0 until lights hang;
-     then a short nudge so "On this page" clears the bulb glass. A navy bridge
-     fills that nudge only while the bar is stuck (data-stuck), not at rest. */
+     then a short nudge so "On this page" clears the bulb glass. A frosted
+     bridge (header chrome) fills that nudge only while the bar is stuck. */
   --holiday-lights-clearance: 0px;
 }
 
@@ -63,8 +63,9 @@ html:has(.holiday-lights:not([data-leaving])) .page-shell {
 }
 
 /* Clearance bridge while lights hang + a jump bar exists; collapsed until
-   stuck. Fades to transparent so aurora/bulb aura can read up to the snow
-   ledge — no hard navy shelf under the wire. */
+   stuck. Same frost as the site header / jump bar (bg-primary/90 + blur)
+   so scrolled copy behind the wire isn't legible — a wash to transparent
+   left the gap too clear. */
 html:has(.holiday-lights:not([data-leaving])):has(.jump-bar) body::before {
   content: '';
   position: fixed;
@@ -72,20 +73,21 @@ html:has(.holiday-lights:not([data-leaving])):has(.jump-bar) body::before {
   left: 0;
   right: 0;
   height: 0;
-  background: linear-gradient(
-    to bottom,
-    var(--bg-primary) 0%,
-    color-mix(in srgb, var(--bg-primary) 55%, transparent) 40%,
-    transparent 100%
-  );
+  /* Slightly denser than header/90 so large headings don't ghost under the
+     short wire band; blur matches backdrop-blur-xs. */
+  background: color-mix(in srgb, var(--bg-primary) 95%, transparent);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
   z-index: calc(var(--header-decor-z) - 1);
   pointer-events: none;
   opacity: 0;
 }
 
 html:has(.holiday-lights:not([data-leaving])):has(.jump-bar[data-stuck]) body::before {
-  /* A little taller than the pin so the fade clears the wire band softly. */
-  height: calc(1px + var(--holiday-lights-clearance) + 18px);
+  /* Full lights hang, not only the 12px pin gap — the wire and bulbs sit in
+     this band, and the jump bar is content-width so the sides need frost too.
+     Jump bar (z 40) paints above this. */
+  height: calc(var(--holiday-lights-below) + 1px);
   opacity: 1;
 }
 
