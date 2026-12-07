@@ -141,20 +141,19 @@ html:has(.holiday-lights:not([data-leaving])):has(.jump-bar[data-stuck]) body::b
 }
 
 /* Each bulb on its own clock (--twinkle-s, --twinkle-delay set per bulb),
-   so the string sparkles rather than chasing. Origin is the glass center
-   (set inline). Opacity + bloom only: WCAG 2.3.1. */
+   so the string sparkles rather than chasing. Opacity only (no CSS scale) —
+   scaling fought SVG hang-rotate and looked like drifted blooms.
+   WCAG 2.3.1. */
 .holiday-bulb-light {
   animation: holiday-twinkle var(--twinkle-s, 1.8s) ease-in-out var(--twinkle-delay, 0s) infinite alternate;
 }
 
 @keyframes holiday-twinkle {
   from {
-    opacity: 0.2;
-    scale: 0.9;
+    opacity: 0.25;
   }
   to {
     opacity: 1;
-    scale: 1.12;
   }
 }
 
