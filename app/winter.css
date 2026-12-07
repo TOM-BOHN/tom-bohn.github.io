@@ -280,6 +280,13 @@ html:has(.holiday-lights:not([data-leaving])):has(.jump-bar[data-stuck]) body::b
   pointer-events: none;
 }
 
+/* Slim bar: snow hangs ~10–16px into the pad. Give the now-playing row and
+   Fold / Party’s over buttons room under the lip (app/dj-stand.css slim pad
+   is only 8px without this). */
+.dj-stand[data-season='winter'][data-slim] {
+  padding-top: 28px;
+}
+
 /* Right corner: flip from the stand's right rim so one path dresses both ends. */
 .dj-stand-snow-drape-right {
   transform-box: view-box;
