@@ -95,7 +95,7 @@ function Tree({ side }: { side: 'left' | 'right' }) {
 /** A tree in each bottom corner, either side of the text column. */
 export function ChristmasTrees() {
   return (
-    <div className="party-trees" data-wide-only>
+    <div className="party-sky party-trees" data-wide-only>
       <Tree side="left" />
       <Tree side="right" />
     </div>

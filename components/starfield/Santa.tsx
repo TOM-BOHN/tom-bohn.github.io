@@ -259,7 +259,7 @@ export function Santa() {
   const pile: readonly PileSlot[] = reducedMotion ? parked : presents
 
   return (
-    <div className="santa" style={{ '--sleigh': `${sizes.sleigh}px`, '--present': `${sizes.present}px` } as CSSProperties}>
+    <div className="party-sky santa" style={{ '--sleigh': `${sizes.sleigh}px`, '--present': `${sizes.present}px` } as CSSProperties}>
       {(reducedMotion || flight) && (
         <div key={flight?.pass} className="santa-sleigh" onAnimationEnd={onAnimationEnd} style={flight ? flightStyle(flight.y) : undefined}>
           <SleighArt />

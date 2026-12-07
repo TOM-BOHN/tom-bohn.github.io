@@ -1,7 +1,7 @@
 'use client'
 
 import type { CSSProperties } from 'react'
-import { INK, INK_STICKER, InkLine, InkShape, InkStroke, PALETTE, ellipsePath } from '@/components/illustration/ink'
+import { INK, INK_STICKER, InkFlat, InkLine, InkShape, InkStroke, PALETTE, ellipsePath } from '@/components/illustration/ink'
 import { flockStyle, type FlyerProps } from './party'
 import { Eye, Limb, Mouth, StandCrew, type CrewMember } from './StandCrew'
 import { between, type Range } from './random'
@@ -12,18 +12,18 @@ import { useFlyby } from './useFlyby'
    stand's top edge (StandAliens) — the Noodle, the Cyclops, the Blob and the
    Horned one — and now and then a sleepy space alien in a bubble helmet
    floating across the sky (SpaceAlien, in the party-lights layer).
-   Decorative and hidden from assistive tech. Moves: app/aliens.css. */
+   Decorative and hidden from assistive tech. Moves: app/stand-crew.css. */
 
 /** The Noodle: a lime bean on noodle legs, eyes on stalks, a huge grin. Bends and kicks. */
 function Noodle() {
   const p = PALETTE.lime
   return (
     <>
-      <Limb d="M27 66 Q22 72 21 76" paint={p} end="foot" className="dj-alien-leg dj-alien-leg-left" />
-      <Limb d="M33 66 Q37 72 38 76" paint={p} end="foot" className="dj-alien-leg dj-alien-leg-right" />
-      <Limb d="M25 45 Q15 40 10 47" paint={p} end="hand" className="dj-alien-arm dj-alien-arm-left" />
-      <Limb d="M37 44 Q47 37 52 43" paint={p} end="hand" className="dj-alien-arm dj-alien-arm-right" />
-      <g className="dj-alien-stalks" style={{ transformOrigin: '31px 33px' }}>
+      <Limb d="M27 66 Q22 72 21 76" paint={p} end="foot" className="dj-crew-leg dj-crew-leg-left" />
+      <Limb d="M33 66 Q37 72 38 76" paint={p} end="foot" className="dj-crew-leg dj-crew-leg-right" />
+      <Limb d="M25 45 Q15 40 10 47" paint={p} end="hand" className="dj-crew-arm dj-crew-arm-left" />
+      <Limb d="M37 44 Q47 37 52 43" paint={p} end="hand" className="dj-crew-arm dj-crew-arm-right" />
+      <g className="dj-crew-stalks" style={{ transformOrigin: '31px 33px' }}>
         <InkStroke d="M28 33 Q24 25 23 18" color={p.base} width={2.4} />
         <InkStroke d="M34 33 Q38 24 40 17" color={p.base} width={2.4} />
         <Eye cx={23} cy={15} r={4.6} />
@@ -40,10 +40,10 @@ function Cyclops() {
   const p = PALETTE.orange
   return (
     <>
-      <Limb d="M25 67 L24 76" paint={p} end="foot" width={4} className="dj-alien-leg dj-alien-leg-left" />
-      <Limb d="M35 67 L36 76" paint={p} end="foot" width={4} className="dj-alien-leg dj-alien-leg-right" />
-      <Limb d="M17 50 L9 48 L8 39" paint={p} end="fist" width={4} className="dj-alien-arm dj-alien-arm-left" />
-      <Limb d="M43 50 L51 48 L52 39" paint={p} end="fist" width={4} className="dj-alien-arm dj-alien-arm-right" />
+      <Limb d="M25 67 L24 76" paint={p} end="foot" width={4} className="dj-crew-leg dj-crew-leg-left" />
+      <Limb d="M35 67 L36 76" paint={p} end="foot" width={4} className="dj-crew-leg dj-crew-leg-right" />
+      <Limb d="M17 50 L9 48 L8 39" paint={p} end="fist" width={4} className="dj-crew-arm dj-crew-arm-left" />
+      <Limb d="M43 50 L51 48 L52 39" paint={p} end="fist" width={4} className="dj-crew-arm dj-crew-arm-right" />
       {/* The box's top face (lit) and side face (in shadow), then its front. */}
       <InkShape d="M18 34 L23 30 L47 30 L42 34 Z" paint={{ base: p.base, shade: p.base }} light={[0, 0]} />
       <InkShape d="M42 34 L47 30 L49.5 63 L45 68 Z" paint={{ base: p.shade, shade: p.shade }} light={[0, 0]} />
@@ -59,14 +59,14 @@ function Blob() {
   const p = PALETTE.sky
   return (
     <>
-      <Limb d="M24 66 L23 75.5" paint={p} end="foot" className="dj-alien-leg dj-alien-leg-left" />
-      <Limb d="M36 66 L37 75.5" paint={p} end="foot" className="dj-alien-leg dj-alien-leg-right" />
-      <Limb d="M15 40 Q7 36 5 28" paint={p} end="hand" className="dj-alien-arm dj-alien-arm-left" />
-      <Limb d="M15 52 Q7 55 5 61" paint={p} end="hand" className="dj-alien-arm dj-alien-arm-left-low" />
-      <Limb d="M45 40 Q53 36 55 28" paint={p} end="hand" className="dj-alien-arm dj-alien-arm-right" />
-      <Limb d="M45 52 Q53 55 55 61" paint={p} end="hand" className="dj-alien-arm dj-alien-arm-right-low" />
+      <Limb d="M24 66 L23 75.5" paint={p} end="foot" className="dj-crew-leg dj-crew-leg-left" />
+      <Limb d="M36 66 L37 75.5" paint={p} end="foot" className="dj-crew-leg dj-crew-leg-right" />
+      <Limb d="M15 40 Q7 36 5 28" paint={p} end="hand" className="dj-crew-arm dj-crew-arm-left" />
+      <Limb d="M15 52 Q7 55 5 61" paint={p} end="hand" className="dj-crew-arm dj-crew-arm-left-low" />
+      <Limb d="M45 40 Q53 36 55 28" paint={p} end="hand" className="dj-crew-arm dj-crew-arm-right" />
+      <Limb d="M45 52 Q53 55 55 61" paint={p} end="hand" className="dj-crew-arm dj-crew-arm-right-low" />
       <InkShape d="M30 22 C41 22 47 32 47 44 C47 58 41 69 30 69 C19 69 13 58 13 45 C13 32 19 22 30 22 Z" paint={p}>
-        <ellipse cx="33" cy="61" rx="7" ry="5.5" fill={PALETTE.peach.base} stroke={INK.color} strokeWidth={INK.detail} />
+        <InkFlat d={ellipsePath(33, 61, 7, 5.5)} paint={PALETTE.peach} />
       </InkShape>
       <Eye cx={27} cy={37} r={6.8} look={[0.25, 0.15]} />
       <Eye cx={32} cy={26.5} r={2.6} />
@@ -83,10 +83,10 @@ function Horned() {
   const horn = PALETTE.bone
   return (
     <>
-      <Limb d="M25 70 L24 75" paint={p} end="foot" className="dj-alien-leg dj-alien-leg-left" />
-      <Limb d="M35 70 L36 75" paint={p} end="foot" className="dj-alien-leg dj-alien-leg-right" />
-      <Limb d="M16 49 Q8 47 5 40" paint={p} end="hand" className="dj-alien-arm dj-alien-arm-left" />
-      <Limb d="M44 49 Q52 47 55 40" paint={p} end="hand" className="dj-alien-arm dj-alien-arm-right" />
+      <Limb d="M25 70 L24 75" paint={p} end="foot" className="dj-crew-leg dj-crew-leg-left" />
+      <Limb d="M35 70 L36 75" paint={p} end="foot" className="dj-crew-leg dj-crew-leg-right" />
+      <Limb d="M16 49 Q8 47 5 40" paint={p} end="hand" className="dj-crew-arm dj-crew-arm-left" />
+      <Limb d="M44 49 Q52 47 55 40" paint={p} end="hand" className="dj-crew-arm dj-crew-arm-right" />
       <InkShape d="M22 29 L17.5 17 L27.5 25.5 Z" paint={horn} light={[-0.8, -0.8]} weight={INK.medium} />
       <InkShape d="M38 29 L42.5 17 L32.5 25.5 Z" paint={horn} light={[-0.8, -0.8]} weight={INK.medium} />
       <InkShape d="M30 24 C39 24 43 32 43 42 C49 50 49 66 40 71 L20 71 C11 66 11 50 17 42 C17 32 21 24 30 24 Z" paint={p} />
@@ -98,7 +98,7 @@ function Horned() {
   )
 }
 
-/** The Space season's stand crew, each with two moves (app/aliens.css). */
+/** The Space season's stand crew, each with two moves (app/stand-crew.css). */
 const CREW: readonly CrewMember[] = [
   { id: 'noodle', Art: Noodle, routine: [{ id: 'bend', beat: 1.4 }, { id: 'kick', beat: 1.2 }] },
   { id: 'cyclops', Art: Cyclops, routine: [{ id: 'flex', beat: 1.2 }, { id: 'bounce', beat: 1 }] },
@@ -148,8 +148,8 @@ function SpaceAlienArt() {
         </InkShape>
         <InkLine d="M35 64 Q60 24 85 64" width={INK.detail} />
         <g className="party-alien-lid">
-          <ellipse cx="49" cy="77" rx="6.5" ry="5" fill={PALETTE.white.base} stroke={INK.color} strokeWidth={INK.detail} />
-          <ellipse cx="71" cy="77" rx="6.5" ry="5" fill={PALETTE.white.base} stroke={INK.color} strokeWidth={INK.detail} />
+          <InkFlat d={ellipsePath(49, 77, 6.5, 5)} paint={PALETTE.white} />
+          <InkFlat d={ellipsePath(71, 77, 6.5, 5)} paint={PALETTE.white} />
           <g className="party-alien-eye">
             <circle cx="49" cy="79" r="2.6" fill={INK.color} />
             <circle cx="71" cy="79" r="2.6" fill={INK.color} />

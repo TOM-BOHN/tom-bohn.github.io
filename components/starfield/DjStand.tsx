@@ -12,7 +12,7 @@ import { usePublishedHeight } from '@/lib/usePublishedHeight'
 import { toggleLight, type LightArt, type PartyState } from './party'
 import { StandAliens } from './Aliens'
 import { StandFriends } from './WinterFriends'
-import { INK, INK_IDS, INK_STICKER, INK_WOBBLE, InkShape, InkStillShade, InkStroke, PALETTE, ellipsePath, svgUrl, type Paint } from '@/components/illustration/ink'
+import { INK, INK_IDS, INK_STICKER, INK_WOBBLE, InkFlat, InkShape, InkStillShade, InkStroke, PALETTE, ellipsePath, svgUrl, type Paint } from '@/components/illustration/ink'
 import { ResetStarsButton } from './ResetStarsButton'
 import { useStarControls } from './useStarControls'
 
@@ -79,7 +79,7 @@ function Turntable({ tone }: { tone: keyof typeof LABEL_COLORS }) {
         {TRACK_GAPS.map((r) => (
           <circle key={r} cx="70" cy="75" r={r} fill="none" stroke={INK.color} strokeWidth={INK.detail} />
         ))}
-        <circle cx="70" cy="75" r="19" fill={label.base} stroke={INK.color} strokeWidth={INK.detail} />
+        <InkFlat d={ellipsePath(70, 75, 19, 19)} paint={label} />
         <text fontSize="4.6" fontWeight="700" letterSpacing="0.6" fill={INK.color} fillOpacity="0.85">
           <textPath href={`#${arc}`}>THOMASLBOHN.COM · DISCO MIX ·</textPath>
         </text>

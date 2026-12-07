@@ -7,7 +7,7 @@ import { Eye, Limb, Mouth, StandCrew, type CrewMember } from './StandCrew'
    site's ink style (components/illustration/ink.tsx) on the same frame as
    the Aliens (StandCrew: a 60 × 84 box, feet on the stand at y 76–80): an
    elf, a snowman, a reindeer and a chimney. Moves: app/winter.css, reusing
-   the crew's keyframes in app/aliens.css.
+   the crew's keyframes in app/stand-crew.css.
 
    Every InkShape adds two textures under the wobble filter, which redraws
    while a character dances: parts of one paint share a shape, and the
@@ -19,10 +19,10 @@ function Elf() {
   const skin = PALETTE.peach
   return (
     <>
-      <Limb d="M26 64 L24 76" paint={PALETTE.red} end="foot" className="dj-alien-leg dj-alien-leg-left" />
-      <Limb d="M34 64 L36 76" paint={PALETTE.red} end="foot" className="dj-alien-leg dj-alien-leg-right" />
-      <Limb d="M21 48 Q13 50 10 44" paint={tunic} end="hand" className="dj-alien-arm dj-alien-arm-left" />
-      <Limb d="M39 48 Q47 50 50 44" paint={tunic} end="hand" className="dj-alien-arm dj-alien-arm-right" />
+      <Limb d="M26 64 L24 76" paint={PALETTE.red} end="foot" className="dj-crew-leg dj-crew-leg-left" />
+      <Limb d="M34 64 L36 76" paint={PALETTE.red} end="foot" className="dj-crew-leg dj-crew-leg-right" />
+      <Limb d="M21 48 Q13 50 10 44" paint={tunic} end="hand" className="dj-crew-arm dj-crew-arm-left" />
+      <Limb d="M39 48 Q47 50 50 44" paint={tunic} end="hand" className="dj-crew-arm dj-crew-arm-right" />
       <InkShape d={`M15 33 L22 30 L21 37 Z M45 33 L38 30 L39 37 Z ${ellipsePath(30, 35, 9, 9)}`} paint={skin} light={[-2, -2]} />
       <Eye cx={26.5} cy={34} r={2.4} />
       <Eye cx={33.5} cy={34} r={2.4} />
@@ -44,8 +44,8 @@ function Snowman() {
   const twig = PALETTE.wood
   return (
     <>
-      <Limb d="M19 49 Q11 46 7 39" paint={twig} end="hand" width={2} className="dj-alien-arm dj-alien-arm-left" />
-      <Limb d="M41 49 Q49 46 53 39" paint={twig} end="hand" width={2} className="dj-alien-arm dj-alien-arm-right" />
+      <Limb d="M19 49 Q11 46 7 39" paint={twig} end="hand" width={2} className="dj-crew-arm dj-crew-arm-left" />
+      <Limb d="M41 49 Q49 46 53 39" paint={twig} end="hand" width={2} className="dj-crew-arm dj-crew-arm-right" />
       <InkShape d={ellipsePath(30, 66, 14, 12)} paint={snow} light={[-3, -2]} />
       <InkShape d={ellipsePath(30, 47, 11, 10)} paint={snow} light={[-2.5, -2]}>
         <circle cx="30" cy="44" r="1.4" fill={INK.color} />
@@ -71,15 +71,15 @@ function Reindeer() {
   const fur = PALETTE.wood
   return (
     <>
-      <Limb d="M25 66 L24 76" paint={fur} end="foot" width={4} className="dj-alien-leg dj-alien-leg-left" />
-      <Limb d="M35 66 L36 76" paint={fur} end="foot" width={4} className="dj-alien-leg dj-alien-leg-right" />
-      <Limb d="M19 50 Q11 50 8 44" paint={fur} end="hand" className="dj-alien-arm dj-alien-arm-left" />
-      <Limb d="M41 50 Q49 50 52 44" paint={fur} end="hand" className="dj-alien-arm dj-alien-arm-right" />
+      <Limb d="M25 66 L24 76" paint={fur} end="foot" width={4} className="dj-crew-leg dj-crew-leg-left" />
+      <Limb d="M35 66 L36 76" paint={fur} end="foot" width={4} className="dj-crew-leg dj-crew-leg-right" />
+      <Limb d="M19 50 Q11 50 8 44" paint={fur} end="hand" className="dj-crew-arm dj-crew-arm-left" />
+      <Limb d="M41 50 Q49 50 52 44" paint={fur} end="hand" className="dj-crew-arm dj-crew-arm-right" />
       {/* Antlers: two branching strokes. */}
       <InkStroke d="M24 24 Q19 16 21 7 M21.5 15 Q16 13 14 9" color={PALETTE.bone.base} width={2} />
       <InkStroke d="M36 24 Q41 16 39 7 M38.5 15 Q44 13 46 9" color={PALETTE.bone.base} width={2} />
       <InkShape d="M30 42 C42 42 45 52 44 60 C43 67 38 69 30 69 C22 69 17 67 16 60 C15 52 18 42 30 42 Z" paint={fur}>
-        <ellipse cx="31" cy="58" rx="8" ry="8" fill={PALETTE.bone.base} stroke={INK.color} strokeWidth={INK.detail} />
+        <InkFlat d={ellipsePath(31, 58, 8, 8)} paint={PALETTE.bone} />
       </InkShape>
       <InkShape d={`M16 28 Q11 24 12 21 Q18 22 21 27 Z M44 28 Q49 24 48 21 Q42 22 39 27 Z ${ellipsePath(30, 33, 10, 10)}`} paint={fur} light={[-2, -2]} />
       <InkShape d={ellipsePath(30, 39, 6, 4)} paint={PALETTE.bone} light={[-0.6, -0.6]} weight={INK.medium} />
@@ -109,10 +109,10 @@ function Chimney() {
   const brick = PALETTE.red
   return (
     <>
-      <Limb d="M24 69 L23 76" paint={PALETTE.coal} end="foot" className="dj-alien-leg dj-alien-leg-left" />
-      <Limb d="M36 69 L37 76" paint={PALETTE.coal} end="foot" className="dj-alien-leg dj-alien-leg-right" />
-      <Limb d="M17 50 Q10 49 8 43" paint={brick} end="hand" className="dj-alien-arm dj-alien-arm-left" />
-      <Limb d="M43 50 Q50 49 52 43" paint={brick} end="hand" className="dj-alien-arm dj-alien-arm-right" />
+      <Limb d="M24 69 L23 76" paint={PALETTE.coal} end="foot" className="dj-crew-leg dj-crew-leg-left" />
+      <Limb d="M36 69 L37 76" paint={PALETTE.coal} end="foot" className="dj-crew-leg dj-crew-leg-right" />
+      <Limb d="M17 50 Q10 49 8 43" paint={brick} end="hand" className="dj-crew-arm dj-crew-arm-left" />
+      <Limb d="M43 50 Q50 49 52 43" paint={brick} end="hand" className="dj-crew-arm dj-crew-arm-right" />
       {/* Smoke rising from the top (it drifts up and thins out twice a beat, app/winter.css). */}
       <g className="dj-chimney-smoke" style={{ transformOrigin: `${SMOKE.x}px ${SMOKE.y}px` }}>
         <InkShape d={SMOKE_PUFFS} paint={PALETTE.steel} light={[-1, -1]} weight={INK.detail} />
@@ -136,7 +136,7 @@ function Chimney() {
   )
 }
 
-/** The winter crew, each with two of the crew's moves (app/aliens.css). */
+/** The winter crew, each with two of the crew's moves (app/stand-crew.css). */
 const FRIENDS: readonly CrewMember[] = [
   { id: 'elf', Art: Elf, routine: [{ id: 'bounce', beat: 1 }, { id: 'kick', beat: 1.2 }] },
   { id: 'snowman', Art: Snowman, routine: [{ id: 'sway', beat: 1.6 }, { id: 'wave', beat: 1.2 }] },

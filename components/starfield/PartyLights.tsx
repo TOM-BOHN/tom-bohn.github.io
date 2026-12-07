@@ -2,7 +2,7 @@
 
 import { useId, useState } from 'react'
 import type { ComponentType, CSSProperties } from 'react'
-import { INK, INK_STICKER, InkLine, InkShape, PALETTE, ellipsePath, svgUrl } from '@/components/illustration/ink'
+import { INK, INK_STICKER, InkFlat, InkLine, InkShape, PALETTE, ellipsePath, svgUrl } from '@/components/illustration/ink'
 import { SpaceAlien } from './Aliens'
 import { ChristmasTrees } from './ChristmasTrees'
 import { Santa } from './Santa'
@@ -39,7 +39,7 @@ function Spaceship(flyer: FlyerProps) {
           <InkLine d="M100 24 V12" width={INK.medium} />
           <InkShape d="M66 52 A34 30 0 0 1 134 52 Z" paint={PALETTE.sky} light={[-3, -2]}>
             {/* The pilot, peeking out over the rim. */}
-            <ellipse cx="100" cy="47" rx="11" ry="10" fill={pilot.base} stroke={INK.color} strokeWidth={INK.detail} />
+            <InkFlat d={ellipsePath(100, 47, 11, 10)} paint={pilot} />
             <circle cx="96" cy="45" r="2" fill={INK.color} />
             <circle cx="104" cy="45" r="2" fill={INK.color} />
           </InkShape>
@@ -77,7 +77,7 @@ const LASER_FAN = [-0.41, -0.21, 0, 0.21, 0.41]
 /** Fans of thin laser beams from the bottom corners, sweeping slowly. */
 function Lasers() {
   return (
-    <div className="party-lasers">
+    <div className="party-sky party-lasers">
       {(['left', 'right'] as const).map((side) => (
         <div key={side} className={`party-laser-fan party-laser-${side}`}>
           {LASER_FAN.map((fan) => (
@@ -92,7 +92,7 @@ function Lasers() {
 /** Two soft searchlight cones from the top, crossing back and forth. */
 function Spotlights() {
   return (
-    <div className="party-spots">
+    <div className="party-sky party-spots">
       <span className="party-spot party-spot-left" />
       <span className="party-spot party-spot-right" />
     </div>
@@ -112,7 +112,7 @@ const AURORA_RIBBONS = [
  */
 function Aurora() {
   return (
-    <div className="party-aurora">
+    <div className="party-sky party-aurora">
       {AURORA_RIBBONS.map(({ a, b }, i) => (
         <span key={i} style={{ '--aurora-a': a, '--aurora-b': b, '--aurora-i': i } as CSSProperties} />
       ))}
@@ -146,7 +146,7 @@ const snowTile = ({ size, tile, flakes }: (typeof SNOW_LAYERS)[number]) =>
 /** Winter's snowfall (app/winter.css); still under reduced motion. */
 function Snow() {
   return (
-    <div className="party-snow">
+    <div className="party-sky party-snow">
       {SNOW_LAYERS.map((layer) => (
         <span
           key={layer.tile}
@@ -187,7 +187,7 @@ function DanceFloor() {
   const [pools, setPools] = useState(() => Array.from({ length: POOLS }, randomPool))
   const move = (index: number) => setPools((all) => all.map((pool, i) => (i === index ? randomPool() : pool)))
   return (
-    <div className="party-floor">
+    <div className="party-sky party-floor">
       {pools.map((pool, i) => (
         <span
           key={i}

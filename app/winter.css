@@ -25,6 +25,13 @@
   animation: holiday-lights-drop 0.9s cubic-bezier(0.3, 1.3, 0.5, 1) both;
 }
 
+/* While the lights hang, anchor jumps and scrollIntoView land below the
+   bulbs, not under them: the strip (HolidayLights.tsx HEIGHT, 36px) hangs
+   30px past the header. Added to each target's own scroll-margin. */
+html:has(.holiday-lights:not([data-leaving])) {
+  scroll-padding-top: 30px;
+}
+
 .holiday-lights[data-leaving] {
   animation: holiday-lights-rise 0.6s ease-in forwards;
 }
@@ -76,8 +83,8 @@
 /* Aurora: three wide, soft ribbons across the upper sky, each rippling
    (skew) and drifting sideways on its own slow loop. */
 .party-aurora {
-  position: absolute;
-  inset: 0 0 45%;
+  /* The upper sky only. */
+  bottom: 45%;
   mix-blend-mode: screen;
   mask-image: linear-gradient(transparent, #000 15%, #000 55%, transparent);
 }
@@ -113,11 +120,6 @@
 /* Snow: each layer sways side to side; inside it, a tile of flakes
    (PartyLights.tsx) repeated across a box one tile taller than the screen
    falls exactly one tile per loop, so the loop never shows. */
-.party-snow {
-  position: absolute;
-  inset: 0;
-}
-
 .party-snow-layer {
   position: absolute;
   inset: 0 -12px;
@@ -151,8 +153,6 @@
    bobbing as it goes. --sleigh and --present are widths in px. Parked under
    reduced motion. */
 .santa {
-  position: absolute;
-  inset: 0;
   /* The presents pile in front of the Trees. */
   z-index: 1;
   /* A pile row's height: boxes sit a little into the ones below. */
@@ -236,10 +236,8 @@
    app/dj-stand.css). The star glows and the lights swell in turn, slowly:
    nothing blinks. */
 .party-trees {
-  position: absolute;
-  inset: 0;
   z-index: 0;
-  /* Room beside the text column (app/disco.css), and the tree's width:
+  /* Room beside the text column (--content-half, app/globals.css), and the tree's width:
      the room, kept between 150 and 250px. */
   --tree-room: max(2rem, 50vw - var(--content-half));
   --tree-w: clamp(150px, var(--tree-room), 250px);
@@ -295,7 +293,7 @@
 }
 
 /* The Friends on the stand (components/starfield/WinterFriends.tsx) dance
-   the crew's moves (app/aliens.css). The chimney's smoke drifts up and thins
+   the crew's moves (app/stand-crew.css). The chimney's smoke drifts up and thins
    out, twice a beat, only when motion is welcome. */
 @media (prefers-reduced-motion: no-preference) {
   .dj-chimney-smoke {

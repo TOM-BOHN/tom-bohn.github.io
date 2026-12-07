@@ -117,7 +117,7 @@ Build (`npm run build`), serve `out/`, and check in the in-app browser:
    heavy lights. Gotchas that produced wrong numbers before:
    - localStorage is **per origin**: set `theme` and the Disco
      `starfield` value on each port, and confirm the effect is on (count
-     `.dj-stand`, `.party-ship`, `.dj-alien`) before trusting a number;
+     `.dj-stand`, `.party-ship`, `.dj-crew-member`) before trusting a number;
    - unthrottled runs cap at 60fps and hide differences;
    - a hidden Browser pane throttles timers, so never time it there;
    - the page settles lower after its first click (any button): take the

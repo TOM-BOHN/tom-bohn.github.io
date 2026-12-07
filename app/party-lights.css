@@ -25,6 +25,13 @@
   --tilt: atan2(100vw, 100vh);
 }
 
+/* A light that fills the sky (every one but the flyers, which are their
+   own size): one box over the whole layer. */
+.party-sky {
+  position: absolute;
+  inset: 0;
+}
+
 /* Spaceship: drifts on a long loop around the sky, bobbing as it goes. */
 /* Saucers in a flock (--flock-i of --flock-n, PartyLights.tsx) share the
    loop, spread evenly around it. */
@@ -63,8 +70,6 @@
 
 /* Lasers: two fans of thin beams from the bottom corners. */
 .party-lasers {
-  position: absolute;
-  inset: 0;
   mix-blend-mode: screen;
 }
 
@@ -110,8 +115,6 @@
 
 /* Spotlights: soft cones from the top, sweeping across each other. */
 .party-spots {
-  position: absolute;
-  inset: 0;
   mix-blend-mode: screen;
 }
 
@@ -155,8 +158,6 @@
    fade out (over seconds, never a flash); each moves to a new random spot
    while dark (PartyLights.tsx). */
 .party-floor {
-  position: absolute;
-  inset: 0;
   mix-blend-mode: screen;
 }
 

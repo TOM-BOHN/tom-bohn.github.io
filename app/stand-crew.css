@@ -1,0 +1,424 @@
+/*
+  The stand crew (components/starfield/StandCrew.tsx): the characters a
+  season's dancers light puts on the DJ stand's top edge (Space's Aliens,
+  Aliens.tsx; Winter's Holiday friends, WinterFriends.tsx), drawn in the
+  site's ink illustration style. Spec: docs/specs/star-controls.md
+  (sections 6b and 6e).
+
+  Moves are named by shape (bounce, kick, bend, flex, wave, shimmy, sway,
+  hop-wave) and written once here; each crew picks its routine from them.
+  Every move starts and ends in the rest pose, so the crew can switch moves
+  at the end of a loop without a jump. Nothing flashes; under reduced motion
+  the crew stands still.
+*/
+
+/* Crew: a row standing on the stand's top edge (the stand is the containing block). */
+.dj-crew {
+  position: absolute;
+  bottom: calc(100% - 4px);
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-evenly;
+  pointer-events: none;
+}
+
+/* Room for the crew: the page scrolls clear of their heads too. */
+html[data-disco] body:has(.dj-crew) {
+  padding-bottom: calc(var(--dj-stand-h, 0px) + 84px);
+}
+
+.dj-crew-member {
+  width: 60px;
+  height: 84px;
+  overflow: visible;
+  animation: crew-rise 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+  /* Moves ease in and out of every pose (sine). */
+  --glide: cubic-bezier(0.37, 0, 0.63, 1);
+}
+
+/* Pivots: the whole dancer turns on its feet; limbs turn on their joints
+   (set from the art by Limb, StandCrew.tsx). */
+.dj-crew-dancer {
+  transform-origin: 30px 80px;
+}
+
+/* Dance moves, named by shape and shared by every stand crew (Aliens.tsx,
+   WinterFriends.tsx; a part a character lacks, like stalks, just sits out),
+   only when motion is welcome: these rules are more specific
+   than the reduced-motion reset at the bottom, so they live inside this
+   query instead of being switched off there. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Every move part loops forever at the move's beat (--beat, StandCrew.tsx),
+     easing in and out between poses. */
+  .dj-crew-member :is(.dj-crew-dancer, .dj-crew-arm, .dj-crew-leg, .dj-crew-stalks) {
+    animation-duration: var(--beat);
+    animation-iteration-count: infinite;
+    animation-timing-function: var(--glide);
+  }
+
+  /* The Noodle bends side to side, eye stalks swaying the other way. */
+  .dj-crew-member[data-move="bend"] .dj-crew-dancer {
+    animation-name: crew-bend;
+  }
+  .dj-crew-member[data-move="bend"] .dj-crew-stalks {
+    animation-name: crew-stalks;
+  }
+  .dj-crew-member[data-move="bend"] .dj-crew-arm-left {
+    animation-name: crew-noodle-arm-left;
+  }
+  .dj-crew-member[data-move="bend"] .dj-crew-arm-right {
+    animation-name: crew-noodle-arm-right;
+  }
+
+  /* ...and kicks: one leg flies up, arms flail, the body leans back. */
+  .dj-crew-member[data-move="kick"] .dj-crew-dancer {
+    animation-name: crew-lean;
+  }
+  .dj-crew-member[data-move="kick"] .dj-crew-stalks {
+    animation-name: crew-stalks;
+  }
+  .dj-crew-member[data-move="kick"] .dj-crew-leg-right {
+    animation-name: crew-kick;
+  }
+  .dj-crew-member[data-move="kick"] .dj-crew-leg-left {
+    animation-name: crew-plant;
+  }
+  .dj-crew-member[data-move="kick"] .dj-crew-arm-left {
+    animation-name: crew-flail-left;
+  }
+  .dj-crew-member[data-move="kick"] .dj-crew-arm-right {
+    animation-name: crew-flail-right;
+  }
+
+  /* The Cyclops flexes: fists squeeze in, the box squashes. */
+  .dj-crew-member[data-move="flex"] .dj-crew-dancer {
+    animation-name: crew-squash-twice;
+  }
+  .dj-crew-member[data-move="flex"] .dj-crew-arm-left {
+    animation-name: crew-flex-left;
+  }
+  .dj-crew-member[data-move="flex"] .dj-crew-arm-right {
+    animation-name: crew-flex-right;
+  }
+
+  /* ...and bounces: squash, hop, squash, fists pumping out. */
+  .dj-crew-member[data-move="bounce"] .dj-crew-dancer {
+    animation-name: crew-bounce;
+  }
+  .dj-crew-member[data-move="bounce"] .dj-crew-leg-left {
+    animation-name: crew-splay-left;
+  }
+  .dj-crew-member[data-move="bounce"] .dj-crew-leg-right {
+    animation-name: crew-splay-right;
+  }
+  .dj-crew-member[data-move="bounce"] .dj-crew-arm-left {
+    animation-name: crew-pump-out-left;
+  }
+  .dj-crew-member[data-move="bounce"] .dj-crew-arm-right {
+    animation-name: crew-pump-out-right;
+  }
+
+  /* The Blob waves all four arms, in turn. */
+  .dj-crew-member[data-move="wave"] .dj-crew-dancer {
+    animation-name: crew-sway-small;
+  }
+  .dj-crew-member[data-move="wave"] :is(.dj-crew-arm-left, .dj-crew-arm-right-low) {
+    animation-name: crew-wave-a;
+  }
+  .dj-crew-member[data-move="wave"] :is(.dj-crew-arm-right, .dj-crew-arm-left-low) {
+    animation-name: crew-wave-b;
+  }
+
+  /* ...and shimmies side to side, arms swinging. */
+  .dj-crew-member[data-move="shimmy"] .dj-crew-dancer {
+    animation-name: crew-shimmy;
+  }
+  .dj-crew-member[data-move="shimmy"] .dj-crew-arm {
+    animation-name: crew-shimmy-arms;
+  }
+
+  /* The Horned one sways, arms trailing. */
+  .dj-crew-member[data-move="sway"] .dj-crew-dancer {
+    animation-name: crew-sway;
+  }
+  .dj-crew-member[data-move="sway"] .dj-crew-arm-left {
+    animation-name: crew-sway-arm-left;
+  }
+  .dj-crew-member[data-move="sway"] .dj-crew-arm-right {
+    animation-name: crew-sway-arm-right;
+  }
+
+  /* ...and waves both hands up by its head, with a little hop. */
+  .dj-crew-member[data-move="hop-wave"] .dj-crew-dancer {
+    animation-name: crew-hop-small;
+  }
+  .dj-crew-member[data-move="hop-wave"] .dj-crew-arm-left {
+    animation-name: crew-wave-up-left;
+  }
+  .dj-crew-member[data-move="hop-wave"] .dj-crew-arm-right {
+    animation-name: crew-wave-up-right;
+  }
+}
+
+@keyframes crew-rise {
+  from {
+    translate: 0 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes crew-bend {
+  25% {
+    rotate: -9deg;
+  }
+  75% {
+    rotate: 9deg;
+  }
+}
+
+@keyframes crew-stalks {
+  25% {
+    rotate: 14deg;
+  }
+  75% {
+    rotate: -14deg;
+  }
+}
+
+@keyframes crew-noodle-arm-left {
+  25% {
+    rotate: 25deg;
+  }
+  75% {
+    rotate: -12deg;
+  }
+}
+
+@keyframes crew-noodle-arm-right {
+  25% {
+    rotate: 12deg;
+  }
+  75% {
+    rotate: -25deg;
+  }
+}
+
+@keyframes crew-lean {
+  40%,
+  55% {
+    rotate: 6deg;
+    translate: 0 -2px;
+  }
+}
+
+@keyframes crew-kick {
+  40%,
+  55% {
+    rotate: -60deg;
+  }
+}
+
+@keyframes crew-plant {
+  40%,
+  55% {
+    rotate: 6deg;
+  }
+}
+
+@keyframes crew-flail-left {
+  40% {
+    rotate: 35deg;
+  }
+  55% {
+    rotate: 20deg;
+  }
+}
+
+@keyframes crew-flail-right {
+  40% {
+    rotate: -40deg;
+  }
+  55% {
+    rotate: -25deg;
+  }
+}
+
+@keyframes crew-squash-twice {
+  25%,
+  75% {
+    scale: 1.04 0.96;
+  }
+}
+
+@keyframes crew-flex-left {
+  25%,
+  75% {
+    rotate: 14deg;
+  }
+}
+
+@keyframes crew-flex-right {
+  25%,
+  75% {
+    rotate: -14deg;
+  }
+}
+
+/* Squash on the way down, stretch on the way up (the dancer pivots on its
+   feet, so it stays on the stand). */
+@keyframes crew-bounce {
+  20%,
+  70% {
+    scale: 1.07 0.92;
+    translate: 0 0;
+  }
+  45% {
+    scale: 0.95 1.06;
+    translate: 0 -6px;
+  }
+}
+
+@keyframes crew-splay-left {
+  45% {
+    rotate: 10deg;
+  }
+}
+
+@keyframes crew-splay-right {
+  45% {
+    rotate: -10deg;
+  }
+}
+
+@keyframes crew-pump-out-left {
+  45% {
+    rotate: -30deg;
+  }
+}
+
+@keyframes crew-pump-out-right {
+  45% {
+    rotate: 30deg;
+  }
+}
+
+@keyframes crew-sway-small {
+  25% {
+    rotate: -3deg;
+  }
+  75% {
+    rotate: 3deg;
+  }
+}
+
+@keyframes crew-wave-a {
+  25% {
+    rotate: -25deg;
+  }
+  75% {
+    rotate: 20deg;
+  }
+}
+
+@keyframes crew-wave-b {
+  25% {
+    rotate: 20deg;
+  }
+  75% {
+    rotate: -25deg;
+  }
+}
+
+@keyframes crew-shimmy {
+  25% {
+    rotate: -5deg;
+    translate: -2px 0;
+  }
+  75% {
+    rotate: 5deg;
+    translate: 2px 0;
+  }
+}
+
+@keyframes crew-shimmy-arms {
+  25% {
+    rotate: 15deg;
+  }
+  75% {
+    rotate: -15deg;
+  }
+}
+
+@keyframes crew-sway {
+  30% {
+    rotate: -7deg;
+  }
+  70% {
+    rotate: 7deg;
+  }
+}
+
+@keyframes crew-sway-arm-left {
+  30% {
+    rotate: 30deg;
+  }
+  70% {
+    rotate: -10deg;
+  }
+}
+
+@keyframes crew-sway-arm-right {
+  30% {
+    rotate: 10deg;
+  }
+  70% {
+    rotate: -30deg;
+  }
+}
+
+@keyframes crew-hop-small {
+  20%,
+  60% {
+    translate: 0 -2px;
+  }
+  40%,
+  80% {
+    translate: 0 0;
+  }
+}
+
+@keyframes crew-wave-up-left {
+  20%,
+  60% {
+    rotate: 40deg;
+  }
+  40%,
+  80% {
+    rotate: 22deg;
+  }
+}
+
+@keyframes crew-wave-up-right {
+  20%,
+  60% {
+    rotate: -40deg;
+  }
+  40%,
+  80% {
+    rotate: -22deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dj-crew-member,
+  .dj-crew-member * {
+    animation: none;
+  }
+}
+
+@media print {
+  .dj-crew {
+    display: none;
+  }
+}
