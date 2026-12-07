@@ -52,6 +52,9 @@
   background-position: 0 0;
   background-repeat: repeat-x;
   filter: var(--snowbank-edge);
+  /* Resting style is fully risen; the rise animation brings it up.
+     Leave freezes the live value in PartyLights.tsx, then transitions out. */
+  translate: 0 0;
   animation: snow-drift-rise 150s var(--snow-settle-ease) both;
 }
 
@@ -82,6 +85,7 @@
   background-repeat: repeat-x;
   /* Ink below only: its top is tucked under the header's border. */
   filter: drop-shadow(0 1.2px 0 var(--ink));
+  scale: 1 1;
   animation: snow-ledge-gather 120s var(--snow-settle-ease) both;
   mask-image: linear-gradient(90deg, transparent 0%, #000 3%, #000 97%, transparent 100%);
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 3%, #000 97%, transparent 100%);
@@ -93,24 +97,17 @@
   }
 }
 
-/* LightPresence leave: the drift sinks away with the snowfall fade. */
-@media (prefers-reduced-motion: no-preference) {
-  .party-light-snow[data-leaving] .party-snow-drift {
-    animation: snow-drift-sink var(--party-light-leave-s) ease-in forwards;
-  }
-}
-
-@keyframes snow-drift-sink {
-  to {
-    translate: 0 100%;
-  }
-}
-
 @keyframes snow-ledge-gather {
   from {
     scale: 1 0;
   }
 }
+
+/*
+  Leave is driven in PartyLights.tsx (useLeaveFromCurrent): freeze the live
+  translate/scale, then transition to hidden. A keyframed sink has no `from`,
+  so it restarts at the resting "full" style and flashes.
+*/
 
 @keyframes party-snow-fall {
   to {
@@ -131,8 +128,8 @@
   .party-snow-layer,
   .party-snow-layer i,
   .party-snow-drift,
-  .party-light-snow[data-leaving] .party-snow-drift,
   .snow-ledge {
     animation: none;
+    transition: none;
   }
 }

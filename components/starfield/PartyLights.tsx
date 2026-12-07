@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import type { ComponentType, CSSProperties } from 'react'
 import { INK, INK_STICKER, InkFlat, InkLine, InkShape, PALETTE, ellipsePath, svgUrl } from '@/components/illustration/ink'
 import { ExitPresence, useExitPresence } from '@/lib/usePresence'
@@ -143,11 +143,65 @@ const snowTile = ({ size, tile, flakes }: (typeof SNOW_LAYERS)[number]) =>
     return `radial-gradient(circle ${size}px at ${x}px ${y}px, #fff 45%, transparent)`
   }).join(', ')
 
+/**
+ * When a presence host gets `data-leaving`, freeze `prop` at its live animated
+ * value and transition to `hidden`. Cancelling a long rise animation and
+ * starting a sink from keyframes restarts at the resting "full" style — this
+ * keeps the leave continuous from wherever the bank had gotten (app/snow.css).
+ */
+function useLeaveFromCurrent<T extends HTMLElement>(
+  hostSelector: string,
+  prop: 'translate' | 'scale',
+  hidden: string,
+  durationVar: string,
+) {
+  const ref = useRef<T | null>(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const host = el.closest(hostSelector)
+    if (!host) return
+
+    let left = false
+    const leave = () => {
+      if (left || !host.hasAttribute('data-leaving')) return
+      left = true
+      // commitStyles writes the live animated value into the style attribute
+      // so cancelling the rise does not snap to the resting "full" cascade.
+      for (const anim of el.getAnimations()) {
+        try {
+          anim.commitStyles()
+        } catch {
+          /* not every animation type supports commitStyles */
+        }
+        anim.cancel()
+      }
+      const live = getComputedStyle(el)[prop]
+      el.style.transition = 'none'
+      if (!el.style[prop] || el.style[prop] === 'none') {
+        el.style[prop] = live === 'none' ? (prop === 'translate' ? '0px' : '1') : live
+      }
+      void el.offsetWidth
+      requestAnimationFrame(() => {
+        el.style.transition = `${prop} var(${durationVar}) ease-in`
+        el.style[prop] = hidden
+      })
+    }
+
+    const observer = new MutationObserver(leave)
+    observer.observe(host, { attributes: true, attributeFilter: ['data-leaving'] })
+    if (host.hasAttribute('data-leaving')) leave()
+    return () => observer.disconnect()
+  }, [hostSelector, prop, hidden, durationVar])
+  return ref
+}
+
 /** Winter's snowfall and the snow that settles (app/snow.css); still under reduced motion. */
 function Snow() {
+  const driftRef = useLeaveFromCurrent<HTMLSpanElement>('.party-light-snow', 'translate', '0 100%', '--party-light-leave-s')
   return (
     <div className="party-sky party-snow">
-      <span className="party-snow-drift" />
+      <span ref={driftRef} className="party-snow-drift" />
       {SNOW_LAYERS.map((layer) => (
         <span
           key={layer.tile}
@@ -162,7 +216,10 @@ function Snow() {
 }
 
 /** Snow's ledge gathering under the header (HEADER_EFFECTS). */
-const SnowLedge = () => <div className="snow-ledge" />
+function SnowLedge() {
+  const ledgeRef = useLeaveFromCurrent<HTMLDivElement>('.party-lights-header', 'scale', '1 0', '--header-decor-rise-s')
+  return <div ref={ledgeRef} className="snow-ledge" />
+}
 
 /** Dance-floor pools of light: how many at once, their colors (hues) and how long each one lasts. */
 const POOLS = 5
