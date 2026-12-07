@@ -203,8 +203,8 @@ html:has(.holiday-lights:not([data-leaving])):has(.jump-bar[data-stuck]) body::b
 :root {
   --snowbank-tile: 220px;
   --snowbank-row: 32px;
-  /* Header ledge: short so frost sits on the wire, not over the glass. */
-  --snowbank-ledge-row: 22px;
+  /* Header ledge: thin continuous pack on the wire (lights sit on it). */
+  --snowbank-ledge-row: 20px;
   --snowbank-pack: 12px;
   --snow-paper: var(--ink-paper);
   /*

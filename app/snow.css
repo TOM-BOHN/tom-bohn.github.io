@@ -33,11 +33,12 @@
 }
 
 /*
-  Settled snow: ink-drawn bank (GroundSnowDrift / SnowLedgeArt in
-  PartyLights.tsx) — same paper grain + mounds as the DJ-stand snow. Layer
-  order across lights: snow < trees < Santa presents (party-light-* z below).
-  Drift rises from the ground. Header ledge stays fixed on the heading’s
-  bottom edge and accumulates / melts (opacity + thickness), never slides.
+  Settled snow: ink-drawn banks (GroundSnowDrift / SnowLedgeArt in
+  PartyLights.tsx) — paper grain like the DJ-stand snow. Ground drift keeps
+  mound texture; the header ledge is one continuous pack with an irregular
+  lip. Layer order: snow < trees < Santa presents. Drift rises from the
+  ground. Header ledge stays fixed on the heading’s bottom edge and
+  accumulates / melts (opacity + thickness), never slides.
 */
 .party-snow-drift {
   position: absolute;

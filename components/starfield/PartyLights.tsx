@@ -229,32 +229,43 @@ function inkSnowBank(width: number, height: number, step = 20) {
 }
 
 /**
- * Wire frost: overlapping mounds centered on the header’s bottom edge (the
- * ledge box straddles that seam). Fixed in place — gather/melt is opacity +
- * thickness in CSS, not a slide.
+ * Wire frost: one continuous pack on the header seam. Thin enough that the
+ * bulb string sits on it; bottom lip is irregular (torn snow edge) without
+ * breaking into separate mound clumps.
  */
 function inkSnowLedge(width: number, height: number) {
-  const mid = height * 0.42
-  const mounds: { cx: number; cy: number; rx: number; ry: number }[] = []
-  let x = 4
+  const top = 2
+  // Keep the filled band high so holiday lights overlap the frost, not hang under it.
+  const lip = height * 0.4
+  let pack = `M0 ${top}`
+  let x = 0
   let i = 0
-  while (x < width - 4) {
-    const rx = 8 + ((i * 4) % 6)
-    const ry = 4.5 + ((i * 3) % 4)
-    const cy = mid + ((i % 5) - 2) * 0.6
-    mounds.push({ cx: x, cy, rx, ry })
-    if (i % 3 !== 1) mounds.push({ cx: x + rx * 0.65, cy: cy + 1.2, rx: 4.5 + (i % 3), ry: 3 + (i % 2) })
-    x += 14 + ((i * 5) % 9)
+  while (x < width) {
+    const next = Math.min(width, x + 64 + ((i * 17) % 36))
+    const peak = top + 0.4 + ((i * 3) % 4) * 0.2
+    pack += ` Q${(x + next) / 2} ${peak} ${next} ${top + (i % 2) * 0.3}`
+    x = next
     i += 1
   }
-  const drips = [36, 110, 195, 310, 455, 600, 760, 920, 1085, 1260]
-    .filter((dx) => dx < width - 8)
-    .map((dx, n) => {
-      const y0 = mid + 2
-      const h = 7 + (n % 4) * 2.2
-      return `M${dx} ${y0} Q${dx - 1.4} ${y0 + h * 0.55} ${dx} ${y0 + h} Q${dx + 1.4} ${y0 + h * 0.55} ${dx} ${y0} Z`
-    })
-  return { mounds, drips }
+  // Continuous lip with non-repeating wander (hash-ish offsets, rare drips).
+  x = width
+  i = 0
+  while (x > 0) {
+    const span = 28 + ((i * 47 + 13) % 55)
+    const next = Math.max(0, x - span)
+    const midX = (x + next) / 2
+    const h = ((i * 37 + 11) * 17) % 100
+    const dip =
+      h < 12 ? lip + 4.8 + (h % 5) * 0.45 : // occasional soft drip
+      h > 88 ? lip - 1.4 : // rare tuck up
+      lip + ((h % 13) - 6) * 0.28 // shallow wander
+    const endY = lip + (((i * 53) % 11) - 5) * 0.22
+    pack += ` Q${midX} ${dip} ${next} ${endY}`
+    x = next
+    i += 1
+  }
+  pack += ` Z`
+  return pack
 }
 
 /**
@@ -279,23 +290,13 @@ function GroundSnowDrift({ driftRef }: { driftRef: Ref<HTMLSpanElement | null> }
   )
 }
 
-/** Header-wire frost in the same ink language (no flat white box on gather). */
+/** Header-wire frost: one flat ink band (no hatched mounds / clump ellipses). */
 function SnowLedgeArt() {
-  const { mounds, drips } = useMemo(() => inkSnowLedge(LEDGE_W, LEDGE_H), [])
+  const pack = useMemo(() => inkSnowLedge(LEDGE_W, LEDGE_H), [])
   return (
     <svg className="snow-ledge-art" viewBox={`0 0 ${LEDGE_W} ${LEDGE_H}`} preserveAspectRatio="xMidYMin meet" aria-hidden="true">
-      <g filter={INK_WOBBLE}>
-        {mounds.map(({ cx, cy, rx, ry }) => (
-          <InkShape key={`l-${cx.toFixed(0)}-${rx}`} d={ellipsePath(cx, cy, rx, ry)} paint={SKY_SNOW} light={[-1, -0.8]} weight={INK.detail} />
-        ))}
-        {drips.map((d) => (
-          <InkShape key={d.slice(0, 18)} d={d} paint={SKY_SNOW} light={[-0.6, -0.4]} weight={INK.detail} />
-        ))}
-      </g>
-      {/* Paper grain over the mounds only (clip to their union via stacked fills). */}
-      {mounds.map(({ cx, cy, rx, ry }) => (
-        <path key={`p-${cx.toFixed(0)}`} d={ellipsePath(cx, cy, rx, ry)} fill={svgUrl(INK_IDS.paper)} pointerEvents="none" />
-      ))}
+      {/* One filled path + outline — skip tiled paper so it doesn’t read as clumps. */}
+      <InkFlat d={pack} paint={SKY_SNOW} />
     </svg>
   )
 }
