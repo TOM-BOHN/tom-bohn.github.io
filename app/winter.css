@@ -49,7 +49,8 @@
    content stepped down by the strip's overhang (on top of PageShell's
    own padding), and scroll-padding for pages without a jump bar. */
 html:has(.holiday-lights:not([data-leaving])) {
-  --holiday-lights-clearance: var(--holiday-lights-below);
+  /* A little air under the bulbs so sticky "On this page" links stay clear. */
+  --holiday-lights-clearance: calc(var(--holiday-lights-below) + 6px);
 }
 
 html:has(.holiday-lights:not([data-leaving])):not(:has(.jump-bar)) {
