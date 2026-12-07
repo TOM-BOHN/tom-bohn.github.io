@@ -29,8 +29,8 @@
   /* How far the strip hangs below the header. */
   --holiday-lights-below: calc(var(--holiday-lights-h) - var(--holiday-lights-tuck));
   /* Sticky jump bars / scroll margins (scrollOffsets.ts). 0 until lights hang;
-     then a short nudge so "On this page" clears the bulb glass — not the
-     full strip, and no navy fill shelf (that read as a cut line). */
+     then a short nudge so "On this page" clears the bulb glass. A navy bridge
+     fills that nudge only while the bar is stuck (data-stuck), not at rest. */
   --holiday-lights-clearance: 0px;
 }
 
@@ -58,6 +58,21 @@ html:has(.holiday-lights:not([data-leaving])):not(:has(.jump-bar)) {
 
 html:has(.holiday-lights:not([data-leaving])) .page-shell {
   margin-top: var(--holiday-lights-below);
+}
+
+/* Navy only in the clearance gap once On this page has stuck to its pin —
+   under the bulbs, over scrolling page. Absent at rest so there's no dead
+   shelf under the lights. (JumpBar sets data-stuck.) */
+html:has(.holiday-lights:not([data-leaving])):has(.jump-bar[data-stuck]) body::before {
+  content: '';
+  position: fixed;
+  top: calc(var(--site-header-h, 69px) - 1px);
+  left: 0;
+  right: 0;
+  height: calc(1px + var(--holiday-lights-clearance));
+  background-color: var(--bg-primary);
+  z-index: calc(var(--header-decor-z) - 1);
+  pointer-events: none;
 }
 
 /* The step snaps in (a page that loads with Disco on doesn't slide under

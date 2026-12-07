@@ -57,16 +57,28 @@ export function JumpBar({
   const linkRefs = useRef<Map<string, HTMLAnchorElement>>(new Map())
   const [activeHref, setActiveHref] = useState(items[0]?.href ?? '')
   const [indicator, setIndicator] = useState<{ left: number; top: number; width: number } | null>(null)
+  /** True once sticky pin engages (Winter lights use this for the navy clearance bridge). */
+  const [stuck, setStuck] = useState(false)
   // After a click, keep the clicked link underlined while the page finishes
   // jumping, so the scroll handler can't briefly pick the previous section.
   const clickLockUntil = useRef(0)
 
   // Which section is in focus: the last one whose top has scrolled up to the
   // bottom of the bar. At the very end of the page, the last section wins
-  // (it may be too short to ever reach the bar).
+  // (it may be too short to ever reach the bar). Also whether the bar has
+  // hit its sticky top (header + holiday-lights clearance).
   const updateFromScroll = useCallback(() => {
     const nav = navRef.current
-    if (!nav || performance.now() < clickLockUntil.current) return
+    if (!nav) return
+    const style = getComputedStyle(document.documentElement)
+    const cssPx = (name: string, fallback: number) => {
+      const n = parseFloat(style.getPropertyValue(name))
+      return Number.isFinite(n) ? n : fallback
+    }
+    const pin = cssPx('--site-header-h', 69) + cssPx('--holiday-lights-clearance', 0)
+    setStuck(nav.getBoundingClientRect().top <= pin + 1)
+
+    if (performance.now() < clickLockUntil.current) return
     const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2
     if (atBottom) {
       setActiveHref(items[items.length - 1].href)
@@ -124,6 +136,7 @@ export function JumpBar({
     <nav
       ref={navRef}
       aria-label={label}
+      data-stuck={stuck || undefined}
       className={`jump-bar sticky ${JUMP_BAR_STICKY_TOP} z-40 -mx-2 mb-10 flex items-center gap-x-5 overflow-x-auto whitespace-nowrap border-b border-border/60 bg-bg-primary/90 px-2 py-1 text-sm font-mono backdrop-blur-xs md:flex-wrap md:overflow-visible md:whitespace-normal`}
     >
       <span className="hidden sm:inline text-text-secondary uppercase tracking-wider text-xs">{label}</span>
