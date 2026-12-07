@@ -54,19 +54,27 @@ html:has(.holiday-lights:not([data-leaving])) {
   --holiday-lights-clearance: calc(var(--holiday-lights-below) - 12px);
 }
 
-/* Navy bridge in the header→jump-bar gap (under the bulbs, over scrolling
-   page content) so the sticky "On this page" bar doesn't float over the
-   page. Same --bg-primary as the header / jump bar. */
+/* Full-bleed navy under the bulbs (and through the sticky jump bar when
+   present) so scrolling page content never shows in the header→bar gap or
+   beside the bar. Under the lights (--header-decor-z − 1); the bar itself
+   goes transparent so its content-width box doesn't draw a cut line. */
 html:has(.holiday-lights:not([data-leaving])) body::before {
   content: '';
   position: fixed;
-  top: var(--site-header-h, 69px);
+  /* Tuck 1px under the header border so the seam doesn't flash. */
+  top: calc(var(--site-header-h, 69px) - 1px);
   left: 0;
   right: 0;
-  height: var(--holiday-lights-clearance);
+  height: calc(1px + var(--holiday-lights-clearance));
   background-color: var(--bg-primary);
   z-index: calc(var(--header-decor-z) - 1);
   pointer-events: none;
+}
+
+html:has(.holiday-lights:not([data-leaving])):has(.jump-bar) body::before {
+  height: calc(1px + var(--holiday-lights-clearance) + var(--jump-bar-h, 2.75rem));
+  /* Full-bleed rule where the jump bar's own border-b used to sit. */
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--border) 60%, transparent);
 }
 
 html:has(.holiday-lights:not([data-leaving])):not(:has(.jump-bar)) {
@@ -77,10 +85,10 @@ html:has(.holiday-lights:not([data-leaving])) .page-shell {
   margin-top: var(--holiday-lights-below);
 }
 
-/* Continuous navy with the bridge above it (no frosted gap). */
 html:has(.holiday-lights:not([data-leaving])) .jump-bar {
-  background-color: var(--bg-primary);
+  background-color: transparent;
   backdrop-filter: none;
+  border-bottom-color: transparent;
 }
 
 /* The step snaps in (a page that loads with Disco on doesn't slide under
