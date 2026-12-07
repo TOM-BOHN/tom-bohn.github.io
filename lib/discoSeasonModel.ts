@@ -26,6 +26,8 @@ export const DISCO_SEASONS = [
     label: 'Space',
     emoji: '🪩',
     playlist: 'disco',
+    /** Hang beside the page title when there's room; otherwise the top-right corner. */
+    anchorBesideTitle: true,
     /** What arrives with Disco, for the popover's note: "…the stars throw a party: <arrival>, and a DJ stand starts playing <music>." */
     arrival: 'a mirror ball drops in',
     music: 'music',
@@ -43,6 +45,8 @@ export const DISCO_SEASONS = [
     label: 'Winter',
     emoji: '❄️',
     playlist: 'winter',
+    /** A moon belongs in the sky to the right, not beside the title. */
+    anchorBesideTitle: false,
     arrival: 'a big moon comes out',
     music: 'holiday music',
     lights: [
@@ -58,6 +62,7 @@ export const DISCO_SEASONS = [
   label: string
   emoji: string
   playlist: PlaylistId
+  anchorBesideTitle: boolean
   arrival: string
   music: string
   lights: readonly LightRow[]

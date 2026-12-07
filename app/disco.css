@@ -129,15 +129,9 @@ html[data-text-hidden] .disco {
   --disco-string: 30px;
 }
 
-/* No sway either: with nothing to hang from, a swinging moon reads as a wobble.
-   Specificity matches the leave rule below so data-leaving can still run disco-rise
-   (otherwise the moon stays mounted after Disco ends). */
+/* No sway either: with nothing to hang from, a swinging moon reads as a wobble. */
 .disco[data-season='winter'] .disco-ball {
   animation: disco-drop 1.2s cubic-bezier(0.3, 1.4, 0.5, 1) both;
-}
-
-.disco[data-season='winter'] .disco-ball[data-leaving] {
-  animation: disco-rise 0.8s ease-in forwards;
 }
 
 .disco[data-season='winter'] .disco-ball-string {
@@ -181,8 +175,9 @@ html[data-text-hidden] .disco {
   }
 }
 
-/* Leaving: the ball rises back under the header; its animationend unmounts it. */
-.disco-ball[data-leaving] {
+/* Leaving: the ball rises back under the header; its animationend unmounts it.
+   Specifier includes .disco so it ties winter's enter rule (later rule wins). */
+.disco .disco-ball[data-leaving] {
   animation: disco-rise 0.8s ease-in forwards;
 }
 
