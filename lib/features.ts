@@ -22,7 +22,7 @@ export const FEATURES = {
    * `space` (mirror ball, aliens) or `winter` (moon, holiday party). Flip it
    * with a PR and a deploy. Spec: docs/specs/star-controls.md (section 6e).
    */
-  discoSeason: 'space' as DiscoSeasonId,
+  discoSeason: 'winter' as DiscoSeasonId,
   /**
    * A Space / Winter picker in the star popover, so visitors can pick a
    * season; it stays on at launch (owner's call). The choice is saved in the
