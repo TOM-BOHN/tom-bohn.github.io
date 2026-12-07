@@ -49,7 +49,7 @@
    strip, scroll-pad pages without a jump bar. Soft glow may still kiss the
    bar; keep this smaller than --holiday-lights-below. */
 html:has(.holiday-lights:not([data-leaving])) {
-  --holiday-lights-clearance: 20px;
+  --holiday-lights-clearance: 10px;
 }
 
 html:has(.holiday-lights:not([data-leaving])):not(:has(.jump-bar)) {
