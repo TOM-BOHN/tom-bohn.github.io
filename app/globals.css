@@ -7,6 +7,9 @@
 @import './stand-crew.css';
 @import './aliens.css';
 @import './winter.css';
+@import './snow.css';
+@import './santa.css';
+@import './trees.css';
 @import './xanga.css';
 @import './prose.css';
 
@@ -311,8 +314,8 @@ html[data-theme] :is(.site-header, .site-footer) nav a:is(:hover, :focus-visible
 
 /* The page column: .container's width and its side padding on wider
    screens. --content-half is half the text column inside it, for art that
-   lines up with the text (Disco's ball and trees, app/disco.css,
-   app/winter.css). Registered as a length so it computes to px, which
+   lines up with the text (Disco's ball and Winter's trees and snow drift:
+   app/disco.css, app/trees.css, app/snow.css). Registered as a length so it computes to px, which
    useDiscoPlacement reads. */
 @property --content-half {
   syntax: '<length>';

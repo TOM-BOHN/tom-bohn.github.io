@@ -10,6 +10,7 @@ import type { PartyLightId } from '@/lib/discoSeasonModel'
 import { flockStyle, type FlyerProps } from './party'
 import { between, pick, type Range } from './random'
 import { useCrowdSize } from './useCrowdSize'
+import { useExitPresence } from '@/lib/usePresence'
 
 /** Club-light colors on the ship's rim, chasing around it. */
 const SHIP_LIGHTS = ['#ff4fa3', '#ffd23f', '#3ddcff', '#7cff6b', '#b06bff', '#ff8a3d', '#3ddcff', '#ff4fa3', '#ffd23f']
@@ -139,7 +140,7 @@ const snowTile = ({ size, tile, flakes }: (typeof SNOW_LAYERS)[number]) =>
     return `radial-gradient(circle ${size}px at ${x}px ${y}px, #fff 45%, transparent)`
   }).join(', ')
 
-/** Winter's snowfall (app/winter.css); still under reduced motion. */
+/** Winter's snowfall and the snow that settles (app/snow.css); still under reduced motion. */
 function Snow() {
   return (
     <div className="party-sky party-snow">
@@ -250,7 +251,6 @@ const artFor = (on: readonly PartyLightId[], art: Partial<Record<PartyLightId, C
  */
 export function PartyLights({ on }: { on: readonly PartyLightId[] }) {
   const sky = artFor(on, EFFECTS)
-  const header = artFor(on, HEADER_EFFECTS)
   return (
     <>
       {sky.length > 0 && (
@@ -258,11 +258,26 @@ export function PartyLights({ on }: { on: readonly PartyLightId[] }) {
           {sky}
         </div>
       )}
-      {header.length > 0 && (
-        <div className="party-lights-header" aria-hidden="true">
-          {header}
-        </div>
-      )}
+      <HeaderLayer on={on} />
     </>
+  )
+}
+
+/**
+ * The header pieces of the lights that are on (HEADER_EFFECTS). When the
+ * last one goes off, or Disco ends, the layer keeps the pieces it showed
+ * while they rise back under the header with the holiday lights
+ * (header-decor-rise, app/party-lights.css).
+ */
+function HeaderLayer({ on }: { on: readonly PartyLightId[] }) {
+  const ids = on.filter((id) => HEADER_EFFECTS[id])
+  const { rendered, leaving, onAnimationEnd } = useExitPresence(ids.length > 0, 'header-decor-rise')
+  const [shown, setShown] = useState(ids)
+  if (ids.length > 0 && ids.join() !== shown.join()) setShown(ids)
+  if (!rendered) return null
+  return (
+    <div className="party-lights-header" aria-hidden="true" data-leaving={leaving || undefined} onAnimationEnd={onAnimationEnd}>
+      {artFor(leaving ? shown : ids, HEADER_EFFECTS)}
+    </div>
   )
 }

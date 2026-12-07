@@ -289,6 +289,15 @@
   }
 }
 
+/* Going back up under the header (when Disco ends, or its light goes off):
+   the season's header decor and the pieces in this layer, which stays up
+   until they're gone (useExitPresence in HolidayLights.tsx, PartyLights.tsx). */
+@keyframes header-decor-rise {
+  to {
+    translate: 0 -100%;
+  }
+}
+
 @media print {
   .party-lights,
   .party-lights-header {

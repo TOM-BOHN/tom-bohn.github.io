@@ -10,7 +10,7 @@ import { useViewport } from './useViewport'
    the site's ink style (components/illustration/ink.tsx): now and then
    Santa's sleigh, pulled by two reindeer, crosses the sky and drops presents
    that tumble down and pile up along the bottom of the screen. Decorative,
-   in the party-lights layer behind the page. Look: app/winter.css. */
+   in the party-lights layer behind the page. Look: app/santa.css. */
 
 /** The sleigh's width: a share of the screen, within bounds (px). */
 const SLEIGH_SHARE = 0.26

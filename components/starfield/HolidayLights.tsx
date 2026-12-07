@@ -69,7 +69,7 @@ function Bulb({ x, y, paint, tilt }: BulbSpec) {
  * assistive tech, under the header and its popovers. Look: app/winter.css.
  */
 export function HolidayLights({ show }: { show: boolean }) {
-  const { rendered, leaving, onAnimationEnd } = useExitPresence(show, 'holiday-lights-rise')
+  const { rendered, leaving, onAnimationEnd } = useExitPresence(show, 'header-decor-rise')
   const glowId = useId()
   if (!rendered) return null
   const box = { width: SWAG * SWAGS, height: HEIGHT, viewBox: `0 0 ${SWAG * SWAGS} ${HEIGHT}` }
