@@ -25,34 +25,24 @@
   --tilt: atan2(100vw, 100vh);
 }
 
-/* A party light's piece that hangs from the header (PartyLights.tsx
-   HEADER_EFFECTS: Winter's snow ledge): above the page, with the season's
-   header decor (--header-decor-z, under sticky jump bars, the stand and the
-   header with its popovers), so it never covers a control. */
+/* Header decor depth (back → front): frost bridge (38) < holiday lights
+   (--holiday-lights-z, 39) < sticky jump bar (40) < stand (45) < header
+   (50) < header popovers (60). Lights stay under On this page so the wire
+   doesn't cut the label. Decor is pointer-events: none. */
 :root {
   --header-decor-z: 39;
+  /* Alias kept for older comments / bridge math; lights hang at this layer. */
+  --holiday-lights-z: var(--header-decor-z);
   /* Room under the header for a hanging piece: how far the layer rises to
      put it back out of sight. */
   --header-decor-h: 40px;
   /* Going back up (header-decor-rise, below). */
   --header-decor-rise-s: 0.6s;
   --header-decor-rise: header-decor-rise var(--header-decor-rise-s) ease-in forwards;
-}
-
-.party-lights-header {
-  position: fixed;
-  top: var(--site-header-h, 69px);
-  left: 0;
-  right: 0;
-  height: var(--header-decor-h);
-  z-index: var(--header-decor-z);
-  pointer-events: none;
-}
-
-/* Kept up while its pieces rise back under the header (HeaderLayer,
-   PartyLights.tsx). */
-.party-lights-header[data-leaving] {
-  animation: var(--header-decor-rise);
+  /* Sky light leave (party-light-fade-out and season retracts stay in sync). */
+  --party-light-leave-s: 0.55s;
+  /* Header trays (theme / stars) sit above the lights string. */
+  --header-popover-z: 60;
 }
 
 /* A light that needs the whole layer as its box (the saucer and the space
@@ -60,6 +50,32 @@
 .party-sky {
   position: absolute;
   inset: 0;
+}
+
+/* One Lights-tray effect (PartyLights LightPresence): fills the sky layer and
+   fades in/out so toggling never pops. Season-specific enters (trees sprout,
+   snow drift, …) live on the child art. */
+.party-light {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: party-light-fade-in 0.7s ease-out both;
+}
+
+.party-light[data-leaving] {
+  animation: party-light-fade-out var(--party-light-leave-s) ease-in forwards;
+}
+
+@keyframes party-light-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes party-light-fade-out {
+  to {
+    opacity: 0;
+  }
 }
 
 /* Spaceship: drifts on a long loop around the sky, bobbing as it goes. */
@@ -275,6 +291,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .party-light,
+  .party-light[data-leaving],
   .party-ship,
   .party-ship-art,
   .party-ship-beam,
@@ -311,15 +329,8 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .party-lights-header[data-leaving] {
-    animation: none;
-  }
-}
-
 @media print {
-  .party-lights,
-  .party-lights-header {
+  .party-lights {
     display: none;
   }
 }

@@ -12,7 +12,17 @@
   the crew stands still.
 */
 
-/* Crew: a row standing on the stand's top edge (the stand is the containing block). */
+/* ExitPresence wrapper (DjStand.tsx): must stay out of the stand's 3-column
+   grid. In flow it steals a cell and Cubism's the decks/mixer (Holiday
+   friends / Aliens). Absolute over the stand; the crew inside pins to the
+   top edge. Also the sink target on leave. */
+.dj-crew-presence {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Crew: a row standing on the stand's top edge (presence is the containing block). */
 .dj-crew {
   position: absolute;
   bottom: calc(100% - 4px);
@@ -35,6 +45,15 @@ html[data-disco] body:has(.dj-crew) {
   animation: crew-rise 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) both;
   /* Moves ease in and out of every pose (sine). */
   --glide: cubic-bezier(0.37, 0, 0.63, 1);
+}
+
+/* ExitPresence (DjStand.tsx): sink the crew as one; freeze member dance moves. */
+.dj-crew-presence[data-leaving] {
+  animation: crew-sink 0.45s ease-in forwards;
+}
+
+.dj-crew-presence[data-leaving] .dj-crew-member {
+  animation: none;
 }
 
 /* Pivots: the whole dancer turns on its feet; limbs turn on their joints
@@ -164,6 +183,13 @@ html[data-disco] body:has(.dj-crew) {
 @keyframes crew-rise {
   from {
     translate: 0 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes crew-sink {
+  to {
+    translate: 0 120%;
     opacity: 0;
   }
 }
@@ -412,7 +438,8 @@ html[data-disco] body:has(.dj-crew) {
 
 @media (prefers-reduced-motion: reduce) {
   .dj-crew-member,
-  .dj-crew-member * {
+  .dj-crew-member *,
+  .dj-crew-presence[data-leaving] {
     animation: none;
   }
 }

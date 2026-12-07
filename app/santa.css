@@ -10,10 +10,34 @@
    bobbing as it goes. --sleigh and --present are widths in px. Parked under
    reduced motion. */
 .santa {
-  /* The presents pile in front of the Trees. */
-  z-index: 1;
+  /* Stack vs snow / trees is on .party-light-santa (app/snow.css). */
   /* A pile row's height: boxes sit a little into the ones below. */
   --present-step: calc(var(--present) * 0.92);
+}
+
+/* LightPresence leave: presents and sleigh ease away with the sky fade. */
+@media (prefers-reduced-motion: no-preference) {
+  .party-light-santa[data-leaving] .santa-sleigh {
+    animation: santa-fly-away var(--party-light-leave-s) ease-in forwards;
+  }
+
+  .party-light-santa[data-leaving] .santa-present {
+    animation: santa-present-sink var(--party-light-leave-s) ease-in forwards;
+  }
+}
+
+@keyframes santa-fly-away {
+  to {
+    translate: calc(var(--fly-to, 110vw) + 20vw) calc(var(--fly-y, 12vh) - 8vh);
+    opacity: 0;
+  }
+}
+
+@keyframes santa-present-sink {
+  to {
+    translate: 0 40%;
+    opacity: 0;
+  }
 }
 
 .santa-sleigh {
@@ -91,7 +115,9 @@
   .santa-sleigh,
   .santa-sleigh-art,
   .santa-nose,
-  .santa-present {
+  .santa-present,
+  .party-light-santa[data-leaving] .santa-sleigh,
+  .party-light-santa[data-leaving] .santa-present {
     animation: none;
   }
 

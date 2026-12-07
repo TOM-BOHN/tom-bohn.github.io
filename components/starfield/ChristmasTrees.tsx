@@ -19,6 +19,11 @@ const TIERS = [
 ]
 /** Gold tinsel swagged across each tier. */
 const TINSEL = 'M40 262 Q100 288 166 256 M54 182 Q100 202 150 176 M70 110 Q100 124 132 104'
+/** Bauble radius (the big ornaments). Small tinsel lights use LIGHT_R. */
+const BAUBLE_R = 6
+const LIGHT_R = 4
+/** Halo sits behind the solid bulb; scales with the bulb so big ones still read. */
+const SHIMMER_RATIO = 1.4
 /** Baubles: [x, y, paint]. */
 const BAUBLES = [
   [62, 228, PALETTE.red],
@@ -45,6 +50,35 @@ const LIGHTS = [
 /** The star on top: center and outer radius. */
 const STAR = { x: 100, y: 28, r: 16 }
 
+/** One glowing bulb: solid ink disc with a sized shimmer halo behind it. */
+function TreeBulb({
+  x,
+  y,
+  r,
+  color,
+  twinkle,
+}: {
+  x: number
+  y: number
+  r: number
+  color: string
+  twinkle: ReturnType<typeof twinkleStyle>
+}) {
+  return (
+    <g>
+      <circle
+        cx={x}
+        cy={y}
+        r={r * SHIMMER_RATIO}
+        fill={color}
+        className="party-tree-light-shimmer"
+        style={{ color, ...twinkle }}
+      />
+      <InkFlat d={ellipsePath(x, y, r, r)} paint={{ base: color }} className="party-tree-light" />
+    </g>
+  )
+}
+
 /** A five-point star centered on (x, y). */
 const starPath = ({ x, y, r }: typeof STAR) =>
   `M${Array.from({ length: 10 }, (_, i) => {
@@ -67,16 +101,23 @@ function Tree({ side }: { side: 'left' | 'right' }) {
           <InkShape key={d} d={d} paint={PALETTE.green} light={[-4, -3]} />
         ))}
         <InkStroke d={TINSEL} color={PALETTE.gold.base} width={3} />
-        {BAUBLES.map(([x, y, paint]) => (
-          <InkFlat key={`${x}-${y}`} d={ellipsePath(x, y, 6, 6)} paint={paint} />
-        ))}
       </g>
-      {LIGHTS.map(([x, y], i) => {
-        const color = HOLIDAY_BULBS[i % HOLIDAY_BULBS.length].base
-        return (
-          <InkFlat key={`${x}-${y}`} d={ellipsePath(x, y, 4, 4)} paint={{ base: color }} className="party-tree-light" style={{ color, ...twinkleStyle(i) }} />
-        )
-      })}
+      {/* Bulbs outside the wobble: solid + sized halo (app/trees.css). */}
+      {BAUBLES.map(([x, y, paint], i) => (
+        <TreeBulb key={`b-${x}-${y}`} x={x} y={y} r={BAUBLE_R} color={paint.base} twinkle={twinkleStyle(i + 20)} />
+      ))}
+      {LIGHTS.map(([x, y], i) => (
+        <TreeBulb
+          key={`l-${x}-${y}`}
+          x={x}
+          y={y}
+          r={LIGHT_R}
+          color={HOLIDAY_BULBS[i % HOLIDAY_BULBS.length].base}
+          twinkle={twinkleStyle(i)}
+        />
+      ))}
+      {/* Star glow sits behind the solid star so the points stay sharp. */}
+      <circle cx={STAR.x} cy={STAR.y} r={STAR.r * 0.7} fill={PALETTE.gold.base} className="party-tree-star-shimmer" />
       <path d={starPath(STAR)} fill={PALETTE.gold.base} stroke={INK.color} strokeWidth={INK.medium} strokeLinejoin="round" className="party-tree-star" />
     </svg>
   )

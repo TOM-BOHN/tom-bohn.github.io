@@ -1,19 +1,21 @@
 /*
   Disco's Winter season (docs/specs/star-controls.md, section 6e): the
   holiday lights on the header (components/starfield/HolidayLights.tsx),
-  the Aurora party light (PartyLights.tsx), the DJ stand's snow cap and the
-  Holiday friends' chimney smoke (WinterFriends.tsx). Winter's other party
-  lights have their own files: app/snow.css (Snow and the snow that
-  settles), app/santa.css (Santa and his presents) and app/trees.css (the
-  Trees). The snowbank look (below) is the season's: the stand's cap, the
-  drift and the ledge share it. The moon is in app/disco.css with the stage
-  it shares with the mirror ball.
+  the Aurora party light (PartyLights.tsx), the DJ stand's snow (StandSnow
+  in DjStand.tsx: ink cap + corner wraps) and the Holiday friends' chimney
+  smoke (WinterFriends.tsx). Winter's other party lights have their own
+  files: app/snow.css (Snow flakes + ground drift), app/santa.css (Santa
+  and his presents) and app/trees.css (the Trees). Ground and stand snow
+  are ink SVG (PartyLights / DjStand), not CSS banks. The moon is in
+  app/disco.css with the stage it shares with the mirror ball.
 
-  Layering: party lights (z 3) < content (z 10) < holiday lights and the
-  snow ledge (--header-decor-z, 39) < sticky jump bars (z 40) < Back to top
-  and the stand (z 40s) < header and its popovers (z 50): the string never
-  covers a control. Safety: nothing flashes; every glow swells and fades
-  over seconds (WCAG 2.3.1). All still under reduced motion.
+  Layering: party lights (z 3) < content (z 10) < frost bridge (38) <
+  holiday lights (--holiday-lights-z, 39) < sticky jump bars (z 40) <
+  stand (z 40s) < header (z 50) < header popovers (--header-popover-z).
+  Lights hang under On this page (not over its label). Header frost on the
+  wire is suppressed. Decor is pointer-events: none. Safety: nothing flashes;
+  every glow swells and fades over seconds (WCAG 2.3.1). All still under
+  reduced motion.
 */
 
 /* Holiday lights: a strip hung just under the header's bottom edge,
@@ -21,13 +23,17 @@
 :root {
   /* The lights' strip: its height (HolidayLights.tsx HEIGHT) and how far it
      tucks up under the header. */
-  --holiday-lights-h: 36px;
+  --holiday-lights-h: 48px;
   --holiday-lights-tuck: 6px;
   /* A twinkling bulb's brightness when it holds still (reduced motion); the
      Trees' lights share it (app/trees.css). */
   --holiday-twinkle-rest: 0.6;
   /* How far the strip hangs below the header. */
   --holiday-lights-below: calc(var(--holiday-lights-h) - var(--holiday-lights-tuck));
+  /* Sticky jump bars / scroll margins (scrollOffsets.ts). 0 until lights hang;
+     then a short nudge so "On this page" clears the bulb glass. A frosted
+     bridge (header chrome) fills that nudge only while the bar is stuck. */
+  --holiday-lights-clearance: 0px;
 }
 
 .holiday-lights {
@@ -35,30 +41,85 @@
   top: calc(var(--site-header-h, 69px) - var(--holiday-lights-tuck));
   left: 0;
   right: 0;
-  z-index: var(--header-decor-z);
-  overflow: hidden;
+  /* Under the jump bar (z 40) so On this page stays readable over the wire. */
+  z-index: var(--holiday-lights-z);
+  /* Clip the long swag sideways; let bulb bloom reach up toward the header. */
+  overflow-x: clip;
+  overflow-y: visible;
   pointer-events: none;
   animation: holiday-lights-drop 0.9s cubic-bezier(0.3, 1.3, 0.5, 1) both;
 }
 
-/* While the lights hang, the page starts below the bulbs, not under them:
-   its content steps down by the strip's overhang (on top of PageShell's
-   own padding), and anchor jumps and scrollIntoView land below it too
-   (added to each target's own scroll-margin), except on pages with a
-   sticky jump bar, which already covers the strip. */
+/* While the lights hang: short sticky clearance + a half-strip step so the
+   role typewriter clears the bulbs without a full lights-height gap. Soft
+   glow may still kiss; keep clearance smaller than --holiday-lights-below. */
+html:has(.holiday-lights:not([data-leaving])) {
+  /* Pin On this page just under the bulb hang (--holiday-lights-below:
+     48 − 6). Plain px so JumpBar's stuck check can parse it (calc()/var()
+     breaks parseFloat). The bar lives inside .page-shell (z 10), so lights
+     paint over it if they overlap — clearance must match the hang. Frost
+     bridge fills this gap. Separate from .page-shell's typewriter step. */
+  --holiday-lights-clearance: 42px;
+}
+
 html:has(.holiday-lights:not([data-leaving])):not(:has(.jump-bar)) {
-  scroll-padding-top: var(--holiday-lights-below);
+  scroll-padding-top: calc(var(--site-header-h, 69px) + var(--holiday-lights-below) * 0.5);
 }
 
 html:has(.holiday-lights:not([data-leaving])) .page-shell {
-  margin-top: var(--holiday-lights-below);
+  /* Half the lights hang + half the usual pt-8 so the role typewriter sits
+     just under the bulbs instead of a full strip below them. */
+  margin-top: calc(var(--holiday-lights-below) * 0.45);
+  padding-top: 1rem;
+}
+
+/* Clearance bridge while lights hang + a jump bar exists; collapsed until
+   stuck. Same frost as the site header / jump bar (bg-primary/90 + blur)
+   so scrolled copy behind the wire isn't legible — a wash to transparent
+   left the gap too clear. */
+html:has(.holiday-lights:not([data-leaving])):has(.jump-bar) body::before {
+  content: '';
+  position: fixed;
+  top: calc(var(--site-header-h, 69px) - 1px);
+  left: 0;
+  right: 0;
+  height: 0;
+  /* Slightly denser than header/90 so large headings don't ghost under the
+     short wire band; blur matches backdrop-blur-xs. */
+  background: color-mix(in srgb, var(--bg-primary) 95%, transparent);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  z-index: calc(var(--header-decor-z) - 1);
+  pointer-events: none;
+  opacity: 0;
+}
+
+html:has(.holiday-lights:not([data-leaving])):has(.jump-bar[data-stuck]) body::before {
+  /* Only the pin gap (header → jump bar). The bar lives inside .page-shell
+     (z 10), so a taller root-level bridge (z 38) paints over its label.
+     Jump bar chrome frosts anything that scrolls under the bar itself. */
+  height: calc(1px + var(--holiday-lights-clearance));
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.holiday-lights:not([data-leaving])):has(.jump-bar) body::before {
+    transition:
+      opacity 0.28s ease,
+      height 0.28s ease;
+  }
 }
 
 /* The step snaps in (a page that loads with Disco on doesn't slide under
-   the reader) and slides back up in step with the lights as they rise away. */
+   the reader) and slides back up in step with the lights as they rise away.
+   Sticky jump bars ease their pin only on leave (enter snaps clear). */
 @media (prefers-reduced-motion: no-preference) {
   html:has(.holiday-lights[data-leaving]) .page-shell {
     transition: margin-top var(--header-decor-rise-s) ease;
+  }
+
+  html:has(.holiday-lights[data-leaving]) .jump-bar {
+    transition: top var(--header-decor-rise-s) ease;
   }
 }
 
@@ -66,27 +127,25 @@ html:has(.holiday-lights:not([data-leaving])) .page-shell {
   animation: var(--header-decor-rise);
 }
 
-.holiday-lights svg {
+.holiday-lights-art {
   display: block;
 }
 
-/* The inked wire and bulbs never change: their own layer, so the wobble
-   filter runs once while the glows over them twinkle. */
+/* Ink + glow share one SVG; glow screens over the bulbs. */
 .holiday-lights-ink {
   will-change: transform;
 }
 
 .holiday-lights-glow {
-  position: absolute;
-  top: 0;
-  left: 0;
   mix-blend-mode: screen;
 }
 
-/* Each bulb on its own slow clock (--twinkle-s, --twinkle-delay set per
-   bulb), so the string shimmers rather than chasing. */
+/* Each bulb on its own clock (--twinkle-s, --twinkle-delay set per bulb),
+   so the string sparkles rather than chasing. Opacity only (no CSS scale) —
+   scaling fought SVG hang-rotate and looked like drifted blooms.
+   WCAG 2.3.1. */
 .holiday-bulb-light {
-  animation: holiday-twinkle var(--twinkle-s, 3s) ease-in-out var(--twinkle-delay, 0s) infinite alternate;
+  animation: holiday-twinkle var(--twinkle-s, 1.8s) ease-in-out var(--twinkle-delay, 0s) infinite alternate;
 }
 
 @keyframes holiday-twinkle {
@@ -94,7 +153,7 @@ html:has(.holiday-lights:not([data-leaving])) .page-shell {
     opacity: 0.25;
   }
   to {
-    opacity: 0.9;
+    opacity: 1;
   }
 }
 
@@ -107,10 +166,11 @@ html:has(.holiday-lights:not([data-leaving])) .page-shell {
 /* Aurora: three wide, soft ribbons across the upper sky, each rippling
    (skew) and drifting sideways on its own slow loop. */
 .party-aurora {
-  /* The upper sky only. */
+  /* The upper sky only — opaque under the snow/lights so no navy shelf
+     shows through; soft fade only at the lower edge. */
   bottom: 45%;
   mix-blend-mode: screen;
-  mask-image: linear-gradient(transparent, #000 15%, #000 55%, transparent);
+  mask-image: linear-gradient(#000 0%, #000 55%, transparent);
 }
 
 .party-aurora span {
@@ -141,41 +201,31 @@ html:has(.holiday-lights:not([data-leaving])) .page-shell {
   }
 }
 
-/* A bank of snow in the ink style: a row of paper-white lumps (radius
-   --snowbank-r, every --snowbank-gap) in the top --snowbank-row of the box,
-   solid below, outlined in ink (--snowbank-edge). Its lumps hang down
-   instead (--snowbank-hanging) for snow under a ledge. The stand's snow
-   cap, the ground drift and the header ledge all use it. */
-:root {
-  --snowbank-row: 20px;
-  --snowbank-r: 12px;
-  --snowbank-gap: 34px;
-  --snowbank-lump: var(--ink-paper) 0 var(--snowbank-r), transparent calc(var(--snowbank-r) + 0.5px);
-  --snowbank-fill: linear-gradient(var(--ink-paper), var(--ink-paper));
-  --snowbank:
-    radial-gradient(circle at 50% 100%, var(--snowbank-lump)) 0 0 / var(--snowbank-gap) var(--snowbank-row) repeat-x,
-    var(--snowbank-fill) 0 100% / 100% calc(100% - var(--snowbank-r)) no-repeat;
-  --snowbank-hanging:
-    radial-gradient(circle at 50% 0%, var(--snowbank-lump)) 0 100% / var(--snowbank-gap) var(--snowbank-row) repeat-x,
-    var(--snowbank-fill) 0 0 / 100% calc(100% - var(--snowbank-r)) no-repeat;
-  --snowbank-edge: drop-shadow(0 -1.5px 0 var(--ink)) drop-shadow(0 1.5px 0 var(--ink));
+/* DJ stand snow (StandSnow in DjStand.tsx): one ink drawing — mid-span
+   cap tiles + corner wraps that follow the 16px radius and hang down each
+   outer face. Behind controls (z -1). */
+.dj-stand-snow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
 }
 
-/* The DJ stand gets a cap of snow along its top edge: lumps of paper-white
-   with an ink edge, the same look as the drawings. */
-.dj-stand[data-season='winter']::after {
-  content: '';
-  position: absolute;
-  top: calc(var(--snowbank-r) * -1);
-  left: 12px;
-  right: 12px;
-  height: var(--snowbank-row);
-  /* Behind the stand's controls (with its frame), so the folded stand's
-     title and buttons stay clear. */
-  z-index: -1;
-  pointer-events: none;
-  background: var(--snowbank);
-  filter: var(--snowbank-edge);
+/* Slim bar: snow hangs ~10–16px into the pad. Give the now-playing row and
+   Fold / Party’s over buttons room under the lip (app/dj-stand.css slim pad
+   is only 8px without this). */
+.dj-stand[data-season='winter'][data-slim] {
+  padding-top: 36px;
+}
+
+/* Right corner: flip from the stand's right rim so one path dresses both ends. */
+.dj-stand-snow-drape-right {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  transform: translate(100%, 0) scale(-1, 1);
 }
 
 /* The Friends on the stand (components/starfield/WinterFriends.tsx) dance
@@ -203,11 +253,26 @@ html:has(.holiday-lights:not([data-leaving])) .page-shell {
   }
 }
 
+/* Aurora ribbons ease in a little from above (on top of party-light-fade-in). */
+@media (prefers-reduced-motion: no-preference) {
+  .party-light-aurora:not([data-leaving]) .party-aurora {
+    animation: aurora-settle 1s ease-out both;
+  }
+}
+
+@keyframes aurora-settle {
+  from {
+    translate: 0 -12%;
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .holiday-lights,
   .holiday-lights[data-leaving],
   .holiday-bulb-light,
-  .party-aurora span {
+  .party-aurora span,
+  .party-light-aurora .party-aurora {
     animation: none;
   }
 

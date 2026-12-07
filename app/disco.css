@@ -175,8 +175,9 @@ html[data-text-hidden] .disco {
   }
 }
 
-/* Leaving: the ball rises back under the header; its animationend unmounts it. */
-.disco-ball[data-leaving] {
+/* Leaving: the ball rises back under the header; its animationend unmounts it.
+   Specifier includes .disco so it ties winter's enter rule (later rule wins). */
+.disco .disco-ball[data-leaving] {
   animation: disco-rise 0.8s ease-in forwards;
 }
 

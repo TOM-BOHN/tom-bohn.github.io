@@ -1,9 +1,9 @@
 'use client'
 
-import { useId, useState } from 'react'
-import type { ComponentType, CSSProperties } from 'react'
-import { INK, INK_STICKER, InkFlat, InkLine, InkShape, PALETTE, ellipsePath, svgUrl } from '@/components/illustration/ink'
-import { useExitPresence } from '@/lib/usePresence'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import type { ComponentType, CSSProperties, Ref } from 'react'
+import { INK, INK_IDS, INK_STICKER, INK_WOBBLE, InkFlat, InkLine, InkShape, PALETTE, ellipsePath, svgUrl } from '@/components/illustration/ink'
+import { ExitPresence } from '@/lib/usePresence'
 import { SpaceAlien } from './Aliens'
 import { ChristmasTrees } from './ChristmasTrees'
 import { Santa } from './Santa'
@@ -11,6 +11,9 @@ import type { PartyLightId } from '@/lib/discoSeasonModel'
 import { flockStyle, type FlyerProps } from './party'
 import { between, pick, type Range } from './random'
 import { useCrowdSize } from './useCrowdSize'
+
+/** Shared CSS exit name (app/party-lights.css); trees retract with it. */
+const LIGHT_FADE_OUT = 'party-light-fade-out'
 
 /** Club-light colors on the ship's rim, chasing around it. */
 const SHIP_LIGHTS = ['#ff4fa3', '#ffd23f', '#3ddcff', '#7cff6b', '#b06bff', '#ff8a3d', '#3ddcff', '#ff4fa3', '#ffd23f']
@@ -140,11 +143,117 @@ const snowTile = ({ size, tile, flakes }: (typeof SNOW_LAYERS)[number]) =>
     return `radial-gradient(circle ${size}px at ${x}px ${y}px, #fff 45%, transparent)`
   }).join(', ')
 
-/** Winter's snowfall and the snow that settles (app/snow.css); still under reduced motion. */
+/**
+ * When a presence host gets `data-leaving`, freeze `prop` at its live animated
+ * value and transition to `hidden`. Cancelling a long rise animation and
+ * starting a sink from keyframes restarts at the resting "full" style — this
+ * keeps the leave continuous from wherever the bank had gotten (app/snow.css).
+ */
+function useLeaveFromCurrent<T extends HTMLElement>(
+  hostSelector: string,
+  prop: 'translate' | 'scale',
+  hidden: string,
+  durationVar: string,
+) {
+  const ref = useRef<T | null>(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const host = el.closest(hostSelector)
+    if (!host) return
+
+    let left = false
+    const leave = () => {
+      if (left || !host.hasAttribute('data-leaving')) return
+      left = true
+      // commitStyles writes the live animated value into the style attribute
+      // so cancelling the rise does not snap to the resting "full" cascade.
+      for (const anim of el.getAnimations()) {
+        try {
+          anim.commitStyles()
+        } catch {
+          /* not every animation type supports commitStyles */
+        }
+        anim.cancel()
+      }
+      const live = getComputedStyle(el)[prop]
+      el.style.transition = 'none'
+      if (!el.style[prop] || el.style[prop] === 'none') {
+        el.style[prop] = live === 'none' ? (prop === 'translate' ? '0px' : '1') : live
+      }
+      void el.offsetWidth
+      requestAnimationFrame(() => {
+        el.style.transition = `${prop} var(${durationVar}) ease-in`
+        el.style[prop] = hidden
+      })
+    }
+
+    const observer = new MutationObserver(leave)
+    observer.observe(host, { attributes: true, attributeFilter: ['data-leaving'] })
+    if (host.hasAttribute('data-leaving')) leave()
+    return () => observer.disconnect()
+  }, [hostSelector, prop, hidden, durationVar])
+  return ref
+}
+
+/** Ink snow paint — same paper white as the DJ-stand bank (DjStand StandSnow). */
+const SKY_SNOW = PALETTE.white
+/** Ground-bank drawing width in SVG units (stretched to the viewport). */
+const DRIFT_W = 1400
+const DRIFT_H = 56
+
+/** Scalloped pack + mound dots, same silhouette language as StandSnow's rim. */
+function inkSnowBank(width: number, height: number, step = 20) {
+  const top = height * 0.55
+  const mounds: { cx: number; cy: number; rx: number; ry: number }[] = []
+  let pack = `M0 ${height} L0 ${top}`
+  let x = 0
+  let i = 0
+  while (x < width) {
+    const rx = 8 + ((i * 5) % 8)
+    const ry = 6 + ((i * 3) % 6)
+    const cy = top - 4 - ((i * 3) % 7)
+    mounds.push({ cx: x + rx, cy, rx, ry })
+    if (i % 2 === 0) mounds.push({ cx: x + rx + 10, cy: cy + 4, rx: 5 + (i % 3), ry: 4 + (i % 2) })
+    const next = Math.min(width, x + step + ((i * 7) % 10))
+    const peak = top - 16 - ((i * 5) % 9)
+    pack += ` Q${(x + next) / 2} ${peak} ${next} ${top - 2 - (i % 4)}`
+    x = next
+    i += 1
+  }
+  pack += ` L${width} ${height} Z`
+  return { pack, mounds }
+}
+
+/**
+ * Ground snow bank: ink mounds + paper grain like the DJ-stand snow
+ * (app/snow.css positions/animates the wrapper). Header/lights frost is
+ * intentionally omitted — falling flakes + ground drift only.
+ */
+function GroundSnowDrift({ driftRef }: { driftRef: Ref<HTMLSpanElement | null> }) {
+  const { pack, mounds } = useMemo(() => inkSnowBank(DRIFT_W, DRIFT_H), [])
+  return (
+    <span ref={driftRef} className="party-snow-drift">
+      {/* xMidYMax slice: keep ink grain unstretched, pin the bank to the ground. */}
+      <svg className="party-snow-drift-art" viewBox={`0 0 ${DRIFT_W} ${DRIFT_H}`} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <InkShape d={pack} paint={SKY_SNOW} light={[-1.4, -1.2]} weight={INK.detail} />
+        <path d={pack} fill={svgUrl(INK_IDS.paper)} pointerEvents="none" />
+        <g filter={INK_WOBBLE}>
+          {mounds.map(({ cx, cy, rx, ry }) => (
+            <InkShape key={`${cx.toFixed(0)}-${ry}`} d={ellipsePath(cx, cy, rx, ry)} paint={SKY_SNOW} light={[-1.2, -1]} weight={INK.detail} />
+          ))}
+        </g>
+      </svg>
+    </span>
+  )
+}
+
+/** Winter's snowfall + ground drift (app/snow.css); no header/lights frost. */
 function Snow() {
+  const driftRef = useLeaveFromCurrent<HTMLSpanElement>('.party-light-snow', 'translate', '0 100%', '--party-light-leave-s')
   return (
     <div className="party-sky party-snow">
-      <span className="party-snow-drift" />
+      <GroundSnowDrift driftRef={driftRef} />
       {SNOW_LAYERS.map((layer) => (
         <span
           key={layer.tile}
@@ -157,9 +266,6 @@ function Snow() {
     </div>
   )
 }
-
-/** Snow's ledge gathering under the header (HEADER_EFFECTS). */
-const SnowLedge = () => <div className="snow-ledge" />
 
 /** Dance-floor pools of light: how many at once, their colors (hues) and how long each one lasts. */
 const POOLS = 5
@@ -230,54 +336,28 @@ const EFFECTS: Record<PartyLightId, ComponentType | null> = {
   friends: null,
 }
 
-/** A light's piece that hangs from the header, above the page (the party lights' header layer). */
-const HEADER_EFFECTS: Partial<Record<PartyLightId, ComponentType>> = {
-  snow: SnowLedge,
-}
-
-/** The art for the lights that are on, from one of the maps above. */
-const artFor = (on: readonly PartyLightId[], art: Partial<Record<PartyLightId, ComponentType | null>>) =>
-  on.flatMap((id) => {
-    const Effect = art[id]
-    return Effect ? [<Effect key={id} />] : []
-  })
+/** Sky lights that have art (stand-only lights like Holiday friends stay out). */
+const SKY_LIGHT_IDS = (Object.keys(EFFECTS) as PartyLightId[]).filter((id) => EFFECTS[id])
 
 /**
  * The party lights switched on from the DJ stand. Decorative: behind the
- * page content (a piece that hangs from the header sits above it, in its
- * own layer), no pointer events, hidden from assistive tech. Slow motion
- * only (nothing flashes), and still under reduced motion. Look:
- * app/party-lights.css.
+ * page content, no pointer events, hidden from assistive tech. Each light
+ * fades or retracts in and out (ExitPresence); still under reduced motion.
+ * Look: app/party-lights.css (and app/trees.css, app/snow.css, app/santa.css,
+ * app/winter.css for season-specific enter/exit). No header frost / snow
+ * ledge — Snow is falling flakes + ground drift only.
  */
 export function PartyLights({ on }: { on: readonly PartyLightId[] }) {
-  const sky = artFor(on, EFFECTS)
   return (
-    <>
-      {sky.length > 0 && (
-        <div className="party-lights" aria-hidden="true">
-          {sky}
-        </div>
-      )}
-      <HeaderLayer on={on} />
-    </>
-  )
-}
-
-/**
- * The header pieces of the lights that are on (HEADER_EFFECTS). When the
- * last one goes off, or Disco ends, the layer keeps the pieces it showed
- * while they rise back under the header with the holiday lights
- * (header-decor-rise, app/party-lights.css).
- */
-function HeaderLayer({ on }: { on: readonly PartyLightId[] }) {
-  const ids = on.filter((id) => HEADER_EFFECTS[id])
-  const { rendered, leaving, onAnimationEnd } = useExitPresence(ids.length > 0, 'header-decor-rise')
-  const [shown, setShown] = useState(ids)
-  if (ids.length > 0 && ids.join() !== shown.join()) setShown(ids)
-  if (!rendered) return null
-  return (
-    <div className="party-lights-header" aria-hidden="true" data-leaving={leaving || undefined} onAnimationEnd={onAnimationEnd}>
-      {artFor(leaving ? shown : ids, HEADER_EFFECTS)}
+    <div className="party-lights" aria-hidden="true">
+      {SKY_LIGHT_IDS.map((id) => {
+        const Effect = EFFECTS[id]
+        return Effect ? (
+          <ExitPresence key={id} show={on.includes(id)} exitAnimation={LIGHT_FADE_OUT} className={`party-light party-light-${id}`}>
+            <Effect />
+          </ExitPresence>
+        ) : null
+      })}
     </div>
   )
 }
