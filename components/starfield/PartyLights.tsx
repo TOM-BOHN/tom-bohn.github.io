@@ -3,7 +3,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { ComponentType, CSSProperties, Ref } from 'react'
 import { INK, INK_IDS, INK_STICKER, INK_WOBBLE, InkFlat, InkLine, InkShape, PALETTE, ellipsePath, svgUrl } from '@/components/illustration/ink'
-import { ExitPresence, useExitPresence } from '@/lib/usePresence'
+import { ExitPresence } from '@/lib/usePresence'
 import { SpaceAlien } from './Aliens'
 import { ChristmasTrees } from './ChristmasTrees'
 import { Santa } from './Santa'
@@ -201,9 +201,6 @@ const SKY_SNOW = PALETTE.white
 /** Ground-bank drawing width in SVG units (stretched to the viewport). */
 const DRIFT_W = 1400
 const DRIFT_H = 56
-/** Header ledge drawing width / height in SVG units. */
-const LEDGE_W = 1400
-const LEDGE_H = 28
 
 /** Scalloped pack + mound dots, same silhouette language as StandSnow's rim. */
 function inkSnowBank(width: number, height: number, step = 20) {
@@ -229,48 +226,9 @@ function inkSnowBank(width: number, height: number, step = 20) {
 }
 
 /**
- * Wire frost: one continuous pack on the header seam. Thin enough that the
- * bulb string sits on it; bottom lip is irregular (torn snow edge) without
- * breaking into separate mound clumps.
- */
-function inkSnowLedge(width: number, height: number) {
-  const top = 2
-  // Keep the filled band high so holiday lights overlap the frost, not hang under it.
-  const lip = height * 0.4
-  let pack = `M0 ${top}`
-  let x = 0
-  let i = 0
-  while (x < width) {
-    const next = Math.min(width, x + 64 + ((i * 17) % 36))
-    const peak = top + 0.4 + ((i * 3) % 4) * 0.2
-    pack += ` Q${(x + next) / 2} ${peak} ${next} ${top + (i % 2) * 0.3}`
-    x = next
-    i += 1
-  }
-  // Continuous lip with non-repeating wander (hash-ish offsets, rare drips).
-  x = width
-  i = 0
-  while (x > 0) {
-    const span = 28 + ((i * 47 + 13) % 55)
-    const next = Math.max(0, x - span)
-    const midX = (x + next) / 2
-    const h = ((i * 37 + 11) * 17) % 100
-    const dip =
-      h < 12 ? lip + 4.8 + (h % 5) * 0.45 : // occasional soft drip
-      h > 88 ? lip - 1.4 : // rare tuck up
-      lip + ((h % 13) - 6) * 0.28 // shallow wander
-    const endY = lip + (((i * 53) % 11) - 5) * 0.22
-    pack += ` Q${midX} ${dip} ${next} ${endY}`
-    x = next
-    i += 1
-  }
-  pack += ` Z`
-  return pack
-}
-
-/**
  * Ground snow bank: ink mounds + paper grain like the DJ-stand snow
- * (app/snow.css positions/animates the wrapper).
+ * (app/snow.css positions/animates the wrapper). Header/lights frost is
+ * intentionally omitted — falling flakes + ground drift only.
  */
 function GroundSnowDrift({ driftRef }: { driftRef: Ref<HTMLSpanElement | null> }) {
   const { pack, mounds } = useMemo(() => inkSnowBank(DRIFT_W, DRIFT_H), [])
@@ -290,18 +248,7 @@ function GroundSnowDrift({ driftRef }: { driftRef: Ref<HTMLSpanElement | null> }
   )
 }
 
-/** Header-wire frost: one flat ink band (no hatched mounds / clump ellipses). */
-function SnowLedgeArt() {
-  const pack = useMemo(() => inkSnowLedge(LEDGE_W, LEDGE_H), [])
-  return (
-    <svg className="snow-ledge-art" viewBox={`0 0 ${LEDGE_W} ${LEDGE_H}`} preserveAspectRatio="xMidYMin meet" aria-hidden="true">
-      {/* One filled path + outline — skip tiled paper so it doesn’t read as clumps. */}
-      <InkFlat d={pack} paint={SKY_SNOW} />
-    </svg>
-  )
-}
-
-/** Winter's snowfall and the snow that settles (app/snow.css); still under reduced motion. */
+/** Winter's snowfall + ground drift (app/snow.css); no header/lights frost. */
 function Snow() {
   const driftRef = useLeaveFromCurrent<HTMLSpanElement>('.party-light-snow', 'translate', '0 100%', '--party-light-leave-s')
   return (
@@ -316,15 +263,6 @@ function Snow() {
           <i style={{ '--tile': `${layer.tile}px`, '--snow-fall': `${layer.fall}s`, backgroundImage: snowTile(layer) } as CSSProperties} />
         </span>
       ))}
-    </div>
-  )
-}
-
-/** Snow's ledge on the header seam (HEADER_EFFECTS): fixed; accumulate / melt in CSS. */
-function SnowLedge() {
-  return (
-    <div className="snow-ledge">
-      <SnowLedgeArt />
     </div>
   )
 }
@@ -398,64 +336,28 @@ const EFFECTS: Record<PartyLightId, ComponentType | null> = {
   friends: null,
 }
 
-/** A light's piece that hangs from the header, above the page (the party lights' header layer). */
-const HEADER_EFFECTS: Partial<Record<PartyLightId, ComponentType>> = {
-  snow: SnowLedge,
-}
-
-/** The art for the lights that are on, from one of the maps above. */
-const artFor = (on: readonly PartyLightId[], art: Partial<Record<PartyLightId, ComponentType | null>>) =>
-  on.flatMap((id) => {
-    const Effect = art[id]
-    return Effect ? [<Effect key={id} />] : []
-  })
-
 /** Sky lights that have art (stand-only lights like Holiday friends stay out). */
 const SKY_LIGHT_IDS = (Object.keys(EFFECTS) as PartyLightId[]).filter((id) => EFFECTS[id])
 
 /**
  * The party lights switched on from the DJ stand. Decorative: behind the
- * page content (a piece that hangs from the header sits above it, in its
- * own layer), no pointer events, hidden from assistive tech. Each light
+ * page content, no pointer events, hidden from assistive tech. Each light
  * fades or retracts in and out (ExitPresence); still under reduced motion.
  * Look: app/party-lights.css (and app/trees.css, app/snow.css, app/santa.css,
- * app/winter.css for season-specific enter/exit).
+ * app/winter.css for season-specific enter/exit). No header frost / snow
+ * ledge — Snow is falling flakes + ground drift only.
  */
 export function PartyLights({ on }: { on: readonly PartyLightId[] }) {
   return (
-    <>
-      <div className="party-lights" aria-hidden="true">
-        {SKY_LIGHT_IDS.map((id) => {
-          const Effect = EFFECTS[id]
-          return Effect ? (
-            <ExitPresence key={id} show={on.includes(id)} exitAnimation={LIGHT_FADE_OUT} className={`party-light party-light-${id}`}>
-              <Effect />
-            </ExitPresence>
-          ) : null
-        })}
-      </div>
-      <HeaderLayer on={on} />
-    </>
-  )
-}
-
-/** CSS exit name for header snow (app/snow.css): melt in place, no slide. */
-const HEADER_SNOW_MELT = 'snow-ledge-melt'
-
-/**
- * The header pieces of the lights that are on (HEADER_EFFECTS). Snow on the
- * header seam melts away in place when the last piece goes off (or Disco
- * ends) — it does not slide up with the holiday-lights string.
- */
-function HeaderLayer({ on }: { on: readonly PartyLightId[] }) {
-  const ids = on.filter((id) => HEADER_EFFECTS[id])
-  const { rendered, leaving, onAnimationEnd } = useExitPresence(ids.length > 0, HEADER_SNOW_MELT)
-  const [shown, setShown] = useState(ids)
-  if (ids.length > 0 && ids.join() !== shown.join()) setShown(ids)
-  if (!rendered) return null
-  return (
-    <div className="party-lights-header" aria-hidden="true" data-leaving={leaving || undefined} onAnimationEnd={onAnimationEnd}>
-      {artFor(leaving ? shown : ids, HEADER_EFFECTS)}
+    <div className="party-lights" aria-hidden="true">
+      {SKY_LIGHT_IDS.map((id) => {
+        const Effect = EFFECTS[id]
+        return Effect ? (
+          <ExitPresence key={id} show={on.includes(id)} exitAnimation={LIGHT_FADE_OUT} className={`party-light party-light-${id}`}>
+            <Effect />
+          </ExitPresence>
+        ) : null
+      })}
     </div>
   )
 }
