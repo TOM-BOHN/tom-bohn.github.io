@@ -169,17 +169,21 @@ function standSnowCap(width: number) {
   const mounds: { cx: number; cy: number; rx: number; ry: number }[] = []
   let x = start
   let i = 0
+  // Scalloped pack top (not a hard rect) so the base reads as snow, not a slab.
+  let pack = `M${start} 10 L${start} -14`
   while (x < end) {
     const rx = 7 + ((i * 5) % 6)
     const ry = 5.5 + ((i * 3) % 4)
     // Same x rhythm; cy sits in the raised pack so ≥50% overlaps base snow.
     mounds.push({ cx: x, cy: 0 - ((i * 2) % 4), rx, ry })
     if (i % 2 === 0) mounds.push({ cx: x + 8, cy: 2 - (i % 3), rx: 5 + (i % 3), ry: 4 + (i % 2) })
-    x += 16 + ((i * 7) % 12)
+    const next = Math.min(end, x + 16 + ((i * 7) % 12))
+    const peak = -16 - ((i * 3) % 5)
+    pack += ` Q${(x + next) / 2} ${peak} ${next} ${-13 - (i % 3)}`
+    x = next
     i += 1
   }
-  // Tall opaque base (top ~-24) behind the clumps; bottom hugs the rim.
-  const pack = `M${start} 10 L${start} -24 Q${(start + end) / 2} -28 ${end} -24 L${end} 10 Z`
+  pack += ` L${end} 10 Z`
   return { pack, mounds }
 }
 
@@ -202,9 +206,9 @@ function StandSnow() {
   const { pack, mounds } = useMemo(() => standSnowCap(width), [width])
   return (
     <svg ref={svgRef} className="dj-stand-snow" aria-hidden="true" focusable="false">
-      {/* Pack outside the wobble filter so displacement can't clip the tall base. */}
-      <path d={pack} fill={STAND_SNOW.base} stroke={INK.color} strokeWidth={INK.detail} strokeLinejoin="round" />
       <g filter={INK_WOBBLE}>
+        {/* InkShape pack restores hatch + paper grain (plain fill was the white slab). */}
+        <InkShape d={pack} paint={STAND_SNOW} light={[-1.4, -1.2]} weight={INK.detail} />
         {mounds.map(({ cx, cy, rx, ry }) => (
           <InkShape key={`m-${cx.toFixed(1)}-${ry}`} d={ellipsePath(cx, cy, rx, ry)} paint={STAND_SNOW} light={[-1.2, -1]} weight={INK.detail} />
         ))}
