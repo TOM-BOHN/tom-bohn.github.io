@@ -8,6 +8,7 @@ import { XangaShell } from '@/components/XangaShell'
 import { XangaLayoutWrapper } from '@/components/XangaLayoutWrapper'
 import { BackToTop } from '@/components/BackToTop'
 import { StarfieldEffects } from '@/components/starfield/StarfieldEffects'
+import { StarfieldErrorBoundary } from '@/components/starfield/StarfieldErrorBoundary'
 import { UrlStateHost } from '@/components/UrlStateHost'
 import { PERSON_JSON_LD, SITE, pageMetadata } from '@/lib/site'
 import { DEFAULT_THEME, THEME_INIT_SCRIPT } from '@/lib/theme'
@@ -126,8 +127,11 @@ export default function RootLayout({
               <BackToTop />
             </div>
           </XangaLayoutWrapper>
-          {/* Last, so Disco's DJ stand comes after the page in the tab order. */}
-          <StarfieldEffects />
+          {/* Last, so Disco's DJ stand comes after the page in the tab order.
+              Boundary: a party-light crash must not take down the whole layout. */}
+          <StarfieldErrorBoundary>
+            <StarfieldEffects />
+          </StarfieldErrorBoundary>
         </ThemeProvider>
       </body>
     </html>

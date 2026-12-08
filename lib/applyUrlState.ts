@@ -11,6 +11,7 @@ import {
   PARTY_OFF,
   PARTY_STORAGE_KEY,
   STARFIELD_STORAGE_KEY,
+  serializeParty,
   type DiscoPartyState,
 } from '@/lib/discoPartyModel'
 import { resolveShareStars } from '@/lib/starsUrl'
@@ -83,11 +84,7 @@ export function applySetupShare(
 
 /** Persist party lights / hide text for Share apply and live Share snapshots. */
 export function persistDiscoParty(party: DiscoPartyState) {
-  if (!party.hideText && party.lights.length === 0) {
-    writeStorage(PARTY_STORAGE_KEY, null)
-    return
-  }
-  writeStorage(PARTY_STORAGE_KEY, JSON.stringify(party))
+  writeStorage(PARTY_STORAGE_KEY, serializeParty(party))
 }
 
 export function persistDiscoTrack(trackId: string | null) {

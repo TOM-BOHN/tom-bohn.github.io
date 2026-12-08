@@ -4,8 +4,8 @@ import type { PartyLightId } from '@/lib/discoSeasonModel'
 /**
  * Disco-session extras on the DJ stand (spec section 6b): the Lights tray
  * (party lights and Hide text). Each season has its own party lights
- * (DISCO_SEASONS in lib/discoSeasonModel.ts). Not saved: they reset whenever Disco ends,
- * so no visitor lands on a page with its text hidden.
+ * (DISCO_SEASONS in lib/discoSeasonModel.ts). Persisted under `disco-party`
+ * for Share settings apply (lib/useDiscoParty.ts); ending Disco clears them.
  */
 
 export interface PartyState {
