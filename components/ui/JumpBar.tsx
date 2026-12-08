@@ -53,8 +53,13 @@ export function JumpBar({
   label?: string
   onNavigate?: (href: string) => void
 }) {
-  // Published so anchors and sticky columns clear the bar, even when it wraps to two rows.
-  const navRef = usePublishedHeight<HTMLElement>('--jump-bar-h', { removeOnUnmount: true })
+  // Height for anchors / sticky columns; left+width for fixed overlays that
+  // track this bar (e.g. Winter's frosted clearance bridge under the lights).
+  const navRef = usePublishedHeight<HTMLElement>('--jump-bar-h', {
+    removeOnUnmount: true,
+    leftVar: '--jump-bar-left',
+    widthVar: '--jump-bar-width',
+  })
   /** Horizontal scroller: overflow stays off the frosted shell so backdrop-blur matches the site header. */
   const scrollerRef = useRef<HTMLDivElement>(null)
   const linkRefs = useRef<Map<string, HTMLAnchorElement>>(new Map())
