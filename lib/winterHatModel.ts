@@ -51,7 +51,7 @@ export const WINTER_HAT_PLACEMENT: Record<
  */
 export const WINTER_SHIRT_PLACEMENT: Record<WornWinterHatId, { top: string }> = {
   // Nudge from the photo's neckline in px (e.g. +20px lowers the collar).
-  santa: { top: 'calc(65% + 20px)' },
-  elf: { top: 'calc(65% + 20px)' },
-  winter: { top: 'calc(65% + 20px)' },
+  santa: { top: 'calc(65% + 60px)' },
+  elf: { top: 'calc(65% + 60px)' },
+  winter: { top: 'calc(65% + 60px)' },
 }
