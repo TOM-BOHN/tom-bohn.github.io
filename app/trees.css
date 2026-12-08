@@ -30,6 +30,12 @@
   bottom: 0;
   width: var(--tree-w);
   overflow: visible;
+  /* No filter here — a filter on the SVG isolates mix-blend-mode and kills
+     the bulb blooms against the disco sky (header lights stay luminous). */
+}
+
+/* Soft green halo on foliage only, so holiday blooms can still screen. */
+.party-tree-foliage {
   filter: drop-shadow(0 0 18px hsl(140 60% 50% / 0.25));
 }
 
@@ -42,10 +48,15 @@
   scale: -1 1;
 }
 
-/* Soft blooms screen over the foliage, same as the header string. */
+/* Soft blooms screen over foliage + sky, same as the header string. */
 .party-tree-lights-glow {
   mix-blend-mode: screen;
   pointer-events: none;
+}
+
+/* Slightly hotter twinkle on the tree so small glass still reads as lit. */
+.party-tree-lights-glow .holiday-bulb-light {
+  animation-duration: calc(var(--twinkle-s, 1.8s) * 0.85);
 }
 
 /* Grow up from the ground when Trees turns on; sink back when it turns off

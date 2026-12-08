@@ -64,23 +64,36 @@ const strandPath = ({ x0, x1, yTop, ySag }: Strand) =>
 
 const WIRES = STRANDS.map(strandPath).join(' ')
 
+/** Thicker than the ink light cord (INK.outline ≈ 2.2). */
+const TINSEL_WIDTH = 3.6
+/** Keep gold stroke (+ ink rim + sticker lip) inside the scalloped canopy. */
+const TINSEL_EDGE = TINSEL_WIDTH / 2 + INK.detail + 8
+
+/** Half-width of the foliage silhouette at y (union of the three tiers). */
+const canopyHalf = (y: number) => {
+  let h = 0
+  if (y >= 34 && y <= 130) h = Math.max(h, 50 * ((y - 34) / 96))
+  if (y >= 86 && y <= 210) h = Math.max(h, 70 * ((y - 86) / 124))
+  if (y >= 150 && y <= 298) h = Math.max(h, 88 * ((y - 150) / 148))
+  return h
+}
+
 /**
  * Gold tinsel cords — thicker light-string cousins, one in each gap between
- * the five bulb strands, sharing the same flattened bend.
+ * the five bulb strands, sharing the same flattened bend. Ends are clamped
+ * to the canopy so the bottom swag can't hang off the tree.
  */
 const TINSEL_STRANDS: readonly Strand[] = STRANDS.slice(0, -1).map((upper, i) => {
   const lower = STRANDS[i + 1]
-  return {
-    x0: (upper.x0 + lower.x0) / 2,
-    x1: (upper.x1 + lower.x1) / 2,
-    yTop: (upper.yTop + lower.yTop) / 2,
-    ySag: (upper.ySag + lower.ySag) / 2,
-  }
+  const yTop = (upper.yTop + lower.yTop) / 2
+  const ySag = (upper.ySag + lower.ySag) / 2
+  const half = Math.min(canopyHalf(yTop), canopyHalf(ySag)) - TINSEL_EDGE
+  const x0 = Math.max((upper.x0 + lower.x0) / 2, 100 - half)
+  const x1 = Math.min((upper.x1 + lower.x1) / 2, 100 + half)
+  return { x0, x1, yTop, ySag }
 })
 
 const TINSEL = TINSEL_STRANDS.map(strandPath).join(' ')
-/** Thicker than the ink light cord (INK.outline ≈ 2.2). */
-const TINSEL_WIDTH = 3.6
 
 /** Bulbs: socket sits on the cord; glass hangs below (HolidayBulb). */
 const LIGHTS = STRANDS.flatMap((strand, si) =>
@@ -93,6 +106,8 @@ const LIGHTS = STRANDS.flatMap((strand, si) =>
 
 /** 0.62 → −15% for five strands → +10% per review. */
 const TREE_BULB_SCALE = 0.62 * 0.85 * 1.1
+/** Near-header bloom so the halo still reads on green foliage. */
+const TREE_GLOW_SCALE = 1.05
 
 const BAUBLE_COLORS = [PALETTE.red, PALETTE.blue, PALETTE.gold, PALETTE.pink, PALETTE.orange, PALETTE.sky] as const
 
@@ -158,12 +173,14 @@ function Tree({ side }: { side: 'left' | 'right' }) {
       <defs>
         <HolidayBulbDefs glowId={glowId} />
       </defs>
-      {/* 1 — base tree */}
-      <g filter={INK_STICKER}>
-        <InkShape d="M86 296 H114 V334 H86 Z" paint={PALETTE.wood} light={[-2, -1]} />
-        {TIERS.map((d) => (
-          <InkShape key={d} d={d} paint={PALETTE.green} light={[-4, -3]} />
-        ))}
+      {/* 1 — base tree (CSS drop-shadow on the outer g so bulb screen-blend can reach the sky) */}
+      <g className="party-tree-foliage">
+        <g filter={INK_STICKER}>
+          <InkShape d="M86 296 H114 V334 H86 Z" paint={PALETTE.wood} light={[-2, -1]} />
+          {TIERS.map((d) => (
+            <InkShape key={d} d={d} paint={PALETTE.green} light={[-4, -3]} />
+          ))}
+        </g>
       </g>
       {/* 2 — gold tinsel cords between the light strands */}
       <InkStroke d={TINSEL} color={PALETTE.gold.base} width={TINSEL_WIDTH} />
@@ -171,7 +188,7 @@ function Tree({ side }: { side: 'left' | 'right' }) {
       {BAUBLES.map(([x, y, ci, r]) => (
         <TreeBauble key={`o-${x}-${y}`} x={x} y={y} r={r} color={BAUBLE_COLORS[ci].base} />
       ))}
-      {/* 4 — lights on top */}
+      {/* 4 — lights on top (glass small; bloom near header strength) */}
       <g className="party-tree-lights-glow">
         {LIGHTS.map((bulb) => (
           <HolidayBulbGlow
@@ -183,6 +200,7 @@ function Tree({ side }: { side: 'left' | 'right' }) {
             style={twinkleStyle(bulb.i + clock)}
             glowId={glowId}
             scale={TREE_BULB_SCALE}
+            glowScale={TREE_GLOW_SCALE}
           />
         ))}
       </g>
