@@ -45,13 +45,28 @@ export const WINTER_HAT_PLACEMENT: Record<
 }
 
 /**
- * Shirt overlay fit: `top` is the Y of the drawn open collar (where it meets
- * the neck). Art keeps its natural aspect and flows past the frame; the photo
- * card clips the overflow. Nudge with px (e.g. +10px lowers the collar).
+ * Shared shirt outline template, traced from `profile.jpg` in the framed
+ * photo (units: % of the photo card). Content fills come later — for now we
+ * only tune this outline together.
+ *
+ * - `shoulderNudge`: moves the whole shoulder line up (−) / down (+), % of card height.
+ * - `vNudge`: deepens (+) / shallows (−) the V apex only, % of card height.
  */
-export const WINTER_SHIRT_PLACEMENT: Record<WornWinterHatId, { top: string }> = {
-  // High neckline under the chin, blankets the blue collar; nudge with px.
-  santa: { top: 'calc(66% + 4px)' },
-  elf: { top: 'calc(66% + 4px)' },
-  winter: { top: 'calc(66% + 4px)' },
-}
+export const WINTER_SHIRT_OUTLINE = {
+  /** Left shoulder: frame edge → neck join. */
+  leftShoulder: { edge: { x: 0, y: 91.5 }, neck: { x: 29, y: 81.5 } },
+  /** Right shoulder: neck join → frame edge. */
+  rightShoulder: { neck: { x: 69, y: 80.5 }, edge: { x: 100, y: 94.5 } },
+  /** Open collar V (inner neckline). */
+  v: {
+    left: { x: 41.5, y: 90.5 },
+    apex: { x: 50, y: 97.5 },
+    right: { x: 58.5, y: 90.5 },
+  },
+  /** Nudge the shoulder line up (−) / down (+). */
+  shoulderNudge: 0,
+  /** Nudge V depth deeper (+) / shallower (−). */
+  vNudge: 0,
+} as const
+
+export type WinterShirtOutline = typeof WINTER_SHIRT_OUTLINE

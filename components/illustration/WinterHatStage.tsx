@@ -10,7 +10,6 @@ import {
   WINTER_HAT_IDS,
   WINTER_HAT_KEY,
   WINTER_HAT_PLACEMENT,
-  WINTER_SHIRT_PLACEMENT,
   wornWinterHat,
   type WornWinterHatId,
 } from '@/lib/winterHatModel'
@@ -56,16 +55,10 @@ function HatOverlay({ id }: { id: WornWinterHatId }) {
   )
 }
 
-/** Shirt overlay clipped to the photo card (collar-anchored). */
+/** Shirt outline template — full-card overlay; card clips the spill. */
 function ShirtOverlay({ id }: { id: WornWinterHatId }) {
-  const place = WINTER_SHIRT_PLACEMENT[id]
   return (
-    <div
-      key={`shirt-${id}`}
-      className="winter-shirt-overlay"
-      style={{ '--shirt-top': place.top } as CSSProperties}
-      aria-hidden="true"
-    >
+    <div key={`shirt-${id}`} className="winter-shirt-overlay" aria-hidden="true">
       <WinterShirtArt id={id} className="winter-shirt-overlay-art" />
     </div>
   )

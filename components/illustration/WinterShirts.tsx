@@ -1,106 +1,79 @@
-import type { ReactNode } from 'react'
-import { INK, INK_WOBBLE, InkFlat, InkLine, InkShape, PALETTE, ellipsePath } from '@/components/illustration/ink'
-import type { WornWinterHatId } from '@/lib/winterHatModel'
+import { INK, INK_WOBBLE } from '@/components/illustration/ink'
+import { WINTER_SHIRT_OUTLINE, type WornWinterHatId } from '@/lib/winterHatModel'
 
 /*
- * Shirt replacements for Winter Disco bio hats. Same ink kit as the hats.
- * Covers the photo's real open collar (blue wings + V); natural aspect so
- * the card clips overflow instead of squashing. Spec: star-controls.md §6e.
+ * Shirt outline template for Winter Disco bio hats. Traced from the photo's
+ * shoulder line + open-collar V; fill/content comes after the outline is
+ * locked. Spec: docs/specs/star-controls.md §6e.
+ *
+ * viewBox 0–100 maps to the photo card (preserveAspectRatio none) so outline
+ * % coordinates land on the real shirt. Card clips sides/bottom.
  */
+
+/** Build the closed shirt outline path from the shared template + nudges. */
+export function winterShirtOutlinePath(
+  outline: typeof WINTER_SHIRT_OUTLINE = WINTER_SHIRT_OUTLINE,
+): string {
+  const s = outline.shoulderNudge
+  const v = outline.vNudge
+  const ls = outline.leftShoulder
+  const rs = outline.rightShoulder
+  const vn = outline.v
+
+  const y = (base: number, extra = 0) => base + s + extra
+
+  // Closed silhouette: bottom-left → left shoulder → V → right shoulder → bottom-right.
+  return [
+    `M 0 100`,
+    `L ${ls.edge.x} ${y(ls.edge.y)}`,
+    // Left shoulder curve into the neck join.
+    `Q 12 ${y((ls.edge.y + ls.neck.y) / 2)} ${ls.neck.x} ${y(ls.neck.y)}`,
+    // Down the left side of the V.
+    `L ${vn.left.x} ${y(vn.left.y, v * 0.35)}`,
+    `L ${vn.apex.x} ${y(vn.apex.y, v)}`,
+    // Up the right side of the V.
+    `L ${vn.right.x} ${y(vn.right.y, v * 0.35)}`,
+    `L ${rs.neck.x} ${y(rs.neck.y)}`,
+    // Right shoulder out to the frame.
+    `Q 88 ${y((rs.neck.y + rs.edge.y) / 2)} ${rs.edge.x} ${y(rs.edge.y)}`,
+    `L 100 100`,
+    `Z`,
+  ].join(' ')
+}
 
 /**
- * Full-bleed torso: high neckline blankets the blue collar; sides run past
- * the frame so shoulders don't read as a floating bib.
+ * Outline-only shirt template (same for every hat until content is drawn).
+ * White understroke keeps the ink readable on the blue shirt.
  */
-const SHIRT_BODY =
-  'M-30 140 L-30 -2 L130 -2 L130 140 Z'
-
-/** Soft neck trim along the high collar line (sits on top of the body). */
-const COLLAR_TRIM =
-  'M8 -2 Q32 4 50 6 Q68 4 92 -2 Q74 8 50 10 Q26 8 8 -2 Z'
-
-/** Santa suit jacket. */
-function SantaSuitArt() {
-  return (
-    <>
-      <InkShape d={SHIRT_BODY} paint={PALETTE.red} light={[-2.5, -2]} />
-      <InkShape d={COLLAR_TRIM} paint={PALETTE.white} light={[-1, -0.8]} weight={INK.medium} />
-      <InkShape
-        d="M46 12 Q50 10 54 12 L56 70 Q50 74 44 70 Z"
-        paint={PALETTE.white}
-        light={[-0.8, -0.6]}
-        weight={INK.medium}
-      />
-      <InkShape d="M-20 78 L120 78 L120 94 L-20 94 Z" paint={PALETTE.coal} light={[-1, -0.5]} weight={INK.medium} />
-      <InkFlat d="M42 76 H58 V96 H42 Z" paint={PALETTE.gold} />
-      <InkLine d="M50 78 V94" width={INK.detail} />
-    </>
-  )
-}
-
-/** Elf tunic. */
-function ElfTunicArt() {
-  return (
-    <>
-      <InkShape d={SHIRT_BODY} paint={PALETTE.green} light={[-2.5, -2]} />
-      <InkShape d={COLLAR_TRIM} paint={PALETTE.gold} light={[-1, -0.8]} weight={INK.medium} />
-      <InkShape d="M-20 56 L120 56 L120 72 L-20 72 Z" paint={PALETTE.red} light={[-1, -0.6]} weight={INK.medium} />
-      <InkFlat d={ellipsePath(50, 64, 6, 5)} paint={PALETTE.gold} />
-      <InkLine d="M20 36 Q50 44 80 36" width={INK.detail} />
-    </>
-  )
-}
-
-/** Ugly Christmas sweater. */
-function UglySweaterArt() {
-  return (
-    <>
-      <InkShape d={SHIRT_BODY} paint={PALETTE.red} light={[-2.5, -2]} />
-      <InkShape d="M-20 32 L120 32 L120 50 L-20 50 Z" paint={PALETTE.green} light={[-1.5, -1]} weight={INK.medium} />
-      <InkShape d={COLLAR_TRIM} paint={PALETTE.green} light={[-1, -0.6]} weight={INK.medium} />
-      <InkLine d="M24 2 V14 M36 4 V16 M50 4 V16 M64 4 V16 M76 2 V14" width={INK.detail} />
-      <InkLine d="M22 62 L22 78 M17 70 H27 M19 64 L25 76 M19 76 L25 64" width={INK.detail} />
-      <InkLine d="M78 62 L78 78 M73 70 H83 M75 64 L81 76 M75 76 L81 64" width={INK.detail} />
-      <InkShape
-        d="M50 52 L64 68 L56 68 L66 82 L34 82 L44 68 L36 68 Z"
-        paint={PALETTE.green}
-        light={[-1, -0.5]}
-        weight={INK.medium}
-      />
-      <InkFlat d="M47 82 H53 V90 H47 Z" paint={PALETTE.wood} />
-      <InkFlat d={ellipsePath(50, 48, 4, 4)} paint={PALETTE.gold} />
-      <InkShape d="M-24 108 L124 108 L124 140 L-24 140 Z" paint={PALETTE.green} light={[-1, -0.5]} weight={INK.medium} />
-      <InkLine d="M5 108 V140 M30 108 V140 M55 108 V140 M80 108 V140 M105 108 V140" width={INK.detail} />
-    </>
-  )
-}
-
-const SHIRT_ART: Record<WornWinterHatId, () => ReactNode> = {
-  santa: SantaSuitArt,
-  elf: ElfTunicArt,
-  winter: UglySweaterArt,
-}
-
-function ShirtSvg({ className = '', children }: { className?: string; children: ReactNode }) {
+export function WinterShirtArt({ id: _id, className = '' }: { id: WornWinterHatId; className?: string }) {
+  const d = winterShirtOutlinePath()
   return (
     <svg
-      viewBox="-30 -8 160 148"
+      viewBox="0 0 100 100"
       className={className}
       aria-hidden="true"
       focusable="false"
-      preserveAspectRatio="xMidYMin meet"
+      preserveAspectRatio="none"
     >
-      <g filter={INK_WOBBLE}>{children}</g>
+      <g filter={INK_WOBBLE}>
+        <path
+          d={d}
+          fill="none"
+          stroke={INK.glint}
+          strokeWidth={3.2}
+          strokeLinejoin="round"
+          strokeLinecap="round"
+          opacity={0.9}
+        />
+        <path
+          d={d}
+          fill="none"
+          stroke={INK.color}
+          strokeWidth={INK.outline}
+          strokeLinejoin="round"
+          strokeLinecap="round"
+        />
+      </g>
     </svg>
-  )
-}
-
-/** Ink shirt that covers the photo's real shirt (card clips the overflow). */
-export function WinterShirtArt({ id, className = '' }: { id: WornWinterHatId; className?: string }) {
-  const Art = SHIRT_ART[id]
-  return (
-    <ShirtSvg className={className}>
-      <Art />
-    </ShirtSvg>
   )
 }

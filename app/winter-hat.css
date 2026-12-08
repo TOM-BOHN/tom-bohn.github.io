@@ -105,16 +105,13 @@
 }
 
 /*
- * Shirt overlay: natural aspect (width-driven, height: auto) so the drawing
- * isn't squashed into the leftover strip. Tall art flows past the bottom and
- * sides; the photo card's overflow:hidden clips what hangs off.
+ * Shirt outline template: full-card overlay so viewBox % matches the photo.
+ * Outline only for now (shoulder line + V); content fills come later.
+ * Card overflow:hidden clips the sides/bottom.
  */
 .winter-shirt-overlay {
   position: absolute;
-  top: var(--shirt-top);
-  /* Oversized so shoulders run past the card edges and clip cleanly. */
-  left: -12%;
-  width: 124%;
+  inset: 0;
   z-index: 1;
   pointer-events: none;
   overflow: visible;
@@ -123,8 +120,7 @@
 .winter-shirt-overlay-art {
   display: block;
   width: 100%;
-  height: auto;
-  /* Natural aspect — parent card clips bottom/sides, never squash. */
+  height: 100%;
 }
 
 /* Hat overlay: brim Y from WINTER_HAT_PLACEMENT; art hangs above it. */
