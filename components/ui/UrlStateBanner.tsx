@@ -1,9 +1,11 @@
 'use client'
 
-import { useEffect, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { FaTimes } from 'react-icons/fa'
 import { focusRingClass } from '@/components/ui/buttonStyles'
+import { createBannerDismissTimer } from '@/lib/bannerDismiss'
 import { bannerCopy, shareMessages, type BannerTone } from '@/lib/shareMessages'
+import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion'
 import {
   dismissUrlStateBanner,
   getUrlStateBanner,
@@ -22,27 +24,36 @@ const BANNER_STICKY_TOP =
 
 /**
  * Dismissible status banner for Share URL apply outcomes. Copy and timing
- * come from `lib/shareMessages.ts`. Sits under the site header (and holiday
- * lights / jump bar) so it stays clear of the DJ stand on small screens.
+ * come from `lib/shareMessages.ts` (`dismissMs`, 10s). Auto-dismiss pauses
+ * while hovered or focused; reduced motion skips the opacity transition but
+ * keeps the same dismiss budget. Manual dismiss and Escape still work
+ * (Escape leaves an open header tray alone).
  */
 export function UrlStateBanner() {
   const event = useSyncExternalStore(subscribeUrlStateBanner, getUrlStateBanner, () => null)
+  const reducedMotion = usePrefersReducedMotion()
+  const timerRef = useRef<ReturnType<typeof createBannerDismissTimer> | null>(null)
 
   useEffect(() => {
     if (!event) return
-    const ms = shareMessages.dismissMs
-    if (ms <= 0) return
-    const timer = window.setTimeout(() => {
-      dismissUrlStateBanner()
-    }, ms)
-    return () => window.clearTimeout(timer)
+    const timer = createBannerDismissTimer({
+      dismissMs: shareMessages.dismissMs,
+      onDismiss: dismissUrlStateBanner,
+    })
+    timerRef.current = timer
+    timer.start()
+    return () => {
+      timer.stop()
+      timerRef.current = null
+    }
   }, [event])
 
   useEffect(() => {
     if (!event) return
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
-      // Stop other trays from also handling Escape while the banner is up.
+      // Let an open header tray (Share, theme, stars) handle Escape first.
+      if (document.querySelector('[data-header-popover]')) return
       e.stopPropagation()
       dismissUrlStateBanner()
     }
@@ -53,6 +64,10 @@ export function UrlStateBanner() {
   if (!event) return null
 
   const copy = bannerCopy(event.kind)
+  const motionClass = reducedMotion ? '' : 'transition-opacity duration-200'
+
+  const hold = () => timerRef.current?.pause()
+  const release = () => timerRef.current?.resume()
 
   return (
     <div
@@ -62,7 +77,13 @@ export function UrlStateBanner() {
     >
       <div
         role="status"
-        className={`pointer-events-auto mt-2 flex max-w-xl items-start gap-3 rounded-lg border px-3 py-2.5 shadow-md backdrop-blur-xs ${TONE_CLASS[copy.tone]}`}
+        className={`pointer-events-auto mt-2 flex max-w-xl items-start gap-3 rounded-lg border px-3 py-2.5 shadow-md backdrop-blur-xs ${motionClass} ${TONE_CLASS[copy.tone]}`}
+        onMouseEnter={hold}
+        onMouseLeave={release}
+        onFocusCapture={hold}
+        onBlurCapture={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) release()
+        }}
       >
         <div className="min-w-0 grow text-sm">
           <p className="font-semibold text-accent">{copy.title}</p>

@@ -109,12 +109,26 @@ describe('validateShareSearch conflict rule', () => {
     assert.deepEqual(validateShareSearch('?t=light&d=1'), { ok: false, reason: 'conflict' })
   })
 
+  it('conflicts when a Xanga panel shares a bundle with a non-Xanga theme', () => {
+    assert.deepEqual(validateShareSearch('?t=light&x=left'), { ok: false, reason: 'conflict' })
+  })
+
   it('accepts a valid setup-only theme bundle', () => {
     const result = validateShareSearch('?t=xanga')
     assert.equal(result.ok, true)
     if (result.ok && result.kind !== 'none') {
       assert.equal(result.kind, 'setup')
       assert.equal(result.state.theme, 'xanga')
+    }
+  })
+
+  it('accepts Xanga theme with a panel as setup', () => {
+    const result = validateShareSearch('?t=xanga&x=left')
+    assert.equal(result.ok, true)
+    if (result.ok && result.kind !== 'none') {
+      assert.equal(result.kind, 'setup')
+      assert.equal(result.state.theme, 'xanga')
+      assert.equal(result.state.xangaPanel, 'left')
     }
   })
 
@@ -130,8 +144,8 @@ describe('validateShareSearch conflict rule', () => {
 })
 
 describe('setup/settings serialize stubs', () => {
-  it('setup adds theme and keeps live nav + hash', () => {
-    const url = buildShareUrl('setup', {
+  it('setup adds theme and keeps live nav + hash (omits default x=right)', () => {
+    const withLeft = buildShareUrl('setup', {
       origin: 'https://thomaslbohn.com',
       pathname: '/projects/',
       search: '?q=ai&utm=1',
@@ -140,9 +154,26 @@ describe('setup/settings serialize stubs', () => {
       xangaPanel: 'left',
     })
     assert.equal(
-      url,
+      withLeft,
       'https://thomaslbohn.com/projects/?q=ai&utm=1&t=dark&x=left#timeline',
     )
+    const withDefaultPanel = buildShareUrl('setup', {
+      origin: 'https://thomaslbohn.com',
+      pathname: '/',
+      theme: 'xanga',
+      xangaPanel: 'right',
+    })
+    assert.equal(withDefaultPanel, 'https://thomaslbohn.com/?t=xanga')
+  })
+
+  it('setup drops a leftover live x= when the snapshot has no panel', () => {
+    const url = buildShareUrl('setup', {
+      origin: 'https://thomaslbohn.com',
+      pathname: '/',
+      search: '?x=left&q=ai',
+      theme: 'light',
+    })
+    assert.equal(url, 'https://thomaslbohn.com/?q=ai&t=light')
   })
 
   it('settings adds party keys and omits default preset / none hat', () => {
@@ -165,10 +196,11 @@ describe('setup/settings serialize stubs', () => {
 })
 
 describe('shareMessages config', () => {
-  it('exposes editable banner copy and only enables page scope for header today', () => {
+  it('exposes editable banner copy and enables page + setup for header', () => {
     assert.equal(typeof shareMessages.conflictTitle, 'string')
     assert.equal(bannerCopy('conflict').tone, 'conflict')
-    assert.deepEqual(enabledShareScopes('header'), ['page'])
+    assert.equal(shareMessages.dismissMs, 10000)
+    assert.deepEqual(enabledShareScopes('header'), ['page', 'setup'])
     assert.deepEqual(enabledShareScopes('stand'), ['settings'])
   })
 })

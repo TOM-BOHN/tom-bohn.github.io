@@ -1,6 +1,8 @@
 'use client'
 
 import { useCallback, useMemo } from 'react'
+import { useTheme } from '@/components/ThemeProvider'
+import { useXangaLayoutOptional } from '@/components/xanga/XangaLayoutContext'
 import {
   shareMessages,
   shareScopeOptions,
@@ -42,6 +44,19 @@ function readLocationSnapshot(extra: ShareSnapshotInput = EMPTY_SNAPSHOT): Share
   }
 }
 
+/** Live theme + Xanga panel for setup/settings Share URLs. */
+export function useShareSnapshot(): ShareSnapshotInput {
+  const { theme } = useTheme()
+  const xanga = useXangaLayoutOptional()
+  return useMemo(
+    () => ({
+      theme,
+      ...(xanga ? { xangaPanel: xanga.sidebarSide } : {}),
+    }),
+    [theme, xanga],
+  )
+}
+
 async function shareOrCopy({
   title,
   url,
@@ -74,11 +89,16 @@ export function useShareLinks(
   snapshotExtra: ShareSnapshotInput = EMPTY_SNAPSHOT,
 ) {
   const { status, copy } = useCopyToClipboard(2000)
+  const liveSnapshot = useShareSnapshot()
   const scopes = useMemo(() => enabledShareScopes(variant), [variant])
+  const mergedExtra = useMemo(
+    () => ({ ...liveSnapshot, ...snapshotExtra }),
+    [liveSnapshot, snapshotExtra],
+  )
 
   const urlFor = useCallback(
-    (scope: ShareScope) => buildShareUrl(scope, readLocationSnapshot(snapshotExtra)),
-    [snapshotExtra],
+    (scope: ShareScope) => buildShareUrl(scope, readLocationSnapshot(mergedExtra)),
+    [mergedExtra],
   )
 
   const copyScope = useCallback(
