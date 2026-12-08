@@ -6,6 +6,7 @@ import { INK, INK_IDS, INK_STICKER, InkFlat, InkLine, InkShape, PALETTE, ellipse
 import { ExitPresence } from '@/lib/usePresence'
 import { SpaceAlien } from './Aliens'
 import { ChristmasTrees } from './ChristmasTrees'
+import { Elves } from './Elves'
 import { Santa } from './Santa'
 import type { PartyLightId } from '@/lib/discoSeasonModel'
 import { flockStyle, type FlyerProps } from './party'
@@ -334,6 +335,7 @@ const EFFECTS: Record<PartyLightId, ComponentType | null> = {
   santa: Santa,
   trees: ChristmasTrees,
   friends: null,
+  elves: Elves,
 }
 
 /** Sky lights that have art (stand-only lights like Holiday friends stay out). */
@@ -344,8 +346,8 @@ const SKY_LIGHT_IDS = (Object.keys(EFFECTS) as PartyLightId[]).filter((id) => EF
  * page content, no pointer events, hidden from assistive tech. Each light
  * fades or retracts in and out (ExitPresence); still under reduced motion.
  * Look: app/party-lights.css (and app/trees.css, app/snow.css, app/santa.css,
- * app/winter.css for season-specific enter/exit). No header frost / snow
- * ledge — Snow is falling flakes + ground drift only.
+ * app/elves.css, app/winter.css for season-specific enter/exit). No header
+ * frost / snow ledge — Snow is falling flakes + ground drift only.
  */
 export function PartyLights({ on }: { on: readonly PartyLightId[] }) {
   return (
