@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-08T21:20:40+00:00",
+  "generatedAt": "2026-12-08T23:10:42+00:00",
   "totals": {
-    "prs": 194,
+    "prs": 196,
     "releases": 18,
     "firstMerge": "2026-01-12",
     "lastMerge": "2026-12-08"
@@ -197,7 +197,7 @@
     },
     {
       "week": "2026-12-07",
-      "prs": 26
+      "prs": 28
     }
   ],
   "eras": [
@@ -235,9 +235,9 @@
       "from": "2026-12-08",
       "to": "2026-12-08",
       "tier": "improvement",
-      "investment": 0.768,
+      "investment": 0.781,
       "impact": 0.373,
-      "commit": "ddd2de404666bf7074d90fb59eb5ea56f71b955b",
+      "commit": "85c3ef1a6ed2a12e70661868f292cf4a066f4fe7",
       "visual": {
         "change": 0.001,
         "pages": [
@@ -275,7 +275,7 @@
           "kind": "mode",
           "change": 0.115,
           "before": "/images/releases/7a6fa21/winter-bio-hats.webp",
-          "after": "/images/releases/ddd2de4/winter-bio-hats.webp"
+          "after": "/images/releases/85c3ef1/winter-bio-hats.webp"
         }
       ],
       "growth": {
@@ -435,19 +435,32 @@
         {
           "id": "banner-frost-301",
           "title": "Raise Share banner; trim Winter frost cushion",
-          "tier": "improvement",
+          "tier": "polish",
           "kind": "fix",
           "areas": [
-            "design"
+            "design",
+            "docs"
           ],
-          "investment": 0.337,
-          "impact": 0.201,
+          "investment": 0.416,
+          "impact": 0.186,
           "prs": [
             {
               "number": 301,
               "title": "Raise Share banner; trim Winter frost cushion",
               "mergedAt": "2026-12-08T21:20:40+00:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/301"
+            },
+            {
+              "number": 303,
+              "title": "Release notes refresh",
+              "mergedAt": "2026-12-08T21:32:47+00:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/303"
+            },
+            {
+              "number": 304,
+              "title": "Trim Winter JumpBar frost clearance to 32px",
+              "mergedAt": "2026-12-08T23:10:42+00:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/304"
             }
           ]
         }
