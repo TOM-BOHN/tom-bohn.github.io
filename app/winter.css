@@ -55,12 +55,13 @@
    role typewriter clears the bulbs without a full lights-height gap. Soft
    glow may still kiss; keep clearance smaller than --holiday-lights-below. */
 html:has(.holiday-lights:not([data-leaving])) {
-  /* Pin On this page just under the bulb hang (--holiday-lights-below:
-     48 − 6). Plain px so JumpBar's stuck check can parse it (calc()/var()
-     breaks parseFloat). The bar lives inside .page-shell (z 10), so lights
-     paint over it if they overlap — clearance must match the hang. Frost
-     bridge fills this gap. Separate from .page-shell's typewriter step. */
-  --holiday-lights-clearance: 42px;
+  /* Pin On this page under the bulb hang. Plain px (not rem/clamp/%) so the
+     frost cushion is the same at every viewport and JumpBar's stuck check
+     can parseFloat it (calc()/var() would not). 37 = wide-screen hang
+     (48 − 6) trimmed 5px so the fill sits a little tighter under the wire.
+     The bar lives inside .page-shell (z 10); frost bridge fills this gap.
+     Separate from .page-shell's typewriter step. */
+  --holiday-lights-clearance: 37px;
 }
 
 html:has(.holiday-lights:not([data-leaving])):not(:has(.jump-bar)) {

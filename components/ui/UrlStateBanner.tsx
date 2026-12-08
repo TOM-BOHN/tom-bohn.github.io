@@ -18,16 +18,13 @@ const TONE_CLASS: Record<BannerTone, string> = {
   info: 'border-border bg-bg-primary/95 text-text-primary',
 }
 
-/** Sticky under the header, holiday lights, and any stuck JumpBar. */
-const BANNER_STICKY_TOP =
-  'top-[calc(var(--site-header-h,69px)+var(--holiday-lights-clearance,0px)+var(--jump-bar-h,0px))]'
-
 /**
  * Dismissible status banner for Share URL apply outcomes. Copy and timing
- * come from `lib/shareMessages.ts` (`dismissMs`, 10s). Auto-dismiss pauses
- * while hovered or focused; reduced motion skips the opacity transition but
- * keeps the same dismiss budget. Manual dismiss and Escape still work
- * (Escape leaves an open header tray alone).
+ * come from `lib/shareMessages.ts` (`dismissMs`, 10s; `bannerGapBelowHeaderPx`
+ * for the gap under the live header). Auto-dismiss pauses while hovered or
+ * focused; reduced motion skips the opacity transition but keeps the same
+ * dismiss budget. Manual dismiss and Escape still work (Escape leaves an
+ * open header tray alone).
  */
 export function UrlStateBanner() {
   const event = useSyncExternalStore(subscribeUrlStateBanner, getUrlStateBanner, () => null)
@@ -65,19 +62,23 @@ export function UrlStateBanner() {
 
   const copy = bannerCopy(event.kind)
   const motionClass = reducedMotion ? '' : 'transition-opacity duration-200'
+  // Live header height (--site-header-h) + one editable gap from shareMessages.
+  const bannerTop = `calc(var(--site-header-h, 69px) + ${shareMessages.bannerGapBelowHeaderPx}px)`
 
   const hold = () => timerRef.current?.pause()
   const release = () => timerRef.current?.resume()
 
   return (
     <div
-      className={`pointer-events-none fixed inset-x-0 z-40 flex justify-center px-3 ${BANNER_STICKY_TOP}`}
+      className="pointer-events-none fixed inset-x-0 z-40 flex justify-center px-3"
+      style={{ top: bannerTop }}
       data-url-state-banner={event.kind}
       data-placement={shareMessages.placement}
+      data-banner-gap-px={shareMessages.bannerGapBelowHeaderPx}
     >
       <div
         role="status"
-        className={`pointer-events-auto mt-2 flex max-w-xl items-start gap-3 rounded-lg border px-3 py-2.5 shadow-md backdrop-blur-xs ${motionClass} ${TONE_CLASS[copy.tone]}`}
+        className={`pointer-events-auto flex max-w-xl items-start gap-3 rounded-lg border px-3 py-2.5 shadow-md backdrop-blur-xs ${motionClass} ${TONE_CLASS[copy.tone]}`}
         onMouseEnter={hold}
         onMouseLeave={release}
         onFocusCapture={hold}

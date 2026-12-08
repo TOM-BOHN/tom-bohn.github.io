@@ -4,12 +4,13 @@
  * before that runs) and of a sticky `JumpBar` under it (which publishes
  * --jump-bar-h the same way; 2.75rem is its one-row height). Anchors land
  * 1.75rem below the bar. Winter Disco's holiday lights hang below the header
- * and set `--holiday-lights-clearance` to the lights hang (app/winter.css) so
- * the jump bar pins just under the bulb glass; a frosted bridge (header
- * chrome) fills that gap only while the bar is stuck, matching the jump bar's
- * published left/width (not the viewport). Tailwind only sees whole class
- * names, so each is written out in full here, the one place these numbers
- * live. Not a client module, so server pages can import it.
+ * and set `--holiday-lights-clearance` in plain px (app/winter.css; hang
+ * trimmed 5px) so the jump bar pins under the bulb glass with a consistent
+ * frost cushion at every viewport; a frosted bridge (header chrome) fills
+ * that gap only while the bar is stuck, matching the jump bar's published
+ * left/width (not the viewport). Tailwind only sees whole class names, so
+ * each is written out in full here, the one place these numbers live. Not a
+ * client module, so server pages can import it.
  */
 
 /** Scroll margin for anchors on a page without a jump bar: the header plus 1rem. */
