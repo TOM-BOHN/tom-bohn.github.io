@@ -107,6 +107,11 @@ initiatives:
     title: "Winter hats on the bio picture"
     prs: [287]
     tier: improvement
+  # URL deep links + Share menu (page / setup / settings). Add PRs 2–3 as they merge.
+  - id: url-deep-links
+    title: "URL deep links & Share"
+    prs: [290, 293]
+    tier: major
 
 releases:
   # The January sandbox merges were one launch, not several releases.
