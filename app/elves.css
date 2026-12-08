@@ -1,0 +1,245 @@
+/*
+  Winter's Elves party light (components/starfield/Elves.tsx; spec:
+  docs/specs/star-controls.md, section 6e): parachuting elves that land on
+  the snow/floor, look around, and walk off. Stack vs snow / trees / presents
+  is on .party-light-elves (app/snow.css).
+*/
+
+.party-elf {
+  position: absolute;
+  left: var(--elf-x);
+  bottom: var(--land-y);
+  width: var(--elf-size);
+  translate: -50% 0;
+  transform-origin: 50% 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  will-change: transform;
+}
+
+/* Wide canopy above the figure; flutters while descending. */
+.party-elf-chute {
+  width: 300%;
+  margin-bottom: -14%;
+  transform-origin: 50% 100%;
+  pointer-events: none;
+}
+
+.party-elf-chute-art,
+.party-elf-figure {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.party-elf-chute-canopy {
+  transform-origin: 60px 42px;
+  will-change: transform;
+}
+
+.party-elf-figure {
+  filter: drop-shadow(0 4px 10px hsl(0 0% 0% / 0.35));
+}
+
+/* Face the walk direction (art faces right by default). */
+.party-elf[data-exit='left'] .party-elf-figure {
+  scale: -1 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Near-linear float: keyframes hold most of the travel for the lower 2/3. */
+  .party-elf[data-phase='drop'] {
+    animation: elf-drop var(--drop-s) linear both;
+  }
+
+  .party-elf[data-phase='land'] {
+    animation: elf-land 0.45s ease-out both;
+  }
+
+  .party-elf[data-phase='look'] {
+    animation: elf-look var(--look-s) ease-in-out both;
+  }
+
+  .party-elf[data-phase='walk'] {
+    animation: elf-walk var(--walk-s) linear both;
+  }
+
+  .party-elf[data-phase='drop'] .party-elf-chute {
+    animation: elf-chute-sway 1.6s ease-in-out infinite alternate;
+  }
+
+  .party-elf[data-phase='drop'] .party-elf-chute-canopy {
+    animation: elf-chute-flutter 0.85s ease-in-out infinite alternate;
+  }
+
+  .party-elf[data-phase='land'] .party-elf-chute {
+    animation: elf-chute-away 0.55s ease-in forwards;
+  }
+
+  .party-elf[data-phase='look'] .party-elf-chute,
+  .party-elf[data-phase='walk'] .party-elf-chute,
+  .party-elf[data-phase='parked'] .party-elf-chute {
+    display: none;
+  }
+
+  .party-elf[data-phase='walk'] .party-elf-leg-left {
+    animation: elf-stride-left 0.32s ease-in-out infinite alternate;
+    transform-origin: 26px 64px;
+  }
+
+  .party-elf[data-phase='walk'] .party-elf-leg-right {
+    animation: elf-stride-right 0.32s ease-in-out infinite alternate;
+    transform-origin: 34px 64px;
+  }
+
+  .party-elf[data-phase='walk'] .party-elf-figure {
+    animation: elf-walk-bob 0.32s ease-in-out infinite alternate;
+  }
+
+  .party-light-elves[data-leaving] .party-elf {
+    animation: elf-leave var(--party-light-leave-s) ease-in forwards;
+  }
+}
+
+/*
+  Vertical route (shares of screen height above the landing line):
+  0% → 100dvh, 20% → 80dvh, 45% → 55dvh, 70% → 30dvh, 90% → 10dvh, 100% → 0.
+  So the lower ~2/3 of the sky gets ~80% of the drop time (was rushed before).
+  Horizontal: a gentle S-drift via --sway, then settle on the landing x.
+*/
+@keyframes elf-drop {
+  from {
+    translate: calc(-50% + var(--sway)) calc(var(--land-y) - 100dvh);
+  }
+  20% {
+    translate: calc(-50% + calc(var(--sway) * 0.7)) calc(var(--land-y) - 80dvh);
+  }
+  45% {
+    translate: calc(-50% + calc(var(--sway) * -0.35)) calc(var(--land-y) - 55dvh);
+  }
+  70% {
+    translate: calc(-50% + calc(var(--sway) * 0.45)) calc(var(--land-y) - 30dvh);
+  }
+  90% {
+    translate: calc(-50% + calc(var(--sway) * -0.15)) calc(var(--land-y) - 10dvh);
+  }
+  to {
+    translate: -50% 0;
+  }
+}
+
+@keyframes elf-land {
+  0% {
+    scale: 1 1;
+  }
+  35% {
+    scale: 1.1 0.78;
+  }
+  70% {
+    scale: 0.96 1.06;
+  }
+  100% {
+    scale: 1 1;
+  }
+}
+
+@keyframes elf-look {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  30% {
+    rotate: -9deg;
+  }
+  70% {
+    rotate: 9deg;
+  }
+}
+
+@keyframes elf-walk {
+  from {
+    translate: -50% 0;
+  }
+  to {
+    translate: calc(-50% + var(--walk-to)) 0;
+  }
+}
+
+@keyframes elf-chute-sway {
+  from {
+    rotate: -7deg;
+    translate: -2% 0;
+  }
+  to {
+    rotate: 7deg;
+    translate: 2% 0;
+  }
+}
+
+@keyframes elf-chute-flutter {
+  from {
+    transform: scaleX(0.94) scaleY(1.06) rotate(-3deg) skewX(-2deg);
+  }
+  to {
+    transform: scaleX(1.07) scaleY(0.93) rotate(3deg) skewX(2.5deg);
+  }
+}
+
+@keyframes elf-chute-away {
+  to {
+    translate: 0 -45%;
+    opacity: 0;
+    scale: 1.2;
+  }
+}
+
+@keyframes elf-stride-left {
+  from {
+    transform: rotate(14deg);
+  }
+  to {
+    transform: rotate(-16deg);
+  }
+}
+
+@keyframes elf-stride-right {
+  from {
+    transform: rotate(-16deg);
+  }
+  to {
+    transform: rotate(14deg);
+  }
+}
+
+@keyframes elf-walk-bob {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 -3%;
+  }
+}
+
+@keyframes elf-leave {
+  to {
+    translate: -50% 30%;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .party-elf,
+  .party-elf-chute,
+  .party-elf-chute-canopy,
+  .party-elf-leg-left,
+  .party-elf-leg-right,
+  .party-elf-figure,
+  .party-light-elves[data-leaving] .party-elf {
+    animation: none;
+  }
+
+  .party-elf-chute {
+    display: none;
+  }
+}
