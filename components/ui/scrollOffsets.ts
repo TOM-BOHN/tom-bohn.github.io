@@ -6,7 +6,8 @@
  * 1.75rem below the bar. Winter Disco's holiday lights hang below the header
  * and set `--holiday-lights-clearance` to the lights hang (app/winter.css) so
  * the jump bar pins just under the bulb glass; a frosted bridge (header
- * chrome) fills that gap only while the bar is stuck. Tailwind only sees whole class
+ * chrome) fills that gap only while the bar is stuck, matching the jump bar's
+ * published left/width (not the viewport). Tailwind only sees whole class
  * names, so each is written out in full here, the one place these numbers
  * live. Not a client module, so server pages can import it.
  */

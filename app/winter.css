@@ -77,13 +77,14 @@ html:has(.holiday-lights:not([data-leaving])) .page-shell {
 /* Clearance bridge while lights hang + a jump bar exists; collapsed until
    stuck. Same frost as the site header / jump bar (bg-primary/90 + blur)
    so scrolled copy behind the wire isn't legible — a wash to transparent
-   left the gap too clear. */
+   left the gap too clear. Width tracks the JumpBar (publishes
+   --jump-bar-left / --jump-bar-width), not the viewport. */
 html:has(.holiday-lights:not([data-leaving])):has(.jump-bar) body::before {
   content: '';
   position: fixed;
   top: calc(var(--site-header-h, 69px) - 1px);
-  left: 0;
-  right: 0;
+  left: var(--jump-bar-left, 0px);
+  width: var(--jump-bar-width, 0px);
   height: 0;
   /* Slightly denser than header/90 so large headings don't ghost under the
      short wire band; blur matches backdrop-blur-xs. */
