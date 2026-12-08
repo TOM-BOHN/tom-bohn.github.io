@@ -102,6 +102,11 @@ initiatives:
     title: "Disco seasons: a Winter holiday party"
     prs: [254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264]
     tier: major
+  # Ink hats on the bio picture during Winter Disco: its own release.
+  - id: winter-bio-hats
+    title: "Winter hats on the bio picture"
+    prs: [287]
+    tier: improvement
 
 releases:
   # The January sandbox merges were one launch, not several releases.
@@ -151,6 +156,10 @@ releases:
   - split_before_pr: 254
     title: Disco seasons
     tier: major
+  # Winter bio hats: ink Santa / elf / knit picker on the headshot.
+  - split_before_pr: 287
+    title: Winter bio hats
+    tier: improvement
 
 # Extra screenshots for `npm run releases:shots`: views a page only shows
 # after a toggle. Each is captured for the release holding the PR and the
@@ -183,3 +192,10 @@ shots:
     storage:
       starfield: { brightness: 2, speed: 4, count: 2, size: 4, color: 1 }
       disco-season: winter
+  - pr: 287
+    label: Winter bio hats
+    path: /about/
+    storage:
+      starfield: { brightness: 2, speed: 4, count: 2, size: 4, color: 1 }
+      disco-season: winter
+      winter-bio-hat: santa
