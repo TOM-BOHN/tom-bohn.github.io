@@ -29,7 +29,11 @@ const thumbFile = (sha, shotId) => fromRoot('public', thumbUrl(sha, shotId).slic
 /** The GitHub repository's web URL, from the `origin` remote (https or ssh form). */
 function repoUrl() {
   const remote = git('remote', 'get-url', 'origin').trim()
-  return remote.replace(/^git@github\.com:/, 'https://github.com/').replace(/\.git$/, '')
+  // Cloud Agents often put an installation token in the remote URL; never write that into data/.
+  return remote
+    .replace(/^git@github\.com:/, 'https://github.com/')
+    .replace(/^https?:\/\/[^@/\s]+@/, 'https://')
+    .replace(/\.git$/, '')
 }
 
 module.exports = {

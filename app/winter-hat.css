@@ -1,0 +1,186 @@
+/*
+ * Winter hat + shirt on the bio picture (Winter Disco only). The picker sits
+ * beside the framed photo; the chosen hat overlays the head (may spill past
+ * the frame) and a matching shirt covers the real shirt (clipped to the
+ * frame). Spec: docs/specs/star-controls.md, section 6e.
+ */
+
+.winter-hat-stage {
+  /* SVG brim sits on the bottom edge of the viewBox — hang so it lands on --hat-brim. */
+  --hat-hang: -100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  /* Floppy tips spill above the photo; don't clip the stage. */
+  overflow: visible;
+  /* Room above the photo so tips aren't squeezed into the picker on phones. */
+  padding-top: 0.25rem;
+}
+
+@media (max-width: 639px) {
+  .winter-hat-stage {
+    /* Extra air above the photo for floppy tips under the tile row. */
+    gap: 1rem;
+  }
+}
+
+/* Desktop: vertical tile column to the left of the photo. */
+@media (min-width: 640px) {
+  .winter-hat-stage {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 0.625rem;
+  }
+}
+
+.winter-hat-picker {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.375rem;
+  /* Above overflowing hat tips (photo branch paints later in the stage). */
+  position: relative;
+  z-index: 3;
+}
+
+.winter-hat-stage > :not(.winter-hat-picker) {
+  position: relative;
+  z-index: 1;
+}
+
+@media (min-width: 640px) {
+  .winter-hat-picker {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    padding-top: 0.5rem;
+  }
+}
+
+.winter-hat-tile {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  width: 3.5rem;
+  min-height: 3.5rem;
+  padding: 0.3rem 0.2rem 0.35rem;
+  border: 1.5px solid color-mix(in oklab, var(--border) 80%, transparent);
+  border-radius: 0.55rem;
+  background: color-mix(in oklab, var(--bg-secondary) 85%, transparent);
+  color: var(--text-secondary);
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.winter-hat-tile:hover {
+  color: var(--text-primary);
+  border-color: color-mix(in oklab, var(--accent-orange) 55%, var(--border));
+  background: var(--bg-secondary);
+}
+
+.winter-hat-tile-on {
+  color: var(--text-primary);
+  border-color: var(--accent-orange);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--accent-orange) 55%, transparent);
+  background: color-mix(in oklab, var(--accent-orange) 14%, var(--bg-secondary));
+}
+
+.winter-hat-tile-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+}
+
+.winter-hat-icon {
+  display: block;
+  width: 2.25rem;
+  height: 1.8rem;
+}
+
+/*
+ * Shirt overlay: full-card so viewBox % matches the photo. Shared silhouette
+ * (shoulder + V) filled per hat; card overflow:hidden clips sides/bottom.
+ */
+.winter-shirt-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.winter-shirt-overlay-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Hat overlay: brim Y from WINTER_HAT_PLACEMENT; art hangs above it. */
+.winter-hat-overlay {
+  position: absolute;
+  top: var(--hat-brim);
+  left: var(--hat-left);
+  width: var(--hat-width);
+  z-index: 2;
+  pointer-events: none;
+  overflow: visible;
+  transform: translateY(var(--hat-hang));
+  transform-origin: center bottom;
+}
+
+.winter-hat-overlay-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  /* No CSS filter here: filter flattens overflow and clips floppy tips / bells. */
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .winter-hat-overlay {
+    animation: winter-hat-settle 0.45s ease-out;
+  }
+
+  .winter-shirt-overlay {
+    animation: winter-shirt-settle 0.4s ease-out;
+  }
+}
+
+/* Opacity only — vertical placement is nudgeYPx on the overlay. */
+@keyframes winter-shirt-settle {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes winter-hat-settle {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--hat-hang) - 10%)) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(var(--hat-hang)) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .winter-hat-tile {
+    transition: none;
+  }
+
+  .winter-hat-overlay,
+  .winter-shirt-overlay {
+    animation: none;
+  }
+}

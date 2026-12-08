@@ -804,6 +804,24 @@ snow, Santa's sleigh dropping presents, Christmas trees flanking the text).
   off its side's edge. Landing x prefers clear ground beside the DJ stand.
   Layer sits above presents (`snow < trees < santa < elves`). Shown at every
   width. Under reduced motion, one parked elf per side, no chute.
+- **Winter: bio hats** (`ProfilePhoto.tsx`, art in
+  `components/illustration/WinterHats.tsx` + `WinterShirts.tsx`, look in
+  `app/winter-hat.css`): while Winter Disco is on, a vertical picker of four
+  ink tiles (None, Santa, Elf, Winter) sits beside the Home and About bio
+  picture. Choosing a tile lays that hat on the photo and a matching shirt
+  over the real shirt (Santa suit / elf tunic / ugly Christmas sweater). Hat
+  fit is per hat in `WINTER_HAT_PLACEMENT`: the brim sits about ⅔ of the way
+  down from the hairline toward the eyebrows; Santa/Elf size the colored
+  cone to the head (fur brim overhangs in the drawing); Winter sizes the
+  knit brim to the head. Floppy tips spill past the photo frame (glow filter
+  stays on the image card so it doesn't clip them).   Matching shirts fill a shared silhouette (`WINTER_SHIRT_OUTLINE`: shoulder
+  line + open-collar V from the photo; `nudgeYPx` / `vDepthPx`). Santa suit
+  (red + fur), elf tunic (green + gold), and ugly sweater (blue knit matched
+  to the winter hat). Full-card overlay; card clips sides/bottom. None clears
+  both.
+  Choice is saved in localStorage (`winter-bio-hat`), same pattern as
+  `disco-season`. On phones the tiles run in a row above the photo. Under
+  reduced motion hat and shirt appear without settle animations.
 - **Frame rate** (static build, 6x CPU throttle, rAF frames per second,
   baseline taken after a first click on the stand; about ±3 between runs):
 
