@@ -46,11 +46,11 @@ export const WINTER_HAT_PLACEMENT: Record<
 
 /**
  * Shared shirt outline template, traced from `profile.jpg` in the framed
- * photo (units: % of the photo card). Content fills come later — for now we
- * only tune this outline together.
+ * photo (path units: % of the photo card). Content fills come later — for
+ * now we only tune this outline together.
  *
- * - `shoulderNudge`: moves the whole shoulder line up (−) / down (+), % of card height.
- * - `vNudge`: deepens (+) / shallows (−) the V apex only, % of card height.
+ * - `nudgeYPx`: whole outline up (−) / down (+), pixels.
+ * - `vDepthPx`: V apex deeper (+) / shallower (−), pixels.
  */
 export const WINTER_SHIRT_OUTLINE = {
   /** Left shoulder: frame edge → neck join. */
@@ -63,10 +63,10 @@ export const WINTER_SHIRT_OUTLINE = {
     apex: { x: 50, y: 97.5 },
     right: { x: 58.5, y: 90.5 },
   },
-  /** Nudge the shoulder line up (−) / down (+). */
-  shoulderNudge: 0,
-  /** Nudge V depth deeper (+) / shallower (−). */
-  vNudge: 0,
+  /** Whole outline vertical nudge in px (negative = up). */
+  nudgeYPx: -20,
+  /** Extra V depth in px (positive = deeper). */
+  vDepthPx: 10,
 } as const
 
 export type WinterShirtOutline = typeof WINTER_SHIRT_OUTLINE

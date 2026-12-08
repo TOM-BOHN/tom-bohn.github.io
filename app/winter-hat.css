@@ -154,14 +154,13 @@
   }
 }
 
+/* Opacity only — vertical placement is nudgeYPx on the overlay. */
 @keyframes winter-shirt-settle {
   from {
     opacity: 0;
-    transform: translateY(6%);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
   }
 }
 

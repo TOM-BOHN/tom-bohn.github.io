@@ -7,20 +7,22 @@ import { WINTER_SHIRT_OUTLINE, type WornWinterHatId } from '@/lib/winterHatModel
  * locked. Spec: docs/specs/star-controls.md §6e.
  *
  * viewBox 0–100 maps to the photo card (preserveAspectRatio none) so outline
- * % coordinates land on the real shirt. Card clips sides/bottom.
+ * % coordinates land on the real shirt. Card clips sides/bottom. Pixel
+ * nudges: nudgeYPx via CSS translate on the overlay; vDepthPx converted
+ * through the card height into viewBox %.
  */
 
-/** Build the closed shirt outline path from the shared template + nudges. */
+/** Build the closed shirt outline path from the shared template + V depth. */
 export function winterShirtOutlinePath(
   outline: typeof WINTER_SHIRT_OUTLINE = WINTER_SHIRT_OUTLINE,
+  cardHeightPx = 384,
 ): string {
-  const s = outline.shoulderNudge
-  const v = outline.vNudge
+  const vPct = (outline.vDepthPx / cardHeightPx) * 100
   const ls = outline.leftShoulder
   const rs = outline.rightShoulder
   const vn = outline.v
 
-  const y = (base: number, extra = 0) => base + s + extra
+  const y = (base: number, extra = 0) => base + extra
 
   // Closed silhouette: bottom-left → left shoulder → V → right shoulder → bottom-right.
   return [
@@ -29,10 +31,10 @@ export function winterShirtOutlinePath(
     // Left shoulder curve into the neck join.
     `Q 12 ${y((ls.edge.y + ls.neck.y) / 2)} ${ls.neck.x} ${y(ls.neck.y)}`,
     // Down the left side of the V.
-    `L ${vn.left.x} ${y(vn.left.y, v * 0.35)}`,
-    `L ${vn.apex.x} ${y(vn.apex.y, v)}`,
+    `L ${vn.left.x} ${y(vn.left.y, vPct * 0.35)}`,
+    `L ${vn.apex.x} ${y(vn.apex.y, vPct)}`,
     // Up the right side of the V.
-    `L ${vn.right.x} ${y(vn.right.y, v * 0.35)}`,
+    `L ${vn.right.x} ${y(vn.right.y, vPct * 0.35)}`,
     `L ${rs.neck.x} ${y(rs.neck.y)}`,
     // Right shoulder out to the frame.
     `Q 88 ${y((rs.neck.y + rs.edge.y) / 2)} ${rs.edge.x} ${y(rs.edge.y)}`,
@@ -45,8 +47,16 @@ export function winterShirtOutlinePath(
  * Outline-only shirt template (same for every hat until content is drawn).
  * White understroke keeps the ink readable on the blue shirt.
  */
-export function WinterShirtArt({ id: _id, className = '' }: { id: WornWinterHatId; className?: string }) {
-  const d = winterShirtOutlinePath()
+export function WinterShirtArt({
+  id: _id,
+  className = '',
+  cardHeightPx = 384,
+}: {
+  id: WornWinterHatId
+  className?: string
+  cardHeightPx?: number
+}) {
+  const d = winterShirtOutlinePath(WINTER_SHIRT_OUTLINE, cardHeightPx)
   return (
     <svg
       viewBox="0 0 100 100"

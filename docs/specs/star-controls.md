@@ -815,7 +815,7 @@ snow, Santa's sleigh dropping presents, Christmas trees flanking the text).
   cone to the head (fur brim overhangs in the drawing); Winter sizes the
   knit brim to the head. Floppy tips spill past the photo frame (glow filter
   stays on the image card so it doesn't clip them).   Shirt starts as a shared outline template (`WINTER_SHIRT_OUTLINE`: shoulder
-  line + open-collar V traced from the photo; `shoulderNudge` / `vNudge` for
+  line + open-collar V traced from the photo; `nudgeYPx` / `vDepthPx` for
   tuning). Content fills come after the outline is locked. The outline mounts
   full-card inside the overflow-hidden photo card so sides/bottom clip. None
   clears both.
