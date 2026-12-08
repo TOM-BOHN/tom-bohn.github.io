@@ -100,23 +100,23 @@
       "before": "2f38101e70724c49e1474b223c4b70b861f7e437",
       "pages": {
         "/": {
-          "desktop": 0.288,
+          "desktop": 0.287,
           "mobile": 0.289
         },
         "/about/": {
-          "desktop": 0.13,
-          "mobile": 0.238
+          "desktop": 0.131,
+          "mobile": 0.241
         },
         "/blog/": {
           "desktop": 0.142,
-          "mobile": 0.25
+          "mobile": 0.251
         },
         "/projects/": {
-          "desktop": 0.004,
+          "desktop": 0.012,
           "mobile": 0.161
         },
         "/hub/": {
-          "desktop": 0.001,
+          "desktop": 0.01,
           "mobile": 0.114
         }
       },
@@ -126,7 +126,7 @@
           "label": "Home",
           "kind": "page",
           "path": "/",
-          "change": 0.289,
+          "change": 0.288,
           "show": true
         },
         {
@@ -134,7 +134,7 @@
           "label": "About",
           "kind": "page",
           "path": "/about/",
-          "change": 0.184,
+          "change": 0.186,
           "show": true
         },
         {
@@ -142,7 +142,7 @@
           "label": "Blog",
           "kind": "page",
           "path": "/blog/",
-          "change": 0.196,
+          "change": 0.197,
           "show": true
         },
         {
@@ -150,7 +150,7 @@
           "label": "Projects",
           "kind": "page",
           "path": "/projects/",
-          "change": 0.083,
+          "change": 0.087,
           "show": true
         },
         {
@@ -158,7 +158,7 @@
           "label": "Hub",
           "kind": "page",
           "path": "/hub/",
-          "change": 0.058,
+          "change": 0.062,
           "show": true
         },
         {
@@ -166,7 +166,7 @@
           "label": "Blog post",
           "kind": "detail",
           "path": "/blog/the-4-cs-of-data-governance-measurement/",
-          "change": 0.112,
+          "change": 0.126,
           "show": true
         }
       ]
@@ -175,24 +175,24 @@
       "before": "ada9d968d389dbdce3bc03273d4d05057f5888e4",
       "pages": {
         "/": {
-          "desktop": 0.066,
-          "mobile": 0.288
+          "desktop": 0.065,
+          "mobile": 0.278
         },
         "/about/": {
           "desktop": 0.002,
-          "mobile": 0.317
+          "mobile": 0.297
         },
         "/blog/": {
-          "desktop": 0.506,
-          "mobile": 0.159
+          "desktop": 0.503,
+          "mobile": 0.143
         },
         "/projects/": {
-          "desktop": 0.003,
-          "mobile": 0.294
+          "desktop": 0.005,
+          "mobile": 0.287
         },
         "/hub/": {
-          "desktop": 0.001,
-          "mobile": 0.146
+          "desktop": 0.009,
+          "mobile": 0.14
         }
       },
       "shots": [
@@ -201,7 +201,7 @@
           "label": "Home",
           "kind": "page",
           "path": "/",
-          "change": 0.177,
+          "change": 0.172,
           "show": true
         },
         {
@@ -209,7 +209,7 @@
           "label": "About",
           "kind": "page",
           "path": "/about/",
-          "change": 0.16,
+          "change": 0.15,
           "show": true
         },
         {
@@ -217,7 +217,7 @@
           "label": "Blog",
           "kind": "page",
           "path": "/blog/",
-          "change": 0.333,
+          "change": 0.323,
           "show": true
         },
         {
@@ -225,7 +225,7 @@
           "label": "Projects",
           "kind": "page",
           "path": "/projects/",
-          "change": 0.149,
+          "change": 0.146,
           "show": true
         },
         {
@@ -233,7 +233,7 @@
           "label": "Hub",
           "kind": "page",
           "path": "/hub/",
-          "change": 0.074,
+          "change": 0.075,
           "show": true
         },
         {
@@ -241,7 +241,7 @@
           "label": "Blog post",
           "kind": "detail",
           "path": "/blog/the-4-cs-of-data-governance-measurement/",
-          "change": 0.154,
+          "change": 0.167,
           "show": true
         },
         {
@@ -249,7 +249,7 @@
           "label": "Home (Xanga mode)",
           "kind": "mode",
           "path": "/",
-          "change": 0.168,
+          "change": 0.157,
           "show": true
         }
       ]
@@ -345,8 +345,8 @@
           "mobile": 0
         },
         "/projects/": {
-          "desktop": 0.053,
-          "mobile": 0.089
+          "desktop": 0.051,
+          "mobile": 0.084
         },
         "/hub/": {
           "desktop": 0.001,
@@ -383,7 +383,7 @@
           "label": "Projects",
           "kind": "page",
           "path": "/projects/",
-          "change": 0.071,
+          "change": 0.068,
           "show": true
         },
         {
@@ -482,8 +482,8 @@
           "label": "Home (Xanga mode)",
           "kind": "mode",
           "path": "/",
-          "change": 0.048,
-          "show": false
+          "change": 0.059,
+          "show": true
         }
       ]
     },
@@ -491,24 +491,24 @@
       "before": "db961ef2356d7d1ecf8da3c515439bd1b66d0657",
       "pages": {
         "/": {
-          "desktop": 0.285,
-          "mobile": 0.048
+          "desktop": 0.283,
+          "mobile": 0.045
         },
         "/about/": {
-          "desktop": 0.144,
-          "mobile": 0.242
+          "desktop": 0.132,
+          "mobile": 0.225
         },
         "/blog/": {
-          "desktop": 0.1,
-          "mobile": 0.165
+          "desktop": 0.089,
+          "mobile": 0.146
         },
         "/projects/": {
-          "desktop": 0.066,
-          "mobile": 0.125
+          "desktop": 0.063,
+          "mobile": 0.114
         },
         "/hub/": {
-          "desktop": 0.178,
-          "mobile": 0.224
+          "desktop": 0.179,
+          "mobile": 0.218
         }
       },
       "shots": [
@@ -517,7 +517,7 @@
           "label": "Home",
           "kind": "page",
           "path": "/",
-          "change": 0.166,
+          "change": 0.164,
           "show": true
         },
         {
@@ -525,7 +525,7 @@
           "label": "About",
           "kind": "page",
           "path": "/about/",
-          "change": 0.193,
+          "change": 0.179,
           "show": true
         },
         {
@@ -533,7 +533,7 @@
           "label": "Blog",
           "kind": "page",
           "path": "/blog/",
-          "change": 0.133,
+          "change": 0.118,
           "show": true
         },
         {
@@ -541,7 +541,7 @@
           "label": "Projects",
           "kind": "page",
           "path": "/projects/",
-          "change": 0.096,
+          "change": 0.089,
           "show": true
         },
         {
@@ -549,7 +549,7 @@
           "label": "Hub",
           "kind": "page",
           "path": "/hub/",
-          "change": 0.201,
+          "change": 0.199,
           "show": true
         },
         {
@@ -557,7 +557,7 @@
           "label": "Blog post",
           "kind": "detail",
           "path": "/blog/the-4-cs-of-data-governance-measurement/",
-          "change": 0.155,
+          "change": 0.174,
           "show": true
         },
         {
@@ -565,7 +565,7 @@
           "label": "Home (Xanga mode)",
           "kind": "mode",
           "path": "/",
-          "change": 0.334,
+          "change": 0.335,
           "show": true
         }
       ]
@@ -582,12 +582,12 @@
           "mobile": 0
         },
         "/blog/": {
-          "desktop": 0.264,
-          "mobile": 0.351
+          "desktop": 0.256,
+          "mobile": 0.344
         },
         "/projects/": {
-          "desktop": 0.068,
-          "mobile": 0.163
+          "desktop": 0.063,
+          "mobile": 0.155
         },
         "/hub/": {
           "desktop": 0,
@@ -616,7 +616,7 @@
           "label": "Blog",
           "kind": "page",
           "path": "/blog/",
-          "change": 0.308,
+          "change": 0.3,
           "show": true
         },
         {
@@ -624,7 +624,7 @@
           "label": "Projects",
           "kind": "page",
           "path": "/projects/",
-          "change": 0.116,
+          "change": 0.109,
           "show": true
         },
         {
@@ -640,7 +640,7 @@
           "label": "Blog post",
           "kind": "detail",
           "path": "/blog/the-4-cs-of-data-governance-measurement/",
-          "change": 0.534,
+          "change": 0.537,
           "show": true
         },
         {
@@ -666,24 +666,24 @@
       "before": "2142e8a00199a551f8219663a4418128ee7eb085",
       "pages": {
         "/": {
-          "desktop": 0.144,
-          "mobile": 0.229
+          "desktop": 0.137,
+          "mobile": 0.219
         },
         "/about/": {
-          "desktop": 0.15,
-          "mobile": 0.234
+          "desktop": 0.138,
+          "mobile": 0.22
         },
         "/blog/": {
-          "desktop": 0.217,
-          "mobile": 0.476
+          "desktop": 0.21,
+          "mobile": 0.473
         },
         "/projects/": {
-          "desktop": 0.709,
-          "mobile": 0.699
+          "desktop": 0.707,
+          "mobile": 0.692
         },
         "/hub/": {
-          "desktop": 0.308,
-          "mobile": 0.2
+          "desktop": 0.306,
+          "mobile": 0.191
         }
       },
       "shots": [
@@ -692,7 +692,7 @@
           "label": "Home",
           "kind": "page",
           "path": "/",
-          "change": 0.187,
+          "change": 0.178,
           "show": true
         },
         {
@@ -700,7 +700,7 @@
           "label": "About",
           "kind": "page",
           "path": "/about/",
-          "change": 0.192,
+          "change": 0.179,
           "show": true
         },
         {
@@ -708,7 +708,7 @@
           "label": "Blog",
           "kind": "page",
           "path": "/blog/",
-          "change": 0.347,
+          "change": 0.341,
           "show": true
         },
         {
@@ -716,7 +716,7 @@
           "label": "Projects",
           "kind": "page",
           "path": "/projects/",
-          "change": 0.704,
+          "change": 0.7,
           "show": true
         },
         {
@@ -724,7 +724,7 @@
           "label": "Hub",
           "kind": "page",
           "path": "/hub/",
-          "change": 0.254,
+          "change": 0.249,
           "show": true
         },
         {
@@ -732,7 +732,7 @@
           "label": "Blog post",
           "kind": "detail",
           "path": "/blog/the-4-cs-of-data-governance-measurement/",
-          "change": 0.253,
+          "change": 0.239,
           "show": true
         },
         {
@@ -740,7 +740,7 @@
           "label": "Project page",
           "kind": "detail",
           "path": "/projects/customer-success-score/",
-          "change": 0.145,
+          "change": 0.126,
           "show": true
         }
       ]
@@ -758,11 +758,11 @@
         },
         "/blog/": {
           "desktop": 0,
-          "mobile": 0.269
+          "mobile": 0.273
         },
         "/projects/": {
-          "desktop": 0.167,
-          "mobile": 0.25
+          "desktop": 0.173,
+          "mobile": 0.238
         },
         "/hub/": {
           "desktop": 0,
@@ -791,7 +791,7 @@
           "label": "Blog",
           "kind": "page",
           "path": "/blog/",
-          "change": 0.135,
+          "change": 0.137,
           "show": true
         },
         {
@@ -799,7 +799,7 @@
           "label": "Projects",
           "kind": "page",
           "path": "/projects/",
-          "change": 0.209,
+          "change": 0.206,
           "show": true
         },
         {
@@ -823,7 +823,7 @@
           "label": "Project page",
           "kind": "detail",
           "path": "/projects/customer-success-score/",
-          "change": 0.074,
+          "change": 0.064,
           "show": true
         },
         {
@@ -831,7 +831,7 @@
           "label": "Projects timeline",
           "kind": "mode",
           "path": "/projects/?view=timeline",
-          "change": 0.223,
+          "change": 0.218,
           "show": true
         }
       ]
@@ -933,23 +933,23 @@
       "pages": {
         "/": {
           "desktop": 0.023,
-          "mobile": 0.029
+          "mobile": 0.027
         },
         "/about/": {
-          "desktop": 0.129,
-          "mobile": 0.246
+          "desktop": 0.118,
+          "mobile": 0.228
         },
         "/blog/": {
-          "desktop": 0.155,
-          "mobile": 0.139
+          "desktop": 0.152,
+          "mobile": 0.143
         },
         "/projects/": {
-          "desktop": 0.162,
-          "mobile": 0.165
+          "desktop": 0.169,
+          "mobile": 0.151
         },
         "/hub/": {
-          "desktop": 0.066,
-          "mobile": 0.133
+          "desktop": 0.063,
+          "mobile": 0.127
         }
       },
       "shots": [
@@ -958,7 +958,7 @@
           "label": "Home",
           "kind": "page",
           "path": "/",
-          "change": 0.026,
+          "change": 0.025,
           "show": false
         },
         {
@@ -966,7 +966,7 @@
           "label": "About",
           "kind": "page",
           "path": "/about/",
-          "change": 0.188,
+          "change": 0.173,
           "show": true
         },
         {
@@ -974,7 +974,7 @@
           "label": "Blog",
           "kind": "page",
           "path": "/blog/",
-          "change": 0.147,
+          "change": 0.148,
           "show": true
         },
         {
@@ -982,7 +982,7 @@
           "label": "Projects",
           "kind": "page",
           "path": "/projects/",
-          "change": 0.164,
+          "change": 0.16,
           "show": true
         },
         {
@@ -990,7 +990,7 @@
           "label": "Hub",
           "kind": "page",
           "path": "/hub/",
-          "change": 0.1,
+          "change": 0.095,
           "show": true
         },
         {
@@ -998,7 +998,7 @@
           "label": "Blog post",
           "kind": "detail",
           "path": "/blog/the-4-cs-of-data-governance-measurement/",
-          "change": 0.163,
+          "change": 0.156,
           "show": true
         },
         {
@@ -1006,7 +1006,7 @@
           "label": "Project page",
           "kind": "detail",
           "path": "/projects/customer-success-score/",
-          "change": 0.042,
+          "change": 0.037,
           "show": false
         },
         {
@@ -1014,7 +1014,7 @@
           "label": "Home (Xanga mode)",
           "kind": "mode",
           "path": "/",
-          "change": 0.11,
+          "change": 0.115,
           "show": true
         }
       ]
@@ -1027,8 +1027,8 @@
           "mobile": 0
         },
         "/about/": {
-          "desktop": 0.104,
-          "mobile": 0.145
+          "desktop": 0.093,
+          "mobile": 0.129
         },
         "/blog/": {
           "desktop": 0,
@@ -1057,7 +1057,7 @@
           "label": "About",
           "kind": "page",
           "path": "/about/",
-          "change": 0.125,
+          "change": 0.111,
           "show": true
         },
         {
@@ -1126,8 +1126,8 @@
           "mobile": 0
         },
         "/about/": {
-          "desktop": 0.104,
-          "mobile": 0.145
+          "desktop": 0.093,
+          "mobile": 0.129
         },
         "/blog/": {
           "desktop": 0,
@@ -1156,7 +1156,7 @@
           "label": "About",
           "kind": "page",
           "path": "/about/",
-          "change": 0.125,
+          "change": 0.111,
           "show": true
         },
         {
@@ -1204,7 +1204,7 @@
           "label": "Disco mode",
           "kind": "mode",
           "path": "/",
-          "change": 0.039,
+          "change": 0.04,
           "show": true
         }
       ]
@@ -1213,8 +1213,8 @@
       "before": "4438c49294bab96a97f81ac722e6a8a1952c35ea",
       "pages": {
         "/": {
-          "desktop": 0.113,
-          "mobile": 0.251
+          "desktop": 0.105,
+          "mobile": 0.24
         },
         "/about/": {
           "desktop": 0,
@@ -1225,8 +1225,8 @@
           "mobile": 0
         },
         "/projects/": {
-          "desktop": 0.118,
-          "mobile": 0.108
+          "desktop": 0.113,
+          "mobile": 0.106
         },
         "/hub/": {
           "desktop": 0,
@@ -1239,7 +1239,7 @@
           "label": "Home",
           "kind": "page",
           "path": "/",
-          "change": 0.182,
+          "change": 0.173,
           "show": true
         },
         {
@@ -1263,7 +1263,7 @@
           "label": "Projects",
           "kind": "page",
           "path": "/projects/",
-          "change": 0.113,
+          "change": 0.11,
           "show": true
         },
         {
@@ -1295,7 +1295,7 @@
           "label": "Home (Xanga mode)",
           "kind": "mode",
           "path": "/",
-          "change": 0.07,
+          "change": 0.071,
           "show": true
         }
       ]
@@ -1394,12 +1394,12 @@
           "label": "Winter Disco",
           "kind": "mode",
           "path": "/",
-          "change": 0.168,
+          "change": 0.163,
           "show": true
         }
       ]
     },
-    "525d0addfa106764104b759777ac044b26c103f5": {
+    "7a6fa21738b43222eb7116c9183597b2def19fb5": {
       "before": "ed183c6be59f34610270a24b35434614696bb1e6",
       "pages": {
         "/": {
@@ -1489,17 +1489,110 @@
           "show": false
         }
       ]
+    },
+    "2a2c9d4f75144fef394d2fa64ee944a87e6b00f1": {
+      "before": "7a6fa21738b43222eb7116c9183597b2def19fb5",
+      "pages": {
+        "/": {
+          "desktop": 0.001,
+          "mobile": 0.002
+        },
+        "/about/": {
+          "desktop": 0.001,
+          "mobile": 0.002
+        },
+        "/blog/": {
+          "desktop": 0,
+          "mobile": 0
+        },
+        "/projects/": {
+          "desktop": 0,
+          "mobile": 0
+        },
+        "/hub/": {
+          "desktop": 0,
+          "mobile": 0
+        }
+      },
+      "shots": [
+        {
+          "id": "home",
+          "label": "Home",
+          "kind": "page",
+          "path": "/",
+          "change": 0.002,
+          "show": false
+        },
+        {
+          "id": "about",
+          "label": "About",
+          "kind": "page",
+          "path": "/about/",
+          "change": 0.002,
+          "show": false
+        },
+        {
+          "id": "blog",
+          "label": "Blog",
+          "kind": "page",
+          "path": "/blog/",
+          "change": 0,
+          "show": false
+        },
+        {
+          "id": "projects",
+          "label": "Projects",
+          "kind": "page",
+          "path": "/projects/",
+          "change": 0,
+          "show": false
+        },
+        {
+          "id": "hub",
+          "label": "Hub",
+          "kind": "page",
+          "path": "/hub/",
+          "change": 0,
+          "show": false
+        },
+        {
+          "id": "blog-post",
+          "label": "Blog post",
+          "kind": "detail",
+          "path": "/blog/the-4-cs-of-data-governance-measurement/",
+          "change": 0,
+          "show": false
+        },
+        {
+          "id": "project-page",
+          "label": "Project page",
+          "kind": "detail",
+          "path": "/projects/customer-success-score/",
+          "change": 0,
+          "show": false
+        },
+        {
+          "id": "winter-bio-hats",
+          "label": "Winter bio hats",
+          "kind": "mode",
+          "path": "/about/",
+          "change": 0.114,
+          "show": true
+        }
+      ]
     }
   },
   "thumbnails": [
     "130aa77",
     "2142e8a",
     "2250038",
+    "2a2c9d4",
     "2f38101",
     "4438c49",
     "52c5977",
     "53f5e26",
     "5706801",
+    "7a6fa21",
     "ada9d96",
     "b3a9a82",
     "b6d4c03",
