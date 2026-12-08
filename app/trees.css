@@ -10,8 +10,9 @@
 /* Christmas trees (ChristmasTrees.tsx) in the bottom corners, either side
    of the text column, behind the page and behind Santa's presents (presents
    stack above via .party-light-santa). Only at 64rem and up (data-wide-only,
-   app/dj-stand.css).    Height-led: 50% of the viewport; as the page shortens the trees shrink
-   with it (200×340 viewBox keeps the ratio). Side room only controls lean. */
+   app/dj-stand.css). Height-led: 50% of the viewport; as the page shortens
+   the trees shrink with it (200×340 viewBox keeps the ratio). Side room
+   only controls lean. */
 .party-trees {
   /* Stack vs snow / presents is on .party-light-trees (app/snow.css). */
   --tree-room: max(2rem, 50vw - var(--content-half));
@@ -44,7 +45,8 @@
 
 .party-tree-right {
   right: var(--tree-out);
-  scale: -1 1;
+  /* Mirror is an SVG transform in ChristmasTrees.tsx — CSS scale here would
+     isolate mix-blend-mode and flatten the right tree's bulb blooms. */
 }
 
 /* Soft blooms screen over foliage + sky, same as the header string. */

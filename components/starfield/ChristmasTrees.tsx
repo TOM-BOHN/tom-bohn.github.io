@@ -69,12 +69,19 @@ const TINSEL_WIDTH = 3.6
 /** Keep gold stroke (+ ink rim) inside the scalloped canopy — light margin so upper swags stay long. */
 const TINSEL_EDGE = TINSEL_WIDTH / 2 + INK.detail + 2
 
-/** Half-width of the foliage silhouette at y (union of the three tiers). */
+/**
+ * Half-width of the foliage silhouette at y (union of the three tiers).
+ * Ranges include the scalloped hems below each triangle tip so mid-gap
+ * tinsel isn't clamped to a bare apex.
+ */
 const canopyHalf = (y: number) => {
   let h = 0
-  if (y >= 34 && y <= 130) h = Math.max(h, 50 * ((y - 34) / 96))
-  if (y >= 86 && y <= 210) h = Math.max(h, 70 * ((y - 86) / 124))
-  if (y >= 150 && y <= 298) h = Math.max(h, 88 * ((y - 150) / 148))
+  // Top 34→130 (half 0→50), scallops to ~140 at full base width
+  if (y >= 34 && y <= 140) h = Math.max(h, y <= 130 ? 50 * ((y - 34) / 96) : 50)
+  // Mid 86→210 (0→70), scallops to ~222
+  if (y >= 86 && y <= 222) h = Math.max(h, y <= 210 ? 70 * ((y - 86) / 124) : 70)
+  // Bottom 150→298 (0→88), scallops to ~312
+  if (y >= 150 && y <= 312) h = Math.max(h, y <= 298 ? 88 * ((y - 150) / 148) : 88)
   return h
 }
 
@@ -174,65 +181,70 @@ function Tree({ side }: { side: 'left' | 'right' }) {
   const glowId = useId()
   // Offset twinkle clocks per side so the pair doesn't sparkle in lockstep.
   const clock = side === 'left' ? 0 : 17
+  // Flip inside SVG — a CSS scale on the <svg> would isolate mix-blend-mode
+  // and kill the right tree's blooms against the sky.
+  const flip = side === 'right' ? 'translate(200 0) scale(-1 1)' : undefined
   return (
     <svg viewBox="0 0 200 340" className={`party-tree party-tree-${side}`} aria-hidden="true">
       <defs>
         <HolidayBulbDefs glowId={glowId} />
       </defs>
-      {/* 1 — base tree (CSS drop-shadow on the outer g so bulb screen-blend can reach the sky) */}
-      <g className="party-tree-foliage">
-        <g filter={INK_STICKER}>
-          <InkShape d="M86 296 H114 V334 H86 Z" paint={PALETTE.wood} light={[-2, -1]} />
-          {TIERS.map((d) => (
-            <InkShape key={d} d={d} paint={PALETTE.green} light={[-4, -3]} />
+      <g transform={flip}>
+        {/* 1 — base tree (CSS drop-shadow on the outer g so bulb screen-blend can reach the sky) */}
+        <g className="party-tree-foliage">
+          <g filter={INK_STICKER}>
+            <InkShape d="M86 296 H114 V334 H86 Z" paint={PALETTE.wood} light={[-2, -1]} />
+            {TIERS.map((d) => (
+              <InkShape key={d} d={d} paint={PALETTE.green} light={[-4, -3]} />
+            ))}
+          </g>
+        </g>
+        {/* 2 — gold tinsel cords between the light strands */}
+        <InkStroke d={TINSEL} color={PALETTE.gold.base} width={TINSEL_WIDTH} />
+        {/* 3 — baubles (may overlap tinsel; no flash) */}
+        {BAUBLES.map(([x, y, ci, r]) => (
+          <TreeBauble key={`o-${x}-${y}`} x={x} y={y} r={r} color={BAUBLE_COLORS[ci].base} />
+        ))}
+        {/* 4 — lights on top (glass small; bloom near header strength) */}
+        <g className="party-tree-lights-glow">
+          {LIGHTS.map((bulb) => (
+            <HolidayBulbGlow
+              key={`g-${bulb.i}`}
+              x={bulb.x}
+              y={bulb.y}
+              tilt={bulbTilt(bulb.i + clock)}
+              paintIndex={bulb.paintIndex}
+              style={twinkleStyle(bulb.i + clock)}
+              glowId={glowId}
+              scale={TREE_BULB_SCALE}
+              glowScale={TREE_GLOW_SCALE}
+            />
           ))}
         </g>
+        <path
+          d={WIRES}
+          fill="none"
+          stroke={INK.color}
+          strokeWidth={INK.outline}
+          strokeLinecap="round"
+          className="party-tree-wires"
+        />
+        <g className="party-tree-lights-ink">
+          {LIGHTS.map((bulb) => (
+            <HolidayBulb
+              key={`b-${bulb.i}`}
+              x={bulb.x}
+              y={bulb.y}
+              paint={HOLIDAY_BULBS[bulb.paintIndex]}
+              tilt={bulbTilt(bulb.i + clock)}
+              scale={TREE_BULB_SCALE}
+            />
+          ))}
+        </g>
+        {/* Star glow sits behind the solid star so the points stay sharp. */}
+        <circle cx={STAR.x} cy={STAR.y} r={STAR.r * 0.7} fill={PALETTE.gold.base} className="party-tree-star-shimmer" />
+        <path d={starPath(STAR)} fill={PALETTE.gold.base} stroke={INK.color} strokeWidth={INK.medium} strokeLinejoin="round" className="party-tree-star" />
       </g>
-      {/* 2 — gold tinsel cords between the light strands */}
-      <InkStroke d={TINSEL} color={PALETTE.gold.base} width={TINSEL_WIDTH} />
-      {/* 3 — baubles (may overlap tinsel; no flash) */}
-      {BAUBLES.map(([x, y, ci, r]) => (
-        <TreeBauble key={`o-${x}-${y}`} x={x} y={y} r={r} color={BAUBLE_COLORS[ci].base} />
-      ))}
-      {/* 4 — lights on top (glass small; bloom near header strength) */}
-      <g className="party-tree-lights-glow">
-        {LIGHTS.map((bulb) => (
-          <HolidayBulbGlow
-            key={`g-${bulb.i}`}
-            x={bulb.x}
-            y={bulb.y}
-            tilt={bulbTilt(bulb.i + clock)}
-            paintIndex={bulb.paintIndex}
-            style={twinkleStyle(bulb.i + clock)}
-            glowId={glowId}
-            scale={TREE_BULB_SCALE}
-            glowScale={TREE_GLOW_SCALE}
-          />
-        ))}
-      </g>
-      <path
-        d={WIRES}
-        fill="none"
-        stroke={INK.color}
-        strokeWidth={INK.outline}
-        strokeLinecap="round"
-        className="party-tree-wires"
-      />
-      <g className="party-tree-lights-ink">
-        {LIGHTS.map((bulb) => (
-          <HolidayBulb
-            key={`b-${bulb.i}`}
-            x={bulb.x}
-            y={bulb.y}
-            paint={HOLIDAY_BULBS[bulb.paintIndex]}
-            tilt={bulbTilt(bulb.i + clock)}
-            scale={TREE_BULB_SCALE}
-          />
-        ))}
-      </g>
-      {/* Star glow sits behind the solid star so the points stay sharp. */}
-      <circle cx={STAR.x} cy={STAR.y} r={STAR.r * 0.7} fill={PALETTE.gold.base} className="party-tree-star-shimmer" />
-      <path d={starPath(STAR)} fill={PALETTE.gold.base} stroke={INK.color} strokeWidth={INK.medium} strokeLinejoin="round" className="party-tree-star" />
     </svg>
   )
 }
