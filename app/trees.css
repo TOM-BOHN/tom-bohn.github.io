@@ -10,18 +10,17 @@
 /* Christmas trees (ChristmasTrees.tsx) in the bottom corners, either side
    of the text column, behind the page and behind Santa's presents (presents
    stack above via .party-light-santa). Only at 64rem and up (data-wide-only,
-   app/dj-stand.css). Bigger viewports get bigger trees (vmin + room beside
-   the column). Five flattened cords carry the bulbs; the star still
-   sparkles; holiday bulbs use the shared opacity twinkle (WCAG 2.3.1). */
+   app/dj-stand.css). Height-led: at most 40% of the viewport; as the page
+   shortens the trees shrink with it (200×340 viewBox keeps the ratio).
+   Side room still caps width so they don't crush the text column. */
 .party-trees {
   /* Stack vs snow / presents is on .party-light-trees (app/snow.css). */
-  /* Room beside the text column (--content-half, app/globals.css). Width
-     grows with the page (vmin) and with leftover side room; when the room
-     is tight the tree leans off-screen (--tree-out). */
   --tree-room: max(2rem, 50vw - var(--content-half));
-  --tree-w: clamp(160px, max(var(--tree-room), 26vmin), 440px);
-  /* Where the room is narrower than the tree, it leans off the screen's
-     edge, so only its outer branches (a fifth of it) cross into the column. */
+  /* Height-led: always 40% of the viewport; width follows the 200×340 art. */
+  --tree-h: 40dvh;
+  --tree-w: calc(var(--tree-h) * 200 / 340);
+  /* Side strip only decides lean — short pages shrink trees via --tree-h,
+     not by clipping width to --tree-room. */
   --tree-out: min(0px, var(--tree-room) - var(--tree-w) * 0.8);
 }
 
@@ -29,6 +28,7 @@
   position: absolute;
   bottom: 0;
   width: var(--tree-w);
+  height: var(--tree-h);
   overflow: visible;
   /* No filter here — a filter on the SVG isolates mix-blend-mode and kills
      the bulb blooms against the disco sky (header lights stay luminous). */
