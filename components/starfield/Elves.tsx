@@ -10,32 +10,33 @@ import { useViewport } from './useViewport'
 
 /* Winter's Elves party light (docs/specs/star-controls.md, section 6e): now
    and then freestanding elves parachute from the top of the sky, land on the
-   snow (or the floor), look around, and walk off a screen edge. Decorative,
-   in the party-lights layer in front of trees and presents. Look: app/elves.css. */
+   snow (or the floor), look around, and walk off a screen edge. At most one
+   elf per side, staggered so they never drop together. Look: app/elves.css. */
 
-/** First wave soon after the light comes on, then every so often (s). */
-const FIRST_WAVE_S: Range = [1, 3]
-const NEXT_WAVE_S: Range = [12, 20]
-/** Elves per wave, and how many may be on screen at once. */
-const WAVE: Range = [1, 2]
-const CAP = 5
+/** First elf soon after the light comes on, then one at a time (s). */
+const FIRST_DROP_S: Range = [1.2, 2.5]
+const NEXT_DROP_S: Range = [5, 9]
+/** At most one elf on the left and one on the right. */
+const SIDES = ['left', 'right'] as const
 /** Drawing width (px): a share of the screen, within bounds. */
 const ELF_SHARE = 0.045
 const ELF_PX: Range = [44, 56]
-/** Phase lengths (s). */
-const DROP_S: Range = [2.2, 3.2]
+/** Slow float down; look / walk after landing. */
+const DROP_S: Range = [7, 10]
 const LOOK_S: Range = [1.1, 1.8]
 const WALK_S: Range = [2.4, 3.6]
-/** Under reduced motion: two elves already on the ground. */
+/** Under reduced motion: one parked elf per side. */
 const PARKED = [0.22, 0.78] as const
 const EDGE_PAD = 36
 const SERVER_WIDTH = 1280
 
+type Side = (typeof SIDES)[number]
 type Exit = 'left' | 'right'
 type Phase = 'drop' | 'land' | 'look' | 'walk'
 
 interface Elf {
   id: number
+  side: Side
   x: number
   landBottom: number
   size: number
@@ -82,39 +83,56 @@ function ElfArt() {
   )
 }
 
-/** A simple round parachute canopy with three cords, sitting above the elf. */
+/**
+ * A wide striped canopy with gore seams and suspension lines. One ink filter
+ * on the still drawing; CSS flutters the canopy wrapper (app/elves.css).
+ */
 function ChuteArt() {
-  const cloth = PALETTE.red
   return (
-    <svg viewBox="0 0 60 36" className="party-elf-chute-art" aria-hidden="true">
-      <g filter={INK_STICKER}>
-        <InkShape d="M6 22 Q30 2 54 22 L48 24 Q30 10 12 24 Z" paint={cloth} light={[-1.5, -1]} />
-        <InkLine d="M18 22 L30 34 M30 8 L30 34 M42 22 L30 34" width={INK.detail} />
-        <InkFlat d={ellipsePath(30, 6, 3, 2.2)} paint={PALETTE.gold} />
+    <svg viewBox="0 0 120 72" className="party-elf-chute-art" aria-hidden="true">
+      <g className="party-elf-chute-canopy">
+        <g filter={INK_STICKER}>
+          {/* Dome: alternating red / white / green gores, with soft outer tips. */}
+          <InkShape d="M6 40 Q4 26 16 20 L18 44 Z" paint={PALETTE.red} light={[-1, -1]} weight={INK.medium} />
+          <InkShape d="M16 20 Q24 8 34 10 L32 44 L18 44 Z" paint={PALETTE.white} light={[-1, -0.8]} />
+          <InkShape d="M34 10 Q46 3 56 8 L54 44 L32 44 Z" paint={PALETTE.green} light={[-1.2, -1]} />
+          <InkShape d="M56 8 Q64 2 72 8 L74 44 L54 44 Z" paint={PALETTE.red} light={[-1.2, -1]} />
+          <InkShape d="M72 8 Q84 3 96 10 L98 44 L74 44 Z" paint={PALETTE.white} light={[-1, -0.8]} />
+          <InkShape d="M96 10 Q106 8 114 40 L98 44 Z" paint={PALETTE.green} light={[-1.2, -1]} />
+          <InkShape d="M8 42 Q22 52 34 45 Q48 54 60 46 Q72 54 86 45 Q100 52 112 42 L112 46 Q98 58 86 50 Q72 58 60 50 Q48 58 34 50 Q20 56 8 46 Z" paint={PALETTE.red} light={[-0.6, -0.4]} weight={INK.medium} />
+          <InkLine d="M34 12 L33 44 M56 9 L55 44 M72 9 L73 44 M96 12 L97 44" width={INK.detail} />
+          <InkFlat d={ellipsePath(64, 7, 4, 2.6)} paint={PALETTE.gold} />
+          <InkLine d="M32 46 L60 68 M54 46 L60 68 M74 46 L60 68 M98 46 L60 68" width={INK.detail} />
+          <InkShape d={ellipsePath(60, 68, 3.2, 2.2)} paint={PALETTE.gold} light={[-0.5, -0.5]} weight={INK.medium} />
+        </g>
       </g>
     </svg>
   )
 }
 
-/** Landing x and exit edge, preferring clear ground beside the DJ stand. */
-function pickLanding(width: number, size: number): Pick<Elf, 'x' | 'exit' | 'walkTo'> {
+/** Landing x on `side`, preferring clear ground beside the DJ stand. */
+function pickLanding(width: number, size: number, side: Side): Pick<Elf, 'x' | 'exit' | 'walkTo' | 'side'> {
   const stand = standSpan()
   const leftEdge = EDGE_PAD + size / 2
   const rightEdge = width - EDGE_PAD - size / 2
-  const zones: Array<readonly [number, number]> = []
+  const mid = width / 2
+  let lo = side === 'left' ? leftEdge : Math.max(mid + size / 2, leftEdge)
+  let hi = side === 'left' ? Math.min(mid - size / 2, rightEdge) : rightEdge
   if (stand) {
-    if (stand.left - leftEdge > size) zones.push([leftEdge, stand.left - size / 2])
-    if (rightEdge - stand.right > size) zones.push([stand.right + size / 2, rightEdge])
+    if (side === 'left') hi = Math.min(hi, stand.left - size / 2)
+    else lo = Math.max(lo, stand.right + size / 2)
   }
-  if (zones.length === 0) zones.push([leftEdge, rightEdge])
-  const [a, b] = pick(zones)
-  const x = between([a, b])
-  const exit: Exit = x < width / 2 ? 'left' : 'right'
+  if (hi - lo < size) {
+    lo = side === 'left' ? leftEdge : Math.max(mid, leftEdge)
+    hi = side === 'left' ? Math.min(mid, rightEdge) : rightEdge
+  }
+  const x = between([lo, Math.max(lo + 1, hi)])
+  const exit: Exit = side
   const walkTo = exit === 'left' ? -(x + size) : width - x + size
-  return { x, exit, walkTo }
+  return { side, x, exit, walkTo }
 }
 
-const spawnElf = (id: number): Elf => {
+const spawnElf = (id: number, side: Side): Elf => {
   const width = window.innerWidth || SERVER_WIDTH
   const size = clampTo(ELF_PX, width * ELF_SHARE)
   return {
@@ -124,9 +142,14 @@ const spawnElf = (id: number): Elf => {
     drop: between(DROP_S),
     look: between(LOOK_S),
     walk: between(WALK_S),
-    sway: pick([-1, 1]) * between([10, 22]),
-    ...pickLanding(width, size),
+    sway: pick([-1, 1]) * between([18, 36]),
+    ...pickLanding(width, size, side),
   }
+}
+
+const freeSides = (elves: readonly Elf[]) => {
+  const taken = new Set(elves.map((elf) => elf.side))
+  return SIDES.filter((side) => !taken.has(side))
 }
 
 const elfStyle = (elf: Elf) =>
@@ -155,7 +178,7 @@ function ElfActor({ elf, onDone }: { elf: Elf; onDone: (id: number) => void }) {
   }
 
   return (
-    <div className="party-elf" data-phase={phase} data-exit={elf.exit} style={elfStyle(elf)} onAnimationEnd={onAnimationEnd}>
+    <div className="party-elf" data-phase={phase} data-exit={elf.exit} data-side={elf.side} style={elfStyle(elf)} onAnimationEnd={onAnimationEnd}>
       <div className="party-elf-chute">
         <ChuteArt />
       </div>
@@ -168,7 +191,7 @@ function ElfActor({ elf, onDone }: { elf: Elf; onDone: (id: number) => void }) {
   )
 }
 
-/** Under reduced motion: two elves already standing in the snow/floor. */
+/** Under reduced motion: one parked elf per side. */
 function ParkedElves() {
   const width = useViewport(() => window.innerWidth, SERVER_WIDTH)
   const size = clampTo(ELF_PX, width * ELF_SHARE)
@@ -180,6 +203,7 @@ function ParkedElves() {
       className="party-elf"
       data-phase="parked"
       data-exit={share < 0.5 ? 'right' : 'left'}
+      data-side={share < 0.5 ? 'left' : 'right'}
       style={
         {
           '--elf-x': `${share * width}px`,
@@ -197,7 +221,7 @@ function ParkedElves() {
   ))
 }
 
-/** Elves parachuting in now and then, landing, looking around, and walking off. */
+/** Elves parachuting in one at a time, at most one per side. */
 export function Elves() {
   const reducedMotion = usePrefersReducedMotion()
   const [elves, setElves] = useState<Elf[]>([])
@@ -208,20 +232,18 @@ export function Elves() {
     if (reducedMotion) return
     let timer = 0
     let cancelled = false
-    const wave = (delay: Range) => {
+    const schedule = (delay: Range) => {
       timer = window.setTimeout(() => {
         if (cancelled) return
         setElves((list) => {
-          const room = CAP - list.length
-          if (room <= 0) return list
-          const n = Math.min(room, Math.round(between(WAVE)))
-          const spawned = Array.from({ length: n }, () => spawnElf(nextId.current++))
-          return [...list, ...spawned]
+          const open = freeSides(list)
+          if (open.length === 0) return list
+          return [...list, spawnElf(nextId.current++, pick(open))]
         })
-        wave(NEXT_WAVE_S)
+        schedule(NEXT_DROP_S)
       }, between(delay) * 1000)
     }
-    wave(FIRST_WAVE_S)
+    schedule(FIRST_DROP_S)
     return () => {
       cancelled = true
       window.clearTimeout(timer)

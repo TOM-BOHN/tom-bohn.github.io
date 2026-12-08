@@ -18,9 +18,10 @@
   will-change: transform;
 }
 
+/* Wide canopy above the figure; flutters while descending. */
 .party-elf-chute {
-  width: 115%;
-  margin-bottom: -6%;
+  width: 220%;
+  margin-bottom: -10%;
   transform-origin: 50% 100%;
   pointer-events: none;
 }
@@ -30,6 +31,11 @@
   display: block;
   width: 100%;
   overflow: visible;
+}
+
+.party-elf-chute-canopy {
+  transform-origin: 60px 42px;
+  will-change: transform;
 }
 
 .party-elf-figure {
@@ -42,8 +48,9 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* Ease-out float: quick leave the top, long soft settle. */
   .party-elf[data-phase='drop'] {
-    animation: elf-drop var(--drop-s) cubic-bezier(0.4, 0.05, 0.55, 0.95) both;
+    animation: elf-drop var(--drop-s) cubic-bezier(0.22, 0.2, 0.2, 1) both;
   }
 
   .party-elf[data-phase='land'] {
@@ -59,11 +66,15 @@
   }
 
   .party-elf[data-phase='drop'] .party-elf-chute {
-    animation: elf-chute-sway calc(var(--drop-s) * 0.45) ease-in-out infinite alternate;
+    animation: elf-chute-sway 1.6s ease-in-out infinite alternate;
+  }
+
+  .party-elf[data-phase='drop'] .party-elf-chute-canopy {
+    animation: elf-chute-flutter 0.85s ease-in-out infinite alternate;
   }
 
   .party-elf[data-phase='land'] .party-elf-chute {
-    animation: elf-chute-away 0.5s ease-in forwards;
+    animation: elf-chute-away 0.55s ease-in forwards;
   }
 
   .party-elf[data-phase='look'] .party-elf-chute,
@@ -95,8 +106,11 @@
   from {
     translate: calc(-50% + var(--sway)) calc(var(--land-y) - 100dvh);
   }
-  55% {
-    translate: calc(-50% + calc(var(--sway) * -0.35)) calc(var(--elf-size) * -0.12);
+  35% {
+    translate: calc(-50% + calc(var(--sway) * 0.55)) calc(var(--land-y) - 58dvh);
+  }
+  70% {
+    translate: calc(-50% + calc(var(--sway) * -0.4)) calc(var(--elf-size) * -0.35);
   }
   to {
     translate: -50% 0;
@@ -142,18 +156,29 @@
 
 @keyframes elf-chute-sway {
   from {
-    rotate: -6deg;
+    rotate: -7deg;
+    translate: -2% 0;
   }
   to {
-    rotate: 6deg;
+    rotate: 7deg;
+    translate: 2% 0;
+  }
+}
+
+@keyframes elf-chute-flutter {
+  from {
+    transform: scaleX(0.94) scaleY(1.06) rotate(-3deg) skewX(-2deg);
+  }
+  to {
+    transform: scaleX(1.07) scaleY(0.93) rotate(3deg) skewX(2.5deg);
   }
 }
 
 @keyframes elf-chute-away {
   to {
-    translate: 0 -40%;
+    translate: 0 -45%;
     opacity: 0;
-    scale: 1.15;
+    scale: 1.2;
   }
 }
 
@@ -194,6 +219,7 @@
 @media (prefers-reduced-motion: reduce) {
   .party-elf,
   .party-elf-chute,
+  .party-elf-chute-canopy,
   .party-elf-leg-left,
   .party-elf-leg-right,
   .party-elf-figure,
