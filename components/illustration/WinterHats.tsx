@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { INK, INK_STICKER, InkFlat, InkLine, InkShape, PALETTE, ellipsePath } from '@/components/illustration/ink'
+import { INK, INK_WOBBLE, InkFlat, InkLine, InkShape, PALETTE, ellipsePath } from '@/components/illustration/ink'
 import type { WinterHatId, WornWinterHatId } from '@/lib/winterHatModel'
 
 /*
@@ -7,9 +7,11 @@ import type { WinterHatId, WornWinterHatId } from '@/lib/winterHatModel'
  * drawn in the site's ink style (components/illustration/ink.tsx). One wobble
  * filter per drawing. Spec: docs/specs/star-controls.md, section 6e.
  *
- * viewBox is 100 × 80. The brim spans nearly the full width (so CSS width
- * maps to the head) and sits on the bottom edge (y ≈ 76–80), which the
- * overlay anchors to `--hat-brim`.
+ * viewBox is 100 × 80. The brim / head-fit band spans nearly the full width
+ * (so CSS width maps to the head) and sits on the bottom edge (y ≈ 76–80),
+ * which the overlay anchors to `--hat-brim`. Santa/Elf fur can overhang a
+ * little past the viewBox; overflow is visible. INK_WOBBLE (not sticker) so
+ * floppy tips aren't clipped on the light photo.
  */
 
 /** Shared white fur brim under Santa and elf hats — nearly full viewBox width. */
@@ -84,11 +86,15 @@ const TILE_ART: Record<WinterHatId, () => ReactNode> = {
   winter: BeanieHatArt,
 }
 
-/** One ink sticker SVG shell for hat drawings and picker tiles. */
-function InkStickerSvg({ className = '', children }: { className?: string; children: ReactNode }) {
+/**
+ * Hat SVG shell. Overlay hats sit on the light photo, so they use INK_WOBBLE
+ * (not the dark-bg sticker rim, which also clipped tips). viewBox is the
+ * 100×80 fit band; overflow visible for floppy tips and bells.
+ */
+function HatSvg({ className = '', children }: { className?: string; children: ReactNode }) {
   return (
-    <svg viewBox="0 0 100 80" className={className} aria-hidden="true" focusable="false">
-      <g filter={INK_STICKER}>{children}</g>
+    <svg viewBox="0 0 100 80" className={className} aria-hidden="true" focusable="false" overflow="visible">
+      <g filter={INK_WOBBLE}>{children}</g>
     </svg>
   )
 }
@@ -97,9 +103,9 @@ function InkStickerSvg({ className = '', children }: { className?: string; child
 export function WinterHatArt({ id, className = '' }: { id: WornWinterHatId; className?: string }) {
   const Art = WORN_HAT_ART[id]
   return (
-    <InkStickerSvg className={className}>
+    <HatSvg className={className}>
       <Art />
-    </InkStickerSvg>
+    </HatSvg>
   )
 }
 
@@ -107,8 +113,8 @@ export function WinterHatArt({ id, className = '' }: { id: WornWinterHatId; clas
 export function WinterHatTileArt({ id, className = '' }: { id: WinterHatId; className?: string }) {
   const Art = TILE_ART[id]
   return (
-    <InkStickerSvg className={className}>
+    <HatSvg className={className}>
       <Art />
-    </InkStickerSvg>
+    </HatSvg>
   )
 }

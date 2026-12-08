@@ -22,18 +22,22 @@ export const WINTER_HAT_KEY = 'winter-bio-hat'
 export const wornWinterHat = (id: WinterHatId): WornWinterHatId | null => (id === 'none' ? null : id)
 
 /**
- * Where each hat sits on the profile photo. `brim` is the Y of the hat's
- * bottom edge: the midline between the eyebrows and the hairline. Width spans
- * the head and oversizes each side by 10px (`calc`). Tuned against
- * `public/images/profile.jpg` at desktop and phone widths.
+ * Per-hat fit on the profile photo (tuned against `public/images/profile.jpg`).
+ *
+ * `brim` is the Y of the hat's bottom edge: about ⅔ of the way down from the
+ * hairline toward the eyebrows (⅓ up from the brows).
+ *
+ * Width is custom per hat (same numbers for now — the drawings map the
+ * head-fit band to nearly the full viewBox):
+ * - Santa / Elf: overall size so the colored cone reads at head width.
+ * - Winter: overall size so the knit brim reads at head width.
  */
 export const WINTER_HAT_PLACEMENT: Record<
   WornWinterHatId,
   { brim: string; left: string; width: string }
 > = {
   // Head ~72% of the frame at the temples, centered; +10px each side.
-  // Brim Y: midline between eyebrows and hairline on profile.jpg.
-  santa: { brim: '32%', left: 'calc(14% - 10px)', width: 'calc(72% + 20px)' },
-  elf: { brim: '32%', left: 'calc(14% - 10px)', width: 'calc(72% + 20px)' },
-  winter: { brim: '32%', left: 'calc(14% - 10px)', width: 'calc(72% + 20px)' },
+  santa: { brim: '33%', left: 'calc(14% - 10px)', width: 'calc(72% + 20px)' },
+  elf: { brim: '33%', left: 'calc(14% - 10px)', width: 'calc(72% + 20px)' },
+  winter: { brim: '33%', left: 'calc(14% - 10px)', width: 'calc(72% + 20px)' },
 }
