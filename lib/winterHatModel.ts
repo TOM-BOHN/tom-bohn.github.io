@@ -36,8 +36,8 @@ export const WINTER_HAT_PLACEMENT: Record<
   WornWinterHatId,
   { brim: string; left: string; width: string }
 > = {
-  // Head ~72% of the frame at the temples, centered; +10px each side.
-  santa: { brim: '33%', left: 'calc(14% - 10px)', width: 'calc(72% + 20px)' },
+  // Santa: 4% larger than the shared head-fit, recentered.
+  santa: { brim: '33%', left: 'calc(12.56% - 10.4px)', width: 'calc(74.88% + 20.8px)' },
   // Elf: 10% larger than the shared head-fit, recentered.
   elf: { brim: '33%', left: 'calc(10.4% - 11px)', width: 'calc(79.2% + 22px)' },
   // Winter knit brim: 20% smaller than the shared head-fit, recentered.
