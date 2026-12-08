@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-07T21:59:07-06:00",
+  "generatedAt": "2026-12-08T05:02:09+00:00",
   "totals": {
-    "prs": 182,
-    "releases": 17,
+    "prs": 184,
+    "releases": 18,
     "firstMerge": "2026-01-12",
-    "lastMerge": "2026-12-07"
+    "lastMerge": "2026-12-08"
   },
   "activity": [
     {
@@ -197,7 +197,7 @@
     },
     {
       "week": "2026-12-07",
-      "prs": 14
+      "prs": 16
     }
   ],
   "eras": [
@@ -228,15 +228,95 @@
   ],
   "releases": [
     {
+      "id": "2026-12-l",
+      "title": "Winter bio hats",
+      "summary": "Winter Disco puts a small ink hat picker beside the Home and About headshot: None, Santa, Elf, or a knit winter hat. Pick one and it sits on the photo with a matching outfit over the shirt — a Santa suit, an elf tunic, or a blue ugly Christmas sweater that matches the winter hat. The choice is remembered in this browser. The drawings use the same hand-drawn ink style as the trees, elves and Santa, and they stay put for visitors who prefer reduced motion.",
+      "era": "content",
+      "from": "2026-12-08",
+      "to": "2026-12-08",
+      "tier": "improvement",
+      "investment": 0.468,
+      "impact": 0.367,
+      "commit": "2a2c9d4f75144fef394d2fa64ee944a87e6b00f1",
+      "visual": {
+        "change": 0.001,
+        "pages": [
+          {
+            "page": "/",
+            "label": "Home",
+            "change": 0.002
+          },
+          {
+            "page": "/about/",
+            "label": "About",
+            "change": 0.002
+          },
+          {
+            "page": "/blog/",
+            "label": "Blog",
+            "change": 0
+          },
+          {
+            "page": "/projects/",
+            "label": "Projects",
+            "change": 0
+          },
+          {
+            "page": "/hub/",
+            "label": "Hub",
+            "change": 0
+          }
+        ]
+      },
+      "screenshots": [
+        {
+          "page": "/about/",
+          "label": "Winter bio hats",
+          "kind": "mode",
+          "change": 0.114,
+          "before": "/images/releases/7a6fa21/winter-bio-hats.webp",
+          "after": "/images/releases/2a2c9d4/winter-bio-hats.webp"
+        }
+      ],
+      "growth": {
+        "routes": 12,
+        "projects": 26,
+        "posts": 7,
+        "badges": 41
+      },
+      "initiatives": [
+        {
+          "id": "winter-bio-hats",
+          "title": "Winter hats on the bio picture",
+          "tier": "improvement",
+          "kind": "feature",
+          "areas": [
+            "design",
+            "docs"
+          ],
+          "investment": 0.468,
+          "impact": 0.367,
+          "prs": [
+            {
+              "number": 287,
+              "title": "Winter hats for the bio picture",
+              "mergedAt": "2026-12-08T05:02:09+00:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/287"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "2026-12-k",
       "title": "Polish(disco): winter disco spacing, snow, lights and jump bar fixes · Winter Elves party light",
       "era": "content",
       "from": "2026-12-07",
       "to": "2026-12-07",
       "tier": "improvement",
-      "investment": 0.749,
+      "investment": 0.759,
       "impact": 0.372,
-      "commit": "525d0addfa106764104b759777ac044b26c103f5",
+      "commit": "7a6fa21738b43222eb7116c9183597b2def19fb5",
       "visual": {
         "change": 0,
         "pages": [
@@ -335,7 +415,7 @@
             {
               "number": 270,
               "title": "Polish(disco): winter disco spacing, snow, lights and jump bar fixes",
-              "mergedAt": "2026-12-07T22:18:17Z",
+              "mergedAt": "2026-12-07T22:18:17+00:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/270"
             },
             {
@@ -440,6 +520,27 @@
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/283"
             }
           ]
+        },
+        {
+          "id": "release-notes-285",
+          "title": "Dependency & security upkeep",
+          "tier": "upkeep",
+          "kind": "upkeep",
+          "areas": [
+            "design",
+            "docs",
+            "pipeline"
+          ],
+          "investment": 0.374,
+          "impact": 0,
+          "prs": [
+            {
+              "number": 285,
+              "title": "Release notes refresh",
+              "mergedAt": "2026-12-07T22:08:23-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/285"
+            }
+          ]
         }
       ]
     },
@@ -489,7 +590,7 @@
           "page": "/",
           "label": "Winter Disco",
           "kind": "mode",
-          "change": 0.168,
+          "change": 0.163,
           "before": "/images/releases/b3a9a82/winter-disco.webp",
           "after": "/images/releases/ed183c6/winter-disco.webp"
         }
@@ -612,15 +713,15 @@
       "to": "2026-12-06",
       "tier": "improvement",
       "investment": 0.588,
-      "impact": 0.242,
+      "impact": 0.241,
       "commit": "b3a9a8297ee13f6e03076f614544d779146afa39",
       "visual": {
-        "change": 0.059,
+        "change": 0.057,
         "pages": [
           {
             "page": "/",
             "label": "Home",
-            "change": 0.182
+            "change": 0.173
           },
           {
             "page": "/about/",
@@ -635,7 +736,7 @@
           {
             "page": "/projects/",
             "label": "Projects",
-            "change": 0.113
+            "change": 0.11
           },
           {
             "page": "/hub/",
@@ -649,7 +750,7 @@
           "page": "/",
           "label": "Home",
           "kind": "page",
-          "change": 0.182,
+          "change": 0.173,
           "before": "/images/releases/4438c49/home.webp",
           "after": "/images/releases/b3a9a82/home.webp"
         },
@@ -657,7 +758,7 @@
           "page": "/projects/",
           "label": "Projects",
           "kind": "page",
-          "change": 0.113,
+          "change": 0.11,
           "before": "/images/releases/4438c49/projects.webp",
           "after": "/images/releases/b3a9a82/projects.webp"
         },
@@ -665,7 +766,7 @@
           "page": "/",
           "label": "Home (Xanga mode)",
           "kind": "mode",
-          "change": 0.07,
+          "change": 0.071,
           "before": "/images/releases/4438c49/home-xanga.webp",
           "after": "/images/releases/b3a9a82/home-xanga.webp"
         }
@@ -690,7 +791,7 @@
             "projects"
           ],
           "investment": 0.466,
-          "impact": 0.238,
+          "impact": 0.236,
           "prs": [
             {
               "number": 249,
@@ -715,7 +816,7 @@
             "xanga"
           ],
           "investment": 0.184,
-          "impact": 0.242,
+          "impact": 0.241,
           "prs": [
             {
               "number": 251,
@@ -782,10 +883,10 @@
       "to": "2026-12-06",
       "tier": "major",
       "investment": 0.558,
-      "impact": 0.361,
+      "impact": 0.359,
       "commit": "4438c49294bab96a97f81ac722e6a8a1952c35ea",
       "visual": {
-        "change": 0.026,
+        "change": 0.023,
         "pages": [
           {
             "page": "/",
@@ -795,7 +896,7 @@
           {
             "page": "/about/",
             "label": "About",
-            "change": 0.125
+            "change": 0.111
           },
           {
             "page": "/blog/",
@@ -819,7 +920,7 @@
           "page": "/about/",
           "label": "About",
           "kind": "page",
-          "change": 0.125,
+          "change": 0.111,
           "before": "/images/releases/c71fa21/about.webp",
           "after": "/images/releases/4438c49/about.webp"
         },
@@ -827,7 +928,7 @@
           "page": "/",
           "label": "Disco mode",
           "kind": "mode",
-          "change": 0.039,
+          "change": 0.04,
           "before": "/images/releases/c71fa21/disco-mode.webp",
           "after": "/images/releases/4438c49/disco-mode.webp"
         }
@@ -849,7 +950,7 @@
             "docs"
           ],
           "investment": 0.559,
-          "impact": 0.361,
+          "impact": 0.359,
           "prs": [
             {
               "number": 247,
@@ -876,10 +977,10 @@
       "to": "2026-12-05",
       "tier": "milestone",
       "investment": 0.781,
-      "impact": 0.358,
+      "impact": 0.355,
       "commit": "c71fa21b73ad0dbd19c137fde74ec41689c70d37",
       "visual": {
-        "change": 0.026,
+        "change": 0.023,
         "pages": [
           {
             "page": "/",
@@ -889,7 +990,7 @@
           {
             "page": "/about/",
             "label": "About",
-            "change": 0.125
+            "change": 0.111
           },
           {
             "page": "/blog/",
@@ -913,7 +1014,7 @@
           "page": "/about/",
           "label": "About",
           "kind": "page",
-          "change": 0.125,
+          "change": 0.111,
           "before": "/images/releases/cafeaed/about.webp",
           "after": "/images/releases/c71fa21/about.webp"
         },
@@ -954,7 +1055,7 @@
             "xanga"
           ],
           "investment": 0.73,
-          "impact": 0.358,
+          "impact": 0.355,
           "prs": [
             {
               "number": 199,
@@ -1000,7 +1101,7 @@
             "pipeline"
           ],
           "investment": 0.435,
-          "impact": 0.277,
+          "impact": 0.275,
           "prs": [
             {
               "number": 205,
@@ -1079,35 +1180,35 @@
       "to": "2026-12-06",
       "tier": "milestone",
       "investment": 1,
-      "impact": 0.413,
+      "impact": 0.41,
       "commit": "cafeaed3e6454946f3a41ae07972e852aa19ccdc",
       "visual": {
-        "change": 0.125,
+        "change": 0.12,
         "pages": [
           {
             "page": "/",
             "label": "Home",
-            "change": 0.026
+            "change": 0.025
           },
           {
             "page": "/about/",
             "label": "About",
-            "change": 0.188
+            "change": 0.173
           },
           {
             "page": "/blog/",
             "label": "Blog",
-            "change": 0.147
+            "change": 0.148
           },
           {
             "page": "/projects/",
             "label": "Projects",
-            "change": 0.164
+            "change": 0.16
           },
           {
             "page": "/hub/",
             "label": "Hub",
-            "change": 0.1
+            "change": 0.095
           }
         ]
       },
@@ -1116,7 +1217,7 @@
           "page": "/about/",
           "label": "About",
           "kind": "page",
-          "change": 0.188,
+          "change": 0.173,
           "before": "/images/releases/52c5977/about.webp",
           "after": "/images/releases/cafeaed/about.webp"
         },
@@ -1124,7 +1225,7 @@
           "page": "/projects/",
           "label": "Projects",
           "kind": "page",
-          "change": 0.164,
+          "change": 0.16,
           "before": "/images/releases/52c5977/projects.webp",
           "after": "/images/releases/cafeaed/projects.webp"
         },
@@ -1132,7 +1233,7 @@
           "page": "/blog/the-4-cs-of-data-governance-measurement/",
           "label": "Blog post",
           "kind": "detail",
-          "change": 0.163,
+          "change": 0.156,
           "before": "/images/releases/52c5977/blog-post.webp",
           "after": "/images/releases/cafeaed/blog-post.webp"
         },
@@ -1140,7 +1241,7 @@
           "page": "/blog/",
           "label": "Blog",
           "kind": "page",
-          "change": 0.147,
+          "change": 0.148,
           "before": "/images/releases/52c5977/blog.webp",
           "after": "/images/releases/cafeaed/blog.webp"
         },
@@ -1148,7 +1249,7 @@
           "page": "/",
           "label": "Home (Xanga mode)",
           "kind": "mode",
-          "change": 0.11,
+          "change": 0.115,
           "before": "/images/releases/52c5977/home-xanga.webp",
           "after": "/images/releases/cafeaed/home-xanga.webp"
         },
@@ -1156,7 +1257,7 @@
           "page": "/hub/",
           "label": "Hub",
           "kind": "page",
-          "change": 0.1,
+          "change": 0.095,
           "before": "/images/releases/52c5977/hub.webp",
           "after": "/images/releases/cafeaed/hub.webp"
         }
@@ -1186,7 +1287,7 @@
             "xanga"
           ],
           "investment": 1,
-          "impact": 0.413,
+          "impact": 0.41,
           "prs": [
             {
               "number": 193,
@@ -1638,12 +1739,12 @@
           {
             "page": "/blog/",
             "label": "Blog",
-            "change": 0.135
+            "change": 0.137
           },
           {
             "page": "/projects/",
             "label": "Projects",
-            "change": 0.209
+            "change": 0.206
           },
           {
             "page": "/hub/",
@@ -1657,7 +1758,7 @@
           "page": "/projects/?view=timeline",
           "label": "Projects timeline",
           "kind": "mode",
-          "change": 0.223,
+          "change": 0.218,
           "before": "/images/releases/5706801/projects-timeline.webp",
           "after": "/images/releases/f2643ac/projects-timeline.webp"
         },
@@ -1665,7 +1766,7 @@
           "page": "/projects/",
           "label": "Projects",
           "kind": "page",
-          "change": 0.209,
+          "change": 0.206,
           "before": "/images/releases/5706801/projects.webp",
           "after": "/images/releases/f2643ac/projects.webp"
         },
@@ -1673,7 +1774,7 @@
           "page": "/blog/",
           "label": "Blog",
           "kind": "page",
-          "change": 0.135,
+          "change": 0.137,
           "before": "/images/releases/5706801/blog.webp",
           "after": "/images/releases/f2643ac/blog.webp"
         },
@@ -1681,7 +1782,7 @@
           "page": "/projects/customer-success-score/",
           "label": "Project page",
           "kind": "detail",
-          "change": 0.074,
+          "change": 0.064,
           "before": "/images/releases/5706801/project-page.webp",
           "after": "/images/releases/f2643ac/project-page.webp"
         }
@@ -1812,35 +1913,35 @@
       "to": "2026-12-03",
       "tier": "major",
       "investment": 0.788,
-      "impact": 0.615,
+      "impact": 0.609,
       "commit": "57068019e27a872ad49cfc590814d4d46fd14508",
       "visual": {
-        "change": 0.337,
+        "change": 0.329,
         "pages": [
           {
             "page": "/",
             "label": "Home",
-            "change": 0.187
+            "change": 0.178
           },
           {
             "page": "/about/",
             "label": "About",
-            "change": 0.192
+            "change": 0.179
           },
           {
             "page": "/blog/",
             "label": "Blog",
-            "change": 0.347
+            "change": 0.341
           },
           {
             "page": "/projects/",
             "label": "Projects",
-            "change": 0.704
+            "change": 0.7
           },
           {
             "page": "/hub/",
             "label": "Hub",
-            "change": 0.254
+            "change": 0.249
           }
         ]
       },
@@ -1849,7 +1950,7 @@
           "page": "/projects/",
           "label": "Projects",
           "kind": "page",
-          "change": 0.704,
+          "change": 0.7,
           "before": "/images/releases/2142e8a/projects.webp",
           "after": "/images/releases/5706801/projects.webp"
         },
@@ -1857,7 +1958,7 @@
           "page": "/blog/",
           "label": "Blog",
           "kind": "page",
-          "change": 0.347,
+          "change": 0.341,
           "before": "/images/releases/2142e8a/blog.webp",
           "after": "/images/releases/5706801/blog.webp"
         },
@@ -1865,7 +1966,7 @@
           "page": "/hub/",
           "label": "Hub",
           "kind": "page",
-          "change": 0.254,
+          "change": 0.249,
           "before": "/images/releases/2142e8a/hub.webp",
           "after": "/images/releases/5706801/hub.webp"
         },
@@ -1873,7 +1974,7 @@
           "page": "/blog/the-4-cs-of-data-governance-measurement/",
           "label": "Blog post",
           "kind": "detail",
-          "change": 0.253,
+          "change": 0.239,
           "before": "/images/releases/2142e8a/blog-post.webp",
           "after": "/images/releases/5706801/blog-post.webp"
         },
@@ -1881,7 +1982,7 @@
           "page": "/about/",
           "label": "About",
           "kind": "page",
-          "change": 0.192,
+          "change": 0.179,
           "before": "/images/releases/2142e8a/about.webp",
           "after": "/images/releases/5706801/about.webp"
         },
@@ -1889,7 +1990,7 @@
           "page": "/",
           "label": "Home",
           "kind": "page",
-          "change": 0.187,
+          "change": 0.178,
           "before": "/images/releases/2142e8a/home.webp",
           "after": "/images/releases/5706801/home.webp"
         },
@@ -1897,7 +1998,7 @@
           "page": "/projects/customer-success-score/",
           "label": "Project page",
           "kind": "detail",
-          "change": 0.145,
+          "change": 0.126,
           "before": "/images/releases/2142e8a/project-page.webp",
           "after": "/images/releases/5706801/project-page.webp"
         }
@@ -1924,7 +2025,7 @@
             "v2me"
           ],
           "investment": 0.703,
-          "impact": 0.615,
+          "impact": 0.609,
           "prs": [
             {
               "number": 155,
@@ -1955,7 +2056,7 @@
             "home"
           ],
           "investment": 0.26,
-          "impact": 0.441,
+          "impact": 0.435,
           "prs": [
             {
               "number": 159,
@@ -1980,7 +2081,7 @@
             "projects"
           ],
           "investment": 0.568,
-          "impact": 0.614,
+          "impact": 0.608,
           "prs": [
             {
               "number": 161,
@@ -2004,7 +2105,7 @@
             "projects"
           ],
           "investment": 0.506,
-          "impact": 0.615,
+          "impact": 0.609,
           "prs": [
             {
               "number": 162,
@@ -2030,10 +2131,10 @@
       "to": "2026-12-02",
       "tier": "major",
       "investment": 0.761,
-      "impact": 0.671,
+      "impact": 0.669,
       "commit": "2142e8a00199a551f8219663a4418128ee7eb085",
       "visual": {
-        "change": 0.085,
+        "change": 0.082,
         "pages": [
           {
             "page": "/",
@@ -2048,12 +2149,12 @@
           {
             "page": "/blog/",
             "label": "Blog",
-            "change": 0.308
+            "change": 0.3
           },
           {
             "page": "/projects/",
             "label": "Projects",
-            "change": 0.116
+            "change": 0.109
           },
           {
             "page": "/hub/",
@@ -2076,7 +2177,7 @@
           "page": "/blog/the-4-cs-of-data-governance-measurement/",
           "label": "Blog post",
           "kind": "detail",
-          "change": 0.534,
+          "change": 0.537,
           "before": "/images/releases/130aa77/blog-post.webp",
           "after": "/images/releases/2142e8a/blog-post.webp"
         },
@@ -2084,7 +2185,7 @@
           "page": "/blog/",
           "label": "Blog",
           "kind": "page",
-          "change": 0.308,
+          "change": 0.3,
           "before": "/images/releases/130aa77/blog.webp",
           "after": "/images/releases/2142e8a/blog.webp"
         },
@@ -2092,7 +2193,7 @@
           "page": "/projects/",
           "label": "Projects",
           "kind": "page",
-          "change": 0.116,
+          "change": 0.109,
           "before": "/images/releases/130aa77/projects.webp",
           "after": "/images/releases/2142e8a/projects.webp"
         }
@@ -2117,7 +2218,7 @@
             "projects"
           ],
           "investment": 0.606,
-          "impact": 0.671,
+          "impact": 0.669,
           "prs": [
             {
               "number": 137,
@@ -2143,7 +2244,7 @@
             "xanga"
           ],
           "investment": 0.446,
-          "impact": 0.261,
+          "impact": 0.259,
           "prs": [
             {
               "number": 142,
@@ -2168,7 +2269,7 @@
             "xanga"
           ],
           "investment": 0.25,
-          "impact": 0.261,
+          "impact": 0.259,
           "prs": [
             {
               "number": 146,
@@ -2191,7 +2292,7 @@
             "projects"
           ],
           "investment": 0.52,
-          "impact": 0.492,
+          "impact": 0.49,
           "prs": [
             {
               "number": 141,
@@ -2237,7 +2338,7 @@
             "projects"
           ],
           "investment": 0.458,
-          "impact": 0.3,
+          "impact": 0.298,
           "prs": [
             {
               "number": 153,
@@ -2257,35 +2358,35 @@
       "to": "2026-12-01",
       "tier": "major",
       "investment": 0.712,
-      "impact": 0.488,
+      "impact": 0.482,
       "commit": "130aa776e0e4aa946a38afc7ecec05d879e80105",
       "visual": {
-        "change": 0.158,
+        "change": 0.15,
         "pages": [
           {
             "page": "/",
             "label": "Home",
-            "change": 0.166
+            "change": 0.164
           },
           {
             "page": "/about/",
             "label": "About",
-            "change": 0.193
+            "change": 0.179
           },
           {
             "page": "/blog/",
             "label": "Blog",
-            "change": 0.133
+            "change": 0.118
           },
           {
             "page": "/projects/",
             "label": "Projects",
-            "change": 0.096
+            "change": 0.089
           },
           {
             "page": "/hub/",
             "label": "Hub",
-            "change": 0.201
+            "change": 0.199
           }
         ]
       },
@@ -2294,7 +2395,7 @@
           "page": "/",
           "label": "Home (Xanga mode)",
           "kind": "mode",
-          "change": 0.334,
+          "change": 0.335,
           "before": "/images/releases/db961ef/home-xanga.webp",
           "after": "/images/releases/130aa77/home-xanga.webp"
         },
@@ -2302,7 +2403,7 @@
           "page": "/hub/",
           "label": "Hub",
           "kind": "page",
-          "change": 0.201,
+          "change": 0.199,
           "before": "/images/releases/db961ef/hub.webp",
           "after": "/images/releases/130aa77/hub.webp"
         },
@@ -2310,31 +2411,31 @@
           "page": "/about/",
           "label": "About",
           "kind": "page",
-          "change": 0.193,
+          "change": 0.179,
           "before": "/images/releases/db961ef/about.webp",
           "after": "/images/releases/130aa77/about.webp"
-        },
-        {
-          "page": "/",
-          "label": "Home",
-          "kind": "page",
-          "change": 0.166,
-          "before": "/images/releases/db961ef/home.webp",
-          "after": "/images/releases/130aa77/home.webp"
         },
         {
           "page": "/blog/the-4-cs-of-data-governance-measurement/",
           "label": "Blog post",
           "kind": "detail",
-          "change": 0.155,
+          "change": 0.174,
           "before": "/images/releases/db961ef/blog-post.webp",
           "after": "/images/releases/130aa77/blog-post.webp"
+        },
+        {
+          "page": "/",
+          "label": "Home",
+          "kind": "page",
+          "change": 0.164,
+          "before": "/images/releases/db961ef/home.webp",
+          "after": "/images/releases/130aa77/home.webp"
         },
         {
           "page": "/blog/",
           "label": "Blog",
           "kind": "page",
-          "change": 0.133,
+          "change": 0.118,
           "before": "/images/releases/db961ef/blog.webp",
           "after": "/images/releases/130aa77/blog.webp"
         },
@@ -2342,7 +2443,7 @@
           "page": "/projects/",
           "label": "Projects",
           "kind": "page",
-          "change": 0.096,
+          "change": 0.089,
           "before": "/images/releases/db961ef/projects.webp",
           "after": "/images/releases/130aa77/projects.webp"
         }
@@ -2385,7 +2486,7 @@
             "xanga"
           ],
           "investment": 0.401,
-          "impact": 0.313,
+          "impact": 0.307,
           "prs": [
             {
               "number": 125,
@@ -2409,7 +2510,7 @@
             "xanga"
           ],
           "investment": 0.534,
-          "impact": 0.488,
+          "impact": 0.482,
           "prs": [
             {
               "number": 127,
@@ -2429,7 +2530,7 @@
             "xanga"
           ],
           "investment": 0.37,
-          "impact": 0.313,
+          "impact": 0.307,
           "prs": [
             {
               "number": 129,
@@ -2459,7 +2560,7 @@
             "v2me"
           ],
           "investment": 0.339,
-          "impact": 0.221,
+          "impact": 0.215,
           "prs": [
             {
               "number": 132,
@@ -2478,7 +2579,7 @@
             "hub"
           ],
           "investment": 0.313,
-          "impact": 0.313,
+          "impact": 0.307,
           "prs": [
             {
               "number": 133,
@@ -2500,7 +2601,7 @@
             "home"
           ],
           "investment": 0.491,
-          "impact": 0.481,
+          "impact": 0.475,
           "prs": [
             {
               "number": 135,
@@ -2552,6 +2653,16 @@
           }
         ]
       },
+      "screenshots": [
+        {
+          "page": "/",
+          "label": "Home (Xanga mode)",
+          "kind": "mode",
+          "change": 0.059,
+          "before": "/images/releases/b6d4c03/home-xanga.webp",
+          "after": "/images/releases/db961ef/home-xanga.webp"
+        }
+      ],
       "growth": {
         "routes": 10,
         "projects": 0,
@@ -2622,13 +2733,13 @@
             {
               "number": 110,
               "title": "TypeScript 6.0.3 + @types/node 26.6.6",
-              "mergedAt": "2026-11-02T16:45:26Z",
+              "mergedAt": "2026-11-02T16:45:26+00:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/110"
             },
             {
               "number": 112,
               "title": "Migrate react-icons to 5.7",
-              "mergedAt": "2026-11-02T17:07:11Z",
+              "mergedAt": "2026-11-02T17:07:11+00:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/112"
             },
             {
@@ -2649,10 +2760,10 @@
       "to": "2026-10-26",
       "tier": "improvement",
       "investment": 0.742,
-      "impact": 0.35,
+      "impact": 0.349,
       "commit": "b6d4c036b3ab5cedaf70d4b4b2b7f53edaffb5f7",
       "visual": {
-        "change": 0.015,
+        "change": 0.014,
         "pages": [
           {
             "page": "/",
@@ -2672,7 +2783,7 @@
           {
             "page": "/projects/",
             "label": "Projects",
-            "change": 0.071
+            "change": 0.068
           },
           {
             "page": "/hub/",
@@ -2686,7 +2797,7 @@
           "page": "/projects/",
           "label": "Projects",
           "kind": "page",
-          "change": 0.071,
+          "change": 0.068,
           "before": "/images/releases/53f5e26/projects.webp",
           "after": "/images/releases/b6d4c03/projects.webp"
         }
@@ -2747,7 +2858,7 @@
             "v2me"
           ],
           "investment": 0.602,
-          "impact": 0.341,
+          "impact": 0.34,
           "prs": [
             {
               "number": 84,
@@ -2799,7 +2910,7 @@
             "v2me"
           ],
           "investment": 0.523,
-          "impact": 0.35,
+          "impact": 0.349,
           "prs": [
             {
               "number": 96,
@@ -3063,37 +3174,37 @@
       "era": "pipeline",
       "from": "2026-07-03",
       "to": "2026-07-09",
-      "tier": "major",
+      "tier": "improvement",
       "investment": 0.768,
-      "impact": 0.501,
+      "impact": 0.497,
       "commit": "2250038ea7725617ba818feba2d9fbe4f492fa11",
       "visual": {
-        "change": 0.179,
+        "change": 0.173,
         "pages": [
           {
             "page": "/",
             "label": "Home",
-            "change": 0.177
+            "change": 0.172
           },
           {
             "page": "/about/",
             "label": "About",
-            "change": 0.16
+            "change": 0.15
           },
           {
             "page": "/blog/",
             "label": "Blog",
-            "change": 0.333
+            "change": 0.323
           },
           {
             "page": "/projects/",
             "label": "Projects",
-            "change": 0.149
+            "change": 0.146
           },
           {
             "page": "/hub/",
             "label": "Hub",
-            "change": 0.074
+            "change": 0.075
           }
         ]
       },
@@ -3102,7 +3213,7 @@
           "page": "/blog/",
           "label": "Blog",
           "kind": "page",
-          "change": 0.333,
+          "change": 0.323,
           "before": "/images/releases/ada9d96/blog.webp",
           "after": "/images/releases/2250038/blog.webp"
         },
@@ -3110,15 +3221,23 @@
           "page": "/",
           "label": "Home",
           "kind": "page",
-          "change": 0.177,
+          "change": 0.172,
           "before": "/images/releases/ada9d96/home.webp",
           "after": "/images/releases/2250038/home.webp"
+        },
+        {
+          "page": "/blog/the-4-cs-of-data-governance-measurement/",
+          "label": "Blog post",
+          "kind": "detail",
+          "change": 0.167,
+          "before": "/images/releases/ada9d96/blog-post.webp",
+          "after": "/images/releases/2250038/blog-post.webp"
         },
         {
           "page": "/",
           "label": "Home (Xanga mode)",
           "kind": "mode",
-          "change": 0.168,
+          "change": 0.157,
           "before": "/images/releases/ada9d96/home-xanga.webp",
           "after": "/images/releases/2250038/home-xanga.webp"
         },
@@ -3126,23 +3245,15 @@
           "page": "/about/",
           "label": "About",
           "kind": "page",
-          "change": 0.16,
+          "change": 0.15,
           "before": "/images/releases/ada9d96/about.webp",
           "after": "/images/releases/2250038/about.webp"
-        },
-        {
-          "page": "/blog/the-4-cs-of-data-governance-measurement/",
-          "label": "Blog post",
-          "kind": "detail",
-          "change": 0.154,
-          "before": "/images/releases/ada9d96/blog-post.webp",
-          "after": "/images/releases/2250038/blog-post.webp"
         },
         {
           "page": "/projects/",
           "label": "Projects",
           "kind": "page",
-          "change": 0.149,
+          "change": 0.146,
           "before": "/images/releases/ada9d96/projects.webp",
           "after": "/images/releases/2250038/projects.webp"
         },
@@ -3150,7 +3261,7 @@
           "page": "/hub/",
           "label": "Hub",
           "kind": "page",
-          "change": 0.074,
+          "change": 0.075,
           "before": "/images/releases/ada9d96/hub.webp",
           "after": "/images/releases/2250038/hub.webp"
         }
@@ -3175,7 +3286,7 @@
             "home"
           ],
           "investment": 0.47,
-          "impact": 0.428,
+          "impact": 0.423,
           "prs": [
             {
               "number": 24,
@@ -3196,7 +3307,7 @@
             "docs"
           ],
           "investment": 0.284,
-          "impact": 0.261,
+          "impact": 0.257,
           "prs": [
             {
               "number": 26,
@@ -3270,7 +3381,7 @@
             "xanga"
           ],
           "investment": 0.38,
-          "impact": 0.276,
+          "impact": 0.272,
           "prs": [
             {
               "number": 35,
@@ -3283,7 +3394,7 @@
         {
           "id": "squash-37-37",
           "title": "10 UI/UX enhancements + cycling role typewriter",
-          "tier": "major",
+          "tier": "improvement",
           "kind": "design",
           "areas": [
             "blog",
@@ -3296,7 +3407,7 @@
             "v2me"
           ],
           "investment": 0.506,
-          "impact": 0.501,
+          "impact": 0.497,
           "prs": [
             {
               "number": 37,
@@ -3319,7 +3430,7 @@
             "xanga"
           ],
           "investment": 0.597,
-          "impact": 0.328,
+          "impact": 0.324,
           "prs": [
             {
               "number": 39,
@@ -3369,35 +3480,35 @@
       "to": "2026-01-30",
       "tier": "improvement",
       "investment": 0.557,
-      "impact": 0.316,
+      "impact": 0.317,
       "commit": "ada9d968d389dbdce3bc03273d4d05057f5888e4",
       "visual": {
-        "change": 0.162,
+        "change": 0.164,
         "pages": [
           {
             "page": "/",
             "label": "Home",
-            "change": 0.289
+            "change": 0.288
           },
           {
             "page": "/about/",
             "label": "About",
-            "change": 0.184
+            "change": 0.186
           },
           {
             "page": "/blog/",
             "label": "Blog",
-            "change": 0.196
+            "change": 0.197
           },
           {
             "page": "/projects/",
             "label": "Projects",
-            "change": 0.083
+            "change": 0.087
           },
           {
             "page": "/hub/",
             "label": "Hub",
-            "change": 0.058
+            "change": 0.062
           }
         ]
       },
@@ -3406,7 +3517,7 @@
           "page": "/",
           "label": "Home",
           "kind": "page",
-          "change": 0.289,
+          "change": 0.288,
           "before": "/images/releases/2f38101/home.webp",
           "after": "/images/releases/ada9d96/home.webp"
         },
@@ -3414,7 +3525,7 @@
           "page": "/blog/",
           "label": "Blog",
           "kind": "page",
-          "change": 0.196,
+          "change": 0.197,
           "before": "/images/releases/2f38101/blog.webp",
           "after": "/images/releases/ada9d96/blog.webp"
         },
@@ -3422,7 +3533,7 @@
           "page": "/about/",
           "label": "About",
           "kind": "page",
-          "change": 0.184,
+          "change": 0.186,
           "before": "/images/releases/2f38101/about.webp",
           "after": "/images/releases/ada9d96/about.webp"
         },
@@ -3430,7 +3541,7 @@
           "page": "/blog/the-4-cs-of-data-governance-measurement/",
           "label": "Blog post",
           "kind": "detail",
-          "change": 0.112,
+          "change": 0.126,
           "before": "/images/releases/2f38101/blog-post.webp",
           "after": "/images/releases/ada9d96/blog-post.webp"
         },
@@ -3438,7 +3549,7 @@
           "page": "/projects/",
           "label": "Projects",
           "kind": "page",
-          "change": 0.083,
+          "change": 0.087,
           "before": "/images/releases/2f38101/projects.webp",
           "after": "/images/releases/ada9d96/projects.webp"
         },
@@ -3446,7 +3557,7 @@
           "page": "/hub/",
           "label": "Hub",
           "kind": "page",
-          "change": 0.058,
+          "change": 0.062,
           "before": "/images/releases/2f38101/hub.webp",
           "after": "/images/releases/ada9d96/hub.webp"
         }
@@ -3473,7 +3584,7 @@
             "v2me"
           ],
           "investment": 0.519,
-          "impact": 0.267,
+          "impact": 0.268,
           "prs": [
             {
               "number": 20,
@@ -3492,7 +3603,7 @@
             "hub"
           ],
           "investment": 0.171,
-          "impact": 0.316,
+          "impact": 0.317,
           "prs": [
             {
               "number": 23,
