@@ -33,8 +33,8 @@ export const shareMessages = {
   defaultAppliedTitle: 'Defaults loaded.',
   defaultAppliedBody: 'Shared settings were skipped; the site opened with its usual look.',
   placement: 'under-header' as BannerPlacement,
-  /** Auto-dismiss after this many ms; 0 = manual only. */
-  dismissMs: 8000,
+  /** Auto-dismiss after this many ms; 0 = manual only. Pauses while the banner is hovered or focused. */
+  dismissMs: 10000,
   footerHint: 'Recipients get this view; private plans (V2ME) are never included.',
   menuTitle: 'Share',
   copyLabel: 'Copy link',
@@ -105,7 +105,7 @@ export const shareScopeOptions: readonly {
     tooltip:
       'Include theme, filters, section, and layout toggles (timeline, Xanga panel)—not Disco or party lights.',
     icon: 'setup',
-    enabled: false, // PR2
+    enabled: true,
     variants: ['header', 'button'],
   },
   {

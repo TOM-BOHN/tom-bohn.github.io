@@ -2,27 +2,39 @@
 
 import { useEffect } from 'react'
 import { UrlStateBanner } from '@/components/ui/UrlStateBanner'
+import { applySetupShare, stripShareOnlyFromLocation } from '@/lib/applyUrlState'
 import { announceShareValidation } from '@/lib/urlStateBanner'
-import { stripShareOnlyParams, validateShareSearch } from '@/lib/urlState'
+import { SHARE_ONLY_KEYS, URL_STATE_KEYS, validateShareSearch } from '@/lib/urlState'
 
 /**
- * Mounts the URL-state banner and runs the Share-only conflict check on
- * landing. PR1: illegal Share-only values → conflict banner + strip those
- * keys (all-or-nothing). Valid setup/settings bundles are left for PR2/PR3
- * to apply; live nav params are untouched.
+ * Mounts the URL-state banner and applies Share-only setup on landing.
+ * Conflicts → conflict banner + strip Share-only keys (live nav kept).
+ * Valid setup → persist theme/Xanga, strip Share-only keys, success banner.
+ * Valid settings → apply theme/Xanga now, strip only `t=`, leave party keys
+ * for PR3 (no settings success banner yet).
  */
 export function UrlStateHost() {
   useEffect(() => {
-    const { search, pathname, hash } = window.location
+    const { search } = window.location
     if (!search) return
 
     const result = validateShareSearch(search)
-    if (result.ok) return
+    if (!result.ok) {
+      announceShareValidation(result)
+      stripShareOnlyFromLocation()
+      return
+    }
 
-    announceShareValidation(result)
-    const nextSearch = stripShareOnlyParams(search)
-    const url = `${pathname}${nextSearch}${hash}`
-    window.history.replaceState(null, '', url)
+    if (result.kind === 'none') return
+
+    if (result.kind === 'setup') {
+      applySetupShare(result.state, SHARE_ONLY_KEYS)
+      announceShareValidation(result)
+      return
+    }
+
+    // settings (PR3 will finish party apply + successSettings banner)
+    applySetupShare(result.state, [URL_STATE_KEYS.t])
   }, [])
 
   return <UrlStateBanner />

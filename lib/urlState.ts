@@ -3,8 +3,9 @@
  * serialize/parse that keeps unrelated query params and the hash. Client-safe
  * (no React, no Node). Spec: docs/specs/url-deep-link-state.md.
  *
- * PR1 ships page-scope serialize, reserved keys, allowlist stubs, and the
- * conflict detector for Share-only keys. Setup/settings apply lands in later PRs.
+ * Page + setup serialize/apply ship now; settings (party) apply is PR3.
+ * Live Xanga `x=` and Share-only `t=` are documented in
+ * docs/specs/url-deep-link-state.md.
  */
 
 import {
@@ -79,6 +80,13 @@ export type ReleaseShowValue = (typeof RELEASE_SHOW_VALUES)[number]
 export const XANGA_PANEL_VALUES = ['left', 'right', 'hide'] as const
 export type XangaPanelValue = (typeof XANGA_PANEL_VALUES)[number]
 
+/** Default Xanga panel side (omitted from the live URL). */
+export const DEFAULT_XANGA_PANEL: XangaPanelValue = 'right'
+
+/** localStorage keys for the Xanga panel (mirrored by live `x=`). */
+export const XANGA_PANEL_STORAGE_KEY = 'xangaSidebarSide'
+export const XANGA_PANEL_LAST_VISIBLE_KEY = 'xangaSidebarLastVisibleSide'
+
 export const FLAG_ON = '1'
 
 const PARTY_LIGHT_IDS: readonly PartyLightId[] = DISCO_SEASONS.flatMap((season) =>
@@ -89,6 +97,24 @@ const STAR_PRESET_IDS: readonly StarPresetId[] = STAR_PRESETS.map((preset) => pr
 
 function isOneOf<T extends string>(value: string, allowed: readonly T[]): value is T {
   return (allowed as readonly string[]).includes(value)
+}
+
+export function isXangaPanelValue(value: string | null | undefined): value is XangaPanelValue {
+  return value != null && isOneOf(value, XANGA_PANEL_VALUES)
+}
+
+/** True when the parsed Share bundle asks for Disco / party toys (settings layer). */
+export function searchImpliesDisco(parsed: Pick<ParsedUrlState, 'd' | 's' | 'l' | 'h' | 'm' | 'p' | 'stars' | 'hide'>): boolean {
+  return (
+    parsed.d ||
+    parsed.s != null ||
+    parsed.l.length > 0 ||
+    parsed.h != null ||
+    parsed.m != null ||
+    parsed.p != null ||
+    parsed.stars != null ||
+    parsed.hide
+  )
 }
 
 /** Allowlisted value tables for every reserved key that has a fixed set. */
@@ -289,25 +315,17 @@ export function parseUrlState(search: string): ParsedUrlState {
 }
 
 function hasSettingsKeys(parsed: ParsedUrlState): boolean {
-  return (
-    parsed.d ||
-    parsed.s != null ||
-    parsed.l.length > 0 ||
-    parsed.h != null ||
-    parsed.m != null ||
-    parsed.p != null ||
-    parsed.stars != null ||
-    parsed.hide
-  )
+  return searchImpliesDisco(parsed)
 }
 
 /**
- * Coarse conflict check for Share-only bundles (PR1). Full season/hat/track
- * matrix lands with settings apply (PR3). Illegal allowlisted values fail the
- * whole Share-only bundle; unknown keys stay harmless.
+ * Conflict check for Share-only bundles. Illegal allowlisted values fail the
+ * whole Share-only bundle; unknown keys stay harmless. Full season/hat/track
+ * matrix lands with settings apply (PR3). Spec: docs/specs/url-deep-link-state.md.
  */
 export function validateShareSearch(search: string): ValidateShareResult {
   const parsed = parseUrlState(search)
+  // Live-only links (filters, `x=`) are not a Share-only bundle.
   if (!parsed.hasShareOnlyKeys) return { ok: true, kind: 'none' }
 
   const shareInvalid = parsed.invalidKeys.some((key) =>
@@ -317,6 +335,11 @@ export function validateShareSearch(search: string): ValidateShareResult {
 
   // Light/Xanga theme cannot carry Disco toys in the same bundle.
   if (parsed.t && parsed.t !== 'dark' && hasSettingsKeys(parsed)) {
+    return { ok: false, reason: 'conflict' }
+  }
+
+  // Xanga panel in the same Share bundle as a non-Xanga theme.
+  if (parsed.x && parsed.t && parsed.t !== 'xanga') {
     return { ok: false, reason: 'conflict' }
   }
 
@@ -336,9 +359,20 @@ export function validateShareSearch(search: string): ValidateShareResult {
   return { ok: true, kind, state }
 }
 
+/** Whether a Xanga panel value should appear in the live URL (defaults omitted). */
+export function liveXangaParam(side: XangaPanelValue): string | null {
+  return side === DEFAULT_XANGA_PANEL ? null : side
+}
+
 function appendSetupParams(params: URLSearchParams, snapshot: ShareSnapshot) {
+  // Live `x=` may linger after leaving Xanga; only re-add it from the snapshot
+  // (default `right` omitted, same as live browsing).
+  params.delete(URL_STATE_KEYS.x)
   if (snapshot.theme) params.set(URL_STATE_KEYS.t, snapshot.theme)
-  if (snapshot.xangaPanel) params.set(URL_STATE_KEYS.x, snapshot.xangaPanel)
+  if (snapshot.xangaPanel) {
+    const x = liveXangaParam(snapshot.xangaPanel)
+    if (x) params.set(URL_STATE_KEYS.x, x)
+  }
 }
 
 function appendSettingsParams(params: URLSearchParams, snapshot: ShareSnapshot) {

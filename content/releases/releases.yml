@@ -110,7 +110,7 @@ initiatives:
   # URL deep links + Share menu (page / setup / settings). Add PRs 2–3 as they merge.
   - id: url-deep-links
     title: "URL deep links & Share"
-    prs: [290]
+    prs: [290, 293]
     tier: major
 
 releases:
