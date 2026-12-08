@@ -40,6 +40,6 @@ export const WINTER_HAT_PLACEMENT: Record<
   santa: { brim: '33%', left: 'calc(12.56% - 10.4px)', width: 'calc(74.88% + 20.8px)' },
   // Elf: 10% larger than the shared head-fit, recentered.
   elf: { brim: '33%', left: 'calc(10.4% - 11px)', width: 'calc(79.2% + 22px)' },
-  // Winter knit brim: 20% smaller than the shared head-fit, recentered.
-  winter: { brim: '33%', left: 'calc(21.2% - 8px)', width: 'calc(57.6% + 16px)' },
+  // Winter knit brim: ~21% smaller than the shared head-fit, recentered.
+  winter: { brim: '33%', left: 'calc(21.488% - 7.92px)', width: 'calc(57.024% + 15.84px)' },
 }
