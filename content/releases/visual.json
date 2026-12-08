@@ -254,8 +254,83 @@
         }
       ]
     },
-    "db961ef2356d7d1ecf8da3c515439bd1b66d0657": {
-      "before": "e5fd4dc9fff95add9922d9fb771acf67d54cd307",
+    "53f5e26b86b8741573055b601d48ddbec0157586": {
+      "before": "2250038ea7725617ba818feba2d9fbe4f492fa11",
+      "pages": {
+        "/": {
+          "desktop": 0,
+          "mobile": 0
+        },
+        "/about/": {
+          "desktop": 0,
+          "mobile": 0
+        },
+        "/blog/": {
+          "desktop": 0,
+          "mobile": 0
+        },
+        "/projects/": {
+          "desktop": 0,
+          "mobile": 0
+        },
+        "/hub/": {
+          "desktop": 0,
+          "mobile": 0
+        }
+      },
+      "shots": [
+        {
+          "id": "home",
+          "label": "Home",
+          "kind": "page",
+          "path": "/",
+          "change": 0,
+          "show": false
+        },
+        {
+          "id": "about",
+          "label": "About",
+          "kind": "page",
+          "path": "/about/",
+          "change": 0,
+          "show": false
+        },
+        {
+          "id": "blog",
+          "label": "Blog",
+          "kind": "page",
+          "path": "/blog/",
+          "change": 0,
+          "show": false
+        },
+        {
+          "id": "projects",
+          "label": "Projects",
+          "kind": "page",
+          "path": "/projects/",
+          "change": 0,
+          "show": false
+        },
+        {
+          "id": "hub",
+          "label": "Hub",
+          "kind": "page",
+          "path": "/hub/",
+          "change": 0,
+          "show": false
+        },
+        {
+          "id": "blog-post",
+          "label": "Blog post",
+          "kind": "detail",
+          "path": "/blog/the-4-cs-of-data-governance-measurement/",
+          "change": 0,
+          "show": false
+        }
+      ]
+    },
+    "b6d4c036b3ab5cedaf70d4b4b2b7f53edaffb5f7": {
+      "before": "53f5e26b86b8741573055b601d48ddbec0157586",
       "pages": {
         "/": {
           "desktop": 0.001,
@@ -270,8 +345,8 @@
           "mobile": 0
         },
         "/projects/": {
-          "desktop": 0.002,
-          "mobile": 0.005
+          "desktop": 0.053,
+          "mobile": 0.089
         },
         "/hub/": {
           "desktop": 0.001,
@@ -308,8 +383,8 @@
           "label": "Projects",
           "kind": "page",
           "path": "/projects/",
-          "change": 0.004,
-          "show": false
+          "change": 0.071,
+          "show": true
         },
         {
           "id": "hub",
@@ -325,6 +400,81 @@
           "kind": "detail",
           "path": "/blog/the-4-cs-of-data-governance-measurement/",
           "change": 0.002,
+          "show": false
+        }
+      ]
+    },
+    "db961ef2356d7d1ecf8da3c515439bd1b66d0657": {
+      "before": "b6d4c036b3ab5cedaf70d4b4b2b7f53edaffb5f7",
+      "pages": {
+        "/": {
+          "desktop": 0,
+          "mobile": 0
+        },
+        "/about/": {
+          "desktop": 0,
+          "mobile": 0
+        },
+        "/blog/": {
+          "desktop": 0,
+          "mobile": 0
+        },
+        "/projects/": {
+          "desktop": 0,
+          "mobile": 0
+        },
+        "/hub/": {
+          "desktop": 0,
+          "mobile": 0
+        }
+      },
+      "shots": [
+        {
+          "id": "home",
+          "label": "Home",
+          "kind": "page",
+          "path": "/",
+          "change": 0,
+          "show": false
+        },
+        {
+          "id": "about",
+          "label": "About",
+          "kind": "page",
+          "path": "/about/",
+          "change": 0,
+          "show": false
+        },
+        {
+          "id": "blog",
+          "label": "Blog",
+          "kind": "page",
+          "path": "/blog/",
+          "change": 0,
+          "show": false
+        },
+        {
+          "id": "projects",
+          "label": "Projects",
+          "kind": "page",
+          "path": "/projects/",
+          "change": 0,
+          "show": false
+        },
+        {
+          "id": "hub",
+          "label": "Hub",
+          "kind": "page",
+          "path": "/hub/",
+          "change": 0,
+          "show": false
+        },
+        {
+          "id": "blog-post",
+          "label": "Blog post",
+          "kind": "detail",
+          "path": "/blog/the-4-cs-of-data-governance-measurement/",
+          "change": 0,
           "show": false
         },
         {
@@ -1249,7 +1399,7 @@
         }
       ]
     },
-    "38face0259ebd098cb09e443b9f4bba39bfcff29": {
+    "525d0addfa106764104b759777ac044b26c103f5": {
       "before": "ed183c6be59f34610270a24b35434614696bb1e6",
       "pages": {
         "/": {
@@ -1348,9 +1498,11 @@
     "2f38101",
     "4438c49",
     "52c5977",
+    "53f5e26",
     "5706801",
     "ada9d96",
     "b3a9a82",
+    "b6d4c03",
     "c71fa21",
     "cafeaed",
     "db961ef",
