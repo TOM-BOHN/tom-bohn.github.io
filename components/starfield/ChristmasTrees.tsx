@@ -66,8 +66,8 @@ const WIRES = STRANDS.map(strandPath).join(' ')
 
 /** Thicker than the ink light cord (INK.outline ≈ 2.2). */
 const TINSEL_WIDTH = 3.6
-/** Keep gold stroke (+ ink rim + sticker lip) inside the scalloped canopy. */
-const TINSEL_EDGE = TINSEL_WIDTH / 2 + INK.detail + 8
+/** Keep gold stroke (+ ink rim) inside the scalloped canopy — light margin so upper swags stay long. */
+const TINSEL_EDGE = TINSEL_WIDTH / 2 + INK.detail + 2
 
 /** Half-width of the foliage silhouette at y (union of the three tiers). */
 const canopyHalf = (y: number) => {
@@ -81,15 +81,21 @@ const canopyHalf = (y: number) => {
 /**
  * Gold tinsel cords — thicker light-string cousins, one in each gap between
  * the five bulb strands, sharing the same flattened bend. Ends are clamped
- * to the canopy so the bottom swag can't hang off the tree.
+ * to the canopy; sag scales with span so a clamp doesn't deepen the U.
  */
 const TINSEL_STRANDS: readonly Strand[] = STRANDS.slice(0, -1).map((upper, i) => {
   const lower = STRANDS[i + 1]
   const yTop = (upper.yTop + lower.yTop) / 2
-  const ySag = (upper.ySag + lower.ySag) / 2
-  const half = Math.min(canopyHalf(yTop), canopyHalf(ySag)) - TINSEL_EDGE
-  const x0 = Math.max((upper.x0 + lower.x0) / 2, 100 - half)
-  const x1 = Math.min((upper.x1 + lower.x1) / 2, 100 + half)
+  const ySagRaw = (upper.ySag + lower.ySag) / 2
+  const x0Raw = (upper.x0 + lower.x0) / 2
+  const x1Raw = (upper.x1 + lower.x1) / 2
+  const spanRaw = x1Raw - x0Raw
+  const sagRaw = ySagRaw - yTop
+  const half = Math.min(canopyHalf(yTop), canopyHalf(ySagRaw)) - TINSEL_EDGE
+  const x0 = Math.max(x0Raw, 100 - half)
+  const x1 = Math.min(x1Raw, 100 + half)
+  const span = Math.max(x1 - x0, 1)
+  const ySag = yTop + sagRaw * (span / spanRaw)
   return { x0, x1, yTop, ySag }
 })
 
