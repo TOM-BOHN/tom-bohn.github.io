@@ -39,5 +39,6 @@ export const WINTER_HAT_PLACEMENT: Record<
   // Head ~72% of the frame at the temples, centered; +10px each side.
   santa: { brim: '33%', left: 'calc(14% - 10px)', width: 'calc(72% + 20px)' },
   elf: { brim: '33%', left: 'calc(14% - 10px)', width: 'calc(72% + 20px)' },
-  winter: { brim: '33%', left: 'calc(14% - 10px)', width: 'calc(72% + 20px)' },
+  // Winter knit brim: 20% smaller than the shared head-fit, recentered.
+  winter: { brim: '33%', left: 'calc(21.2% - 8px)', width: 'calc(57.6% + 16px)' },
 }
