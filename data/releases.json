@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-07T22:18:17Z",
+  "generatedAt": "2026-12-07T18:04:21-06:00",
   "totals": {
-    "prs": 165,
+    "prs": 168,
     "releases": 17,
     "firstMerge": "2026-01-12",
     "lastMerge": "2026-12-07"
@@ -197,7 +197,7 @@
     },
     {
       "week": "2026-12-07",
-      "prs": 4
+      "prs": 7
     }
   ],
   "eras": [
@@ -229,14 +229,14 @@
   "releases": [
     {
       "id": "2026-12-k",
-      "title": "Polish(disco): winter disco spacing, snow, lights and jump bar fixes · Winter disco",
+      "title": "Polish(disco): scale winter trees and sparkle lights · Polish(disco): winter disco spacing, snow, lights and jump bar fixes",
       "era": "content",
       "from": "2026-12-07",
       "to": "2026-12-07",
       "tier": "improvement",
-      "investment": 0.604,
+      "investment": 0.65,
       "impact": 0.2,
-      "commit": "14b3ddbad0050231aadfc427ad3fd51ee56540ef",
+      "commit": "dc7ee23799b09baa07933fd2ffb61192ea8469da",
       "visual": {
         "change": 0,
         "pages": [
@@ -303,13 +303,13 @@
         },
         {
           "id": "winter-trees-269",
-          "title": "Polish(disco): winter disco spacing, snow, lights and jump bar fixes",
+          "title": "Polish(disco): scale winter trees and sparkle lights",
           "tier": "improvement",
           "kind": "design",
           "areas": [
             "design"
           ],
-          "investment": 0.521,
+          "investment": 0.33,
           "impact": 0.2,
           "prs": [
             {
@@ -317,12 +317,44 @@
               "title": "Polish(disco): scale winter trees and sparkle lights",
               "mergedAt": "2026-12-07T08:01:26-06:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/269"
-            },
+            }
+          ]
+        },
+        {
+          "id": "season-badge-270",
+          "title": "Polish(disco): winter disco spacing, snow, lights and jump bar fixes",
+          "tier": "polish",
+          "kind": "design",
+          "areas": [
+            "design",
+            "docs"
+          ],
+          "investment": 0.572,
+          "impact": 0.185,
+          "prs": [
             {
               "number": 270,
               "title": "Polish(disco): winter disco spacing, snow, lights and jump bar fixes",
               "mergedAt": "2026-12-07T22:18:17Z",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/270"
+            },
+            {
+              "number": 271,
+              "title": "Release notes refresh",
+              "mergedAt": "2026-12-07T16:50:53-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/271"
+            },
+            {
+              "number": 272,
+              "title": "Ground snow as a fallen irregular sheet",
+              "mergedAt": "2026-12-07T18:04:17-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/272"
+            },
+            {
+              "number": 273,
+              "title": "Pin Back to top to the content right rail",
+              "mergedAt": "2026-12-07T18:04:21-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/273"
             }
           ]
         }
