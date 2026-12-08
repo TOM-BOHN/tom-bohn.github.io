@@ -11,10 +11,17 @@
 import {
   DISCO_SEASON_IDS,
   DISCO_SEASONS,
+  discoSeason,
   type DiscoSeasonId,
   type PartyLightId,
 } from '@/lib/discoSeasonModel'
-import { STAR_PRESETS, type StarPresetId } from '@/lib/starfieldModel'
+import {
+  filterLightsForSeason,
+  playlistHasTrack,
+} from '@/lib/discoPartyModel'
+import { FEATURES } from '@/lib/features'
+import { STAR_PRESETS, isDisco, type StarPresetId } from '@/lib/starfieldModel'
+import { resolveShareStars } from '@/lib/starsUrl'
 import { THEMES, type Theme, isTheme } from '@/lib/theme'
 import { WINTER_HAT_IDS, type WinterHatId } from '@/lib/winterHatModel'
 
@@ -319,9 +326,9 @@ function hasSettingsKeys(parsed: ParsedUrlState): boolean {
 }
 
 /**
- * Conflict check for Share-only bundles. Illegal allowlisted values fail the
- * whole Share-only bundle; unknown keys stay harmless. Full season/hat/track
- * matrix lands with settings apply (PR3). Spec: docs/specs/url-deep-link-state.md.
+ * Conflict check for Share-only bundles (setup + settings). Illegal values and
+ * incoherent toys fail the whole Share-only bundle; unknown query keys and
+ * unknown light ids (dropped) stay harmless. Spec: docs/specs/url-deep-link-state.md.
  */
 export function validateShareSearch(search: string): ValidateShareResult {
   const parsed = parseUrlState(search)
@@ -333,8 +340,10 @@ export function validateShareSearch(search: string): ValidateShareResult {
   )
   if (shareInvalid) return { ok: false, reason: 'conflict' }
 
+  const wantsSettings = hasSettingsKeys(parsed)
+
   // Light/Xanga theme cannot carry Disco toys in the same bundle.
-  if (parsed.t && parsed.t !== 'dark' && hasSettingsKeys(parsed)) {
+  if (parsed.t && parsed.t !== 'dark' && wantsSettings) {
     return { ok: false, reason: 'conflict' }
   }
 
@@ -343,19 +352,68 @@ export function validateShareSearch(search: string): ValidateShareResult {
     return { ok: false, reason: 'conflict' }
   }
 
+  // Feature flags off but toys requested.
+  if (wantsSettings && !FEATURES.starControls) {
+    return { ok: false, reason: 'conflict' }
+  }
+  const wantsStandToys =
+    parsed.l.length > 0 || parsed.hide || parsed.m != null || parsed.h != null
+  if (wantsStandToys && !FEATURES.djStand) {
+    return { ok: false, reason: 'conflict' }
+  }
+
+  // Illegal stars pack fails the whole bundle.
+  if (parsed.stars != null && resolveShareStars({ stars: parsed.stars }) == null) {
+    return { ok: false, reason: 'conflict' }
+  }
+
+  const season: DiscoSeasonId =
+    parsed.s ?? (FEATURES.seasonPicker ? FEATURES.discoSeason : FEATURES.discoSeason)
+
+  const { lights, crossSeason } = filterLightsForSeason(parsed.l, season)
+  if (crossSeason) return { ok: false, reason: 'conflict' }
+
+  // Hat needs Winter + a Disco path (d, lights, hide, or a disco-level star pack).
+  if (parsed.h && parsed.h !== 'none') {
+    if (season !== 'winter') return { ok: false, reason: 'conflict' }
+    const stars = resolveShareStars({
+      disco: parsed.d,
+      preset: parsed.p ?? undefined,
+      stars: parsed.stars ?? undefined,
+    })
+    const discoCue =
+      parsed.d || parsed.hide || lights.length > 0 || (stars != null && isDisco(stars))
+    if (!discoCue) return { ok: false, reason: 'conflict' }
+  }
+
+  if (parsed.m) {
+    const playlist = discoSeason(season).playlist
+    if (!playlistHasTrack(playlist, parsed.m)) {
+      return { ok: false, reason: 'conflict' }
+    }
+  }
+
   const state: AppliedShareState = {}
   if (parsed.t && isTheme(parsed.t)) state.theme = parsed.t
   if (parsed.x) state.xangaPanel = parsed.x
   if (parsed.d) state.disco = true
   if (parsed.s) state.season = parsed.s
-  if (parsed.l.length > 0) state.lights = parsed.l
+  else if (wantsSettings) state.season = season
+  if (lights.length > 0) state.lights = lights
   if (parsed.h) state.hat = parsed.h
   if (parsed.m) state.trackId = parsed.m
   if (parsed.p) state.preset = parsed.p
   if (parsed.stars) state.stars = parsed.stars
   if (parsed.hide) state.hideText = true
 
-  const kind = hasSettingsKeys(parsed) ? 'settings' : 'setup'
+  // Coherent settings imply Disco when lights/hide/hat/track ask for the stand.
+  if (wantsSettings && (state.lights?.length || state.hideText || state.trackId || (state.hat && state.hat !== 'none'))) {
+    state.disco = true
+    if (!state.theme) state.theme = 'dark'
+  }
+  if (state.disco && !state.theme) state.theme = 'dark'
+
+  const kind = wantsSettings ? 'settings' : 'setup'
   return { ok: true, kind, state }
 }
 

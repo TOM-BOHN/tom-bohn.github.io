@@ -2,7 +2,9 @@
 
 import { useCallback, useMemo } from 'react'
 import { useTheme } from '@/components/ThemeProvider'
+import { useStarControls } from '@/components/starfield/useStarControls'
 import { useXangaLayoutOptional } from '@/components/xanga/XangaLayoutContext'
+import { DISCO_TRACK_STORAGE_KEY } from '@/lib/discoPartyModel'
 import {
   shareMessages,
   shareScopeOptions,
@@ -10,12 +12,17 @@ import {
   type ShareVariant,
 } from '@/lib/shareMessages'
 import { SITE } from '@/lib/site'
+import { starsShareFields } from '@/lib/starsUrl'
 import { useCopyToClipboard } from '@/lib/useCopyToClipboard'
+import { useDiscoParty } from '@/lib/useDiscoParty'
+import { useLocalStorageChoice } from '@/lib/useLocalStorageChoice'
+import { useStoredString } from '@/lib/useStoredString'
 import {
   buildShareUrl,
   type ShareScope,
   type ShareSnapshot,
 } from '@/lib/urlState'
+import { WINTER_HAT_IDS, WINTER_HAT_KEY } from '@/lib/winterHatModel'
 
 export type { ShareVariant }
 
@@ -44,16 +51,30 @@ function readLocationSnapshot(extra: ShareSnapshotInput = EMPTY_SNAPSHOT): Share
   }
 }
 
-/** Live theme + Xanga panel for setup/settings Share URLs. */
+/** Live theme, layout, and Disco look for setup/settings Share URLs. Never includes V2ME. */
 export function useShareSnapshot(): ShareSnapshotInput {
   const { theme } = useTheme()
   const xanga = useXangaLayoutOptional()
+  const { settings, disco, season } = useStarControls()
+  const { party } = useDiscoParty()
+  const [hat] = useLocalStorageChoice(WINTER_HAT_KEY, WINTER_HAT_IDS, 'none')
+  const [trackId] = useStoredString(DISCO_TRACK_STORAGE_KEY)
+  const starFields = useMemo(() => starsShareFields(settings), [settings])
+
   return useMemo(
     () => ({
       theme,
       ...(xanga ? { xangaPanel: xanga.sidebarSide } : {}),
+      disco: disco || starFields.disco,
+      season: season.id,
+      lights: party.lights.length > 0 ? [...party.lights] : undefined,
+      hat,
+      trackId: trackId ?? undefined,
+      preset: starFields.preset,
+      stars: starFields.stars,
+      hideText: party.hideText || undefined,
     }),
-    [theme, xanga],
+    [theme, xanga, disco, season.id, party.lights, party.hideText, hat, trackId, starFields],
   )
 }
 
@@ -79,9 +100,9 @@ async function shareOrCopy({
 }
 
 /**
- * Shared Share wiring for the header menu, detail-page button, and (later)
- * the DJ stand one-shot control. Builds scoped URLs, copies, opens the native
- * share sheet when available, and builds a mailto link.
+ * Shared Share wiring for the header menu, detail-page button, and the DJ
+ * stand one-shot control. Builds scoped URLs, copies, opens the native share
+ * sheet when available, and builds a mailto link.
  */
 export function useShareLinks(
   title: string,
@@ -143,13 +164,18 @@ export function useShareLinks(
   }
 }
 
-/** Stand variant: settings URL only (no menu). Used by the DJ stand in PR3. */
+/** Stand variant: settings URL only (no menu). */
 export function useStandShareLink(title: string, snapshotExtra: ShareSnapshotInput = EMPTY_SNAPSHOT) {
   const { status, copy } = useCopyToClipboard(2000)
+  const liveSnapshot = useShareSnapshot()
+  const mergedExtra = useMemo(
+    () => ({ ...liveSnapshot, ...snapshotExtra }),
+    [liveSnapshot, snapshotExtra],
+  )
 
   const settingsUrl = useCallback(
-    () => buildShareUrl('settings', readLocationSnapshot(snapshotExtra)),
-    [snapshotExtra],
+    () => buildShareUrl('settings', readLocationSnapshot(mergedExtra)),
+    [mergedExtra],
   )
 
   const shareSettings = useCallback(
