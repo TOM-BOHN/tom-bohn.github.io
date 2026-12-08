@@ -15,21 +15,38 @@ const TITLE_CACHE = path.join(__dirname, '../.cache/pr-titles.json')
 const SEP = '\x1f'
 const REC = '\x1e'
 
-/** PR merges on the first-parent line of `ref`, oldest first. */
+/** Merge-commit subject: `Merge pull request #N from owner/branch`. */
+const MERGE_PR = /^Merge pull request #(\d+) from [^/]+\/(.+)$/
+/** Squash-merge subject ending in `(#N)` (GitHub's default squash title). */
+const SQUASH_PR = /\(#(\d+)\)\s*$/
+
+/**
+ * PR merges on the first-parent line of `ref`, oldest first. Includes both
+ * merge commits and squash merges (so a squash like `#283` still lands in
+ * the Release Notes).
+ */
 function readMergedPRs(ref) {
-  const raw = git('log', ref, '--merges', '--first-parent', '--reverse', `--format=%H${SEP}%cI${SEP}%s${SEP}%b${REC}`)
+  const raw = git('log', ref, '--first-parent', '--reverse', `--format=%H${SEP}%cI${SEP}%s${SEP}%b${SEP}%P${REC}`)
   const prs = []
+  const seen = new Set()
   for (const record of raw.split(REC)) {
-    const [sha, mergedAt, subject, body] = record.trim().split(SEP)
+    const [sha, mergedAt, subject, body, parents] = record.trim().split(SEP)
     if (!sha) continue
-    const m = /^Merge pull request #(\d+) from [^/]+\/(.+)$/.exec(subject || '')
-    if (!m) continue // "Merge branch 'sandbox' into …" and similar are not PRs
+    const parentCount = (parents || '').trim() ? (parents || '').trim().split(/\s+/).length : 0
+    const merge = MERGE_PR.exec(subject || '')
+    const squash = !merge && parentCount === 1 ? SQUASH_PR.exec(subject || '') : null
+    if (!merge && !squash) continue
+    // Skip non-PR merges ("Merge branch 'sandbox' into …").
+    if (parentCount > 1 && !merge) continue
+    const number = Number((merge || squash)[1])
+    if (seen.has(number)) continue
+    seen.add(number)
     prs.push({
-      number: Number(m[1]),
+      number,
       sha,
       mergedAt,
-      branch: m[2].trim(),
-      title: (body || '').trim().split('\n')[0].trim(),
+      branch: merge ? merge[2].trim() : `squash-${number}`,
+      title: merge ? (body || '').trim().split('\n')[0].trim() : (subject || '').replace(SQUASH_PR, '').trim(),
     })
   }
   return prs
