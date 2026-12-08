@@ -13,11 +13,11 @@ import type { WornWinterHatId } from '@/lib/winterHatModel'
  * the frame so shoulders don't read as a floating bib.
  */
 const SHIRT_BODY =
-  'M-30 140 L-30 12 Q-5 -2 25 -4 L75 -4 Q105 -2 130 12 L130 140 Z'
+  'M-30 140 L-30 -2 L130 -2 L130 140 Z'
 
 /** Soft neck trim along the high collar line (sits on top of the body). */
 const COLLAR_TRIM =
-  'M10 -2 Q32 6 50 8 Q68 6 90 -2 Q74 10 50 12 Q26 10 10 -2 Z'
+  'M8 -2 Q32 4 50 6 Q68 4 92 -2 Q74 8 50 10 Q26 8 8 -2 Z'
 
 /** Santa suit jacket. */
 function SantaSuitArt() {
