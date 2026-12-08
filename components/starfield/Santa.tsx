@@ -2,6 +2,7 @@
 
 import { useMemo, useState, type CSSProperties } from 'react'
 import { INK, INK_STICKER, InkFlat, InkLine, InkShape, InkStroke, PALETTE, ellipsePath, type Paint } from '@/components/illustration/ink'
+import { standSpan } from './groundStage'
 import { between, clampTo, pick, type Range } from './random'
 import { useFlyby } from './useFlyby'
 import { useViewport } from './useViewport'
@@ -161,12 +162,6 @@ const pileHeights = (pile: readonly PileSlot[], columns: number) => {
   return heights
 }
 
-/** Where the DJ stand covers the bottom of the screen (px from the left). */
-interface Span {
-  left: number
-  right: number
-}
-
 /**
  * One pass's presents. Each picks a free column of the pile, preferring the
  * ones the DJ stand doesn't cover (so the pile shows; on a phone the stand
@@ -175,7 +170,7 @@ interface Span {
  * column that's full gets no more, so the pile is capped and Santa stops
  * dropping once it fills.
  */
-function dropPresents(pile: readonly PileSlot[], { width, sleigh, present, columns }: Sizes, y: number, stand: Span | null): Drop[] {
+function dropPresents(pile: readonly PileSlot[], { width, sleigh, present, columns }: Sizes, y: number, stand: ReturnType<typeof standSpan>): Drop[] {
   const heights = pileHeights(pile, columns)
   const free = heights.flatMap((height, column) => (height < PILE_ROWS ? [column] : []))
   const inView = free.filter((column) => !stand || (column + 1) * present <= stand.left || column * present >= stand.right)
@@ -200,12 +195,6 @@ function dropPresents(pile: readonly PileSlot[], { width, sleigh, present, colum
     })
   }
   return drops
-}
-
-/** Where the DJ stand sits right now (fixed along the bottom, open or folded; DjStand.tsx), if it's up. */
-const standSpan = (): Span | null => {
-  const box = document.querySelector('.dj-stand')?.getBoundingClientRect()
-  return box ? { left: box.left, right: box.right } : null
 }
 
 /** Under reduced motion: a small pile already there, spread evenly along the bottom. */

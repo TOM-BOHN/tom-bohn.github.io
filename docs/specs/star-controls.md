@@ -794,6 +794,14 @@ snow, Santa's sleigh dropping presents, Christmas trees flanking the text).
   `data-wide-only`; one rule in `app/dj-stand.css`): with no room beside
   the text, the button would do nothing visible. Still under reduced motion
   (bulbs resting at the string lights' brightness).
+- **Winter: Elves** (`Elves.tsx`, look in `app/elves.css`): a sixth Lights
+  tray button. Soon after it comes on, then every 12–20s, 1–2 freestanding
+  ink elves parachute from the top of the sky (cap 5 on screen), land with a
+  squash on the Snow drift's current height (or the floor if Snow is off),
+  look around, and walk off the nearer screen edge. Landing x prefers clear
+  ground beside the DJ stand (same idea as Santa's pile). Layer sits above
+  presents (`snow < trees < santa < elves`). Shown at every width. Under
+  reduced motion, two elves stand parked on the ground with no parachute.
 - **Frame rate** (static build, 6x CPU throttle, rAF frames per second,
   baseline taken after a first click on the stand; about ±3 between runs):
 
