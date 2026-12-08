@@ -256,8 +256,11 @@ export function WinterShirtArt({
           <path d={body} />
         </clipPath>
       </defs>
-      <g filter={INK_WOBBLE}>
-        <Fill body={body} g={g} clipId={clipId} />
+      {/* Clip outside the wobble filter — clip inside a filtered group is ignored. */}
+      <g clipPath={svgUrl(clipId)}>
+        <g filter={INK_WOBBLE}>
+          <Fill body={body} g={g} clipId={clipId} />
+        </g>
       </g>
     </svg>
   )
