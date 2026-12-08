@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-07T18:04:21-06:00",
+  "generatedAt": "2026-12-07T20:22:53-06:00",
   "totals": {
-    "prs": 168,
+    "prs": 171,
     "releases": 17,
     "firstMerge": "2026-01-12",
     "lastMerge": "2026-12-07"
@@ -197,7 +197,7 @@
     },
     {
       "week": "2026-12-07",
-      "prs": 7
+      "prs": 10
     }
   ],
   "eras": [
@@ -229,14 +229,14 @@
   "releases": [
     {
       "id": "2026-12-k",
-      "title": "Polish(disco): scale winter trees and sparkle lights · Polish(disco): winter disco spacing, snow, lights and jump bar fixes",
+      "title": "Polish(disco): winter disco spacing, snow, lights and jump bar fixes · Polish(disco): scale winter trees and sparkle lights",
       "era": "content",
       "from": "2026-12-07",
       "to": "2026-12-07",
       "tier": "improvement",
-      "investment": 0.65,
-      "impact": 0.2,
-      "commit": "dc7ee23799b09baa07933fd2ffb61192ea8469da",
+      "investment": 0.697,
+      "impact": 0.363,
+      "commit": "95a71161c5bbda583d88fb32e62f1d273cb5df9e",
       "visual": {
         "change": 0,
         "pages": [
@@ -323,14 +323,14 @@
         {
           "id": "season-badge-270",
           "title": "Polish(disco): winter disco spacing, snow, lights and jump bar fixes",
-          "tier": "polish",
+          "tier": "improvement",
           "kind": "design",
           "areas": [
             "design",
             "docs"
           ],
-          "investment": 0.572,
-          "impact": 0.185,
+          "investment": 0.618,
+          "impact": 0.363,
           "prs": [
             {
               "number": 270,
@@ -355,6 +355,37 @@
               "title": "Pin Back to top to the content right rail",
               "mergedAt": "2026-12-07T18:04:21-06:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/273"
+            },
+            {
+              "number": 274,
+              "title": "Release notes refresh",
+              "mergedAt": "2026-12-07T18:06:16-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/274"
+            },
+            {
+              "number": 276,
+              "title": "Share holiday bulbs with Christmas trees",
+              "mergedAt": "2026-12-07T20:22:50-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/276"
+            }
+          ]
+        },
+        {
+          "id": "winter-playlist-277",
+          "title": "Add Vince Guaraldi and Chuck Berry tracks to winter playlist",
+          "tier": "improvement",
+          "kind": "feature",
+          "areas": [
+            "xanga"
+          ],
+          "investment": 0.298,
+          "impact": 0.2,
+          "prs": [
+            {
+              "number": 277,
+              "title": "Add Vince Guaraldi and Chuck Berry tracks to winter playlist",
+              "mergedAt": "2026-12-07T20:22:53-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/277"
             }
           ]
         }
