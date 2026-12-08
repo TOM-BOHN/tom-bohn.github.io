@@ -14,9 +14,10 @@ import { twinkleStyle } from './party'
 /* Winter's Trees party light (docs/specs/star-controls.md, section 6e): two
    tall Christmas trees in the site's ink style (components/illustration/
    ink.tsx), standing in the bottom corners either side of the text column,
-   with a glowing star on top and holiday bulbs (shared with the header
-   string) that twinkle in turn. Only on screens wide enough to have room
-   beside the text (the light's button is wide-only too). Look: app/trees.css. */
+   with a glowing star on top and holiday bulbs on five drooping wire
+   strands (shared bulb art with the header string). Only on screens wide
+   enough to have room beside the text (the light's button is wide-only
+   too). Look: app/trees.css. */
 
 /** The tiers, bottom up (drawn in that order, so each sits over the one below): scalloped triangles in a 200 × 340 box. */
 const TIERS = [
@@ -24,37 +25,83 @@ const TIERS = [
   'M100 86 L170 210 Q150 222 128 212 Q100 224 72 212 Q50 222 30 210 Z',
   'M100 34 L150 130 Q132 140 112 132 Q100 138 88 132 Q68 140 50 130 Z',
 ]
-/** Gold tinsel swagged across each tier — bulbs sit along these arcs (LIGHTS). */
-const TINSEL = 'M40 262 Q100 288 166 256 M54 182 Q100 202 150 176 M70 110 Q100 124 132 104'
+
+/**
+ * One light strand: quadratic swag from (x0, yTop) through the sag to
+ * (x1, yTop). `stops` are 0–1 along the curve where bulb sockets hang.
+ */
+type Strand = {
+  x0: number
+  x1: number
+  yTop: number
+  ySag: number
+  stops: readonly number[]
+}
+
+/** Five drooping cords across the foliage (not on tier scallop edges). */
+const STRANDS: readonly Strand[] = [
+  { x0: 78, x1: 122, yTop: 62, ySag: 84, stops: [0.28, 0.5, 0.72] },
+  { x0: 60, x1: 140, yTop: 108, ySag: 136, stops: [0.2, 0.4, 0.6, 0.8] },
+  { x0: 48, x1: 152, yTop: 158, ySag: 192, stops: [0.16, 0.38, 0.62, 0.84] },
+  { x0: 36, x1: 164, yTop: 214, ySag: 252, stops: [0.14, 0.34, 0.54, 0.74, 0.9] },
+  { x0: 26, x1: 174, yTop: 268, ySag: 304, stops: [0.12, 0.32, 0.52, 0.72, 0.9] },
+]
+
+/** Point on a strand's quadratic (same math as the header swag). */
+const onStrand = ({ x0, x1, yTop, ySag }: Strand, t: number) => ({
+  x: x0 + (x1 - x0) * t,
+  y: yTop + 4 * t * (1 - t) * (ySag - yTop),
+})
+
+const strandPath = ({ x0, x1, yTop, ySag }: Strand) =>
+  `M${x0} ${yTop} Q${(x0 + x1) / 2} ${2 * ySag - yTop} ${x1} ${yTop}`
+
+const WIRES = STRANDS.map(strandPath).join(' ')
+
+/** Bulbs: socket sits on the cord; glass hangs below (HolidayBulb). */
+const LIGHTS = STRANDS.flatMap((strand, si) =>
+  strand.stops.map((t, bi) => {
+    const { x, y } = onStrand(strand, t)
+    const i = STRANDS.slice(0, si).reduce((n, s) => n + s.stops.length, 0) + bi
+    return { i, x, y, paintIndex: i % HOLIDAY_BULBS.length }
+  }),
+)
+
+/**
+ * Gold tinsel filler in the empty foliage — not load-bearing for bulbs.
+ * Short swags between the wire rows and along open flanks.
+ */
+/** Short gold accents in open foliage — deliberately not parallel to the cords. */
+const TINSEL = [
+  'M86 48 L96 54 L106 48',
+  'M44 100 L54 106',
+  'M146 100 L156 106',
+  'M38 176 L50 180',
+  'M150 176 L162 180',
+  'M42 230 L54 236',
+  'M146 230 L158 236',
+  'M70 312 L100 318 L130 312',
+].join(' ')
+
 /** Bauble radius (big ornaments; not the shared holiday bulb). */
 const BAUBLE_R = 6
 /** Halo sits behind the solid bauble; scales with it so big ones still read. */
 const SHIMMER_RATIO = 1.4
-/** Tree holiday bulbs are smaller than the header strip (~0.62 of canonical). */
-const TREE_BULB_SCALE = 0.62
-/** Baubles: [x, y, paint]. */
+/** Was 0.62; −15% so drops clear the denser five-strand layout. */
+const TREE_BULB_SCALE = 0.62 * 0.85
+
+/**
+ * Baubles in the gaps between strands (and clear of bulb sockets).
+ * Avoids the old overlap with LIGHTS on the three tinsel rows.
+ */
 const BAUBLES = [
-  [62, 228, PALETTE.red],
-  [138, 236, PALETTE.blue],
-  [100, 160, PALETTE.gold],
-  [80, 278, PALETTE.pink],
-  [126, 92, PALETTE.red],
+  [48, 94, PALETTE.red],
+  [154, 150, PALETTE.blue],
+  [100, 200, PALETTE.gold],
+  [46, 230, PALETTE.pink],
+  [156, 286, PALETTE.red],
 ] as const
-/** Holiday bulbs along the tinsel: [x, y], colors cycle HOLIDAY_BULBS. */
-const LIGHTS = [
-  [48, 266],
-  [76, 276],
-  [104, 280],
-  [132, 274],
-  [158, 261],
-  [62, 188],
-  [88, 197],
-  [116, 196],
-  [142, 182],
-  [78, 114],
-  [102, 120],
-  [124, 109],
-] as const
+
 /** The star on top: center and outer radius. */
 const STAR = { x: 100, y: 28, r: 16 }
 
@@ -96,9 +143,9 @@ const starPath = ({ x, y, r }: typeof STAR) =>
   }).join(' L')} Z`
 
 /**
- * One tree: a trunk and three scalloped tiers with tinsel and baubles,
- * wobbled as one still drawing; the star and the lights sit outside the
- * wobble, so their glow doesn't re-filter the tree.
+ * One tree: a trunk and three scalloped tiers with filler tinsel and
+ * baubles, wobbled as one still drawing; the five wire strands, bulbs, and
+ * star sit outside the wobble so glow and cord stay aligned.
  */
 function Tree({ side }: { side: 'left' | 'right' }) {
   const glowId = useId()
@@ -114,36 +161,45 @@ function Tree({ side }: { side: 'left' | 'right' }) {
         {TIERS.map((d) => (
           <InkShape key={d} d={d} paint={PALETTE.green} light={[-4, -3]} />
         ))}
-        <InkStroke d={TINSEL} color={PALETTE.gold.base} width={3} />
+        <InkStroke d={TINSEL} color={PALETTE.gold.base} width={2.4} />
       </g>
-      {/* Holiday bulbs outside the wobble: shared glass+bloom (HolidayBulb.tsx). */}
+      {/* Soft blooms under the cord and glass. */}
       <g className="party-tree-lights-glow">
-        {LIGHTS.map(([x, y], i) => (
+        {LIGHTS.map((bulb) => (
           <HolidayBulbGlow
-            key={`g-${x}-${y}`}
-            x={x}
-            y={y}
-            tilt={bulbTilt(i + clock)}
-            paintIndex={i % HOLIDAY_BULBS.length}
-            style={twinkleStyle(i + clock)}
+            key={`g-${bulb.i}`}
+            x={bulb.x}
+            y={bulb.y}
+            tilt={bulbTilt(bulb.i + clock)}
+            paintIndex={bulb.paintIndex}
+            style={twinkleStyle(bulb.i + clock)}
             glowId={glowId}
             scale={TREE_BULB_SCALE}
           />
         ))}
       </g>
+      {/* Cord first, then bulbs so the steel caps sit on the wire. */}
+      <path
+        d={WIRES}
+        fill="none"
+        stroke={INK.color}
+        strokeWidth={INK.outline}
+        strokeLinecap="round"
+        className="party-tree-wires"
+      />
       <g className="party-tree-lights-ink">
-        {LIGHTS.map(([x, y], i) => (
+        {LIGHTS.map((bulb) => (
           <HolidayBulb
-            key={`b-${x}-${y}`}
-            x={x}
-            y={y}
-            paint={HOLIDAY_BULBS[i % HOLIDAY_BULBS.length]}
-            tilt={bulbTilt(i + clock)}
+            key={`b-${bulb.i}`}
+            x={bulb.x}
+            y={bulb.y}
+            paint={HOLIDAY_BULBS[bulb.paintIndex]}
+            tilt={bulbTilt(bulb.i + clock)}
             scale={TREE_BULB_SCALE}
           />
         ))}
       </g>
-      {/* Baubles stay round ornaments (not the hanging glass bulb). */}
+      {/* Baubles in strand gaps — not on the cords. */}
       {BAUBLES.map(([x, y, paint], i) => (
         <TreeBauble key={`o-${x}-${y}`} x={x} y={y} r={BAUBLE_R} color={paint.base} twinkle={twinkleStyle(i + 20 + clock)} />
       ))}
