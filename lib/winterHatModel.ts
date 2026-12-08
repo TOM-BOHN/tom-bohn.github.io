@@ -45,13 +45,13 @@ export const WINTER_HAT_PLACEMENT: Record<
 }
 
 /**
- * Shirt overlay fit: covers the real shirt from the collar down. `top` is the
- * Y of the drawn collar (share of the framed photo). Full width; the photo
- * card clips the drawing to the frame (unlike hats, which spill).
+ * Shirt overlay fit: `top` is the Y of the drawn open collar (where it meets
+ * the neck). Art keeps its natural aspect and flows past the frame; the photo
+ * card clips the overflow. Nudge with px (e.g. +10px lowers the collar).
  */
 export const WINTER_SHIRT_PLACEMENT: Record<WornWinterHatId, { top: string }> = {
-  // Nudge from the photo's neckline in px (e.g. +20px lowers the collar).
-  santa: { top: 'calc(65% + 80px)' },
-  elf: { top: 'calc(65% + 80px)' },
-  winter: { top: 'calc(65% + 80px)' },
+  // High neckline blankets the blue collar; nudge with px if needed.
+  santa: { top: '54%' },
+  elf: { top: '54%' },
+  winter: { top: '54%' },
 }

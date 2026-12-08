@@ -814,9 +814,11 @@ snow, Santa's sleigh dropping presents, Christmas trees flanking the text).
   down from the hairline toward the eyebrows; Santa/Elf size the colored
   cone to the head (fur brim overhangs in the drawing); Winter sizes the
   knit brim to the head. Floppy tips spill past the photo frame (glow filter
-  stays on the image card so it doesn't clip them). Shirt fit is
-  `WINTER_SHIRT_PLACEMENT` (collar Y); the shirt mounts inside the
-  overflow-hidden photo card so it clips to the frame. None clears both.
+  stays on the image card so it doesn't clip them).   Shirt fit is
+  `WINTER_SHIRT_PLACEMENT` (collar Y); the open-collar silhouette covers the
+  photo's real collar, keeps natural aspect (no squash), and mounts inside
+  the overflow-hidden photo card so overflow clips at the frame. None clears
+  both.
   Choice is saved in localStorage (`winter-bio-hat`), same pattern as
   `disco-season`. On phones the tiles run in a row above the photo. Under
   reduced motion hat and shirt appear without settle animations.
