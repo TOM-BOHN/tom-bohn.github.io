@@ -50,8 +50,8 @@ export const WINTER_HAT_PLACEMENT: Record<
  * card clips the overflow. Nudge with px (e.g. +10px lowers the collar).
  */
 export const WINTER_SHIRT_PLACEMENT: Record<WornWinterHatId, { top: string }> = {
-  // High neckline blankets the blue collar; nudge with px if needed.
-  santa: { top: '54%' },
-  elf: { top: '54%' },
-  winter: { top: '54%' },
+  // High neckline under the chin, blankets the blue collar; nudge with px.
+  santa: { top: 'calc(60% + 8px)' },
+  elf: { top: 'calc(60% + 8px)' },
+  winter: { top: 'calc(60% + 8px)' },
 }
