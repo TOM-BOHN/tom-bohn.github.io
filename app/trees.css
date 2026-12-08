@@ -10,14 +10,13 @@
 /* Christmas trees (ChristmasTrees.tsx) in the bottom corners, either side
    of the text column, behind the page and behind Santa's presents (presents
    stack above via .party-light-santa). Only at 64rem and up (data-wide-only,
-   app/dj-stand.css). Height-led: at most 40% of the viewport; as the page
-   shortens the trees shrink with it (200×340 viewBox keeps the ratio).
-   Side room still caps width so they don't crush the text column. */
+   app/dj-stand.css).    Height-led: 50% of the viewport; as the page shortens the trees shrink
+   with it (200×340 viewBox keeps the ratio). Side room only controls lean. */
 .party-trees {
   /* Stack vs snow / presents is on .party-light-trees (app/snow.css). */
   --tree-room: max(2rem, 50vw - var(--content-half));
-  /* Height-led: always 40% of the viewport; width follows the 200×340 art. */
-  --tree-h: 40dvh;
+  /* Height-led: 50% of the viewport; width follows the 200×340 art. */
+  --tree-h: 50dvh;
   --tree-w: calc(var(--tree-h) * 200 / 340);
   /* Side strip only decides lean — short pages shrink trees via --tree-h,
      not by clipping width to --tree-room. */
