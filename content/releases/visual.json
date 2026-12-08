@@ -249,7 +249,7 @@
           "label": "Home (Xanga mode)",
           "kind": "mode",
           "path": "/",
-          "change": 0.157,
+          "change": 0.16,
           "show": true
         }
       ]
@@ -1490,7 +1490,7 @@
         }
       ]
     },
-    "cdde9263391ae6150e3c0e03418667c089863fea": {
+    "4f33ca717110f2401d8fbaa90d3d73f586b70e7e": {
       "before": "7a6fa21738b43222eb7116c9183597b2def19fb5",
       "pages": {
         "/": {
@@ -1572,6 +1572,14 @@
           "show": false
         },
         {
+          "id": "home-xanga",
+          "label": "Home (Xanga mode)",
+          "kind": "mode",
+          "path": "/",
+          "change": 0.002,
+          "show": false
+        },
+        {
           "id": "winter-bio-hats",
           "label": "Winter bio hats",
           "kind": "mode",
@@ -1588,6 +1596,7 @@
     "2250038",
     "2f38101",
     "4438c49",
+    "4f33ca7",
     "52c5977",
     "53f5e26",
     "5706801",
@@ -1597,7 +1606,6 @@
     "b6d4c03",
     "c71fa21",
     "cafeaed",
-    "cdde926",
     "db961ef",
     "ed183c6",
     "f2643ac"
