@@ -29,8 +29,9 @@
 
 /*
   Settled snow: ground drift only (GroundSnowDrift in PartyLights.tsx) —
-  paper grain like the DJ-stand snow. Layer order: snow < trees < Santa
-  presents. Drift rises from the ground; leave is driven in PartyLights.
+  a fallen paper-grain sheet with an irregular rim (no mound blobs).
+  Layer order: snow < trees < Santa presents. Drift rises from the ground;
+  leave is driven in PartyLights.
 */
 .party-snow-drift {
   position: absolute;

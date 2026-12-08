@@ -330,6 +330,13 @@ html[data-theme] :is(.site-header, .site-footer) nav a:is(:hover, :focus-visible
   --content-half: calc(var(--container-max) / 2 - var(--container-pad));
 }
 
+/* Back to top: fixed, but pinned to the content column's right rail — not
+   the far viewport edge on wide screens. Same calc as .disco-ball
+   (app/disco.css). Floor at 1.5rem so narrow viewports keep a gutter. */
+[data-back-to-top] {
+  right: max(1.5rem, calc(50% - var(--content-half)));
+}
+
 /* Utility classes. Only the side padding is set here: this rule is
    unlayered, so a `padding` shorthand would override Tailwind's py-*
    utilities and leave pages flush against the footer. */
