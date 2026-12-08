@@ -1,0 +1,127 @@
+/*
+ * Winter hat on the bio picture (Winter Disco only). The picker sits beside
+ * the framed photo; the chosen hat overlays the head. Spec:
+ * docs/specs/star-controls.md, section 6e.
+ */
+
+.winter-hat-stage {
+  --hat-hang: -90%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* Desktop: vertical tile column to the left of the photo. */
+@media (min-width: 640px) {
+  .winter-hat-stage {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 0.625rem;
+  }
+}
+
+.winter-hat-picker {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.375rem;
+  z-index: 3;
+}
+
+@media (min-width: 640px) {
+  .winter-hat-picker {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    padding-top: 0.5rem;
+  }
+}
+
+.winter-hat-tile {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  width: 3.5rem;
+  min-height: 3.5rem;
+  padding: 0.3rem 0.2rem 0.35rem;
+  border: 1.5px solid color-mix(in oklab, var(--border) 80%, transparent);
+  border-radius: 0.55rem;
+  background: color-mix(in oklab, var(--bg-secondary) 85%, transparent);
+  color: var(--text-secondary);
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.winter-hat-tile:hover {
+  color: var(--text-primary);
+  border-color: color-mix(in oklab, var(--accent-orange) 55%, var(--border));
+  background: var(--bg-secondary);
+}
+
+.winter-hat-tile-on {
+  color: var(--text-primary);
+  border-color: var(--accent-orange);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--accent-orange) 55%, transparent);
+  background: color-mix(in oklab, var(--accent-orange) 14%, var(--bg-secondary));
+}
+
+.winter-hat-tile-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+}
+
+.winter-hat-icon {
+  display: block;
+  width: 2.25rem;
+  height: 1.8rem;
+}
+
+/* Hat overlay: brim Y from WINTER_HAT_PLACEMENT; art hangs above it. */
+.winter-hat-overlay {
+  position: absolute;
+  top: var(--hat-brim);
+  left: var(--hat-left);
+  width: var(--hat-width);
+  z-index: 2;
+  pointer-events: none;
+  transform: translateY(var(--hat-hang));
+  transform-origin: center bottom;
+}
+
+.winter-hat-overlay-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.28));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .winter-hat-overlay {
+    animation: winter-hat-settle 0.45s ease-out;
+  }
+}
+
+@keyframes winter-hat-settle {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--hat-hang) - 10%)) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(var(--hat-hang)) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .winter-hat-tile {
+    transition: none;
+  }
+}
