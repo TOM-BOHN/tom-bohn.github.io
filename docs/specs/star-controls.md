@@ -808,11 +808,12 @@ snow, Santa's sleigh dropping presents, Christmas trees flanking the text).
   `components/illustration/WinterHats.tsx`, look in `app/winter-hat.css`):
   while Winter Disco is on, a vertical picker of four ink tiles (None, Santa,
   Elf, Winter) sits beside the Home and About bio picture. Choosing a tile
-  lays that hat on the photo (brim on the hairline, percentages in
-  `WINTER_HAT_PLACEMENT`); None clears it. Choice is saved in localStorage
-  (`winter-bio-hat`), same pattern as `disco-season`. On phones the tiles
-  run in a row above the photo. Under reduced motion the hat appears without
-  its settle animation.
+  lays that hat on the photo (brim at the midline between the eyebrows and
+  the hairline, width = head + 10px each side, in `WINTER_HAT_PLACEMENT`);
+  floppy tips spill past the photo frame. None clears it. Choice is saved in
+  localStorage (`winter-bio-hat`), same pattern as `disco-season`. On phones
+  the tiles run in a row above the photo. Under reduced motion the hat
+  appears without its settle animation.
 - **Frame rate** (static build, 6x CPU throttle, rAF frames per second,
   baseline taken after a first click on the stand; about ±3 between runs):
 

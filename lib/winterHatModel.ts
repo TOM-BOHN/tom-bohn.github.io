@@ -22,15 +22,18 @@ export const WINTER_HAT_KEY = 'winter-bio-hat'
 export const wornWinterHat = (id: WinterHatId): WornWinterHatId | null => (id === 'none' ? null : id)
 
 /**
- * Where each hat sits on the profile photo, as shares of the framed image.
- * `brim` is the hairline Y (the overlay's bottom edge anchors there via CSS);
- * tuned against `public/images/profile.jpg` at desktop and phone widths.
+ * Where each hat sits on the profile photo. `brim` is the Y of the hat's
+ * bottom edge: the midline between the eyebrows and the hairline. Width spans
+ * the head and oversizes each side by 10px (`calc`). Tuned against
+ * `public/images/profile.jpg` at desktop and phone widths.
  */
 export const WINTER_HAT_PLACEMENT: Record<
   WornWinterHatId,
   { brim: string; left: string; width: string }
 > = {
-  santa: { brim: '15%', left: '12%', width: '74%' },
-  elf: { brim: '14%', left: '11%', width: '76%' },
-  winter: { brim: '17%', left: '14%', width: '70%' },
+  // Head ~72% of the frame at the temples, centered; +10px each side.
+  // Brim Y: midline between eyebrows and hairline on profile.jpg.
+  santa: { brim: '32%', left: 'calc(14% - 10px)', width: 'calc(72% + 20px)' },
+  elf: { brim: '32%', left: 'calc(14% - 10px)', width: 'calc(72% + 20px)' },
+  winter: { brim: '32%', left: 'calc(14% - 10px)', width: 'calc(72% + 20px)' },
 }

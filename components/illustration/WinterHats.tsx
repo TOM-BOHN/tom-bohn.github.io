@@ -7,15 +7,16 @@ import type { WinterHatId, WornWinterHatId } from '@/lib/winterHatModel'
  * drawn in the site's ink style (components/illustration/ink.tsx). One wobble
  * filter per drawing. Spec: docs/specs/star-controls.md, section 6e.
  *
- * viewBox is 100 × 80; the brim sits near y 72 so the SVG's bottom edge is
- * the forehead line when the overlay anchors on `--hat-brim`.
+ * viewBox is 100 × 80. The brim spans nearly the full width (so CSS width
+ * maps to the head) and sits on the bottom edge (y ≈ 76–80), which the
+ * overlay anchors to `--hat-brim`.
  */
 
-/** Shared white fur brim under Santa and elf hats. */
+/** Shared white fur brim under Santa and elf hats — nearly full viewBox width. */
 function FurBrim() {
   return (
     <InkShape
-      d="M18 62 Q50 54 82 62 Q84 74 74 76 Q50 70 26 76 Q16 72 18 62 Z"
+      d="M4 64 Q50 54 96 64 Q98 78 88 80 Q50 74 12 80 Q2 76 4 64 Z"
       paint={PALETTE.white}
       light={[-1, -0.8]}
       weight={INK.medium}
@@ -23,38 +24,38 @@ function FurBrim() {
   )
 }
 
-/** Santa's hat: centered white brim, red cone flopping left to a white pom. */
+/** Santa's hat: wide white brim, red cone flopping left to a white pom. */
 function SantaHatArt() {
   return (
     <>
-      <InkShape d="M30 68 Q34 40 18 16 Q42 20 58 10 Q74 28 70 68 Z" paint={PALETTE.red} light={[-2.5, -2]} />
+      <InkShape d="M18 70 Q22 36 8 12 Q36 16 52 6 Q78 24 82 70 Z" paint={PALETTE.red} light={[-2.5, -2]} />
       <FurBrim />
-      <InkFlat d={ellipsePath(16, 14, 7.2, 7.2)} paint={PALETTE.white} />
+      <InkFlat d={ellipsePath(8, 10, 7.5, 7.5)} paint={PALETTE.white} />
     </>
   )
 }
 
-/** Elf hat: centered white brim, long green cone flopping right to a gold bell. */
+/** Elf hat: wide white brim, long green cone flopping right to a gold bell. */
 function ElfHatArt() {
   return (
     <>
-      <InkShape d="M28 68 Q36 34 82 8 Q92 14 78 30 Q64 42 72 68 Z" paint={PALETTE.green} light={[-2, -1.5]} />
+      <InkShape d="M18 70 Q30 32 88 4 Q98 10 84 28 Q70 42 82 70 Z" paint={PALETTE.green} light={[-2, -1.5]} />
       <FurBrim />
-      <InkFlat d={ellipsePath(86, 10, 5.8, 5.8)} paint={PALETTE.gold} />
+      <InkFlat d={ellipsePath(92, 6, 6, 6)} paint={PALETTE.gold} />
     </>
   )
 }
 
-/** Knit winter beanie: blue dome, folded white cuff with rib lines, a soft pom. */
+/** Knit winter beanie: wide blue dome, folded white cuff with rib lines, a soft pom. */
 function BeanieHatArt() {
   return (
     <>
-      <InkShape d="M18 58 Q16 22 50 14 Q84 22 82 58 Z" paint={PALETTE.blue} light={[-2.5, -2]} />
-      <InkLine d="M28 34 Q50 28 72 34" width={INK.detail} />
-      <InkLine d="M26 44 Q50 38 74 44" width={INK.detail} />
-      <InkShape d="M16 56 Q50 48 84 56 L84 72 Q50 66 16 72 Z" paint={PALETTE.white} light={[-1, -0.6]} weight={INK.medium} />
-      <InkLine d="M28 54 V70 M40 52 V69 M50 51 V68 M60 52 V69 M72 54 V70" width={INK.detail} />
-      <InkFlat d={ellipsePath(50, 12, 6.5, 5.5)} paint={PALETTE.white} />
+      <InkShape d="M6 62 Q4 20 50 10 Q96 20 94 62 Z" paint={PALETTE.blue} light={[-2.5, -2]} />
+      <InkLine d="M20 34 Q50 26 80 34" width={INK.detail} />
+      <InkLine d="M16 46 Q50 38 84 46" width={INK.detail} />
+      <InkShape d="M4 58 Q50 48 96 58 L96 78 Q50 70 4 78 Z" paint={PALETTE.white} light={[-1, -0.6]} weight={INK.medium} />
+      <InkLine d="M18 56 V76 M32 54 V75 M50 52 V74 M68 54 V75 M82 56 V76" width={INK.detail} />
+      <InkFlat d={ellipsePath(50, 8, 7, 6)} paint={PALETTE.white} />
     </>
   )
 }
