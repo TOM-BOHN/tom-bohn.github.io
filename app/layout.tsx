@@ -8,6 +8,7 @@ import { XangaShell } from '@/components/XangaShell'
 import { XangaLayoutWrapper } from '@/components/XangaLayoutWrapper'
 import { BackToTop } from '@/components/BackToTop'
 import { StarfieldEffects } from '@/components/starfield/StarfieldEffects'
+import { UrlStateHost } from '@/components/UrlStateHost'
 import { PERSON_JSON_LD, SITE, pageMetadata } from '@/lib/site'
 import { DEFAULT_THEME, THEME_INIT_SCRIPT } from '@/lib/theme'
 import { FIGURE_HOSTS } from '@/lib/projectModel'
@@ -117,6 +118,7 @@ export default function RootLayout({
           <XangaLayoutWrapper>
             <div className="min-h-screen flex flex-col">
               <Header />
+              <UrlStateHost />
               <main id="main-content" className="grow">
                 <XangaShell>{children}</XangaShell>
               </main>
