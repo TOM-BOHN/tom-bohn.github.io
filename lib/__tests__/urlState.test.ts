@@ -141,6 +141,65 @@ describe('validateShareSearch conflict rule', () => {
       assert.equal(result.state.season, 'winter')
     }
   })
+
+  it('conflicts on light theme with party lights (smoke)', () => {
+    assert.deepEqual(validateShareSearch('?t=light&l=snow'), { ok: false, reason: 'conflict' })
+  })
+
+  it('conflicts on cross-season lights', () => {
+    assert.deepEqual(validateShareSearch('?t=dark&d=1&s=winter&l=aliens'), {
+      ok: false,
+      reason: 'conflict',
+    })
+  })
+
+  it('conflicts on a hat without Winter disco cues', () => {
+    assert.deepEqual(validateShareSearch('?t=dark&s=winter&h=santa'), {
+      ok: false,
+      reason: 'conflict',
+    })
+  })
+
+  it('conflicts on a hat in Space season', () => {
+    assert.deepEqual(validateShareSearch('?t=dark&d=1&s=space&h=santa'), {
+      ok: false,
+      reason: 'conflict',
+    })
+  })
+
+  it('accepts a Winter party settings link and drops unknown light ids', () => {
+    const result = validateShareSearch('?t=dark&d=1&s=winter&l=snow,not-a-light,aurora&hide=1')
+    assert.equal(result.ok, true)
+    if (result.ok && result.kind === 'settings') {
+      assert.deepEqual(result.state.lights, ['snow', 'aurora'])
+      assert.equal(result.state.hideText, true)
+      assert.equal(result.state.disco, true)
+    }
+  })
+
+  it('accepts a Winter hat with disco on', () => {
+    const result = validateShareSearch('?t=dark&d=1&s=winter&h=santa')
+    assert.equal(result.ok, true)
+    if (result.ok && result.kind === 'settings') {
+      assert.equal(result.state.hat, 'santa')
+      assert.equal(result.state.season, 'winter')
+    }
+  })
+
+  it('conflicts when the track is not on the season playlist', () => {
+    assert.deepEqual(validateShareSearch('?t=dark&d=1&s=winter&m=not-a-real-track'), {
+      ok: false,
+      reason: 'conflict',
+    })
+  })
+
+  it('accepts a Winter track id on the winter playlist', () => {
+    const result = validateShareSearch('?t=dark&d=1&s=winter&m=jingle-bell-rock')
+    assert.equal(result.ok, true)
+    if (result.ok && result.kind === 'settings') {
+      assert.equal(result.state.trackId, 'jingle-bell-rock')
+    }
+  })
 })
 
 describe('setup/settings serialize stubs', () => {
@@ -196,11 +255,11 @@ describe('setup/settings serialize stubs', () => {
 })
 
 describe('shareMessages config', () => {
-  it('exposes editable banner copy and enables page + setup for header', () => {
+  it('exposes editable banner copy and enables page + setup + settings for header', () => {
     assert.equal(typeof shareMessages.conflictTitle, 'string')
     assert.equal(bannerCopy('conflict').tone, 'conflict')
     assert.equal(shareMessages.dismissMs, 10000)
-    assert.deepEqual(enabledShareScopes('header'), ['page', 'setup'])
+    assert.deepEqual(enabledShareScopes('header'), ['page', 'setup', 'settings'])
     assert.deepEqual(enabledShareScopes('stand'), ['settings'])
   })
 })

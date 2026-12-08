@@ -114,7 +114,7 @@ export const shareScopeOptions: readonly {
     tooltip:
       'Include your full look: layout plus dark-mode stars, Disco, lights, hide text, hat, and track.',
     icon: 'settings',
-    enabled: false, // PR3 (also used by stand when enabled)
+    enabled: true,
     variants: ['header', 'button', 'stand'],
   },
 ] as const
