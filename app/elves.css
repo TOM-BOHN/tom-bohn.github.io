@@ -20,8 +20,8 @@
 
 /* Wide canopy above the figure; flutters while descending. */
 .party-elf-chute {
-  width: 220%;
-  margin-bottom: -10%;
+  width: 300%;
+  margin-bottom: -14%;
   transform-origin: 50% 100%;
   pointer-events: none;
 }
