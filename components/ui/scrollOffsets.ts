@@ -27,3 +27,10 @@ export const JUMP_BAR_STICKY_TOP = 'top-[calc(var(--site-header-h,69px)+var(--ho
 /** From md up, sticks a side column (About's photo) just under the jump bar. */
 export const MD_STICKY_BELOW_JUMP_BAR =
   'md:sticky md:top-[calc(var(--site-header-h,69px)+var(--holiday-lights-clearance,0px)+var(--jump-bar-h,2.75rem)+1.75rem)]'
+
+/**
+ * Class for the Share / URL-state banner. Sticky top lives in `app/globals.css`
+ * (header + `--url-banner-gap` from `shareMessages.bannerGapBelowHeaderPx`;
+ * when a JumpBar is stuck, also clears lights clearance + `--jump-bar-h`).
+ */
+export const URL_STATE_BANNER_CLASS = 'url-state-banner'

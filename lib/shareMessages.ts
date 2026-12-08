@@ -36,8 +36,9 @@ export const shareMessages = {
   placement: 'under-header' as BannerPlacement,
   /**
    * Gap below the live header bottom (`--site-header-h`) before the banner.
-   * Edit this number to nudge the banner; it tracks real header height across
-   * themes and breakpoints (not holiday-lights or JumpBar clearance).
+   * Edit this number to nudge the banner; it tracks real header height. When
+   * a JumpBar is stuck, CSS also clears lights clearance + the bar height
+   * (see `.url-state-banner` in `app/globals.css`).
    */
   bannerGapBelowHeaderPx: 20,
   /** Auto-dismiss after this many ms; 0 = manual only. Pauses while the banner is hovered or focused. */
