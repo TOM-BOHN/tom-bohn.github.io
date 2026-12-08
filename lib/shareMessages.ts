@@ -1,6 +1,7 @@
 /**
- * User-facing Share / URL-state copy and menu chrome. Edit strings here — not
- * in React components. Spec: docs/specs/url-deep-link-state.md.
+ * User-facing Share / URL-state copy, menu chrome, and banner placement
+ * knobs. Edit here — not in React components. Spec:
+ * docs/specs/url-deep-link-state.md.
  */
 
 import type { ShareScope } from '@/lib/urlState'
@@ -15,7 +16,7 @@ export type UrlStateBannerKind =
   | 'successSettings'
   | 'defaultApplied'
 
-/** Sticky banner placement under the site header (and holiday-lights clearance). */
+/** Sticky banner placement under the site header. */
 export type BannerPlacement = 'under-header'
 
 /**
@@ -33,6 +34,13 @@ export const shareMessages = {
   defaultAppliedTitle: 'Defaults loaded.',
   defaultAppliedBody: 'Shared settings were skipped; the site opened with its usual look.',
   placement: 'under-header' as BannerPlacement,
+  /**
+   * Gap below the live header bottom (`--site-header-h`) before the banner.
+   * Edit this number to nudge the banner; it tracks real header height. When
+   * a JumpBar is stuck, CSS also clears lights clearance + the bar height
+   * (see `.url-state-banner` in `app/globals.css`).
+   */
+  bannerGapBelowHeaderPx: 20,
   /** Auto-dismiss after this many ms; 0 = manual only. Pauses while the banner is hovered or focused. */
   dismissMs: 10000,
   footerHint: 'Recipients get this view; private plans (V2ME) are never included.',

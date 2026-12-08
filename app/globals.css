@@ -357,6 +357,26 @@ html[data-theme] :is(.site-header, .site-footer) nav a:is(:hover, :focus-visible
   }
 }
 
+/* Share / URL-state banner (UrlStateBanner): gap under the live header from
+   --url-banner-gap (shareMessages.bannerGapBelowHeaderPx). When a JumpBar is
+   stuck, clear holiday-lights clearance + the bar so in-page nav stays usable. */
+.url-state-banner {
+  top: calc(var(--site-header-h, 69px) + var(--url-banner-gap, 20px));
+}
+
+html:has(.jump-bar[data-stuck]) .url-state-banner {
+  top: calc(
+    var(--site-header-h, 69px) + var(--holiday-lights-clearance, 0px) + var(--jump-bar-h, 0px) +
+      var(--url-banner-gap, 20px)
+  );
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .url-state-banner {
+    transition: top 0.2s ease;
+  }
+}
+
 /* ============================================
    CLAWD.BOT INSPIRED ANIMATIONS & EFFECTS
    ============================================ */

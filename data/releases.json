@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-08T19:02:54+00:00",
+  "generatedAt": "2026-12-08T21:20:40+00:00",
   "totals": {
-    "prs": 192,
+    "prs": 194,
     "releases": 18,
     "firstMerge": "2026-01-12",
     "lastMerge": "2026-12-08"
@@ -197,7 +197,7 @@
     },
     {
       "week": "2026-12-07",
-      "prs": 24
+      "prs": 26
     }
   ],
   "eras": [
@@ -235,9 +235,9 @@
       "from": "2026-12-08",
       "to": "2026-12-08",
       "tier": "improvement",
-      "investment": 0.749,
-      "impact": 0.376,
-      "commit": "c08aa5d1de5ff4bc94b8487cafd8a4ce9e8b053e",
+      "investment": 0.768,
+      "impact": 0.373,
+      "commit": "ddd2de404666bf7074d90fb59eb5ea56f71b955b",
       "visual": {
         "change": 0.001,
         "pages": [
@@ -275,7 +275,7 @@
           "kind": "mode",
           "change": 0.115,
           "before": "/images/releases/7a6fa21/winter-bio-hats.webp",
-          "after": "/images/releases/c08aa5d/winter-bio-hats.webp"
+          "after": "/images/releases/ddd2de4/winter-bio-hats.webp"
         }
       ],
       "growth": {
@@ -412,16 +412,42 @@
           "tier": "improvement",
           "kind": "fix",
           "areas": [
-            "design"
+            "design",
+            "docs"
           ],
-          "investment": 0.445,
-          "impact": 0.376,
+          "investment": 0.487,
+          "impact": 0.373,
           "prs": [
             {
               "number": 298,
               "title": "Stop party-light toggles from hard-crashing the page",
               "mergedAt": "2026-12-08T19:02:54+00:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/298"
+            },
+            {
+              "number": 300,
+              "title": "Release notes refresh",
+              "mergedAt": "2026-12-08T19:15:28+00:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/300"
+            }
+          ]
+        },
+        {
+          "id": "banner-frost-301",
+          "title": "Raise Share banner; trim Winter frost cushion",
+          "tier": "improvement",
+          "kind": "fix",
+          "areas": [
+            "design"
+          ],
+          "investment": 0.337,
+          "impact": 0.201,
+          "prs": [
+            {
+              "number": 301,
+              "title": "Raise Share banner; trim Winter frost cushion",
+              "mergedAt": "2026-12-08T21:20:40+00:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/301"
             }
           ]
         }
@@ -2773,6 +2799,16 @@
           }
         ]
       },
+      "screenshots": [
+        {
+          "page": "/",
+          "label": "Home (Xanga mode)",
+          "kind": "mode",
+          "change": 0.059,
+          "before": "/images/releases/b6d4c03/home-xanga.webp",
+          "after": "/images/releases/db961ef/home-xanga.webp"
+        }
+      ],
       "growth": {
         "routes": 10,
         "projects": 0,
