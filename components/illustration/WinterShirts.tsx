@@ -18,6 +18,9 @@ export function winterShirtOutlinePath(
   cardHeightPx = 384,
 ): string {
   const vPct = (outline.vDepthPx / cardHeightPx) * 100
+  // When the overlay is translated up, push the path bottom down by the same
+  // amount so the hem still meets the frame edge (and clips there).
+  const bottomY = 100 - (outline.nudgeYPx / cardHeightPx) * 100
   const ls = outline.leftShoulder
   const rs = outline.rightShoulder
   const vn = outline.v
@@ -26,7 +29,7 @@ export function winterShirtOutlinePath(
 
   // Closed silhouette: bottom-left → left shoulder → V → right shoulder → bottom-right.
   return [
-    `M 0 100`,
+    `M 0 ${bottomY}`,
     `L ${ls.edge.x} ${y(ls.edge.y)}`,
     // Left shoulder curve into the neck join.
     `Q 12 ${y((ls.edge.y + ls.neck.y) / 2)} ${ls.neck.x} ${y(ls.neck.y)}`,
@@ -38,7 +41,7 @@ export function winterShirtOutlinePath(
     `L ${rs.neck.x} ${y(rs.neck.y)}`,
     // Right shoulder out to the frame.
     `Q 88 ${y((rs.neck.y + rs.edge.y) / 2)} ${rs.edge.x} ${y(rs.edge.y)}`,
-    `L 100 100`,
+    `L 100 ${bottomY}`,
     `Z`,
   ].join(' ')
 }

@@ -64,9 +64,9 @@ export const WINTER_SHIRT_OUTLINE = {
     right: { x: 58.5, y: 90.5 },
   },
   /** Whole outline vertical nudge in px (negative = up). */
-  nudgeYPx: -20,
+  nudgeYPx: -23,
   /** Extra V depth in px (positive = deeper). */
-  vDepthPx: 10,
+  vDepthPx: 15,
 } as const
 
 export type WinterShirtOutline = typeof WINTER_SHIRT_OUTLINE
