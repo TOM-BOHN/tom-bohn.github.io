@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { ComponentType, CSSProperties, Ref } from 'react'
-import { INK, INK_IDS, INK_STICKER, INK_WOBBLE, InkFlat, InkLine, InkShape, PALETTE, ellipsePath, svgUrl } from '@/components/illustration/ink'
+import { INK, INK_IDS, INK_STICKER, InkFlat, InkLine, InkShape, PALETTE, ellipsePath, svgUrl } from '@/components/illustration/ink'
 import { ExitPresence } from '@/lib/usePresence'
 import { SpaceAlien } from './Aliens'
 import { ChristmasTrees } from './ChristmasTrees'
@@ -202,47 +202,47 @@ const SKY_SNOW = PALETTE.white
 const DRIFT_W = 1400
 const DRIFT_H = 56
 
-/** Scalloped pack + mound dots, same silhouette language as StandSnow's rim. */
-function inkSnowBank(width: number, height: number, step = 20) {
-  const top = height * 0.55
-  const mounds: { cx: number; cy: number; rx: number; ry: number }[] = []
-  let pack = `M0 ${height} L0 ${top}`
+/**
+ * Fallen ground snow: one continuous pack with a shallow irregular top edge.
+ * No mound ellipses — reads as a sheet of snow on the ground, not boulders.
+ */
+function inkGroundSnow(width: number, height: number) {
+  const rim = height * 0.48
+  let pack = `M0 ${height} L0 ${rim}`
   let x = 0
   let i = 0
   while (x < width) {
-    const rx = 8 + ((i * 5) % 8)
-    const ry = 6 + ((i * 3) % 6)
-    const cy = top - 4 - ((i * 3) % 7)
-    mounds.push({ cx: x + rx, cy, rx, ry })
-    if (i % 2 === 0) mounds.push({ cx: x + rx + 10, cy: cy + 4, rx: 5 + (i % 3), ry: 4 + (i % 2) })
-    const next = Math.min(width, x + step + ((i * 7) % 10))
-    const peak = top - 16 - ((i * 5) % 9)
-    pack += ` Q${(x + next) / 2} ${peak} ${next} ${top - 2 - (i % 4)}`
+    const span = 34 + ((i * 47 + 13) % 52)
+    const next = Math.min(width, x + span)
+    const midX = (x + next) / 2
+    const h = ((i * 37 + 11) * 17) % 100
+    // Soft wander only — rare low rises / tucks, never boulder peaks.
+    const peak =
+      h < 11 ? rim - 2.8 - (h % 4) * 0.35 :
+      h > 89 ? rim + 2.2 :
+      rim + ((h % 13) - 6) * 0.22
+    const endY = rim + (((i * 53) % 11) - 5) * 0.2
+    pack += ` Q${midX} ${peak} ${next} ${endY}`
     x = next
     i += 1
   }
   pack += ` L${width} ${height} Z`
-  return { pack, mounds }
+  return pack
 }
 
 /**
- * Ground snow bank: ink mounds + paper grain like the DJ-stand snow
+ * Ground snow: paper-grain sheet with an irregular fallen edge
  * (app/snow.css positions/animates the wrapper). Header/lights frost is
  * intentionally omitted — falling flakes + ground drift only.
  */
 function GroundSnowDrift({ driftRef }: { driftRef: Ref<HTMLSpanElement | null> }) {
-  const { pack, mounds } = useMemo(() => inkSnowBank(DRIFT_W, DRIFT_H), [])
+  const pack = useMemo(() => inkGroundSnow(DRIFT_W, DRIFT_H), [])
   return (
     <span ref={driftRef} className="party-snow-drift">
       {/* xMidYMax slice: keep ink grain unstretched, pin the bank to the ground. */}
       <svg className="party-snow-drift-art" viewBox={`0 0 ${DRIFT_W} ${DRIFT_H}`} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
         <InkShape d={pack} paint={SKY_SNOW} light={[-1.4, -1.2]} weight={INK.detail} />
         <path d={pack} fill={svgUrl(INK_IDS.paper)} pointerEvents="none" />
-        <g filter={INK_WOBBLE}>
-          {mounds.map(({ cx, cy, rx, ry }) => (
-            <InkShape key={`${cx.toFixed(0)}-${ry}`} d={ellipsePath(cx, cy, rx, ry)} paint={SKY_SNOW} light={[-1.2, -1]} weight={INK.detail} />
-          ))}
-        </g>
       </svg>
     </span>
   )
