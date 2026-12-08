@@ -17,7 +17,10 @@ import { twinkleStyle } from './party'
    with a glowing star on top and holiday bulbs on five drooping wire
    strands (shared bulb art with the header string). Only on screens wide
    enough to have room beside the text (the light's button is wide-only
-   too). Look: app/trees.css. */
+   too). Look: app/trees.css.
+
+   Layer order (back → front): base tree → gold tinsel cords → baubles →
+   light wires + bulbs → star. */
 
 /** The tiers, bottom up (drawn in that order, so each sits over the one below): scalloped triangles in a 200 × 340 box. */
 const TIERS = [
@@ -35,16 +38,19 @@ type Strand = {
   x1: number
   yTop: number
   ySag: number
-  stops: readonly number[]
+  stops?: readonly number[]
 }
 
-/** Five drooping cords across the foliage (not on tier scallop edges). */
+/**
+ * Sag halfway between the old deep droop and a straight cord (ySag === yTop).
+ * Raw deep sags were 84 / 136 / 192 / 252 / 304.
+ */
 const STRANDS: readonly Strand[] = [
-  { x0: 78, x1: 122, yTop: 62, ySag: 84, stops: [0.28, 0.5, 0.72] },
-  { x0: 60, x1: 140, yTop: 108, ySag: 136, stops: [0.2, 0.4, 0.6, 0.8] },
-  { x0: 48, x1: 152, yTop: 158, ySag: 192, stops: [0.16, 0.38, 0.62, 0.84] },
-  { x0: 36, x1: 164, yTop: 214, ySag: 252, stops: [0.14, 0.34, 0.54, 0.74, 0.9] },
-  { x0: 26, x1: 174, yTop: 268, ySag: 304, stops: [0.12, 0.32, 0.52, 0.72, 0.9] },
+  { x0: 78, x1: 122, yTop: 62, ySag: 73, stops: [0.28, 0.5, 0.72] },
+  { x0: 60, x1: 140, yTop: 108, ySag: 122, stops: [0.2, 0.4, 0.6, 0.8] },
+  { x0: 48, x1: 152, yTop: 158, ySag: 175, stops: [0.16, 0.38, 0.62, 0.84] },
+  { x0: 36, x1: 164, yTop: 214, ySag: 233, stops: [0.14, 0.34, 0.54, 0.74, 0.9] },
+  { x0: 26, x1: 174, yTop: 268, ySag: 286, stops: [0.12, 0.32, 0.52, 0.72, 0.9] },
 ]
 
 /** Point on a strand's quadratic (same math as the header swag). */
@@ -58,78 +64,75 @@ const strandPath = ({ x0, x1, yTop, ySag }: Strand) =>
 
 const WIRES = STRANDS.map(strandPath).join(' ')
 
+/**
+ * Gold tinsel cords — thicker light-string cousins, one in each gap between
+ * the five bulb strands, sharing the same flattened bend.
+ */
+const TINSEL_STRANDS: readonly Strand[] = STRANDS.slice(0, -1).map((upper, i) => {
+  const lower = STRANDS[i + 1]
+  return {
+    x0: (upper.x0 + lower.x0) / 2,
+    x1: (upper.x1 + lower.x1) / 2,
+    yTop: (upper.yTop + lower.yTop) / 2,
+    ySag: (upper.ySag + lower.ySag) / 2,
+  }
+})
+
+const TINSEL = TINSEL_STRANDS.map(strandPath).join(' ')
+/** Thicker than the ink light cord (INK.outline ≈ 2.2). */
+const TINSEL_WIDTH = 3.6
+
 /** Bulbs: socket sits on the cord; glass hangs below (HolidayBulb). */
 const LIGHTS = STRANDS.flatMap((strand, si) =>
-  strand.stops.map((t, bi) => {
+  (strand.stops ?? []).map((t, bi) => {
     const { x, y } = onStrand(strand, t)
-    const i = STRANDS.slice(0, si).reduce((n, s) => n + s.stops.length, 0) + bi
+    const i = STRANDS.slice(0, si).reduce((n, s) => n + (s.stops?.length ?? 0), 0) + bi
     return { i, x, y, paintIndex: i % HOLIDAY_BULBS.length }
   }),
 )
 
-/**
- * Gold tinsel filler in the empty foliage — not load-bearing for bulbs.
- * Short swags between the wire rows and along open flanks.
- */
-/** Short gold accents in open foliage — deliberately not parallel to the cords. */
-const TINSEL = [
-  'M86 48 L96 54 L106 48',
-  'M44 100 L54 106',
-  'M146 100 L156 106',
-  'M38 176 L50 180',
-  'M150 176 L162 180',
-  'M42 230 L54 236',
-  'M146 230 L158 236',
-  'M70 312 L100 318 L130 312',
-].join(' ')
+/** 0.62 → −15% for five strands → +10% per review. */
+const TREE_BULB_SCALE = 0.62 * 0.85 * 1.1
 
-/** Bauble radius (big ornaments; not the shared holiday bulb). */
-const BAUBLE_R = 6
-/** Halo sits behind the solid bauble; scales with it so big ones still read. */
-const SHIMMER_RATIO = 1.4
-/** Was 0.62; −15% so drops clear the denser five-strand layout. */
-const TREE_BULB_SCALE = 0.62 * 0.85
+const BAUBLE_COLORS = [PALETTE.red, PALETTE.blue, PALETTE.gold, PALETTE.pink, PALETTE.orange, PALETTE.sky] as const
 
 /**
- * Baubles in the gaps between strands (and clear of bulb sockets).
- * Avoids the old overlap with LIGHTS on the three tinsel rows.
+ * Scattered baubles across the canopy (deterministic “random”). Sit above
+ * tinsel and under the light cords; no shimmer. [x, y, colorIndex, r]
  */
 const BAUBLES = [
-  [48, 94, PALETTE.red],
-  [154, 150, PALETTE.blue],
-  [100, 200, PALETTE.gold],
-  [46, 230, PALETTE.pink],
-  [156, 286, PALETTE.red],
+  [72, 78, 0, 4.5],
+  [118, 70, 1, 5],
+  [95, 100, 2, 4],
+  [55, 125, 3, 5.5],
+  [140, 130, 0, 4.5],
+  [85, 148, 1, 5],
+  [115, 160, 4, 4],
+  [45, 185, 3, 5],
+  [155, 190, 0, 5.5],
+  [70, 210, 5, 4.5],
+  [100, 225, 2, 5],
+  [130, 240, 3, 4],
+  [50, 255, 0, 5],
+  [160, 270, 1, 4.5],
+  [90, 280, 2, 5.5],
 ] as const
 
 /** The star on top: center and outer radius. */
 const STAR = { x: 100, y: 28, r: 16 }
 
-/** One bauble ornament: solid ink disc with a sized shimmer halo behind it. */
-function TreeBauble({
-  x,
-  y,
-  r,
-  color,
-  twinkle,
-}: {
-  x: number
-  y: number
-  r: number
-  color: string
-  twinkle: ReturnType<typeof twinkleStyle>
-}) {
+/** One bauble: solid ink disc with a tiny hangar — no flash/shimmer. */
+function TreeBauble({ x, y, r, color }: { x: number; y: number; r: number; color: string }) {
   return (
-    <g>
-      <circle
-        cx={x}
-        cy={y}
-        r={r * SHIMMER_RATIO}
-        fill={color}
-        className="party-tree-bauble-shimmer"
-        style={{ color, ...twinkle }}
+    <g className="party-tree-bauble">
+      <path
+        d={`M${x} ${y - r - 3.2} L${x} ${y - r + 0.4}`}
+        fill="none"
+        stroke={INK.color}
+        strokeWidth={INK.detail}
+        strokeLinecap="round"
       />
-      <InkFlat d={ellipsePath(x, y, r, r)} paint={{ base: color }} className="party-tree-bauble" />
+      <InkFlat d={ellipsePath(x, y, r, r)} paint={{ base: color }} />
     </g>
   )
 }
@@ -143,9 +146,8 @@ const starPath = ({ x, y, r }: typeof STAR) =>
   }).join(' L')} Z`
 
 /**
- * One tree: a trunk and three scalloped tiers with filler tinsel and
- * baubles, wobbled as one still drawing; the five wire strands, bulbs, and
- * star sit outside the wobble so glow and cord stay aligned.
+ * One tree: base foliage → gold tinsel cords → scattered baubles → light
+ * wires + bulbs → star. Foliage wobbles as one sticker; cords stay crisp.
  */
 function Tree({ side }: { side: 'left' | 'right' }) {
   const glowId = useId()
@@ -156,14 +158,20 @@ function Tree({ side }: { side: 'left' | 'right' }) {
       <defs>
         <HolidayBulbDefs glowId={glowId} />
       </defs>
+      {/* 1 — base tree */}
       <g filter={INK_STICKER}>
         <InkShape d="M86 296 H114 V334 H86 Z" paint={PALETTE.wood} light={[-2, -1]} />
         {TIERS.map((d) => (
           <InkShape key={d} d={d} paint={PALETTE.green} light={[-4, -3]} />
         ))}
-        <InkStroke d={TINSEL} color={PALETTE.gold.base} width={2.4} />
       </g>
-      {/* Soft blooms under the cord and glass. */}
+      {/* 2 — gold tinsel cords between the light strands */}
+      <InkStroke d={TINSEL} color={PALETTE.gold.base} width={TINSEL_WIDTH} />
+      {/* 3 — baubles (may overlap tinsel; no flash) */}
+      {BAUBLES.map(([x, y, ci, r]) => (
+        <TreeBauble key={`o-${x}-${y}`} x={x} y={y} r={r} color={BAUBLE_COLORS[ci].base} />
+      ))}
+      {/* 4 — lights on top */}
       <g className="party-tree-lights-glow">
         {LIGHTS.map((bulb) => (
           <HolidayBulbGlow
@@ -178,7 +186,6 @@ function Tree({ side }: { side: 'left' | 'right' }) {
           />
         ))}
       </g>
-      {/* Cord first, then bulbs so the steel caps sit on the wire. */}
       <path
         d={WIRES}
         fill="none"
@@ -199,10 +206,6 @@ function Tree({ side }: { side: 'left' | 'right' }) {
           />
         ))}
       </g>
-      {/* Baubles in strand gaps — not on the cords. */}
-      {BAUBLES.map(([x, y, paint], i) => (
-        <TreeBauble key={`o-${x}-${y}`} x={x} y={y} r={BAUBLE_R} color={paint.base} twinkle={twinkleStyle(i + 20 + clock)} />
-      ))}
       {/* Star glow sits behind the solid star so the points stay sharp. */}
       <circle cx={STAR.x} cy={STAR.y} r={STAR.r * 0.7} fill={PALETTE.gold.base} className="party-tree-star-shimmer" />
       <path d={starPath(STAR)} fill={PALETTE.gold.base} stroke={INK.color} strokeWidth={INK.medium} strokeLinejoin="round" className="party-tree-star" />
