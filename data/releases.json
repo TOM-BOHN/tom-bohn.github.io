@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-07T20:22:53-06:00",
+  "generatedAt": "2026-12-07T21:21:54-06:00",
   "totals": {
-    "prs": 171,
+    "prs": 173,
     "releases": 17,
     "firstMerge": "2026-01-12",
     "lastMerge": "2026-12-07"
@@ -197,7 +197,7 @@
     },
     {
       "week": "2026-12-07",
-      "prs": 10
+      "prs": 12
     }
   ],
   "eras": [
@@ -234,9 +234,9 @@
       "from": "2026-12-07",
       "to": "2026-12-07",
       "tier": "improvement",
-      "investment": 0.697,
-      "impact": 0.363,
-      "commit": "95a71161c5bbda583d88fb32e62f1d273cb5df9e",
+      "investment": 0.722,
+      "impact": 0.364,
+      "commit": "38face0259ebd098cb09e443b9f4bba39bfcff29",
       "visual": {
         "change": 0,
         "pages": [
@@ -329,8 +329,8 @@
             "design",
             "docs"
           ],
-          "investment": 0.618,
-          "impact": 0.363,
+          "investment": 0.654,
+          "impact": 0.364,
           "prs": [
             {
               "number": 270,
@@ -367,6 +367,18 @@
               "title": "Share holiday bulbs with Christmas trees",
               "mergedAt": "2026-12-07T20:22:50-06:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/276"
+            },
+            {
+              "number": 278,
+              "title": "Release notes refresh",
+              "mergedAt": "2026-12-07T20:25:01-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/278"
+            },
+            {
+              "number": 280,
+              "title": "Hang tree bulbs on five wire strands",
+              "mergedAt": "2026-12-07T21:21:54-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/280"
             }
           ]
         },
