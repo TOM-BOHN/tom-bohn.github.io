@@ -1,12 +1,13 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { usePathname } from 'next/navigation'
 import { FEATURES } from '@/lib/features'
 import { STAR_ATTRIBUTE_NAMES, STAR_SETTINGS, isDefaultStars, starAttributes, starCssVars } from '@/lib/starfieldModel'
+import { filterLightsForSeason } from '@/lib/discoPartyModel'
+import { useDiscoParty } from '@/lib/useDiscoParty'
 import { DiscoBall } from './DiscoBall'
 import { DjStand } from './DjStand'
-import { PARTY_OFF } from './party'
 import { PartyLights } from './PartyLights'
 import { SEASON_ART } from './seasons'
 import { useStarControls } from './useStarControls'
@@ -20,25 +21,33 @@ const TEXT_TARGETS = '[data-page-content], body footer, [data-back-to-top]'
  * these: while star controls are enabled and the settings differ from the
  * defaults. Everything is removed otherwise. Also runs Disco mode (only in
  * the dark theme, so leaving it skips the exits): the mirror ball, the DJ
- * stand and its party state (party lights, Hide text), which isn't saved and
- * resets whenever Disco ends or the season changes. The season picks the
- * centerpiece and header decor (SEASON_ART).
+ * stand and its party state (party lights, Hide text). Party state is
+ * persisted for Share settings apply; ending Disco clears it (session reset).
+ * The season picks the centerpiece and header decor (SEASON_ART).
  */
 export function StarfieldEffects() {
   const { enabled, disco, settings, season } = useStarControls()
+  const { party, setParty, clearParty } = useDiscoParty()
   const active = enabled && !isDefaultStars(settings)
   const stand = disco && FEATURES.djStand
-  const [party, setParty] = useState(PARTY_OFF)
-  // One party per stand session and season: ending Disco or switching season
-  // (its own Lights tray) starts the next one from scratch.
-  const partyKey = stand ? season.id : null
-  const [partyFor, setPartyFor] = useState(partyKey)
-  if (partyKey !== partyFor) {
-    setPartyFor(partyKey)
-    setParty(PARTY_OFF)
-  }
   const { Centerpiece, HeaderDecor } = SEASON_ART[season.id]
   const pathname = usePathname()
+
+  // Ending Disco clears persisted party extras (session reset). Only clear on
+  // a true → false transition so a Share apply that turns Disco on isn't wiped
+  // by the mount effect that still saw stand=false. Switching season drops
+  // lights that don't belong on the new tray.
+  const wasStand = useRef(stand)
+  useEffect(() => {
+    if (wasStand.current && !stand) clearParty()
+    wasStand.current = stand
+    if (!stand) return
+    setParty((prev) => {
+      const { lights } = filterLightsForSeason(prev.lights, season.id)
+      if (lights.length === prev.lights.length) return prev
+      return { ...prev, lights }
+    })
+  }, [stand, season.id, clearParty, setParty])
 
   useEffect(() => {
     if (!active) return

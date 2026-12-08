@@ -2,16 +2,15 @@
 
 import { useEffect } from 'react'
 import { UrlStateBanner } from '@/components/ui/UrlStateBanner'
-import { applySetupShare, stripShareOnlyFromLocation } from '@/lib/applyUrlState'
+import { applySettingsShare, applySetupShare, stripShareOnlyFromLocation } from '@/lib/applyUrlState'
 import { announceShareValidation } from '@/lib/urlStateBanner'
-import { SHARE_ONLY_KEYS, URL_STATE_KEYS, validateShareSearch } from '@/lib/urlState'
+import { SHARE_ONLY_KEYS, validateShareSearch } from '@/lib/urlState'
 
 /**
- * Mounts the URL-state banner and applies Share-only setup on landing.
+ * Mounts the URL-state banner and applies Share-only setup/settings on landing.
  * Conflicts → conflict banner + strip Share-only keys (live nav kept).
- * Valid setup → persist theme/Xanga, strip Share-only keys, success banner.
- * Valid settings → apply theme/Xanga now, strip only `t=`, leave party keys
- * for PR3 (no settings success banner yet).
+ * Setup → persist theme/Xanga, strip Share-only keys, success banner.
+ * Settings → full party apply + strip + successSettings banner.
  */
 export function UrlStateHost() {
   useEffect(() => {
@@ -33,8 +32,8 @@ export function UrlStateHost() {
       return
     }
 
-    // settings (PR3 will finish party apply + successSettings banner)
-    applySetupShare(result.state, [URL_STATE_KEYS.t])
+    applySettingsShare(result.state)
+    announceShareValidation(result)
   }, [])
 
   return <UrlStateBanner />

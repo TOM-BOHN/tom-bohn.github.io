@@ -27,7 +27,7 @@
     "refactor:baseline": "node scripts/refactor/baseline.js",
     "refactor:check": "node scripts/refactor/check.js",
     "stars": "node scripts/starfield/build-star-layers.js",
-    "test:url-state": "node --import tsx --test lib/__tests__/urlState.test.ts lib/__tests__/bannerDismiss.test.ts"
+    "test:url-state": "node --import tsx --test lib/__tests__/*.test.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

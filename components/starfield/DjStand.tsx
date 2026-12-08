@@ -13,6 +13,8 @@ import { toggleLight, type LightArt, type PartyState } from './party'
 import { StandAliens } from './Aliens'
 import { StandFriends } from './WinterFriends'
 import { INK, INK_IDS, INK_STICKER, INK_WOBBLE, InkFlat, InkShape, InkStillShade, InkStroke, PALETTE, ellipsePath, svgUrl, type Paint } from '@/components/illustration/ink'
+import { useStandShareLink } from '@/lib/useShareLinks'
+import { SITE } from '@/lib/site'
 import { ResetStarsButton } from './ResetStarsButton'
 import { useStarControls } from './useStarControls'
 
@@ -300,6 +302,7 @@ function Deck({
   const standRef = usePublishedHeight<HTMLElement>('--dj-stand-h', { removeOnUnmount: true })
   const { settings, setAll, season } = useStarControls()
   const { tracks, index, track, select, shuffle } = usePlaylist(season.playlist)
+  const { status: shareStatus, shareSettings, messages: shareCopy } = useStandShareLink(SITE.name)
   const maxed = isMaxStars(settings)
   const [playing, setPlaying] = useState(false)
   const [stalled, setStalled] = useState(false)
@@ -375,6 +378,17 @@ function Deck({
             </>
           )}
           {/* The label says what it does; no aria-expanded on top of a changing label. */}
+          <button
+            type="button"
+            onClick={() => {
+              void shareSettings()
+            }}
+            className={`${CONTROL_CLASS} h-8 shrink-0 px-3 ${focusRingClass}`}
+            title={shareCopy.standTooltip}
+            aria-label={shareCopy.standAriaLabel}
+          >
+            {shareStatus === 'copied' ? shareCopy.copiedLabel : shareCopy.menuTitle}
+          </button>
           <button type="button" onClick={() => setSlim((s) => !s)} className={`${CONTROL_CLASS} h-8 shrink-0 px-3 ${focusRingClass}`}>
             {slim ? 'Unfold' : 'Fold'}
             <span className="sr-only"> the stand</span>
