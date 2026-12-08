@@ -105,9 +105,8 @@
 }
 
 /*
- * Shirt outline template: full-card overlay so viewBox % matches the photo.
- * Outline only for now (shoulder line + V); content fills come later.
- * Card overflow:hidden clips the sides/bottom.
+ * Shirt overlay: full-card so viewBox % matches the photo. Shared silhouette
+ * (shoulder + V) filled per hat; card overflow:hidden clips sides/bottom.
  */
 .winter-shirt-overlay {
   position: absolute;

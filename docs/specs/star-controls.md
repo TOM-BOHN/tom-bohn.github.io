@@ -814,11 +814,11 @@ snow, Santa's sleigh dropping presents, Christmas trees flanking the text).
   down from the hairline toward the eyebrows; Santa/Elf size the colored
   cone to the head (fur brim overhangs in the drawing); Winter sizes the
   knit brim to the head. Floppy tips spill past the photo frame (glow filter
-  stays on the image card so it doesn't clip them).   Shirt starts as a shared outline template (`WINTER_SHIRT_OUTLINE`: shoulder
-  line + open-collar V traced from the photo; `nudgeYPx` / `vDepthPx` for
-  tuning). Content fills come after the outline is locked. The outline mounts
-  full-card inside the overflow-hidden photo card so sides/bottom clip. None
-  clears both.
+  stays on the image card so it doesn't clip them).   Matching shirts fill a shared silhouette (`WINTER_SHIRT_OUTLINE`: shoulder
+  line + open-collar V from the photo; `nudgeYPx` / `vDepthPx`). Santa suit
+  (red + fur), elf tunic (green + gold), and ugly sweater (blue knit matched
+  to the winter hat). Full-card overlay; card clips sides/bottom. None clears
+  both.
   Choice is saved in localStorage (`winter-bio-hat`), same pattern as
   `disco-season`. On phones the tiles run in a row above the photo. Under
   reduced motion hat and shirt appear without settle animations.

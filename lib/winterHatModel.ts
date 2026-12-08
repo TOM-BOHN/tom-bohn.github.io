@@ -45,11 +45,11 @@ export const WINTER_HAT_PLACEMENT: Record<
 }
 
 /**
- * Shared shirt outline template, traced from `profile.jpg` in the framed
- * photo (path units: % of the photo card). Content fills come later — for
- * now we only tune this outline together.
+ * Shared shirt silhouette, traced from `profile.jpg` (path units: % of the
+ * photo card). Outfit fills (Santa / elf / blue ugly sweater) paint inside
+ * this path in `WinterShirts.tsx`.
  *
- * - `nudgeYPx`: whole outline up (−) / down (+), pixels.
+ * - `nudgeYPx`: whole silhouette up (−) / down (+), pixels.
  * - `vDepthPx`: V apex deeper (+) / shallower (−), pixels.
  */
 export const WINTER_SHIRT_OUTLINE = {
