@@ -48,9 +48,9 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Ease-out float: quick leave the top, long soft settle. */
+  /* Near-linear float: keyframes hold most of the travel for the lower 2/3. */
   .party-elf[data-phase='drop'] {
-    animation: elf-drop var(--drop-s) cubic-bezier(0.22, 0.2, 0.2, 1) both;
+    animation: elf-drop var(--drop-s) linear both;
   }
 
   .party-elf[data-phase='land'] {
@@ -102,15 +102,27 @@
   }
 }
 
+/*
+  Vertical route (shares of screen height above the landing line):
+  0% → 100dvh, 20% → 80dvh, 45% → 55dvh, 70% → 30dvh, 90% → 10dvh, 100% → 0.
+  So the lower ~2/3 of the sky gets ~80% of the drop time (was rushed before).
+  Horizontal: a gentle S-drift via --sway, then settle on the landing x.
+*/
 @keyframes elf-drop {
   from {
     translate: calc(-50% + var(--sway)) calc(var(--land-y) - 100dvh);
   }
-  35% {
-    translate: calc(-50% + calc(var(--sway) * 0.55)) calc(var(--land-y) - 58dvh);
+  20% {
+    translate: calc(-50% + calc(var(--sway) * 0.7)) calc(var(--land-y) - 80dvh);
+  }
+  45% {
+    translate: calc(-50% + calc(var(--sway) * -0.35)) calc(var(--land-y) - 55dvh);
   }
   70% {
-    translate: calc(-50% + calc(var(--sway) * -0.4)) calc(var(--elf-size) * -0.35);
+    translate: calc(-50% + calc(var(--sway) * 0.45)) calc(var(--land-y) - 30dvh);
+  }
+  90% {
+    translate: calc(-50% + calc(var(--sway) * -0.15)) calc(var(--land-y) - 10dvh);
   }
   to {
     translate: -50% 0;
