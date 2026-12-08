@@ -1,0 +1,141 @@
+'use client'
+
+import { useCallback, useMemo } from 'react'
+import {
+  shareMessages,
+  shareScopeOptions,
+  enabledShareScopes,
+  type ShareVariant,
+} from '@/lib/shareMessages'
+import { SITE } from '@/lib/site'
+import { useCopyToClipboard } from '@/lib/useCopyToClipboard'
+import {
+  buildShareUrl,
+  type ShareScope,
+  type ShareSnapshot,
+} from '@/lib/urlState'
+
+export type { ShareVariant }
+
+export type ShareSnapshotInput = Omit<ShareSnapshot, 'origin' | 'pathname' | 'search' | 'hash'> & {
+  /** Override path; defaults to the current location. */
+  pathname?: string
+}
+
+const EMPTY_SNAPSHOT: ShareSnapshotInput = {}
+
+function readLocationSnapshot(extra: ShareSnapshotInput = EMPTY_SNAPSHOT): ShareSnapshot {
+  const { pathname: pathOverride, ...rest } = extra
+  if (typeof window === 'undefined') {
+    return {
+      origin: SITE.url,
+      pathname: pathOverride ?? '/',
+      ...rest,
+    }
+  }
+  return {
+    origin: window.location.origin,
+    pathname: pathOverride ?? window.location.pathname,
+    search: window.location.search,
+    hash: window.location.hash,
+    ...rest,
+  }
+}
+
+async function shareOrCopy({
+  title,
+  url,
+  copy,
+}: {
+  title: string
+  url: string
+  copy: (text: string) => Promise<void>
+}): Promise<'shared' | 'copied' | 'aborted'> {
+  if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+    try {
+      await navigator.share({ title, url })
+      return 'shared'
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return 'aborted'
+    }
+  }
+  await copy(url)
+  return 'copied'
+}
+
+/**
+ * Shared Share wiring for the header menu, detail-page button, and (later)
+ * the DJ stand one-shot control. Builds scoped URLs, copies, opens the native
+ * share sheet when available, and builds a mailto link.
+ */
+export function useShareLinks(
+  title: string,
+  variant: ShareVariant = 'header',
+  snapshotExtra: ShareSnapshotInput = EMPTY_SNAPSHOT,
+) {
+  const { status, copy } = useCopyToClipboard(2000)
+  const scopes = useMemo(() => enabledShareScopes(variant), [variant])
+
+  const urlFor = useCallback(
+    (scope: ShareScope) => buildShareUrl(scope, readLocationSnapshot(snapshotExtra)),
+    [snapshotExtra],
+  )
+
+  const copyScope = useCallback(
+    async (scope: ShareScope) => {
+      await copy(urlFor(scope))
+    },
+    [copy, urlFor],
+  )
+
+  const nativeShare = useCallback(
+    async (scope: ShareScope) => shareOrCopy({ title, url: urlFor(scope), copy }),
+    [copy, title, urlFor],
+  )
+
+  const emailHref = useCallback(
+    (scope: ShareScope) => {
+      const url = urlFor(scope)
+      const subject = `${shareMessages.emailSubjectPrefix} ${SITE.name}: ${title}`
+      const body = `${title}\n\n${url}`
+      return `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+    },
+    [title, urlFor],
+  )
+
+  const canNativeShare =
+    typeof navigator !== 'undefined' && typeof navigator.share === 'function'
+
+  const options = useMemo(
+    () => shareScopeOptions.filter((option) => scopes.includes(option.id)),
+    [scopes],
+  )
+
+  return {
+    status,
+    copyScope,
+    nativeShare,
+    emailHref,
+    urlFor,
+    canNativeShare,
+    options,
+    messages: shareMessages,
+  }
+}
+
+/** Stand variant: settings URL only (no menu). Used by the DJ stand in PR3. */
+export function useStandShareLink(title: string, snapshotExtra: ShareSnapshotInput = EMPTY_SNAPSHOT) {
+  const { status, copy } = useCopyToClipboard(2000)
+
+  const settingsUrl = useCallback(
+    () => buildShareUrl('settings', readLocationSnapshot(snapshotExtra)),
+    [snapshotExtra],
+  )
+
+  const shareSettings = useCallback(
+    async () => shareOrCopy({ title, url: settingsUrl(), copy }),
+    [copy, settingsUrl, title],
+  )
+
+  return { status, settingsUrl, shareSettings, messages: shareMessages }
+}

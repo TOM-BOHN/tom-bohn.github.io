@@ -8,6 +8,7 @@ import { sidebarState, useXangaLayoutOptional } from '@/components/xanga/XangaLa
 import { focusRingClass } from '@/components/ui/buttonStyles'
 import { StarControls } from '@/components/starfield/StarControls'
 import { ThemeMenu } from '@/components/header/ThemeMenu'
+import { HeaderShareMenu } from '@/components/ui/ShareMenu'
 import { DesktopNav } from '@/components/header/DesktopNav'
 import { MobileNav, MobileNavToggle } from '@/components/header/MobileNav'
 import { usePublishedHeight } from '@/lib/usePublishedHeight'
@@ -63,6 +64,7 @@ export function Header() {
             <DesktopNav pathname={pathname} />
           </div>
           <div className="flex items-center gap-1">
+            <HeaderShareMenu />
             <StarControls />
             <ThemeMenu />
             <MobileNavToggle ref={toggleRef} open={mobileMenuOpen} onToggle={() => setMobileMenuOpen((open) => !open)} />
