@@ -1,39 +1,43 @@
 'use client'
 
-import { useCallback } from 'react'
-import { readStorage, writeStorage, subscribeToStorage } from '@/lib/localStore'
+import { useCallback, useMemo } from 'react'
+import { readStorage } from '@/lib/localStore'
 import {
-  PARTY_OFF,
   PARTY_STORAGE_KEY,
-  normalizeParty,
+  parsePartyRaw,
+  serializeParty,
   type DiscoPartyState,
 } from '@/lib/discoPartyModel'
-import { useSyncExternalStore } from 'react'
-
-function readParty(): DiscoPartyState {
-  const raw = readStorage(PARTY_STORAGE_KEY)
-  if (!raw) return PARTY_OFF
-  try {
-    return normalizeParty(JSON.parse(raw)) ?? PARTY_OFF
-  } catch {
-    return PARTY_OFF
-  }
-}
+import { useStoredString } from '@/lib/useStoredString'
 
 /**
  * Disco party lights + hide text, shared across the stand and Share snapshots.
  * URL settings apply writes storage; ending Disco clears it (session reset).
+ *
+ * Parses through `useStoredString` + `useMemo` so the snapshot is stable while
+ * the raw string is unchanged — a fresh `JSON.parse` on every
+ * `useSyncExternalStore` getSnapshot call infinite-loops React and takes the
+ * page down (persisted `disco-party` then hard-sticks until site data is cleared).
  */
 export function useDiscoParty() {
-  const party = useSyncExternalStore(subscribeToStorage, readParty, () => PARTY_OFF)
+  const [raw, write] = useStoredString(PARTY_STORAGE_KEY)
+  const party = useMemo(() => parsePartyRaw(raw), [raw])
 
-  const setParty = useCallback((next: DiscoPartyState | ((prev: DiscoPartyState) => DiscoPartyState)) => {
-    const value = typeof next === 'function' ? next(readParty()) : next
-    if (!value.hideText && value.lights.length === 0) writeStorage(PARTY_STORAGE_KEY, null)
-    else writeStorage(PARTY_STORAGE_KEY, JSON.stringify(value))
-  }, [])
+  const setParty = useCallback(
+    (next: DiscoPartyState | ((prev: DiscoPartyState) => DiscoPartyState)) => {
+      const prev = parsePartyRaw(readStorage(PARTY_STORAGE_KEY))
+      const value = typeof next === 'function' ? next(prev) : next
+      const serialized = serializeParty(value)
+      if (serialized === readStorage(PARTY_STORAGE_KEY)) return
+      write(serialized)
+    },
+    [write],
+  )
 
-  const clearParty = useCallback(() => writeStorage(PARTY_STORAGE_KEY, null), [])
+  const clearParty = useCallback(() => {
+    if (readStorage(PARTY_STORAGE_KEY) == null) return
+    write(null)
+  }, [write])
 
   return { party, setParty, clearParty }
 }
