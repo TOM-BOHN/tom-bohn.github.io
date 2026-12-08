@@ -43,3 +43,14 @@ export const WINTER_HAT_PLACEMENT: Record<
   // Winter knit brim: ~22% smaller than the shared head-fit, recentered.
   winter: { brim: '33%', left: 'calc(21.773% - 7.84px)', width: 'calc(56.454% + 15.68px)' },
 }
+
+/**
+ * Shirt overlay fit: covers the real shirt from the collar down. `top` is the
+ * Y of the drawn collar (share of the framed photo). Full width; the photo
+ * card clips the drawing to the frame (unlike hats, which spill).
+ */
+export const WINTER_SHIRT_PLACEMENT: Record<WornWinterHatId, { top: string }> = {
+  santa: { top: '65%' },
+  elf: { top: '65%' },
+  winter: { top: '65%' },
+}

@@ -1,7 +1,8 @@
 /*
- * Winter hat on the bio picture (Winter Disco only). The picker sits beside
- * the framed photo; the chosen hat overlays the head. Spec:
- * docs/specs/star-controls.md, section 6e.
+ * Winter hat + shirt on the bio picture (Winter Disco only). The picker sits
+ * beside the framed photo; the chosen hat overlays the head (may spill past
+ * the frame) and a matching shirt covers the real shirt (clipped to the
+ * frame). Spec: docs/specs/star-controls.md, section 6e.
  */
 
 .winter-hat-stage {
@@ -103,6 +104,24 @@
   height: 1.8rem;
 }
 
+/* Shirt overlay: clipped by the photo card; covers the real shirt. */
+.winter-shirt-overlay {
+  position: absolute;
+  top: var(--shirt-top);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.winter-shirt-overlay-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 /* Hat overlay: brim Y from WINTER_HAT_PLACEMENT; art hangs above it. */
 .winter-hat-overlay {
   position: absolute;
@@ -128,6 +147,21 @@
   .winter-hat-overlay {
     animation: winter-hat-settle 0.45s ease-out;
   }
+
+  .winter-shirt-overlay {
+    animation: winter-shirt-settle 0.4s ease-out;
+  }
+}
+
+@keyframes winter-shirt-settle {
+  from {
+    opacity: 0;
+    transform: translateY(6%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes winter-hat-settle {
@@ -144,5 +178,10 @@
 @media (prefers-reduced-motion: reduce) {
   .winter-hat-tile {
     transition: none;
+  }
+
+  .winter-hat-overlay,
+  .winter-shirt-overlay {
+    animation: none;
   }
 }
