@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-08T16:38:07+00:00",
+  "generatedAt": "2026-12-08T19:02:54+00:00",
   "totals": {
-    "prs": 190,
+    "prs": 192,
     "releases": 18,
     "firstMerge": "2026-01-12",
     "lastMerge": "2026-12-08"
@@ -197,7 +197,7 @@
     },
     {
       "week": "2026-12-07",
-      "prs": 22
+      "prs": 24
     }
   ],
   "eras": [
@@ -235,9 +235,9 @@
       "from": "2026-12-08",
       "to": "2026-12-08",
       "tier": "improvement",
-      "investment": 0.719,
-      "impact": 0.367,
-      "commit": "4f33ca717110f2401d8fbaa90d3d73f586b70e7e",
+      "investment": 0.749,
+      "impact": 0.376,
+      "commit": "c08aa5d1de5ff4bc94b8487cafd8a4ce9e8b053e",
       "visual": {
         "change": 0.001,
         "pages": [
@@ -275,7 +275,7 @@
           "kind": "mode",
           "change": 0.115,
           "before": "/images/releases/7a6fa21/winter-bio-hats.webp",
-          "after": "/images/releases/4f33ca7/winter-bio-hats.webp"
+          "after": "/images/releases/c08aa5d/winter-bio-hats.webp"
         }
       ],
       "growth": {
@@ -383,6 +383,45 @@
               "title": "Release notes refresh for deploy",
               "mergedAt": "2026-12-08T15:52:01+00:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/295"
+            }
+          ]
+        },
+        {
+          "id": "release-notes-297",
+          "title": "Dependency & security upkeep",
+          "tier": "upkeep",
+          "kind": "upkeep",
+          "areas": [
+            "design",
+            "docs"
+          ],
+          "investment": 0.221,
+          "impact": 0,
+          "prs": [
+            {
+              "number": 297,
+              "title": "Release notes refresh",
+              "mergedAt": "2026-12-08T16:50:12+00:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/297"
+            }
+          ]
+        },
+        {
+          "id": "winter-lights-298",
+          "title": "Stop party-light toggles from hard-crashing the page",
+          "tier": "improvement",
+          "kind": "fix",
+          "areas": [
+            "design"
+          ],
+          "investment": 0.445,
+          "impact": 0.376,
+          "prs": [
+            {
+              "number": 298,
+              "title": "Stop party-light toggles from hard-crashing the page",
+              "mergedAt": "2026-12-08T19:02:54+00:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/298"
             }
           ]
         }
@@ -2734,16 +2773,6 @@
           }
         ]
       },
-      "screenshots": [
-        {
-          "page": "/",
-          "label": "Home (Xanga mode)",
-          "kind": "mode",
-          "change": 0.059,
-          "before": "/images/releases/b6d4c03/home-xanga.webp",
-          "after": "/images/releases/db961ef/home-xanga.webp"
-        }
-      ],
       "growth": {
         "routes": 10,
         "projects": 0,

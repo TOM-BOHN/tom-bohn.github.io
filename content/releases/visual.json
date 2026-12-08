@@ -482,8 +482,8 @@
           "label": "Home (Xanga mode)",
           "kind": "mode",
           "path": "/",
-          "change": 0.059,
-          "show": true
+          "change": 0.048,
+          "show": false
         }
       ]
     },
@@ -1490,7 +1490,7 @@
         }
       ]
     },
-    "4f33ca717110f2401d8fbaa90d3d73f586b70e7e": {
+    "c08aa5d1de5ff4bc94b8487cafd8a4ce9e8b053e": {
       "before": "7a6fa21738b43222eb7116c9183597b2def19fb5",
       "pages": {
         "/": {
@@ -1596,7 +1596,6 @@
     "2250038",
     "2f38101",
     "4438c49",
-    "4f33ca7",
     "52c5977",
     "53f5e26",
     "5706801",
@@ -1604,6 +1603,7 @@
     "ada9d96",
     "b3a9a82",
     "b6d4c03",
+    "c08aa5d",
     "c71fa21",
     "cafeaed",
     "db961ef",
