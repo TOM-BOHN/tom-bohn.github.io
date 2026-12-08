@@ -84,7 +84,7 @@ const SHIRT_ART: Record<WornWinterHatId, () => ReactNode> = {
 function ShirtSvg({ className = '', children }: { className?: string; children: ReactNode }) {
   return (
     <svg
-      viewBox="-30 0 160 140"
+      viewBox="-30 -8 160 148"
       className={className}
       aria-hidden="true"
       focusable="false"

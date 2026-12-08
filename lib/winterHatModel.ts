@@ -51,7 +51,7 @@ export const WINTER_HAT_PLACEMENT: Record<
  */
 export const WINTER_SHIRT_PLACEMENT: Record<WornWinterHatId, { top: string }> = {
   // High neckline under the chin, blankets the blue collar; nudge with px.
-  santa: { top: 'calc(60% + 8px)' },
-  elf: { top: 'calc(60% + 8px)' },
-  winter: { top: 'calc(60% + 8px)' },
+  santa: { top: 'calc(66% + 16px)' },
+  elf: { top: 'calc(66% + 16px)' },
+  winter: { top: 'calc(66% + 16px)' },
 }
