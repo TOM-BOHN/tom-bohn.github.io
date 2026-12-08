@@ -40,6 +40,11 @@ export type HolidayBulbGlowProps = HolidayBulbPose & {
   style: CSSProperties
   /** Prefix for radialGradient ids from HolidayBulbDefs. */
   glowId: string
+  /**
+   * Bloom radius scale. Defaults to `scale`. Trees keep a small glass
+   * (`scale`) but pass a near-1 `glowScale` so the halo still reads on foliage.
+   */
+  glowScale?: number
 }
 
 /** Turns a bulb's parts about its socket. */
@@ -101,15 +106,17 @@ export function HolidayBulbGlow({
   style,
   glowId,
   scale = 1,
+  glowScale,
 }: HolidayBulbGlowProps) {
   const { drop, glowR, glint } = HOLIDAY_BULB
   const s = scale
+  const g = glowScale ?? scale
   const glassX = x
   const glassY = y + drop * s
   return (
     <g transform={hangBulb({ x, y, tilt })}>
       <g className="holiday-bulb-light" style={style}>
-        <circle cx={glassX} cy={glassY} r={glowR * s} fill={svgUrl(`${glowId}-${paintIndex}`)} />
+        <circle cx={glassX} cy={glassY} r={glowR * g} fill={svgUrl(`${glowId}-${paintIndex}`)} />
         <ellipse
           cx={glassX + glint.dx * s}
           cy={glassY + glint.dy * s}

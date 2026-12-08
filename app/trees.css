@@ -1,27 +1,26 @@
 /*
   Winter's Trees party light (components/starfield/ChristmasTrees.tsx;
-  spec: docs/specs/star-controls.md, section 6e). Holiday bulbs on the
-  tinsel reuse HolidayBulb.tsx / .holiday-bulb-light (app/winter.css).
-  Baubles and the star keep their own shimmer. Reduced-motion rest
-  opacity is --holiday-twinkle-rest (app/winter.css). Safety and
-  layering (snow < trees < presents): app/snow.css + app/winter.css.
+  spec: docs/specs/star-controls.md, section 6e). Draw order: base tree →
+  thick gold tinsel cords (between the five light strands) → solid baubles
+  (no flash) → ink wires + HolidayBulb glass/bloom → star. Reduced-motion
+  rest opacity is --holiday-twinkle-rest (app/winter.css). Layering
+  (snow < trees < presents): app/snow.css + app/winter.css.
 */
 
 /* Christmas trees (ChristmasTrees.tsx) in the bottom corners, either side
    of the text column, behind the page and behind Santa's presents (presents
    stack above via .party-light-santa). Only at 64rem and up (data-wide-only,
-   app/dj-stand.css). Bigger viewports get bigger trees (vmin + room beside
-   the column). The star and baubles sparkle in turn; holiday bulbs use the
-   shared opacity twinkle (WCAG 2.3.1). */
+   app/dj-stand.css). Height-led: 50% of the viewport; as the page shortens
+   the trees shrink with it (200×340 viewBox keeps the ratio). Side room
+   only controls lean. */
 .party-trees {
   /* Stack vs snow / presents is on .party-light-trees (app/snow.css). */
-  /* Room beside the text column (--content-half, app/globals.css). Width
-     grows with the page (vmin) and with leftover side room; when the room
-     is tight the tree leans off-screen (--tree-out). */
   --tree-room: max(2rem, 50vw - var(--content-half));
-  --tree-w: clamp(160px, max(var(--tree-room), 26vmin), 440px);
-  /* Where the room is narrower than the tree, it leans off the screen's
-     edge, so only its outer branches (a fifth of it) cross into the column. */
+  /* Height-led: 50% of the viewport; width follows the 200×340 art. */
+  --tree-h: 50dvh;
+  --tree-w: calc(var(--tree-h) * 200 / 340);
+  /* Side strip only decides lean — short pages shrink trees via --tree-h,
+     not by clipping width to --tree-room. */
   --tree-out: min(0px, var(--tree-room) - var(--tree-w) * 0.8);
 }
 
@@ -29,7 +28,14 @@
   position: absolute;
   bottom: 0;
   width: var(--tree-w);
+  height: var(--tree-h);
   overflow: visible;
+  /* No filter here — a filter on the SVG isolates mix-blend-mode and kills
+     the bulb blooms against the disco sky (header lights stay luminous). */
+}
+
+/* Soft green halo on foliage only, so holiday blooms can still screen. */
+.party-tree-foliage {
   filter: drop-shadow(0 0 18px hsl(140 60% 50% / 0.25));
 }
 
@@ -39,13 +45,19 @@
 
 .party-tree-right {
   right: var(--tree-out);
-  scale: -1 1;
+  /* Mirror is an SVG transform in ChristmasTrees.tsx — CSS scale here would
+     isolate mix-blend-mode and flatten the right tree's bulb blooms. */
 }
 
-/* Soft blooms screen over the foliage, same as the header string. */
+/* Soft blooms screen over foliage + sky, same as the header string. */
 .party-tree-lights-glow {
   mix-blend-mode: screen;
   pointer-events: none;
+}
+
+/* Slightly hotter twinkle on the tree so small glass still reads as lit. */
+.party-tree-lights-glow .holiday-bulb-light {
+  animation-duration: calc(var(--twinkle-s, 1.8s) * 0.85);
 }
 
 /* Grow up from the ground when Trees turns on; sink back when it turns off
@@ -78,37 +90,17 @@
   }
 }
 
-/* Solid baubles / star never fade — shimmer sits behind and pulses tighter. */
-.party-tree-bauble-shimmer,
+/* Star shimmer only — baubles stay solid (no flash). */
 .party-tree-star-shimmer {
   transform-box: fill-box;
   transform-origin: center;
   mix-blend-mode: screen;
   pointer-events: none;
-}
-
-/* Baubles twinkle a bit livelier than the shared holiday-bulb opacity clock. */
-.party-tree-bauble-shimmer {
-  animation: tree-bauble-shimmer calc(var(--twinkle-s) * 0.52) ease-in-out var(--twinkle-delay) infinite alternate;
-}
-
-.party-tree-star-shimmer {
   animation: tree-star-sparkle 1.1s ease-in-out infinite alternate;
 }
 
 .party-tree-star {
   filter: drop-shadow(0 0 2px hsl(48 100% 70% / 0.45));
-}
-
-@keyframes tree-bauble-shimmer {
-  from {
-    opacity: 0.22;
-    scale: 0.96;
-  }
-  to {
-    opacity: 0.78;
-    scale: 1.18;
-  }
 }
 
 @keyframes tree-star-sparkle {
@@ -123,13 +115,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .party-tree-bauble-shimmer,
   .party-tree-star-shimmer,
   .party-light-trees .party-tree {
     animation: none;
   }
 
-  .party-tree-bauble-shimmer,
   .party-tree-star-shimmer {
     opacity: var(--holiday-twinkle-rest);
   }
