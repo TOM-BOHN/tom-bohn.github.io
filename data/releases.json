@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-08T15:39:15+00:00",
+  "generatedAt": "2026-12-08T16:38:07+00:00",
   "totals": {
-    "prs": 187,
+    "prs": 190,
     "releases": 18,
     "firstMerge": "2026-01-12",
     "lastMerge": "2026-12-08"
@@ -197,7 +197,7 @@
     },
     {
       "week": "2026-12-07",
-      "prs": 19
+      "prs": 22
     }
   ],
   "eras": [
@@ -235,9 +235,9 @@
       "from": "2026-12-08",
       "to": "2026-12-08",
       "tier": "improvement",
-      "investment": 0.637,
+      "investment": 0.719,
       "impact": 0.367,
-      "commit": "cdde9263391ae6150e3c0e03418667c089863fea",
+      "commit": "4f33ca717110f2401d8fbaa90d3d73f586b70e7e",
       "visual": {
         "change": 0.001,
         "pages": [
@@ -275,7 +275,7 @@
           "kind": "mode",
           "change": 0.115,
           "before": "/images/releases/7a6fa21/winter-bio-hats.webp",
-          "after": "/images/releases/cdde926/winter-bio-hats.webp"
+          "after": "/images/releases/4f33ca7/winter-bio-hats.webp"
         }
       ],
       "growth": {
@@ -334,35 +334,55 @@
           "areas": [
             "deps",
             "design",
-            "docs"
+            "docs",
+            "xanga"
           ],
-          "investment": 0.506,
-          "impact": 0.366,
+          "investment": 0.63,
+          "impact": 0.363,
           "prs": [
             {
               "number": 290,
               "title": "URL deep-link foundation: Share menu, banners, urlState",
               "mergedAt": "2026-12-08T15:35:12+00:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/290"
+            },
+            {
+              "number": 293,
+              "title": "URL deep-link setup: Page & layout Share, live Xanga, 10s banners",
+              "mergedAt": "2026-12-08T15:45:39+00:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/293"
+            },
+            {
+              "number": 294,
+              "title": "URL deep-link settings: Everything you see + DJ stand Share",
+              "mergedAt": "2026-12-08T16:38:07+00:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/294"
             }
           ]
         },
         {
           "id": "winter-jumpbar-292",
           "title": "Constrain Winter frost bridge to JumpBar width",
-          "tier": "improvement",
+          "tier": "polish",
           "kind": "fix",
           "areas": [
-            "design"
+            "design",
+            "docs"
           ],
-          "investment": 0.31,
-          "impact": 0.201,
+          "investment": 0.361,
+          "impact": 0.173,
           "prs": [
             {
               "number": 292,
               "title": "Constrain Winter frost bridge to JumpBar width",
               "mergedAt": "2026-12-08T15:39:15+00:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/292"
+            },
+            {
+              "number": 295,
+              "title": "Release notes refresh for deploy",
+              "mergedAt": "2026-12-08T15:52:01+00:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/295"
             }
           ]
         }
@@ -3298,7 +3318,7 @@
           "page": "/",
           "label": "Home (Xanga mode)",
           "kind": "mode",
-          "change": 0.157,
+          "change": 0.16,
           "before": "/images/releases/ada9d96/home-xanga.webp",
           "after": "/images/releases/2250038/home-xanga.webp"
         },
