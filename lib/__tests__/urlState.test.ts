@@ -259,6 +259,7 @@ describe('shareMessages config', () => {
     assert.equal(typeof shareMessages.conflictTitle, 'string')
     assert.equal(bannerCopy('conflict').tone, 'conflict')
     assert.equal(shareMessages.dismissMs, 10000)
+    assert.equal(shareMessages.bannerGapBelowHeaderPx, 20)
     assert.deepEqual(enabledShareScopes('header'), ['page', 'setup', 'settings'])
     assert.deepEqual(enabledShareScopes('stand'), ['settings'])
   })

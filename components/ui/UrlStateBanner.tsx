@@ -3,6 +3,7 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { FaTimes } from 'react-icons/fa'
 import { focusRingClass } from '@/components/ui/buttonStyles'
+import { URL_STATE_BANNER_CLASS } from '@/components/ui/scrollOffsets'
 import { createBannerDismissTimer } from '@/lib/bannerDismiss'
 import { bannerCopy, shareMessages, type BannerTone } from '@/lib/shareMessages'
 import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion'
@@ -18,16 +19,15 @@ const TONE_CLASS: Record<BannerTone, string> = {
   info: 'border-border bg-bg-primary/95 text-text-primary',
 }
 
-/** Sticky under the header, holiday lights, and any stuck JumpBar. */
-const BANNER_STICKY_TOP =
-  'top-[calc(var(--site-header-h,69px)+var(--holiday-lights-clearance,0px)+var(--jump-bar-h,0px))]'
-
 /**
  * Dismissible status banner for Share URL apply outcomes. Copy and timing
- * come from `lib/shareMessages.ts` (`dismissMs`, 10s). Auto-dismiss pauses
- * while hovered or focused; reduced motion skips the opacity transition but
- * keeps the same dismiss budget. Manual dismiss and Escape still work
- * (Escape leaves an open header tray alone).
+ * come from `lib/shareMessages.ts` (`dismissMs`, 10s; `bannerGapBelowHeaderPx`
+ * for the gap under the live header). Sticky top is `.url-state-banner` in
+ * `app/globals.css`: header + gap, and when a JumpBar is stuck also clears
+ * lights clearance + the bar. Auto-dismiss pauses while hovered or focused;
+ * reduced motion skips the opacity transition but keeps the same dismiss
+ * budget. Manual dismiss and Escape still work (Escape leaves an open header
+ * tray alone).
  */
 export function UrlStateBanner() {
   const event = useSyncExternalStore(subscribeUrlStateBanner, getUrlStateBanner, () => null)
@@ -71,13 +71,15 @@ export function UrlStateBanner() {
 
   return (
     <div
-      className={`pointer-events-none fixed inset-x-0 z-40 flex justify-center px-3 ${BANNER_STICKY_TOP}`}
+      className={`${URL_STATE_BANNER_CLASS} pointer-events-none fixed inset-x-0 z-40 flex justify-center px-3`}
+      style={{ ['--url-banner-gap' as string]: `${shareMessages.bannerGapBelowHeaderPx}px` }}
       data-url-state-banner={event.kind}
       data-placement={shareMessages.placement}
+      data-banner-gap-px={shareMessages.bannerGapBelowHeaderPx}
     >
       <div
         role="status"
-        className={`pointer-events-auto mt-2 flex max-w-xl items-start gap-3 rounded-lg border px-3 py-2.5 shadow-md backdrop-blur-xs ${motionClass} ${TONE_CLASS[copy.tone]}`}
+        className={`pointer-events-auto flex max-w-xl items-start gap-3 rounded-lg border px-3 py-2.5 shadow-md backdrop-blur-xs ${motionClass} ${TONE_CLASS[copy.tone]}`}
         onMouseEnter={hold}
         onMouseLeave={release}
         onFocusCapture={hold}
