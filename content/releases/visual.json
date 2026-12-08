@@ -1490,16 +1490,16 @@
         }
       ]
     },
-    "2a2c9d4f75144fef394d2fa64ee944a87e6b00f1": {
+    "cdde9263391ae6150e3c0e03418667c089863fea": {
       "before": "7a6fa21738b43222eb7116c9183597b2def19fb5",
       "pages": {
         "/": {
           "desktop": 0.001,
-          "mobile": 0.002
+          "mobile": 0.003
         },
         "/about/": {
           "desktop": 0.001,
-          "mobile": 0.002
+          "mobile": 0.003
         },
         "/blog/": {
           "desktop": 0,
@@ -1576,7 +1576,7 @@
           "label": "Winter bio hats",
           "kind": "mode",
           "path": "/about/",
-          "change": 0.114,
+          "change": 0.115,
           "show": true
         }
       ]
@@ -1586,7 +1586,6 @@
     "130aa77",
     "2142e8a",
     "2250038",
-    "2a2c9d4",
     "2f38101",
     "4438c49",
     "52c5977",
@@ -1598,6 +1597,7 @@
     "b6d4c03",
     "c71fa21",
     "cafeaed",
+    "cdde926",
     "db961ef",
     "ed183c6",
     "f2643ac"

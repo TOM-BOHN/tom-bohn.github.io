@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-08T05:02:09+00:00",
+  "generatedAt": "2026-12-08T15:39:15+00:00",
   "totals": {
-    "prs": 184,
+    "prs": 187,
     "releases": 18,
     "firstMerge": "2026-01-12",
     "lastMerge": "2026-12-08"
@@ -197,7 +197,7 @@
     },
     {
       "week": "2026-12-07",
-      "prs": 16
+      "prs": 19
     }
   ],
   "eras": [
@@ -235,9 +235,9 @@
       "from": "2026-12-08",
       "to": "2026-12-08",
       "tier": "improvement",
-      "investment": 0.468,
+      "investment": 0.637,
       "impact": 0.367,
-      "commit": "2a2c9d4f75144fef394d2fa64ee944a87e6b00f1",
+      "commit": "cdde9263391ae6150e3c0e03418667c089863fea",
       "visual": {
         "change": 0.001,
         "pages": [
@@ -273,9 +273,9 @@
           "page": "/about/",
           "label": "Winter bio hats",
           "kind": "mode",
-          "change": 0.114,
+          "change": 0.115,
           "before": "/images/releases/7a6fa21/winter-bio-hats.webp",
-          "after": "/images/releases/2a2c9d4/winter-bio-hats.webp"
+          "after": "/images/releases/cdde926/winter-bio-hats.webp"
         }
       ],
       "growth": {
@@ -302,6 +302,67 @@
               "title": "Winter hats for the bio picture",
               "mergedAt": "2026-12-08T05:02:09+00:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/287"
+            }
+          ]
+        },
+        {
+          "id": "release-notes-289",
+          "title": "Dependency & security upkeep",
+          "tier": "upkeep",
+          "kind": "upkeep",
+          "areas": [
+            "design",
+            "docs",
+            "pipeline"
+          ],
+          "investment": 0.391,
+          "impact": 0,
+          "prs": [
+            {
+              "number": 289,
+              "title": "Release notes refresh",
+              "mergedAt": "2026-12-08T05:16:00+00:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/289"
+            }
+          ]
+        },
+        {
+          "id": "url-deep-links",
+          "title": "URL deep links & Share",
+          "tier": "major",
+          "kind": "design",
+          "areas": [
+            "deps",
+            "design",
+            "docs"
+          ],
+          "investment": 0.506,
+          "impact": 0.366,
+          "prs": [
+            {
+              "number": 290,
+              "title": "URL deep-link foundation: Share menu, banners, urlState",
+              "mergedAt": "2026-12-08T15:35:12+00:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/290"
+            }
+          ]
+        },
+        {
+          "id": "winter-jumpbar-292",
+          "title": "Constrain Winter frost bridge to JumpBar width",
+          "tier": "improvement",
+          "kind": "fix",
+          "areas": [
+            "design"
+          ],
+          "investment": 0.31,
+          "impact": 0.201,
+          "prs": [
+            {
+              "number": 292,
+              "title": "Constrain Winter frost bridge to JumpBar width",
+              "mergedAt": "2026-12-08T15:39:15+00:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/292"
             }
           ]
         }
