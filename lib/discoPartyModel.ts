@@ -67,6 +67,24 @@ export function normalizeParty(input: unknown): DiscoPartyState | null {
   }
 }
 
+/** Parse a storage string into party state (unknown ids dropped). */
+export function parsePartyRaw(raw: string | null): DiscoPartyState {
+  if (!raw) return PARTY_OFF
+  try {
+    const parsed = normalizeParty(JSON.parse(raw))
+    if (!parsed || (!parsed.hideText && parsed.lights.length === 0)) return PARTY_OFF
+    return parsed
+  } catch {
+    return PARTY_OFF
+  }
+}
+
+/** Persist form: null means "clear the key" (defaults / party off). */
+export function serializeParty(party: DiscoPartyState): string | null {
+  if (!party.hideText && party.lights.length === 0) return null
+  return JSON.stringify({ hideText: party.hideText, lights: [...party.lights] })
+}
+
 export function playlistHasTrack(playlist: PlaylistId, trackId: string): boolean {
   return getPlaylist(playlist).some((track) => track.id === trackId)
 }
