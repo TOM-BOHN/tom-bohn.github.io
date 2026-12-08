@@ -49,7 +49,7 @@ export const WINTER_HAT_PLACEMENT: Record<
  * photo card). Outfit fills (Santa / elf / blue ugly sweater) paint inside
  * this path in `WinterShirts.tsx`.
  *
- * - `nudgeYPx`: whole silhouette up (−) / down (+), pixels.
+ * - `nudgeYPx`: shoulder/V up (−) / down (+), pixels; hem stays at the frame bottom.
  * - `vDepthPx`: V apex deeper (+) / shallower (−), pixels.
  */
 export const WINTER_SHIRT_OUTLINE = {

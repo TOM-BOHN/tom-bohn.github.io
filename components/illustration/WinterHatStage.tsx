@@ -18,7 +18,6 @@ import {
   WINTER_HAT_IDS,
   WINTER_HAT_KEY,
   WINTER_HAT_PLACEMENT,
-  WINTER_SHIRT_OUTLINE,
   wornWinterHat,
   type WornWinterHatId,
 } from '@/lib/winterHatModel'
@@ -80,13 +79,7 @@ function ShirtOverlay({ id }: { id: WornWinterHatId }) {
   }, [])
 
   return (
-    <div
-      ref={ref}
-      key={`shirt-${id}`}
-      className="winter-shirt-overlay"
-      style={{ transform: `translateY(${WINTER_SHIRT_OUTLINE.nudgeYPx}px)` }}
-      aria-hidden="true"
-    >
+    <div ref={ref} key={`shirt-${id}`} className="winter-shirt-overlay" aria-hidden="true">
       <WinterShirtArt id={id} cardHeightPx={cardHeightPx} className="winter-shirt-overlay-art" />
     </div>
   )
