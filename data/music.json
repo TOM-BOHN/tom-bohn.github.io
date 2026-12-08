@@ -94,6 +94,83 @@
           "artist": "Jackson 5",
           "url": "https://soundcloud.com/jackson-5-official/santa-claus-is-coming-to-1",
           "link": "https://soundcloud.com/jackson-5-official/santa-claus-is-coming-to-1"
+        },
+        {
+          "id": "o-tannenbaum",
+          "title": "O Tannenbaum (Remastered 2026)",
+          "artist": "Vince Guaraldi Trio",
+          "url": "https://soundcloud.com/vinceguaraldi/o-tannenbaum-remastered-2026",
+          "link": "https://soundcloud.com/vinceguaraldi/o-tannenbaum-remastered-2026"
+        },
+        {
+          "id": "what-child-is-this",
+          "title": "What Child Is This (Remastered 2026)",
+          "artist": "Vince Guaraldi Trio",
+          "url": "https://soundcloud.com/vinceguaraldi/what-child-is-this-remastered",
+          "link": "https://soundcloud.com/vinceguaraldi/what-child-is-this-remastered"
+        },
+        {
+          "id": "my-little-drum",
+          "title": "My Little Drum (Remastered 2026)",
+          "artist": "Vince Guaraldi Trio",
+          "url": "https://soundcloud.com/vinceguaraldi/my-little-drum-remastered-2026",
+          "link": "https://soundcloud.com/vinceguaraldi/my-little-drum-remastered-2026"
+        },
+        {
+          "id": "linus-and-lucy",
+          "title": "Linus And Lucy (Remastered 2026)",
+          "artist": "Vince Guaraldi Trio",
+          "url": "https://soundcloud.com/vinceguaraldi/linus-and-lucy-remastered-2026",
+          "link": "https://soundcloud.com/vinceguaraldi/linus-and-lucy-remastered-2026"
+        },
+        {
+          "id": "christmas-time-is-here-instrumental",
+          "title": "Christmas Time Is Here (Instrumental / Remastered 2026)",
+          "artist": "Vince Guaraldi Trio",
+          "url": "https://soundcloud.com/vinceguaraldi/christmas-time-is-445036684",
+          "link": "https://soundcloud.com/vinceguaraldi/christmas-time-is-445036684"
+        },
+        {
+          "id": "christmas-time-is-here-vocal",
+          "title": "Christmas Time Is Here (Vocal / Remastered 2026)",
+          "artist": "Vince Guaraldi Trio",
+          "url": "https://soundcloud.com/vinceguaraldi/christmas-time-is-629331453",
+          "link": "https://soundcloud.com/vinceguaraldi/christmas-time-is-629331453"
+        },
+        {
+          "id": "skating",
+          "title": "Skating (Remastered 2026)",
+          "artist": "Vince Guaraldi Trio",
+          "url": "https://soundcloud.com/vinceguaraldi/skating-remastered-2026",
+          "link": "https://soundcloud.com/vinceguaraldi/skating-remastered-2026"
+        },
+        {
+          "id": "hark-the-herald-angels-sing",
+          "title": "Hark, The Herald Angels Sing (Remastered 2026)",
+          "artist": "Vince Guaraldi Trio",
+          "url": "https://soundcloud.com/vinceguaraldi/hark-the-herald-angels-sing-7",
+          "link": "https://soundcloud.com/vinceguaraldi/hark-the-herald-angels-sing-7"
+        },
+        {
+          "id": "christmas-is-coming",
+          "title": "Christmas Is Coming (Remastered 2026)",
+          "artist": "Vince Guaraldi Trio",
+          "url": "https://soundcloud.com/vinceguaraldi/christmas-is-coming-remastered",
+          "link": "https://soundcloud.com/vinceguaraldi/christmas-is-coming-remastered"
+        },
+        {
+          "id": "the-christmas-song",
+          "title": "The Christmas Song (Remastered 2026)",
+          "artist": "Vince Guaraldi Trio",
+          "url": "https://soundcloud.com/vinceguaraldi/the-christmas-song-remastered",
+          "link": "https://soundcloud.com/vinceguaraldi/the-christmas-song-remastered"
+        },
+        {
+          "id": "run-rudolph-run",
+          "title": "Run Rudolph Run",
+          "artist": "Chuck Berry",
+          "url": "https://soundcloud.com/chuck-berry-official/run-rudolph-run",
+          "link": "https://soundcloud.com/chuck-berry-official/run-rudolph-run"
         }
       ]
     }
