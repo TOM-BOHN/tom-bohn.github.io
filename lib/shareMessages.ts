@@ -1,6 +1,7 @@
 /**
- * User-facing Share / URL-state copy and menu chrome. Edit strings here — not
- * in React components. Spec: docs/specs/url-deep-link-state.md.
+ * User-facing Share / URL-state copy, menu chrome, and banner placement
+ * knobs. Edit here — not in React components. Spec:
+ * docs/specs/url-deep-link-state.md.
  */
 
 import type { ShareScope } from '@/lib/urlState'

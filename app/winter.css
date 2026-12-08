@@ -57,10 +57,10 @@
 html:has(.holiday-lights:not([data-leaving])) {
   /* Pin On this page under the bulb hang. Plain px (not rem/clamp/%) so the
      frost cushion is the same at every viewport and JumpBar's stuck check
-     can parseFloat it (calc()/var() would not). 37 = wide-screen hang
-     (48 − 6) trimmed 5px so the fill sits a little tighter under the wire.
-     The bar lives inside .page-shell (z 10); frost bridge fills this gap.
-     Separate from .page-shell's typewriter step. */
+     can parseFloat it (calc()/var() would not). 37 = full hang (48 − 6)
+     trimmed 5px so the fill sits a little tighter under the wire. The bar
+     lives inside .page-shell (z 10); frost bridge fills this gap. Separate
+     from .page-shell's typewriter step. */
   --holiday-lights-clearance: 37px;
 }
 
