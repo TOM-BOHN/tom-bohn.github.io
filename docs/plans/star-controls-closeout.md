@@ -54,8 +54,8 @@ Turning it off: `FEATURES.starControls` / `FEATURES.djStand` in
   - a confetti or fog button;
   - a ball that spins faster while music plays;
   - a "request a track" mailto;
-  - remembering a visitor's favorite light combination (party state is
-    deliberately not saved today).
+  - remembering a visitor's favorite light combination between parties
+    (party state is saved until Disco ends, then cleared).
 - **Floss realism:** in a real floss the arms pass in front of and behind
   the body; the flat SVG only swings them side to side.
 - **Brief default-star flash on load** for visitors with custom settings
@@ -70,12 +70,12 @@ Turning it off: `FEATURES.starControls` / `FEATURES.djStand` in
 - Disco ball: `components/starfield/DiscoBall.tsx`, `app/disco.css` (pinned
   while text is hidden).
 - DJ stand: `components/starfield/DjStand.tsx`, `app/dj-stand.css`; party
-  state in `components/starfield/party.ts`, held by `StarfieldEffects.tsx`.
+  state in `lib/discoPartyModel.ts`, saved by `lib/useDiscoParty.ts`.
 - Party lights: `components/starfield/PartyLights.tsx`,
   `app/party-lights.css`. Aliens: `components/starfield/Aliens.tsx`,
-  `app/aliens.css`. To add a light: a row in `PARTY_LIGHTS`, a component in
-  `EFFECTS`, its CSS.
-- Playlists: `data/music.json` (`vibe`, `disco`), `lib/playlists.ts`,
+  `app/aliens.css`. To add a light or a season:
+  [`disco-seasons.md`](../specs/disco-seasons.md#add-a-season-or-a-light).
+- Playlists: `data/music.json` (`vibe`, `disco`, `winter`), `lib/playlists.ts`,
   `lib/usePlaylist.ts`, `components/music/`. Avoid SoundCloud tracks with
   a `SNIP` policy (30s previews).
 - Home page cards: `components/home/DiscoModeCard.tsx`, `ThemeModeCard.tsx`,

@@ -1,6 +1,6 @@
 # Spec: Star controls and Disco mode (dark theme)
 
-Status: **Phases 1–4 deployed** (random star field; ✨ star controls with presets; Disco mode; per-star twinkle; DJ stand) · Date: 2026-12-04 · Owner: Tom Bohn · Open items: [`docs/plans/star-controls-closeout.md`](../plans/star-controls-closeout.md)
+Status: **Phases 1–4 deployed** (random star field; ✨ star controls with presets; Disco mode; per-star twinkle; DJ stand) · Date: 2026-12-04 · Owner: Tom Bohn · Open items: [`docs/plans/star-controls-closeout.md`](../plans/star-controls-closeout.md) · Seasons: [`disco-seasons.md`](./disco-seasons.md)
 
 ## 1. Goal
 
@@ -376,7 +376,7 @@ filtered, so the turning facets never re-filter the drawing.
 - **Layering:** stars (z 1) < ball and beams (z 5) < page content
   (z 10) < header (z 50). The ball hangs from under the header and sits
   behind text and cards, so it never hides content.
-- **Exit:** when the sliders drop below the threshold, the ball plays `disco-rise`, then it unmounts on `animationend` (`lib/usePresence.ts`,
+- **Exit:** when the sliders drop below the threshold, the ball plays `disco-rise`, then it unmounts on `animationend` (`lib/usePresence.tsx`,
   which Phase 4's stand reuses). Under reduced motion it unmounts at once.
   Leaving the dark theme unmounts it with no exit animation.
 - **Never in the way:** `aria-hidden`, no pointer events, never covers the
@@ -401,7 +401,7 @@ screen (pinned, centered) and slides away when Disco ends. It holds:
 4. **Lights tray:** a bank of LED buttons (`LightButton` in `DjStand.tsx`),
    four to a row on desktop and two on phones, with free slots for more
    lights. In order: Max stars, Hide text, then the party lights. The party
-   lights are toggles (`aria-pressed`) for extra effects, from `PARTY_LIGHTS` in `components/starfield/party.ts`:
+   lights are toggles (`aria-pressed`) for extra effects, from the season's `lights` in `DISCO_SEASONS` (`lib/discoSeasonModel.ts`):
    - **Spotlights:** two soft cones (warm and cool) from the top, crossing
      over 9s.
    - **Lasers:** two fans of thin green and pink beams from the bottom
@@ -456,7 +456,7 @@ screen (pinned, centered) and slides away when Disco ends. It holds:
    `translate` / `rotate` / `opacity`, and nothing changes brightness more
    than about once a second (WCAG 2.3.1). Under reduced motion they hold
    still (saucers park along the top, aliens down a diagonal from the upper left; the floor pools stay lit where
-   they are). Measured at 60fps with all five on. Adding one means a row in `PARTY_LIGHTS`, a component in
+   they are). Measured at 60fps with all five on. Adding one means a row in the season's `lights`, a component in
    `PartyLights.tsx` and its CSS in `app/party-lights.css`.
 5. **Max stars:** the last button in the Lights tray; pushes every slider to
    max (`MAX_STARS`). It's an action, not a toggle: its LED stays lit and it's
@@ -522,9 +522,10 @@ screen (pinned, centered) and slides away when Disco ends. It holds:
   `PageShell` *outside* that wrapper, so they stay visible.
 - The header stays visible and usable (✨ and the theme menu still work), and
   so does the stand, so there's always a way back.
-- **Not persisted.** It (and the party lights) reset whenever Disco ends or
-  the page reloads, so no visitor ever lands on a blank site.
-  (`PartyState` in `components/starfield/party.ts`, held by
+- **Lasts as long as the party.** It and the party lights are saved, so a
+  reload or a Share link keeps them, and both reset when Disco ends. The
+  header and stand always stay, so nobody is stuck on a blank site.
+  (`DiscoPartyState` in `lib/discoPartyModel.ts`, held by
   `StarfieldEffects`.)
 
 #### Music: reuse the Vibe Tunes wiring
@@ -542,7 +543,7 @@ components/music/
                               onPlayingChange via the Widget API; remounts per track
   TrackPicker.tsx             <select> + shuffle button (from the applet)
 components/xanga/applets/MusicPlayerApplet.tsx   thin: usePlaylist('vibe') + TrackPicker + SoundCloudPlayer
-components/starfield/DjStand.tsx                 art + usePlaylist('disco') + TrackPicker + SoundCloudPlayer + switch
+components/starfield/DjStand.tsx                 the season's playlist + TrackPicker + SoundCloudPlayer + switch
 ```
 
 - **One data owner:** `data/music.json` gains a `playlists` object (`vibe` =
@@ -609,7 +610,7 @@ the settings:
 | Star look | Default settings mean no CSS variables differ and no `data-star-*` attributes are set |
 | Mirror ball | `isDisco()` is false, so the ball plays `disco-rise` and unmounts |
 | DJ stand + music | The stand unmounts with Disco, and unmounting the iframe stops the audio |
-| Hide text, party lights | They belong to the Disco session and aren't saved, so they clear when Disco ends and content returns |
+| Hide text, party lights | They belong to the Disco session: saved so a reload or a Share link keeps them, cleared when Disco ends, and content returns |
 | Other tabs | The storage write notifies every tab (same `localStore` path), so they reset too |
 
 There's no separate "stop music" or "show content" code path to keep in sync.
@@ -682,192 +683,8 @@ are kept tight. Measured at 375px on a Mac (no CPU throttling): 60fps with the c
 
 ### 6e. Seasons
 
-Disco mode's look is a **season**. `space` is the original (mirror ball,
-lasers, spaceship, aliens) and stays the default; `winter` is the holiday
-party (a big moon, a Christmas playlist, an elf, a snowman, a reindeer and a
-chimney dancing on the stand, holiday lights twinkling along the header,
-snow, Santa's sleigh dropping presents, Christmas trees flanking the text).
-
-- **One table:** `DISCO_SEASONS` in `lib/discoSeasonModel.ts` (client-safe)
-  holds each season's label, emoji, playlist id (`data/music.json`), Lights
-  tray and the words in the star popover's note. Light ids are unique across
-  seasons (`PartyLightId`), so `PartyLights` and the stand's `STAND_DANCERS`
-  map ids straight to their art with no per-season branching.
-- **Art:** `SEASON_ART` in `components/starfield/seasons.tsx`: the
-  centerpiece hung from `DiscoBall`'s stage, which adds the beams
-  (`MirrorBall`, `MoonArt`) and an optional `HeaderDecor` shown during Disco
-  (Winter: `HolidayLights`).
-- **Winter, phase 2** (`app/winter.css` unless noted):
-  - **Moon** (`Moon.tsx`, look in `app/disco.css`): a full moon with
-    craters and a sleepy, happy face on its lit side; its dark side is a
-    crescent of mirror tiles that turn like the ball's (`SlidingFacets`,
-    shared with `MirrorBall.tsx`), with two slowly swelling sparkles and
-    silver-and-ice beams. No sway: with no string, a swinging moon reads as
-    a wobble.
-  - **Holiday lights** (`HolidayLights.tsx`): a wire swagged just under the
-    header, red / green / gold / blue bulbs, drawn once with one wobble;
-    each bulb's glow swells and fades on its own 2.4–3.6s clock (no
-    chasing, no blinking). Drops in with Disco, goes back up when it ends.
-    While it hangs, the page content steps down by the strip's overhang
-    (`--holiday-lights-below`, a margin on `.page-shell`) and anchor jumps
-    land below it (`scroll-padding-top`), so it never covers the first line.
-    At z 39 (`--header-decor-z`), under the header, its popovers and sticky
-    jump bars, so it never covers a control. The moon hangs below it (`--disco-string` 30px, 28px on phones).
-  - **Aurora** party light: three soft blurred ribbons across the upper
-    sky, rippling and drifting on 22–36s loops.
-  - **Stand:** a scalloped snow cap along its top edge (the stand carries
-    `data-season` too).
-  - New paints in `PALETTE`: `red`, `green`, `gold`.
-- **Winter, phase 3: the Holiday friends** party light (`WinterFriends.tsx`; the
-  chimney's smoke in `app/winter.css`): four characters dance on the stand on the same
-  frame, clock and keyframes as the aliens (`StandCrew.tsx`,
-  `app/stand-crew.css`):
-  - **The Elf:** a green tunic with a zigzag hem and a gold belt, pointy
-    ears, red shoes, a long floppy hat with a gold bell. Hops and kicks.
-  - **The Snowman:** three snowballs, coal buttons, a top hat with a red
-    band, a carrot nose, a red scarf and twig arms. Sways and waves.
-  - **The Reindeer:** brown, with branching antlers, a cream belly and
-    muzzle and a shiny red nose. Bounces and shimmies.
-  - **The Chimney:** red bricks under a snow-capped rim, a happy face and
-    two puffs of smoke that drift up and thin out twice a beat. Hops with
-    its arms up, then squashes and flexes.
-
-  Moves are named by shape (`bounce`, `kick`, `bend`, `flex`, `wave`,
-  `shimmy`, `sway`, `hop-wave`) and written once in `app/stand-crew.css`, so a
-  crew picks its routine from them and needs no move CSS of its own. Under
-  reduced motion the friends stand still in the rest pose and the smoke
-  hangs where it is.
-
-  Holiday friends has no sky art, so `PartyLights` skips lights with none. Parts of
-  one paint share an `InkShape` and the tiniest parts are `InkFlat`, because each
-  shape's textures redraw under the wobble while a character dances. New
-  paints: `wood`, `coal`.
-- **Winter, phase 4: Snow and Santa** (look in `app/snow.css` and
-  `app/santa.css`):
-  - **Snow** (`PartyLights.tsx`): three layers of soft flakes, small and
-    slow at the back to big and quick at the front. Each layer is one tile
-    of flakes repeated across the sky that falls exactly one tile per loop
-    (so it never jumps) inside a layer swaying side to side: transforms
-    only. Still under reduced motion.
-  - **Santa** (`Santa.tsx`): soon after the light comes on, then every
-    18–30s, Santa's sleigh crosses the sky left to right in 16s, pulled by
-    two reindeer (Rudolph's nose glows outside the drawing's wobble),
-    bobbing as it goes (its schedule is `useFlyby`, shared with the space
-    alien). Each pass drops 3–6 presents: each picks a free pile column
-    first, preferring the ones the DJ stand doesn't cover, and the
-    crossing being linear, leaves the sack just as the sleigh passes over
-    it. It waits unseen (its animation delay), fades in at the sack,
-    tumbles down and lands upright.
-  - **Presents pile up** along the bottom of the screen in columns one
-    present wide, at most two high, behind the page. On a laptop they fill
-    the side areas either side of the stand; on a phone the open stand
-    covers the whole width, so they land behind it (fold the stand to see
-    them). A full column gets no more, so the pile is capped and Santa
-    stops dropping once it fills. Sizes follow the window (`useViewport`);
-    heights are in `dvh`, so phone toolbars don't throw the drop off. The
-    pile goes when the light goes off. Under reduced motion, Santa is
-    parked in the sky (on screen at any width) over a small pile spread
-    along the bottom.
-- **Winter: snow that settles** (after phase 5; look in `app/snow.css`):
-  while Snow is on, a drift rises slowly from the bottom of the sky (about
-  2.5 minutes, up to 24–40px: in front of the presents and the trees'
-  trunks, which sink in, behind the page and the stand), and a ledge of snow
-  gathers along the header's lower edge over the holiday lights' wire, its
-  lumps hanging down (about 2 minutes). Transforms only. The drift goes at
-  once when Snow goes off; the ledge rises back under the header (with the
-  holiday lights when Disco ends: the shared `header-decor-rise`). Both
-  stand full and still under reduced motion. The ledge lives in the party
-  lights' header layer (`HEADER_EFFECTS` in `PartyLights.tsx`,
-  `.party-lights-header`), which sits with the header lights above the
-  page and stays up while its pieces rise away. The stand's snow cap, the drift and the ledge share one look
-  (`--snowbank`, `--snowbank-hanging`, `--snowbank-edge`).
-- **Winter, phase 5: Trees** (`ChristmasTrees.tsx`, look in
-  `app/trees.css`): a tall ink tree in each bottom corner, either side of
-  the text column, behind the page and behind the presents (Santa's layer
-  sits one above). Three scalloped tiers with gold tinsel and baubles, drawn
-  once with one wobble; twelve bulbs along the tinsel and the star on top sit
-  outside it, each bulb swelling and fading on its own 2.4–3.6s clock (no
-  blinking), the star glowing slowly. Width follows the room beside the
-  column (150–250px); where the room is narrower than the tree (laptops),
-  the tree leans off the screen's edge so only a fifth of it crosses into
-  the column. Only on screens 64rem and wider. A light marked `wideOnly`
-  hides its button and its art below that width (both carry
-  `data-wide-only`; one rule in `app/dj-stand.css`): with no room beside
-  the text, the button would do nothing visible. Still under reduced motion
-  (bulbs resting at the string lights' brightness).
-- **Winter: Elves** (`Elves.tsx`, look in `app/elves.css`): a sixth Lights
-  tray button. Freestanding ink elves parachute in one at a time (first in
-  ~1–2.5s, then every ~5–9s), at most one on the left and one on the right,
-  never starting together. Each floats down slowly (~7–10s) under a large
-  striped canopy that sways and flutters, lands with a squash on the Snow
-  drift's ink rim (a little into the pack so feet aren't above the edge; the
-  floor if Snow is off), looks around, and walks along that same snow line
-  off its side's edge. Landing x prefers clear ground beside the DJ stand.
-  Layer sits above presents (`snow < trees < santa < elves`). Shown at every
-  width. Under reduced motion, one parked elf per side, no chute.
-- **Winter: bio hats** (`ProfilePhoto.tsx`, art in
-  `components/illustration/WinterHats.tsx` + `WinterShirts.tsx`, look in
-  `app/winter-hat.css`): while Winter Disco is on, a vertical picker of four
-  ink tiles (None, Santa, Elf, Winter) sits beside the Home and About bio
-  picture. Choosing a tile lays that hat on the photo and a matching shirt
-  over the real shirt (Santa suit / elf tunic / ugly Christmas sweater). Hat
-  fit is per hat in `WINTER_HAT_PLACEMENT`: the brim sits about ⅔ of the way
-  down from the hairline toward the eyebrows; Santa/Elf size the colored
-  cone to the head (fur brim overhangs in the drawing); Winter sizes the
-  knit brim to the head. Floppy tips spill past the photo frame (glow filter
-  stays on the image card so it doesn't clip them).   Matching shirts fill a shared silhouette (`WINTER_SHIRT_OUTLINE`: shoulder
-  line + open-collar V from the photo; `nudgeYPx` / `vDepthPx`). Santa suit
-  (red + fur), elf tunic (green + gold), and ugly sweater (blue knit matched
-  to the winter hat). Full-card overlay; card clips sides/bottom. None clears
-  both.
-  Choice is saved in localStorage (`winter-bio-hat`), same pattern as
-  `disco-season`. On phones the tiles run in a row above the photo. Under
-  reduced motion hat and shirt appear without settle animations.
-- **Frame rate** (static build, 6x CPU throttle, rAF frames per second,
-  baseline taken after a first click on the stand; about ±3 between runs):
-
-  | 1280px | nothing on | one light | all lights |
-  |---|---|---|---|
-  | Space | 60 | Aliens 48 | 43 |
-  | Winter | 40 | Snow 40 (with settling snow 41), Santa 39, Trees 40, Holiday friends 36 | 33 |
-
-  At 375px everything stays at 54 or above. Winter's lower base is the
-  header lights and the moon together (hiding either one brings it back to
-  55–58; the costs don't add up); drawing the bulb glows as HTML boxes and
-  moving the moon's sparkles to their own layer didn't help. Open question
-  for a profiling pass.
-- **CSS hook:** `data-season` on the centerpiece's stage (`.disco`), set in
-  the same render as the art so placement measures the right size; season
-  rules are scoped `.disco[data-season='winter'] …`. Later phases that dress
-  the stand or header add the same attribute there.
-- **Which season:** `FEATURES.discoSeason`, chosen at build time (a PR and a
-  deploy flip it). While `FEATURES.seasonPicker` is on, a Space / Winter
-  picker in the star popover overrides it for that browser
-  (localStorage `disco-season`), so either season can be tried on the live
-  site. Changing season resets the party (lights off) and remounts the stand
-  on the new season's playlist: it slides up again, unfolded, on a fresh
-  random track. That's intended: a new season is a new party.
-- **Launch and after (phase 6):** Release Notes groups PRs #254–#258 as the
-  `disco-seasons` initiative, a release of its own with a Winter Disco
-  screenshot (`content/releases/releases.yml`; add the launch PR there too).
-  Launch is one line in `lib/features.ts`: `discoSeason: 'winter'`, with
-  `seasonPicker` left on. After the holidays, a PR back to `'space'`.
-- **Decisions (owner, Dec 2026):**
-  - **Moon:** a face, and a bit of disco-ball sparkle (for example mirror
-    facets or glints catching the light across its surface). No Santa
-    crossing it: Santa has his own light.
-  - **Presents** pile up at the bottom of the screen (a capped pile).
-  - **Aurora** joins the winter Lights tray (slow ribbons, no flashing).
-  - **Stars** keep their rainbow colors in winter.
-  - **Launch:** the picker stays on (`seasonPicker: true`), so visitors can
-    switch between Space and Winter; the deployed season is the default
-    until they pick. Winter works like Space: turning the stars up unlocks
-    the holiday music and toys. (Changed from "picker off" in Dec 2026.)
-- **Build plan:** 1) groundwork with Space unchanged and a Winter stub
-  (moon, no lights); 2) moon with a face and sparkle, header lights, winter
-  playlist, stand dressing, Aurora light; 3) stand characters; 4) snow,
-  Santa and falling presents that pile up; 5) Christmas trees; 6) reviews,
-  release note, launch flip (`discoSeason: 'winter'`, picker kept).
+Disco has seasons, Space and Winter, each with its own centerpiece, playlist
+and party lights. They have their own spec: [disco-seasons.md](./disco-seasons.md).
 
 ## 7. Accessibility and safety
 
@@ -898,8 +715,11 @@ snow, Santa's sleigh dropping presents, Christmas trees flanking the text).
 export const FEATURES = {
   /** ✨ star controls + Disco mode in the dark theme. Off = default random star field, no controls. */
   starControls: true,
-  /** DJ stand (Disco playlist, Lights tray) in Disco mode. Needs starControls. */
+  /** DJ stand (the season's playlist, Lights tray) in Disco mode. Needs starControls. */
   djStand: true,
+  /** The season visitors get, and whether they can pick another (disco-seasons.md). */
+  discoSeason: 'winter',
+  seasonPicker: true,
 } as const
 ```
 
@@ -914,7 +734,7 @@ export const FEATURES = {
   of more one-off constants.
 - `discoSeason` (`'space'` | `'winter'`) picks the Disco season everyone
   gets; `seasonPicker` shows a picker in the star popover so any season can
-  be tried on the live site (section 6e).
+  be tried on the live site ([disco-seasons.md](./disco-seasons.md)).
 
 ## 9. Build plan
 
@@ -958,7 +778,7 @@ and DJ-stand call sites; Phase 2's single reset lives in `StarControls`.
 ### Phase 3: Disco mode
 
 10. ✅ `DiscoBall` + `app/disco.css` (drop, sway, spin, beams, rise, reduced
-    motion, print), `lib/usePresence.ts` for the exit.
+    motion, print), `lib/usePresence.tsx` for the exit.
 11. ✅ Status announcement (hidden `role="status"` beside ✨) and the popover badge.
 11b. ✅ `ResetStarsButton` in the header during Disco, which moves focus to
      ✨ (section 6c). It ships with Disco, so there's always a one-click way

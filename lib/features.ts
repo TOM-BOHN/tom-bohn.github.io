@@ -20,7 +20,7 @@ export const FEATURES = {
   /**
    * The Disco season visitors get (DISCO_SEASONS in lib/discoSeasonModel.ts):
    * `space` (mirror ball, aliens) or `winter` (moon, holiday party). Flip it
-   * with a PR and a deploy. Spec: docs/specs/star-controls.md (section 6e).
+   * with a PR and a deploy. Spec: docs/specs/disco-seasons.md.
    */
   discoSeason: 'winter' as DiscoSeasonId,
   /**

@@ -1,6 +1,6 @@
 /*
   Winter's Trees party light (components/starfield/ChristmasTrees.tsx;
-  spec: docs/specs/star-controls.md, section 6e). Draw order: base tree →
+  spec: docs/specs/disco-seasons.md). Draw order: base tree →
   thick gold tinsel cords (between the five light strands) → solid baubles
   (no flash) → ink wires + HolidayBulb glass/bloom → star. Reduced-motion
   rest opacity is --holiday-twinkle-rest (app/winter.css). Layering

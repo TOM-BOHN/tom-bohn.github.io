@@ -6,7 +6,7 @@ import type { PlaylistId } from '@/lib/playlists'
  * words in the star popover); the art for each lives in
  * components/starfield/seasons.tsx. `space` is the original look. The
  * deployed season is FEATURES.discoSeason (lib/features.ts). Client-safe (no
- * React, no DOM). Spec: docs/specs/star-controls.md (section 6e).
+ * React, no DOM). Spec: docs/specs/disco-seasons.md.
  */
 
 /**

@@ -75,7 +75,7 @@ Edit `data/hub/hub.json`.
 
 ### SoundCloud playlists
 
-Edit `data/music.json` `playlists`: `vibe` (Xanga's Vibe Tunes applet) and `disco` (Disco mode's DJ stand).
+Edit `data/music.json` `playlists`: `vibe` (Xanga's Vibe Tunes applet), and `disco` and `winter` (Disco mode's DJ stand, by season).
 
 ### V2ME
 

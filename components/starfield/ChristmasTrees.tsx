@@ -12,7 +12,7 @@ import {
 import { twinkleStyle } from './party'
 import { swagPath, swagPoint, type Swag } from './swag'
 
-/* Winter's Trees party light (docs/specs/star-controls.md, section 6e): two
+/* Winter's Trees party light (docs/specs/disco-seasons.md): two
    tall Christmas trees in the site's ink style (components/illustration/
    ink.tsx), standing in the bottom corners either side of the text column,
    with a glowing star on top and holiday bulbs on five drooping wire

@@ -7,7 +7,7 @@ import { between, clampTo, pick, type Range } from './random'
 import { useFlyby } from './useFlyby'
 import { useViewport } from './useViewport'
 
-/* Winter's Santa party light (docs/specs/star-controls.md, section 6e), in
+/* Winter's Santa party light (docs/specs/disco-seasons.md), in
    the site's ink style (components/illustration/ink.tsx): now and then
    Santa's sleigh, pulled by two reindeer, crosses the sky and drops presents
    that tumble down and pile up along the bottom of the screen. Decorative,

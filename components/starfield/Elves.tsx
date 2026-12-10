@@ -8,7 +8,7 @@ import { snowLandBottomPx, standSpan } from './groundStage'
 import { between, clampTo, pick, type Range } from './random'
 import { useViewport } from './useViewport'
 
-/* Winter's Elves party light (docs/specs/star-controls.md, section 6e): now
+/* Winter's Elves party light (docs/specs/disco-seasons.md): now
    and then freestanding elves parachute from the top of the sky, land on the
    snow (or the floor), look around, and walk off a screen edge. At most one
    elf per side, staggered so they never drop together. Look: app/elves.css. */

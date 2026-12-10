@@ -66,7 +66,7 @@ initiatives:
   # Refactoring milestone. Add each refactor PR here as it merges.
   - id: refactoring
     title: Code standards & refactoring
-    prs: [193, 194, 195, 197, 200, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 239, 240, 242, 243, 244, 245, 246]
+    prs: [193, 194, 195, 197, 200, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 239, 240, 242, 243, 244, 245, 246, 309, 310]
     tier: milestone
   # The dark-theme star field, its controls, Disco mode and the DJ stand
   # (spec docs/specs/star-controls.md): one initiative, its own milestone.
@@ -94,7 +94,7 @@ initiatives:
     title: Dependency & security upkeep
     prs: [237, 238]
     tier: upkeep
-  # Disco seasons (docs/specs/star-controls.md, section 6e): the original
+  # Disco seasons (docs/specs/disco-seasons.md): the original
   # look becomes the Space season, and a Winter holiday season adds the moon,
   # header lights, aurora, Holiday friends, snow, Santa and his presents, and
   # Christmas trees, the cleanup, settling snow and the launch: one initiative.

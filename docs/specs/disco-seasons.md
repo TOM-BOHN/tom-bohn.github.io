@@ -1,0 +1,149 @@
+# Spec: Disco seasons (Space and Winter)
+
+Status: **live**, Winter by default · Owner: Tom Bohn · Model: `lib/discoSeasonModel.ts` · Art: `components/starfield/seasons.tsx`
+
+Disco mode itself (stars, threshold, DJ stand, ink style) is in
+[star-controls.md](./star-controls.md). This spec covers what changes with the
+season.
+
+## 1. The idea
+
+A season is a full look for the same party:
+
+| | Space (the original) | Winter |
+|---|---|---|
+| Centerpiece | Mirror ball beside the page title | Big moon in the top-right sky |
+| Header | – | String of holiday lights |
+| Stand | – | Snow along the top edge |
+| Playlist (`data/music.json`) | `disco` | `winter` |
+| Party lights | Spotlights, Lasers, Dance floor, Spaceship, Aliens | Aurora, Snow, Santa, Trees, Friends, Elves |
+| Bio picture | – | Hat picker |
+
+`FEATURES.discoSeason` (`lib/features.ts`) is the season visitors get. While
+`FEATURES.seasonPicker` is on, a picker in the star popover overrides it for
+that browser (localStorage `disco-season`), and a Share link can carry it
+(`s`).
+
+Changing season starts a new party: the lights go off, the stand slides up
+again and the new playlist opens on a random track.
+
+## 2. How it fits together
+
+| What | Where |
+|------|-------|
+| Facts: label, playlist, lights, wording, `hats` | `DISCO_SEASONS`, `lib/discoSeasonModel.ts` |
+| Art: centerpiece, header and stand decor | `SEASON_ART`, `components/starfield/seasons.tsx` |
+| A light's sky art | `EFFECTS`, `components/starfield/PartyLights.tsx` |
+| A light's dancers on the stand | `STAND_DANCERS`, `components/starfield/DjStand.tsx` |
+| Party state (lights, Hide text) | `lib/discoPartyModel.ts`, `lib/useDiscoParty.ts` |
+| CSS hook | `data-season` on the centerpiece's stage and on the stand |
+
+Components never ask "is it winter?". They read the season's row or its art,
+so a new season is data and drawings.
+
+### Add a season or a light
+
+**A light:**
+
+1. Add a row to the season's `lights`. Ids are unique across all seasons. Set
+   `wideOnly` if it needs room beside the text.
+2. Add its entry to `EFFECTS`: the sky art, or `null` if it only dances on the
+   stand. TypeScript fails until you do.
+3. If it dances, add its crew to `STAND_DANCERS`.
+4. Put its CSS in its own `app/<light>.css`, imported by `globals.css`, with a
+   reduced-motion rule.
+
+Share links, saving and the Lights tray pick it up from the row.
+
+**A season:**
+
+1. Add a playlist to `data/music.json`.
+2. Add a row to `DISCO_SEASONS`, then its art to `SEASON_ART`.
+3. Add its lights, as above.
+4. To make it the default, set `FEATURES.discoSeason`. That takes a PR and a
+   deploy.
+
+## 3. Winter
+
+Drawn in the ink style ([star-controls.md](./star-controls.md), section 6d).
+Nothing flashes: every glow swells and fades over more than a second.
+
+### Scenery
+
+- **Moon** (`Moon.tsx`, `app/disco.css`): a full moon with craters and a
+  sleepy, happy face. Its dark side is a crescent of turning mirror tiles
+  (`SlidingFacets`, shared with the mirror ball). It doesn't sway: with no
+  string, a swinging moon reads as a wobble.
+- **Holiday lights** (`HolidayLights.tsx`, `app/winter.css`): a swagged wire
+  under the header with red, green, gold and blue bulbs, each twinkling on its
+  own 1.4–2.4s clock. Page content steps down a little, and the "On this page"
+  bar sticks 32px lower (`--holiday-lights-clearance`), so the lights cover
+  neither.
+- **Stand snow** (`StandSnow.tsx`): an ink snow cap along the stand's top edge.
+
+### Party lights
+
+- **Aurora** (`PartyLights.tsx`, `app/winter.css`): three soft ribbons across
+  the upper sky.
+- **Snow** (`Snow.tsx`, `app/snow.css`): three layers of flakes, plus a drift
+  that rises from the bottom of the screen over 2.5 minutes, up to 40–64px.
+  Switched off early, the drift sinks from wherever it had reached.
+- **Santa** (`Santa.tsx`, `app/santa.css`): 1–3s after the light comes on,
+  then every 18–30s, the sleigh crosses the sky in 16s and drops 3–6 presents.
+  They pile up along the bottom, at most two high, preferring places the stand
+  doesn't cover. Once the pile is full, Santa stops dropping.
+- **Trees** (`ChristmasTrees.tsx`, `app/trees.css`): one in each bottom corner,
+  half the window's height, with tinsel, baubles, 21 twinkling bulbs and a
+  star. On narrower laptops they lean off the screen's edge. Shown from 64rem
+  up (`wideOnly` hides the button and the art below that).
+- **Friends** (`WinterFriends.tsx`): an elf, a snowman, a reindeer and a
+  chimney dance on the stand. They use the same frame and moves as the aliens
+  (`StandCrew.tsx`, `app/stand-crew.css`).
+- **Elves** (`Elves.tsx`, `app/elves.css`): elves parachute in, at most one per
+  side, look around and walk off along the snow line. `ElfBody.tsx` draws both
+  these and the dancing elf.
+
+The sky's order, back to front: snow, trees, Santa and presents, elves. The
+whole site's order is in
+[ARCHITECTURE.md](../ARCHITECTURE.md#stacking-order).
+
+### Hats on the bio picture
+
+While Winter Disco is on, a picker (None, Santa, Elf, Winter) sits beside the
+profile photo on Home and About. A choice adds the hat and a matching shirt,
+and is saved as `winter-bio-hat`.
+
+- `lib/winterHatModel.ts`: the choices, each hat's fit (`WINTER_HAT_PLACEMENT`)
+  and the shirt outline traced from the photo (`WINTER_SHIRT_OUTLINE`). A new
+  profile photo means retuning both.
+- `WinterHatPicker.tsx`, `WinterHatStage.tsx` in `components/starfield/`; the
+  drawings in `components/illustration/`; look in `app/winter-hat.css`.
+
+### Reduced motion
+
+Everything holds still and stays visible: flakes hang, the drift is full, bulbs
+rest at `--holiday-twinkle-rest`, Santa is parked over a small pile, one elf
+stands per side, and hats appear without settling.
+
+## 4. Frame rate
+
+Measured at launch (static build, 6× CPU throttle, frames per second, about ±3
+between runs). Not remeasured since the elves and the ink snow were added.
+
+| 1280px | nothing on | one light | all lights |
+|---|---|---|---|
+| Space | 60 | Aliens 48 | 43 |
+| Winter | 40 | Friends 36, others 39–40 | 33 |
+
+At 375px everything stayed at 54 or above. Winter's lower base comes from the
+header lights and the moon together. Hiding either one brings it back to 55–58.
+**Open:** this needs a profiling pass of its own.
+
+## 5. Decisions (owner, Dec 2026)
+
+- The moon has a face and a little disco sparkle. Santa doesn't cross it,
+  because he has his own light.
+- Presents pile up, and the pile is capped.
+- Stars keep their rainbow colors in winter.
+- The season picker stays on, so visitors can switch.
+- After the holidays, a PR sets `discoSeason` back to `'space'`.
