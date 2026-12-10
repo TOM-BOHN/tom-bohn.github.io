@@ -235,8 +235,48 @@
       "to": "2026-12-10",
       "tier": "improvement",
       "investment": 0.733,
-      "impact": 0.496,
+      "impact": 0.373,
       "commit": "46055eacf5a4fdc07f779df75ce9ae42e955c984",
+      "visual": {
+        "change": 0.001,
+        "pages": [
+          {
+            "page": "/",
+            "label": "Home",
+            "change": 0.001
+          },
+          {
+            "page": "/about/",
+            "label": "About",
+            "change": 0.001
+          },
+          {
+            "page": "/blog/",
+            "label": "Blog",
+            "change": 0.001
+          },
+          {
+            "page": "/projects/",
+            "label": "Projects",
+            "change": 0.001
+          },
+          {
+            "page": "/hub/",
+            "label": "Hub",
+            "change": 0.001
+          }
+        ]
+      },
+      "screenshots": [
+        {
+          "page": "/projects/customer-success-score/",
+          "label": "Project page",
+          "kind": "detail",
+          "change": 0.121,
+          "before": "/images/releases/3c687d8/project-page.webp",
+          "after": "/images/releases/46055ea/project-page.webp"
+        }
+      ],
       "growth": {
         "routes": 12,
         "projects": 26,
@@ -247,7 +287,7 @@
         {
           "id": "review-fix-307",
           "title": "Share links that always land, usable header trays, phone Disco header",
-          "tier": "improvement",
+          "tier": "polish",
           "kind": "fix",
           "areas": [
             "blog",
@@ -257,7 +297,7 @@
             "projects"
           ],
           "investment": 0.514,
-          "impact": 0.259,
+          "impact": 0.195,
           "prs": [
             {
               "number": 307,
@@ -279,7 +319,7 @@
             "pipeline"
           ],
           "investment": 0.393,
-          "impact": 0.03,
+          "impact": 0.023,
           "prs": [
             {
               "number": 308,
@@ -303,7 +343,7 @@
             "xanga"
           ],
           "investment": 0.616,
-          "impact": 0.496,
+          "impact": 0.373,
           "prs": [
             {
               "number": 309,
@@ -330,7 +370,7 @@
             "xanga"
           ],
           "investment": 0.492,
-          "impact": 0.01,
+          "impact": 0.008,
           "prs": [
             {
               "number": 311,
