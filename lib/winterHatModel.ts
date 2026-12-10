@@ -68,5 +68,3 @@ export const WINTER_SHIRT_OUTLINE = {
   /** Extra V depth in px (positive = deeper). */
   vDepthPx: 15,
 } as const
-
-export type WinterShirtOutline = typeof WINTER_SHIRT_OUTLINE

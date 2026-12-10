@@ -83,7 +83,7 @@ html[data-disco] [data-back-to-top] {
   bottom: calc(var(--dj-stand-h, 0px) + 1.5rem);
 }
 
-/* Turntables (SVG art in DjStand.tsx): the record spins while music plays. */
+/* Turntables (SVG art in Turntable.tsx): the record spins while music plays. */
 .dj-deck {
   display: block;
   width: 170px;

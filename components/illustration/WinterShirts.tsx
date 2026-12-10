@@ -20,7 +20,7 @@ import { WINTER_SHIRT_OUTLINE, type WornWinterHatId } from '@/lib/winterHatModel
  */
 
 /** Build the closed shirt outline path from the shared template + nudges. */
-export function winterShirtOutlinePath(
+function winterShirtOutlinePath(
   outline: typeof WINTER_SHIRT_OUTLINE = WINTER_SHIRT_OUTLINE,
   cardHeightPx = 384,
 ): string {

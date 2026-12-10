@@ -12,9 +12,7 @@ import {
   bulbTilt,
 } from './HolidayBulb'
 import { twinkleStyle } from './party'
-
-/** Re-export for callers that imported the palette from this file. */
-export { HOLIDAY_BULBS } from './HolidayBulb'
+import { swagPath, swagPoint, type Swag } from './swag'
 
 /** One swag of wire between two hooks, in px (the drawing's units). */
 const SWAG = 150
@@ -28,16 +26,16 @@ const WIRE_SAG = 14
 /** Where the bulbs hang along each swag (0 to 1). */
 const BULB_STOPS = [0.14, 0.38, 0.62, 0.86]
 
-/** A point on a swag's curve (quadratic, from (x0, WIRE_TOP) through the sag to (x0 + SWAG, WIRE_TOP)). */
-const onSwag = (x0: number, t: number) => ({
-  x: x0 + SWAG * t,
-  y: WIRE_TOP + 4 * t * (1 - t) * (WIRE_SAG - WIRE_TOP),
-})
-
-const WIRE = Array.from({ length: SWAGS }, (_, i) => `M${i * SWAG} ${WIRE_TOP} Q${i * SWAG + SWAG / 2} ${2 * WIRE_SAG - WIRE_TOP} ${(i + 1) * SWAG} ${WIRE_TOP}`).join(' ')
+const WIRE_SWAGS: readonly Swag[] = Array.from({ length: SWAGS }, (_, i) => ({
+  x0: i * SWAG,
+  x1: (i + 1) * SWAG,
+  yTop: WIRE_TOP,
+  ySag: WIRE_SAG,
+}))
+const WIRE = WIRE_SWAGS.map(swagPath).join(' ')
 
 const BULBS = Array.from({ length: SWAGS * BULB_STOPS.length }, (_, i) => {
-  const { x, y } = onSwag(Math.floor(i / BULB_STOPS.length) * SWAG, BULB_STOPS[i % BULB_STOPS.length])
+  const { x, y } = swagPoint(WIRE_SWAGS[Math.floor(i / BULB_STOPS.length)], BULB_STOPS[i % BULB_STOPS.length])
   return {
     i,
     x,

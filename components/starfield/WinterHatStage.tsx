@@ -10,9 +10,7 @@ import {
   type ReactNode,
 } from 'react'
 import { WinterHatArt } from '@/components/illustration/WinterHats'
-import { WinterHatPicker } from '@/components/illustration/WinterHatPicker'
 import { WinterShirtArt } from '@/components/illustration/WinterShirts'
-import { useStarControls } from '@/components/starfield/useStarControls'
 import { useLocalStorageChoice } from '@/lib/useLocalStorageChoice'
 import {
   WINTER_HAT_IDS,
@@ -21,6 +19,8 @@ import {
   wornWinterHat,
   type WornWinterHatId,
 } from '@/lib/winterHatModel'
+import { useStarControls } from './useStarControls'
+import { WinterHatPicker } from './WinterHatPicker'
 
 interface WinterHatContextValue {
   /** Winter Disco is dressing the photo: stage owns the float. */
@@ -86,17 +86,16 @@ function ShirtOverlay({ id }: { id: WornWinterHatId }) {
 }
 
 /**
- * Winter Disco gate for the bio picture: persists the hat choice, mounts the
- * picker, and provides hat + shirt overlays for the photo frame. When Winter
- * Disco is off, children render unchanged.
+ * Dresses the bio picture during Disco in a season with hats: persists the hat choice, mounts the
+ * picker, and provides hat + shirt overlays for the photo frame. Otherwise
+ * children render unchanged.
  */
 export function WinterHatStage({ children }: { children: ReactNode }) {
   const { disco, season } = useStarControls()
   const [hat, setHat] = useLocalStorageChoice(WINTER_HAT_KEY, WINTER_HAT_IDS, 'none')
-  const winterDisco = disco && season.id === 'winter'
   const worn = wornWinterHat(hat)
 
-  if (!winterDisco) return children
+  if (!disco || !season.hats) return children
 
   return (
     <WinterHatContext.Provider

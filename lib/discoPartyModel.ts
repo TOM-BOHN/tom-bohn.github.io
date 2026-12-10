@@ -13,12 +13,21 @@ export const DISCO_TRACK_STORAGE_KEY = 'disco-track'
 export const DISCO_SEASON_STORAGE_KEY = 'disco-season'
 export const STARFIELD_STORAGE_KEY = 'starfield'
 
+/** The DJ stand's Lights tray (spec star-controls.md, section 6b). Cleared when Disco ends. */
 export type DiscoPartyState = {
+  /** Page text faded out, so only the sky is left. */
   hideText: boolean
+  /** Party lights switched on. */
   lights: readonly PartyLightId[]
 }
 
 export const PARTY_OFF: DiscoPartyState = { hideText: false, lights: [] }
+
+/** Turn one party light on or off. */
+export const toggleLight = (party: DiscoPartyState, id: PartyLightId): DiscoPartyState => ({
+  ...party,
+  lights: party.lights.includes(id) ? party.lights.filter((light) => light !== id) : [...party.lights, id],
+})
 
 const ALL_LIGHT_IDS: readonly PartyLightId[] = DISCO_SEASONS.flatMap((season) =>
   season.lights.map((light) => light.id),
@@ -28,7 +37,7 @@ export function isPartyLightId(value: string): value is PartyLightId {
   return (ALL_LIGHT_IDS as readonly string[]).includes(value)
 }
 
-export function lightsForSeason(season: DiscoSeasonId): readonly PartyLightId[] {
+function lightsForSeason(season: DiscoSeasonId): readonly PartyLightId[] {
   return DISCO_SEASONS.find((row) => row.id === season)?.lights.map((light) => light.id) ?? []
 }
 

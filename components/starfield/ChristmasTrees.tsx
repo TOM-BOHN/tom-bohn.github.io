@@ -10,6 +10,7 @@ import {
   bulbTilt,
 } from './HolidayBulb'
 import { twinkleStyle } from './party'
+import { swagPath, swagPoint, type Swag } from './swag'
 
 /* Winter's Trees party light (docs/specs/star-controls.md, section 6e): two
    tall Christmas trees in the site's ink style (components/illustration/
@@ -29,17 +30,8 @@ const TIERS = [
   'M100 34 L150 130 Q132 140 112 132 Q100 138 88 132 Q68 140 50 130 Z',
 ]
 
-/**
- * One light strand: quadratic swag from (x0, yTop) through the sag to
- * (x1, yTop). `stops` are 0–1 along the curve where bulb sockets hang.
- */
-type Strand = {
-  x0: number
-  x1: number
-  yTop: number
-  ySag: number
-  stops?: readonly number[]
-}
+/** One light strand, its bulb sockets hanging at `stops` (0 to 1 along it). */
+type Strand = Swag & { stops?: readonly number[] }
 
 /**
  * Sag halfway between the old deep droop and a straight cord (ySag === yTop).
@@ -53,16 +45,7 @@ const STRANDS: readonly Strand[] = [
   { x0: 26, x1: 174, yTop: 268, ySag: 286, stops: [0.12, 0.32, 0.52, 0.72, 0.9] },
 ]
 
-/** Point on a strand's quadratic (same math as the header swag). */
-const onStrand = ({ x0, x1, yTop, ySag }: Strand, t: number) => ({
-  x: x0 + (x1 - x0) * t,
-  y: yTop + 4 * t * (1 - t) * (ySag - yTop),
-})
-
-const strandPath = ({ x0, x1, yTop, ySag }: Strand) =>
-  `M${x0} ${yTop} Q${(x0 + x1) / 2} ${2 * ySag - yTop} ${x1} ${yTop}`
-
-const WIRES = STRANDS.map(strandPath).join(' ')
+const WIRES = STRANDS.map(swagPath).join(' ')
 
 /** Thicker than the ink light cord (INK.outline ≈ 2.2). */
 const TINSEL_WIDTH = 3.6
@@ -106,12 +89,12 @@ const TINSEL_STRANDS: readonly Strand[] = STRANDS.slice(0, -1).map((upper, i) =>
   return { x0, x1, yTop, ySag }
 })
 
-const TINSEL = TINSEL_STRANDS.map(strandPath).join(' ')
+const TINSEL = TINSEL_STRANDS.map(swagPath).join(' ')
 
 /** Bulbs: socket sits on the cord; glass hangs below (HolidayBulb). */
 const LIGHTS = STRANDS.flatMap((strand, si) =>
   (strand.stops ?? []).map((t, bi) => {
-    const { x, y } = onStrand(strand, t)
+    const { x, y } = swagPoint(strand, t)
     const i = STRANDS.slice(0, si).reduce((n, s) => n + (s.stops?.length ?? 0), 0) + bi
     return { i, x, y, paintIndex: i % HOLIDAY_BULBS.length }
   }),

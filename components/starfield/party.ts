@@ -1,19 +1,7 @@
 import type { ComponentType, CSSProperties } from 'react'
 import type { PartyLightId } from '@/lib/discoSeasonModel'
 
-/**
- * Disco-session extras on the DJ stand (spec section 6b): the Lights tray
- * (party lights and Hide text). Each season has its own party lights
- * (DISCO_SEASONS in lib/discoSeasonModel.ts). Persisted under `disco-party`
- * for Share settings apply (lib/useDiscoParty.ts); ending Disco clears them.
- */
-
-export interface PartyState {
-  /** Page text faded out, so only the sky is left. */
-  hideText: boolean
-  /** Party lights switched on. */
-  lights: readonly PartyLightId[]
-}
+/* Small parts the party-light art shares. The party's state is in lib/discoPartyModel.ts. */
 
 /** One of several flyers of a kind (saucers, space aliens): its place in the flock, and the flock's size. */
 export interface FlyerProps {
@@ -30,11 +18,3 @@ export const twinkleStyle = (n: number) =>
 
 /** The art for each party light (PartyLights' sky effects, the stand's dancers). */
 export type LightArt = Partial<Record<PartyLightId, ComponentType>>
-
-export const PARTY_OFF: PartyState = { hideText: false, lights: [] }
-
-/** Turn one party light on or off. */
-export const toggleLight = (party: PartyState, id: PartyLightId): PartyState => ({
-  ...party,
-  lights: party.lights.includes(id) ? party.lights.filter((light) => light !== id) : [...party.lights, id],
-})

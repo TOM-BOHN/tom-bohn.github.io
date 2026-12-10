@@ -5,7 +5,7 @@
  */
 
 /** Where the DJ stand covers the bottom of the screen (px from the left). */
-export interface StandSpan {
+interface StandSpan {
   left: number
   right: number
 }
