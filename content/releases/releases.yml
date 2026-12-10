@@ -165,6 +165,9 @@ releases:
   - split_before_pr: 287
     title: Winter bio hats
     tier: improvement
+  # The Dec 10 review fixes: a title for visitors, not from the PR names.
+  - pr: 307
+    title: Share links that always work, and a tidier phone header
 
 # Extra screenshots for `npm run releases:shots`: views a page only shows
 # after a toggle. Each is captured for the release holding the PR and the

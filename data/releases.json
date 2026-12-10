@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-10T12:06:51-06:00",
+  "generatedAt": "2026-12-10T12:35:58-06:00",
   "totals": {
-    "prs": 202,
+    "prs": 203,
     "releases": 19,
     "firstMerge": "2026-01-12",
     "lastMerge": "2026-12-10"
@@ -197,7 +197,7 @@
     },
     {
       "week": "2026-12-07",
-      "prs": 34
+      "prs": 35
     }
   ],
   "eras": [
@@ -229,14 +229,14 @@
   "releases": [
     {
       "id": "2026-12-m",
-      "title": "Give Share its own folder; lib no longer imports components · Share links that always land, usable header trays, phone Disco header",
+      "title": "Share links that always work, and a tidier phone header",
       "era": "content",
       "from": "2026-12-10",
       "to": "2026-12-10",
       "tier": "improvement",
-      "investment": 0.719,
+      "investment": 0.733,
       "impact": 0.373,
-      "commit": "29fb39fc2ae0e3dc21e53bc755a955d1322925d6",
+      "commit": "46055eacf5a4fdc07f779df75ce9ae42e955c984",
       "visual": {
         "change": 0.001,
         "pages": [
@@ -274,7 +274,7 @@
           "kind": "detail",
           "change": 0.121,
           "before": "/images/releases/3c687d8/project-page.webp",
-          "after": "/images/releases/29fb39f/project-page.webp"
+          "after": "/images/releases/46055ea/project-page.webp"
         }
       ],
       "growth": {
@@ -377,6 +377,26 @@
               "title": "Architecture guide, Disco seasons spec, corrected Share and security docs",
               "mergedAt": "2026-12-10T12:06:51-06:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/311"
+            }
+          ]
+        },
+        {
+          "id": "release-notes-313",
+          "title": "Dependency & security upkeep",
+          "tier": "upkeep",
+          "kind": "upkeep",
+          "areas": [
+            "design",
+            "docs"
+          ],
+          "investment": 0.326,
+          "impact": 0,
+          "prs": [
+            {
+              "number": 313,
+              "title": "Release notes refresh",
+              "mergedAt": "2026-12-10T12:35:58-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/313"
             }
           ]
         }
