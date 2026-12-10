@@ -6,7 +6,7 @@ import { NEW_TAB_LABEL } from '@/lib/format'
  */
 type IconProps = { className?: string }
 
-/** 24px outline glyph (2px rounded stroke). Exported for icon sets elsewhere, such as lib/brands. */
+/** 24px outline glyph (2px rounded stroke). Exported for brands.tsx. */
 export function Stroke({ d, className = 'w-4 h-4', strokeWidth = 2 }: IconProps & { d: string; strokeWidth?: number }) {
   return (
     <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">

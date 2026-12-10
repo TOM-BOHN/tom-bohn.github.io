@@ -28,13 +28,6 @@ export function isPartyLightId(value: string): value is PartyLightId {
   return (ALL_LIGHT_IDS as readonly string[]).includes(value)
 }
 
-export function seasonForLight(id: PartyLightId): DiscoSeasonId | null {
-  for (const season of DISCO_SEASONS) {
-    if (season.lights.some((light) => light.id === id)) return season.id
-  }
-  return null
-}
-
 export function lightsForSeason(season: DiscoSeasonId): readonly PartyLightId[] {
   return DISCO_SEASONS.find((row) => row.id === season)?.lights.map((light) => light.id) ?? []
 }

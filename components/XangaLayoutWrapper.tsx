@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect } from 'react'
 import { useTheme } from '@/components/ThemeProvider'
 import {
   XangaLayoutProvider,
@@ -48,10 +49,11 @@ export function XangaLayoutWrapper({ children }: { children: React.ReactNode }) 
   }
 
   // When the URL carries a valid panel, keep storage in step (Share apply / paste).
-  if (isXanga && isXangaPanelValue(fromUrl) && fromUrl !== storedSide) {
+  useEffect(() => {
+    if (!isXanga || !isXangaPanelValue(fromUrl) || fromUrl === storedSide) return
     setStoredSidebarSide(fromUrl)
-    if (fromUrl !== 'hide' && fromUrl !== lastVisibleSide) setLastVisibleSide(fromUrl)
-  }
+    if (fromUrl !== 'hide') setLastVisibleSide(fromUrl)
+  }, [isXanga, fromUrl, storedSide, setStoredSidebarSide, setLastVisibleSide])
 
   const restoreSidebar = () => persistSetSidebarSide(lastVisibleSide)
   const collapsed = sidebarSide === 'hide'

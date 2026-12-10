@@ -8,7 +8,7 @@ import { sidebarState, useXangaLayoutOptional } from '@/components/xanga/XangaLa
 import { focusRingClass } from '@/components/ui/buttonStyles'
 import { StarControls } from '@/components/starfield/StarControls'
 import { ThemeMenu } from '@/components/header/ThemeMenu'
-import { ShareMenu } from '@/components/ui/ShareMenu'
+import { ShareMenu } from '@/components/share/ShareMenu'
 import { DesktopNav } from '@/components/header/DesktopNav'
 import { MobileNav, MobileNavToggle } from '@/components/header/MobileNav'
 import { usePublishedHeight } from '@/lib/usePublishedHeight'

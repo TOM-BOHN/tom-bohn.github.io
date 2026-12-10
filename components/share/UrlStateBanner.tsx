@@ -16,7 +16,6 @@ import {
 const TONE_CLASS: Record<BannerTone, string> = {
   success: 'border-accent/40 bg-bg-primary/95 text-text-primary',
   conflict: 'border-accent-orange/50 bg-bg-primary/95 text-text-primary',
-  info: 'border-border bg-bg-primary/95 text-text-primary',
 }
 
 /**
@@ -74,8 +73,6 @@ export function UrlStateBanner() {
       className={`${URL_STATE_BANNER_CLASS} pointer-events-none fixed inset-x-0 z-40 flex justify-center px-3`}
       style={{ ['--url-banner-gap' as string]: `${shareMessages.bannerGapBelowHeaderPx}px` }}
       data-url-state-banner={event.kind}
-      data-placement={shareMessages.placement}
-      data-banner-gap-px={shareMessages.bannerGapBelowHeaderPx}
     >
       <div
         role="status"

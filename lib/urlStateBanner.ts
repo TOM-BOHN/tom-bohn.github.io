@@ -22,7 +22,7 @@ function emit() {
   for (const listener of listeners) listener(current)
 }
 
-/** Show a banner (success, conflict, or default-applied). */
+/** Show a banner (success or conflict). */
 export function showUrlStateBanner(kind: UrlStateBannerKind) {
   current = { kind, id: nextId++ }
   emit()
@@ -49,14 +49,12 @@ export function subscribeUrlStateBanner(listener: Listener): () => void {
 /**
  * Map a Share-only validate/apply result onto banner copy.
  * Conflict uses `conflictTitle` + `conflictBody` (could not apply + defaults
- * loaded). Successful apply uses the setup/settings success strings. Callers
- * that leave defaults without a Share bundle can pass `defaultApplied`.
+ * loaded). Successful apply uses the setup/settings success strings.
  */
 export function announceShareValidation(
   result:
     | { ok: true; kind: 'none' | 'setup' | 'settings' }
-    | { ok: false; reason: 'conflict' }
-    | { ok: true; kind: 'defaultApplied' },
+    | { ok: false; reason: 'conflict' },
 ) {
   if (!result.ok) {
     showUrlStateBanner('conflict')
@@ -64,5 +62,4 @@ export function announceShareValidation(
   }
   if (result.kind === 'setup') showUrlStateBanner('successSetup')
   if (result.kind === 'settings') showUrlStateBanner('successSettings')
-  if (result.kind === 'defaultApplied') showUrlStateBanner('defaultApplied')
 }

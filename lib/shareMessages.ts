@@ -6,19 +6,12 @@
 
 import type { ShareScope } from '@/lib/urlState'
 
-export type BannerTone = 'success' | 'conflict' | 'info'
+export type BannerTone = 'success' | 'conflict'
 
-export type UrlStateBannerKind =
-  | 'conflict'
-  | 'successSetup'
-  | 'successSettings'
-  | 'defaultApplied'
-
-/** Sticky banner placement under the site header. */
-export type BannerPlacement = 'under-header'
+export type UrlStateBannerKind = 'conflict' | 'successSetup' | 'successSettings'
 
 /**
- * All dismissible banner strings and placement knobs. `dismissMs: 0` means
+ * All dismissible banner strings and its gap under the header. `dismissMs: 0` means
  * manual dismiss only.
  */
 export const shareMessages = {
@@ -28,10 +21,6 @@ export const shareMessages = {
   successSetupBody: 'Theme, filters, and layout from the link are now active.',
   successSettingsTitle: 'Your shared look was applied.',
   successSettingsBody: 'Layout, theme, and display settings from the link are now active.',
-  /** Shown when defaults replace a rejected or absent Share bundle without a hard conflict. */
-  defaultAppliedTitle: 'Defaults loaded.',
-  defaultAppliedBody: 'Shared settings were skipped; the site opened with its usual look.',
-  placement: 'under-header' as BannerPlacement,
   /**
    * Gap below the live header bottom (`--site-header-h`) before the banner.
    * Edit this number to nudge the banner; it tracks real header height. When
@@ -72,11 +61,6 @@ const BANNER_COPY: Record<UrlStateBannerKind, { title: string; body: string; ton
     title: shareMessages.successSettingsTitle,
     body: shareMessages.successSettingsBody,
     tone: 'success',
-  },
-  defaultApplied: {
-    title: shareMessages.defaultAppliedTitle,
-    body: shareMessages.defaultAppliedBody,
-    tone: 'info',
   },
 }
 

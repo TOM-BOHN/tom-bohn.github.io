@@ -49,16 +49,6 @@ export const URL_STATE_KEYS = {
 
 export type UrlStateKey = (typeof URL_STATE_KEYS)[keyof typeof URL_STATE_KEYS]
 
-/** Filters / layout that update the address bar while browsing. */
-export const LIVE_NAV_KEYS = [
-  URL_STATE_KEYS.q,
-  URL_STATE_KEYS.topic,
-  URL_STATE_KEYS.view,
-  URL_STATE_KEYS.side,
-  URL_STATE_KEYS.show,
-  URL_STATE_KEYS.x,
-] as const
-
 /**
  * Theme and party toys written only when sharing (and stripped after apply).
  * `x` is live while Xanga is on, but still travels in setup/settings shares.
