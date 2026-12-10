@@ -6,7 +6,7 @@ For a page map and doc index, see [SITE.md](./SITE.md) (site reader).
 
 ## Development Setup
 
-1. Use **Node.js 20+** (`.nvmrc` / `engines`)
+1. Use **Node.js 24+** (`.nvmrc` / `engines`)
 2. Clone the repository
 3. Install dependencies: `npm install`
 4. Run the development server: `npm run dev`
@@ -16,9 +16,11 @@ Before opening a PR, run:
 
 ```bash
 npm run build
+npm run lint
+npm test
 ```
 
-`npm run build` is the hard gate used by promotion CI. `npm run lint` is informational and may report pre-existing findings unrelated to your change.
+CI (`.github/workflows/ci.yml`) runs the same three on every PR to `sandbox`, and promotion runs the build and tests again.
 
 The stack is listed in [README.md](./README.md#tech-stack); exact versions are in `package.json`.
 

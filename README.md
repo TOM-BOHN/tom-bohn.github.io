@@ -22,7 +22,7 @@ Home, About, Blog (Medium-synced summaries with topic filters), Contact, Hub, Li
 
 ## Development
 
-Requires **Node.js 20+**. CI reads the version from `.nvmrc`.
+Requires **Node.js 24+**. CI reads the version from `.nvmrc`.
 
 ```bash
 npm install
