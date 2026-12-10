@@ -1,6 +1,6 @@
 # Quick Start Guide
 
-Requires **Node.js 20+** (see `.nvmrc`).
+Requires **Node.js 24+** (see `.nvmrc`).
 
 ## Getting Started
 

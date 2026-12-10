@@ -16,7 +16,7 @@ Build and data scripts, run from the repo root. This is the one list of them; ot
 | `npm run releases:shots` | `releases/` | Build each release in a temporary worktree and capture before/after screenshots |
 | `npm run refactor:baseline` / `refactor:check` | `refactor/` | Refactoring safety net: snapshot a ref's markup and screenshots of every route, then compare the working tree (see `refactor/README.md`) |
 | `npm run stars` | `starfield/` | `data/starfield.json` → `app/starfield-layers.css` and `components/starfield/starCount.ts` (`--check` runs before every build) |
-| `npm run test:url-state` | `lib/__tests__/` | Unit tests for `lib/urlState.ts` / `shareMessages` (Node test runner via `tsx`) |
+| `npm test` | `lib/__tests__/` | Unit tests for the `lib/` models: share links, stars, party state, banners (Node test runner via `tsx`); CI runs them on every PR |
 | `npm run generate:icons` | `icons/` | Favicon / PWA PNGs from `public/icons/icon.svg` |
 | `npm run generate:og-image` | `og-image/` | Open Graph image |
 | `npm run badges:credly` | `credly-badge/` | Credly badge process step |

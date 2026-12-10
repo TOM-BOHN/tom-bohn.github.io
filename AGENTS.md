@@ -5,7 +5,7 @@ Personal site: Next.js 16 App Router, React 19, TypeScript, Tailwind CSS **4**, 
 ## Hard gates
 
 - PRs target **`sandbox`**, never push straight to `main`.
-- Required check: `npm run build` (static export → `out/`). `npm run lint` is informational only.
+- Required checks: `npm run build` (static export → `out/`), `npm run lint` and `npm test`. CI (`.github/workflows/ci.yml`) runs all three on every PR to `sandbox`.
 - Project pages: `npm run projects:check` must pass (CI: `.github/workflows/project-pages.yml` on PRs touching `content/projects/`, `public/images/projects/`, `data/projects.json`, or `scripts/projects/`).
 - Promotion: merge to `sandbox` → CI may open **sandbox → main** for human review → merge to `main` deploys. Details: `.cursor/rules/sandbox-to-main-promotion.mdc`.
 - **Deploy** ("deploy", "ship", "push to prod"): follow `.cursor/skills/deploy/SKILL.md` (also linked at `.claude/skills/`): refresh the Release Notes (`npm run releases` → `releases:shots` → `releases`), merge that to `sandbox`, then merge the promotion PR. The user's deploy request is the approval for that one promotion merge.
@@ -32,7 +32,7 @@ Personal site: Next.js 16 App Router, React 19, TypeScript, Tailwind CSS **4**, 
 | Blog posts | `content/blog/` | `<slug>.md` + frontmatter; sync via `npm run sync:medium` (images → `public/images/blog/<slug>/`; `source: medium` posts are refreshed, `pinned:` keeps hand edits; see `scripts/blog/README.md`) |
 | Project pages | `content/projects/` | Child pages at `/projects/<slug>/`; archived images/screenshots in `public/images/projects/<slug>/` via `npm run projects:archive`; cited sources backed up privately to git-ignored `archive/sources/` via `npm run projects:sources` (never commit that folder here or publish it; `archive/` is a clone of the private repo `TOM-BOHN/tom-bohn-site-archive`; agents **must** commit and push new captures there after every capture run, without asking: see the skill's Step 3b) (see `content/projects/README.md`) |
 | Scripts | `scripts/` | One table of every npm script in `scripts/README.md`. Shared helpers in `scripts/_shared/` (`fs-json`, `cli`, `sh`, `archive.js`, `download-image.js` with `fetchImage`, `badges.js`, and the build/serve/capture/diff set behind `releases:shots` and `refactor:*`); project-page scripts share `scripts/projects/_pages.js`; CI's tracking-issue script and body templates are in `scripts/ci/` |
-| CI | `.github/` | `deploy.yml`, `project-pages.yml`, `promote-sandbox-to-main.yml`; each installs through the composite `.github/actions/setup` (Node from `.nvmrc`, `npm ci`) |
+| CI | `.github/` | `ci.yml` (PR gate: build, lint, tests), `deploy.yml`, `project-pages.yml`, `promote-sandbox-to-main.yml`; each installs through the composite `.github/actions/setup` (Node from `.nvmrc`, `npm ci`) |
 | Static assets | `public/` | Icons, images, badges, education |
 
 ### Data ownership (don’t invent parallel files)
@@ -81,7 +81,7 @@ Current temporary ignores (each must stay linked to an open issue):
 - Site-wide refactoring (phased, one fresh session per phase; status table, safety net, findings register): `docs/plans/refactoring-plan.md`. Refactor PRs join the `refactoring` initiative in `content/releases/releases.yml`.
 - Page intro copy (`PageHeader` `description`): template + 12-point rubric in `CONTRIBUTING.md` → "Page intros"; ship at 11+/12
 - Human docs: `SITE.md` (site reader), `README.md`, `CONTRIBUTING.md`, `QUICKSTART.md`, `DEPLOYMENT.md`, `SECURITY.md`
-- Runtime: Node **20+** (`.nvmrc`, which CI reads, and `engines`). TypeScript pin: see "Dependency upgrades" above.
+- Runtime: Node **24+** (`.nvmrc`, which CI reads, and `engines`). TypeScript pin: see "Dependency upgrades" above.
 
 ## Prefer when editing UI
 

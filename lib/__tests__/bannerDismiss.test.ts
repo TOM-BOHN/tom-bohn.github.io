@@ -1,6 +1,6 @@
 /**
  * Unit tests for lib/bannerDismiss.ts (10s budget, pause/resume).
- * Run: `npm run test:url-state`
+ * Run: `npm test`
  */
 
 import assert from 'node:assert/strict'
