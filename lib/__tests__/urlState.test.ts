@@ -1,6 +1,6 @@
 /**
  * Unit tests for lib/urlState.ts (page serialize, merge, allowlists, conflict).
- * Run: `npm run test:url-state` (node --test with TypeScript strip-types).
+ * Run: `npm test` (node --test with TypeScript strip-types).
  */
 
 import assert from 'node:assert/strict'

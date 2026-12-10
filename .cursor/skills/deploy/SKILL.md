@@ -82,7 +82,7 @@ git add data/releases.json content/releases public/images/releases
 git commit -m "Release notes refresh for deploy"   # + the Co-Authored-By trailer
 git push -u origin HEAD
 gh pr create --base sandbox --title "Release notes refresh" --body "…"
-gh pr checks <n> --watch   # CodeQL
+gh pr checks <n> --watch   # CI (build, lint, tests) and CodeQL
 gh pr merge <n> --merge
 ```
 

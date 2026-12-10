@@ -1,5 +1,5 @@
 /**
- * Unit tests for lib/starsUrl.ts. Run: `npm run test:url-state`
+ * Unit tests for lib/starsUrl.ts. Run: `npm test`
  */
 
 import assert from 'node:assert/strict'

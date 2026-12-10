@@ -1,6 +1,6 @@
 /**
  * Disco party persistence helpers (useDiscoParty parse/serialize safety).
- * Run: `npm run test:url-state`
+ * Run: `npm test`
  */
 
 import assert from 'node:assert/strict'
