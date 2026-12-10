@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-08T23:10:42+00:00",
+  "generatedAt": "2026-12-10T12:06:51-06:00",
   "totals": {
-    "prs": 196,
-    "releases": 18,
+    "prs": 202,
+    "releases": 19,
     "firstMerge": "2026-01-12",
-    "lastMerge": "2026-12-08"
+    "lastMerge": "2026-12-10"
   },
   "activity": [
     {
@@ -197,7 +197,7 @@
     },
     {
       "week": "2026-12-07",
-      "prs": 28
+      "prs": 34
     }
   ],
   "eras": [
@@ -228,6 +228,161 @@
   ],
   "releases": [
     {
+      "id": "2026-12-m",
+      "title": "Give Share its own folder; lib no longer imports components · Share links that always land, usable header trays, phone Disco header",
+      "era": "content",
+      "from": "2026-12-10",
+      "to": "2026-12-10",
+      "tier": "improvement",
+      "investment": 0.719,
+      "impact": 0.373,
+      "commit": "29fb39fc2ae0e3dc21e53bc755a955d1322925d6",
+      "visual": {
+        "change": 0.001,
+        "pages": [
+          {
+            "page": "/",
+            "label": "Home",
+            "change": 0.001
+          },
+          {
+            "page": "/about/",
+            "label": "About",
+            "change": 0.001
+          },
+          {
+            "page": "/blog/",
+            "label": "Blog",
+            "change": 0.001
+          },
+          {
+            "page": "/projects/",
+            "label": "Projects",
+            "change": 0.001
+          },
+          {
+            "page": "/hub/",
+            "label": "Hub",
+            "change": 0.001
+          }
+        ]
+      },
+      "screenshots": [
+        {
+          "page": "/projects/customer-success-score/",
+          "label": "Project page",
+          "kind": "detail",
+          "change": 0.121,
+          "before": "/images/releases/3c687d8/project-page.webp",
+          "after": "/images/releases/29fb39f/project-page.webp"
+        }
+      ],
+      "growth": {
+        "routes": 12,
+        "projects": 26,
+        "posts": 7,
+        "badges": 41
+      },
+      "initiatives": [
+        {
+          "id": "review-fix-307",
+          "title": "Share links that always land, usable header trays, phone Disco header",
+          "tier": "polish",
+          "kind": "fix",
+          "areas": [
+            "blog",
+            "design",
+            "docs",
+            "home",
+            "projects"
+          ],
+          "investment": 0.514,
+          "impact": 0.195,
+          "prs": [
+            {
+              "number": 307,
+              "title": "Share links that always land, usable header trays, phone Disco header",
+              "mergedAt": "2026-12-10T12:06:14-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/307"
+            }
+          ]
+        },
+        {
+          "id": "review-ci-308",
+          "title": "Ci: check build, lint and tests on every PR to sandbox; Node 24",
+          "tier": "polish",
+          "kind": "feature",
+          "areas": [
+            "deps",
+            "design",
+            "docs",
+            "pipeline"
+          ],
+          "investment": 0.393,
+          "impact": 0.023,
+          "prs": [
+            {
+              "number": 308,
+              "title": "Ci: check build, lint and tests on every PR to sandbox; Node 24",
+              "mergedAt": "2026-12-10T12:06:24-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/308"
+            }
+          ]
+        },
+        {
+          "id": "review-share-309",
+          "title": "Give Share its own folder; lib no longer imports components",
+          "tier": "improvement",
+          "kind": "design",
+          "areas": [
+            "blog",
+            "design",
+            "docs",
+            "pipeline",
+            "projects",
+            "xanga"
+          ],
+          "investment": 0.616,
+          "impact": 0.373,
+          "prs": [
+            {
+              "number": 309,
+              "title": "Give Share its own folder; lib no longer imports components",
+              "mergedAt": "2026-12-10T12:06:33-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/309"
+            },
+            {
+              "number": 310,
+              "title": "One party type, season data instead of special cases",
+              "mergedAt": "2026-12-10T12:06:42-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/310"
+            }
+          ]
+        },
+        {
+          "id": "review-architecture-311",
+          "title": "Architecture guide, Disco seasons spec, corrected Share and security docs",
+          "tier": "polish",
+          "kind": "docs",
+          "areas": [
+            "design",
+            "docs",
+            "xanga"
+          ],
+          "investment": 0.492,
+          "impact": 0.008,
+          "prs": [
+            {
+              "number": 311,
+              "title": "Architecture guide, Disco seasons spec, corrected Share and security docs",
+              "mergedAt": "2026-12-10T12:06:51-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/311"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "2026-12-l",
       "title": "Winter bio hats",
       "summary": "Winter Disco puts a small ink hat picker beside the Home and About headshot: None, Santa, Elf, or a knit winter hat. Pick one and it sits on the photo with a matching outfit over the shirt — a Santa suit, an elf tunic, or a blue ugly Christmas sweater that matches the winter hat. The choice is remembered in this browser. The drawings use the same hand-drawn ink style as the trees, elves and Santa, and they stay put for visitors who prefer reduced motion.",
@@ -235,9 +390,9 @@
       "from": "2026-12-08",
       "to": "2026-12-08",
       "tier": "improvement",
-      "investment": 0.781,
+      "investment": 0.787,
       "impact": 0.373,
-      "commit": "85c3ef1a6ed2a12e70661868f292cf4a066f4fe7",
+      "commit": "3c687d85d071a378ca1002361733958840216449",
       "visual": {
         "change": 0.001,
         "pages": [
@@ -273,9 +428,9 @@
           "page": "/about/",
           "label": "Winter bio hats",
           "kind": "mode",
-          "change": 0.115,
+          "change": 0.126,
           "before": "/images/releases/7a6fa21/winter-bio-hats.webp",
-          "after": "/images/releases/85c3ef1/winter-bio-hats.webp"
+          "after": "/images/releases/3c687d8/winter-bio-hats.webp"
         }
       ],
       "growth": {
@@ -300,7 +455,7 @@
             {
               "number": 287,
               "title": "Winter hats for the bio picture",
-              "mergedAt": "2026-12-08T05:02:09+00:00",
+              "mergedAt": "2026-12-08T05:02:09Z",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/287"
             }
           ]
@@ -321,7 +476,7 @@
             {
               "number": 289,
               "title": "Release notes refresh",
-              "mergedAt": "2026-12-08T05:16:00+00:00",
+              "mergedAt": "2026-12-08T05:16:00Z",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/289"
             }
           ]
@@ -343,19 +498,19 @@
             {
               "number": 290,
               "title": "URL deep-link foundation: Share menu, banners, urlState",
-              "mergedAt": "2026-12-08T15:35:12+00:00",
+              "mergedAt": "2026-12-08T15:35:12Z",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/290"
             },
             {
               "number": 293,
               "title": "URL deep-link setup: Page & layout Share, live Xanga, 10s banners",
-              "mergedAt": "2026-12-08T15:45:39+00:00",
+              "mergedAt": "2026-12-08T15:45:39Z",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/293"
             },
             {
               "number": 294,
               "title": "URL deep-link settings: Everything you see + DJ stand Share",
-              "mergedAt": "2026-12-08T16:38:07+00:00",
+              "mergedAt": "2026-12-08T16:38:07Z",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/294"
             }
           ]
@@ -375,13 +530,13 @@
             {
               "number": 292,
               "title": "Constrain Winter frost bridge to JumpBar width",
-              "mergedAt": "2026-12-08T15:39:15+00:00",
+              "mergedAt": "2026-12-08T15:39:15Z",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/292"
             },
             {
               "number": 295,
               "title": "Release notes refresh for deploy",
-              "mergedAt": "2026-12-08T15:52:01+00:00",
+              "mergedAt": "2026-12-08T15:52:01Z",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/295"
             }
           ]
@@ -401,7 +556,7 @@
             {
               "number": 297,
               "title": "Release notes refresh",
-              "mergedAt": "2026-12-08T16:50:12+00:00",
+              "mergedAt": "2026-12-08T16:50:12Z",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/297"
             }
           ]
@@ -421,13 +576,13 @@
             {
               "number": 298,
               "title": "Stop party-light toggles from hard-crashing the page",
-              "mergedAt": "2026-12-08T19:02:54+00:00",
+              "mergedAt": "2026-12-08T19:02:54Z",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/298"
             },
             {
               "number": 300,
               "title": "Release notes refresh",
-              "mergedAt": "2026-12-08T19:15:28+00:00",
+              "mergedAt": "2026-12-08T19:15:28Z",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/300"
             }
           ]
@@ -441,26 +596,32 @@
             "design",
             "docs"
           ],
-          "investment": 0.416,
-          "impact": 0.186,
+          "investment": 0.438,
+          "impact": 0.179,
           "prs": [
             {
               "number": 301,
               "title": "Raise Share banner; trim Winter frost cushion",
-              "mergedAt": "2026-12-08T21:20:40+00:00",
+              "mergedAt": "2026-12-08T21:20:40Z",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/301"
             },
             {
               "number": 303,
               "title": "Release notes refresh",
-              "mergedAt": "2026-12-08T21:32:47+00:00",
+              "mergedAt": "2026-12-08T21:32:47Z",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/303"
             },
             {
               "number": 304,
               "title": "Trim Winter JumpBar frost clearance to 32px",
-              "mergedAt": "2026-12-08T23:10:42+00:00",
+              "mergedAt": "2026-12-08T23:10:42Z",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/304"
+            },
+            {
+              "number": 305,
+              "title": "Release notes refresh",
+              "mergedAt": "2026-12-08T23:13:23Z",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/305"
             }
           ]
         }
@@ -574,7 +735,7 @@
             {
               "number": 270,
               "title": "Polish(disco): winter disco spacing, snow, lights and jump bar fixes",
-              "mergedAt": "2026-12-07T22:18:17+00:00",
+              "mergedAt": "2026-12-07T22:18:17Z",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/270"
             },
             {
@@ -2892,13 +3053,13 @@
             {
               "number": 110,
               "title": "TypeScript 6.0.3 + @types/node 26.6.6",
-              "mergedAt": "2026-11-02T16:45:26+00:00",
+              "mergedAt": "2026-11-02T16:45:26Z",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/110"
             },
             {
               "number": 112,
               "title": "Migrate react-icons to 5.7",
-              "mergedAt": "2026-11-02T17:07:11+00:00",
+              "mergedAt": "2026-11-02T17:07:11Z",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/112"
             },
             {
