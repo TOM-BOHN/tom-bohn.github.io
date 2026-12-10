@@ -3,12 +3,12 @@
 import { useEffect, useId, useRef, useState, type AnimationEvent, type CSSProperties } from 'react'
 import { INK, INK_STICKER, InkFlat, InkLine, InkShape, InkStroke, PALETTE, ellipsePath } from '@/components/illustration/ink'
 import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion'
-import { Eye, Mouth } from './StandCrew'
+import { ElfBody } from './ElfBody'
 import { snowLandBottomPx, standSpan } from './groundStage'
 import { between, clampTo, pick, type Range } from './random'
 import { useViewport } from './useViewport'
 
-/* Winter's Elves party light (docs/specs/star-controls.md, section 6e): now
+/* Winter's Elves party light (docs/specs/disco-seasons.md): now
    and then freestanding elves parachute from the top of the sky, land on the
    snow (or the floor), look around, and walk off a screen edge. At most one
    elf per side, staggered so they never drop together. Look: app/elves.css. */
@@ -70,15 +70,7 @@ function ElfArt() {
         <InkStroke d="M39 48 Q47 50 50 44" color={tunic.base} width={3.4} />
         <InkFlat d={ellipsePath(50, 44, 2.4, 2.4)} paint={skin} />
       </g>
-      <InkShape d={`M15 33 L22 30 L21 37 Z M45 33 L38 30 L39 37 Z ${ellipsePath(30, 35, 9, 9)}`} paint={skin} light={[-2, -2]} />
-      <Eye cx={26.5} cy={34} r={2.4} />
-      <Eye cx={33.5} cy={34} r={2.4} />
-      <Mouth d="M26 39 Q30 44 34 39 Z" tongue={[30, 42, 1.6]} />
-      <InkShape d="M22 44 L38 44 L43 66 L39 63 L35 67 L30 63 L25 67 L21 63 L17 66 Z M20 29 Q26 8 47 10 Q34 16 40 29 Z" paint={tunic} light={[-1.5, -1]}>
-        <rect x="16" y="53" width="28" height="4" fill={PALETTE.gold.base} />
-      </InkShape>
-      <InkShape d="M19 29 Q30 25 41 29 L41 32 Q30 28 19 32 Z" paint={PALETTE.white} light={[-0.5, -0.5]} weight={INK.medium} />
-      <InkFlat d={ellipsePath(48, 11, 3.2, 3.2)} paint={PALETTE.gold} />
+      <ElfBody />
     </>
   )
 }

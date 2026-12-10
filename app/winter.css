@@ -1,18 +1,18 @@
 /*
-  Disco's Winter season (docs/specs/star-controls.md, section 6e): the
+  Disco's Winter season (docs/specs/disco-seasons.md): the
   holiday lights on the header (components/starfield/HolidayLights.tsx),
-  the Aurora party light (PartyLights.tsx), the DJ stand's snow (StandSnow
-  in DjStand.tsx: ink cap + corner wraps) and the Holiday friends' chimney
+  the Aurora party light (PartyLights.tsx), the DJ stand's snow
+  (StandSnow.tsx: ink cap + corner wraps) and the Holiday friends' chimney
   smoke (WinterFriends.tsx). Winter's other party lights have their own
   files: app/snow.css (Snow flakes + ground drift), app/santa.css (Santa
   and his presents), app/elves.css (parachuting elves) and app/trees.css
-  (the Trees). Ground and stand snow are ink SVG (PartyLights / DjStand),
+  (the Trees). Ground and stand snow are ink SVG (Snow.tsx / StandSnow.tsx),
   not CSS banks. The moon is in app/disco.css with the stage it shares
   with the mirror ball.
 
   Layering: party lights (z 3) < content (z 10) < frost bridge (38) <
   holiday lights (--holiday-lights-z, 39) < sticky jump bars (z 40) <
-  stand (z 40s) < header (z 50) < header popovers (--header-popover-z).
+  stand (z 40s) < header (z 50) < header trays (native popovers).
   Lights hang under On this page (not over its label). Header frost on the
   wire is suppressed. Decor is pointer-events: none. Safety: nothing flashes;
   every glow swells and fades over seconds (WCAG 2.3.1). All still under
@@ -204,7 +204,7 @@ html:has(.holiday-lights:not([data-leaving])):has(.jump-bar[data-stuck]) body::b
   }
 }
 
-/* DJ stand snow (StandSnow in DjStand.tsx): one ink drawing — mid-span
+/* DJ stand snow (StandSnow.tsx): one ink drawing — mid-span
    cap tiles + corner wraps that follow the 16px radius and hang down each
    outer face. Behind controls (z -1). */
 .dj-stand-snow {

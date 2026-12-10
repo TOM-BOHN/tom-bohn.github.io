@@ -8,10 +8,10 @@ import { PageShell } from '@/components/PageShell'
 import { PageHeader } from '@/components/PageHeader'
 import { ReadingProgressBar } from '@/components/blog/ReadingProgressBar'
 import { PostMeta } from '@/components/blog/PostMeta'
-import { ShareButton } from '@/components/ui/ShareButton'
+import { ShareButton } from '@/components/share/ShareButton'
 import { TagChip } from '@/components/ui/TagChip'
 import { focusRingClass, primaryButtonClass, secondaryButtonClass } from '@/components/ui/buttonStyles'
-import { DetailColumns, DetailHeader, HeroFigure, RelatedLinkList } from '@/components/ui/DetailPage'
+import { DetailColumns, DetailHeader, DetailMetaBar, HeroFigure, RelatedLinkList } from '@/components/ui/DetailPage'
 import { TitledCard } from '@/components/ui/TitledCard'
 import { eyebrowClass } from '@/components/ui/textStyles'
 import { JsonLd } from '@/components/seo/JsonLd'
@@ -121,7 +121,7 @@ export default async function BlogPostPage({ params }: { params: Params }) {
             )
           }
         >
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-y border-border py-3">
+          <DetailMetaBar>
             <PostMeta
               date={post.date}
               readingTimeMinutes={post.readingTimeMinutes}
@@ -137,7 +137,7 @@ export default async function BlogPostPage({ params }: { params: Params }) {
                 </SmartLink>
               )}
             </div>
-          </div>
+          </DetailMetaBar>
         </DetailHeader>
 
         {/* Body in a readable column; outline + post nav in a sticky rail (stacks below on mobile). */}

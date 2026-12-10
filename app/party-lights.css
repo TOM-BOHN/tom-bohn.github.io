@@ -27,7 +27,8 @@
 
 /* Header decor depth (back → front): frost bridge (38) < holiday lights
    (--holiday-lights-z, 39) < sticky jump bar (40) < stand (45) < header
-   (50) < header popovers (60). Lights stay under On this page so the wire
+   (50) < header trays (native popovers, above
+   everything). Lights stay under On this page so the wire
    doesn't cut the label. Decor is pointer-events: none. */
 :root {
   --header-decor-z: 39;
@@ -41,8 +42,6 @@
   --header-decor-rise: header-decor-rise var(--header-decor-rise-s) ease-in forwards;
   /* Sky light leave (party-light-fade-out and season retracts stay in sync). */
   --party-light-leave-s: 0.55s;
-  /* Header trays (theme / stars) sit above the lights string. */
-  --header-popover-z: 60;
 }
 
 /* A light that needs the whole layer as its box (the saucer and the space
@@ -79,7 +78,7 @@
 }
 
 /* Spaceship: drifts on a long loop around the sky, bobbing as it goes. */
-/* Saucers in a flock (--flock-i of --flock-n, PartyLights.tsx) share the
+/* Saucers in a flock (--flock-i of --flock-n, Spaceship.tsx) share the
    loop, spread evenly around it. */
 .party-ship {
   --ship-loop: 56s;
@@ -322,7 +321,7 @@
 
 /* Going back up under the header (when Disco ends, or its light goes off):
    the season's header decor and the pieces in this layer, which stays up
-   until they're gone (useExitPresence in HolidayLights.tsx, PartyLights.tsx). */
+   until they're gone (useExitPresence in HolidayLights.tsx, ExitPresence in PartyLights.tsx). */
 @keyframes header-decor-rise {
   to {
     translate: 0 -100%;

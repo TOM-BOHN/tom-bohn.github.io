@@ -31,12 +31,9 @@ Turning it off: `FEATURES.starControls` / `FEATURES.djStand` in
    Tiësto track is DRM (ad-supported) and won't play in the built-in browser
    at all, which is expected. Dooh Dooh is a fan upload because the official
    uploads are 30s Go+ previews.
-2. **Screen-reader announcement for the stand's Party's over.** The header
-   reset announces "Stars reset" through `StarControls`' status region. The
-   stand's `ResetStarsButton variant="stand"` and the home card's
-   `variant="card"` reset silently (focus moves to ✨, but nothing is
-   announced). Fix: give `ResetStarsButton` its own `role="status"` message,
-   or lift the announcement into `useStarControls`.
+2. ✅ **Screen-reader announcement for the stand's Party's over.** Every
+   reset and the Home card's Start the party now speak through the status
+   region beside ✨ (`components/starfield/announcement.ts`).
 3. **Independent reviews for the late iterations.** The `code-standards-reviewer`
    and `ux-design-reviewer` subagents ran on #204's first cut. The later
    rounds (party lights, aliens and their moves, tray layout) and #205 were
@@ -57,8 +54,8 @@ Turning it off: `FEATURES.starControls` / `FEATURES.djStand` in
   - a confetti or fog button;
   - a ball that spins faster while music plays;
   - a "request a track" mailto;
-  - remembering a visitor's favorite light combination (party state is
-    deliberately not saved today).
+  - remembering a visitor's favorite light combination between parties
+    (party state is saved until Disco ends, then cleared).
 - **Floss realism:** in a real floss the arms pass in front of and behind
   the body; the flat SVG only swings them side to side.
 - **Brief default-star flash on load** for visitors with custom settings
@@ -73,12 +70,12 @@ Turning it off: `FEATURES.starControls` / `FEATURES.djStand` in
 - Disco ball: `components/starfield/DiscoBall.tsx`, `app/disco.css` (pinned
   while text is hidden).
 - DJ stand: `components/starfield/DjStand.tsx`, `app/dj-stand.css`; party
-  state in `components/starfield/party.ts`, held by `StarfieldEffects.tsx`.
+  state in `lib/discoPartyModel.ts`, saved by `lib/useDiscoParty.ts`.
 - Party lights: `components/starfield/PartyLights.tsx`,
   `app/party-lights.css`. Aliens: `components/starfield/Aliens.tsx`,
-  `app/aliens.css`. To add a light: a row in `PARTY_LIGHTS`, a component in
-  `EFFECTS`, its CSS.
-- Playlists: `data/music.json` (`vibe`, `disco`), `lib/playlists.ts`,
+  `app/aliens.css`. To add a light or a season:
+  [`disco-seasons.md`](../specs/disco-seasons.md#add-a-season-or-a-light).
+- Playlists: `data/music.json` (`vibe`, `disco`, `winter`), `lib/playlists.ts`,
   `lib/usePlaylist.ts`, `components/music/`. Avoid SoundCloud tracks with
   a `SNIP` policy (30s previews).
 - Home page cards: `components/home/DiscoModeCard.tsx`, `ThemeModeCard.tsx`,

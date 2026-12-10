@@ -1,8 +1,9 @@
 'use client'
 
 import { useCallback, useMemo } from 'react'
-import { readStorage } from '@/lib/localStore'
+import { readStorage, writeStorage } from '@/lib/localStore'
 import {
+  DISCO_TRACK_STORAGE_KEY,
   PARTY_STORAGE_KEY,
   parsePartyRaw,
   serializeParty,
@@ -34,7 +35,9 @@ export function useDiscoParty() {
     [write],
   )
 
+  /** The party's over: lights, Hide text and the track, so the next one starts fresh. */
   const clearParty = useCallback(() => {
+    if (readStorage(DISCO_TRACK_STORAGE_KEY) != null) writeStorage(DISCO_TRACK_STORAGE_KEY, null)
     if (readStorage(PARTY_STORAGE_KEY) == null) return
     write(null)
   }, [write])

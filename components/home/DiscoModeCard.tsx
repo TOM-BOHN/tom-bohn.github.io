@@ -1,6 +1,7 @@
 'use client'
 
 import { useTheme } from '@/components/ThemeProvider'
+import { STAR_MESSAGES, announce } from '@/components/starfield/announcement'
 import { STAR_TRIGGER_ID } from '@/components/starfield/ids'
 import { ResetStarsButton } from '@/components/starfield/ResetStarsButton'
 import { useStarControls } from '@/components/starfield/useStarControls'
@@ -28,10 +29,14 @@ function inDarkTheme(theme: string, setTheme: (theme: 'dark') => void, next: () 
  */
 export function DiscoModeCard() {
   const { theme, setTheme } = useTheme()
-  const { disco, setAll } = useStarControls()
+  const { disco, setAll, season } = useStarControls()
   if (!FEATURES.starControls) return null
 
-  const startParty = () => inDarkTheme(theme, setTheme, () => setAll(MAX_STARS))
+  const startParty = () =>
+    inDarkTheme(theme, setTheme, () => {
+      setAll(MAX_STARS)
+      announce(STAR_MESSAGES.discoOn)
+    })
   const showStarButton = () => inDarkTheme(theme, setTheme, () => highlightHeaderControl(`#${STAR_TRIGGER_ID}`))
 
   return (
@@ -44,9 +49,8 @@ export function DiscoModeCard() {
           </IconHeading>
           <p className="text-text-secondary leading-relaxed mb-3">
             In the dark theme, the ✨ button in the header tunes the night sky: brightness, twinkle, star count, size
-            and color. Push the sliders past 80% and the party starts. A mirror ball drops in, and a DJ stand rises
-            with a playlist, spinning records and a tray of party lights: spotlights, lasers, a glowing dance floor, a
-            flying saucer and a crew of dancing aliens. Heads up: it plays music.
+            and color. Push the sliders past 80% and the party starts: {season.arrival}, and a DJ stand rises with{' '}
+            {season.music}, spinning records and a tray of party lights: {season.lightsTour}. Heads up: it plays music.
           </p>
           <p className="text-text-secondary text-sm leading-relaxed">
             Start it here, or build up to it with the ✨ button.{' '}

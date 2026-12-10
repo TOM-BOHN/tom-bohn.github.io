@@ -13,7 +13,7 @@ A push to `main` runs `.github/workflows/deploy.yml`: the shared setup action (`
 If you need to deploy manually:
 
 ```bash
-# Build the site (Node 20+)
+# Build the site (Node 24+)
 npm run build
 
 # The static files will be in the out/ directory.

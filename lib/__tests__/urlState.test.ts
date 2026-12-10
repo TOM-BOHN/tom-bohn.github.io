@@ -1,11 +1,12 @@
 /**
  * Unit tests for lib/urlState.ts (page serialize, merge, allowlists, conflict).
- * Run: `npm run test:url-state` (node --test with TypeScript strip-types).
+ * Run: `npm test` (node --test with TypeScript strip-types).
  */
 
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import {
+  SHARE_SCOPES,
   buildHref,
   buildShareUrl,
   mergeSearchParams,
@@ -13,7 +14,13 @@ import {
   stripShareOnlyParams,
   validateShareSearch,
 } from '../urlState'
-import { bannerCopy, shareMessages, enabledShareScopes } from '../shareMessages'
+import { bannerCopy, shareMessages, shareScopeOptions } from '../shareMessages'
+import { DISCO_SEASONS } from '../discoSeasonModel'
+import { getPlaylist } from '../playlists'
+import { MAX_STARS } from '../starfieldModel'
+import { encodeStars } from '../starsUrl'
+import { THEMES, THEME_INIT_SCRIPT } from '../theme'
+import { WINTER_HAT_IDS } from '../winterHatModel'
 
 describe('buildShareUrl page scope', () => {
   it('returns a clean path-only URL (no query, no hash)', () => {
@@ -235,7 +242,7 @@ describe('setup/settings serialize stubs', () => {
     assert.equal(url, 'https://thomaslbohn.com/?q=ai&t=light')
   })
 
-  it('settings adds party keys and omits default preset / none hat', () => {
+  it('settings adds party keys and omits the none hat', () => {
     const url = buildShareUrl('settings', {
       origin: 'https://thomaslbohn.com',
       pathname: '/',
@@ -244,7 +251,6 @@ describe('setup/settings serialize stubs', () => {
       season: 'winter',
       lights: ['snow', 'aurora'],
       hat: 'none',
-      preset: 'default',
       hideText: true,
     })
     assert.equal(
@@ -254,13 +260,85 @@ describe('setup/settings serialize stubs', () => {
   })
 })
 
+/**
+ * The rule behind "Everything you see": whatever a visitor has on (or left
+ * over in storage), the link it builds is accepted and carries what's visible.
+ */
+describe('settings links always land', () => {
+  const tracks = [undefined, getPlaylist('disco')[0].id, getPlaylist('winter')[0].id, 'gone-from-the-playlist']
+  for (const theme of THEMES)
+    for (const season of DISCO_SEASONS)
+      for (const disco of [true, false])
+        for (const hat of WINTER_HAT_IDS)
+          for (const trackId of tracks)
+            it(`${theme}, ${season.id}, disco ${disco}, hat ${hat}, track ${trackId}`, () => {
+              const stars = disco ? encodeStars(MAX_STARS) : undefined
+              const preset = disco ? undefined : ('default' as const)
+              const url = buildShareUrl('settings', {
+                origin: 'https://thomaslbohn.com',
+                pathname: '/',
+                theme,
+                xangaPanel: theme === 'xanga' ? 'right' : undefined,
+                disco,
+                season: season.id,
+                lights: ['snow', 'aliens'],
+                hat,
+                trackId,
+                preset,
+                stars,
+                hideText: true,
+              })
+              const result = validateShareSearch(new URL(url).search)
+              assert.ok(result.ok && result.kind !== 'none', url)
+              const party = theme === 'dark' && disco
+              assert.equal(result.state.theme, theme)
+              assert.equal(result.state.disco, party ? true : undefined)
+              assert.equal(result.state.season, party ? season.id : undefined)
+              assert.deepEqual(result.state.lights, party ? [season.id === 'winter' ? 'snow' : 'aliens'] : undefined)
+              assert.equal(result.state.hat, party && season.hats ? hat : undefined)
+              assert.equal(result.state.trackId, party && getPlaylist(season.playlist).some((t) => t.id === trackId) ? trackId : undefined)
+              assert.equal(result.state.hideText, party ? true : undefined)
+              // A plain dark link resets the stars, so the visitor's own Disco doesn't stay on.
+              assert.equal(result.state.preset, theme === 'dark' && !disco ? 'default' : undefined)
+              // The default panel isn't in the URL, but it's what the sender sees.
+              assert.equal(result.state.xangaPanel, theme === 'xanga' ? 'right' : undefined)
+            })
+
+  it('opens links sent before the fix: a lone season on a light or Xanga link is ignored', () => {
+    for (const theme of ['light', 'xanga'] as const) {
+      const result = validateShareSearch(`?t=${theme}&s=winter`)
+      assert.ok(result.ok && result.kind === 'setup')
+      assert.equal(result.state.theme, theme)
+      assert.equal(result.state.season, undefined)
+    }
+  })
+})
+
+/** The head script must pick the theme the validated link will apply, or the page flashes. */
+describe('theme before first paint', () => {
+  const paint = (search: string, saved: string | null) => {
+    let theme = 'dark'
+    new Function('location', 'localStorage', 'document', THEME_INIT_SCRIPT)(
+      { search },
+      { getItem: () => saved },
+      { documentElement: { setAttribute: (_: string, value: string) => void (theme = value) } },
+    )
+    return theme
+  }
+  for (const search of ['', '?q=ai', '?t=light', '?t=light&s=winter', '?t=light&d=1', '?t=xanga&x=left', '?t=dark&p=default', '?d=1', '?p=high', '?s=winter', '?l=snow', '?hide=1'])
+    it(`matches the validator for "${search}"`, () => {
+      const result = validateShareSearch(search)
+      const applied = result.ok && result.kind !== 'none' ? result.state.theme : undefined
+      assert.equal(paint(search, 'light'), applied ?? 'light')
+    })
+})
+
 describe('shareMessages config', () => {
-  it('exposes editable banner copy and enables page + setup + settings for header', () => {
+  it('exposes editable banner copy and one menu row per scope', () => {
     assert.equal(typeof shareMessages.conflictTitle, 'string')
     assert.equal(bannerCopy('conflict').tone, 'conflict')
     assert.equal(shareMessages.dismissMs, 10000)
     assert.equal(shareMessages.bannerGapBelowHeaderPx, 20)
-    assert.deepEqual(enabledShareScopes('header'), ['page', 'setup', 'settings'])
-    assert.deepEqual(enabledShareScopes('stand'), ['settings'])
+    assert.deepEqual(shareScopeOptions.map((option) => option.id), SHARE_SCOPES)
   })
 })

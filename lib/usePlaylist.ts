@@ -1,46 +1,38 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { trackIndexInPlaylist } from '@/lib/discoPartyModel'
 import { readStorage, writeStorage } from '@/lib/localStore'
-import { DISCO_TRACK_STORAGE_KEY, trackIndexInPlaylist } from '@/lib/discoPartyModel'
 import { getPlaylist, randomTrackIndex, type PlaylistId } from '@/lib/playlists'
 
 /**
- * A playlist with a starting track. Prefers a Share-applied / persisted track
- * id when it belongs to this playlist; otherwise picks at random after
- * hydration. `select` / `shuffle` update the persisted id for Share snapshots.
+ * A playlist with a current track, picked at random on mount (client only, so
+ * the static page doesn't bake one in). With a `storageKey` the track is saved
+ * there, the opening pick included, so a Share link can name what's playing;
+ * a saved track from this playlist opens instead of a random one.
  */
-export function usePlaylist(id: PlaylistId) {
+export function usePlaylist(id: PlaylistId, storageKey?: string) {
   const tracks = getPlaylist(id)
   const [index, setIndex] = useState<number | null>(null)
 
-  useEffect(() => {
-    const persistDiscoTrack = id === 'disco' || id === 'winter'
-    const stored = persistDiscoTrack ? readStorage(DISCO_TRACK_STORAGE_KEY) : null
-    const fromShare = stored ? trackIndexInPlaylist(id, stored) : -1
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time client pick
-    setIndex(fromShare >= 0 ? fromShare : randomTrackIndex(tracks.length))
-  }, [id, tracks.length])
-
-  const persistDiscoTrack = id === 'disco' || id === 'winter'
-
-  const select = (next: number | ((prev: number | null) => number)) => {
-    setIndex((prev) => {
-      const value = typeof next === 'function' ? next(prev) : next
-      if (persistDiscoTrack) {
-        const track = tracks[value]
-        writeStorage(DISCO_TRACK_STORAGE_KEY, track?.id ?? null)
-      }
-      return value
-    })
+  const select = (next: number) => {
+    setIndex(next)
+    if (storageKey) writeStorage(storageKey, tracks[next]?.id ?? null)
   }
+
+  useEffect(() => {
+    const saved = storageKey ? readStorage(storageKey) : null
+    const savedIndex = saved ? trackIndexInPlaylist(id, saved) : -1
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time client pick
+    select(savedIndex >= 0 ? savedIndex : randomTrackIndex(tracks.length))
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- one pick per playlist; `select` is new every render
+  }, [id, storageKey])
 
   return {
     tracks,
     index,
     track: index === null ? null : (tracks[index] ?? null),
     select,
-    shuffle: () =>
-      select((current) => randomTrackIndex(tracks.length, current ?? undefined)),
+    shuffle: () => select(randomTrackIndex(tracks.length, index ?? undefined)),
   }
 }

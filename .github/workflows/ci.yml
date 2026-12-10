@@ -1,0 +1,42 @@
+name: CI
+
+# Quality gate for pull requests into `sandbox`: build, lint and unit tests,
+# before anything merges. Promotion PRs (sandbox -> main) aren't covered: they
+# are opened with the default Actions token, which doesn't start PR workflows,
+# and promote-sandbox-to-main.yml has already validated the same commit.
+on:
+  pull_request:
+    branches:
+      - sandbox
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+# A new push to the same PR replaces the run in progress.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Build, lint and test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup
+        uses: ./.github/actions/setup
+
+      - name: Build
+        run: npm run build
+
+      # Lint and tests still run when an earlier check fails, so one push shows every problem.
+      - name: Lint
+        if: ${{ !cancelled() }}
+        run: npm run lint
+
+      - name: Unit tests
+        if: ${{ !cancelled() }}
+        run: npm test

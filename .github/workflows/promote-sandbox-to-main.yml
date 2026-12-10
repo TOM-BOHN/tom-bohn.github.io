@@ -1,11 +1,11 @@
 name: Validate sandbox and promote to main
 
 # Runs after any merge into `sandbox` (a merged PR triggers a push to sandbox).
-# 1. Validates that sandbox still builds successfully.
+# 1. Validates that sandbox still builds and its unit tests pass.
 # 2. If valid, opens (or updates) a sandbox -> main pull request for a human to review and merge.
 # This workflow NEVER merges the PR itself - promotion to production always requires a manual merge.
 #
-# Failure path: if the build fails, or the PR can't be created/updated (most
+# Failure path: if the build or tests fail, or the PR can't be created/updated (most
 # commonly because "Allow GitHub Actions to create and approve pull requests"
 # is disabled under Settings > Actions > General > Workflow permissions), this
 # workflow opens/updates a tracking GitHub Issue so a human is notified even
@@ -57,6 +57,9 @@ jobs:
       - name: Build (required gate)
         run: npm run build
 
+      - name: Unit tests (required gate)
+        run: npm test
+
       - name: Lint (informational only, does not block promotion)
         continue-on-error: true
         run: npm run lint
@@ -69,17 +72,17 @@ jobs:
           echo "sandbox is $AHEAD commit(s) ahead of main"
           echo "ahead-count=$AHEAD" >> "$GITHUB_OUTPUT"
 
-      # Runs only when a previous required step (checkout/install/build) failed.
+      # Runs only when a previous required step (checkout/install/build/tests) failed.
       - name: Report build failure
         if: failure()
         run: |
           envsubst '$RUN_URL' < scripts/ci/build-failure.md > build-failure-body.md
           scripts/ci/tracking-issue.sh open "$BUILD_FAILURE_ISSUE_TITLE" build-failure-body.md
 
-      # Runs when the build succeeds, to auto-resolve a previously filed failure issue.
+      # Runs when validation succeeds, to auto-resolve a previously filed failure issue.
       - name: Close stale build-failure issue if now fixed
         if: success()
-        run: scripts/ci/tracking-issue.sh close "$BUILD_FAILURE_ISSUE_TITLE" "Build passed again at \`$VALIDATED_SHA\`. Closing."
+        run: scripts/ci/tracking-issue.sh close "$BUILD_FAILURE_ISSUE_TITLE" "Build and tests passed again at \`$VALIDATED_SHA\`. Closing."
 
   promote:
     name: Open/update promotion PR
@@ -125,7 +128,7 @@ jobs:
             exit 1
           fi
           if [ -n "$EXISTING_PR" ]; then
-            gh pr comment "$EXISTING_PR" --body "Sandbox re-validated at \`$VALIDATED_SHA\` - build passed. Ready for review." || true
+            gh pr comment "$EXISTING_PR" --body "Sandbox re-validated at \`$VALIDATED_SHA\` - build and tests passed. Ready for review." || true
           fi
           echo "pr-number=$PR_NUMBER" >> "$GITHUB_OUTPUT"
 

@@ -1,6 +1,5 @@
 'use client'
 
-import { useState } from 'react'
 import { HeaderPopover } from '@/components/ui/HeaderPopover'
 import { RangeSlider } from '@/components/ui/RangeSlider'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
@@ -19,19 +18,10 @@ import {
   type StarSettingId,
   type StarSettings,
 } from '@/lib/starfieldModel'
+import { STAR_MESSAGES, announce, useAnnouncement } from './announcement'
 import { STAR_TRIGGER_ID } from './ids'
 import { ResetStarsButton } from './ResetStarsButton'
 import { useStarControls } from './useStarControls'
-
-/** Status messages (no emoji: screen readers read it aloud), announced only for the visitor's own changes, never on page load. */
-const MESSAGES = {
-  discoOn: 'Disco mode on.',
-  discoOff: 'Disco mode off.',
-  reset: 'Stars reset.',
-  resetDisco: 'Stars reset. Disco off.',
-  preset: (label: string) => `Stars set to ${label}.`,
-  season: (label: string) => `Disco season set to ${label}.`,
-} as const
 
 /** The popover's small headings (Stars, Disco mode, Disco season). */
 const LABEL_CLASS = `${eyebrowClass} font-semibold`
@@ -62,26 +52,25 @@ const discoNote = ({ arrival, music }: DiscoSeason) =>
  */
 export function StarControls() {
   const { enabled, disco, settings, setSetting, setAll, season, setSeason } = useStarControls()
-  const [announcement, setAnnouncement] = useState('')
+  const announcement = useAnnouncement()
   if (!enabled) return null
 
   const announceDiscoChange = (next: StarSettings) => {
     const nextDisco = isDisco(next)
-    if (nextDisco !== disco) setAnnouncement(nextDisco ? MESSAGES.discoOn : MESSAGES.discoOff)
+    if (nextDisco !== disco) announce(nextDisco ? STAR_MESSAGES.discoOn : STAR_MESSAGES.discoOff)
   }
   const change = (id: StarSettingId, value: number) => {
     announceDiscoChange({ ...settings, [id]: value })
     setSetting(id, value)
   }
-  const announceReset = () => setAnnouncement(disco ? MESSAGES.resetDisco : MESSAGES.reset)
   const choosePreset = (id: StarPresetId) => {
     const preset = STAR_PRESETS.find((p) => p.id === id)!
-    if (id === 'default') announceReset()
-    else setAnnouncement(`${MESSAGES.preset(preset.label)}${disco ? ` ${MESSAGES.discoOff}` : ''}`)
+    if (id === 'default') announce(disco ? STAR_MESSAGES.resetDisco : STAR_MESSAGES.reset)
+    else announce(`${STAR_MESSAGES.preset(preset.label)}${disco ? ` ${STAR_MESSAGES.discoOff}` : ''}`)
     setAll(preset.settings)
   }
   const chooseSeason = (id: DiscoSeason['id']) => {
-    setAnnouncement(MESSAGES.season(discoSeason(id).label))
+    announce(STAR_MESSAGES.season(discoSeason(id).label))
     setSeason(id)
   }
 
@@ -90,9 +79,7 @@ export function StarControls() {
       <span role="status" className="sr-only">
         {announcement}
       </span>
-      {disco && (
-        <ResetStarsButton variant="header" onReset={announceReset} />
-      )}
+      {disco && <ResetStarsButton variant="header" />}
       <HeaderPopover
         icon={<SparklesIcon />}
         label="Star settings"

@@ -1,7 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
-import { createPortal } from 'react-dom'
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { headerIconButtonClass } from './buttonStyles'
 import { useDismiss } from '@/lib/useDismiss'
 
@@ -44,9 +43,10 @@ function clampTrayPlace(triggerBox: DOMRect, trayWidth: number): { top: number; 
 /**
  * Header icon button that opens a small tray under it. Closes on an outside
  * tap, when focus moves out, or on Escape (returning focus to the trigger).
- * Used by the theme menu, star settings, and Share. The tray portals to `body`
- * above holiday lights (app/party-lights.css `--header-popover-z`) and stays
- * inside the viewport on narrow screens.
+ * Used by the theme menu, star settings, and Share. The tray is a native
+ * popover: drawn above the whole page (holiday lights included) while staying
+ * next to its trigger in the DOM, so Tab goes from the button into the tray.
+ * It stays inside the viewport on narrow screens.
  */
 export function HeaderPopover({
   icon,
@@ -81,7 +81,7 @@ export function HeaderPopover({
     focusTrigger()
   }, [hide, focusTrigger])
 
-  useDismiss(open, [containerRef, popupRef], hide, focusTrigger)
+  useDismiss(open, [containerRef], hide, focusTrigger)
 
   const placeFromTrigger = useCallback(() => {
     const el = document.getElementById(triggerId)
@@ -90,6 +90,11 @@ export function HeaderPopover({
     const trayWidth = measured && measured > 0 ? measured : DEFAULT_TRAY_WIDTH_PX
     return clampTrayPlace(el.getBoundingClientRect(), trayWidth)
   }, [triggerId])
+
+  // Into the browser's top layer before paint (a plain fixed box where popovers aren't supported).
+  useLayoutEffect(() => {
+    if (open) popupRef.current?.showPopover?.()
+  }, [open])
 
   useEffect(() => {
     if (!open) return
@@ -133,22 +138,20 @@ export function HeaderPopover({
         {trigger ?? icon}
       </button>
 
-      {open &&
-        place &&
-        createPortal(
-          <div
-            ref={popupRef}
-            id={popupId}
-            role={popupRole}
-            aria-label={popupLabel}
-            data-header-popover=""
-            className={`fixed overflow-hidden rounded-sm border border-border bg-bg-primary shadow-lg ${popupClassName}`}
-            style={{ top: place.top, right: place.right, zIndex: 'var(--header-popover-z)' }}
-          >
-            {children(close)}
-          </div>,
-          document.body,
-        )}
+      {open && place && (
+        <div
+          ref={popupRef}
+          id={popupId}
+          popover="manual"
+          role={popupRole}
+          aria-label={popupLabel}
+          data-header-popover=""
+          className={`fixed inset-auto overflow-hidden rounded-sm border border-border bg-bg-primary text-text-primary shadow-lg ${popupClassName}`}
+          style={{ top: place.top, right: place.right }}
+        >
+          {children(close)}
+        </div>
+      )}
     </div>
   )
 }

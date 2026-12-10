@@ -1490,7 +1490,7 @@
         }
       ]
     },
-    "85c3ef1a6ed2a12e70661868f292cf4a066f4fe7": {
+    "3c687d85d071a378ca1002361733958840216449": {
       "before": "7a6fa21738b43222eb7116c9183597b2def19fb5",
       "pages": {
         "/": {
@@ -1584,8 +1584,99 @@
           "label": "Winter bio hats",
           "kind": "mode",
           "path": "/about/",
-          "change": 0.115,
+          "change": 0.126,
           "show": true
+        }
+      ]
+    },
+    "29fb39fc2ae0e3dc21e53bc755a955d1322925d6": {
+      "before": "3c687d85d071a378ca1002361733958840216449",
+      "pages": {
+        "/": {
+          "desktop": 0,
+          "mobile": 0.002
+        },
+        "/about/": {
+          "desktop": 0,
+          "mobile": 0.002
+        },
+        "/blog/": {
+          "desktop": 0,
+          "mobile": 0.002
+        },
+        "/projects/": {
+          "desktop": 0,
+          "mobile": 0.002
+        },
+        "/hub/": {
+          "desktop": 0,
+          "mobile": 0.002
+        }
+      },
+      "shots": [
+        {
+          "id": "home",
+          "label": "Home",
+          "kind": "page",
+          "path": "/",
+          "change": 0.001,
+          "show": false
+        },
+        {
+          "id": "about",
+          "label": "About",
+          "kind": "page",
+          "path": "/about/",
+          "change": 0.001,
+          "show": false
+        },
+        {
+          "id": "blog",
+          "label": "Blog",
+          "kind": "page",
+          "path": "/blog/",
+          "change": 0.001,
+          "show": false
+        },
+        {
+          "id": "projects",
+          "label": "Projects",
+          "kind": "page",
+          "path": "/projects/",
+          "change": 0.001,
+          "show": false
+        },
+        {
+          "id": "hub",
+          "label": "Hub",
+          "kind": "page",
+          "path": "/hub/",
+          "change": 0.001,
+          "show": false
+        },
+        {
+          "id": "blog-post",
+          "label": "Blog post",
+          "kind": "detail",
+          "path": "/blog/the-4-cs-of-data-governance-measurement/",
+          "change": 0.001,
+          "show": false
+        },
+        {
+          "id": "project-page",
+          "label": "Project page",
+          "kind": "detail",
+          "path": "/projects/customer-success-score/",
+          "change": 0.121,
+          "show": true
+        },
+        {
+          "id": "home-xanga",
+          "label": "Home (Xanga mode)",
+          "kind": "mode",
+          "path": "/",
+          "change": 0.001,
+          "show": false
         }
       ]
     }
@@ -1594,13 +1685,14 @@
     "130aa77",
     "2142e8a",
     "2250038",
+    "29fb39f",
     "2f38101",
+    "3c687d8",
     "4438c49",
     "52c5977",
     "53f5e26",
     "5706801",
     "7a6fa21",
-    "85c3ef1",
     "ada9d96",
     "b3a9a82",
     "b6d4c03",

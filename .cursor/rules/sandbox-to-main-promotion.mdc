@@ -20,14 +20,14 @@ Promotion to production is primarily handled by CI/CD, not by an agent:
    `medium-blog-sync` rule, or any other feature PR).
 2. That merge is a push to `sandbox`, which triggers
    `.github/workflows/promote-sandbox-to-main.yml`:
-   - Installs deps and runs `npm run build` as a hard gate (lint runs too, but
-     is informational only and never blocks promotion).
-   - If the build passes and `sandbox` has commits `main` doesn't have yet, it
+   - Installs deps and runs `npm run build` and `npm test` as hard gates (lint
+     runs too, but never blocks promotion; the PR check, `ci.yml`, enforces it).
+   - If both pass and `sandbox` has commits `main` doesn't have yet, it
      opens (or updates, if one is already open) a `sandbox → main` pull request,
      summarizing the commits being promoted, and requests review from the repo
      owner (this is the notification — GitHub emails/notifies the requested
      reviewer).
-   - If the build fails, no PR is created/updated; a tracking issue says so
+   - If either fails, no PR is created/updated; a tracking issue says so
      (see "Failure path" below).
 3. A human reviews the promotion PR and merges it manually. Merging it is a
    push to `main`, which triggers `.github/workflows/deploy.yml` and deploys to
@@ -92,12 +92,10 @@ CI/CD isn't available/didn't run:
 - Never push directly to `main`. All production changes go through a
   `sandbox → main` pull request.
 - Never force-push `sandbox` or `main`.
-- Do not open a promotion PR if the build fails, or if `sandbox` has no commits
+- Do not open a promotion PR if the build or tests fail, or if `sandbox` has no commits
   ahead of `main` (nothing to promote).
-- Treat `npm run build` as the required gate and `npm run lint` as informational
-  only — this repo has pre-existing lint findings that are unrelated to
-  promotion readiness (see `CLOUD.md`'s "main priority is to keep the site
-  building successfully").
+- `npm run build` and `npm test` gate promotion. Lint is enforced earlier, on
+  the PR into `sandbox` (`.github/workflows/ci.yml`).
 - If you change the promotion automation itself
   (`.github/workflows/promote-sandbox-to-main.yml`), keep the "build gate +
   human-merged PR" contract intact; do not introduce auto-merge behavior

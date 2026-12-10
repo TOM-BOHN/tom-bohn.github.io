@@ -16,11 +16,11 @@ import { WINTER_SHIRT_OUTLINE, type WornWinterHatId } from '@/lib/winterHatModel
  * Winter Disco bio shirts. Shared silhouette from WINTER_SHIRT_OUTLINE
  * (shoulder line + open-collar V); each hat fills that path with its outfit.
  * All ink stays inside the silhouette — nothing crosses the open V.
- * Spec: docs/specs/star-controls.md §6e.
+ * Spec: docs/specs/disco-seasons.md.
  */
 
 /** Build the closed shirt outline path from the shared template + nudges. */
-export function winterShirtOutlinePath(
+function winterShirtOutlinePath(
   outline: typeof WINTER_SHIRT_OUTLINE = WINTER_SHIRT_OUTLINE,
   cardHeightPx = 384,
 ): string {

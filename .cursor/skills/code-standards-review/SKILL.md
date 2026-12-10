@@ -49,7 +49,7 @@ The UX side (does it look and behave like the rest of the site?) is
 
 - Before writing a component, hook or helper, search for one: shared UI is
   in `components/ui/` (`CollapsiblePanel`, `SmartLink`, `ListFilter`,
-  `TagChip`, `JumpBar`, `ShareButton`, `EmptyState`,
+  `TagChip`, `JumpBar`, `ShareButton` (in `components/share/`), `EmptyState`,
   `IconBadge`/`IconHeading`, `SectionHeading`, `BrandAvatar`,
   `buttonStyles.ts` for buttons, link styles and focus rings,
   `scrollOffsets.ts`, `icons.tsx`), page chrome in `PageShell` /

@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import { Stroke } from '@/components/ui/icons'
+import { Stroke } from './icons'
 import {
   FaAws,
   FaChartArea,

@@ -1,6 +1,6 @@
 /**
  * Winter Disco bio-hat choices: the picker beside the profile photo. Client-safe
- * (no React, no DOM). Spec: docs/specs/star-controls.md (section 6e, Winter hats).
+ * (no React, no DOM). Spec: docs/specs/disco-seasons.md.
  */
 
 export const WINTER_HATS = [
@@ -68,5 +68,3 @@ export const WINTER_SHIRT_OUTLINE = {
   /** Extra V depth in px (positive = deeper). */
   vDepthPx: 15,
 } as const
-
-export type WinterShirtOutline = typeof WINTER_SHIRT_OUTLINE

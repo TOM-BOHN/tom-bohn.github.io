@@ -45,6 +45,23 @@ const config = [
     },
   },
   {
+    // One direction only: components use lib, never the other way round.
+    files: ['lib/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '^(@|\\.\\.)/components/',
+              message: 'lib/ must not import components: move the shared part into lib/, or this file into components/<feature>/.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ['components/ThemeProvider.tsx'],
     rules: {
       // Hydration-safe theme init sets state after mount; keep this scoped.
