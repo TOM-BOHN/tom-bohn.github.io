@@ -32,10 +32,13 @@ export function isTheme(value: unknown): value is Theme {
  */
 export const DARK_ONLY_SHARE_KEYS = ['d', 'l', 'h', 'm', 'p', 'stars', 'hide'] as const
 
+/** A fixed list of plain words as JavaScript, for the script below. */
+const jsList = (words: readonly string[]) => `'${words.join(' ')}'.split(' ')`
+
 /**
  * Inline <head> script that applies the theme before first paint: a Share
  * link's `t=`, or dark when the link only carries dark-only keys. A conflict
  * between the two falls through to the saved theme (or the layout default),
  * and the client shows the conflict banner.
  */
-export const THEME_INIT_SCRIPT = `try{var themes=${JSON.stringify(THEMES)};var ok=function(t){return themes.indexOf(t)>=0};var p=new URLSearchParams(location.search);var t=p.get('t');var darkOnly=${JSON.stringify(DARK_ONLY_SHARE_KEYS)}.some(function(k){return p.has(k)});var theme=darkOnly?(t===null||t==='dark'?'dark':null):t;if(!ok(theme))theme=localStorage.getItem('${THEME_STORAGE_KEY}');if(ok(theme))document.documentElement.setAttribute('data-theme',theme)}catch(e){}`
+export const THEME_INIT_SCRIPT = `try{var themes=${jsList(THEMES)};var ok=function(t){return themes.indexOf(t)>=0};var p=new URLSearchParams(location.search);var t=p.get('t');var darkOnly=${jsList(DARK_ONLY_SHARE_KEYS)}.some(function(k){return p.has(k)});var theme=darkOnly?(t===null||t==='dark'?'dark':null):t;if(!ok(theme))theme=localStorage.getItem('${THEME_STORAGE_KEY}');if(ok(theme))document.documentElement.setAttribute('data-theme',theme)}catch(e){}`
