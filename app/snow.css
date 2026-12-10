@@ -1,8 +1,8 @@
 /*
-  Winter's Snow party light (components/starfield/PartyLights.tsx; spec:
+  Winter's Snow party light (components/starfield/Snow.tsx; spec:
   docs/specs/star-controls.md, section 6e): falling snow and a ground drift
   along the bottom of the sky (behind the DJ stand). Header / lights frost
-  is suppressed. Drift is ink SVG in PartyLights.tsx. Safety and layering:
+  is suppressed. Drift is ink SVG in Snow.tsx. Safety and layering:
   app/winter.css.
 */
 
@@ -12,7 +12,7 @@
 }
 
 /* Snow: each layer sways side to side; inside it, a tile of flakes
-   (PartyLights.tsx) repeated across a box one tile taller than the screen
+   (Snow.tsx) repeated across a box one tile taller than the screen
    falls exactly one tile per loop, so the loop never shows. */
 .party-snow-layer {
   position: absolute;
@@ -28,7 +28,7 @@
 }
 
 /*
-  Settled snow: ground drift only (GroundSnowDrift in PartyLights.tsx) —
+  Settled snow: ground drift only (GroundSnowDrift in Snow.tsx) —
   a fallen paper-grain sheet with an irregular rim (no mound blobs).
   Layer order: snow < trees < Santa presents < elves. Drift rises from the
   ground; leave is driven in PartyLights.
@@ -75,7 +75,7 @@
 }
 
 /*
-  Leave is driven in PartyLights.tsx (useLeaveFromCurrent): freeze the live
+  Leave is driven in Snow.tsx (useLeaveFromCurrent): freeze the live
   translate/scale, then transition to hidden. A keyframed sink has no `from`,
   so it restarts at the resting "full" style and flashes.
 */

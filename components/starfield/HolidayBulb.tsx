@@ -24,7 +24,7 @@ export const HOLIDAY_BULB = {
 } as const
 
 /** Socket position and hang; shared by ink bulb and bloom. */
-export type HolidayBulbPose = {
+type HolidayBulbPose = {
   x: number
   y: number
   /** Uneven hang tilt in degrees (typically -8, 0, or 8). */
@@ -33,9 +33,9 @@ export type HolidayBulbPose = {
   scale?: number
 }
 
-export type HolidayBulbProps = HolidayBulbPose & { paint: Paint }
+type HolidayBulbProps = HolidayBulbPose & { paint: Paint }
 
-export type HolidayBulbGlowProps = HolidayBulbPose & {
+type HolidayBulbGlowProps = HolidayBulbPose & {
   paintIndex: number
   style: CSSProperties
   /** Prefix for radialGradient ids from HolidayBulbDefs. */
@@ -48,7 +48,7 @@ export type HolidayBulbGlowProps = HolidayBulbPose & {
 }
 
 /** Turns a bulb's parts about its socket. */
-export const hangBulb = ({ x, y, tilt }: { x: number; y: number; tilt: number }) =>
+const hangBulb = ({ x, y, tilt }: { x: number; y: number; tilt: number }) =>
   `rotate(${tilt} ${x} ${y})`
 
 /** A small, uneven tilt (-8, 0 or 8°), so a string looks hung by hand. */

@@ -10,13 +10,13 @@
 
 import {
   DISCO_SEASON_IDS,
-  DISCO_SEASONS,
   discoSeason,
   type DiscoSeasonId,
   type PartyLightId,
 } from '@/lib/discoSeasonModel'
 import {
   filterLightsForSeason,
+  isPartyLightId,
   playlistHasTrack,
 } from '@/lib/discoPartyModel'
 import { FEATURES } from '@/lib/features'
@@ -85,10 +85,6 @@ export const XANGA_PANEL_STORAGE_KEY = 'xangaSidebarSide'
 export const XANGA_PANEL_LAST_VISIBLE_KEY = 'xangaSidebarLastVisibleSide'
 
 export const FLAG_ON = '1'
-
-const PARTY_LIGHT_IDS: readonly PartyLightId[] = DISCO_SEASONS.flatMap((season) =>
-  season.lights.map((light) => light.id),
-)
 
 const STAR_PRESET_IDS: readonly StarPresetId[] = STAR_PRESETS.map((preset) => preset.id)
 
@@ -240,7 +236,7 @@ function parsePartyLights(raw: string | null): { lights: PartyLightId[]; invalid
   const lights: PartyLightId[] = []
   let sawUnknown = false
   for (const part of parts) {
-    if (isOneOf(part, PARTY_LIGHT_IDS)) lights.push(part)
+    if (isPartyLightId(part)) lights.push(part)
     else sawUnknown = true
   }
   // Unknown ids alone are harmless (dropped); an empty list after only junk is invalid.

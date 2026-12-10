@@ -1,6 +1,7 @@
 'use client'
 
 import { INK, InkFlat, InkLine, InkShape, InkStroke, PALETTE, ellipsePath } from '@/components/illustration/ink'
+import { ElfBody } from './ElfBody'
 import { Eye, Limb, Mouth, StandCrew, type CrewMember } from './StandCrew'
 
 /* The Winter season's stand crew (the Holiday friends party light), drawn in the
@@ -16,24 +17,13 @@ import { Eye, Limb, Mouth, StandCrew, type CrewMember } from './StandCrew'
 /** The elf: green tunic, a long pointed hat with a gold bell, pointy ears and curly red shoes. Hops and kicks. */
 function Elf() {
   const tunic = PALETTE.green
-  const skin = PALETTE.peach
   return (
     <>
       <Limb d="M26 64 L24 76" paint={PALETTE.red} end="foot" className="dj-crew-leg dj-crew-leg-left" />
       <Limb d="M34 64 L36 76" paint={PALETTE.red} end="foot" className="dj-crew-leg dj-crew-leg-right" />
       <Limb d="M21 48 Q13 50 10 44" paint={tunic} end="hand" className="dj-crew-arm dj-crew-arm-left" />
       <Limb d="M39 48 Q47 50 50 44" paint={tunic} end="hand" className="dj-crew-arm dj-crew-arm-right" />
-      <InkShape d={`M15 33 L22 30 L21 37 Z M45 33 L38 30 L39 37 Z ${ellipsePath(30, 35, 9, 9)}`} paint={skin} light={[-2, -2]} />
-      <Eye cx={26.5} cy={34} r={2.4} />
-      <Eye cx={33.5} cy={34} r={2.4} />
-      <Mouth d="M26 39 Q30 44 34 39 Z" tongue={[30, 42, 1.6]} />
-      {/* Tunic, flaring out to a zigzag hem, with a gold belt; and the hat, a
-          long cone flopping over to the right (one green shape). */}
-      <InkShape d="M22 44 L38 44 L43 66 L39 63 L35 67 L30 63 L25 67 L21 63 L17 66 Z M20 29 Q26 8 47 10 Q34 16 40 29 Z" paint={tunic} light={[-1.5, -1]}>
-        <rect x="16" y="53" width="28" height="4" fill={PALETTE.gold.base} />
-      </InkShape>
-      <InkShape d="M19 29 Q30 25 41 29 L41 32 Q30 28 19 32 Z" paint={PALETTE.white} light={[-0.5, -0.5]} weight={INK.medium} />
-      <InkFlat d={ellipsePath(48, 11, 3.2, 3.2)} paint={PALETTE.gold} />
+      <ElfBody />
     </>
   )
 }

@@ -1,7 +1,7 @@
 'use client'
 
 import Image from 'next/image'
-import { useWinterHatSlot, WinterHatStage } from '@/components/illustration/WinterHatStage'
+import { useWinterHatSlot, WinterHatStage } from '@/components/starfield/WinterHatStage'
 import { SITE } from '@/lib/site'
 
 /** The framed headshot; reads the Winter Disco overlays from context when dressed. */

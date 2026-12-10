@@ -78,7 +78,7 @@
 }
 
 /* Spaceship: drifts on a long loop around the sky, bobbing as it goes. */
-/* Saucers in a flock (--flock-i of --flock-n, PartyLights.tsx) share the
+/* Saucers in a flock (--flock-i of --flock-n, Spaceship.tsx) share the
    loop, spread evenly around it. */
 .party-ship {
   --ship-loop: 56s;
@@ -321,7 +321,7 @@
 
 /* Going back up under the header (when Disco ends, or its light goes off):
    the season's header decor and the pieces in this layer, which stays up
-   until they're gone (useExitPresence in HolidayLights.tsx, PartyLights.tsx). */
+   until they're gone (useExitPresence in HolidayLights.tsx, ExitPresence in PartyLights.tsx). */
 @keyframes header-decor-rise {
   to {
     translate: 0 -100%;

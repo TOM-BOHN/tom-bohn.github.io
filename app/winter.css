@@ -1,12 +1,12 @@
 /*
   Disco's Winter season (docs/specs/star-controls.md, section 6e): the
   holiday lights on the header (components/starfield/HolidayLights.tsx),
-  the Aurora party light (PartyLights.tsx), the DJ stand's snow (StandSnow
-  in DjStand.tsx: ink cap + corner wraps) and the Holiday friends' chimney
+  the Aurora party light (PartyLights.tsx), the DJ stand's snow
+  (StandSnow.tsx: ink cap + corner wraps) and the Holiday friends' chimney
   smoke (WinterFriends.tsx). Winter's other party lights have their own
   files: app/snow.css (Snow flakes + ground drift), app/santa.css (Santa
   and his presents), app/elves.css (parachuting elves) and app/trees.css
-  (the Trees). Ground and stand snow are ink SVG (PartyLights / DjStand),
+  (the Trees). Ground and stand snow are ink SVG (Snow.tsx / StandSnow.tsx),
   not CSS banks. The moon is in app/disco.css with the stage it shares
   with the mirror ball.
 
@@ -204,7 +204,7 @@ html:has(.holiday-lights:not([data-leaving])):has(.jump-bar[data-stuck]) body::b
   }
 }
 
-/* DJ stand snow (StandSnow in DjStand.tsx): one ink drawing — mid-span
+/* DJ stand snow (StandSnow.tsx): one ink drawing — mid-span
    cap tiles + corner wraps that follow the 16px radius and hang down each
    outer face. Behind controls (z -1). */
 .dj-stand-snow {
