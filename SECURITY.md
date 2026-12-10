@@ -24,8 +24,36 @@ You should receive an acknowledgment within a few days. Please allow reasonable 
 ## Scope notes
 
 - This is a **static** Next.js export (`output: 'export'`). There is no server-side application runtime or database in production.
+- Visitors' settings and V2ME plans stay in their own browser. The site has no accounts and collects no personal data.
 - Dependency updates are managed with Dependabot (`.github/dependabot.yml`), targeting `sandbox`. After bumps, run `npm audit` and `npm run build`.
 - Failed upgrades are tracked as migrations, not permanent freezes. Workflow: `.cursor/skills/dependabot-upgrade/SKILL.md`.
 - Temporary Dependabot ignores (must cite an open issue; remove when the migration PR lands):
   - TypeScript **majors** (TS 7 breaks eslint until typescript-eslint supports it) → [#109](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/109)
 - Do not add a new ignore without a linked open tracking issue and build/API failure evidence.
+
+## Untrusted input
+
+| Input | How it's handled |
+|-------|------------------|
+| Share links (query string) | Every value is checked against a fixed list or a strict parser (`lib/urlState.ts`); one bad value rejects all the settings in the link. Values are never written into HTML. |
+| Saved settings (`localStorage`) | Parsed and validated on every read; bad values fall back to defaults. |
+| V2ME file uploads | Parsed as JSON and checked by `lib/v2meModel.ts`; stays in the browser. |
+| Markdown content | Rendered at build time through `sanitize-html` (`lib/markdown.ts`). |
+| Podcast feeds, weather, hit counter | Shown as text, never as HTML; links must be http(s). |
+
+A change that adds an input needs the same: a list or parser, and a test that bad values are refused.
+
+## Content Security Policy
+
+GitHub Pages can't send custom response headers, so the policy is a `<meta>` tag (`app/layout.tsx`). It limits scripts, images, frames, fonts and requests to the site and the services it uses.
+
+What it can't do here:
+
+- **Inline scripts are allowed** (`'unsafe-inline'`), because the static export embeds page data in them. The policy won't stop injected inline script, so sanitizing input is the real protection.
+- **No `frame-ancestors`, HSTS or `Permissions-Policy`.** Those need real headers, so other sites can put this one in a frame. There's nothing to steal by doing so: no login, no forms that act on an account.
+
+Closing these gaps takes a host or proxy that can send headers (see [DEPLOYMENT.md](./DEPLOYMENT.md)).
+
+## Outside services
+
+The browser talks to SoundCloud, Open-Meteo, iTunes, AllOrigins, Abacus and a few image hosts. Each sees the visitor's IP address. The list, with what each is for, is in [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md#outside-services). Two can run script on the page and deserve the most care: `w.soundcloud.com` (DJ stand) and `itunes.apple.com` (podcast lookup).

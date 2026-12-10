@@ -28,7 +28,7 @@ The stack is listed in [README.md](./README.md#tech-stack); exact versions are i
 
 Every PR is reviewed against the code standards (`.cursor/skills/code-standards-review/SKILL.md`) and, when it changes what visitors see, the UX rules (`.cursor/skills/ux-design-review/SKILL.md`). The short version:
 
-- Reuse the shared parts before writing new ones: the list is "Architecture map" and "Prefer when editing UI" in [AGENTS.md](./AGENTS.md).
+- Reuse the shared parts before writing new ones: the list is "Architecture map" and "Prefer when editing UI" in [AGENTS.md](./AGENTS.md). How the parts fit, and where a new page, theme, setting or light goes: [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md).
 - Components import types and helpers from the client-safe `lib/*Model.ts` files, never from the loaders that read files (lint enforces this), and open new-tab links only through `SmartLink`.
 - Repo style: single quotes, no semicolons; don't run Prettier over a file.
 
@@ -84,7 +84,7 @@ Edit `data/hub/hub.json`.
 
 ### Xanga mode
 
-Applets are registered in `components/xanga/applets/registry.tsx`. SoundCloud playlists live in `data/music.json` `playlists`: `vibe` (the Vibe Tunes applet) and `disco` (Disco mode's DJ stand); shared code is `lib/playlists.ts`, `lib/usePlaylist.ts` and `components/music/`.
+Applets are registered in `components/xanga/applets/registry.tsx`. SoundCloud playlists live in `data/music.json` `playlists`: `vibe` (the Vibe Tunes applet), and `disco` and `winter` (Disco mode's DJ stand, by season); shared code is `lib/playlists.ts`, `lib/usePlaylist.ts` and `components/music/`.
 
 ### V2ME
 

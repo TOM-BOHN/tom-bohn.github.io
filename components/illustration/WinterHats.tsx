@@ -5,7 +5,7 @@ import type { WinterHatId, WornWinterHatId } from '@/lib/winterHatModel'
 /*
  * Winter hats for the bio picture (Winter Disco): Santa, elf and knit beanie,
  * drawn in the site's ink style (components/illustration/ink.tsx). One wobble
- * filter per drawing. Spec: docs/specs/star-controls.md, section 6e.
+ * filter per drawing. Spec: docs/specs/disco-seasons.md.
  *
  * viewBox is 100 × 80. The brim / head-fit band spans nearly the full width
  * (so CSS width maps to the head) and sits on the bottom edge (y ≈ 76–80),

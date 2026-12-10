@@ -1,6 +1,6 @@
 /*
   Winter's Snow party light (components/starfield/Snow.tsx; spec:
-  docs/specs/star-controls.md, section 6e): falling snow and a ground drift
+  docs/specs/disco-seasons.md): falling snow and a ground drift
   along the bottom of the sky (behind the DJ stand). Header / lights frost
   is suppressed. Drift is ink SVG in Snow.tsx. Safety and layering:
   app/winter.css.
