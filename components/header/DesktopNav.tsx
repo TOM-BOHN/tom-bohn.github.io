@@ -52,7 +52,7 @@ function DesktopNavLink({
 /** The header's page links on large screens, one bar-separated group per nav section. */
 export function DesktopNav({ pathname }: { pathname: string }) {
   return (
-    <div className="hidden lg:flex items-center space-x-5 xl:space-x-6">
+    <div className="hidden lg:flex items-center space-x-3 xl:space-x-6">
       {NAV_SECTIONS.map((section, index) => (
         <Fragment key={section.id}>
           {index > 0 && <div className="h-4 w-px bg-border" aria-hidden="true" />}

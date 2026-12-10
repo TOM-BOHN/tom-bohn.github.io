@@ -4,7 +4,7 @@
 
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { MAX_STARS, DEFAULT_STARS, isDisco } from '../starfieldModel'
+import { DEFAULT_STARS, MAX_STARS } from '../starfieldModel'
 import { decodeStars, encodeStars, resolveShareStars, starsShareFields } from '../starsUrl'
 
 describe('starsUrl', () => {
@@ -23,12 +23,8 @@ describe('starsUrl', () => {
     assert.equal(resolveShareStars({ stars: 'nope' }), null)
   })
 
-  it('starsShareFields omits default preset and marks disco looks', () => {
-    assert.deepEqual(starsShareFields(DEFAULT_STARS), { disco: false })
-    assert.equal(isDisco(MAX_STARS), true)
-    const maxShare = starsShareFields(MAX_STARS)
-    assert.equal(maxShare.disco, true)
-    // Max is not a named preset, so Share encodes a raw pack (or a preset if one matches).
-    assert.ok(maxShare.stars != null || maxShare.preset != null)
+  it('starsShareFields names the preset when one matches, Default included', () => {
+    assert.deepEqual(starsShareFields(DEFAULT_STARS), { preset: 'default' })
+    assert.deepEqual(starsShareFields(MAX_STARS), { stars: encodeStars(MAX_STARS) })
   })
 })

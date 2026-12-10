@@ -3,9 +3,9 @@
  * serialize/parse that keeps unrelated query params and the hash. Client-safe
  * (no React, no Node). Spec: docs/specs/url-deep-link-state.md.
  *
- * Page + setup serialize/apply ship now; settings (party) apply is PR3.
- * Live Xanga `x=` and Share-only `t=` are documented in
- * docs/specs/url-deep-link-state.md.
+ * `buildShareUrl` writes only what `validateShareSearch` accepts, so a link
+ * made from any mix of saved settings lands (see the "settings links always
+ * land" tests).
  */
 
 import {
@@ -22,7 +22,7 @@ import {
 import { FEATURES } from '@/lib/features'
 import { STAR_PRESETS, isDisco, type StarPresetId } from '@/lib/starfieldModel'
 import { resolveShareStars } from '@/lib/starsUrl'
-import { THEMES, type Theme, isTheme } from '@/lib/theme'
+import { DARK_ONLY_SHARE_KEYS, THEMES, type Theme, isTheme } from '@/lib/theme'
 import { WINTER_HAT_IDS, type WinterHatId } from '@/lib/winterHatModel'
 
 export const SHARE_SCOPES = ['page', 'setup', 'settings'] as const
@@ -110,20 +110,6 @@ export function isXangaPanelValue(value: string | null | undefined): value is Xa
   return value != null && isOneOf(value, XANGA_PANEL_VALUES)
 }
 
-/** True when the parsed Share bundle asks for Disco / party toys (settings layer). */
-export function searchImpliesDisco(parsed: Pick<ParsedUrlState, 'd' | 's' | 'l' | 'h' | 'm' | 'p' | 'stars' | 'hide'>): boolean {
-  return (
-    parsed.d ||
-    parsed.s != null ||
-    parsed.l.length > 0 ||
-    parsed.h != null ||
-    parsed.m != null ||
-    parsed.p != null ||
-    parsed.stars != null ||
-    parsed.hide
-  )
-}
-
 /** Allowlisted value tables for every reserved key that has a fixed set. */
 export const URL_VALUE_ALLOWLISTS = {
   t: THEMES,
@@ -152,13 +138,15 @@ export type ParsedUrlState = {
   h: WinterHatId | null
   m: string | null
   p: StarPresetId | null
-  /** Raw slider encoding (settings scope); opaque until PR3. */
+  /** Raw slider encoding (lib/starsUrl.ts). */
   stars: string | null
   hide: boolean
   /** Known reserved keys whose values failed their allowlist. */
   invalidKeys: UrlStateKey[]
   /** Whether any Share-only key appeared in the search string. */
   hasShareOnlyKeys: boolean
+  /** Whether any dark-only key (stars, party toys) appeared: the bundle implies the dark theme. */
+  impliesDark: boolean
 }
 
 export type ShareSnapshot = {
@@ -299,6 +287,7 @@ export function parseUrlState(search: string): ParsedUrlState {
   if (lightsInvalid) invalidKeys.push(URL_STATE_KEYS.l)
 
   const hasShareOnlyKeys = SHARE_ONLY_KEYS.some((key) => params.has(key))
+  const impliesDark = DARK_ONLY_SHARE_KEYS.some((key) => params.has(key))
 
   return {
     q: params.get(URL_STATE_KEYS.q),
@@ -318,11 +307,8 @@ export function parseUrlState(search: string): ParsedUrlState {
     hide: readFlag('hide'),
     invalidKeys,
     hasShareOnlyKeys,
+    impliesDark,
   }
-}
-
-function hasSettingsKeys(parsed: ParsedUrlState): boolean {
-  return searchImpliesDisco(parsed)
 }
 
 /**
@@ -340,12 +326,13 @@ export function validateShareSearch(search: string): ValidateShareResult {
   )
   if (shareInvalid) return { ok: false, reason: 'conflict' }
 
-  const wantsSettings = hasSettingsKeys(parsed)
-
-  // Light/Xanga theme cannot carry Disco toys in the same bundle.
-  if (parsed.t && parsed.t !== 'dark' && wantsSettings) {
+  // Light/Xanga theme cannot carry stars or Disco toys in the same bundle. A
+  // lone season is harmless there, so it's ignored rather than refused.
+  const otherTheme = parsed.t != null && parsed.t !== 'dark'
+  if (otherTheme && parsed.impliesDark) {
     return { ok: false, reason: 'conflict' }
   }
+  const wantsSettings = parsed.impliesDark || (parsed.s != null && !otherTheme)
 
   // Xanga panel in the same Share bundle as a non-Xanga theme.
   if (parsed.x && parsed.t && parsed.t !== 'xanga') {
@@ -367,15 +354,14 @@ export function validateShareSearch(search: string): ValidateShareResult {
     return { ok: false, reason: 'conflict' }
   }
 
-  const season: DiscoSeasonId =
-    parsed.s ?? (FEATURES.seasonPicker ? FEATURES.discoSeason : FEATURES.discoSeason)
+  const season: DiscoSeasonId = parsed.s ?? FEATURES.discoSeason
 
   const { lights, crossSeason } = filterLightsForSeason(parsed.l, season)
   if (crossSeason) return { ok: false, reason: 'conflict' }
 
-  // Hat needs Winter + a Disco path (d, lights, hide, or a disco-level star pack).
+  // Hat needs a season with hats + a Disco path (d, lights, hide, or a disco-level star pack).
   if (parsed.h && parsed.h !== 'none') {
-    if (season !== 'winter') return { ok: false, reason: 'conflict' }
+    if (!discoSeason(season).hats) return { ok: false, reason: 'conflict' }
     const stars = resolveShareStars({
       disco: parsed.d,
       preset: parsed.p ?? undefined,
@@ -396,9 +382,10 @@ export function validateShareSearch(search: string): ValidateShareResult {
   const state: AppliedShareState = {}
   if (parsed.t && isTheme(parsed.t)) state.theme = parsed.t
   if (parsed.x) state.xangaPanel = parsed.x
+  // The default panel is left out of links, so a Xanga link without `x` means it.
+  else if (parsed.t === 'xanga') state.xangaPanel = DEFAULT_XANGA_PANEL
   if (parsed.d) state.disco = true
-  if (parsed.s) state.season = parsed.s
-  else if (wantsSettings) state.season = season
+  if (wantsSettings && parsed.s) state.season = parsed.s
   if (lights.length > 0) state.lights = lights
   if (parsed.h) state.hat = parsed.h
   if (parsed.m) state.trackId = parsed.m
@@ -409,9 +396,13 @@ export function validateShareSearch(search: string): ValidateShareResult {
   // Coherent settings imply Disco when lights/hide/hat/track ask for the stand.
   if (wantsSettings && (state.lights?.length || state.hideText || state.trackId || (state.hat && state.hat !== 'none'))) {
     state.disco = true
-    if (!state.theme) state.theme = 'dark'
   }
-  if (state.disco && !state.theme) state.theme = 'dark'
+  if (state.disco) {
+    // Toys without a season belong to the deployed one, and no `h` means no hat.
+    state.season = season
+    if (discoSeason(season).hats) state.hat ??= 'none'
+  }
+  if (parsed.impliesDark && !state.theme) state.theme = 'dark'
 
   const kind = wantsSettings ? 'settings' : 'setup'
   return { ok: true, kind, state }
@@ -433,24 +424,37 @@ function appendSetupParams(params: URLSearchParams, snapshot: ShareSnapshot) {
   }
 }
 
+/**
+ * Setup plus the sky. A snapshot can hold leftovers (a hat from last week, a
+ * track from the other season), so only what's on screen goes in the link:
+ * stars in the dark theme, party toys during Disco, and each toy only where
+ * its season has it. The Default stars are written out, so the link also
+ * turns off a recipient's own Disco.
+ */
 function appendSettingsParams(params: URLSearchParams, snapshot: ShareSnapshot) {
   appendSetupParams(params, snapshot)
-  if (snapshot.disco) params.set(URL_STATE_KEYS.d, FLAG_ON)
-  if (snapshot.season) params.set(URL_STATE_KEYS.s, snapshot.season)
-  if (snapshot.lights && snapshot.lights.length > 0) {
-    params.set(URL_STATE_KEYS.l, snapshot.lights.join(','))
+  if (snapshot.theme !== 'dark') return
+
+  if (snapshot.disco) {
+    const season = discoSeason(snapshot.season ?? FEATURES.discoSeason)
+    const { lights } = filterLightsForSeason(snapshot.lights ?? [], season.id)
+    params.set(URL_STATE_KEYS.d, FLAG_ON)
+    params.set(URL_STATE_KEYS.s, season.id)
+    if (lights.length > 0) params.set(URL_STATE_KEYS.l, lights.join(','))
+    if (season.hats && snapshot.hat && snapshot.hat !== 'none') params.set(URL_STATE_KEYS.h, snapshot.hat)
+    if (snapshot.trackId && playlistHasTrack(season.playlist, snapshot.trackId)) {
+      params.set(URL_STATE_KEYS.m, snapshot.trackId)
+    }
   }
-  if (snapshot.hat && snapshot.hat !== 'none') params.set(URL_STATE_KEYS.h, snapshot.hat)
-  if (snapshot.trackId) params.set(URL_STATE_KEYS.m, snapshot.trackId)
-  if (snapshot.preset && snapshot.preset !== 'default') params.set(URL_STATE_KEYS.p, snapshot.preset)
+  if (snapshot.preset) params.set(URL_STATE_KEYS.p, snapshot.preset)
   if (snapshot.stars) params.set(URL_STATE_KEYS.stars, snapshot.stars)
-  if (snapshot.hideText) params.set(URL_STATE_KEYS.hide, FLAG_ON)
+  if (snapshot.disco && snapshot.hideText) params.set(URL_STATE_KEYS.hide, FLAG_ON)
 }
 
 /**
  * Build a shareable URL for a scope. Page is path-only (no query, no hash).
  * Setup keeps live nav params + hash and adds theme / Xanga. Settings adds
- * the party layer. Defaults are omitted. Unrelated query keys already in
+ * the sky: stars and party. Unrelated query keys already in
  * `snapshot.search` are preserved for setup/settings.
  */
 export function buildShareUrl(scope: ShareScope, snapshot: ShareSnapshot): string {

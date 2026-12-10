@@ -31,6 +31,13 @@ export function DetailHeader({
   )
 }
 
+/** The ruled row under a detail page's title: facts on the left, Share and links on the right. */
+export function DetailMetaBar({ children }: { children: ReactNode }) {
+  return (
+    <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-y border-border py-3">{children}</div>
+  )
+}
+
 /**
  * The lead image. With a caption, the image is marked decorative (empty alt)
  * so screen readers hear the text once, from the figcaption, not twice.

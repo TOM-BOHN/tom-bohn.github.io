@@ -622,7 +622,8 @@ the Default preset in the popover):**
 1. **Header, during Disco only:** a power-off icon button appears right next
    to ✨ ("End disco and reset stars"), so it's one click with no menu to
    open. Shown only while `isDisco` is on, so the header
-   isn't crowded the rest of the time.
+   isn't crowded the rest of the time. Phones (below `sm`) have no room for
+   it, so they use the stand's button.
 2. **✨ popover:** the **Default** preset (section 4a), pressed when already
    at defaults. It replaced a separate "Reset to defaults" button.
 3. **DJ stand:** "Party's over" in the stand's bottom-right corner, under the right
