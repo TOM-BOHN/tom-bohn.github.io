@@ -1,7 +1,6 @@
 # Spec: URL deep-link state & Share
 
-Status: **PR3 settings scope** · Owner: Tom Bohn · Plan:
-`plans/url-deep-link-state.plan.md` (project store)
+Status: **live** · Owner: Tom Bohn · UI: `components/share/` · Model: `lib/urlState.ts`
 
 ## 1. Goal
 
@@ -42,15 +41,10 @@ ignored, not refused. The keys that imply dark are `DARK_ONLY_SHARE_KEYS`
 - Header: page + setup + settings rows.
 - Detail: `ShareButton` → same menu.
 - DJ stand: skinned settings-only control, no dropdown.
-- Each of those links is one `useShareLink(scope)` (`lib/useShareLinks.ts`),
+- Each of those links is one `useShareLink(scope)` (`components/share/useShareLink.ts`),
   with its own copied / failed status. Never V2ME.
 - **Every link it builds must land.** The builder writes only what's on screen
   and what the validator accepts: stars in the dark theme (`p=default`
   included), party toys during Disco, each toy only in its own season. The
   "settings links always land" tests in `lib/__tests__/urlState.test.ts` cover
   every theme, season, Disco, hat and track combination.
-
-## 6. PR slices
-
-1. PR1 foundation · 2. PR2 setup · 3. **PR3 (this):** settings apply, conflict
-   matrix, persist, menu row 3, DJ stand Share.

@@ -1,4 +1,4 @@
-import { SITE_TILE, findBrand } from '@/lib/brands'
+import { SITE_TILE, findBrand } from './brands'
 
 const SIZES = {
   sm: { box: 'w-9 h-9 rounded-md', icon: 'w-5 h-5', letter: 'text-xs font-semibold' },

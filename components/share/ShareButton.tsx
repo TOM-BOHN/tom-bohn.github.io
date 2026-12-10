@@ -1,6 +1,6 @@
 'use client'
 
-import { ShareMenu } from '@/components/ui/ShareMenu'
+import { ShareMenu } from './ShareMenu'
 
 /**
  * Detail-page Share control. Thin wrapper around the shared Share menu

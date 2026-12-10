@@ -5,7 +5,7 @@ import { FaCheck, FaEnvelope, FaFileAlt, FaLink, FaShareAlt, FaSlidersH, FaThLar
 import { HeaderPopover } from '@/components/ui/HeaderPopover'
 import { secondaryButtonClass, secondaryButtonSmClass } from '@/components/ui/buttonStyles'
 import { shareMessages, shareScopeOptions } from '@/lib/shareMessages'
-import { useShareLink } from '@/lib/useShareLinks'
+import { useShareLink } from './useShareLink'
 import type { ShareScope } from '@/lib/urlState'
 
 const SCOPE_ICON: Record<ShareScope, IconType> = {
