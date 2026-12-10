@@ -13,8 +13,9 @@ import { toggleLight, type LightArt, type PartyState } from './party'
 import { StandAliens } from './Aliens'
 import { StandFriends } from './WinterFriends'
 import { INK, INK_IDS, INK_STICKER, INK_WOBBLE, InkFlat, InkShape, InkStillShade, InkStroke, PALETTE, ellipsePath, svgUrl, type Paint } from '@/components/illustration/ink'
-import { useStandShareLink } from '@/lib/useShareLinks'
-import { SITE } from '@/lib/site'
+import { useShareLink } from '@/lib/useShareLinks'
+import { DISCO_TRACK_STORAGE_KEY } from '@/lib/discoPartyModel'
+import { shareMessages } from '@/lib/shareMessages'
 import { ResetStarsButton } from './ResetStarsButton'
 import { useStarControls } from './useStarControls'
 
@@ -25,6 +26,14 @@ const PLAY_HINT = {
   open: '▶ Drop the beat: press play on the player',
   slim: '▶ Unfold the stand and press play',
 } as const
+
+/** The Share button's text, and what screen readers hear once the link is copied (or isn't). */
+const SHARE_LABEL = {
+  idle: shareMessages.menuTitle,
+  copied: shareMessages.copiedLabel,
+  failed: shareMessages.standCopyFailed,
+} as const
+const SHARE_STATUS = { idle: '', copied: shareMessages.copiedLabel, failed: shareMessages.copyFailedLabel } as const
 
 /** Party lights that also put dancers on the stand's top edge. */
 const STAND_DANCERS: LightArt = {
@@ -301,8 +310,8 @@ function Deck({
 }: Omit<DjStandProps, 'show'> & { leaving: boolean; onAnimationEnd: AnimationEventHandler }) {
   const standRef = usePublishedHeight<HTMLElement>('--dj-stand-h', { removeOnUnmount: true })
   const { settings, setAll, season } = useStarControls()
-  const { tracks, index, track, select, shuffle } = usePlaylist(season.playlist)
-  const { status: shareStatus, shareSettings, messages: shareCopy } = useStandShareLink(SITE.name)
+  const { tracks, index, track, select, shuffle } = usePlaylist(season.playlist, DISCO_TRACK_STORAGE_KEY)
+  const { status: shareStatus, shareOrCopy } = useShareLink('settings')
   const maxed = isMaxStars(settings)
   const [playing, setPlaying] = useState(false)
   const [stalled, setStalled] = useState(false)
@@ -380,15 +389,16 @@ function Deck({
           {/* The label says what it does; no aria-expanded on top of a changing label. */}
           <button
             type="button"
-            onClick={() => {
-              void shareSettings()
-            }}
+            onClick={shareOrCopy}
             className={`${CONTROL_CLASS} h-8 shrink-0 px-3 ${focusRingClass}`}
-            title={shareCopy.standTooltip}
-            aria-label={shareCopy.standAriaLabel}
+            title={shareMessages.standTooltip}
+            aria-label={shareMessages.standAriaLabel}
           >
-            {shareStatus === 'copied' ? shareCopy.copiedLabel : shareCopy.menuTitle}
+            {SHARE_LABEL[shareStatus]}
           </button>
+          <span role="status" className="sr-only">
+            {SHARE_STATUS[shareStatus]}
+          </span>
           <button type="button" onClick={() => setSlim((s) => !s)} className={`${CONTROL_CLASS} h-8 shrink-0 px-3 ${focusRingClass}`}>
             {slim ? 'Unfold' : 'Fold'}
             <span className="sr-only"> the stand</span>

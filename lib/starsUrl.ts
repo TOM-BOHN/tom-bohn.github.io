@@ -7,7 +7,6 @@ import {
   MAX_STARS,
   STAR_PRESETS,
   STAR_SETTINGS,
-  isDisco,
   matchingPreset,
   normalizeStars,
   type StarPresetId,
@@ -32,19 +31,10 @@ export function decodeStars(raw: string): StarSettings | null {
   return normalizeStars(draft)
 }
 
-/** Prefer a preset id when the look matches; otherwise a raw `stars=` pack. */
-export function starsShareFields(settings: StarSettings): {
-  preset?: StarPresetId
-  stars?: string
-  disco: boolean
-} {
-  const disco = isDisco(settings)
+/** A preset id when the look matches one (Default included); otherwise a raw `stars=` pack. */
+export function starsShareFields(settings: StarSettings): { preset?: StarPresetId; stars?: string } {
   const preset = matchingPreset(settings)
-  if (preset) {
-    if (preset.id === 'default') return { disco }
-    return { preset: preset.id, disco }
-  }
-  return { stars: encodeStars(settings), disco }
+  return preset ? { preset: preset.id } : { stars: encodeStars(settings) }
 }
 
 /** Resolve star settings from a Share state (preset, raw pack, or disco-on → max). */

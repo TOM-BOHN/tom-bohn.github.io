@@ -21,7 +21,8 @@ import { absoluteUrl, pageMetadata, PERSON_JSON_LD } from '@/lib/site'
 import { FigureFallback } from '@/components/projects/FigureFallback'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { focusRingClass, secondaryButtonClass, textLinkSmClass } from '@/components/ui/buttonStyles'
-import { DetailColumns, DetailHeader, HeroFigure, RelatedLinkList } from '@/components/ui/DetailPage'
+import { ShareButton } from '@/components/ui/ShareButton'
+import { DetailColumns, DetailHeader, DetailMetaBar, HeroFigure, RelatedLinkList } from '@/components/ui/DetailPage'
 import { TitledCard } from '@/components/ui/TitledCard'
 import { eyebrowClass } from '@/components/ui/textStyles'
 import { ArchiveGallery } from '@/components/projects/ArchiveGallery'
@@ -127,7 +128,11 @@ export default async function ProjectDetailPage({ params }: { params: Params }) 
               </p>
             )
           }
-        />
+        >
+          <DetailMetaBar>
+            <ShareButton title={page.title} />
+          </DetailMetaBar>
+        </DetailHeader>
 
         <DetailColumns
           sidebarLabel="Project sidebar"

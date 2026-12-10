@@ -31,12 +31,9 @@ Turning it off: `FEATURES.starControls` / `FEATURES.djStand` in
    Tiësto track is DRM (ad-supported) and won't play in the built-in browser
    at all, which is expected. Dooh Dooh is a fan upload because the official
    uploads are 30s Go+ previews.
-2. **Screen-reader announcement for the stand's Party's over.** The header
-   reset announces "Stars reset" through `StarControls`' status region. The
-   stand's `ResetStarsButton variant="stand"` and the home card's
-   `variant="card"` reset silently (focus moves to ✨, but nothing is
-   announced). Fix: give `ResetStarsButton` its own `role="status"` message,
-   or lift the announcement into `useStarControls`.
+2. ✅ **Screen-reader announcement for the stand's Party's over.** Every
+   reset and the Home card's Start the party now speak through the status
+   region beside ✨ (`components/starfield/announcement.ts`).
 3. **Independent reviews for the late iterations.** The `code-standards-reviewer`
    and `ux-design-reviewer` subagents ran on #204's first cut. The later
    rounds (party lights, aliens and their moves, tray layout) and #205 were

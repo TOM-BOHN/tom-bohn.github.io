@@ -6,8 +6,6 @@
 
 import type { ShareScope } from '@/lib/urlState'
 
-export type ShareVariant = 'header' | 'button' | 'stand'
-
 export type BannerTone = 'success' | 'conflict' | 'info'
 
 export type UrlStateBannerKind =
@@ -54,6 +52,8 @@ export const shareMessages = {
   dismissLabel: 'Dismiss',
   standTooltip: 'Copy a link with this page and your full Disco setup.',
   standAriaLabel: 'Share this page and Disco setup',
+  /** Fits the stand's button; screen readers hear `copyFailedLabel`. */
+  standCopyFailed: 'Copy blocked',
   detailShareSrLabel: ' this page',
 } as const
 
@@ -85,51 +85,23 @@ export function bannerCopy(kind: UrlStateBannerKind) {
   return BANNER_COPY[kind]
 }
 
-/**
- * Header / button Share menu rows. Flip `enabled` when a later PR wires that
- * scope; disabled rows stay out of the menu (config-driven, not hardcoded).
- * `variants` lists which Share UI variants may show the row (stand is settings-only).
- */
-export const shareScopeOptions: readonly {
-  id: ShareScope
-  label: string
-  tooltip: string
-  /** Concept for the row icon (page / layout / sparkles). */
-  icon: 'page' | 'setup' | 'settings'
-  enabled: boolean
-  variants: readonly ShareVariant[]
-}[] = [
+/** The Share menu's rows, in order (the DJ stand's Share button uses `settings` alone). */
+export const shareScopeOptions: readonly { id: ShareScope; label: string; tooltip: string }[] = [
   {
     id: 'page',
     label: 'This page',
     tooltip: 'Copy a clean link to this page only—no filters, theme, or extras.',
-    icon: 'page',
-    enabled: true,
-    variants: ['header', 'button'],
   },
   {
     id: 'setup',
     label: 'Page & layout',
     tooltip:
       'Include theme, filters, section, and layout toggles (timeline, Xanga panel)—not Disco or party lights.',
-    icon: 'setup',
-    enabled: true,
-    variants: ['header', 'button'],
   },
   {
     id: 'settings',
     label: 'Everything you see',
     tooltip:
       'Include your full look: layout plus dark-mode stars, Disco, lights, hide text, hat, and track.',
-    icon: 'settings',
-    enabled: true,
-    variants: ['header', 'button', 'stand'],
   },
-] as const
-
-/** Scopes the Share menu should show for a given variant. */
-export function enabledShareScopes(variant: ShareVariant): ShareScope[] {
-  return shareScopeOptions
-    .filter((option) => option.variants.includes(variant) && (variant === 'stand' || option.enabled))
-    .map((option) => option.id)
-}
+]

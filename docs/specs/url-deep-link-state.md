@@ -32,15 +32,23 @@ Illegal Share-only values and incoherent toys fail the whole Share-only
 bundle. Matrix includes: non-dark + Disco toys; `x` + non-Xanga theme;
 feature flags off; cross-season lights; hat without Winter disco cues;
 unknown track; illegal `stars=` pack. Unknown light ids in an otherwise
-valid same-season list are dropped. Copy: `lib/shareMessages.ts`
+valid same-season list are dropped. A lone `s=` on a light or Xanga link is
+ignored, not refused. The keys that imply dark are `DARK_ONLY_SHARE_KEYS`
+(`lib/theme.ts`), shared with the first-paint script. Copy: `lib/shareMessages.ts`
 (`dismissMs: 10000`, pause on hover/focus).
 
 ## 5. Share UI
 
 - Header: page + setup + settings rows.
 - Detail: `ShareButton` → same menu.
-- DJ stand: skinned settings-only control (`useStandShareLink`), no dropdown.
-- Snapshot: `useShareSnapshot` (never V2ME).
+- DJ stand: skinned settings-only control, no dropdown.
+- Each of those links is one `useShareLink(scope)` (`lib/useShareLinks.ts`),
+  with its own copied / failed status. Never V2ME.
+- **Every link it builds must land.** The builder writes only what's on screen
+  and what the validator accepts: stars in the dark theme (`p=default`
+  included), party toys during Disco, each toy only in its own season. The
+  "settings links always land" tests in `lib/__tests__/urlState.test.ts` cover
+  every theme, season, Disco, hat and track combination.
 
 ## 6. PR slices
 

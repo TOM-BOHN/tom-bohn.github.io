@@ -12,7 +12,7 @@
 
   Layering: party lights (z 3) < content (z 10) < frost bridge (38) <
   holiday lights (--holiday-lights-z, 39) < sticky jump bars (z 40) <
-  stand (z 40s) < header (z 50) < header popovers (--header-popover-z).
+  stand (z 40s) < header (z 50) < header trays (native popovers).
   Lights hang under On this page (not over its label). Header frost on the
   wire is suppressed. Decor is pointer-events: none. Safety: nothing flashes;
   every glow swells and fades over seconds (WCAG 2.3.1). All still under

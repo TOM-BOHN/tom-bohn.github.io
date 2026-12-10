@@ -8,7 +8,7 @@ import { sidebarState, useXangaLayoutOptional } from '@/components/xanga/XangaLa
 import { focusRingClass } from '@/components/ui/buttonStyles'
 import { StarControls } from '@/components/starfield/StarControls'
 import { ThemeMenu } from '@/components/header/ThemeMenu'
-import { HeaderShareMenu } from '@/components/ui/ShareMenu'
+import { ShareMenu } from '@/components/ui/ShareMenu'
 import { DesktopNav } from '@/components/header/DesktopNav'
 import { MobileNav, MobileNavToggle } from '@/components/header/MobileNav'
 import { usePublishedHeight } from '@/lib/usePublishedHeight'
@@ -53,23 +53,24 @@ export function Header() {
       data-xanga-sidebar={xangaSidebar}
     >
       <div className="container mx-auto px-4 py-4">
-        <nav className="flex items-center justify-between">
-          <div className="flex items-center space-x-6">
+        {/* Only page links go in the <nav>: theme CSS colors every link inside it. */}
+        <div className="flex items-center justify-between">
+          <nav className="flex items-center space-x-6">
             <Link
               href="/"
-              className={`rounded-sm text-sm min-[375px]:text-lg sm:text-xl font-bold text-accent hover:text-accent-orange transition-colors font-mono tracking-wide sm:tracking-wider ${focusRingClass}`}
+              className={`rounded-sm text-xs min-[360px]:text-sm min-[400px]:text-lg sm:text-xl font-bold text-accent hover:text-accent-orange transition-colors font-mono tracking-wide sm:tracking-wider ${focusRingClass}`}
             >
               {SITE.domain.toUpperCase()}
             </Link>
             <DesktopNav pathname={pathname} />
-          </div>
+          </nav>
           <div className="flex items-center gap-1">
-            <HeaderShareMenu />
+            <ShareMenu variant="header" />
             <StarControls />
             <ThemeMenu />
             <MobileNavToggle ref={toggleRef} open={mobileMenuOpen} onToggle={() => setMobileMenuOpen((open) => !open)} />
           </div>
-        </nav>
+        </div>
 
         <MobileNav ref={trayRef} open={mobileMenuOpen} pathname={pathname} />
       </div>
