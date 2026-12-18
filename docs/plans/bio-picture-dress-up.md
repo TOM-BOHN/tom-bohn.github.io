@@ -24,6 +24,10 @@ up. Bottom layer first: shirt, beard, eyewear, hat.
   `docs/specs/url-deep-link-state.md`.
 - A test keeps ev## Done in the review round
 
+- Phones and tablets (below 1024px): every picker row is a swipe row with
+  all its tiles in place of the More tile; desktop keeps More / Less
+  (`app/winter-hat.css`, `photo-tile-extra`).
+
 - Code-standards and UX reviews run; must-fix findings fixed (listed in the
   PR body), optional ones listed there as deferred.
 - Full-beard picker tiles checked: readable as they are, no crop needed.

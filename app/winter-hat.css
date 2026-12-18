@@ -28,15 +28,6 @@
   }
 }
 
-/* Phones: the quick-outfit row's tiles a little smaller, so all five fit on
-   one row inside a padded panel too (the greetings card). */
-@media (max-width: 420px) {
-  .photo-dress-stage > .photo-picker {
-    --photo-tile-size: 3.2rem;
-    --photo-tile-gap: 0.3rem;
-  }
-}
-
 /* Desktop (wide enough for the column and the photo side by side): the
    quick outfits in a column to the left of the photo; room above for the
    tallest hats, clear of a sticky bar above (About's "On this page"). */
@@ -54,10 +45,8 @@
   --photo-tile-size: 3.5rem;
   --photo-tile-gap: 0.375rem;
   display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--photo-tile-gap);
+  flex-direction: column;
+  gap: 0.25rem;
   /* Above overflowing hat tips (photo branch paints later in the stage). */
   position: relative;
   z-index: 3;
@@ -68,19 +57,16 @@
   z-index: 1;
 }
 
-@media (min-width: 1024px) {
-  .photo-picker {
-    flex-direction: column;
-    flex-wrap: nowrap;
-    padding-top: 0.5rem;
-  }
+/* The tiles, after the caption: a column, wrapped rows, or a swipe strip (below). */
+.photo-picker-tiles {
+  display: flex;
+  gap: var(--photo-tile-gap);
+  /* Holds the tiles' sr-only names, so they scroll with the strip instead of widening the page. */
+  position: relative;
 }
 
 /* Each picker's name, a small caption above its tiles. */
 .photo-picker-caption {
-  flex-basis: 100%;
-  max-width: var(--photo-tile-size);
-  margin-inline: auto;
   color: var(--text-secondary);
   font-family: var(--font-mono, ui-monospace, monospace);
   font-size: 0.7rem;
@@ -92,15 +78,8 @@
 }
 
 .photo-dress-column .photo-picker-caption {
-  max-width: none;
   text-align: left;
   margin-top: 0.25rem;
-}
-
-@media (max-width: 1023px) {
-  .photo-picker-caption {
-    max-width: none;
-  }
 }
 
 /* The photo with its part rows under it (rows at every width). */
@@ -113,16 +92,6 @@
 
 .photo-dress-column > :first-child {
   margin-bottom: 0.5rem;
-}
-
-/* Rows of four under the photo; an opened row wraps onto more rows. */
-.photo-dress-column > .photo-picker {
-  flex-direction: row;
-  flex-wrap: wrap;
-  justify-content: flex-start;
-  width: 100%;
-  max-width: calc(var(--picker-cols) * var(--photo-tile-size) + (var(--picker-cols) - 1) * var(--photo-tile-gap));
-  padding-top: 0;
 }
 
 /* The More / Less tile: a count where the drawing goes, dashed like an add button. */
@@ -184,6 +153,78 @@
   display: block;
   width: 2.25rem;
   height: 1.8rem;
+}
+
+/* Desktop: folded pickers show foldAt tiles, the last a More tile that opens the rest. */
+@media (min-width: 1024px) {
+  .photo-picker {
+    padding-top: 0.5rem;
+  }
+
+  .photo-tile-extra {
+    display: none;
+  }
+
+  /* Quick outfits: a column beside the photo, its caption wrapped to the column. */
+  .photo-dress-stage > .photo-picker .photo-picker-tiles {
+    flex-direction: column;
+  }
+
+  .photo-dress-stage > .photo-picker .photo-picker-caption {
+    max-width: var(--photo-tile-size);
+  }
+
+  /* Part rows under the photo: foldAt across; an opened row wraps onto more rows. */
+  .photo-dress-column > .photo-picker {
+    width: 100%;
+    max-width: calc(var(--picker-cols) * var(--photo-tile-size) + (var(--picker-cols) - 1) * var(--photo-tile-gap));
+    padding-top: 0;
+  }
+
+  .photo-dress-column .photo-picker-tiles {
+    flex-wrap: wrap;
+  }
+}
+
+/* Phones and tablets: every picker is one row you drag or swipe left and right, all its tiles;
+   no More tile. A fade on the right edge says there's more. */
+@media (max-width: 1023px) {
+  .photo-picker {
+    /* As wide as the column, without the strip's tiles widening it. */
+    width: 0;
+    min-width: 100%;
+  }
+
+  .photo-picker-tiles {
+    /* Room for focus rings and the pressed glow inside the scroll box, and at the end
+       for the last tile to scroll clear of the fade. */
+    padding: 3px 1.75rem 3px 3px;
+    margin: -3px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 3px;
+    scrollbar-width: none;
+    mask-image: linear-gradient(to right, #000 calc(100% - 1.75rem), transparent);
+  }
+
+  .photo-picker-tiles::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* The quick outfits center while they fit, and start at the left once they scroll. */
+  .photo-dress-stage > .photo-picker .photo-picker-tiles {
+    justify-content: safe center;
+  }
+
+  .photo-tile {
+    flex: none;
+    scroll-snap-align: start;
+  }
+
+  .photo-tile-more {
+    display: none;
+  }
 }
 
 /*

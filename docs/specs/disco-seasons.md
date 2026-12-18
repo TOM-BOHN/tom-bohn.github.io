@@ -115,7 +115,7 @@ shirt.
 
 - **Quick outfits** sit beside the photo (a column on desktop, a row above
   it on phones): None, Santa, Elf, Winter, Jack Frost, Pirate, Wizard,
-  Lumberjack and Fancy, folded behind More after Winter. One tap sets all four parts
+  Lumberjack and Fancy (on desktop folded behind More after Winter). One tap sets all four parts
   (`QUICK_OUTFITS` in `lib/outfitModel.ts`); every outfit but None wears a
   hat and a shirt (a test checks). `icon` picks the tile's drawing: the
   hat, or one of the outfit's parts when the hat doesn't say it
@@ -131,13 +131,17 @@ shirt.
 - **Layout:** quick outfits sit in a column beside the photo from 1024px,
   with room above for the tallest hats (clear of a sticky bar such as
   About's "On this page"); below 1024px they're a row above the photo.
+- **Phones and tablets swipe** (below 1024px): every picker is one row that
+  holds all its tiles and drags left and right (scroll snap, no scroll bar,
+  a fade at the right edge saying there's more); there's no More tile.
+  Tiles stay in list order, so a pick never moves a tile.
 - **Tile names** start with the word on the tile, then the full label
   ("Stache: Handlebar mustache"), so voice control finds a tile by what it
   shows. Each row is announced with how it works ("Pick one; pick it again
   to take it off"). Only the photo floats; the tiles stay still.
 - **A row per part** sits under the photo, in the order the parts sit on
   the face: Hats, Eyewear, Beards, Shirts.
-  Each row is one choice; pressing the lit tile takes it off. A row longer
+  Each row is one choice; pressing the lit tile takes it off. On desktop a row longer
   than four tiles folds: three tiles and a More tile (`+N`) that opens the
   rest, Less to close; while folded, the current pick is swapped into view
   (`PhotoTilePicker`'s `foldAt`).

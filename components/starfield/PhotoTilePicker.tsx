@@ -26,8 +26,9 @@ function foldedItems<T extends string>(items: readonly PickerItem<T>[], count: n
  * button named by its visible short label, then its full label (so voice
  * control finds it by the word on screen); `pressed` and `onPick` decide whether the
  * group acts as one choice (hats) or as toggles (accessories). With
- * `foldAt`, a longer list shows that many tiles, the last a More tile that
- * opens the rest (and Less closes them).
+ * `foldAt`, a longer list shows that many tiles on desktop, the last a More
+ * tile that opens the rest (and Less closes them). Below 1024px every tile
+ * sits in one row you swipe left and right instead (app/winter-hat.css).
  */
 export function PhotoTilePicker<T extends string>({
   label,
@@ -70,38 +71,43 @@ export function PhotoTilePicker<T extends string>({
       <span id={hintId} className="sr-only">
         {hint}
       </span>
-      {shown.map(({ id, label: name, short }) => {
-        const on = pressed(id)
-        return (
+      <div className="photo-picker-tiles">
+        {/* Every tile, in list order: the folded ones (`photo-tile-extra`) hide on desktop
+            until More, and show in the swipe row on phones and tablets, which has no More tile. */}
+        {items.map((item) => {
+          const { id, label: name, short } = item
+          const on = pressed(id)
+          return (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={on}
+              title={name}
+              onClick={() => onPick(id)}
+              className={`photo-tile ${focusRingClass} ${on ? 'photo-tile-on' : ''} ${shown.includes(item) ? '' : 'photo-tile-extra'}`}
+            >
+              {art(id, 'photo-tile-icon')}
+              <span className="photo-tile-label">{short}</span>
+              {name !== short && <span className="sr-only">: {name}</span>}
+            </button>
+          )
+        })}
+        {folds && (
           <button
-            key={id}
             type="button"
-            aria-pressed={on}
-            title={name}
-            onClick={() => onPick(id)}
-            className={`photo-tile ${focusRingClass} ${on ? 'photo-tile-on' : ''}`}
+            aria-expanded={open}
+            title={moreLabel}
+            onClick={() => setOpen(!open)}
+            className={`photo-tile photo-tile-more ${focusRingClass}`}
           >
-            {art(id, 'photo-tile-icon')}
-            <span className="photo-tile-label">{short}</span>
-            {name !== short && <span className="sr-only">: {name}</span>}
+            <span className="photo-tile-icon photo-tile-count" aria-hidden="true">
+              {open ? '−' : `+${hiddenCount}`}
+            </span>
+            <span className="photo-tile-label">{open ? 'Less' : 'More'}</span>
+            <span className="sr-only">: {moreLabel}</span>
           </button>
-        )
-      })}
-      {folds && (
-        <button
-          type="button"
-          aria-expanded={open}
-          title={moreLabel}
-          onClick={() => setOpen(!open)}
-          className={`photo-tile photo-tile-more ${focusRingClass}`}
-        >
-          <span className="photo-tile-icon photo-tile-count" aria-hidden="true">
-            {open ? '−' : `+${hiddenCount}`}
-          </span>
-          <span className="photo-tile-label">{open ? 'Less' : 'More'}</span>
-          <span className="sr-only">: {moreLabel}</span>
-        </button>
-      )}
+        )}
+      </div>
     </div>
   )
 }

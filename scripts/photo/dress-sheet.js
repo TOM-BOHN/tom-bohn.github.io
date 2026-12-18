@@ -71,7 +71,7 @@ async function main() {
   }
 
   // Open every folded row.
-  const folded = page.locator('.photo-picker [aria-expanded=false]')
+  const folded = page.locator('.photo-picker [aria-expanded=false]:visible')
   while ((await folded.count()) > 0) await folded.first().click()
 
   const frame = page.locator('.photo-dress-column > :first-child')
