@@ -1,20 +1,73 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { focusRingClass } from '@/components/ui/buttonStyles'
 import { ChevronUpIcon } from '@/components/ui/icons'
 import { scrollBehavior } from '@/lib/usePrefersReducedMotion'
 
 const SHOW_AFTER_PX = 400
+/** Content the button steps aside for rather than cover (the bio-picture dress-up tiles). */
+const KEEP_CLEAR = '[data-keep-clear]'
+
+interface Box {
+  left: number
+  top: number
+  right: number
+  bottom: number
+}
+
+function overlaps(a: Box, b: Box) {
+  return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top
+}
+
+/**
+ * Whether the button's resting spot covers anything marked `data-keep-clear`. The spot comes
+ * from its offsets (a fixed element's, against the viewport), which leave out the slide it does
+ * while it fades, so showing or hiding it never changes the answer.
+ */
+function coversKeepClear(button: HTMLElement) {
+  const spot = {
+    left: button.offsetLeft,
+    top: button.offsetTop,
+    right: button.offsetLeft + button.offsetWidth,
+    bottom: button.offsetTop + button.offsetHeight,
+  }
+  return [...document.querySelectorAll(KEEP_CLEAR)].some((el) => overlaps(spot, el.getBoundingClientRect()))
+}
 
 export function BackToTop() {
   const [visible, setVisible] = useState(false)
+  const buttonRef = useRef<HTMLButtonElement>(null)
 
+  // Checked once a frame on scroll, resize, and layout changes without a scroll: the page
+  // growing (the holiday card opening) and the DJ stand changing height (it publishes
+  // --dj-stand-h on <html>, which moves the button up or down).
   useEffect(() => {
-    const handleScroll = () => setVisible(window.scrollY > SHOW_AFTER_PX)
-    handleScroll()
-    window.addEventListener('scroll', handleScroll, { passive: true })
-    return () => window.removeEventListener('scroll', handleScroll)
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const button = buttonRef.current
+      // Never steps aside while it has focus: that would leave focus on a hidden button.
+      const inTheWay = button && button !== document.activeElement && coversKeepClear(button)
+      setVisible(window.scrollY > SHOW_AFTER_PX && !inTheWay)
+    }
+    const schedule = () => {
+      frame ||= requestAnimationFrame(update)
+    }
+    update()
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    const resized = new ResizeObserver(schedule)
+    resized.observe(document.body)
+    const restyled = new MutationObserver(schedule)
+    restyled.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] })
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+      resized.disconnect()
+      restyled.disconnect()
+    }
   }, [])
 
   const scrollToTop = useCallback(() => {
@@ -23,6 +76,7 @@ export function BackToTop() {
 
   return (
     <button
+      ref={buttonRef}
       type="button"
       onClick={scrollToTop}
       aria-label="Back to top"

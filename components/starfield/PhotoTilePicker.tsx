@@ -137,7 +137,8 @@ export function PhotoTilePicker<T extends string>({
       <span id={hintId} className="sr-only">
         {hint}
       </span>
-      <div ref={strip} className="photo-picker-tiles" onKeyDown={moveFocus}>
+      {/* data-keep-clear: the floating Back to top steps aside rather than cover the tiles. */}
+      <div ref={strip} className="photo-picker-tiles" onKeyDown={moveFocus} data-keep-clear>
         {/* Every tile, in list order: the folded ones (`photo-tile-extra`) hide on desktop
             until More, and show in the swipe row on phones and tablets, which has no More tile. */}
         {items.map((item) => {

@@ -44,9 +44,14 @@ season's greetings, then points them at the rest of the site.
    at the width of the longest row; a row wraps if the card is too narrow, and
    phones swipe each row. The dress-up hint leads the rows on desktop and
    follows them on smaller screens; on phones each caption sits beside its
-   row and the tiles are 48px, so the photo and all five rows fit between
-   the header and the folded DJ stand on a 412 × 839 screen. Focus moves to the
-   heading. A reload in the same tab skips the envelope (`greeting-opened` in
+   row (tiles fade out at both ends of a strip as they scroll, the left fade
+   in the gap before the caption's words) and the tiles are 48px, and on
+   short phones the photo (with its hats and the room above for them)
+   shrinks to fit, down to 160px tall, so the photo and all five rows fit
+   between the header and the folded DJ stand's snowy edge from a 375 × 667
+   screen up. The floating Back to top button steps aside wherever it would
+   cover the dress-up tile strips, at any width (`data-keep-clear`, checked in
+   `BackToTop.tsx`). Focus moves to the heading. A reload in the same tab skips the envelope (`greeting-opened` in
    `sessionStorage`).
 3. **While you're here.** Tiles for the pages in `explore` (blurbs from
    `lib/nav.ts`), **Explore the site**, and **Bring the party with you**.
