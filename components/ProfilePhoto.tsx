@@ -2,7 +2,7 @@
 
 import Image from 'next/image'
 import type { ReactNode } from 'react'
-import { PhotoDressPickers, PhotoDressStage, usePhotoDressSlot } from '@/components/starfield/PhotoDressStage'
+import { PhotoDressPhoto, PhotoDressPickers, PhotoDressStage, usePhotoDressSlot } from '@/components/starfield/PhotoDressStage'
 import { dividerClass } from '@/components/ui/cardStyles'
 import { SITE } from '@/lib/site'
 
@@ -41,17 +41,17 @@ export function ProfilePhoto() {
 
 /**
  * The headshot beside `children` (the holiday card's greeting), with every dress-up tile in one
- * panel across both, led by `intro`, so a pick never moves the text. Phones put `children` first:
+ * panel across both, led by the `intro` hint, so a pick never moves the text. Phones put `children` first:
  * the DJ stand covers the lower half of the screen. Sized by its container (`@container` above it).
  */
-export function ProfilePhotoBeside({ children, intro }: { children: ReactNode; intro: ReactNode }) {
+export function ProfilePhotoBeside({ children, intro }: { children: ReactNode; intro: string }) {
   return (
     <>
       <div className="grid items-center gap-8 @2xl:grid-cols-[auto_minmax(0,1fr)] @2xl:gap-12">
         <div className="order-last flex justify-center @2xl:order-first">
-          <PhotoDressStage pickers="apart">
+          <PhotoDressPhoto>
             <PhotoFrame />
-          </PhotoDressStage>
+          </PhotoDressPhoto>
         </div>
         <div className="space-y-4">{children}</div>
       </div>

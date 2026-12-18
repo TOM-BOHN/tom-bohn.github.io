@@ -2,7 +2,7 @@
  * The bio-picture dress-up (Winter Disco only): hats, eyewear, beards and shirts.
  * Quick outfits sit beside the framed photo, and a row per part (hats,
  * beards, eyewear, shirts) sits under it; or, apart (the holiday card), every
- * picker in one full-width panel under the photo and the greeting;
+ * picker in one panel under the photo and the greeting, centred on desktop;
  * the chosen hat overlays the head (may spill past the frame), a matching
  * shirt covers the real shirt, and accessories sit on the face (both clipped
  * to the frame). Spec: docs/specs/disco-seasons.md.
@@ -97,7 +97,7 @@
   margin-bottom: 0.5rem;
 }
 
-/* Apart (the holiday card): the stage holds only the photo, with room above for the tallest hats. */
+/* Apart (PhotoDressPhoto, the holiday card): the stage holds only the photo, with room above for the tallest hats. */
 .photo-dress-stage-apart {
   padding-top: var(--hat-headroom);
 }

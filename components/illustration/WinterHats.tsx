@@ -238,7 +238,7 @@ const HAT_VIEW_BOX = '0 0 100 80'
  * A tile shows the whole drawing above its label: a hat with parts hanging below the
  * band (the trapper's ear flaps) gets a taller box, so the tile scales it down to fit.
  */
-const TILE_VIEW_BOX: Partial<Record<BrimHatId, string>> = {
+const TILE_VIEW_BOX: Partial<Record<BrimHatId | 'none', string>> = {
   trapper: '0 0 100 114',
 }
 
@@ -269,7 +269,7 @@ export function WinterHatArt({ id, className = '' }: { id: BrimHatId; className?
 export function WinterHatTileArt({ id, className = '' }: { id: BrimHatId | 'none'; className?: string }) {
   const Art = TILE_ART[id]
   return (
-    <HatSvg className={className} viewBox={id === 'none' ? undefined : TILE_VIEW_BOX[id]}>
+    <HatSvg className={className} viewBox={TILE_VIEW_BOX[id]}>
       <Art />
     </HatSvg>
   )

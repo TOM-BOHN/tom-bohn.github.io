@@ -65,7 +65,7 @@ export function GreetingCard() {
     <div className="fade-in-up space-y-12 @container">
       <article aria-labelledby="greeting-heading" className={glassPanelClass}>
         {/* The greeting beside the photo; every dress-up row across the card under both. */}
-        <ProfilePhotoBeside intro={<p className="text-sm text-text-secondary">{GREETING.copy.card.toysHint}</p>}>
+        <ProfilePhotoBeside intro={GREETING.copy.card.toysHint}>
           <GreetingEyebrow />
           <h1
             id="greeting-heading"
