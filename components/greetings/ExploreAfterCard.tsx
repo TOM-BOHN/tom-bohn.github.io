@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useState } from 'react'
 import { SectionHeading } from '@/components/ui/SectionHeading'
-import { disabledControlClass, primaryButtonClass, secondaryButtonClass } from '@/components/ui/buttonStyles'
+import { disabledControlClass, secondaryButtonClass } from '@/components/ui/buttonStyles'
 import { PageTile } from '@/components/ui/PageTile'
 import { cardFrameClass } from '@/components/ui/cardStyles'
 import { GREETING } from '@/lib/greetingModel'
@@ -62,7 +62,7 @@ export function ExploreAfterCard() {
           >
             {kept ? 'The party’s coming with you' : 'Bring the party with you'}
           </button>
-          <Link href="/" className={primaryButtonClass}>
+          <Link href="/" className={secondaryButtonClass}>
             Explore the site
           </Link>
         </div>
