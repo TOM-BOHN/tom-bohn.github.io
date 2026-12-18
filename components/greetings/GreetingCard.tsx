@@ -12,6 +12,7 @@ import { useDiscoParty } from '@/lib/useDiscoParty'
 import { useHydrated } from '@/lib/useHydrated'
 import { useSessionFlag } from '@/lib/useSessionFlag'
 import { useUrlParam } from '@/lib/useUrlParam'
+import { CallBackgrounds } from './CallBackgrounds'
 import { ExploreAfterCard } from './ExploreAfterCard'
 import { GreetingEyebrow } from './GreetingEyebrow'
 import { SealedEnvelope } from './SealedEnvelope'
@@ -85,6 +86,7 @@ export function GreetingCard() {
       </article>
       <ExploreAfterCard />
       <SendCard />
+      <CallBackgrounds />
     </div>
   )
 }

@@ -51,6 +51,21 @@ season's greetings, then points them at the rest of the site.
    carries the outfit the sender put the photo in (`h` and `a`, as in Share
    links, from `lookParams`), so the card opens with Tom dressed that way. In
    the card's own Santa outfit the link stays plain (`?to=` at most).
+5. **Take the sky to your next call.** The winter sky as a video-call
+   background (`CallBackgrounds`, files in `backgrounds` in
+   `data/greetings.json`): a 1920 × 1080 picture and a seamless 20-second MP4
+   loop of Santa's pass, with the string lights, snow, trees and parachuting
+   elves and the middle left clear for the caller. One glass card holds it
+   all: a small preview (the loop, with the picture as its poster and
+   `preload="none"`, so nothing large loads until play) beside the intro, the
+   two download buttons and the app tip; it stacks on narrow screens.
+   `npm run greetings:backgrounds` makes both from the built site, at the
+   hrefs in the data and with the card's `openLights` plus the aurora: it
+   steps the scene frame by frame (Playwright's fake clock runs the timers,
+   and every CSS animation is held and set to the same clock), so the loop
+   is smooth and the same each run, then fades its last 1.5s into its first
+   with ffmpeg. The file sizes in each button's `detail` are typed by hand:
+   update them when the files are made again.
 
 Unlike other pages, the card has no `PageHeader`: its h1 (the envelope's
 "A card for …", then the greeting) is set in plain bold, like a card's own
@@ -101,5 +116,7 @@ instead of offering to keep it. The card sizes itself by its own width
    hints; `{name}` and `{maxWords}` are filled in). The photo's outfit is the
    scene's, in `lib/sceneModel.ts`.
 2. `npm run build`, then `npm run greetings:og` to redo the link preview
-   (`public/images/greetings/og.png`).
+   (`public/images/greetings/og.png`) and, if the winter sky changed,
+   `npm run greetings:backgrounds` for the call backgrounds
+   (`public/backgrounds/`).
 3. Turn `FEATURES.greetingsCard` on for the season, and off after.

@@ -26,13 +26,22 @@ export const focusRingInsetClass =
 export const disabledControlClass =
   'disabled:opacity-40 disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:pointer-events-none'
 
-const SECONDARY_BASE = `inline-flex items-center gap-2 whitespace-nowrap rounded-xl border border-btn-secondary-border bg-btn-secondary text-btn-secondary-text font-semibold transition-colors hover:border-btn-secondary-hover-border hover:bg-btn-secondary-hover hover:text-btn-secondary-hover-text ${focusRingClass}`
+const SECONDARY_BASE = `inline-flex items-center gap-x-2 rounded-xl border border-btn-secondary-border bg-btn-secondary text-btn-secondary-text font-semibold transition-colors hover:border-btn-secondary-hover-border hover:bg-btn-secondary-hover hover:text-btn-secondary-hover-text ${focusRingClass}`
 
 /** Quiet outline button (theme tokens): Back, Share, RSS, Copy, and similar secondary actions. */
-export const secondaryButtonClass = `${SECONDARY_BASE} h-10 px-4 text-sm`
+export const secondaryButtonClass = `${SECONDARY_BASE} h-10 whitespace-nowrap px-4 text-sm`
+
+/**
+ * A secondary button with a quieter detail after its label (a file's type and size): on
+ * narrow screens the detail wraps under the label rather than pushing past the card.
+ */
+export const secondaryButtonDetailClass = `${SECONDARY_BASE} min-h-10 flex-wrap px-4 py-2 text-left text-sm`
+
+/** The quieter detail inside `secondaryButtonDetailClass`: the button's own colour, so it keeps its contrast on filled buttons. */
+export const buttonDetailClass = 'font-normal opacity-90'
 
 /** Compact secondary button for tight spaces such as header trays. */
-export const secondaryButtonSmClass = `${SECONDARY_BASE} h-8 px-3 text-xs`
+export const secondaryButtonSmClass = `${SECONDARY_BASE} h-8 whitespace-nowrap px-3 text-xs`
 
 /** Full-size gradient call to action, for hero CTAs ("Get in touch"). */
 export const ctaButtonClass = `gradient-btn ${focusRingClass}`
