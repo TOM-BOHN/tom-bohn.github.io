@@ -111,16 +111,16 @@
       "annalisa"
     ]
   },
-  "backgrounds": [
-    {
+  "backgrounds": {
+    "picture": {
       "href": "/backgrounds/winter-disco.jpg",
       "label": "Download picture",
       "detail": "JPEG · 0.3 MB"
     },
-    {
+    "loop": {
       "href": "/backgrounds/winter-disco.mp4",
       "label": "Download video loop",
       "detail": "MP4 · 20 s · 7 MB"
     }
-  ]
+  }
 }

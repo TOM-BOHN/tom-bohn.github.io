@@ -26,7 +26,7 @@ export const GREETING = {
   openLights: greetings.openLights.filter(isPartyLightId),
   /** Pages the card suggests next: the nav's label (lib/nav.ts) and a hint written for the card, about the same length each. */
   explore: greetings.explore,
-  /** Video-call backgrounds of the winter sky, captured by `npm run greetings:backgrounds`: the picture first, then the loop. */
+  /** Video-call backgrounds of the winter sky, captured by `npm run greetings:backgrounds` (which writes to these hrefs): a still picture and a video loop. */
   backgrounds: greetings.backgrounds,
   /** The link preview: the opened card, captured by `npm run greetings:og`. */
   ogImage: {

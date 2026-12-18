@@ -23,14 +23,15 @@ const os = require('os')
 const path = require('path')
 const { execFileSync } = require('child_process')
 const { flag } = require('../_shared/cli')
-const { fromRoot } = require('../_shared/fs-json')
+const { fromRoot, readJson } = require('../_shared/fs-json')
 const { serve } = require('../_shared/static-server')
 const { launchBrowser, onlyLocal, seedRandom } = require('../_shared/capture')
 
-/** Where the files go; `BACKGROUNDS` in data/greetings.json links to them. */
-const OUT_DIR = fromRoot('public/backgrounds')
-const STILL = path.join(OUT_DIR, 'winter-disco.jpg')
-const VIDEO = path.join(OUT_DIR, 'winter-disco.mp4')
+const GREETINGS = readJson(fromRoot('data/greetings.json'))
+/** Where the files go: the hrefs the card links to (`backgrounds` in data/greetings.json). */
+const STILL = fromRoot('public', GREETINGS.backgrounds.picture.href)
+const VIDEO = fromRoot('public', GREETINGS.backgrounds.loop.href)
+const OUT_DIR = path.dirname(STILL)
 const SIZE = { width: 1920, height: 1080 }
 const FPS = 30
 /** The loop's length: Santa's pass (FLIGHT_S in Santa.tsx, 16s) with room either side. */
@@ -41,8 +42,8 @@ const FADE_S = 1.5
 const STILL_SANTA_AT = 0.3
 /** Santa passes to let go by first, so the trees, aurora and lights have settled and elves are about. */
 const WARMUP_PASSES = 1
-/** A Share link for the look (lib/urlState.ts keys): dark, Winter Disco, these lights, text hidden. */
-const LOOK = '/?t=dark&d=1&s=winter&l=aurora,snow,santa,trees,elves&hide=1'
+/** A Share link for the look (lib/urlState.ts keys): dark, Winter Disco, text hidden, the card's own lights plus the aurora for colour behind them. */
+const LOOK = `/?t=dark&d=1&s=winter&l=${['aurora', ...GREETINGS.openLights].join(',')}&hide=1`
 /** Santa's flight (app/santa.css). */
 const SANTA_FLY = 'santa-fly'
 /** Everything but the sky: the header, the "look applied" banner, the DJ stand, Back to top. */

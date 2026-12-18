@@ -1,10 +1,11 @@
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { glassCardClass } from '@/components/ui/TitledCard'
 import { secondaryButtonClass } from '@/components/ui/buttonStyles'
+import { mediaFrameClass } from '@/components/ui/cardStyles'
 import { GREETING } from '@/lib/greetingModel'
 
 const COPY = GREETING.copy.backgrounds
-const [PICTURE, LOOP] = GREETING.backgrounds
+const { picture, loop } = GREETING.backgrounds
 
 /**
  * The winter sky as a video-call background, in one glass card: a small preview of the
@@ -19,9 +20,9 @@ export function CallBackgrounds() {
       </SectionHeading>
       <div className={`${glassCardClass} flex flex-col gap-5 @2xl:flex-row @2xl:items-center`}>
         <video
-          className="theme-card aspect-video w-full shrink-0 rounded-lg border border-border bg-bg-secondary @2xl:w-72"
-          src={LOOP.href}
-          poster={PICTURE.href}
+          className={`${mediaFrameClass} aspect-video w-full shrink-0 @2xl:w-72`}
+          src={loop.href}
+          poster={picture.href}
           preload="none"
           controls
           loop
@@ -32,7 +33,7 @@ export function CallBackgrounds() {
         <div className="min-w-0 space-y-4">
           <p className="text-text-secondary">{COPY.intro}</p>
           <ul className="flex flex-wrap gap-3">
-            {GREETING.backgrounds.map(({ href, label, detail }) => (
+            {[picture, loop].map(({ href, label, detail }) => (
               <li key={href}>
                 <a href={href} download className={secondaryButtonClass}>
                   {label}

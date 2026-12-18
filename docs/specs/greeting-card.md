@@ -58,11 +58,14 @@ season's greetings, then points them at the rest of the site.
    elves and the middle left clear for the caller. One glass card holds it
    all: a small preview (the loop, with the picture as its poster and
    `preload="none"`, so nothing large loads until play) beside the intro, the
-   two download buttons and the app tip; it stacks on narrow screens. `npm run greetings:backgrounds` makes both from the built
-   site: it steps the scene frame by frame (Playwright's fake clock runs the
-   timers, and every CSS animation is held and set to the same clock), so
-   the loop is smooth and the same each run, then fades its last 1.5s into
-   its first with ffmpeg.
+   two download buttons and the app tip; it stacks on narrow screens.
+   `npm run greetings:backgrounds` makes both from the built site, at the
+   hrefs in the data and with the card's `openLights` plus the aurora: it
+   steps the scene frame by frame (Playwright's fake clock runs the timers,
+   and every CSS animation is held and set to the same clock), so the loop
+   is smooth and the same each run, then fades its last 1.5s into its first
+   with ffmpeg. The file sizes in each button's `detail` are typed by hand:
+   update them when the files are made again.
 
 Unlike other pages, the card has no `PageHeader`: its h1 (the envelope's
 "A card for …", then the greeting) is set in plain bold, like a card's own
