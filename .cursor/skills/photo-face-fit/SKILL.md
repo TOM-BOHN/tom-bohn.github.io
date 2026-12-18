@@ -44,8 +44,9 @@ measure on the grid, never on the raw image.
   `FACE_ART_PLACEMENT` entry (anchored ones), or its card-space path in
   `PhotoAccessories.tsx` (`fill` ones), using landmarks from the grid: e.g.
   a mustache's top edge goes just under `noseBottom` (full beards too:
-  their mustache is the top of the drawing, so place the box's top edge
-  about half a percent below `noseBottom`, or it covers the nostrils), a
+  their puffy mustache's top should meet `noseBottom`. A percent higher
+  covers the nostrils; a few percent lower and the beard looks dropped off
+  the face, so move them in small steps and compare), a
   beard's sideburns start at `faceEdge`, a chin-strap's bottom at `chin`,
   ears (elf ears) span his real ear: the base a few percent below `ears`,
   the tip up near the brows.

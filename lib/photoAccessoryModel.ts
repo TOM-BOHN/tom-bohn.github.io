@@ -149,17 +149,17 @@ export type FacePlacement = { at: FacePoint; width: number } | { fill: true }
 const FILL = { fill: true } as const
 
 export const FACE_ART_PLACEMENT: Record<FaceArtId, FacePlacement> = {
-  'santa-beard': { at: { x: 47.7, y: 75 }, width: 60 },
+  'santa-beard': { at: { x: 47.7, y: 73.5 }, width: 60 },
   mustache: { at: { x: 47.7, y: 60.2 }, width: 44 },
-  viking: { at: { x: 47.7, y: 77.5 }, width: 60 },
+  viking: { at: { x: 47.7, y: 76 }, width: 60 },
   goatee: { at: { x: 47.7, y: 67.6 }, width: 44 },
   'mutton-chops': FILL,
   'fu-manchu': { at: { x: 47.7, y: 73.7 }, width: 30 },
   wizard: { at: { x: 47.7, y: 77 }, width: 60 },
   'chin-strap': FILL,
-  pirate: { at: { x: 47.7, y: 77.5 }, width: 60 },
-  'icicle-beard': { at: { x: 47.7, y: 75 }, width: 60 },
-  'snowy-beard': { at: { x: 47.7, y: 77.5 }, width: 60 },
+  pirate: { at: { x: 47.7, y: 76 }, width: 60 },
+  'icicle-beard': { at: { x: 47.7, y: 73.5 }, width: 60 },
+  'snowy-beard': { at: { x: 47.7, y: 76 }, width: 60 },
   glasses: { at: { x: 48, y: 41.5 }, width: 50 },
   goggles: { at: { x: 48, y: 41.5 }, width: 62 },
   monocle: { at: { x: 35.8, y: 41.6 }, width: 19 },
