@@ -2,7 +2,7 @@
  * The bio-picture dress-up (Winter Disco only): hats, eyewear, beards and shirts.
  * Quick outfits sit beside the framed photo, and a row per part (hats,
  * beards, eyewear, shirts) sits under it; or, apart (the holiday card), every
- * picker in one full-width panel under the photo and the greeting;
+ * picker in one panel under the photo and the greeting, centred on desktop;
  * the chosen hat overlays the head (may spill past the frame), a matching
  * shirt covers the real shirt, and accessories sit on the face (both clipped
  * to the frame). Spec: docs/specs/disco-seasons.md.
@@ -97,13 +97,14 @@
   margin-bottom: 0.5rem;
 }
 
-/* Apart (the holiday card): the stage holds only the photo, with room above for the tallest hats. */
+/* Apart (PhotoDressPhoto, the holiday card): the stage holds only the photo, with room above for the tallest hats. */
 .photo-dress-stage-apart {
   padding-top: var(--hat-headroom);
 }
 
-/* Every picker as one full-width panel (PhotoDressPickers): a row each, every tile showing. */
-.photo-dress-panel {
+/* Every picker in one panel across the card (PhotoDressPickers): a row each, every tile
+   showing; on desktop centred at the width of the longest row (the rule above it spans the card). */
+.photo-dress-panel-body {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -204,6 +205,18 @@
     flex-wrap: wrap;
   }
 
+  /* The panel: as wide as its longest row (the intro wraps to it), centred. */
+  .photo-dress-panel-body {
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
+  }
+
+  .photo-dress-panel-intro {
+    width: 0;
+    min-width: 100%;
+  }
+
   /* The panel: the caption beside its row; a row too long for the card wraps. */
   .photo-dress-panel .photo-picker {
     flex-direction: row;
@@ -233,14 +246,14 @@
   }
 
   .photo-picker-tiles {
-    /* Room for focus rings and the pressed glow inside the scroll box, and at the end
+    /* Room for focus rings (2px plus a 2px gap) and the pressed glow inside the scroll box, and at the end
        for the last tile to scroll clear of the fade. */
-    padding: 3px 1.75rem 3px 3px;
-    margin: -3px;
+    padding: 4px 1.75rem 4px 4px;
+    margin: -4px;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-snap-type: x proximity;
-    scroll-padding-inline: 3px;
+    scroll-padding-inline: 4px;
     scrollbar-width: thin;
     mask-image: linear-gradient(to right, #000 calc(100% - 1.75rem), transparent);
   }

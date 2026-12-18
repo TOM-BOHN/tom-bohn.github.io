@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-18T12:17:19-06:00",
+  "generatedAt": "2026-12-18T12:58:39-06:00",
   "totals": {
-    "prs": 218,
+    "prs": 220,
     "releases": 21,
     "firstMerge": "2026-01-12",
     "lastMerge": "2026-12-18"
@@ -201,7 +201,7 @@
     },
     {
       "week": "2026-12-14",
-      "prs": 14
+      "prs": 16
     }
   ],
   "eras": [
@@ -239,9 +239,9 @@
       "from": "2026-12-18",
       "to": "2026-12-18",
       "tier": "improvement",
-      "investment": 0.756,
-      "impact": 0.354,
-      "commit": "b3bb7b8e68d9cd4200a42ff28b2c3f438f68f88f",
+      "investment": 0.778,
+      "impact": 0.355,
+      "commit": "92759ada76f3186758e3fee4286ad4598cbfecfb",
       "visual": {
         "change": 0,
         "pages": [
@@ -279,7 +279,7 @@
           "kind": "mode",
           "change": 0.124,
           "before": "/images/releases/02d78eb/bio-picture-dress-up.webp",
-          "after": "/images/releases/b3bb7b8/bio-picture-dress-up.webp"
+          "after": "/images/releases/92759ad/bio-picture-dress-up.webp"
         }
       ],
       "growth": {
@@ -301,8 +301,8 @@
             "home",
             "pipeline"
           ],
-          "investment": 0.691,
-          "impact": 0.354,
+          "investment": 0.713,
+          "impact": 0.355,
           "prs": [
             {
               "number": 324,
@@ -327,6 +327,12 @@
               "title": "Dress-up tiles: arrow keys between tiles, Trapper tile fits",
               "mergedAt": "2026-12-18T12:17:19-06:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/336"
+            },
+            {
+              "number": 339,
+              "title": "Dress-up: photo and rows paired, centred rows, phone keyboard fix",
+              "mergedAt": "2026-12-18T12:58:39-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/339"
             }
           ]
         },
@@ -429,6 +435,26 @@
               "title": "Release notes refresh for deploy",
               "mergedAt": "2026-12-18T12:05:34-06:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/335"
+            }
+          ]
+        },
+        {
+          "id": "release-notes-337",
+          "title": "Dependency & security upkeep",
+          "tier": "upkeep",
+          "kind": "upkeep",
+          "areas": [
+            "design",
+            "docs"
+          ],
+          "investment": 0.193,
+          "impact": 0,
+          "prs": [
+            {
+              "number": 337,
+              "title": "Release notes refresh for deploy",
+              "mergedAt": "2026-12-18T12:20:28-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/337"
             }
           ]
         }
