@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-18T08:04:30-06:00",
+  "generatedAt": "2026-12-18T09:01:34-06:00",
   "totals": {
-    "prs": 210,
+    "prs": 212,
     "releases": 21,
     "firstMerge": "2026-01-12",
     "lastMerge": "2026-12-18"
@@ -201,7 +201,7 @@
     },
     {
       "week": "2026-12-14",
-      "prs": 6
+      "prs": 8
     }
   ],
   "eras": [
@@ -234,14 +234,14 @@
     {
       "id": "2026-12-o",
       "title": "Dress up the bio picture",
-      "summary": "In Winter Disco, the photo on the Home page becomes a dress-up: eleven hats, eleven pairs of eyewear, eleven beards and eleven shirts, all in the hand-drawn ink style and fitted to the face, plus quick outfits like Santa, Elf, Jack Frost, Pirate and Wizard that put on a whole look at once. Your look is remembered in this browser and travels with a Share link.",
+      "summary": "In Winter Disco, the photo on the Home page becomes a dress-up: eleven hats, eleven pairs of eyewear, eleven beards and eleven shirts, all in the hand-drawn ink style and fitted to the face, plus quick outfits like Santa, Elf, Jack Frost, Pirate and Wizard that put on a whole look at once. Your look is remembered in this browser and travels with a Share link. The holiday card opens in the full Santa outfit, and with the site saved to a phone's home screen, pulling down from the top of a page refreshes it.",
       "era": "content",
       "from": "2026-12-18",
       "to": "2026-12-18",
       "tier": "improvement",
-      "investment": 0.587,
-      "impact": 0.352,
-      "commit": "1d452f31a44f5d566ef35aa9dce31f4f8acf9457",
+      "investment": 0.66,
+      "impact": 0.369,
+      "commit": "d2d855995d14a1ebcdc020ba5b933bed2dddfd54",
       "visual": {
         "change": 0,
         "pages": [
@@ -279,7 +279,7 @@
           "kind": "mode",
           "change": 0.124,
           "before": "/images/releases/02d78eb/bio-picture-dress-up.webp",
-          "after": "/images/releases/1d452f3/bio-picture-dress-up.webp"
+          "after": "/images/releases/d2d8559/bio-picture-dress-up.webp"
         }
       ],
       "growth": {
@@ -308,6 +308,47 @@
               "title": "Winter Disco: bio-picture dress-up (hats, eyewear, beards, shirts, quick outfits)",
               "mergedAt": "2026-12-18T08:04:30-06:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/324"
+            }
+          ]
+        },
+        {
+          "id": "release-notes-326",
+          "title": "Dependency & security upkeep",
+          "tier": "upkeep",
+          "kind": "upkeep",
+          "areas": [
+            "design",
+            "docs"
+          ],
+          "investment": 0.321,
+          "impact": 0,
+          "prs": [
+            {
+              "number": 326,
+              "title": "Release notes refresh",
+              "mergedAt": "2026-12-18T08:15:17-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/326"
+            }
+          ]
+        },
+        {
+          "id": "determined-meitner-327",
+          "title": "Holiday card in the Santa outfit, dress-up help text, pull to refresh in the home-screen app",
+          "tier": "improvement",
+          "kind": "design",
+          "areas": [
+            "design",
+            "docs",
+            "home"
+          ],
+          "investment": 0.412,
+          "impact": 0.369,
+          "prs": [
+            {
+              "number": 327,
+              "title": "Holiday card in the Santa outfit, dress-up help text, pull to refresh in the home-screen app",
+              "mergedAt": "2026-12-18T09:01:34-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/327"
             }
           ]
         }
