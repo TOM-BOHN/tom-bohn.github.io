@@ -82,7 +82,7 @@ git add data/releases.json content/releases public/images/releases
 git commit -m "Release notes refresh for deploy"   # + the Co-Authored-By trailer
 git push -u origin HEAD
 gh pr create --base sandbox --title "Release notes refresh" --body "…"
-gh pr checks <n> --watch   # CI (build, lint, tests) and CodeQL
+npm run ci:wait -- --pr <n>   # CI (build, lint, tests) and CodeQL; exit 0 = all passed
 gh pr merge <n> --merge
 ```
 
@@ -94,8 +94,7 @@ The merge into `sandbox` triggers `.github/workflows/promote-sandbox-to-main.yml
 which builds `sandbox` and opens or updates the `sandbox → main` PR.
 
 ```bash
-gh run list --workflow promote-sandbox-to-main.yml --branch sandbox --limit 1
-gh run watch <run-id> --exit-status
+npm run ci:wait -- --workflow promote-sandbox-to-main.yml --branch sandbox --after <refresh merge time, ISO>
 gh pr list --base main --head sandbox --state open
 ```
 
@@ -115,14 +114,21 @@ gh pr merge <promotion-pr> --merge
 Merging into `main` runs `.github/workflows/deploy.yml` (GitHub Pages).
 
 ```bash
-gh run list --workflow deploy.yml --branch main --limit 1
-gh run watch <run-id> --exit-status
+npm run ci:wait -- --workflow deploy.yml --branch main --after <promotion merge time, ISO>
 ```
 
 When it succeeds, report: what shipped (PR list), the release-notes changes
 (new releases, tiers, new stub notes awaiting summaries), anything skipped,
 and the live URL (https://thomaslbohn.com/releases/). If it fails, report the
 failed step and don't retry blindly.
+
+## Waiting on CI
+
+Wait with `npm run ci:wait` (`scripts/ci/wait.js`), not a hand-written loop.
+It uses only `gh api` (REST), so it works where `gh pr checks --watch` and
+`gh run watch` don't, counts checks as done only once their set stops
+growing, and exits 0 (all passed), 1 (a failure, listed) or 2 (timed out).
+To wait on the promotion PR's checks: `npm run ci:wait -- --pr <promotion-pr>`.
 
 ## Guardrails
 
