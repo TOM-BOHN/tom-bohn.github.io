@@ -64,6 +64,9 @@ season and hat:
   season, hat, stars, party lights, track) in memory. Every hook works
   unchanged, and the visitor can still play with the lights, hat and music.
 - `THEME_INIT_SCRIPT` (`themeInitScript(PAGE_THEMES)`) paints the scene's theme before hydration.
+- A Share link's look (`?t=light` and the other Share-only keys) is ignored on a
+  scene page: `UrlStateHost` drops those keys without applying them, so a
+  card link always opens dark. `?to=` is a page key and stays.
 - **Bring the party with you** calls `keepScene()`, which saves what the scene
   shows now, the visitor's changes included.
 

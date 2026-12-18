@@ -65,6 +65,11 @@ describe('greeting wording and links', () => {
   it('keeps ?to= when Share-only keys are stripped', () => {
     assert.equal(stripShareOnlyParams('?to=Sarah&d=1&s=winter'), '?to=Sarah')
   })
+
+  it("drops a link's own theme on the card (UrlStateHost strips the look on scene pages)", () => {
+    assert.ok(pageScene(GREETING_PATH))
+    assert.equal(stripShareOnlyParams('?t=light&to=Sam'), '?to=Sam')
+  })
 })
 
 describe('page scene', () => {
