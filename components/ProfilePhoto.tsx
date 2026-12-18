@@ -41,8 +41,9 @@ export function ProfilePhoto() {
 
 /**
  * The headshot beside `children` (the holiday card's greeting), with every dress-up tile in one
- * panel across both, led by the `intro` hint, so a pick never moves the text. Phones put `children` first:
- * the DJ stand covers the lower half of the screen. Sized by its container (`@container` above it).
+ * panel across both with the `intro` hint (above the rows on desktop, after them on smaller screens,
+ * so the photo and the rows share the screen), so a pick never moves the text. Phones put `children`
+ * first, then the photo right above the rows. Sized by its container (`@container` above it).
  */
 export function ProfilePhotoBeside({ children, intro }: { children: ReactNode; intro: string }) {
   return (
@@ -55,7 +56,7 @@ export function ProfilePhotoBeside({ children, intro }: { children: ReactNode; i
         </div>
         <div className="space-y-4">{children}</div>
       </div>
-      <PhotoDressPickers className={`${dividerClass} mt-8 pt-6`} intro={intro} />
+      <PhotoDressPickers className={`${dividerClass} mt-4 pt-4 @2xl:mt-8 @2xl:pt-6`} intro={intro} />
     </>
   )
 }

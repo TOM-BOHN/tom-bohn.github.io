@@ -463,19 +463,24 @@ screen (pinned, centered) and slides away when Disco ends. It holds:
    `aria-disabled` while every slider is at max.
 6. **Party's over:** one-click reset (section 6c).
 7. **Fold:** a button beside the track picker slims the stand to one
-   bar: what's playing ("Now playing", "Paused" or "Not playing", then
-   title and artist; two lines on phones), the button (now "Unfold") and
-   Party's over, side by side on one line (centered together, with the
-   hint, when shown, on its own line below), with the season's dancers still dancing
-   on its top edge. Clicking the stand's background folds or unfolds it
-   (open: anywhere but a control, the turntables included; folded: the
-   bar or what's playing), a mouse shortcut beside the Fold / Unfold
-   button; the controls keep their own clicks, so Party's over still ends
-   the party. The player stays mounted but clipped out of sight and
-   inert, so folding never stops the music. If autoplay was blocked, the
-   hint says to unfold the stand and press play. This matters most on
-   phones: the open stand is about 430px tall at 375 × 812, and the folded
-   one is 72px. Not saved: each Disco session starts open.
+   bar of icon buttons, each 32px square with its word kept for screen
+   readers and as a tooltip: Play / Pause (only on the folded bar; it works
+   the player through the Widget API), what's playing ("Now playing",
+   "Paused" or "Not playing", then title and artist; two lines on phones),
+   Share, Unfold and Party's over, on one line, with the season's dancers
+   still dancing on its top edge. Clicking the stand's background folds or
+   unfolds it (open: anywhere but a control, the turntables included;
+   folded: the bar or what's playing), a mouse shortcut beside the Fold /
+   Unfold button; the controls keep their own clicks, so Party's over still
+   ends the party. The player stays mounted but clipped out of sight and
+   inert, so folding never stops the music. If the browser won't let the
+   bar's Play start the music (no Widget API, or nothing plays within
+   2.5s; the icon dims meanwhile, `aria-busy`), the stand unfolds so the
+   player's own play button is in reach, and focus moves from Play to Fold;
+   the "press play" hint shows only on the open stand. Phones (under 640px)
+   start folded: the open stand is about 430px tall at 375 × 812, and the
+   folded one about 64px (Winter keeps 22px under its snow lip there,
+   36px on wider screens). Wider screens start open. Not saved.
 
 #### Look and layout
 

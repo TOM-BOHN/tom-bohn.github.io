@@ -1,9 +1,10 @@
 'use client'
 
 import { PowerIcon } from '@/components/ui/icons'
-import { focusRingClass, headerIconButtonClass, secondaryButtonClass } from '@/components/ui/buttonStyles'
+import { headerIconButtonClass, secondaryButtonClass } from '@/components/ui/buttonStyles'
 import { FEATURES } from '@/lib/features'
 import { STAR_MESSAGES, announce } from './announcement'
+import { STAND_BUTTON_CLASS } from './standStyles'
 import { STAR_TRIGGER_ID } from './ids'
 import { useStarControls } from './useStarControls'
 
@@ -18,11 +19,20 @@ const VARIANTS = {
     className: `${headerIconButtonClass} text-accent-orange ${FEATURES.djStand ? 'max-sm:hidden' : ''}`,
     iconOnly: true,
     iconClassName: undefined,
+    labelClassName: undefined,
+    tooltip: true,
   },
-  /** On the DJ stand's mixer. */
-  stand: { label: 'Party’s over', className: `dj-control inline-flex h-8 items-center gap-1.5 px-3 text-xs font-semibold ${focusRingClass}`, iconOnly: false, iconClassName: 'block h-3.5 w-3.5' },
+  /** On the DJ stand; folded to its icon on the folded stand (.dj-icon-button, .dj-label). */
+  stand: {
+    label: 'Party’s over',
+    className: `${STAND_BUTTON_CLASS} inline-flex items-center gap-1.5 font-semibold`,
+    iconOnly: false,
+    iconClassName: 'block h-3.5 w-3.5',
+    labelClassName: 'dj-label',
+    tooltip: true,
+  },
   /** On the home page's Disco mode card, in place of "Start the party". */
-  card: { label: 'Party’s over', className: secondaryButtonClass, iconOnly: false, iconClassName: 'block h-3.5 w-3.5' },
+  card: { label: 'Party’s over', className: secondaryButtonClass, iconOnly: false, iconClassName: 'block h-3.5 w-3.5', labelClassName: undefined, tooltip: false },
 } as const
 
 /**
@@ -34,7 +44,7 @@ const VARIANTS = {
  */
 export function ResetStarsButton({ variant }: { variant: keyof typeof VARIANTS }) {
   const { reset } = useStarControls()
-  const { label, className, iconOnly, iconClassName } = VARIANTS[variant]
+  const { label, className, iconOnly, iconClassName, labelClassName, tooltip } = VARIANTS[variant]
 
   return (
     <button
@@ -45,11 +55,11 @@ export function ResetStarsButton({ variant }: { variant: keyof typeof VARIANTS }
         document.getElementById(STAR_TRIGGER_ID)?.focus()
       }}
       aria-label={iconOnly ? label : undefined}
-      title={iconOnly ? label : undefined}
+      title={tooltip ? label : undefined}
       className={className}
     >
       <PowerIcon className={iconClassName} />
-      {!iconOnly && label}
+      {!iconOnly && <span className={labelClassName}>{label}</span>}
     </button>
   )
 }
