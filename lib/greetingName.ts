@@ -1,5 +1,6 @@
 import { DataSet, RegExpMatcher, englishDataset, englishRecommendedTransformers, parseRawPattern } from 'obscenity'
 import greetings from '@/data/greetings.json'
+import { fillCopy } from '@/lib/greetingModel'
 import { GREETING_PATH } from '@/lib/nav'
 import { URL_STATE_KEYS } from '@/lib/urlState'
 
@@ -20,7 +21,7 @@ export const RECIPIENT_MAX_LENGTH = NAMES.maxLength
 export const RECIPIENT_MAX_WORDS = NAMES.maxWords
 
 /** What the name field says when a name doesn't pass, built from the same rules. */
-export const RECIPIENT_RULES = `Use just a name, up to ${NAMES.maxWords} words: letters, with ’ - . inside a word, or & between two names.`
+export const RECIPIENT_RULES = fillCopy(greetings.copy.send.rules, { maxWords: NAMES.maxWords })
 
 /** One word of a name: a letter, then letters and the marks names use inside a word (O’Brien, Anne-Marie, Dr.). */
 const WORD = /^\p{L}[\p{L}\p{M}'’.\-]*$/u

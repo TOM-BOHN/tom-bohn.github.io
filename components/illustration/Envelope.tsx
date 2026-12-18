@@ -3,8 +3,9 @@ import { INK, INK_STICKER, InkFlat, InkLine, InkShape, PALETTE, ellipsePath } fr
 /*
  * The holiday card's sealed envelope, in the ink style
  * (components/illustration/ink.tsx): a cream envelope, its flap closed with
- * a red wax seal and a sprig of holly. viewBox 240 × 160. INK_STICKER: it
- * sits on the dark sky. The flap is its own group (`.envelope-flap`) so
+ * a red wax seal and a sprig of holly. viewBox 240 × 160. INK_STICKER's
+ * pale edge lifts it off the dark sky; on Light and Xanga the ink outline
+ * carries it. The flap is its own group (`.envelope-flap`) so
  * app/greetings.css can lift it on hover.
  */
 

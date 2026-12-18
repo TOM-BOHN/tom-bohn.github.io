@@ -69,10 +69,19 @@ season and hat:
 
 A new scene page is a row in `PAGE_SCENES`. No component checks the path.
 
+**Other themes.** A visitor can still switch to Light or Xanga on the card
+(in memory, like the rest of the scene). The party needs the dark theme's
+stars, so then the envelope drops its sound line, the stand and lights are
+gone, and the "Like the party?" card says the party plays in the dark theme
+instead of offering to keep it. The card sizes itself by its own width
+(container queries), because Xanga puts the page in a narrow column.
+
 ## 4. Each year
 
-1. Edit `data/greetings.json`: `year`, `message`, and maybe `openLights` and `explore` (the
-   hat is the scene's, in `lib/sceneModel.ts`).
+1. Edit `data/greetings.json`: `year`, `message`, and maybe `openLights`,
+   `explore` and `copy` (every other word on the card: buttons, headings,
+   hints; `{name}` and `{maxWords}` are filled in). The hat is the scene's,
+   in `lib/sceneModel.ts`.
 2. `npm run build`, then `npm run greetings:og` to redo the link preview
    (`public/images/greetings/og.png`).
 3. Turn `FEATURES.greetingsCard` on for the season, and off after.

@@ -7,10 +7,9 @@ import { pageMetadata } from '@/lib/site'
 /** Link-only: sent to people, listed in the footer, kept out of search results. */
 export const metadata: Metadata = {
   ...pageMetadata({
-    title: `Season’s greetings ${GREETING.year}`,
+    title: `${GREETING.eyebrow} ${GREETING.year}`,
     path: GREETING_PATH,
-    description:
-      'A holiday card from Tom Bohn: open it to a winter party on his site, with snow, Santa’s sleigh and holiday music.',
+    description: GREETING.pageDescription,
     image: GREETING.ogImage,
   }),
   robots: { index: false },

@@ -7,6 +7,38 @@
     "I hope the season brings you rest, good food and time with the people you love. Here’s to a bright new year."
   ],
   "signoff": "Tom",
+  "pageDescription": "A holiday card from Tom Bohn: open it to a winter party on his site, with snow, Santa’s sleigh and holiday music.",
+  "copy": {
+    "_note": "Every other word on the card. {name} is the screened ?to= name; {maxWords} comes from names.maxWords.",
+    "envelope": {
+      "titleFor": "A card for {name}",
+      "titleForAnyone": "A card for you",
+      "open": "Open the card",
+      "sound": "Turn your sound on: the card plays holiday music."
+    },
+    "card": {
+      "toysHint": "Pick me a different hat, or turn on more party lights from the DJ stand at the bottom of the screen."
+    },
+    "explore": {
+      "heading": "WHILE YOU’RE HERE",
+      "keepTitle": "Like the party?",
+      "keepText": "Keep the dark theme and the winter lights on as you look around.",
+      "darkOnlyTitle": "The party plays in the dark theme.",
+      "darkOnlyText": "Switch to Dark from the theme menu to see the snow and Santa, and to hear the music.",
+      "keep": "Bring the party with you",
+      "kept": "The party’s coming with you",
+      "keptStatus": "Saved in this browser. End it any time with Party’s over on the DJ stand.",
+      "home": "Explore the site"
+    },
+    "send": {
+      "heading": "SEND THIS CARD",
+      "intro": "Know someone who’d like it? Add their name and the card opens with it.",
+      "label": "Who’s it for? (optional)",
+      "rules": "Use just a name, up to {maxWords} words: letters, with ’ - . inside a word, or & between two names.",
+      "copiedWithoutName": "Link copied, without a name.",
+      "howToCopy": "Select the link above to copy it."
+    }
+  },
   "openLights": [
     "snow",
     "santa",

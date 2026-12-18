@@ -4,10 +4,13 @@ import { useId, useState } from 'react'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { CopyButton, CopyStatus } from '@/components/ui/CopyButton'
 import { textFieldClass } from '@/components/ui/buttonStyles'
+import { GREETING } from '@/lib/greetingModel'
 import { RECIPIENT_MAX_LENGTH, RECIPIENT_RULES, greetingUrl, readRecipient } from '@/lib/greetingName'
 import { copyFailedMessage, shareMessages } from '@/lib/shareMessages'
 import { SITE } from '@/lib/site'
 import { useCopyToClipboard } from '@/lib/useCopyToClipboard'
+
+const COPY = GREETING.copy.send
 
 /** Pass it on: a link to this card, made out to someone if you like. */
 export function SendCard() {
@@ -21,12 +24,12 @@ export function SendCard() {
   return (
     <section aria-labelledby="greeting-send" data-og-hide>
       <SectionHeading id="greeting-send" className="mb-4">
-        SEND THIS CARD
+        {COPY.heading}
       </SectionHeading>
-      <p className="mb-4 text-text-secondary">Know someone who’d like it? Add their name and the card opens with it.</p>
+      <p className="mb-4 text-text-secondary">{COPY.intro}</p>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
         <label htmlFor={fieldId} className="flex flex-col gap-1 text-sm font-semibold text-text-primary sm:w-72">
-          Who’s it for? (optional)
+          {COPY.label}
           <input
             id={fieldId}
             type="text"
@@ -56,8 +59,8 @@ export function SendCard() {
       </p>
       <CopyStatus
         status={status}
-        copied={invalid ? 'Link copied, without a name.' : shareMessages.copiedLabel}
-        failed={copyFailedMessage('Select the link above to copy it.')}
+        copied={invalid ? COPY.copiedWithoutName : shareMessages.copiedLabel}
+        failed={copyFailedMessage(COPY.howToCopy)}
         className="mt-2 block text-sm text-text-secondary"
       />
     </section>

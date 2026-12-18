@@ -61,12 +61,13 @@ export function GreetingCard() {
   if (!hydrated) return <div className="min-h-[70vh]" aria-busy="true" />
   if (!opened) return <SealedEnvelope name={name} onOpen={open} />
 
+  // Sized by its own width, not the window: Xanga puts the page in a narrow column.
   return (
-    <div className="fade-in-up space-y-12">
+    <div className="fade-in-up space-y-12 @container">
       <article aria-labelledby="greeting-heading" className={glassPanelClass}>
-        <div className="grid items-center gap-8 md:grid-cols-[auto_minmax(0,1fr)] md:gap-12">
+        <div className="grid items-center gap-8 @2xl:grid-cols-[auto_minmax(0,1fr)] @2xl:gap-12">
           {/* On phones the greeting comes first: the DJ stand covers the lower half of the screen. */}
-          <div className="order-last flex justify-center md:order-first">
+          <div className="order-last flex justify-center @2xl:order-first">
             <ProfilePhoto />
           </div>
           <div className="space-y-4">
@@ -75,7 +76,7 @@ export function GreetingCard() {
               id="greeting-heading"
               ref={headingRef}
               tabIndex={-1}
-              className="text-4xl font-bold break-words text-text-primary focus:outline-hidden md:text-5xl"
+              className="text-4xl font-bold break-words text-text-primary focus:outline-hidden @2xl:text-5xl"
             >
               {greetingHeadline(name)}
             </h1>
@@ -88,7 +89,7 @@ export function GreetingCard() {
             {/* Only while the hat picker and the stand are there to point at (Disco, in a season with hats). */}
             {disco && season.hats && (
               <p className={`${dividerClass} pt-4 text-sm text-text-secondary`}>
-                Pick me a different hat, or turn on more party lights from the DJ stand at the bottom of the screen.
+                {GREETING.copy.card.toysHint}
               </p>
             )}
           </div>

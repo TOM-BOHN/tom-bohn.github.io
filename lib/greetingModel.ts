@@ -19,6 +19,9 @@ export const GREETING = {
   headline: greetings.headline,
   message: greetings.message,
   signoff: greetings.signoff,
+  pageDescription: greetings.pageDescription,
+  /** Every other word on the card: buttons, headings, hints. */
+  copy: greetings.copy,
   /** Party lights that come on when the card opens (Winter's ids). */
   openLights: greetings.openLights.filter(isPartyLightId),
   /** Pages the card suggests next: the nav's label (lib/nav.ts) and a hint written for the card, about the same length each. */
@@ -31,6 +34,14 @@ export const GREETING = {
     alt: `A holiday card from Tom Bohn, ${greetings.year}`,
   },
 }
+
+/** A copy template with its `{placeholders}` filled in. */
+export const fillCopy = (template: string, values: Readonly<Record<string, string | number>>) =>
+  template.replace(/\{(\w+)\}/g, (match, key: string) => (key in values ? String(values[key]) : match))
+
+/** "A card for Sarah" or "A card for you" */
+export const envelopeTitle = (name: string | null) =>
+  name ? fillCopy(GREETING.copy.envelope.titleFor, { name }) : GREETING.copy.envelope.titleForAnyone
 
 /** "Happy holidays, Sarah!" or "Happy holidays!" */
 export const greetingHeadline = (name: string | null) => `${GREETING.headline}${name ? `, ${name}` : ''}!`
