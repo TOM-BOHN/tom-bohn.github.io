@@ -10,6 +10,7 @@ import { SITE } from '@/lib/site'
 function PhotoFrame() {
   const { hatOverlay, cardOverlay } = usePhotoDressSlot()
   return (
+    // photo-frame / photo-frame-box: hooks for the holiday card's phone sizing (app/winter-hat.css).
     <div className="photo-frame w-64 md:w-80 float-animation">
       {/*
         Glow lives on the image card only. A filter on this relative wrapper

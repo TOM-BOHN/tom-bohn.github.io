@@ -150,7 +150,7 @@ Front to back. Set a new layer's place here first.
 | 55 | Pull-to-refresh badge (home-screen app only) | `PullToRefresh.tsx` |
 | 50 | Header; star-crash notice | `Header.tsx`, `StarfieldErrorBoundary.tsx` |
 | 45 | DJ stand | `app/dj-stand.css` |
-| 40 | Back to top; Share banner | `BackToTop.tsx`, `UrlStateBanner.tsx` |
+| 40 | Back to top (steps aside from anything marked `data-keep-clear`, e.g. the dress-up tiles); Share banner | `BackToTop.tsx`, `UrlStateBanner.tsx` |
 | 39 | Holiday lights | `--header-decor-z`, `app/party-lights.css` |
 | 38 | Frost between the header and a stuck "On this page" bar | `app/winter.css` |
 | 10 | Page content | `PageShell.tsx` |

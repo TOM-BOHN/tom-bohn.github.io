@@ -246,16 +246,27 @@
   }
 
   .photo-picker-tiles {
-    /* Room for focus rings (2px plus a 2px gap) and the pressed glow inside the scroll box, and at the end
-       for the last tile to scroll clear of the fade. */
-    padding: 4px 1.75rem 4px 4px;
+    /* The fades at either end (none at the start unless a layout sets one), and how far the strip
+       reaches back before its first tile (room for the focus ring, 2px plus a 2px gap, and the
+       start fade). The end padding lets the last tile scroll clear of the end fade. */
+    --tiles-fade-start: 0px;
+    --tiles-fade-end: 1.75rem;
+    --tiles-bleed: 4px;
+    padding: 4px var(--tiles-fade-end) 4px var(--tiles-bleed);
     margin: -4px;
+    margin-left: calc(-1 * var(--tiles-bleed));
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-snap-type: x proximity;
-    scroll-padding-inline: 4px;
+    scroll-padding-inline: var(--tiles-bleed) 4px;
     scrollbar-width: thin;
-    mask-image: linear-gradient(to right, #000 calc(100% - 1.75rem), transparent);
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 var(--tiles-fade-start),
+      #000 calc(100% - var(--tiles-fade-end)),
+      transparent
+    );
   }
 
   
@@ -279,19 +290,44 @@
   }
 }
 
-/* Phones, the holiday card: the photo shrinks on short screens (keeping its 4:5 frame, and
+/* Phones, the holiday card: the photo shrinks on short screens (keeping its frame's 4:5, and
    the hats and overlays with it, which are placed in percentages) so it and all five rows fit
-   between the header and the folded DJ stand's snowy edge. 19.5rem is the rest of that span
-   (the frame's bottom bar, the rule, the five rows and the snow lip); the hat headroom shrinks
-   with the photo (3.5rem over a 20rem photo), hence the divide by 1.175. */
+   between the header and the folded DJ stand's snowy edge. The rows' tile size and gap are
+   shared with the panel below, so the fit follows them. */
 @media (max-width: 639px) {
-  .photo-dress-stage-apart {
-    --photo-h: clamp(11rem, calc((100svh - var(--site-header-h, 69px) - var(--dj-stand-h, 0px) - 19.5rem) / 1.175), 20rem);
-    --hat-headroom: calc(var(--photo-h) * 0.175);
+  .photo-dress-stage-apart,
+  .photo-dress-panel {
+    --card-tile-size: 3rem;
+    --card-row-gap: 0.125rem;
   }
 
+  .photo-dress-stage-apart {
+    /* Everything from the photo's bottom to the stand: the frame's bar (h-1.5), the rule
+       (mt-4, 1px, pt-4), the five rows, and the stand's snow lip, which hangs above it. */
+    --photo-below: calc(
+      0.375rem + 2rem + 1px + 5 * var(--card-tile-size) + 4 * var(--card-row-gap) + var(--stand-snow-lip, 1.5rem)
+    );
+    /* The hat headroom mostly shrinks with the photo (3.5rem over a full 20rem photo), plus a
+       fixed part: the hats' placements have fixed px terms, so tall ones (Wizard, Tree) don't
+       shrink quite as much as the photo. */
+    --hat-headroom-ratio: 0.175;
+    --hat-headroom-fixed: 1rem;
+    /* Sized for the folded stand (the phone default; opened, the stand covers the page anyway),
+       so opening it never shrinks the photo. */
+    --photo-h: clamp(
+      10rem,
+      calc(
+        (100svh - var(--site-header-h, 69px) - var(--dj-stand-folded-h) - var(--hat-headroom-fixed) - var(--photo-below)) /
+          (1 + var(--hat-headroom-ratio))
+      ),
+      20rem
+    );
+    --hat-headroom: calc(var(--photo-h) * var(--hat-headroom-ratio) + var(--hat-headroom-fixed));
+  }
+
+  /* The frame keeps ProfilePhoto's 4:5 (w-64 × h-80). */
   .photo-dress-stage-apart .photo-frame {
-    width: calc(var(--photo-h) * 0.8);
+    width: calc(var(--photo-h) * 4 / 5);
   }
 
   .photo-dress-stage-apart .photo-frame-box {
@@ -303,11 +339,11 @@
    smaller (still a 48px target), to fit the photo and all five rows on screen. */
 @media (max-width: 639px) {
   .photo-dress-panel-body {
-    gap: 0.125rem;
+    gap: var(--card-row-gap);
   }
 
   .photo-dress-panel .photo-picker {
-    --photo-tile-size: 3rem;
+    --photo-tile-size: var(--card-tile-size);
     flex-direction: row;
     align-items: center;
     gap: 0.5rem;
@@ -325,10 +361,8 @@
      the first tile and its focus ring sit past the fade, fully shown. */
   .photo-dress-panel .photo-picker-tiles {
     flex: 1;
-    padding-left: 1rem;
-    margin-left: -1rem;
-    scroll-padding-left: 1rem;
-    mask-image: linear-gradient(to right, transparent, #000 0.75rem, #000 calc(100% - 1.75rem), transparent);
+    --tiles-bleed: 1.25rem;
+    --tiles-fade-start: 1rem;
   }
 
   .photo-dress-panel .photo-tile-icon {

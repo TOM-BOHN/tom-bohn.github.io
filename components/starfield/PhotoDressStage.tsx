@@ -215,7 +215,6 @@ export function PhotoDressPickers({ intro, className = '' }: { intro?: string; c
       aria-describedby={intro ? introId : undefined}
       className={`photo-dress-panel ${className}`}
       data-folds-dj-stand
-      data-keep-clear
     >
       <div className="photo-dress-panel-body">
         {intro && (
@@ -270,7 +269,7 @@ export function PhotoDressStage({ children }: { children: ReactNode }) {
   return (
     <PhotoDressProvider>
       {/* Only the photo floats (PhotoFrame); the tiles stay still under the pointer. */}
-      <div className="photo-dress-stage" data-folds-dj-stand data-keep-clear>
+      <div className="photo-dress-stage" data-folds-dj-stand>
         <QuickOutfitPicker foldAt={OUTFIT_TILES} />
         <div className="photo-dress-column">
           {children}

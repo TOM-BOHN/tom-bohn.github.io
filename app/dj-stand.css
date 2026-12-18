@@ -285,12 +285,15 @@ html[data-text-hidden] [data-back-to-top] {
   pointer-events: none;
 }
 
-/* Phones: no turntables, just a bar with the player and controls. */
+/* Phones: no turntables, just a bar with the player and controls. Its buttons stay clear of
+   the screen's rounded bottom corners (here and folded, below): with Safari's toolbar collapsed
+   or saved to the home screen the stand reaches the bottom edge, and the safe-area inset reads 0
+   there (the site doesn't opt into viewport-fit=cover), so the padding has a floor. */
 @media (max-width: 639px) {
   .dj-stand {
     grid-template-columns: minmax(0, 1fr);
     width: 100vw;
-    padding: 12px 12px calc(10px + env(safe-area-inset-bottom));
+    padding: 12px 18px max(18px, calc(10px + env(safe-area-inset-bottom)));
     border-radius: 12px 12px 0 0;
   }
 
@@ -422,24 +425,18 @@ html[data-text-hidden] [data-back-to-top] {
   opacity: 0.45;
 }
 
-/* Phones: buttons clear of the screen's rounded bottom corners. With Safari's toolbar
-   collapsed (or saved to the home screen) the stand reaches the bottom edge, and the site
-   doesn't opt into viewport-fit=cover, so env(safe-area-inset-bottom) is 0 there: a floor
-   keeps the corner buttons (Play, Party's over) above the curve. */
+/* Phones: the title gets two lines, beside the buttons; the bar keeps clear of the corners. */
 @media (max-width: 639px) {
-  .dj-stand,
   .dj-stand[data-slim] {
-    padding-inline: 18px;
-    padding-bottom: max(18px, calc(10px + env(safe-area-inset-bottom)));
+    padding: 8px 18px max(16px, calc(8px + env(safe-area-inset-bottom)));
   }
 
-  .dj-stand[data-slim] {
-    padding-bottom: max(16px, calc(8px + env(safe-area-inset-bottom)));
+  /* The folded bar's height on phones (Winter's, the tallest: 22px under its snow lip, a 32px
+     row, 18px below), for layouts that fit above it (the holiday card's photo, app/winter-hat.css). */
+  :root {
+    --dj-stand-folded-h: 72px;
   }
-}
 
-/* Phones: the title gets two lines, beside the buttons. */
-@media (max-width: 639px) {
   .dj-stand[data-slim] .dj-now {
     display: -webkit-box;
     -webkit-box-orient: vertical;
