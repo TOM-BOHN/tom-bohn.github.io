@@ -1,8 +1,14 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useImperativeHandle, useRef, type Ref } from 'react'
 import { soundCloudEmbedSrc, type MusicTrack } from '@/lib/playlists'
 import { loadSoundCloudApi } from '@/lib/soundCloudWidget'
+
+/** Play / pause from outside the player (the folded DJ stand's play button). */
+export interface SoundCloudControls {
+  /** Plays or pauses; false when the Widget API isn't there to do it (blocked or still loading). */
+  toggle: () => boolean
+}
 
 /** The compact (non-visual) player's height in px: the default, and what callers reserve space for. */
 export const SOUNDCLOUD_PLAYER_HEIGHT = 120
@@ -16,14 +22,24 @@ interface SoundCloudPlayerProps {
   onPlayingChange?: (playing: boolean) => void
   /** The track played to the end. */
   onFinish?: () => void
+  /** Play / pause from outside; needs the API, so pass onPlayingChange too. */
+  ref?: Ref<SoundCloudControls>
 }
 
 /**
  * SoundCloud's embedded player for one track. Remounts per track so the
  * widget loads the new URL cleanly. Unmounting it stops the audio.
  */
-export function SoundCloudPlayer({ track, height = SOUNDCLOUD_PLAYER_HEIGHT, autoPlay = false, onPlayingChange, onFinish }: SoundCloudPlayerProps) {
+export function SoundCloudPlayer({ track, height = SOUNDCLOUD_PLAYER_HEIGHT, autoPlay = false, onPlayingChange, onFinish, ref }: SoundCloudPlayerProps) {
   const iframeRef = useRef<HTMLIFrameElement>(null)
+  // The widget once the API has bound it, for toggle().
+  const widgetRef = useRef<{ toggle(): void } | null>(null)
+  useImperativeHandle(ref, () => ({
+    toggle: () => {
+      widgetRef.current?.toggle()
+      return Boolean(widgetRef.current)
+    },
+  }))
   const listen = Boolean(onPlayingChange || onFinish)
   // Latest callbacks, so the widget binding (made once per track) never calls stale ones.
   const callbacks = useRef({ onPlayingChange, onFinish })
@@ -44,6 +60,7 @@ export function SoundCloudPlayer({ track, height = SOUNDCLOUD_PLAYER_HEIGHT, aut
       .then((SC) => {
         if (!active) return
         const widget = SC.Widget(iframe)
+        widgetRef.current = widget
         const { READY, PLAY, PAUSE, FINISH } = SC.Widget.Events
         widget.bind(READY, on(() => autoPlay && widget.play()))
         widget.bind(PLAY, on(() => callbacks.current.onPlayingChange?.(true)))
@@ -61,6 +78,7 @@ export function SoundCloudPlayer({ track, height = SOUNDCLOUD_PLAYER_HEIGHT, aut
       })
     return () => {
       active = false
+      widgetRef.current = null
       callbacks.current.onPlayingChange?.(false)
     }
   }, [listen, autoPlay, track.id])

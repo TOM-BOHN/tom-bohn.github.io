@@ -13,6 +13,7 @@ const API_SRC = 'https://w.soundcloud.com/player/api.js'
 interface SoundCloudWidget {
   bind(event: string, listener: () => void): void
   play(): void
+  toggle(): void
 }
 
 interface SoundCloudApi {

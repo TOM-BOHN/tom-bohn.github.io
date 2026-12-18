@@ -1,9 +1,12 @@
 'use client'
 
 import { useEffect, useRef, useState, type AnimationEventHandler, type MouseEvent, type Dispatch, type SetStateAction } from 'react'
-import { SoundCloudPlayer } from '@/components/music/SoundCloudPlayer'
+import { FaCheck, FaPause, FaPlay, FaShareAlt } from 'react-icons/fa'
+import { SoundCloudPlayer, type SoundCloudControls } from '@/components/music/SoundCloudPlayer'
 import { TrackPicker } from '@/components/music/TrackPicker'
 import { focusRingClass } from '@/components/ui/buttonStyles'
+import { ChevronUpIcon } from '@/components/ui/icons'
+import { matchesMedia } from '@/lib/useMediaQuery'
 import { seasonLights, type PartyLightId } from '@/lib/discoSeasonModel'
 import { MAX_STARS, isMaxStars } from '@/lib/starfieldModel'
 import { usePlaylist } from '@/lib/usePlaylist'
@@ -23,11 +26,11 @@ import { useStarControls } from './useStarControls'
 
 /** How long to wait for the music to start before suggesting the player's own play button. */
 const AUTOPLAY_GRACE_MS = 2500
-/** The hint when autoplay was blocked: where the play button is, open or folded. */
-const PLAY_HINT = {
-  open: '▶ Drop the beat: press play on the player',
-  slim: '▶ Unfold the stand and press play',
-} as const
+/** The hint when autoplay was blocked, on the open stand (folded, the bar's own play button and "Not playing" say it). */
+const PLAY_HINT = '▶ Drop the beat: press play on the player'
+
+/** Phones (app/dj-stand.css): the stand starts folded, so it covers one bar of the page, not half. */
+const PHONE_QUERY = '(max-width: 639px)'
 
 /** The Share button's text, and what screen readers hear once the link is copied (or isn't). */
 const SHARE_LABEL = {
@@ -48,6 +51,8 @@ const CREW_SINK = 'crew-sink'
 
 /** Every control on the stand shares one ink-style look (.dj-control, app/dj-stand.css). */
 const CONTROL_CLASS = 'dj-control text-xs'
+/** A labelled button that folds to its icon alone, one square size, on the folded stand (.dj-icon-button). */
+const ICON_BUTTON_CLASS = `${CONTROL_CLASS} dj-icon-button h-8 shrink-0 px-3 ${focusRingClass}`
 
 /**
  * The stand's hand-drawn edge: an ink outline on a paper-white rim, wobbled
@@ -119,8 +124,8 @@ interface DjStandProps {
  * browser blocks that, a hint points at the player's play button), the
  * Lights tray (party lights, Max stars, and Hide text, which leaves only the
  * sky) and "Party's over" in the bottom-right corner. "Fold" slims it
- * to one bar (what's playing, the season's dancers if on, Party's over), mostly
- * for phones. Leaving Disco unmounts the deck, which stops the music.
+ * to one bar of icon buttons (play, what's playing, Share, Unfold, Party's over;
+ * the season's dancers if on); phones start folded. Leaving Disco unmounts the deck, which stops the music.
  * Look: app/dj-stand.css.
  */
 export function DjStand({ show, ...deck }: DjStandProps) {
@@ -146,13 +151,22 @@ function Deck({
   const { StandDecor } = SEASON_ART[season.id]
   const [playing, setPlaying] = useState(false)
   const [stalled, setStalled] = useState(false)
-  // Folded to one bar (app/dj-stand.css, [data-slim]).
-  const [slim, setSlim] = useState(false)
+  // Folded to one bar (app/dj-stand.css, [data-slim]); phones start folded.
+  const [slim, setSlim] = useState(() => matchesMedia(PHONE_QUERY))
   // Unfolded by hand: the visitor wants the stand open, so picks no longer fold it.
   const openedByHand = useRef(false)
-  const toggleSlim = () => {
-    if (slim) openedByHand.current = true
-    setSlim(!slim)
+  const unfold = () => {
+    openedByHand.current = true
+    setSlim(false)
+  }
+  const toggleSlim = () => (slim ? unfold() : setSlim(true))
+  // The folded bar's play button works the player through the Widget API.
+  const playerRef = useRef<SoundCloudControls>(null)
+  // Play was pressed on the folded bar and the music hasn't started yet.
+  const [awaitingPlay, setAwaitingPlay] = useState(false)
+  const playOrPause = () => {
+    if (!playerRef.current?.toggle()) return unfold()
+    if (!playing) setAwaitingPlay(true)
   }
   // A pick (an aria-pressed tile) inside [data-folds-dj-stand] (the bio-picture dress-up) folds
   // the stand, so the fixed stand stops covering what the picks change; once only, until the
@@ -180,6 +194,16 @@ function Deck({
       setStalled(false)
     }
   }, [playing, track, round])
+
+  // The browser wouldn't let the folded bar start the music: unfold, so the player's own play button is in reach.
+  useEffect(() => {
+    if (!awaitingPlay || playing) return
+    const timer = setTimeout(() => {
+      setAwaitingPlay(false)
+      unfold()
+    }, AUTOPLAY_GRACE_MS)
+    return () => clearTimeout(timer)
+  }, [awaitingPlay, playing])
 
   const next = () => (tracks.length > 1 ? shuffle() : setRound((r) => r + 1))
 
@@ -228,6 +252,15 @@ function Deck({
                   buttonClassName={CONTROL_CLASS}
                 />
               </div>
+              <button
+                type="button"
+                onClick={playOrPause}
+                className={`${ICON_BUTTON_CLASS} dj-play`}
+                aria-label={playing ? 'Pause' : 'Play'}
+                title={playing ? 'Pause' : 'Play'}
+              >
+                {playing ? <FaPause aria-hidden="true" /> : <FaPlay aria-hidden="true" />}
+              </button>
               <p className="dj-now" title={`${track.title} · ${track.artist}`}>
                 <span className="dj-now-label">{playing ? 'Now playing' : started ? 'Paused' : 'Not playing'}</span>{' '}
                 {track.title} · {track.artist}
@@ -238,17 +271,19 @@ function Deck({
           <button
             type="button"
             onClick={shareOrCopy}
-            className={`${CONTROL_CLASS} h-8 shrink-0 px-3 ${focusRingClass}`}
+            className={ICON_BUTTON_CLASS}
             title={shareMessages.standTooltip}
             aria-label={shareMessages.standAriaLabel}
           >
-            {SHARE_LABEL[shareStatus]}
+            {shareStatus === 'copied' ? <FaCheck className="dj-icon" aria-hidden="true" /> : <FaShareAlt className="dj-icon" aria-hidden="true" />}
+            <span className="dj-label">{SHARE_LABEL[shareStatus]}</span>
           </button>
           <span role="status" className="sr-only">
             {SHARE_STATUS[shareStatus]}
           </span>
-          <button type="button" onClick={toggleSlim} className={`${CONTROL_CLASS} h-8 shrink-0 px-3 ${focusRingClass}`}>
-            {slim ? 'Unfold' : 'Fold'}
+          <button type="button" onClick={toggleSlim} className={ICON_BUTTON_CLASS} title={slim ? 'Unfold the stand' : undefined}>
+            <ChevronUpIcon className="dj-icon h-4 w-4" />
+            <span className="dj-label">{slim ? 'Unfold' : 'Fold'}</span>
             <span className="sr-only"> the stand</span>
           </button>
         </div>
@@ -259,16 +294,20 @@ function Deck({
                 key={`${track.id}-${round}`}
                 track={track}
                 autoPlay
+                ref={playerRef}
                 onPlayingChange={(now) => {
                   setPlaying(now)
-                  if (now) setStarted(true)
+                  if (now) {
+                    setStarted(true)
+                    setAwaitingPlay(false)
+                  }
                 }}
                 onFinish={next}
               />
               <VuMeter />
             </div>
             <p className="dj-hint" data-show={showHint || undefined} aria-live="polite">
-              {showHint ? PLAY_HINT[slim ? 'slim' : 'open'] : ''}
+              {showHint && !slim ? PLAY_HINT : ''}
             </p>
           </>
         )}
