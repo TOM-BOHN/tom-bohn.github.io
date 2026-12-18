@@ -40,7 +40,7 @@
     },
     "backgrounds": {
       "heading": "TAKE THE SKY TO YOUR NEXT CALL",
-      "intro": "This winter sky makes a festive video-call background: the string lights, Santa’s sleigh, parachuting elves and a tree on each side, with the middle left clear for you.",
+      "intro": "This winter sky makes a festive video-call background, 1920 × 1080: the string lights, Santa’s sleigh, parachuting elves and a tree on each side, with the middle left clear for you.",
       "preview": "A 20-second loop of the winter sky: snow falling, string lights twinkling, Santa’s sleigh crossing the top and elves parachuting in beside two Christmas trees.",
       "tip": "Most apps take a picture as a custom background, including Google Meet, Microsoft Teams and Zoom. The looping video works where a moving background is allowed, like Zoom."
     }
@@ -114,13 +114,13 @@
   "backgrounds": [
     {
       "href": "/backgrounds/winter-disco.jpg",
-      "label": "Download the picture",
-      "detail": "JPEG, 1920 × 1080"
+      "label": "Download picture",
+      "detail": "JPEG · 0.3 MB"
     },
     {
       "href": "/backgrounds/winter-disco.mp4",
-      "label": "Download the video loop",
-      "detail": "MP4, 20 seconds, 1920 × 1080, 7 MB"
+      "label": "Download video loop",
+      "detail": "MP4 · 20 s · 7 MB"
     }
   ]
 }
