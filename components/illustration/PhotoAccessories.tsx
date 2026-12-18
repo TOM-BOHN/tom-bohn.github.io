@@ -3,9 +3,10 @@ import { INK, INK_WOBBLE, InkFlat, InkLine, InkShape, InkStroke, PALETTE, ellips
 import type { AccessoryId } from '@/lib/photoAccessoryModel'
 
 /*
- * Bio-picture accessories (Winter Disco): four beards (Santa, handlebar
- * mustache, Viking, goatee) and four eyewear (glasses, ski goggles, monocle,
- * star sunglasses), drawn in the site's ink style
+ * Bio-picture accessories (Winter Disco): a row of beards (Santa, handlebar
+ * mustache, Viking, goatee, mutton chops, Fu Manchu, wizard, chin-strap,
+ * pirate) and a row of eyewear (glasses, ski goggles, monocle, star
+ * sunglasses, disguise glasses), drawn in the site's ink style
  * (components/illustration/ink.tsx). One wobble filter per drawing. Spec:
  * docs/specs/disco-seasons.md.
  *
@@ -191,15 +192,122 @@ const starShades = {
   ),
 }
 
+/** Mutton chops: bushy brown sideburns down the cheeks, joined by a mustache, chin bare. */
+const muttonChops = {
+  viewBox: '0 0 100 60',
+  Glass: () => null,
+  Ink: () => (
+    <>
+      <InkShape d="M4 0 C0 14 2 34 10 46 C16 54 26 56 32 50 C30 44 26 40 22 36 C18 26 16 12 16 0 Z" paint={PALETTE.wood} light={[-1.5, -1.5]} />
+      <InkShape d="M96 0 C100 14 98 34 90 46 C84 54 74 56 68 50 C70 44 74 40 78 36 C82 26 84 12 84 0 Z" paint={PALETTE.wood} light={[-1.5, -1.5]} />
+      <InkShape d="M24 38 C34 30 44 31 50 34 C56 31 66 30 76 38 C70 44 60 42 50 40 C40 42 30 44 24 38 Z" paint={PALETTE.wood} light={[-1, -1]} weight={INK.medium} />
+      <InkLine d="M8 14 q3 6 1 12 M10 30 q4 5 2 11 M92 14 q-3 6 -1 12 M90 30 q-4 5 -2 11" width={INK.detail} />
+    </>
+  ),
+}
+
+/** Fu Manchu: a thin mustache whose ends hang straight down past the chin. */
+const fuManchu = {
+  viewBox: '0 0 60 80',
+  Glass: () => null,
+  Ink: () => (
+    <InkShape
+      d="M30 6 C24 3 16 4 10 10 C7 14 6 30 7 50 C7 62 6 72 8 78 C10 80 12 78 11 72 C11 60 12 40 14 16 C18 12 24 12 30 13 C36 12 42 12 46 16 C48 40 49 60 49 72 C48 78 50 80 52 78 C54 72 53 62 53 50 C54 30 53 14 50 10 C44 4 36 3 30 6 Z"
+      paint={PALETTE.wood}
+      light={[-1, -1]}
+      weight={INK.medium}
+    />
+  ),
+}
+
+/** Wizard beard: a long grey beard tapering to a point down onto the shirt. */
+const wizard = {
+  viewBox: '0 0 100 90',
+  Glass: () => null,
+  Ink: () => (
+    <>
+      <InkShape
+        d="M6 4 C0 4 0 22 8 32 C12 46 24 58 34 70 C40 78 46 84 50 90 C54 84 58 78 64 70 C76 58 88 46 92 32 C100 22 100 4 94 4 C88 4 84 10 76 13 C66 9 58 7 50 7 C42 7 34 9 24 13 C16 10 12 4 6 4 Z"
+        paint={PALETTE.steel}
+        light={[-2, -2]}
+      />
+      <InkLine d="M24 30 Q32 48 42 66 M76 30 Q68 48 58 66 M50 34 Q53 56 50 78" width={INK.detail} />
+      <InkShape d={PUFF_MUSTACHE_PATH} paint={PALETTE.steel} light={[-1.5, -1.5]} weight={INK.medium} />
+    </>
+  ),
+}
+
+/** Chin-strap (Lincoln): a thin band along the jaw from ear to ear, no mustache. */
+const chinStrap = {
+  viewBox: '0 0 100 70',
+  Glass: () => null,
+  Ink: () => (
+    <>
+      <InkShape d="M2 0 C2 30 24 66 50 68 C76 66 98 30 98 0 L89 0 C87 26 70 57 50 59 C30 57 13 26 11 0 Z" paint={PALETTE.wood} light={[-1, -1]} />
+      <InkLine d="M8 16 l3 4 M14 36 l3 3 M28 54 l2 4 M50 60 v5 M72 54 l-2 4 M86 36 l-3 3 M92 16 l-3 4" width={INK.detail} />
+    </>
+  ),
+}
+
+/** Pirate beard: black and scraggly, with red and gold beads on its spikes. */
+const pirate = {
+  viewBox: '0 0 100 80',
+  Glass: () => null,
+  Ink: () => (
+    <>
+      <InkShape
+        d="M6 4 C0 4 0 22 8 34 L12 50 L18 44 L22 60 L28 52 L34 68 L40 58 L46 74 L52 60 L58 72 L64 56 L70 64 L74 50 L80 56 L84 44 L88 48 L92 34 C100 22 100 4 94 4 C88 4 84 10 76 13 C66 9 58 7 50 7 C42 7 34 9 24 13 C16 10 12 4 6 4 Z"
+        paint={PALETTE.coal}
+        light={[-2, -2]}
+      />
+      <InkShape d={PUFF_MUSTACHE_PATH} paint={PALETTE.coal} light={[-1.5, -1.5]} weight={INK.medium} />
+      <InkFlat d={ellipsePath(22, 61, 3, 3)} paint={PALETTE.red} />
+      <InkFlat d={ellipsePath(46, 75, 3, 3)} paint={PALETTE.gold} />
+      <InkFlat d={ellipsePath(58, 73, 3, 3)} paint={PALETTE.red} />
+      <InkFlat d={ellipsePath(70, 65, 3, 3)} paint={PALETTE.gold} />
+    </>
+  ),
+}
+
+const DISGUISE_LENS = { left: roundRectPath(25, 20, 30, 22, 10), right: roundRectPath(75, 20, 30, 22, 10) }
+
+/** Disguise glasses: black frames with bushy brows, a big pink nose and a mustache built in. */
+const disguise = {
+  viewBox: '0 0 100 80',
+  Glass: () => (
+    <>
+      <Lens d={DISGUISE_LENS.left} glint="M15 15 Q17 11 22 11" />
+      <Lens d={DISGUISE_LENS.right} glint="M65 15 Q67 11 72 11" />
+    </>
+  ),
+  Ink: () => (
+    <>
+      <InkStroke d="M10 15 L2 13 M90 15 L98 13" color={PALETTE.coal.base} width={2.4} />
+      <InkStroke d={DISGUISE_LENS.left} color={PALETTE.coal.base} width={3.2} />
+      <InkStroke d={DISGUISE_LENS.right} color={PALETTE.coal.base} width={3.2} />
+      <InkShape d="M8 9 C12 0 34 -2 44 5 C36 7 22 6 10 12 Z" paint={PALETTE.coal} light={[-1, -1]} weight={INK.medium} />
+      <InkShape d="M92 9 C88 0 66 -2 56 5 C64 7 78 6 90 12 Z" paint={PALETTE.coal} light={[-1, -1]} weight={INK.medium} />
+      <InkShape d="M43 16 C41 32 35 44 37 53 C39 62 61 62 63 53 C65 44 59 32 57 16 Z" paint={PALETTE.pink} light={[-2, -2]} />
+      <InkShape d="M30 62 C38 54 46 56 50 58 C54 56 62 54 70 62 C64 70 56 68 50 66 C44 68 36 70 30 62 Z" paint={PALETTE.coal} light={[-1, -1]} weight={INK.medium} />
+    </>
+  ),
+}
+
 const ACCESSORY_ART: Record<AccessoryId, { viewBox: string; Glass: () => ReactNode; Ink: () => ReactNode }> = {
   'santa-beard': santaBeard,
   mustache,
   viking,
   goatee,
+  'mutton-chops': muttonChops,
+  'fu-manchu': fuManchu,
+  wizard,
+  'chin-strap': chinStrap,
+  pirate,
   glasses,
   goggles,
   monocle,
   'star-shades': starShades,
+  disguise,
 }
 
 /**

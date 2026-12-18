@@ -2,14 +2,15 @@
  * Winter Disco bio-picture accessories: two rows of tiles under the profile
  * photo, one of beards and one of eyewear. Independent of the hat (and its
  * matching shirt): any hat, or none, can wear any accessories. Each row is
- * one slot, so the picture wears at most one beard and one pair of eyewear.
+ * one slot, so the picture wears at most one beard and one eyewear. A row
+ * longer than four tiles folds behind a More tile.
  * Client-safe (no React, no DOM). Spec: docs/specs/disco-seasons.md.
  */
 
-/** The slots, in row order; `label` names each row's picker. */
+/** The slots, in row order; `label` names each row's picker, `noun` its tiles. */
 export const ACCESSORY_SLOTS = [
-  { id: 'beard', label: 'Beard for the photo' },
-  { id: 'eyewear', label: 'Eyewear for the photo' },
+  { id: 'beard', label: 'Beard for the photo', noun: 'beards' },
+  { id: 'eyewear', label: 'Eyewear for the photo', noun: 'eyewear' },
 ] as const
 export type AccessorySlot = (typeof ACCESSORY_SLOTS)[number]['id']
 
@@ -18,10 +19,16 @@ export const PHOTO_ACCESSORIES = [
   { id: 'mustache', label: 'Handlebar mustache', short: 'Stache', slot: 'beard' },
   { id: 'viking', label: 'Viking beard', short: 'Viking', slot: 'beard' },
   { id: 'goatee', label: 'Goatee', short: 'Goatee', slot: 'beard' },
+  { id: 'mutton-chops', label: 'Mutton chops', short: 'Chops', slot: 'beard' },
+  { id: 'fu-manchu', label: 'Fu Manchu mustache', short: 'Manchu', slot: 'beard' },
+  { id: 'wizard', label: 'Wizard beard', short: 'Wizard', slot: 'beard' },
+  { id: 'chin-strap', label: 'Chin-strap beard', short: 'Strap', slot: 'beard' },
+  { id: 'pirate', label: 'Pirate beard', short: 'Pirate', slot: 'beard' },
   { id: 'glasses', label: 'Glasses', short: 'Glasses', slot: 'eyewear' },
   { id: 'goggles', label: 'Ski goggles', short: 'Goggles', slot: 'eyewear' },
   { id: 'monocle', label: 'Monocle', short: 'Monocle', slot: 'eyewear' },
   { id: 'star-shades', label: 'Star sunglasses', short: 'Stars', slot: 'eyewear' },
+  { id: 'disguise', label: 'Disguise glasses with nose, brows and mustache', short: 'Disguise', slot: 'eyewear' },
 ] as const satisfies readonly { id: string; label: string; short: string; slot: AccessorySlot }[]
 
 export type AccessoryId = (typeof PHOTO_ACCESSORIES)[number]['id']
@@ -83,8 +90,14 @@ export const ACCESSORY_PLACEMENT: Record<AccessoryId, { x: string; y: string; wi
   mustache: { x: '47.7%', y: '60.2%', width: '44%' },
   viking: { x: '47.7%', y: '74.5%', width: '60%' },
   goatee: { x: '47.7%', y: '67.6%', width: '44%' },
+  'mutton-chops': { x: '47.7%', y: '56%', width: '56%' },
+  'fu-manchu': { x: '47.7%', y: '73.7%', width: '30%' },
+  wizard: { x: '47.7%', y: '77%', width: '60%' },
+  'chin-strap': { x: '47.7%', y: '66.3%', width: '56%' },
+  pirate: { x: '47.7%', y: '74.5%', width: '60%' },
   glasses: { x: '48%', y: '41.5%', width: '50%' },
   goggles: { x: '48%', y: '41.5%', width: '62%' },
   monocle: { x: '35.8%', y: '41.6%', width: '19%' },
   'star-shades': { x: '48%', y: '41.5%', width: '54%' },
+  disguise: { x: '48%', y: '49.7%', width: '50%' },
 }

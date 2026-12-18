@@ -89,6 +89,9 @@ function ShirtOverlay({ id }: { id: WornWinterHatId }) {
   )
 }
 
+/** Tiles in a folded accessory row (the last is More): one row under the photo. */
+const ACCESSORY_ROW_TILES = 4
+
 /** The worn accessories, each centered on its spot on the face (ACCESSORY_PLACEMENT). */
 function AccessoryOverlays({ worn }: { worn: readonly AccessoryId[] }) {
   return worn.map((id) => {
@@ -151,6 +154,8 @@ export function WinterHatStage({ children }: { children: ReactNode }) {
               pressed={(id) => accessories.includes(id)}
               onPick={toggleAccessory}
               art={(id, className) => <AccessoryArt id={id} className={className} tile />}
+              foldAt={ACCESSORY_ROW_TILES}
+              noun={slot.noun}
             />
           ))}
         </div>

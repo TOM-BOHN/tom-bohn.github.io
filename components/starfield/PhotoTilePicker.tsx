@@ -1,13 +1,32 @@
 'use client'
 
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { focusRingClass } from '@/components/ui/buttonStyles'
+
+interface PickerItem<T extends string> {
+  id: T
+  label: string
+  short: string
+}
+
+/**
+ * The tiles a folded row shows: the first `count - 1` (the last slot is the
+ * More tile), with a pressed tile from further along swapped in at the end so
+ * the current pick is never hidden.
+ */
+function foldedItems<T extends string>(items: readonly PickerItem<T>[], count: number, pressed: (id: T) => boolean) {
+  const shown = items.slice(0, count - 1)
+  const hiddenPick = items.slice(count - 1).find((item) => pressed(item.id))
+  return hiddenPick && !shown.some((item) => pressed(item.id)) ? [...shown.slice(0, -1), hiddenPick] : shown
+}
 
 /**
  * A column (desktop) / row (phone) of picture tiles beside the bio photo:
- * the winter hats and the accessories. Each tile is an `aria-pressed` button
- * with an accessible label; `pressed` and `onPick` decide whether the group
- * acts as one choice (hats) or as toggles (accessories).
+ * the winter hats and the accessory rows. Each tile is an `aria-pressed`
+ * button with an accessible label; `pressed` and `onPick` decide whether the
+ * group acts as one choice (hats) or as toggles (accessories). With
+ * `foldAt`, a longer list shows that many tiles, the last a More tile that
+ * opens the rest (and Less closes them).
  */
 export function PhotoTilePicker<T extends string>({
   label,
@@ -15,18 +34,29 @@ export function PhotoTilePicker<T extends string>({
   pressed,
   onPick,
   art,
+  foldAt,
+  noun = 'choices',
 }: {
   /** The group's accessible name. */
   label: string
-  items: readonly { id: T; label: string; short: string }[]
+  items: readonly PickerItem<T>[]
   pressed: (id: T) => boolean
   onPick: (id: T) => void
   /** The tile's drawing, given the icon class. */
   art: (id: T, className: string) => ReactNode
+  /** Tiles shown while folded, More tile included; omit to show every tile. */
+  foldAt?: number
+  /** What the tiles are, for the More tile's label ("Show all 9 beards"). */
+  noun?: string
 }) {
+  const [open, setOpen] = useState(false)
+  const folds = foldAt != null && items.length > foldAt
+  const shown = folds && !open ? foldedItems(items, foldAt, pressed) : items
+  const hiddenCount = items.length - shown.length
+
   return (
     <div role="group" aria-label={label} className="photo-picker">
-      {items.map(({ id, label: name, short }) => {
+      {shown.map(({ id, label: name, short }) => {
         const on = pressed(id)
         return (
           <button
@@ -43,6 +73,21 @@ export function PhotoTilePicker<T extends string>({
           </button>
         )
       })}
+      {folds && (
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-label={open ? `Show fewer ${noun}` : `Show all ${items.length} ${noun}`}
+          title={open ? `Show fewer ${noun}` : `Show all ${items.length} ${noun}`}
+          onClick={() => setOpen(!open)}
+          className={`photo-tile photo-tile-more ${focusRingClass}`}
+        >
+          <span className="photo-tile-icon photo-tile-count" aria-hidden="true">
+            {open ? '−' : `+${hiddenCount}`}
+          </span>
+          <span className="photo-tile-label">{open ? 'Less' : 'More'}</span>
+        </button>
+      )}
     </div>
   )
 }

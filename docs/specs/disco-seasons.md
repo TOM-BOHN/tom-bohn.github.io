@@ -122,11 +122,15 @@ and is saved as `winter-bio-hat`.
 ### Accessories on the bio picture
 
 Two rows of tiles under the photo add accessories: a row of beards (Santa
-beard, handlebar mustache, Viking beard, goatee) and a row of eyewear
-(glasses, ski goggles, monocle, star sunglasses). They're independent of the
-hat and its shirt. Each row is one slot (`ACCESSORY_SLOTS`): the picture wears
-at most one beard and one eyewear, a new pick replaces the row's last one, and
-pressing the lit tile takes it off. Saved as `winter-bio-accessories` and
+beard, handlebar mustache, Viking beard, goatee, mutton chops, Fu Manchu,
+wizard beard, chin-strap, pirate beard) and a row of eyewear (glasses, ski
+goggles, monocle, star sunglasses, disguise glasses with nose, brows and
+mustache). They're independent of the hat and its shirt. Each row is one slot
+(`ACCESSORY_SLOTS`): the picture wears at most one beard and one eyewear, a
+new pick replaces the row's last one, and pressing the lit tile takes it off.
+A row longer than four tiles folds: three tiles and a More tile (`+N`) that
+opens the rest, Less to close. While folded, the current pick is swapped into
+view so it's never hidden (`PhotoTilePicker`'s `foldAt`). Saved as `winter-bio-accessories` and
 shared as `a`.
 
 - `lib/photoAccessoryModel.ts`: the choices, their rows (slots) and where each sits
