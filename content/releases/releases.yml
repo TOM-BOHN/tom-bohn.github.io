@@ -107,6 +107,12 @@ initiatives:
     title: "Winter hats on the bio picture"
     prs: [287]
     tier: improvement
+  # Dressing up the bio picture in Winter Disco (hats, eyewear, beards,
+  # shirts, quick outfits): grows the bio hats into a wardrobe, its own release.
+  - id: bio-dress-up
+    title: "Dress up the bio picture"
+    prs: [324]
+    tier: improvement
   # URL deep links + Share menu (page / setup / settings). Add PRs 2–3 as they merge.
   - id: url-deep-links
     title: "URL deep links & Share"
@@ -170,6 +176,10 @@ releases:
   - split_before_pr: 287
     title: Winter bio hats
     tier: improvement
+  # The bio-picture dress-up: its own release, after the holiday card.
+  - split_before_pr: 324
+    title: Dress up the bio picture
+    tier: improvement
   # The Dec 10 review fixes: a title for visitors, not from the PR names.
   - pr: 307
     title: Share links that always work, and a tidier phone header
@@ -212,6 +222,15 @@ shots:
       starfield: { brightness: 2, speed: 4, count: 2, size: 4, color: 1 }
       disco-season: winter
       winter-bio-hat: santa
+  # The dress-up: a full Santa look on the home page's photo.
+  - pr: 324
+    label: Bio-picture dress-up
+    path: /
+    storage:
+      starfield: { brightness: 2, speed: 4, count: 2, size: 4, color: 1 }
+      disco-season: winter
+      winter-bio-hat: santa
+      winter-bio-accessories: santa-beard,glasses,santa-suit
   # The holiday card, a new page: its sealed envelope (the page's own scene sets the look).
   - pr: 318
     label: Holiday card

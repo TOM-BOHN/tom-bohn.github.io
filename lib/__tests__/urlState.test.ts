@@ -185,6 +185,31 @@ describe('validateShareSearch conflict rule', () => {
     }
   })
 
+  it('conflicts on accessories in Space season', () => {
+    assert.deepEqual(validateShareSearch('?t=dark&d=1&s=space&a=monocle'), { ok: false, reason: 'conflict' })
+  })
+
+  it('conflicts on accessories without Disco cues', () => {
+    assert.deepEqual(validateShareSearch('?t=dark&s=winter&a=monocle'), { ok: false, reason: 'conflict' })
+  })
+
+  it('conflicts on an accessory list with nothing known', () => {
+    assert.deepEqual(validateShareSearch('?t=dark&d=1&s=winter&a=cape'), { ok: false, reason: 'conflict' })
+  })
+
+  it('accepts Winter accessories without a hat, one per slot', () => {
+    const result = validateShareSearch('?t=dark&d=1&s=winter&a=monocle,santa-beard,glasses')
+    assert.ok(result.ok && result.kind === 'settings')
+    assert.deepEqual(result.state.accessories, ['santa-beard', 'monocle'])
+    assert.equal(result.state.hat, 'none')
+  })
+
+  it('clears accessories when a Winter Disco link leaves out a', () => {
+    const result = validateShareSearch('?t=dark&d=1&s=winter&h=elf')
+    assert.ok(result.ok && result.kind === 'settings')
+    assert.deepEqual(result.state.accessories, [])
+  })
+
   it('accepts a Winter hat with disco on', () => {
     const result = validateShareSearch('?t=dark&d=1&s=winter&h=santa')
     assert.equal(result.ok, true)
@@ -273,6 +298,7 @@ describe('settings links always land', () => {
         for (const hat of WINTER_HAT_IDS)
           for (const trackId of tracks)
             it(`${theme}, ${season.id}, disco ${disco}, hat ${hat}, track ${trackId}`, () => {
+              const accessories = ['viking', 'star-shades'] as const
               const stars = disco ? encodeStars(MAX_STARS) : undefined
               const preset = disco ? undefined : ('default' as const)
               const url = buildShareUrl('settings', {
@@ -284,6 +310,7 @@ describe('settings links always land', () => {
                 season: season.id,
                 lights: ['snow', 'aliens'],
                 hat,
+                accessories,
                 trackId,
                 preset,
                 stars,
@@ -296,7 +323,8 @@ describe('settings links always land', () => {
               assert.equal(result.state.disco, party ? true : undefined)
               assert.equal(result.state.season, party ? season.id : undefined)
               assert.deepEqual(result.state.lights, party ? [season.id === 'winter' ? 'snow' : 'aliens'] : undefined)
-              assert.equal(result.state.hat, party && season.hats ? hat : undefined)
+              assert.equal(result.state.hat, party && season.dressUp ? hat : undefined)
+              assert.deepEqual(result.state.accessories, party && season.dressUp ? accessories : undefined)
               assert.equal(result.state.trackId, party && getPlaylist(season.playlist).some((t) => t.id === trackId) ? trackId : undefined)
               assert.equal(result.state.hideText, party ? true : undefined)
               // A plain dark link resets the stars, so the visitor's own Disco doesn't stay on.
@@ -326,7 +354,7 @@ describe('theme before first paint', () => {
     )
     return theme
   }
-  for (const search of ['', '?q=ai', '?t=light', '?t=light&s=winter', '?t=light&d=1', '?t=xanga&x=left', '?t=dark&p=default', '?d=1', '?p=high', '?s=winter', '?l=snow', '?hide=1'])
+  for (const search of ['', '?q=ai', '?t=light', '?t=light&s=winter', '?t=light&d=1', '?t=xanga&x=left', '?t=dark&p=default', '?d=1', '?p=high', '?s=winter', '?l=snow', '?d=1&a=goatee', '?hide=1'])
     it(`matches the validator for "${search}"`, () => {
       const result = validateShareSearch(search)
       const applied = result.ok && result.kind !== 'none' ? result.state.theme : undefined

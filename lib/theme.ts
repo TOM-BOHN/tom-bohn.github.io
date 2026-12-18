@@ -32,7 +32,7 @@ export function isTheme(value: unknown): value is Theme {
  * applied link agree. The season (`s`) isn't one: without a party it changes
  * nothing you can see. Spec: docs/specs/url-deep-link-state.md.
  */
-export const DARK_ONLY_SHARE_KEYS = ['d', 'l', 'h', 'm', 'p', 'stars', 'hide'] as const
+export const DARK_ONLY_SHARE_KEYS = ['d', 'l', 'h', 'a', 'm', 'p', 'stars', 'hide'] as const
 
 /** A fixed list of plain words as JavaScript, for the script below. */
 const jsList = (words: readonly string[]) => `'${words.join(' ')}'.split(' ')`

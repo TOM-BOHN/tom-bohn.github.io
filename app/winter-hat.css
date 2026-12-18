@@ -1,11 +1,13 @@
 /*
- * Winter hat + shirt on the bio picture (Winter Disco only). The picker sits
- * beside the framed photo; the chosen hat overlays the head (may spill past
- * the frame) and a matching shirt covers the real shirt (clipped to the
- * frame). Spec: docs/specs/disco-seasons.md.
+ * The bio-picture dress-up (Winter Disco only): hats, eyewear, beards and shirts.
+ * Quick outfits sit beside the framed photo, and a row per part (hats,
+ * beards, eyewear, shirts) sits under it;
+ * the chosen hat overlays the head (may spill past the frame), a matching
+ * shirt covers the real shirt, and accessories sit on the face (both clipped
+ * to the frame). Spec: docs/specs/disco-seasons.md.
  */
 
-.winter-hat-stage {
+.photo-dress-stage {
   /* SVG brim sits on the bottom edge of the viewBox — hang so it lands on --hat-brim. */
   --hat-hang: -100%;
   display: flex;
@@ -18,58 +20,106 @@
   padding-top: 0.25rem;
 }
 
-@media (max-width: 639px) {
-  .winter-hat-stage {
-    /* Extra air above the photo for floppy tips under the tile row. */
-    gap: 1rem;
+@media (max-width: 1023px) {
+  .photo-dress-stage {
+    /* Room above the photo for the tallest hats (wizard, tree), so the
+       quick-outfit tiles above don't hide their tips. */
+    gap: 4rem;
   }
 }
 
-/* Desktop: vertical tile column to the left of the photo. */
-@media (min-width: 640px) {
-  .winter-hat-stage {
+/* Desktop (wide enough for the column and the photo side by side): the
+   quick outfits in a column to the left of the photo; room above for the
+   tallest hats, clear of a sticky bar above (About's "On this page"). */
+@media (min-width: 1024px) {
+  .photo-dress-stage {
     flex-direction: row;
     align-items: flex-start;
     gap: 0.625rem;
+    padding-top: 3.5rem;
   }
 }
 
-.winter-hat-picker {
+.photo-picker {
+  /* One tile size and gap for every picker; --picker-cols comes from foldAt. */
+  --photo-tile-size: 3.5rem;
+  --photo-tile-gap: 0.375rem;
   display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.375rem;
+  flex-direction: column;
+  gap: 0.25rem;
   /* Above overflowing hat tips (photo branch paints later in the stage). */
   position: relative;
   z-index: 3;
 }
 
-.winter-hat-stage > :not(.winter-hat-picker) {
+.photo-dress-stage > :not(.photo-picker) {
   position: relative;
   z-index: 1;
 }
 
-@media (min-width: 640px) {
-  .winter-hat-picker {
-    flex-direction: column;
-    flex-wrap: nowrap;
-    padding-top: 0.5rem;
-  }
+/* The tiles, after the caption: a column, wrapped rows, or a swipe strip (below). */
+.photo-picker-tiles {
+  display: flex;
+  gap: var(--photo-tile-gap);
+  /* Holds the tiles' sr-only names, so they scroll with the strip instead of widening the page. */
+  position: relative;
 }
 
-.winter-hat-tile {
+/* Each picker's name, a small caption above its tiles. */
+.photo-picker-caption {
+  color: var(--text-secondary);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.15;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.photo-dress-column .photo-picker-caption {
+  text-align: left;
+  margin-top: 0.25rem;
+}
+
+/* The photo with its part rows under it (rows at every width). */
+.photo-dress-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.photo-dress-column > :first-child {
+  margin-bottom: 0.5rem;
+}
+
+/* The More / Less tile: a count where the drawing goes, dashed like an add button. */
+.photo-tile-more {
+  border-style: dashed;
+}
+
+.photo-tile-count {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.photo-tile {
   display: inline-flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 0.15rem;
-  width: 3.5rem;
-  min-height: 3.5rem;
-  padding: 0.3rem 0.2rem 0.35rem;
+  width: var(--photo-tile-size);
+  min-height: var(--photo-tile-size);
+  padding: 0.3rem 0.1rem 0.35rem;
   border: 1.5px solid color-mix(in oklab, var(--border) 80%, transparent);
   border-radius: 0.55rem;
-  background: color-mix(in oklab, var(--bg-secondary) 85%, transparent);
+  background: var(--bg-secondary);
   color: var(--text-secondary);
   transition:
     background-color 0.15s ease,
@@ -78,35 +128,122 @@
     box-shadow 0.15s ease;
 }
 
-.winter-hat-tile:hover {
+.photo-tile:hover {
   color: var(--text-primary);
   border-color: color-mix(in oklab, var(--accent-orange) 55%, var(--border));
   background: var(--bg-secondary);
 }
 
-.winter-hat-tile-on {
+.photo-tile-on {
   color: var(--text-primary);
   border-color: var(--accent-orange);
   box-shadow: 0 0 0 1px color-mix(in oklab, var(--accent-orange) 55%, transparent);
   background: color-mix(in oklab, var(--accent-orange) 14%, var(--bg-secondary));
 }
 
-.winter-hat-tile-label {
-  font-size: 0.75rem;
+.photo-tile-label {
+  /* Fits the longest short names ("Reindeer", "Trapper") inside the tile. */
+  font-size: 0.7rem;
   font-weight: 700;
-  letter-spacing: 0.02em;
+  letter-spacing: 0;
   line-height: 1.1;
 }
 
-.winter-hat-icon {
+.photo-tile-icon {
   display: block;
   width: 2.25rem;
   height: 1.8rem;
 }
 
+/* Desktop: folded pickers show foldAt tiles, the last a More tile that opens the rest. */
+@media (min-width: 1024px) {
+  .photo-picker {
+    padding-top: 0.5rem;
+  }
+
+  .photo-tile-extra {
+    display: none;
+  }
+
+  /* Quick outfits: a column beside the photo, its caption wrapped to the column. */
+  .photo-dress-stage > .photo-picker .photo-picker-tiles {
+    flex-direction: column;
+  }
+
+  .photo-dress-stage > .photo-picker .photo-picker-caption {
+    max-width: var(--photo-tile-size);
+  }
+
+  /* Part rows under the photo: foldAt across; an opened row wraps onto more rows. */
+  .photo-dress-column > .photo-picker {
+    width: 100%;
+    max-width: calc(var(--picker-cols) * var(--photo-tile-size) + (var(--picker-cols) - 1) * var(--photo-tile-gap));
+    padding-top: 0;
+  }
+
+  .photo-dress-column .photo-picker-tiles {
+    flex-wrap: wrap;
+  }
+}
+
+/* Phones and tablets: every picker is one row you drag or swipe left and right, all its tiles;
+   no More tile. A fade on the right edge says there's more. */
+@media (max-width: 1023px) {
+  .photo-picker {
+    /* As wide as the column, without the strip's tiles widening it. */
+    width: 0;
+    min-width: 100%;
+  }
+
+  .photo-picker-tiles {
+    /* Room for focus rings and the pressed glow inside the scroll box, and at the end
+       for the last tile to scroll clear of the fade. */
+    padding: 3px 1.75rem 3px 3px;
+    margin: -3px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 3px;
+    scrollbar-width: thin;
+    mask-image: linear-gradient(to right, #000 calc(100% - 1.75rem), transparent);
+  }
+
+  
+  /* The quick outfits center while they fit, and start at the left once they scroll. */
+  .photo-dress-stage > .photo-picker .photo-picker-tiles {
+    justify-content: safe center;
+  }
+
+  .photo-tile {
+    flex: none;
+    scroll-snap-align: start;
+  }
+
+  .photo-tile-more {
+    display: none;
+  }
+}
+
+/* Touch screens swipe, so the strip needs no scroll bar; a mouse keeps a thin one to drag. */
+@media (max-width: 1023px) and (pointer: coarse) {
+  .photo-picker-tiles {
+    scrollbar-width: none;
+  }
+
+  .photo-picker-tiles::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+  .photo-picker-tiles {
+    scroll-behavior: smooth;
+  }
+}
+
 /*
  * Shirt overlay: full-card so viewBox % matches the photo. Shared silhouette
- * (shoulder + V) filled per hat; card overflow:hidden clips sides/bottom.
+ * (open V or closed neckline) filled per shirt (SHIRT_FILL); card overflow:hidden clips sides/bottom.
  */
 .winter-shirt-overlay {
   position: absolute;
@@ -143,9 +280,41 @@
   /* No CSS filter here: filter flattens overflow and clips floppy tips / bells. */
 }
 
+/* Accessory overlay: centered on its spot from FACE_ART_PLACEMENT; above the shirt. */
+.photo-accessory-overlay {
+  position: absolute;
+  /* Card-space drawings set none of these: they fill the card. */
+  left: var(--accessory-x, 50%);
+  top: var(--accessory-y, 50%);
+  width: var(--accessory-width, 100%);
+  z-index: 1;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.photo-accessory-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Card-space drawings fill the whole card (same centering transform). */
+.photo-accessory-fill {
+  height: 100%;
+}
+
+.photo-accessory-fill .photo-accessory-art {
+  height: 100%;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .winter-hat-overlay {
     animation: winter-hat-settle 0.45s ease-out;
+  }
+
+  .photo-accessory-overlay {
+    animation: photo-accessory-settle 0.35s ease-out;
   }
 
   .winter-shirt-overlay {
@@ -153,13 +322,24 @@
   }
 }
 
-/* Opacity only — vertical placement is nudgeYPx on the overlay. */
+/* Opacity only: the outline is placed by data/face.json (lib/shirtModel.ts). */
 @keyframes winter-shirt-settle {
   from {
     opacity: 0;
   }
   to {
     opacity: 1;
+  }
+}
+
+@keyframes photo-accessory-settle {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.15);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
   }
 }
 
@@ -175,12 +355,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .winter-hat-tile {
+  .photo-tile {
     transition: none;
-  }
-
-  .winter-hat-overlay,
-  .winter-shirt-overlay {
-    animation: none;
   }
 }

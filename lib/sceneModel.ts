@@ -1,6 +1,7 @@
 import { DISCO_SEASON_STORAGE_KEY } from '@/lib/discoPartyModel'
 import type { DiscoSeasonId } from '@/lib/discoSeasonModel'
 import { GREETING_PATH } from '@/lib/nav'
+import { ACCESSORY_KEY, serializeAccessories, type AccessoryId } from '@/lib/photoAccessoryModel'
 import { PARTY_SETTING_KEYS } from '@/lib/siteSettings'
 import { THEME_STORAGE_KEY, themeInitScript, type Theme } from '@/lib/theme'
 import { WINTER_HAT_KEY, type WinterHatId } from '@/lib/winterHatModel'
@@ -18,11 +19,13 @@ export interface PageScene {
   theme: Theme
   season: DiscoSeasonId
   hat: WinterHatId
+  /** Beard, eyewear and shirt (lib/photoAccessoryModel.ts). */
+  accessories: readonly AccessoryId[]
 }
 
 export const PAGE_SCENES: Readonly<Record<string, PageScene>> = {
-  /** The holiday card: dark sky, Winter, Tom in a Santa hat. Its party starts when the card opens. */
-  [GREETING_PATH]: { theme: 'dark', season: 'winter', hat: 'santa' },
+  /** The holiday card: dark sky, Winter, Tom in a Santa hat and suit. Its party starts when the card opens. */
+  [GREETING_PATH]: { theme: 'dark', season: 'winter', hat: 'santa', accessories: ['santa-suit'] },
 }
 
 /** The path with the site's trailing slash. */
@@ -47,6 +50,7 @@ export const sceneStorage = (scene: PageScene): Record<string, string | null> =>
   [THEME_STORAGE_KEY]: scene.theme,
   [DISCO_SEASON_STORAGE_KEY]: scene.season,
   [WINTER_HAT_KEY]: scene.hat,
+  [ACCESSORY_KEY]: serializeAccessories(scene.accessories),
 })
 
 /** The <head> script that paints the theme before hydration, scene pages included (app/layout.tsx, app/global-error.tsx). */

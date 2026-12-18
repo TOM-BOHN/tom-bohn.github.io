@@ -38,10 +38,14 @@ const FREEZE_CSS = `
   .typewriter-cursor { visibility: hidden !important; }
 `
 
-/** Launch the installed Chrome (no browser download). */
-function launchBrowser() {
+/** Launch the installed Chrome; without one (cloud machines), Playwright's Chromium or `CHROMIUM_PATH`. */
+async function launchBrowser() {
   const { chromium } = require('playwright-core')
-  return chromium.launch({ channel: 'chrome' })
+  try {
+    return await chromium.launch({ channel: 'chrome' })
+  } catch {
+    return chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {})
+  }
 }
 
 /** Runs in the page before its scripts: Math.random from a fixed seed (mulberry32). */

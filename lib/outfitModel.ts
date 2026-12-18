@@ -1,0 +1,95 @@
+/**
+ * Quick outfits for the Winter Disco bio picture: the row beside the photo
+ * that dresses it in one tap (a hat, a beard, eyewear and a shirt). Each part
+ * can still be changed on its own in the rows under the photo. Client-safe
+ * (no React, no DOM). Spec: docs/specs/disco-seasons.md.
+ */
+
+import { normalizeAccessories, type AccessoryId } from '@/lib/photoAccessoryModel'
+import type { WinterHatId } from '@/lib/winterHatModel'
+
+export interface QuickOutfit {
+  id: string
+  label: string
+  short: string
+  hat: WinterHatId
+  /** One per accessory row at most (lib/photoAccessoryModel.ts). */
+  accessories: readonly AccessoryId[]
+  /** The tile's picture: the hat's, or one of the outfit's accessories. */
+  icon: 'hat' | AccessoryId
+}
+
+export const QUICK_OUTFITS = [
+  { id: 'none', label: 'No outfit: take everything off', short: 'None', hat: 'none', accessories: [], icon: 'hat' },
+  {
+    id: 'santa',
+    label: 'Santa outfit',
+    short: 'Santa',
+    hat: 'santa',
+    accessories: ['santa-beard', 'glasses', 'santa-suit'],
+    icon: 'hat',
+  },
+  // Elves are clean-shaven: no beard.
+  { id: 'elf', label: 'Elf outfit', short: 'Elf', hat: 'elf', accessories: ['star-shades', 'elf-tunic'], icon: 'hat' },
+  {
+    id: 'winter',
+    label: 'Winter outfit',
+    short: 'Winter',
+    hat: 'winter',
+    accessories: ['viking', 'goggles', 'winter-sweater'],
+    icon: 'hat',
+  },
+  {
+    id: 'jack-frost',
+    label: 'Jack Frost outfit',
+    short: 'Frost',
+    hat: 'trapper',
+    accessories: ['icicle-beard', 'snowflake-glasses', 'scarf'],
+    icon: 'icicle-beard',
+  },
+  {
+    id: 'pirate',
+    label: 'Pirate outfit',
+    short: 'Pirate',
+    hat: 'pirate',
+    accessories: ['pirate', 'eye-patch', 'pirate-coat'],
+    icon: 'hat',
+  },
+  {
+    id: 'wizard',
+    label: 'Wizard outfit',
+    short: 'Wizard',
+    hat: 'wizard',
+    accessories: ['wizard', 'monocle', 'wizard-robe'],
+    icon: 'hat',
+  },
+  {
+    id: 'lumberjack',
+    label: 'Lumberjack outfit',
+    short: 'Lumber',
+    hat: 'earmuffs',
+    accessories: ['mutton-chops', 'flannel'],
+    icon: 'flannel',
+  },
+  {
+    id: 'fancy',
+    label: 'Fancy outfit',
+    short: 'Fancy',
+    hat: 'top-hat',
+    accessories: ['mustache', 'monocle', 'tuxedo'],
+    icon: 'hat',
+  },
+] as const satisfies readonly QuickOutfit[]
+
+export type QuickOutfitId = (typeof QUICK_OUTFITS)[number]['id']
+
+const BY_ID: Record<QuickOutfitId, QuickOutfit> = Object.fromEntries(QUICK_OUTFITS.map((o): [string, QuickOutfit] => [o.id, o])) as Record<QuickOutfitId, QuickOutfit>
+
+/** The outfit for an id. */
+export const quickOutfit = (id: QuickOutfitId): QuickOutfit => BY_ID[id]
+
+/** Whether the picture is wearing exactly this outfit (so its tile shows pressed). */
+export function isWearing(outfit: QuickOutfit, hat: WinterHatId, worn: readonly AccessoryId[]): boolean {
+  const want = normalizeAccessories(outfit.accessories)
+  return hat === outfit.hat && want.length === worn.length && want.every((id) => worn.includes(id))
+}

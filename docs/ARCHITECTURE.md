@@ -88,7 +88,8 @@ storage.
 | `disco-season` | Space or Winter | `useStarControls` | `s` | either reset |
 | `disco-party` | Party lights, Hide text | `lib/useDiscoParty.ts` | `l`, `hide` | Disco ending, either reset |
 | `disco-track` | The track on the DJ stand | `lib/usePlaylist.ts` | `m` | Disco ending, either reset |
-| `winter-bio-hat` | Hat on the profile photo | `WinterHatStage` | `h` | either reset |
+| `winter-bio-hat` | Hat on the profile photo | `PhotoDressStage`, `lib/useWinterHat.ts` | `h` | either reset |
+| `winter-bio-accessories` | Beard, eyewear and shirt on the profile photo (comma list) | `PhotoDressStage`, `lib/usePhotoAccessories.ts` | `a` | either reset |
 | `v2me-plan` | The visitor's V2ME plan | `V2MePageWrapper` | **never** | the page's own controls only |
 
 `site:last-error` (`sessionStorage`) holds the last crash for bug reports.
@@ -96,7 +97,7 @@ storage.
 the holiday card was opened in this tab.
 
 **Page scenes.** A page can show a look without saving it: `PAGE_SCENES` in
-`lib/sceneModel.ts` maps a path to a theme, season and hat. While the visitor
+`lib/sceneModel.ts` maps a path to a theme, season, hat and accessories. While the visitor
 is on that path, `SceneHost` (in the layout) has `lib/localStore.ts` read and
 write those keys, plus stars, lights and track, in memory instead of
 `localStorage`. Every hook works unchanged, and leaving the page puts the
@@ -113,7 +114,7 @@ a bad value could keep crashing the page after a reset.
 | Kind | Keys | Behavior |
 |------|------|----------|
 | Live | `q` `topic` `view` `side` `show` `x` `to` | Change as you browse; stay in the address bar |
-| Share-only | `t` `d` `s` `l` `h` `m` `p` `stars` `hide` | Written by Share, applied once on arrival, then removed |
+| Share-only | `t` `d` `s` `l` `h` `a` `m` `p` `stars` `hide` | Written by Share, applied once on arrival, then removed |
 
 ```
 Share menu ─ useShareLink ─▶ buildShareUrl ─▶ link

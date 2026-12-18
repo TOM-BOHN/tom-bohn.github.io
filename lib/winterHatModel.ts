@@ -1,72 +1,79 @@
 /**
- * Winter Disco bio-hat choices: the picker beside the profile photo. Client-safe
- * (no React, no DOM). Spec: docs/specs/disco-seasons.md.
+ * Winter Disco bio-picture hats: the Hats row under the profile photo (and
+ * the hat half of each quick outfit, lib/outfitModel.ts). A hat is a drawing
+ * above the brim that may spill past the frame (`brim`), a drawing traced on
+ * the face inside the frame (`face`, components/illustration/PhotoAccessories.tsx),
+ * or both (the elf hat brings elf ears). Shirts are their own row
+ * (lib/photoAccessoryModel.ts, drawn from lib/shirtModel.ts). Client-safe (no React, no DOM). Spec:
+ * docs/specs/disco-seasons.md.
  */
 
+/** Hat parts traced on the face, inside the frame. */
+export type HatFaceArtId = 'elf-ears' | 'earmuffs'
+
 export const WINTER_HATS = [
-  { id: 'none', label: 'No hat', short: 'None' },
-  { id: 'santa', label: 'Santa hat', short: 'Santa' },
-  { id: 'elf', label: 'Elf hat', short: 'Elf' },
-  { id: 'winter', label: 'Winter hat', short: 'Winter' },
-] as const
+  { id: 'santa', label: 'Santa hat', short: 'Santa', brim: true },
+  { id: 'elf', label: 'Elf hat and ears', short: 'Elf', brim: true, face: 'elf-ears' },
+  { id: 'winter', label: 'Winter hat', short: 'Winter', brim: true },
+  { id: 'reindeer', label: 'Reindeer antlers and ears', short: 'Reindeer', brim: true },
+  { id: 'trapper', label: 'Trapper hat with ear flaps', short: 'Trapper', brim: true },
+  { id: 'tree', label: 'Christmas tree hat', short: 'Tree', brim: true },
+  { id: 'viking-helmet', label: 'Viking helmet', short: 'Viking', brim: true },
+  { id: 'pirate', label: 'Pirate hat', short: 'Pirate', brim: true },
+  { id: 'wizard', label: 'Wizard hat', short: 'Wizard', brim: true },
+  { id: 'top-hat', label: 'Top hat', short: 'Top hat', brim: true },
+  { id: 'earmuffs', label: 'Earmuffs', short: 'Muffs', face: 'earmuffs' },
+] as const satisfies readonly { id: string; label: string; short: string; brim?: true; face?: HatFaceArtId }[]
 
-export type WinterHatId = (typeof WINTER_HATS)[number]['id']
-export type WornWinterHatId = Exclude<WinterHatId, 'none'>
+type WinterHat = (typeof WINTER_HATS)[number]
 
-export const WINTER_HAT_IDS: readonly WinterHatId[] = WINTER_HATS.map((hat) => hat.id)
+/** Hats drawn above the brim (components/illustration/WinterHats.tsx): those marked `brim`. */
+export type BrimHatId = Extract<WinterHat, { brim: true }>['id']
 
-export const isWinterHatId = (value: string): value is WinterHatId => (WINTER_HAT_IDS as readonly string[]).includes(value)
+export type WinterHatId = 'none' | WinterHat['id']
+
+export const WINTER_HAT_IDS: readonly WinterHatId[] = ['none', ...WINTER_HATS.map((hat) => hat.id)]
 
 /** localStorage key (this browser only), same pattern as `disco-season`. */
 export const WINTER_HAT_KEY = 'winter-bio-hat'
 
-/** The worn hat for an id, or null when None. */
-export const wornWinterHat = (id: WinterHatId): WornWinterHatId | null => (id === 'none' ? null : id)
+const isBrimHat = (hat: WinterHat): hat is Extract<WinterHat, { brim: true }> => 'brim' in hat
 
-/**
- * Per-hat fit on the profile photo (tuned against `public/images/profile.jpg`).
- *
- * `brim` is the Y of the hat's bottom edge: about ⅔ of the way down from the
- * hairline toward the eyebrows (⅓ up from the brows).
- *
- * Width is custom per hat (same numbers for now — the drawings map the
- * head-fit band to nearly the full viewBox):
- * - Santa / Elf: overall size so the colored cone reads at head width.
- * - Winter: overall size so the knit brim reads at head width.
- */
-export const WINTER_HAT_PLACEMENT: Record<
-  WornWinterHatId,
-  { brim: string; left: string; width: string }
-> = {
-  // Santa: 4% larger than the shared head-fit, recentered.
-  santa: { brim: '33%', left: 'calc(12.56% - 10.4px)', width: 'calc(74.88% + 20.8px)' },
-  // Elf: 10% larger than the shared head-fit, recentered.
-  elf: { brim: '33%', left: 'calc(10.4% - 11px)', width: 'calc(79.2% + 22px)' },
-  // Winter knit brim: ~22% smaller than the shared head-fit, recentered.
-  winter: { brim: '33%', left: 'calc(21.773% - 7.84px)', width: 'calc(56.454% + 15.68px)' },
+/** What a hat draws: its brim drawing and its face drawing, either optional. Null for None. */
+export function hatLook(id: WinterHatId): { brim?: BrimHatId; face?: HatFaceArtId } | null {
+  const hat = WINTER_HATS.find((h) => h.id === id)
+  if (!hat) return null
+  return { brim: isBrimHat(hat) ? hat.id : undefined, face: 'face' in hat ? hat.face : undefined }
 }
 
+type HatFit = { brim: string; left: string; width: string }
+
 /**
- * Shared shirt silhouette, traced from `profile.jpg` (path units: % of the
- * photo card). Outfit fills (Santa / elf / blue ugly sweater) paint inside
- * this path in `WinterShirts.tsx`.
- *
- * - `nudgeYPx`: shoulder/V up (−) / down (+), pixels; hem stays at the frame bottom.
- * - `vDepthPx`: V apex deeper (+) / shallower (−), pixels.
+ * The hats' bottom edges sit at `brim`, about ⅔ of the way down from the
+ * hairline toward the eyebrows (⅓ up from the brows); `left` and `width`
+ * size the drawing, recentered on the head (tuned against
+ * `public/images/profile.jpg`).
  */
-export const WINTER_SHIRT_OUTLINE = {
-  /** Left shoulder: frame edge → neck join. */
-  leftShoulder: { edge: { x: 0, y: 91.5 }, neck: { x: 29, y: 81.5 } },
-  /** Right shoulder: neck join → frame edge. */
-  rightShoulder: { neck: { x: 69, y: 80.5 }, edge: { x: 100, y: 94.5 } },
-  /** Open collar V (inner neckline). */
-  v: {
-    left: { x: 41.5, y: 90.5 },
-    apex: { x: 50, y: 97.5 },
-    right: { x: 58.5, y: 90.5 },
-  },
-  /** Whole outline vertical nudge in px (negative = up). */
-  nudgeYPx: -23,
-  /** Extra V depth in px (positive = deeper). */
-  vDepthPx: 15,
-} as const
+const BRIM = '33%'
+
+/** The Santa fit: 4% larger than the head, so a brim or band spans it. */
+const SANTA_FIT: HatFit = { brim: BRIM, left: 'calc(12.56% - 10.4px)', width: 'calc(74.88% + 20.8px)' }
+
+/** The elf fit: 10% larger, so a wide brim covers the temples and the crown the hair. */
+const ELF_FIT: HatFit = { brim: BRIM, left: 'calc(10.4% - 11px)', width: 'calc(79.2% + 22px)' }
+
+/** Per-hat fit on the profile photo. */
+export const WINTER_HAT_PLACEMENT: Record<BrimHatId, HatFit> = {
+  santa: SANTA_FIT,
+  elf: ELF_FIT,
+  // The knit brim reads at head width about 22% smaller.
+  winter: { brim: BRIM, left: 'calc(21.773% - 7.84px)', width: 'calc(56.454% + 15.68px)' },
+  reindeer: SANTA_FIT,
+  trapper: SANTA_FIT,
+  tree: SANTA_FIT,
+  'viking-helmet': SANTA_FIT,
+  // A tricorn's brim reaches past the head.
+  pirate: ELF_FIT,
+  wizard: ELF_FIT,
+  'top-hat': ELF_FIT,
+}

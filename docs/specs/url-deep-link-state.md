@@ -40,7 +40,8 @@ address bar.
 | `d` | Disco on | `1` | ✓ |
 | `l` | Party lights | Light ids, comma-separated | ✓ |
 | `hide` | Hide text | `1` | ✓ |
-| `h` | Bio-picture hat | `none`, `santa`, `elf`, `winter` | ✓ |
+| `h` | Bio-picture hat | `none`, `santa`, `elf`, `winter`, `reindeer`, `trapper`, `tree`, `viking-helmet`, `pirate`, `wizard`, `top-hat`, `earmuffs` | ✓ |
+| `a` | Bio-picture beard, eyewear and shirt | Accessory ids, comma-separated, at most one per row (`lib/photoAccessoryModel.ts`) | ✓ |
 | `m` | Track on the DJ stand | A track id from the season's playlist | ✓ |
 | `p` | Star preset | A preset id, `default` included | ✓ |
 | `stars` | Star sliders | A slider pack (`lib/starsUrl.ts`) | ✓ |
@@ -49,7 +50,7 @@ The "implies dark" list is `DARK_ONLY_SHARE_KEYS` (`lib/theme.ts`). The
 first-paint script uses it too, so the page never flashes another theme.
 
 Values left out of a Disco link have a meaning: no `s` is the deployed season,
-and no `h` is no hat.
+and no `h` is no hat, no `a` no accessories.
 
 ## 4. When a link is refused
 
@@ -60,7 +61,8 @@ keys are removed, and the banner says the settings couldn't be applied.
 - A Light or Xanga theme with any key that implies dark.
 - `x` with a theme other than Xanga.
 - Lights from another season than the link's.
-- A hat in a season without hats, or with no sign of Disco.
+- A hat or accessories in a season without hats, or with no sign of Disco.
+- An `a` with no known accessory in it (unknown ids beside known ones are dropped).
 - A track that isn't in the season's playlist.
 - Stars or Disco while their feature flag is off.
 

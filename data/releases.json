@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-17T21:02:47-06:00",
+  "generatedAt": "2026-12-18T08:04:30-06:00",
   "totals": {
-    "prs": 208,
-    "releases": 20,
+    "prs": 210,
+    "releases": 21,
     "firstMerge": "2026-01-12",
-    "lastMerge": "2026-12-17"
+    "lastMerge": "2026-12-18"
   },
   "activity": [
     {
@@ -201,7 +201,7 @@
     },
     {
       "week": "2026-12-14",
-      "prs": 4
+      "prs": 6
     }
   ],
   "eras": [
@@ -232,17 +232,18 @@
   ],
   "releases": [
     {
-      "id": "2026-12-n",
-      "title": "A holiday card to send · Dependency & security upkeep",
+      "id": "2026-12-o",
+      "title": "Dress up the bio picture",
+      "summary": "In Winter Disco, the photo on the Home page becomes a dress-up: eleven hats, eleven pairs of eyewear, eleven beards and eleven shirts, all in the hand-drawn ink style and fitted to the face, plus quick outfits like Santa, Elf, Jack Frost, Pirate and Wizard that put on a whole look at once. Your look is remembered in this browser and travels with a Share link.",
       "era": "content",
-      "from": "2026-12-17",
-      "to": "2026-12-17",
+      "from": "2026-12-18",
+      "to": "2026-12-18",
       "tier": "improvement",
-      "investment": 0.638,
-      "impact": 0.561,
-      "commit": "4515320940eb826a006c0799f610a711b8a1ed3c",
+      "investment": 0.587,
+      "impact": 0.352,
+      "commit": "1d452f31a44f5d566ef35aa9dce31f4f8acf9457",
       "visual": {
-        "change": 0.041,
+        "change": 0,
         "pages": [
           {
             "page": "/",
@@ -257,17 +258,98 @@
           {
             "page": "/blog/",
             "label": "Blog",
-            "change": 0.097
+            "change": 0
           },
           {
             "page": "/projects/",
             "label": "Projects",
-            "change": 0.096
+            "change": 0
           },
           {
             "page": "/hub/",
             "label": "Hub",
-            "change": 0.011
+            "change": 0
+          }
+        ]
+      },
+      "screenshots": [
+        {
+          "page": "/",
+          "label": "Bio-picture dress-up",
+          "kind": "mode",
+          "change": 0.124,
+          "before": "/images/releases/02d78eb/bio-picture-dress-up.webp",
+          "after": "/images/releases/1d452f3/bio-picture-dress-up.webp"
+        }
+      ],
+      "growth": {
+        "routes": 13,
+        "projects": 26,
+        "posts": 7,
+        "badges": 41
+      },
+      "initiatives": [
+        {
+          "id": "bio-dress-up",
+          "title": "Dress up the bio picture",
+          "tier": "improvement",
+          "kind": "design",
+          "areas": [
+            "deps",
+            "design",
+            "docs",
+            "pipeline"
+          ],
+          "investment": 0.588,
+          "impact": 0.352,
+          "prs": [
+            {
+              "number": 324,
+              "title": "Winter Disco: bio-picture dress-up (hats, eyewear, beards, shirts, quick outfits)",
+              "mergedAt": "2026-12-18T08:04:30-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/324"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2026-12-n",
+      "title": "A holiday card to send · Dependency & security upkeep",
+      "era": "content",
+      "from": "2026-12-17",
+      "to": "2026-12-17",
+      "tier": "improvement",
+      "investment": 0.653,
+      "impact": 0.561,
+      "commit": "02d78ebc695ae87e9e51033cbc8344d396eeb3d6",
+      "visual": {
+        "change": 0.042,
+        "pages": [
+          {
+            "page": "/",
+            "label": "Home",
+            "change": 0
+          },
+          {
+            "page": "/about/",
+            "label": "About",
+            "change": 0
+          },
+          {
+            "page": "/blog/",
+            "label": "Blog",
+            "change": 0.103
+          },
+          {
+            "page": "/projects/",
+            "label": "Projects",
+            "change": 0.097
+          },
+          {
+            "page": "/hub/",
+            "label": "Hub",
+            "change": 0.01
           }
         ]
       },
@@ -279,23 +361,23 @@
           "change": 1,
           "new": true,
           "before": null,
-          "after": "/images/releases/4515320/holiday-card.webp"
+          "after": "/images/releases/02d78eb/holiday-card.webp"
         },
         {
           "page": "/blog/",
           "label": "Blog",
           "kind": "page",
-          "change": 0.097,
+          "change": 0.103,
           "before": "/images/releases/a651bb9/blog.webp",
-          "after": "/images/releases/4515320/blog.webp"
+          "after": "/images/releases/02d78eb/blog.webp"
         },
         {
           "page": "/projects/",
           "label": "Projects",
           "kind": "page",
-          "change": 0.096,
+          "change": 0.097,
           "before": "/images/releases/a651bb9/projects.webp",
-          "after": "/images/releases/4515320/projects.webp"
+          "after": "/images/releases/02d78eb/projects.webp"
         }
       ],
       "growth": {
@@ -373,6 +455,26 @@
               "title": "Chore(deps)(deps): bump the npm_and_yarn group across 1 directory with 8 updates",
               "mergedAt": "2026-12-17T21:02:47-06:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/321"
+            }
+          ]
+        },
+        {
+          "id": "release-notes-323",
+          "title": "Dependency & security upkeep",
+          "tier": "upkeep",
+          "kind": "upkeep",
+          "areas": [
+            "design",
+            "docs"
+          ],
+          "investment": 0.166,
+          "impact": 0,
+          "prs": [
+            {
+              "number": 323,
+              "title": "Release notes refresh",
+              "mergedAt": "2026-12-17T21:05:28-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/323"
             }
           ]
         }
@@ -646,7 +748,7 @@
             {
               "number": 287,
               "title": "Winter hats for the bio picture",
-              "mergedAt": "2026-12-08T05:02:09Z",
+              "mergedAt": "2026-12-08T05:02:09+00:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/287"
             }
           ]
@@ -667,7 +769,7 @@
             {
               "number": 289,
               "title": "Release notes refresh",
-              "mergedAt": "2026-12-08T05:16:00Z",
+              "mergedAt": "2026-12-08T05:16:00+00:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/289"
             }
           ]
@@ -689,19 +791,19 @@
             {
               "number": 290,
               "title": "URL deep-link foundation: Share menu, banners, urlState",
-              "mergedAt": "2026-12-08T15:35:12Z",
+              "mergedAt": "2026-12-08T15:35:12+00:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/290"
             },
             {
               "number": 293,
               "title": "URL deep-link setup: Page & layout Share, live Xanga, 10s banners",
-              "mergedAt": "2026-12-08T15:45:39Z",
+              "mergedAt": "2026-12-08T15:45:39+00:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/293"
             },
             {
               "number": 294,
               "title": "URL deep-link settings: Everything you see + DJ stand Share",
-              "mergedAt": "2026-12-08T16:38:07Z",
+              "mergedAt": "2026-12-08T16:38:07+00:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/294"
             }
           ]
@@ -721,13 +823,13 @@
             {
               "number": 292,
               "title": "Constrain Winter frost bridge to JumpBar width",
-              "mergedAt": "2026-12-08T15:39:15Z",
+              "mergedAt": "2026-12-08T15:39:15+00:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/292"
             },
             {
               "number": 295,
               "title": "Release notes refresh for deploy",
-              "mergedAt": "2026-12-08T15:52:01Z",
+              "mergedAt": "2026-12-08T15:52:01+00:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/295"
             }
           ]
@@ -747,7 +849,7 @@
             {
               "number": 297,
               "title": "Release notes refresh",
-              "mergedAt": "2026-12-08T16:50:12Z",
+              "mergedAt": "2026-12-08T16:50:12+00:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/297"
             }
           ]
@@ -767,13 +869,13 @@
             {
               "number": 298,
               "title": "Stop party-light toggles from hard-crashing the page",
-              "mergedAt": "2026-12-08T19:02:54Z",
+              "mergedAt": "2026-12-08T19:02:54+00:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/298"
             },
             {
               "number": 300,
               "title": "Release notes refresh",
-              "mergedAt": "2026-12-08T19:15:28Z",
+              "mergedAt": "2026-12-08T19:15:28+00:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/300"
             }
           ]
@@ -793,25 +895,25 @@
             {
               "number": 301,
               "title": "Raise Share banner; trim Winter frost cushion",
-              "mergedAt": "2026-12-08T21:20:40Z",
+              "mergedAt": "2026-12-08T21:20:40+00:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/301"
             },
             {
               "number": 303,
               "title": "Release notes refresh",
-              "mergedAt": "2026-12-08T21:32:47Z",
+              "mergedAt": "2026-12-08T21:32:47+00:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/303"
             },
             {
               "number": 304,
               "title": "Trim Winter JumpBar frost clearance to 32px",
-              "mergedAt": "2026-12-08T23:10:42Z",
+              "mergedAt": "2026-12-08T23:10:42+00:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/304"
             },
             {
               "number": 305,
               "title": "Release notes refresh",
-              "mergedAt": "2026-12-08T23:13:23Z",
+              "mergedAt": "2026-12-08T23:13:23+00:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/305"
             }
           ]
@@ -926,7 +1028,7 @@
             {
               "number": 270,
               "title": "Polish(disco): winter disco spacing, snow, lights and jump bar fixes",
-              "mergedAt": "2026-12-07T22:18:17Z",
+              "mergedAt": "2026-12-07T22:18:17+00:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/270"
             },
             {
@@ -3205,7 +3307,7 @@
           "prs": [
             {
               "number": 103,
-              "title": "Chore(ci)(deps): bump the github-actions group with 5 updates",
+              "title": "Dependabot",
               "mergedAt": "2026-11-02T10:35:24-06:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/103"
             }
@@ -3234,18 +3336,18 @@
             {
               "number": 110,
               "title": "TypeScript 6.0.3 + @types/node 26.6.6",
-              "mergedAt": "2026-11-02T16:45:26Z",
+              "mergedAt": "2026-11-02T16:45:26+00:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/110"
             },
             {
               "number": 112,
               "title": "Migrate react-icons to 5.7",
-              "mergedAt": "2026-11-02T17:07:11Z",
+              "mergedAt": "2026-11-02T17:07:11+00:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/112"
             },
             {
               "number": 114,
-              "title": "Migrate: Tailwind CSS v3 → v4",
+              "title": "Tailwind v4 migration",
               "mergedAt": "2026-11-02T15:51:22-06:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/114"
             }
@@ -3324,19 +3426,19 @@
           "prs": [
             {
               "number": 81,
-              "title": "Bump postcss-selector-parser from 6.1.4 to removed in the npm_and_yarn group across 1 directory",
+              "title": "Dependabot",
               "mergedAt": "2026-10-26T20:13:02-05:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/81"
             },
             {
               "number": 91,
-              "title": "Chore(deps)(deps-dev): bump the npm_and_yarn group across 1 directory with 3 updates",
+              "title": "Dependabot",
               "mergedAt": "2026-10-26T20:43:31-05:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/91"
             },
             {
               "number": 93,
-              "title": "Chore(ci)(deps): bump actions/checkout from 4.3.1 to 4.4.0 in the github-actions group",
+              "title": "Dependabot",
               "mergedAt": "2026-10-26T20:44:07-05:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/93"
             }
@@ -3383,13 +3485,13 @@
           "prs": [
             {
               "number": 92,
-              "title": "Group Dependabot GitHub Actions updates",
+              "title": "Dependabot group actions",
               "mergedAt": "2026-10-26T20:41:03-05:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/92"
             },
             {
               "number": 94,
-              "title": "Add AGENTS.md for durable agent architecture context",
+              "title": "Agents md architecture",
               "mergedAt": "2026-10-26T21:02:48-05:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/94"
             }
@@ -3636,13 +3738,13 @@
           "prs": [
             {
               "number": 74,
-              "title": "Bump next from 16.3.3 to 16.3.8 in the npm_and_yarn group across 1 directory",
+              "title": "Dependabot",
               "mergedAt": "2026-10-08T14:58:37-05:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/74"
             },
             {
               "number": 77,
-              "title": "Bump the npm_and_yarn group across 1 directory with 4 updates",
+              "title": "Dependabot",
               "mergedAt": "2026-10-08T15:08:14-05:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/77"
             }
@@ -3776,7 +3878,7 @@
       "initiatives": [
         {
           "id": "blog-content-24",
-          "title": "Blog content sync",
+          "title": "Blog content sync 1628",
           "tier": "improvement",
           "kind": "feature",
           "areas": [
@@ -3791,7 +3893,7 @@
           "prs": [
             {
               "number": 24,
-              "title": "Blog content sync",
+              "title": "Blog content sync 1628",
               "mergedAt": "2026-07-03T20:20:05-05:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/24"
             }
@@ -3832,7 +3934,7 @@
           "prs": [
             {
               "number": 28,
-              "title": "Automate sandbox validation + promotion PR to main via CI/CD",
+              "title": "Sandbox promotion workflow",
               "mergedAt": "2026-07-07T10:09:32-05:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/28"
             },
@@ -3935,37 +4037,37 @@
           "prs": [
             {
               "number": 39,
-              "title": "Header: collapse theme switcher into single icon + tray menu",
+              "title": "Header theme tray menu",
               "mergedAt": "2026-07-09T07:05:13-05:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/39"
             },
             {
               "number": 41,
-              "title": "Fix button text/background contrast across all themes",
+              "title": "Fix button contrast",
               "mergedAt": "2026-07-09T19:52:07-05:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/41"
             },
             {
               "number": 43,
-              "title": "Fix unreadable Xanga mobile-nav links",
+              "title": "Fix xanga mobile nav contrast",
               "mergedAt": "2026-07-09T20:50:58-05:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/43"
             },
             {
               "number": 44,
-              "title": "Make homepage CTA buttons adapt to theme instead of mixing blue and orange",
+              "title": "Theme adaptive cta buttons",
               "mergedAt": "2026-07-09T20:51:17-05:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/44"
             },
             {
               "number": 45,
-              "title": "Fix theming inconsistencies: hardcoded colors, contrast bug, opacity-modifier bug",
+              "title": "Theme consistency fixes",
               "mergedAt": "2026-07-09T20:58:47-05:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/45"
             },
             {
               "number": 47,
-              "title": "Unify badge/button colors to one primary hue per theme",
+              "title": "Theme consistency fixes",
               "mergedAt": "2026-07-09T21:25:32-05:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/47"
             }
@@ -4097,7 +4199,7 @@
         },
         {
           "id": "handle-and-23",
-          "title": "Handle and URL standardization",
+          "title": "Handle and url standardization",
           "tier": "improvement",
           "kind": "feature",
           "areas": [
@@ -4108,7 +4210,7 @@
           "prs": [
             {
               "number": 23,
-              "title": "Handle and URL standardization",
+              "title": "Handle and url standardization",
               "mergedAt": "2026-01-30T22:37:24-06:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/23"
             }
