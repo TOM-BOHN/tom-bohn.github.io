@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 import {
   INK,
   INK_WOBBLE,
@@ -10,7 +10,7 @@ import {
   svgUrl,
   type Paint,
 } from '@/components/illustration/ink'
-import { WINTER_SHIRT_OUTLINE, type WornWinterHatId } from '@/lib/winterHatModel'
+import { WINTER_SHIRT_OUTLINE, type WinterShirtStyle } from '@/lib/winterHatModel'
 
 /*
  * Winter Disco bio shirts. Shared silhouette from WINTER_SHIRT_OUTLINE
@@ -221,7 +221,7 @@ function UglySweaterFill({
 }
 
 const SHIRT_FILL: Record<
-  WornWinterHatId,
+  WinterShirtStyle,
   (props: { body: string; g: ReturnType<typeof outlineGeom>; clipId: string }) => ReactNode
 > = {
   santa: SantaSuitFill,
@@ -234,22 +234,26 @@ export function WinterShirtArt({
   id,
   className = '',
   cardHeightPx = 384,
+  tile = false,
 }: {
-  id: WornWinterHatId
+  id: WinterShirtStyle
   className?: string
   cardHeightPx?: number
+  /** A picker tile: crop to the collar and chest, keep proportions. */
+  tile?: boolean
 }) {
   const body = winterShirtOutlinePath(WINTER_SHIRT_OUTLINE, cardHeightPx)
   const g = outlineGeom(cardHeightPx)
   const Fill = SHIRT_FILL[id]
-  const clipId = `winter-shirt-clip-${id}`
+  // Unique per drawing: a tile and the photo can show the same shirt at once.
+  const clipId = `winter-shirt-clip-${useId()}`
   return (
     <svg
-      viewBox="0 0 100 100"
+      viewBox={tile ? '22 60 56 40' : '0 0 100 100'}
       className={className}
       aria-hidden="true"
       focusable="false"
-      preserveAspectRatio="none"
+      preserveAspectRatio={tile ? 'xMidYMid slice' : 'none'}
     >
       <defs>
         <clipPath id={clipId}>

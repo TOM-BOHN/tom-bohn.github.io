@@ -1,0 +1,16 @@
+{
+  "$comment": "Face landmarks on the profile photo, in % of the photo card (x across, y down) at the desktop card size (320 x 384, object-cover). Re-measure for a new photo with `npm run photo:grid` (see .cursor/skills/photo-face-fit/SKILL.md); the bio-picture accessories follow these.",
+  "photo": "/images/profile.jpg",
+  "card": { "width": 320, "height": 384 },
+  "landmarks": {
+    "headTop": { "x": 48, "y": 4 },
+    "brows": { "y": 36 },
+    "eyes": { "left": { "x": 35.9, "y": 41.5 }, "right": { "x": 60.2, "y": 41.5 } },
+    "faceEdge": { "left": { "x": 23.4, "y": 45 }, "right": { "x": 74.7, "y": 45 } },
+    "ears": { "left": { "x": 21, "y": 50 }, "right": { "x": 77, "y": 50 } },
+    "noseBottom": { "x": 47.7, "y": 57 },
+    "upperLip": { "x": 47.7, "y": 59.5 },
+    "mouth": { "left": { "x": 35, "y": 61.7 }, "right": { "x": 61, "y": 61 } },
+    "chin": { "x": 48.5, "y": 80.5 }
+  }
+}

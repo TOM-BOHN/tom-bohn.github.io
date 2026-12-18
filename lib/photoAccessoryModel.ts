@@ -1,17 +1,20 @@
 /**
- * Winter Disco bio-picture accessories: two rows of tiles under the profile
- * photo, one of beards and one of eyewear. Independent of the hat (and its
- * matching shirt): any hat, or none, can wear any accessories. Each row is
- * one slot, so the picture wears at most one beard and one eyewear or extra
- * (the second row also holds the eye patch and earmuffs). A row
- * longer than four tiles folds behind a More tile.
- * Client-safe (no React, no DOM). Spec: docs/specs/disco-seasons.md.
+ * Winter Disco bio-picture accessories: the Beards, Eyewear and Shirts rows
+ * under the profile photo (the Hats row is lib/winterHatModel.ts; quick
+ * outfits that set all four are lib/outfitModel.ts). Each row is one slot, so
+ * the picture wears at most one of each; a row longer than four tiles folds
+ * behind a More tile. Client-safe (no React, no DOM). Spec:
+ * docs/specs/disco-seasons.md.
  */
 
-/** The slots, in row order; `label` names each row's picker, `noun` its tiles. */
+import type { FacePoint } from '@/lib/faceModel'
+import type { HatFaceArtId, WinterShirtStyle } from '@/lib/winterHatModel'
+
+/** The slots, in row order; `label` names each row, `noun` its tiles. */
 export const ACCESSORY_SLOTS = [
-  { id: 'beard', label: 'Beard for the photo', noun: 'beards' },
-  { id: 'eyewear', label: 'Eyewear and extras for the photo', noun: 'eyewear and extras' },
+  { id: 'beard', label: 'Beards', noun: 'beards' },
+  { id: 'eyewear', label: 'Eyewear', noun: 'eyewear' },
+  { id: 'shirt', label: 'Shirts', noun: 'shirts' },
 ] as const
 export type AccessorySlot = (typeof ACCESSORY_SLOTS)[number]['id']
 
@@ -33,19 +36,47 @@ export const PHOTO_ACCESSORIES = [
   { id: '3d-glasses', label: '3D glasses', short: '3D', slot: 'eyewear' },
   { id: 'heart-shades', label: 'Heart sunglasses', short: 'Hearts', slot: 'eyewear' },
   { id: 'eye-patch', label: 'Pirate eye patch', short: 'Patch', slot: 'eyewear' },
-  { id: 'earmuffs', label: 'Earmuffs', short: 'Muffs', slot: 'eyewear' },
-] as const satisfies readonly { id: string; label: string; short: string; slot: AccessorySlot }[]
+  { id: 'aviators', label: 'Aviator sunglasses', short: 'Aviators', slot: 'eyewear' },
+  { id: 'santa-suit', label: 'Santa suit', short: 'Santa', slot: 'shirt', shirt: 'santa' },
+  { id: 'elf-tunic', label: 'Elf tunic', short: 'Elf', slot: 'shirt', shirt: 'elf' },
+  { id: 'winter-sweater', label: 'Winter sweater', short: 'Sweater', slot: 'shirt', shirt: 'winter' },
+] as const satisfies readonly {
+  id: string
+  label: string
+  short: string
+  slot: AccessorySlot
+  shirt?: WinterShirtStyle
+}[]
 
-export type AccessoryId = (typeof PHOTO_ACCESSORIES)[number]['id']
+type Accessory = (typeof PHOTO_ACCESSORIES)[number]
+export type AccessoryId = Accessory['id']
+export type ShirtAccessoryId = Extract<Accessory, { slot: 'shirt' }>['id']
+/** Accessories drawn on the face (everything but shirts). */
+export type FaceAccessoryId = Exclude<AccessoryId, ShirtAccessoryId>
+/** Every drawing traced on the face inside the frame: face accessories and the face parts of hats. */
+export type FaceArtId = FaceAccessoryId | HatFaceArtId
 
 export const ACCESSORY_IDS: readonly AccessoryId[] = PHOTO_ACCESSORIES.map((accessory) => accessory.id)
 
 export const isAccessoryId = (value: string): value is AccessoryId => (ACCESSORY_IDS as readonly string[]).includes(value)
 
-const SLOT_OF = Object.fromEntries(PHOTO_ACCESSORIES.map((a) => [a.id, a.slot])) as Record<AccessoryId, AccessorySlot>
+const BY_ID = Object.fromEntries(PHOTO_ACCESSORIES.map((a) => [a.id, a])) as Record<AccessoryId, Accessory>
 
 /** One row's tiles. */
 export const accessoriesIn = (slot: AccessorySlot) => PHOTO_ACCESSORIES.filter((a) => a.slot === slot)
+
+/** The shirt drawing a worn list asks for, if any. */
+export function wornShirt(worn: readonly AccessoryId[]): WinterShirtStyle | null {
+  for (const id of worn) {
+    const item = BY_ID[id]
+    if ('shirt' in item) return item.shirt
+  }
+  return null
+}
+
+/** The face drawings in a worn list (shirts left out). */
+export const wornFaceArt = (worn: readonly AccessoryId[]): FaceAccessoryId[] =>
+  worn.filter((id): id is FaceAccessoryId => BY_ID[id].slot !== 'shirt')
 
 /** localStorage key (this browser only), beside `winter-bio-hat`. */
 export const ACCESSORY_KEY = 'winter-bio-accessories'
@@ -58,8 +89,8 @@ export function normalizeAccessories(ids: readonly string[]): AccessoryId[] {
   const taken = new Set<AccessorySlot>()
   const kept = new Set<AccessoryId>()
   for (const id of ids) {
-    if (!isAccessoryId(id) || taken.has(SLOT_OF[id])) continue
-    taken.add(SLOT_OF[id])
+    if (!isAccessoryId(id) || taken.has(BY_ID[id].slot)) continue
+    taken.add(BY_ID[id].slot)
     kept.add(id)
   }
   return ACCESSORY_IDS.filter((id) => kept.has(id))
@@ -76,44 +107,39 @@ export const serializeAccessories = (worn: readonly AccessoryId[]): string | nul
 /** Take an accessory off, or put it on in place of whatever shares its slot. */
 export function toggleAccessory(worn: readonly AccessoryId[], id: AccessoryId): AccessoryId[] {
   if (worn.includes(id)) return worn.filter((other) => other !== id)
-  return normalizeAccessories([id, ...worn.filter((other) => SLOT_OF[other] !== SLOT_OF[id])])
+  return normalizeAccessories([id, ...worn.filter((other) => BY_ID[other].slot !== BY_ID[id].slot)])
 }
 
 /**
- * Where each accessory sits on the photo card, tuned against
- * `public/images/profile.jpg` (a new photo means retuning, like the hats).
- * `x` / `y` place the drawing's viewBox center; `width` is its width. All are
- * % of the card (the photo is cropped a little at the sides, so x and width
- * are in card units, not image units).
- *
- * - Eyewear: the eye line is about 41.5% down, centered near 48% across.
- * - Beards: the upper lip is about 59% down; the jaw is about 50% wide. The
- *   full beards start at the cheeks, about 54.5% down.
+ * Where a face drawing sits, on REFERENCE_FACE (lib/faceModel.ts), in % of
+ * the card: `at` is the drawing's viewBox center, `width` its width. `fill`
+ * drawings are traced in card space and cover the whole card. The stage moves
+ * every one onto the photo's face with FACE_FIT.
  */
-/**
- * Drawings traced in card space (their viewBox is the whole card): they fill
- * the card, stretching a little where the phone card is taller, so they stay
- * on the jaw, ears and eyes at both sizes.
- */
-const FULL_CARD = { x: '50%', y: '50%', width: '100%', fill: true }
+export type FacePlacement = { at: FacePoint; width: number } | { fill: true }
 
-export const ACCESSORY_PLACEMENT: Record<AccessoryId, { x: string; y: string; width: string; fill?: boolean }> = {
-  'santa-beard': { x: '47.7%', y: '72%', width: '60%' },
-  mustache: { x: '47.7%', y: '60.2%', width: '44%' },
-  viking: { x: '47.7%', y: '74.5%', width: '60%' },
-  goatee: { x: '47.7%', y: '67.6%', width: '44%' },
-  'mutton-chops': FULL_CARD,
-  'fu-manchu': { x: '47.7%', y: '73.7%', width: '30%' },
-  wizard: { x: '47.7%', y: '77%', width: '60%' },
-  'chin-strap': FULL_CARD,
-  pirate: { x: '47.7%', y: '74.5%', width: '60%' },
-  glasses: { x: '48%', y: '41.5%', width: '50%' },
-  goggles: { x: '48%', y: '41.5%', width: '62%' },
-  monocle: { x: '35.8%', y: '41.6%', width: '19%' },
-  'star-shades': { x: '48%', y: '41.5%', width: '54%' },
-  disguise: { x: '48%', y: '49.7%', width: '50%' },
-  '3d-glasses': { x: '48%', y: '41.5%', width: '50%' },
-  'heart-shades': { x: '48%', y: '41.5%', width: '54%' },
-  'eye-patch': FULL_CARD,
-  earmuffs: FULL_CARD,
+/** Traced in card space (viewBox `0 0 100 120`, the whole card). */
+const FILL = { fill: true } as const
+
+export const FACE_ART_PLACEMENT: Record<FaceArtId, FacePlacement> = {
+  'santa-beard': { at: { x: 47.7, y: 72 }, width: 60 },
+  mustache: { at: { x: 47.7, y: 60.2 }, width: 44 },
+  viking: { at: { x: 47.7, y: 74.5 }, width: 60 },
+  goatee: { at: { x: 47.7, y: 67.6 }, width: 44 },
+  'mutton-chops': FILL,
+  'fu-manchu': { at: { x: 47.7, y: 73.7 }, width: 30 },
+  wizard: { at: { x: 47.7, y: 77 }, width: 60 },
+  'chin-strap': FILL,
+  pirate: { at: { x: 47.7, y: 74.5 }, width: 60 },
+  glasses: { at: { x: 48, y: 41.5 }, width: 50 },
+  goggles: { at: { x: 48, y: 41.5 }, width: 62 },
+  monocle: { at: { x: 35.8, y: 41.6 }, width: 19 },
+  'star-shades': { at: { x: 48, y: 41.5 }, width: 54 },
+  disguise: { at: { x: 48, y: 49.7 }, width: 50 },
+  '3d-glasses': { at: { x: 48, y: 41.5 }, width: 50 },
+  'heart-shades': { at: { x: 48, y: 41.5 }, width: 54 },
+  'eye-patch': FILL,
+  aviators: { at: { x: 48, y: 42 }, width: 52 },
+  'elf-ears': FILL,
+  earmuffs: FILL,
 }

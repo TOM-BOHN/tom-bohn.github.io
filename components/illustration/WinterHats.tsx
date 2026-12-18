@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react'
-import { INK, INK_WOBBLE, InkFlat, InkLine, InkShape, PALETTE, ellipsePath } from '@/components/illustration/ink'
-import type { WinterHatId, WornWinterHatId } from '@/lib/winterHatModel'
+import { INK, INK_WOBBLE, InkFlat, InkLine, InkShape, InkStroke, PALETTE, ellipsePath } from '@/components/illustration/ink'
+import type { BrimHatId } from '@/lib/winterHatModel'
 
 /*
- * Winter hats for the bio picture (Winter Disco): Santa, elf and knit beanie,
+ * Winter hats for the bio picture (Winter Disco): Santa, elf, knit beanie and
+ * reindeer headband,
  * drawn in the site's ink style (components/illustration/ink.tsx). One wobble
  * filter per drawing. Spec: docs/specs/disco-seasons.md.
  *
@@ -62,6 +63,20 @@ function BeanieHatArt() {
   )
 }
 
+/** Reindeer headband: a red band with branching antlers and two furry ears. */
+function ReindeerArt() {
+  return (
+    <>
+      <InkStroke d="M30 68 C28 52 24 38 18 20 M23 42 C16 38 11 31 9 24 M20 30 C25 24 29 19 31 12" color={PALETTE.wood.base} width={4.5} />
+      <InkStroke d="M70 68 C72 52 76 38 82 20 M77 42 C84 38 89 31 91 24 M80 30 C75 24 71 19 69 12" color={PALETTE.wood.base} width={4.5} />
+      <InkShape d="M24 70 C15 68 6 62 1 52 C11 51 20 56 28 63 Z" paint={PALETTE.wood} light={[-1, -1]} weight={INK.medium} />
+      <InkShape d="M76 70 C85 68 94 62 99 52 C89 51 80 56 72 63 Z" paint={PALETTE.wood} light={[-1, -1]} weight={INK.medium} />
+      <InkLine d="M8 55 Q16 58 22 64 M92 55 Q84 58 78 64" width={INK.detail} />
+      <InkShape d="M6 72 Q50 58 94 72 L94 80 Q50 66 6 80 Z" paint={PALETTE.red} light={[-1, -0.8]} weight={INK.medium} />
+    </>
+  )
+}
+
 /** Picker tile for "None": an uncovered head with a soft clear-mark slash. */
 function NoHatArt() {
   return (
@@ -73,17 +88,16 @@ function NoHatArt() {
   )
 }
 
-const WORN_HAT_ART: Record<WornWinterHatId, () => ReactNode> = {
+const BRIM_HAT_ART: Record<BrimHatId, () => ReactNode> = {
   santa: SantaHatArt,
   elf: ElfHatArt,
   winter: BeanieHatArt,
+  reindeer: ReindeerArt,
 }
 
-const TILE_ART: Record<WinterHatId, () => ReactNode> = {
+const TILE_ART: Record<BrimHatId | 'none', () => ReactNode> = {
   none: NoHatArt,
-  santa: SantaHatArt,
-  elf: ElfHatArt,
-  winter: BeanieHatArt,
+  ...BRIM_HAT_ART,
 }
 
 /**
@@ -100,8 +114,8 @@ function HatSvg({ className = '', children }: { className?: string; children: Re
 }
 
 /** A worn winter hat as an ink SVG (overlay on the photo). */
-export function WinterHatArt({ id, className = '' }: { id: WornWinterHatId; className?: string }) {
-  const Art = WORN_HAT_ART[id]
+export function WinterHatArt({ id, className = '' }: { id: BrimHatId; className?: string }) {
+  const Art = BRIM_HAT_ART[id]
   return (
     <HatSvg className={className}>
       <Art />
@@ -109,8 +123,8 @@ export function WinterHatArt({ id, className = '' }: { id: WornWinterHatId; clas
   )
 }
 
-/** Ink icon for a picker tile (None or a worn hat). */
-export function WinterHatTileArt({ id, className = '' }: { id: WinterHatId; className?: string }) {
+/** Ink icon for a picker tile: a brim hat, or None (a bare head). */
+export function WinterHatTileArt({ id, className = '' }: { id: BrimHatId | 'none'; className?: string }) {
   const Art = TILE_ART[id]
   return (
     <HatSvg className={className}>

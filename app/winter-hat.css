@@ -1,7 +1,7 @@
 /*
  * Winter hat + shirt and accessories on the bio picture (Winter Disco only).
- * The hat picker sits beside the framed photo, and a row of beards and a row
- * of eyewear sit under it;
+ * Quick outfits sit beside the framed photo, and a row per part (hats,
+ * beards, eyewear, shirts) sits under it;
  * the chosen hat overlays the head (may spill past the frame), a matching
  * shirt covers the real shirt, and accessories sit on the face (both clipped
  * to the frame). Spec: docs/specs/disco-seasons.md.
@@ -60,7 +60,33 @@
   }
 }
 
-/* The photo with its accessory rows under it (rows at every width). */
+/* Each picker's name, a small caption above its tiles. */
+.photo-picker-caption {
+  flex-basis: 100%;
+  max-width: 3.5rem;
+  margin-inline: auto;
+  color: var(--text-secondary);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.15;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.photo-dress-column .photo-picker-caption {
+  max-width: none;
+  text-align: left;
+  margin-top: 0.25rem;
+}
+
+@media (max-width: 639px) {
+  .photo-picker-caption {
+    max-width: none;
+  }
+}
+
+/* The photo with its part rows under it (rows at every width). */
 .photo-dress-column {
   display: flex;
   flex-direction: column;
@@ -76,6 +102,8 @@
 .photo-dress-column > .photo-picker {
   flex-direction: row;
   flex-wrap: wrap;
+  justify-content: flex-start;
+  width: 100%;
   max-width: calc(4 * 3.5rem + 3 * 0.375rem);
   padding-top: 0;
 }
@@ -182,9 +210,10 @@
 /* Accessory overlay: centered on its spot from ACCESSORY_PLACEMENT; above the shirt. */
 .photo-accessory-overlay {
   position: absolute;
-  left: var(--accessory-x);
-  top: var(--accessory-y);
-  width: var(--accessory-width);
+  /* Card-space drawings set none of these: they fill the card. */
+  left: var(--accessory-x, 50%);
+  top: var(--accessory-y, 50%);
+  width: var(--accessory-width, 100%);
   z-index: 1;
   pointer-events: none;
   transform: translate(-50%, -50%);

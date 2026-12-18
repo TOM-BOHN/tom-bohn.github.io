@@ -9,10 +9,20 @@ import {
   type CSSProperties,
   type ReactNode,
 } from 'react'
-import { AccessoryArt } from '@/components/illustration/PhotoAccessories'
+import { FaceArt } from '@/components/illustration/PhotoAccessories'
 import { WinterHatArt, WinterHatTileArt } from '@/components/illustration/WinterHats'
 import { WinterShirtArt } from '@/components/illustration/WinterShirts'
-import { ACCESSORY_PLACEMENT, ACCESSORY_SLOTS, accessoriesIn, type AccessoryId } from '@/lib/photoAccessoryModel'
+import { FACE_FIT, fitCardTransform, fitPoint } from '@/lib/faceModel'
+import { QUICK_OUTFITS, isWearing, quickOutfit } from '@/lib/outfitModel'
+import {
+  ACCESSORY_SLOTS,
+  FACE_ART_PLACEMENT,
+  accessoriesIn,
+  wornFaceArt,
+  wornShirt,
+  type AccessoryId,
+  type FaceArtId,
+} from '@/lib/photoAccessoryModel'
 import { useLocalStorageChoice } from '@/lib/useLocalStorageChoice'
 import { usePhotoAccessories } from '@/lib/usePhotoAccessories'
 import {
@@ -20,18 +30,20 @@ import {
   WINTER_HAT_IDS,
   WINTER_HAT_KEY,
   WINTER_HAT_PLACEMENT,
-  wornWinterHat,
-  type WornWinterHatId,
+  hatLook,
+  type BrimHatId,
+  type WinterHatId,
+  type WinterShirtStyle,
 } from '@/lib/winterHatModel'
-import { useStarControls } from './useStarControls'
 import { PhotoTilePicker } from './PhotoTilePicker'
+import { useStarControls } from './useStarControls'
 
 interface WinterHatContextValue {
   /** Winter Disco is dressing the photo: stage owns the float. */
   dressed: boolean
   /** Hat spills past the frame (sibling of the clipped card). */
   hatOverlay: ReactNode
-  /** Shirt and accessories stay inside the overflow-hidden photo card. */
+  /** Shirt and face drawings stay inside the overflow-hidden photo card. */
   cardOverlay: ReactNode
 }
 
@@ -46,8 +58,11 @@ export function useWinterHatSlot() {
   return useContext(WinterHatContext)
 }
 
+/** Tiles in a folded row (the last is More): one row under the photo. */
+const ROW_TILES = 4
+
 /** Hat overlay on the framed photo (brim-anchored percentages). */
-function HatOverlay({ id }: { id: WornWinterHatId }) {
+function HatOverlay({ id }: { id: BrimHatId }) {
   const place = WINTER_HAT_PLACEMENT[id]
   return (
     <div
@@ -68,7 +83,7 @@ function HatOverlay({ id }: { id: WornWinterHatId }) {
 }
 
 /** Shirt outline template — full-card overlay; card clips the spill. */
-function ShirtOverlay({ id }: { id: WornWinterHatId }) {
+function ShirtOverlay({ id }: { id: WinterShirtStyle }) {
   const ref = useRef<HTMLDivElement>(null)
   const [cardHeightPx, setCardHeightPx] = useState(384)
 
@@ -89,73 +104,119 @@ function ShirtOverlay({ id }: { id: WornWinterHatId }) {
   )
 }
 
-/** Tiles in a folded accessory row (the last is More): one row under the photo. */
-const ACCESSORY_ROW_TILES = 4
-
-/** The worn accessories, each centered on its spot on the face (ACCESSORY_PLACEMENT). */
-function AccessoryOverlays({ worn }: { worn: readonly AccessoryId[] }) {
-  return worn.map((id) => {
-    const place = ACCESSORY_PLACEMENT[id]
+/**
+ * The face drawings, each moved from the reference face onto the photo's
+ * (FACE_FIT): anchored ones by their center and width, card-space ones by a
+ * transform inside a card-filling box.
+ */
+function FaceOverlays({ ids }: { ids: readonly FaceArtId[] }) {
+  return ids.map((id) => {
+    const place = FACE_ART_PLACEMENT[id]
+    if ('fill' in place) {
+      return (
+        <div key={id} className="photo-accessory-overlay photo-accessory-fill" aria-hidden="true">
+          <FaceArt id={id} className="photo-accessory-art" stretch transform={fitCardTransform()} />
+        </div>
+      )
+    }
+    const at = fitPoint(place.at)
     return (
       <div
         key={id}
-        className={`photo-accessory-overlay ${place.fill ? 'photo-accessory-fill' : ''}`}
-        style={{ '--accessory-x': place.x, '--accessory-y': place.y, '--accessory-width': place.width } as CSSProperties}
+        className="photo-accessory-overlay"
+        style={
+          {
+            '--accessory-x': `${at.x}%`,
+            '--accessory-y': `${at.y}%`,
+            '--accessory-width': `${place.width * FACE_FIT.sx}%`,
+          } as CSSProperties
+        }
         aria-hidden="true"
       >
-        <AccessoryArt id={id} className="photo-accessory-art" stretch={place.fill} />
+        <FaceArt id={id} className="photo-accessory-art" />
       </div>
     )
   })
 }
 
+/** A hat's tile icon: its brim drawing, or its face drawing (earmuffs). */
+function HatTileArt({ id, className }: { id: WinterHatId; className: string }) {
+  const look = hatLook(id)
+  if (look?.face && !look.brim) return <FaceArt id={look.face} className={className} tile />
+  return <WinterHatTileArt id={look?.brim ?? 'none'} className={className} />
+}
+
+/** An accessory's tile icon: a shirt crop or a face drawing. */
+function AccessoryTileArt({ id, className }: { id: AccessoryId; className: string }) {
+  const shirt = wornShirt([id])
+  const [face] = wornFaceArt([id])
+  if (shirt) return <WinterShirtArt id={shirt} className={className} tile />
+  return face ? <FaceArt id={face} className={className} tile /> : null
+}
+
 /**
- * Dresses the bio picture during Disco in a season with hats: persists the hat choice and the
- * accessories (independent of each other), mounts the pickers (hats before
- * the photo, a row per accessory slot under it), and provides hat, shirt and accessory overlays for the photo frame. Otherwise
- * children render unchanged.
+ * Dresses the bio picture during Disco in a season with hats. Quick outfits
+ * (None, Santa, Elf, Winter) sit beside the photo and set every part at once;
+ * under it, a row per part (Hats, Beards, Eyewear, Shirts) changes one on its
+ * own. Saves the hat and the accessories, and provides the overlays for the
+ * photo frame. Otherwise children render unchanged.
  */
 export function WinterHatStage({ children }: { children: ReactNode }) {
   const { disco, season } = useStarControls()
   const [hat, setHat] = useLocalStorageChoice(WINTER_HAT_KEY, WINTER_HAT_IDS, 'none')
-  const worn = wornWinterHat(hat)
-  const [accessories, toggleAccessory] = usePhotoAccessories()
+  const { worn, toggle, set } = usePhotoAccessories()
 
   if (!disco || !season.hats) return children
+
+  const look = hatLook(hat)
+  const shirt = wornShirt(worn)
+  const faceArt: FaceArtId[] = [...(look?.face ? [look.face] : []), ...wornFaceArt(worn)]
 
   return (
     <WinterHatContext.Provider
       value={{
         dressed: true,
-        hatOverlay: worn ? <HatOverlay id={worn} /> : null,
+        hatOverlay: look?.brim ? <HatOverlay id={look.brim} /> : null,
         cardOverlay: (
           <>
-            {worn && <ShirtOverlay id={worn} />}
-            <AccessoryOverlays worn={accessories} />
+            {shirt && <ShirtOverlay id={shirt} />}
+            <FaceOverlays ids={faceArt} />
           </>
         ),
       }}
     >
       <div className="winter-hat-stage float-animation">
         <PhotoTilePicker
-          label="Winter hat for the photo"
-          items={WINTER_HATS}
-          pressed={(id) => id === hat}
-          onPick={setHat}
-          art={(id, className) => <WinterHatTileArt id={id} className={className} />}
+          label="Quick outfits"
+          items={QUICK_OUTFITS}
+          pressed={(id) => isWearing(quickOutfit(id), hat, worn)}
+          onPick={(id) => {
+            setHat(quickOutfit(id).hat)
+            set(quickOutfit(id).accessories)
+          }}
+          art={(id, className) => <HatTileArt id={quickOutfit(id).hat} className={className} />}
         />
         <div className="photo-dress-column">
           {children}
+          <PhotoTilePicker
+            label="Hats"
+            noun="hats"
+            items={WINTER_HATS}
+            pressed={(id) => id === hat}
+            onPick={(id) => setHat(id === hat ? 'none' : id)}
+            art={(id, className) => <HatTileArt id={id} className={className} />}
+            foldAt={ROW_TILES}
+          />
           {ACCESSORY_SLOTS.map((slot) => (
             <PhotoTilePicker
               key={slot.id}
               label={slot.label}
-              items={accessoriesIn(slot.id)}
-              pressed={(id) => accessories.includes(id)}
-              onPick={toggleAccessory}
-              art={(id, className) => <AccessoryArt id={id} className={className} tile />}
-              foldAt={ACCESSORY_ROW_TILES}
               noun={slot.noun}
+              items={accessoriesIn(slot.id)}
+              pressed={(id) => worn.includes(id)}
+              onPick={toggle}
+              art={(id, className) => <AccessoryTileArt id={id} className={className} />}
+              foldAt={ROW_TILES}
             />
           ))}
         </div>

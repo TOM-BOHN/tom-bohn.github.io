@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, type ReactNode } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { focusRingClass } from '@/components/ui/buttonStyles'
 
 interface PickerItem<T extends string> {
@@ -21,8 +21,8 @@ function foldedItems<T extends string>(items: readonly PickerItem<T>[], count: n
 }
 
 /**
- * A column (desktop) / row (phone) of picture tiles beside the bio photo:
- * the winter hats and the accessory rows. Each tile is an `aria-pressed`
+ * A captioned column (desktop) / row (phone) of picture tiles for the bio
+ * photo: the quick outfits beside it and the part rows under it. Each tile is an `aria-pressed`
  * button with an accessible label; `pressed` and `onPick` decide whether the
  * group acts as one choice (hats) or as toggles (accessories). With
  * `foldAt`, a longer list shows that many tiles, the last a More tile that
@@ -37,7 +37,7 @@ export function PhotoTilePicker<T extends string>({
   foldAt,
   noun = 'choices',
 }: {
-  /** The group's accessible name. */
+  /** The group's name, shown as a small caption above the tiles. */
   label: string
   items: readonly PickerItem<T>[]
   pressed: (id: T) => boolean
@@ -50,12 +50,16 @@ export function PhotoTilePicker<T extends string>({
   noun?: string
 }) {
   const [open, setOpen] = useState(false)
+  const captionId = useId()
   const folds = foldAt != null && items.length > foldAt
   const shown = folds && !open ? foldedItems(items, foldAt, pressed) : items
   const hiddenCount = items.length - shown.length
 
   return (
-    <div role="group" aria-label={label} className="photo-picker">
+    <div role="group" aria-labelledby={captionId} className="photo-picker">
+      <span id={captionId} className="photo-picker-caption">
+        {label}
+      </span>
       {shown.map(({ id, label: name, short }) => {
         const on = pressed(id)
         return (

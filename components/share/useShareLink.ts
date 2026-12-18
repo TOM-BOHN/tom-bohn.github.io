@@ -26,7 +26,7 @@ function useShareSnapshot(): LookSnapshot {
   const { settings, disco, season } = useStarControls()
   const { party } = useDiscoParty()
   const [hat] = useLocalStorageChoice(WINTER_HAT_KEY, WINTER_HAT_IDS, 'none')
-  const [accessories] = usePhotoAccessories()
+  const { worn: accessories } = usePhotoAccessories()
   const [trackId] = useStoredString(DISCO_TRACK_STORAGE_KEY)
   const starFields = useMemo(() => starsShareFields(settings), [settings])
 

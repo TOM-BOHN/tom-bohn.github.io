@@ -1,19 +1,24 @@
 /**
- * Unit tests for lib/photoAccessoryModel.ts (one beard and one eyewear).
- * Run: `npm test`.
+ * Unit tests for the bio-picture dress-up: accessories (one per row), quick
+ * outfits, and fitting the drawings to a face. Run: `npm test`.
  */
 
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
+import { FACE_FIT, REFERENCE_FACE, faceFit, fitPoint, type FaceLandmarks } from '../faceModel'
+import { QUICK_OUTFITS, isWearing } from '../outfitModel'
 import {
-  ACCESSORY_IDS,
-  ACCESSORY_PLACEMENT,
   ACCESSORY_SLOTS,
+  FACE_ART_PLACEMENT,
   accessoriesIn,
+  normalizeAccessories,
   parseAccessories,
   serializeAccessories,
   toggleAccessory,
+  wornFaceArt,
+  wornShirt,
 } from '../photoAccessoryModel'
+import { WINTER_HATS } from '../winterHatModel'
 
 describe('photo accessories', () => {
   it('puts one on and takes it off', () => {
@@ -21,13 +26,13 @@ describe('photo accessories', () => {
     assert.deepEqual(toggleAccessory(['glasses'], 'glasses'), [])
   })
 
-  it('swaps within a slot and keeps the other slot', () => {
+  it('swaps within a row and keeps the other rows', () => {
     assert.deepEqual(toggleAccessory(['glasses', 'santa-beard'], 'monocle'), ['santa-beard', 'monocle'])
-    assert.deepEqual(toggleAccessory(['santa-beard', 'goggles'], 'viking'), ['viking', 'goggles'])
-    assert.deepEqual(toggleAccessory(['goatee', 'star-shades'], 'glasses'), ['goatee', 'glasses'])
+    assert.deepEqual(toggleAccessory(['santa-beard', 'goggles', 'elf-tunic'], 'viking'), ['viking', 'goggles', 'elf-tunic'])
+    assert.deepEqual(toggleAccessory(['elf-tunic'], 'santa-suit'), ['santa-suit'])
   })
 
-  it('parses saved and linked lists: known ids, one per slot, picker order', () => {
+  it('parses saved and linked lists: known ids, one per row, picker order', () => {
     assert.deepEqual(parseAccessories('monocle,santa-beard'), ['santa-beard', 'monocle'])
     assert.deepEqual(parseAccessories('glasses,goggles'), ['glasses'])
     assert.deepEqual(parseAccessories('cape, mustache'), ['mustache'])
@@ -40,16 +45,59 @@ describe('photo accessories', () => {
     assert.equal(serializeAccessories(['monocle', 'santa-beard']), 'santa-beard,monocle')
   })
 
-  it('keeps the rows the same length (nine beards, nine eyewear and extras)', () => {
-    const lengths = ACCESSORY_SLOTS.map((slot) => accessoriesIn(slot.id).length)
-    assert.deepEqual(lengths, [9, 9])
+  it('keeps nine beards and nine eyewear', () => {
+    assert.equal(accessoriesIn('beard').length, 9)
+    assert.equal(accessoriesIn('eyewear').length, 9)
   })
 
-  it('swaps between the new beards and keeps the disguise', () => {
-    assert.deepEqual(toggleAccessory(['wizard', 'disguise'], 'pirate'), ['pirate', 'disguise'])
+  it('separates shirts from face drawings', () => {
+    assert.equal(wornShirt(['viking', 'winter-sweater']), 'winter')
+    assert.equal(wornShirt(['viking']), null)
+    assert.deepEqual(wornFaceArt(['viking', 'goggles', 'winter-sweater']), ['viking', 'goggles'])
   })
 
-  it('places every accessory', () => {
-    for (const id of ACCESSORY_IDS) assert.ok(ACCESSORY_PLACEMENT[id], id)
+  it('places every face drawing, the hats’ face parts included', () => {
+    const faceIds = [
+      ...ACCESSORY_SLOTS.flatMap((slot) => accessoriesIn(slot.id)).flatMap((a) => wornFaceArt([a.id])),
+      ...WINTER_HATS.flatMap((hat) => ('face' in hat ? [hat.face] : [])),
+    ]
+    for (const id of faceIds) assert.ok(FACE_ART_PLACEMENT[id], id)
+  })
+})
+
+describe('quick outfits', () => {
+  it('each sets a hat and at most one per row', () => {
+    for (const outfit of QUICK_OUTFITS) {
+      assert.deepEqual(normalizeAccessories(outfit.accessories).length, outfit.accessories.length, outfit.id)
+    }
+  })
+
+  it('shows pressed only for the exact look', () => {
+    const santa = QUICK_OUTFITS.find((o) => o.id === 'santa')!
+    assert.ok(isWearing(santa, 'santa', normalizeAccessories(santa.accessories)))
+    assert.ok(!isWearing(santa, 'elf', normalizeAccessories(santa.accessories)))
+    assert.ok(!isWearing(santa, 'santa', ['santa-beard']))
+  })
+})
+
+describe('face fit', () => {
+  it('is the identity while the photo is the reference face', () => {
+    assert.deepEqual(fitPoint({ x: 40, y: 60 }, faceFit(REFERENCE_FACE, REFERENCE_FACE)), { x: 40, y: 60 })
+    assert.ok(Math.abs(FACE_FIT.sx - 1) < 1e-9 && Math.abs(FACE_FIT.sy - 1) < 1e-9)
+  })
+
+  it('moves the eyes and chin onto a new face', () => {
+    const move = (p: { x: number; y: number }) => ({ x: p.x * 0.8 + 12, y: p.y * 0.9 + 5 })
+    const pairs = (o: { left: { x: number; y: number }; right: { x: number; y: number } }) => ({ left: move(o.left), right: move(o.right) })
+    const other: FaceLandmarks = {
+      ...REFERENCE_FACE,
+      eyes: pairs(REFERENCE_FACE.eyes),
+      faceEdge: pairs(REFERENCE_FACE.faceEdge),
+      chin: move(REFERENCE_FACE.chin),
+    }
+    const fit = faceFit(REFERENCE_FACE, other)
+    const chin = fitPoint(REFERENCE_FACE.chin, fit)
+    assert.ok(Math.abs(chin.y - other.chin.y) < 1e-9)
+    assert.ok(Math.abs(fitPoint(REFERENCE_FACE.eyes.left, fit).x - other.eyes.left.x) < 1e-9)
   })
 })

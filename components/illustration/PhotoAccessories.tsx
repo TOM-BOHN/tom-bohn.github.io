@@ -1,18 +1,17 @@
 import type { ReactNode } from 'react'
 import { INK, INK_WOBBLE, InkFlat, InkLine, InkShape, InkStroke, PALETTE, ellipsePath } from '@/components/illustration/ink'
-import type { AccessoryId } from '@/lib/photoAccessoryModel'
+import type { FaceArtId } from '@/lib/photoAccessoryModel'
 
 /*
- * Bio-picture accessories (Winter Disco): a row of beards (Santa, handlebar
- * mustache, Viking, goatee, mutton chops, Fu Manchu, wizard, chin-strap,
- * pirate) and a row of eyewear (glasses, ski goggles, monocle, star
- * sunglasses, disguise glasses, 3D glasses, heart sunglasses, eye patch,
- * earmuffs), drawn in the site's ink style
- * (components/illustration/ink.tsx). One wobble filter per drawing. Spec:
- * docs/specs/disco-seasons.md.
+ * Drawings traced on the face for the bio picture (Winter Disco): the beards
+ * and eyewear rows, and the face parts of hats (elf ears, earmuffs), in the
+ * site's ink style (components/illustration/ink.tsx). One wobble filter per
+ * drawing. Spec: docs/specs/disco-seasons.md; fitting them to a photo:
+ * .cursor/skills/photo-face-fit/SKILL.md.
  *
- * Most viewBoxes are centered on their anchor (the eye line's middle, the upper
- * lip, the jaw), which the overlay places at ACCESSORY_PLACEMENT's x / y.
+ * Most viewBoxes are centered on their anchor (the eye line's middle, the
+ * upper lip, the jaw), which FACE_ART_PLACEMENT places on the reference face.
+ * Card-space drawings (CARD_VIEWBOX) are traced on the whole card instead.
  * Lens tints and glints are see-through glass: they sit outside the wobble
  * filter, under the inked frames.
  */
@@ -362,7 +361,7 @@ const eyePatch = {
   ),
 }
 
-/** Earmuffs: fluffy red muffs over the ears on a steel band over the head (under any hat). */
+/** Earmuffs (a hat): fluffy red muffs over the ears on a steel band over the head. */
 const earmuffs = {
   viewBox: CARD_VIEWBOX,
   tileViewBox: '8 0 84 76',
@@ -377,8 +376,45 @@ const earmuffs = {
   ),
 }
 
-const ACCESSORY_ART: Record<
-  AccessoryId,
+/** Aviators: thin gold wire frames, mirrored steel teardrop lenses. */
+const AVIATOR_LENS = {
+  left: 'M12 8 Q25 5 38 8 Q41 18 34 27 Q25 32 16 27 Q9 18 12 8 Z',
+  right: 'M62 8 Q75 5 88 8 Q91 18 84 27 Q75 32 66 27 Q59 18 62 8 Z',
+}
+
+const aviators = {
+  viewBox: '0 0 100 36',
+  Glass: () => null,
+  Ink: () => (
+    <>
+      <InkStroke d="M12 9 L1 8 M88 9 L99 8" color={PALETTE.gold.base} width={1.4} />
+      <InkStroke d="M38 9 Q50 6 62 9 M39 13 Q50 11 61 13" color={PALETTE.gold.base} width={1.3} />
+      <InkShape d={AVIATOR_LENS.left} paint={PALETTE.steel} light={[-2, -2]} weight={INK.medium}>
+        <path d="M17 12 L27 22 M22 10 L32 20" stroke={INK.glint} strokeWidth={2} strokeLinecap="round" opacity={0.7} />
+      </InkShape>
+      <InkShape d={AVIATOR_LENS.right} paint={PALETTE.steel} light={[-2, -2]} weight={INK.medium}>
+        <path d="M67 12 L77 22 M72 10 L82 20" stroke={INK.glint} strokeWidth={2} strokeLinecap="round" opacity={0.7} />
+      </InkShape>
+    </>
+  ),
+}
+
+/** Elf ears (with the elf hat): pointed peach ears over his own, tips out and up. */
+const elfEars = {
+  viewBox: CARD_VIEWBOX,
+  tileViewBox: '6 44 88 40',
+  Glass: () => null,
+  Ink: () => (
+    <>
+      <InkShape d="M25 74 C20 72 17.5 66 17 61 C15.5 57 12 52 8 47 C15 49 21 53 25.5 58 Z" paint={PALETTE.peach} light={[-0.8, -0.8]} weight={INK.medium} />
+      <InkShape d="M72.5 74 C77.5 72 80 66 80.5 61 C82 57 85.5 52 89.5 47 C82.5 49 76.5 53 72 58 Z" paint={PALETTE.peach} light={[-0.8, -0.8]} weight={INK.medium} />
+      <InkLine d="M22.5 70 C20 66 19 61 15 55 M75 70 C77.5 66 78.5 61 82.5 55" width={INK.detail} />
+    </>
+  ),
+}
+
+const FACE_ART: Record<
+  FaceArtId,
   { viewBox: string; tileViewBox?: string; Glass: () => ReactNode; Ink: () => ReactNode }
 > = {
   'santa-beard': santaBeard,
@@ -398,26 +434,31 @@ const ACCESSORY_ART: Record<
   '3d-glasses': glasses3d,
   'heart-shades': heartShades,
   'eye-patch': eyePatch,
+  aviators,
+  'elf-ears': elfEars,
   earmuffs,
 }
 
 /**
- * An accessory as an ink SVG: on the photo (`overflow` visible, so the
+ * A face drawing as an ink SVG: on the photo (`overflow` visible, so the
  * monocle's chain can hang past its box) or in a picker tile (clipped).
- * `stretch` fills its box exactly (card-space drawings on the photo).
+ * `stretch` fills its box exactly and `transform` moves the drawing inside
+ * it (card-space drawings fitted to the photo's face).
  */
-export function AccessoryArt({
+export function FaceArt({
   id,
   className = '',
   tile = false,
   stretch = false,
+  transform,
 }: {
-  id: AccessoryId
+  id: FaceArtId
   className?: string
   tile?: boolean
   stretch?: boolean
+  transform?: string
 }) {
-  const { viewBox, tileViewBox, Glass, Ink } = ACCESSORY_ART[id]
+  const { viewBox, tileViewBox, Glass, Ink } = FACE_ART[id]
   return (
     <svg
       viewBox={tile ? (tileViewBox ?? viewBox) : viewBox}
@@ -427,9 +468,11 @@ export function AccessoryArt({
       focusable="false"
       overflow={tile ? 'hidden' : 'visible'}
     >
-      <Glass />
-      <g filter={INK_WOBBLE}>
-        <Ink />
+      <g transform={transform}>
+        <Glass />
+        <g filter={INK_WOBBLE}>
+          <Ink />
+        </g>
       </g>
     </svg>
   )

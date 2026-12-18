@@ -107,49 +107,55 @@ The sky's order, back to front: snow, trees, Santa and presents, elves. The
 whole site's order is in
 [ARCHITECTURE.md](../ARCHITECTURE.md#stacking-order).
 
-### Hats on the bio picture
+### Dressing the bio picture
 
-While Winter Disco is on, a picker (None, Santa, Elf, Winter) sits beside the
-profile photo on Home and About. A choice adds the hat and a matching shirt,
-and is saved as `winter-bio-hat`.
+While Winter Disco is on, the profile photo on Home and About (and the
+holiday card) can be dressed up in four parts: a hat, a beard, eyewear and a
+shirt.
 
-- `lib/winterHatModel.ts`: the choices, each hat's fit (`WINTER_HAT_PLACEMENT`)
-  and the shirt outline traced from the photo (`WINTER_SHIRT_OUTLINE`). A new
-  profile photo means retuning both.
-- `PhotoTilePicker.tsx` (both pickers), `WinterHatStage.tsx` in `components/starfield/`; the
-  drawings in `components/illustration/`; look in `app/winter-hat.css`.
-
-### Accessories on the bio picture
-
-Two rows of tiles under the photo add accessories: a row of beards (Santa
-beard, handlebar mustache, Viking beard, goatee, mutton chops, Fu Manchu,
-wizard beard, chin-strap, pirate beard) and a row of eyewear and extras
-(glasses, ski goggles, monocle, star sunglasses, disguise glasses with nose,
-brows and mustache, 3D glasses, heart sunglasses, pirate eye patch,
-earmuffs). The rows stay the same length (nine each; a test holds them to
-it). They're independent of the hat and its shirt. Each row is one slot
-(`ACCESSORY_SLOTS`): the picture wears at most one beard and one eyewear, a
-new pick replaces the row's last one, and pressing the lit tile takes it off.
-A row longer than four tiles folds: three tiles and a More tile (`+N`) that
-opens the rest, Less to close. While folded, the current pick is swapped into
-view so it's never hidden (`PhotoTilePicker`'s `foldAt`). Saved as `winter-bio-accessories` and
-shared as `a`.
-
-- `lib/photoAccessoryModel.ts`: the choices, their rows (slots) and where each sits
-  on the photo (`ACCESSORY_PLACEMENT`, the viewBox center as % of the card).
-  A new profile photo means retuning these too.
-- `lib/usePhotoAccessories.ts` reads and toggles them; the drawings are in
-  `components/illustration/PhotoAccessories.tsx` (lens tints and glints sit
-  outside the wobble filter); look in `app/winter-hat.css`. Drawings that
-  follow the face's outline (mutton chops, chin-strap, eye patch, earmuffs)
-  are traced in card space (viewBox `0 0 100 120`, the whole card) and
-  stretch to fill it, so they stay on the jaw and ears at both card sizes.
+- **Quick outfits** sit beside the photo (a column on desktop, a row above
+  it on phones): None, Santa, Elf and Winter. One tap sets all four parts
+  (`QUICK_OUTFITS` in `lib/outfitModel.ts`); a tile shows pressed only while
+  the photo wears exactly that look.
+- **A row per part** sits under the photo: Hats, Beards, Eyewear, Shirts.
+  Each row is one choice; pressing the lit tile takes it off. A row longer
+  than four tiles folds: three tiles and a More tile (`+N`) that opens the
+  rest, Less to close; while folded, the current pick is swapped into view
+  (`PhotoTilePicker`'s `foldAt`).
+- **Hats** (`WINTER_HATS` in `lib/winterHatModel.ts`): Santa, Elf (the hat
+  brings elf ears), Winter beanie, Reindeer antlers and ears, Earmuffs. A
+  hat is a `brim` drawing that may spill past the frame
+  (`components/illustration/WinterHats.tsx`, fit by `WINTER_HAT_PLACEMENT`),
+  a `face` drawing inside it, or both. Saved as `winter-bio-hat`, shared as
+  `h`.
+- **Beards, eyewear and shirts** (`PHOTO_ACCESSORIES` in
+  `lib/photoAccessoryModel.ts`): nine beards (Santa, handlebar mustache,
+  Viking, goatee, mutton chops, Fu Manchu, wizard, chin-strap, pirate), nine
+  eyewear (glasses, ski goggles, monocle, star sunglasses, disguise glasses,
+  3D glasses, heart sunglasses, pirate eye patch, aviators; a test keeps the
+  two rows the same length) and three shirts (Santa suit, elf tunic, winter
+  sweater, drawn by `WinterShirts.tsx` inside the shirt outline traced from
+  the photo, `WINTER_SHIRT_OUTLINE`). Saved together as
+  `winter-bio-accessories`, shared as `a`.
+- **Fitting the face:** the face drawings
+  (`components/illustration/PhotoAccessories.tsx`) are placed on a measured
+  face, not by eye. `data/face.json` holds the landmarks measured on the
+  photo; `lib/faceModel.ts` maps the reference face the drawings were tuned
+  on onto it (`FACE_FIT`), so a new photo needs new measurements, not new
+  drawings. Drawings that follow the face's outline (mutton chops,
+  chin-strap, eye patch, earmuffs, elf ears) are traced in card space
+  (viewBox `0 0 100 120`) and fill the card. `npm run photo:grid` and
+  `npm run photo:sheet` measure and check; the steps are in
+  `.cursor/skills/photo-face-fit/SKILL.md`. Hats and shirts keep their own
+  tuning for now.
+- Look in `app/winter-hat.css`; the pickers are `PhotoTilePicker.tsx` and
+  the stage `WinterHatStage.tsx` in `components/starfield/`.
 
 ### Reduced motion
 
 Everything holds still and stays visible: flakes hang, the drift is full, bulbs
 rest at `--holiday-twinkle-rest`, Santa is parked over a small pile, one elf
-stands per side, and hats and accessories appear without settling.
+stands per side, and the photo's hats and accessories appear without settling.
 
 ## 4. Frame rate
 
