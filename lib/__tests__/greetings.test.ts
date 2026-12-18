@@ -11,7 +11,7 @@ import { greetingUrl, readRecipient } from '../greetingName'
 import { enterScene, keepScene, leaveScene, readStorage, writeStorage } from '../localStore'
 import { ALL_NAV_ITEMS, navItemByHref } from '../nav'
 import { quickOutfit } from '../outfitModel'
-import { THEME_INIT_SCRIPT, pageScene, sceneStorage } from '../sceneModel'
+import { THEME_INIT_SCRIPT, linkLook, lookParams, pageScene, sceneLinkKeys, sceneStorage } from '../sceneModel'
 import { PARTY_SETTING_KEYS } from '../siteSettings'
 import { stripShareOnlyParams } from '../urlState'
 
@@ -120,5 +120,36 @@ describe('page scene', () => {
     assert.equal(readStorage('theme'), 'dark')
     assert.equal(readStorage('disco-party'), '{"lights":["santa"]}')
     assert.equal(readStorage('winter-bio-hat'), quickOutfit(pageScene(GREETING_PATH)!.outfit).hat)
+  })
+
+  describe('a sent card in the sender\'s outfit', () => {
+    const scene = pageScene(GREETING_PATH)!
+    const santa = quickOutfit('santa')
+
+    it('leaves the link short for the card\'s own outfit', () => {
+      assert.deepEqual(lookParams(scene, santa), {})
+      assert.equal(greetingUrl('https://x.com', 'Sam', lookParams(scene, santa)), 'https://x.com/greetings/?to=Sam')
+    })
+
+    it('adds the hat and accessories of any other look, none included', () => {
+      const pirate = quickOutfit('pirate')
+      const url = greetingUrl('https://x.com', 'Sam', lookParams(scene, pirate))
+      assert.equal(url, 'https://x.com/greetings/?to=Sam&h=pirate&a=pirate%2Ceye-patch%2Cpirate-coat')
+      assert.deepEqual(lookParams(scene, { hat: 'none', accessories: [] }), { h: 'none' })
+      assert.equal(greetingUrl('https://x.com', null, { h: 'elf' }), 'https://x.com/greetings/?h=elf')
+    })
+
+    it('opens in the linked look, or the card\'s own when the link has none or only junk', () => {
+      const storage = sceneStorage(scene, linkLook('?to=Sam&h=pirate&a=pirate,eye-patch'))
+      assert.equal(storage['winter-bio-hat'], 'pirate')
+      assert.equal(storage['winter-bio-accessories'], 'pirate,eye-patch')
+      assert.equal(linkLook('?to=Sam'), null)
+      assert.equal(linkLook('?h=crown&a=cape'), null)
+      assert.equal(sceneStorage(scene, linkLook('?h=crown'))['winter-bio-hat'], santa.hat)
+    })
+
+    it('keeps the look in the address bar and drops the rest of a Share link', () => {
+      assert.equal(stripShareOnlyParams('?to=Sam&t=light&h=elf&a=star-shades&d=1', sceneLinkKeys(scene)), '?to=Sam&h=elf&a=star-shades')
+    })
   })
 })

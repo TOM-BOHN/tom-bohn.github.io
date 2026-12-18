@@ -207,8 +207,8 @@ export function mergeSearchParams(
 }
 
 /** Drop Share-only keys; keep live nav params and any unknown keys. */
-export function stripShareOnlyParams(search: string): string {
-  const updates = Object.fromEntries(SHARE_ONLY_KEYS.map((key) => [key, null])) as Record<
+export function stripShareOnlyParams(search: string, keep: readonly string[] = []): string {
+  const updates = Object.fromEntries(SHARE_ONLY_KEYS.filter((key) => !keep.includes(key)).map((key) => [key, null])) as Record<
     string,
     null
   >

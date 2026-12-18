@@ -42,7 +42,10 @@ season's greetings, then points them at the rest of the site.
    `sessionStorage`).
 3. **While you're here.** Tiles for the pages in `explore` (blurbs from
    `lib/nav.ts`), **Explore the site**, and **Bring the party with you**.
-4. **Send this card.** An optional name field and **Copy link**.
+4. **Send this card.** An optional name field and **Copy link**. The link
+   carries the outfit the sender put the photo in (`h` and `a`, as in Share
+   links, from `lookParams`), so the card opens with Tom dressed that way. In
+   the card's own Santa outfit the link stays plain (`?to=` at most).
 
 Unlike other pages, the card has no `PageHeader`: its h1 (the envelope's
 "A card for …", then the greeting) is set in plain bold, like a card's own
@@ -67,6 +70,13 @@ season, hat and accessories:
 - A Share link's look (`?t=light` and the other Share-only keys) is ignored on a
   scene page: `UrlStateHost` drops those keys without applying them, so a
   card link always opens dark. `?to=` is a page key and stays.
+- **The photo's look is the exception** on a scene with `dressedByLink` (the
+  card): `SceneHost` dresses the photo from the link's `h` and `a`
+  (`linkLook`; unknown ids are dropped, and a link with none falls back to the
+  scene's outfit), and `UrlStateHost` keeps those two keys in the address
+  bar (`sceneLinkKeys`), so a reload keeps the sender's outfit. It lives in
+  the scene's memory like the rest, so the recipient's own saved look is
+  untouched.
 - **Bring the party with you** calls `keepScene()`, which saves what the scene
   shows now, the visitor's changes included.
 

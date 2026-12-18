@@ -32,7 +32,7 @@
     },
     "send": {
       "heading": "SEND THIS CARD",
-      "intro": "Know someone who’d like it? Add their name and the card opens with it.",
+      "intro": "Know someone who’d like it? Add their name and the card opens with it, with me in the outfit you picked above.",
       "label": "Who’s it for? (optional)",
       "rules": "Use just a name, up to {maxWords} words: letters, with ’ - . inside a word, or & between two names.",
       "copiedWithoutName": "Link copied, without a name.",

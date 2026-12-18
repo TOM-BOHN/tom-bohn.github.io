@@ -31,7 +31,9 @@ says how it went. Canonical URLs stay path-only. V2ME is never shared.
 | `to` | Holiday card (`/greetings/`) | The recipient's name: up to 4 words and 32 characters, screened for profanity and non-name words; anything else shows the generic greeting ([greeting-card.md](./greeting-card.md)) |
 
 **Share-only keys** are written by Share, applied once, then removed from the
-address bar.
+address bar. On a page scene they're dropped unapplied, except `h` and `a` on
+the holiday card, which dress its photo and stay (the card sent in the
+sender's outfit; [greeting-card.md](./greeting-card.md)).
 
 | Key | Sets | Values | Implies dark |
 |-----|------|--------|:---:|
