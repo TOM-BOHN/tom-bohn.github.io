@@ -240,8 +240,48 @@
       "to": "2026-12-18",
       "tier": "improvement",
       "investment": 0.785,
-      "impact": 0.473,
+      "impact": 0.355,
       "commit": "04ac75a23868269e40ea36ae169a666827b485c6",
+      "visual": {
+        "change": 0,
+        "pages": [
+          {
+            "page": "/",
+            "label": "Home",
+            "change": 0
+          },
+          {
+            "page": "/about/",
+            "label": "About",
+            "change": 0
+          },
+          {
+            "page": "/blog/",
+            "label": "Blog",
+            "change": 0
+          },
+          {
+            "page": "/projects/",
+            "label": "Projects",
+            "change": 0
+          },
+          {
+            "page": "/hub/",
+            "label": "Hub",
+            "change": 0
+          }
+        ]
+      },
+      "screenshots": [
+        {
+          "page": "/",
+          "label": "Bio-picture dress-up",
+          "kind": "mode",
+          "change": 0,
+          "before": "/images/releases/ea051d6/bio-picture-dress-up.webp",
+          "after": "/images/releases/04ac75a/bio-picture-dress-up.webp"
+        }
+      ],
       "growth": {
         "routes": 13,
         "projects": 26,
@@ -262,7 +302,7 @@
             "pipeline"
           ],
           "investment": 0.713,
-          "impact": 0.473,
+          "impact": 0.355,
           "prs": [
             {
               "number": 324,
@@ -348,7 +388,7 @@
             "pipeline"
           ],
           "investment": 0.427,
-          "impact": 0.076,
+          "impact": 0.057,
           "prs": [
             {
               "number": 330,
@@ -442,14 +482,72 @@
     },
     {
       "id": "2026-12-n",
-      "title": "A holiday card to send · Dependency & security upkeep",
+      "title": "A holiday card to send",
+      "summary": "The site has a holiday card at /greetings/: it opens in the Winter Disco sky with a greeting beside the photo, and you can add a name and copy a link to send it on. At the bottom, the winter sky is offered as a video-call background for Google Meet, Teams or Zoom, as a picture or a 20-second looping video with Santa's sleigh, string lights, parachuting elves and a tree on each side. Shared links to the card now show a fresh preview of it.",
       "era": "content",
       "from": "2026-12-17",
       "to": "2026-12-18",
       "tier": "improvement",
       "investment": 0.693,
-      "impact": 0.708,
+      "impact": 0.561,
       "commit": "ea051d62dbc21f320614ef2cdfeba76967e5e734",
+      "visual": {
+        "change": 0.042,
+        "pages": [
+          {
+            "page": "/",
+            "label": "Home",
+            "change": 0
+          },
+          {
+            "page": "/about/",
+            "label": "About",
+            "change": 0
+          },
+          {
+            "page": "/blog/",
+            "label": "Blog",
+            "change": 0.103
+          },
+          {
+            "page": "/projects/",
+            "label": "Projects",
+            "change": 0.097
+          },
+          {
+            "page": "/hub/",
+            "label": "Hub",
+            "change": 0.01
+          }
+        ]
+      },
+      "screenshots": [
+        {
+          "page": "/greetings/",
+          "label": "Holiday card",
+          "kind": "mode",
+          "change": 1,
+          "new": true,
+          "before": null,
+          "after": "/images/releases/ea051d6/holiday-card.webp"
+        },
+        {
+          "page": "/blog/",
+          "label": "Blog",
+          "kind": "page",
+          "change": 0.103,
+          "before": "/images/releases/a651bb9/blog.webp",
+          "after": "/images/releases/ea051d6/blog.webp"
+        },
+        {
+          "page": "/projects/",
+          "label": "Projects",
+          "kind": "page",
+          "change": 0.097,
+          "before": "/images/releases/a651bb9/projects.webp",
+          "after": "/images/releases/ea051d6/projects.webp"
+        }
+      ],
       "growth": {
         "routes": 13,
         "projects": 26,
@@ -473,7 +571,7 @@
             "xanga"
           ],
           "investment": 0.626,
-          "impact": 0.708,
+          "impact": 0.561,
           "prs": [
             {
               "number": 318,
