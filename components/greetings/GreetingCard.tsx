@@ -6,13 +6,8 @@ import { STAR_MESSAGES, announce } from '@/components/starfield/announcement'
 import { useStarControls } from '@/components/starfield/useStarControls'
 import { glassPanelClass } from '@/components/ui/TitledCard'
 import { dividerClass } from '@/components/ui/cardStyles'
-import {
-  GREETING,
-  GREETING_OPENED_KEY,
-  RECIPIENT_PARAM,
-  greetingHeadline,
-  readRecipient,
-} from '@/lib/greetingModel'
+import { GREETING, GREETING_OPENED_KEY, greetingHeadline } from '@/lib/greetingModel'
+import { RECIPIENT_PARAM, readRecipient } from '@/lib/greetingName'
 import { MAX_STARS } from '@/lib/starfieldModel'
 import { useDiscoParty } from '@/lib/useDiscoParty'
 import { useHydrated } from '@/lib/useHydrated'

@@ -4,7 +4,7 @@ import { useId, useState } from 'react'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { CopyButton, CopyStatus } from '@/components/ui/CopyButton'
 import { textFieldClass } from '@/components/ui/buttonStyles'
-import { RECIPIENT_MAX_LENGTH, greetingUrl, readRecipient } from '@/lib/greetingModel'
+import { RECIPIENT_MAX_LENGTH, greetingUrl, readRecipient } from '@/lib/greetingName'
 import { shareMessages } from '@/lib/shareMessages'
 import { SITE } from '@/lib/site'
 import { useCopyToClipboard } from '@/lib/useCopyToClipboard'
@@ -47,7 +47,7 @@ export function SendCard() {
         />
       </div>
       <p id={`${fieldId}-hint`} className="mt-2 text-sm text-text-secondary">
-        {invalid ? 'Use just a name: letters, spaces and ’ - . & , starting with a letter.' : ''}
+        {invalid ? 'Use just a name, up to four words: letters, with ’ - . inside a word, or & between two names.' : ''}
       </p>
       <p id={`${fieldId}-link`} className="break-all font-mono text-xs text-text-secondary">
         {link}

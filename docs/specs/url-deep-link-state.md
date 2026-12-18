@@ -28,7 +28,7 @@ says how it went. Canonical URLs stay path-only. V2ME is never shared.
 | `side` | Projects | `show`, `hide` |
 | `show` | Release Notes | `highlights`, `notable`, `all` |
 | `x` | Any, in Xanga | `left`, `right`, `hide` (`right` is the default and left out) |
-| `to` | Holiday card (`/greetings/`) | The recipient's name: plain letters, spaces and `' - . & ,`, at most 40 characters; anything else shows the generic greeting ([greeting-card.md](./greeting-card.md)) |
+| `to` | Holiday card (`/greetings/`) | The recipient's name: up to 4 words and 32 characters, screened for profanity and non-name words; anything else shows the generic greeting ([greeting-card.md](./greeting-card.md)) |
 
 **Share-only keys** are written by Share, applied once, then removed from the
 address bar.

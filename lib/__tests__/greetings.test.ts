@@ -6,7 +6,8 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { discoSeason } from '../discoSeasonModel'
-import { GREETING, GREETING_PATH, greetingHeadline, greetingUrl, readRecipient } from '../greetingModel'
+import { GREETING, GREETING_PATH, greetingHeadline } from '../greetingModel'
+import { greetingUrl, readRecipient } from '../greetingName'
 import { enterScene, keepScene, leaveScene, readStorage, writeStorage } from '../localStore'
 import { ALL_NAV_ITEMS, navItemByHref } from '../nav'
 import { PAGE_THEMES, pageScene, sceneStorage } from '../sceneModel'
@@ -15,13 +16,22 @@ import { themeInitScript } from '../theme'
 import { stripShareOnlyParams } from '../urlState'
 
 describe('readRecipient', () => {
-  for (const name of ['Sarah', 'Mary Jo', "O'Brien", 'Anne-Marie', 'José', 'the Smith family', 'Sam & Alex', 'Dr. Lee'])
+  for (const name of ['Sarah', 'Mary Jo', "O'Brien", 'O’Brien', 'Anne-Marie', 'José', 'the Smith family', 'Sam & Alex', 'Dr. Lee', 'Analise', 'Cassandra', 'Hancock', 'Cumberbatch', 'Maria de la Cruz'])
     it(`keeps "${name}"`, () => assert.equal(readRecipient(name), name))
 
   it('tidies spaces', () => assert.equal(readRecipient('  Sarah   Jane '), 'Sarah Jane'))
 
-  for (const raw of [null, '', '   ', '<script>alert(1)</script>', 'Sarah<b>', 'https://evil.example', '1234', "'Sarah", 'x'.repeat(41)])
+  for (const raw of [null, '', '   ', '<script>alert(1)</script>', 'Sarah<b>', 'https://evil.example', '1234', "'Sarah", 'x'.repeat(33), 'Sam, Alex'])
     it(`drops ${JSON.stringify(raw)}`, () => assert.equal(readRecipient(raw), null))
+
+  it('takes at most four words, and & only between two', () => {
+    assert.equal(readRecipient('a b c d e'), null)
+    assert.equal(readRecipient('& Sarah'), null)
+    assert.equal(readRecipient('Sarah &'), null)
+  })
+
+  for (const raw of ['fuck', 'Shithead', 'f*ck you', 'sh1t', 'b i t c h', 'you are fired', 'Click to verify', 'Sarah the idiot', 'Bitcoin winner'])
+    it(`screens out ${JSON.stringify(raw)}`, () => assert.equal(readRecipient(raw), null))
 })
 
 describe('greeting wording and links', () => {

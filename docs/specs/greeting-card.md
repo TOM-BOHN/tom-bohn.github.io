@@ -13,10 +13,22 @@ season's greetings, then points them at the rest of the site.
   With the flag off, the footer link goes but the page stays up, so links
   already sent keep working.
 - **Personal.** `/greetings/?to=Sarah` says "A card for Sarah" and "Happy
-  holidays, Sarah!". Names are plain text: letters, spaces and `' - . & ,`, at
-  most 40 characters (`readRecipient`). Anything else gets the generic wording.
-  The name is never in the page title or link preview, which a static export
-  can't personalize anyway.
+  holidays, Sarah!". The name is shown as plain text. It's never in the page
+  title or link preview, which a static export can't personalize anyway.
+  Anything that doesn't read like a name gets the generic wording instead.
+  `readRecipient` (`lib/greetingName.ts`, kept apart so the list loads only on the card) checks for:
+  - at most `maxLength` characters (32) and `maxWords` words (4);
+  - each word starting with a letter, with `’ ' - .` allowed inside a word;
+  - `&` only on its own, between two words ("Sam & Alex");
+  - nothing from the [obscenity](https://github.com/jo3-l/obscenity) library's
+    English profanity and slur list, including disguised spellings (`f*ck`,
+    `sh1t`, spaced-out letters);
+  - nothing from the card's own `blockedWords` in `data/greetings.json`:
+    words that turn a name into a message, such as "fired", "verify",
+    "bitcoin" and "idiot".
+
+  `allowedNames` lists real names the library flags by mistake (Analise).
+  Both lists are data, so they're edited without touching code.
 
 ## 2. What a visitor sees
 

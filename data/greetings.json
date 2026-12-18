@@ -8,6 +8,58 @@
   ],
   "signoff": "Tom",
   "defaultHat": "santa",
-  "openLights": ["snow", "santa", "trees", "elves"],
-  "explore": ["/about/", "/blog/", "/projects/", "/releases/"]
+  "openLights": [
+    "snow",
+    "santa",
+    "trees",
+    "elves"
+  ],
+  "explore": [
+    "/about/",
+    "/blog/",
+    "/projects/",
+    "/releases/"
+  ],
+  "names": {
+    "_note": "Rules for the ?to= name (lib/greetingName.ts). blockedWords are added to the obscenity library's English profanity list: words that turn a name into a message. allowedNames are real names that list flags by mistake.",
+    "maxLength": 32,
+    "maxWords": 4,
+    "blockedWords": [
+      "fired",
+      "hacked",
+      "hack",
+      "scam",
+      "scammer",
+      "fraud",
+      "password",
+      "login",
+      "verify",
+      "account",
+      "bitcoin",
+      "crypto",
+      "winner",
+      "prize",
+      "refund",
+      "invoice",
+      "click",
+      "urgent",
+      "idiot",
+      "stupid",
+      "moron",
+      "loser",
+      "dumb",
+      "ugly",
+      "hate",
+      "kill",
+      "die",
+      "dead",
+      "nazi",
+      "hitler"
+    ],
+    "allowedNames": [
+      "analise",
+      "annalise",
+      "annalisa"
+    ]
+  }
 }
