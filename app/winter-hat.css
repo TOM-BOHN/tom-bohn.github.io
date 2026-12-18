@@ -1,7 +1,8 @@
 /*
  * The bio-picture dress-up (Winter Disco only): hats, eyewear, beards and shirts.
  * Quick outfits sit beside the framed photo, and a row per part (hats,
- * beards, eyewear, shirts) sits under it;
+ * beards, eyewear, shirts) sits under it; or, apart (the holiday card), every
+ * picker in one full-width panel under the photo and the greeting;
  * the chosen hat overlays the head (may spill past the frame), a matching
  * shirt covers the real shirt, and accessories sit on the face (both clipped
  * to the frame). Spec: docs/specs/disco-seasons.md.
@@ -10,6 +11,8 @@
 .photo-dress-stage {
   /* SVG brim sits on the bottom edge of the viewBox — hang so it lands on --hat-brim. */
   --hat-hang: -100%;
+  /* Room above the photo for the tallest hats (wizard, tree), clear of a sticky bar above (About's "On this page"). */
+  --hat-headroom: 3.5rem;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -36,7 +39,7 @@
     flex-direction: row;
     align-items: flex-start;
     gap: 0.625rem;
-    padding-top: 3.5rem;
+    padding-top: var(--hat-headroom);
   }
 }
 
@@ -92,6 +95,22 @@
 
 .photo-dress-column > :first-child {
   margin-bottom: 0.5rem;
+}
+
+/* Apart (the holiday card): the stage holds only the photo, with room above for the tallest hats. */
+.photo-dress-stage-apart {
+  padding-top: var(--hat-headroom);
+}
+
+/* Every picker as one full-width panel (PhotoDressPickers): a row each, every tile showing. */
+.photo-dress-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.photo-dress-panel .photo-picker-caption {
+  text-align: left;
 }
 
 /* The More / Less tile: a count where the drawing goes, dashed like an add button. */
@@ -184,6 +203,24 @@
   .photo-dress-column .photo-picker-tiles {
     flex-wrap: wrap;
   }
+
+  /* The panel: the caption beside its row; a row too long for the card wraps. */
+  .photo-dress-panel .photo-picker {
+    flex-direction: row;
+    align-items: center;
+    gap: 1rem;
+    padding-top: 0;
+  }
+
+  .photo-dress-panel .photo-picker-caption {
+    flex: none;
+    width: 6.5rem;
+  }
+
+  .photo-dress-panel .photo-picker-tiles {
+    flex-wrap: wrap;
+    min-width: 0;
+  }
 }
 
 /* Phones and tablets: every picker is one row you drag or swipe left and right, all its tiles;
@@ -221,6 +258,23 @@
 
   .photo-tile-more {
     display: none;
+  }
+}
+
+/* Tablets: the card's panel is wide enough to wrap its rows, so every tile shows
+   instead of a strip cut off by a tile or two. */
+@media (min-width: 640px) and (max-width: 1023px) {
+  /* A tighter gap fits a row of 11 on one line from about 768px. */
+  .photo-dress-panel .photo-picker {
+    --photo-tile-gap: 0.1875rem;
+  }
+
+  .photo-dress-panel .photo-picker-tiles {
+    flex-wrap: wrap;
+    padding: 0;
+    margin: 0;
+    overflow: visible;
+    mask-image: none;
   }
 }
 

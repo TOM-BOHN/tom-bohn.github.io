@@ -1,11 +1,12 @@
 import { DISCO_SEASON_STORAGE_KEY } from '@/lib/discoPartyModel'
 import type { DiscoSeasonId } from '@/lib/discoSeasonModel'
 import { GREETING_PATH } from '@/lib/nav'
-import { quickOutfit, type QuickOutfitId } from '@/lib/outfitModel'
-import { ACCESSORY_KEY, serializeAccessories } from '@/lib/photoAccessoryModel'
+import { isWearing, quickOutfit, type QuickOutfitId } from '@/lib/outfitModel'
+import { ACCESSORY_KEY, serializeAccessories, type AccessoryId } from '@/lib/photoAccessoryModel'
 import { PARTY_SETTING_KEYS } from '@/lib/siteSettings'
 import { THEME_STORAGE_KEY, themeInitScript, type Theme } from '@/lib/theme'
-import { WINTER_HAT_KEY } from '@/lib/winterHatModel'
+import { URL_STATE_KEYS, parseUrlState, photoLookParams, stripShareOnlyParams, type UrlStateKey } from '@/lib/urlState'
+import { WINTER_HAT_KEY, type WinterHatId } from '@/lib/winterHatModel'
 
 /**
  * Page scenes: a page that always shows one look, whatever the visitor has
@@ -21,12 +22,48 @@ export interface PageScene {
   season: DiscoSeasonId
   /** The bio picture's look: a quick outfit (lib/outfitModel.ts), so its tile shows picked. */
   outfit: QuickOutfitId
+  /**
+   * The Share keys a link may set on this page, kept in the address bar (the rest are dropped):
+   * LOOK_KEYS dresses the photo from the link, as a sent card in the sender's outfit.
+   */
+  linkKeys: readonly UrlStateKey[]
 }
 
-export const PAGE_SCENES: Readonly<Record<string, PageScene>> = {
-  /** The holiday card: dark sky, Winter, Tom in the Santa outfit. Its party starts when the card opens. */
-  [GREETING_PATH]: { theme: 'dark', season: 'winter', outfit: 'santa' },
+/** The bio picture's hat and accessories. */
+export interface PhotoLook {
+  hat: WinterHatId
+  accessories: readonly AccessoryId[]
 }
+
+/** The link keys that carry a look (the hat and the accessories). */
+export const LOOK_KEYS: readonly UrlStateKey[] = [URL_STATE_KEYS.h, URL_STATE_KEYS.a]
+
+/** The holiday card: dark sky, Winter, Tom in the Santa outfit, or the one the sender picked. Its party starts when the card opens. */
+export const GREETING_SCENE: PageScene = { theme: 'dark', season: 'winter', outfit: 'santa', linkKeys: LOOK_KEYS }
+
+export const PAGE_SCENES: Readonly<Record<string, PageScene>> = {
+  [GREETING_PATH]: GREETING_SCENE,
+}
+
+/**
+ * The look a link carries on a scene page, read as Share links are (parseUrlState) from the
+ * scene's linkKeys only; null when the scene takes no look from links or the link has no valid one.
+ */
+export function linkLook(scene: PageScene, search: string): PhotoLook | null {
+  const { h, a } = parseUrlState(stripShareOnlyParams(search, scene.linkKeys))
+  return h || a.length ? { hat: h ?? 'none', accessories: a } : null
+}
+
+/** The look a scene opens in when no link dresses it: its quick outfit's. */
+const ownLook = (scene: PageScene): PhotoLook => quickOutfit(scene.outfit)
+
+/**
+ * The link keys that send a look to a scene page dressed by its link (LOOK_KEYS): none
+ * when it's the scene's own outfit (the link stays short), else the hat (`none`
+ * included, so the link undresses the scene's hat) and the accessories.
+ */
+export const lookParams = (scene: PageScene, look: PhotoLook): Record<string, string> =>
+  isWearing(quickOutfit(scene.outfit), look.hat, look.accessories) ? {} : photoLookParams(look, { keepNone: true })
 
 /** The path with the site's trailing slash. */
 const withSlash = (pathname: string) => (pathname.endsWith('/') ? pathname : `${pathname}/`)
@@ -43,10 +80,11 @@ export const PAGE_THEMES: Readonly<Record<string, Theme>> = Object.fromEntries(
 /**
  * The storage values a scene shows: the theme and every party setting
  * (PARTY_SETTING_KEYS), so whatever the page or the visitor turns on stays in
- * the scene. Stars, lights and the track start from nothing (no party).
+ * the scene. Stars, lights and the track start from nothing (no party). The
+ * photo wears `look` (a link's, see linkLook; only on a scene whose linkKeys carry one) or else the scene's outfit.
  */
-export const sceneStorage = (scene: PageScene): Record<string, string | null> => {
-  const { hat, accessories } = quickOutfit(scene.outfit)
+export const sceneStorage = (scene: PageScene, look: PhotoLook | null = null): Record<string, string | null> => {
+  const { hat, accessories } = look ?? ownLook(scene)
   return {
     ...Object.fromEntries(PARTY_SETTING_KEYS.map((key) => [key, null])),
     [THEME_STORAGE_KEY]: scene.theme,

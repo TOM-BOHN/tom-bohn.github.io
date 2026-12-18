@@ -28,9 +28,9 @@ import {
 import { WINTER_HAT_KEY } from '@/lib/winterHatModel'
 
 /** Drop the Share-only keys (plain page keys stay). All a conflicting link gets. */
-export function stripShareOnlyFromLocation() {
+export function stripShareOnlyFromLocation(keep: readonly string[] = []) {
   const { search } = window.location
-  const next = stripShareOnlyParams(search)
+  const next = stripShareOnlyParams(search, keep)
   if (next !== search) replaceSearch(next)
 }
 

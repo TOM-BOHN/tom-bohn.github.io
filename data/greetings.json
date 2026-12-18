@@ -17,7 +17,7 @@
       "sound": "Turn your sound on: the card plays holiday music."
     },
     "card": {
-      "toysHint": "Dress me up: tap a quick outfit, or mix your own hat, glasses, beard and shirt (every row has more to find). More party lights are on the DJ stand at the bottom of the screen."
+      "toysHint": "Dress me up: tap a quick outfit, or mix your own hat, glasses, beard and shirt. More party lights are on the DJ stand at the bottom of the screen."
     },
     "explore": {
       "heading": "WHILE YOU’RE HERE",
@@ -32,7 +32,7 @@
     },
     "send": {
       "heading": "SEND THIS CARD",
-      "intro": "Know someone who’d like it? Add their name and the card opens with it.",
+      "intro": "Know someone who’d like it? Add their name and the card opens with it, with me in the outfit you picked above.",
       "label": "Who’s it for? (optional)",
       "rules": "Use just a name, up to {maxWords} words: letters, with ’ - . inside a word, or & between two names.",
       "copiedWithoutName": "Link copied, without a name.",

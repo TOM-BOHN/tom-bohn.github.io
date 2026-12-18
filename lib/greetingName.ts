@@ -59,9 +59,10 @@ export function readRecipient(raw: string | null): string | null {
   return looksLikeAName && !matcher.hasMatch(name) ? name : null
 }
 
-/** The card's link, for a name or for everyone. */
-export function greetingUrl(origin: string, name?: string | null): string {
+/** The card's link, for a name or for everyone, plus any `look` keys (lookParams in lib/sceneModel.ts: the sender's outfit). */
+export function greetingUrl(origin: string, name?: string | null, look: Record<string, string> = {}): string {
   const recipient = readRecipient(name ?? null)
-  const query = recipient ? `?${new URLSearchParams({ [RECIPIENT_PARAM]: recipient })}` : ''
+  const params = new URLSearchParams({ ...(recipient ? { [RECIPIENT_PARAM]: recipient } : {}), ...look })
+  const query = params.toString() ? `?${params}` : ''
   return `${origin.replace(/\/$/, '')}${GREETING_PATH}${query}`
 }

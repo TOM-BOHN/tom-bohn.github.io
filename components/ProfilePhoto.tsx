@@ -1,7 +1,7 @@
 'use client'
 
 import Image from 'next/image'
-import { usePhotoDressSlot, PhotoDressStage } from '@/components/starfield/PhotoDressStage'
+import { usePhotoDressSlot, PhotoDressStage, type PhotoPickersPlacement } from '@/components/starfield/PhotoDressStage'
 import { SITE } from '@/lib/site'
 
 /** The framed headshot; reads the Winter Disco overlays from context when dressed. */
@@ -28,10 +28,13 @@ function PhotoFrame() {
   )
 }
 
-/** Framed, floating headshot shared by the Home and About heroes. */
-export function ProfilePhoto() {
+/**
+ * Framed, floating headshot shared by the Home and About heroes and the holiday card.
+ * `pickers` places the dress-up tiles (PhotoDressStage): around the photo, or apart.
+ */
+export function ProfilePhoto({ pickers }: { pickers?: PhotoPickersPlacement }) {
   return (
-    <PhotoDressStage>
+    <PhotoDressStage pickers={pickers}>
       <PhotoFrame />
     </PhotoDressStage>
   )
