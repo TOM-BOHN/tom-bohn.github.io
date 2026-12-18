@@ -6,9 +6,9 @@ import { SITE } from '@/lib/site'
 
 /** The framed headshot; reads the Winter Disco overlays from context when dressed. */
 function PhotoFrame() {
-  const { dressed, hatOverlay, cardOverlay } = useWinterHatSlot()
+  const { hatOverlay, cardOverlay } = useWinterHatSlot()
   return (
-    <div className={`w-64 md:w-80 ${dressed ? '' : 'float-animation'}`}>
+    <div className="w-64 md:w-80 float-animation">
       {/*
         Glow lives on the image card only. A filter on this relative wrapper
         would clip descendants (Santa tip, elf bell) that spill past the frame.

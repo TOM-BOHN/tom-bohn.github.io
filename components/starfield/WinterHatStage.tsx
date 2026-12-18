@@ -22,12 +22,10 @@ import {
   type AccessoryId,
   type FaceArtId,
 } from '@/lib/photoAccessoryModel'
-import { useLocalStorageChoice } from '@/lib/useLocalStorageChoice'
+import { useWinterHat } from '@/lib/useWinterHat'
 import { usePhotoAccessories } from '@/lib/usePhotoAccessories'
 import {
   WINTER_HATS,
-  WINTER_HAT_IDS,
-  WINTER_HAT_KEY,
   WINTER_HAT_PLACEMENT,
   hatLook,
   type BrimHatId,
@@ -38,8 +36,6 @@ import { PhotoTilePicker } from './PhotoTilePicker'
 import { useStarControls } from './useStarControls'
 
 interface WinterHatContextValue {
-  /** Winter Disco is dressing the photo: stage owns the float. */
-  dressed: boolean
   /** Hat spills past the frame (sibling of the clipped card). */
   hatOverlay: ReactNode
   /** Shirt and face drawings stay inside the overflow-hidden photo card. */
@@ -47,7 +43,6 @@ interface WinterHatContextValue {
 }
 
 const WinterHatContext = createContext<WinterHatContextValue>({
-  dressed: false,
   hatOverlay: null,
   cardOverlay: null,
 })
@@ -150,7 +145,7 @@ function AccessoryTileArt({ id, className }: { id: AccessoryId; className: strin
  */
 export function WinterHatStage({ children }: { children: ReactNode }) {
   const { disco, season } = useStarControls()
-  const [hat, setHat] = useLocalStorageChoice(WINTER_HAT_KEY, WINTER_HAT_IDS, 'none')
+  const [hat, setHat] = useWinterHat()
   const { worn, toggle, set } = usePhotoAccessories()
 
   if (!disco || !season.hats) return children
@@ -163,7 +158,6 @@ export function WinterHatStage({ children }: { children: ReactNode }) {
   return (
     <WinterHatContext.Provider
       value={{
-        dressed: true,
         hatOverlay: look?.brim ? <HatOverlay id={look.brim} /> : null,
         cardOverlay: (
           <>
@@ -173,7 +167,8 @@ export function WinterHatStage({ children }: { children: ReactNode }) {
         ),
       }}
     >
-      <div className="winter-hat-stage float-animation" data-folds-dj-stand>
+      {/* Only the photo floats (PhotoFrame); the tiles stay still under the pointer. */}
+      <div className="winter-hat-stage" data-folds-dj-stand>
         <PhotoTilePicker
           label="Quick outfits"
           items={QUICK_OUTFITS}
@@ -193,6 +188,7 @@ export function WinterHatStage({ children }: { children: ReactNode }) {
           }}
           foldAt={OUTFIT_TILES}
           noun="outfits"
+          hint="Pick one to put on the whole look."
         />
         <div className="photo-dress-column">
           {children}

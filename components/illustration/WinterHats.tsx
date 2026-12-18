@@ -205,9 +205,10 @@ function TopHatArt() {
 function NoHatArt() {
   return (
     <>
-      <InkShape d={ellipsePath(50, 48, 22, 24)} paint={PALETTE.peach} light={[-2, -2]} weight={INK.medium} />
-      <InkLine d="M32 42 Q50 34 68 42" width={INK.medium} />
-      <InkLine d="M28 28 L72 68" width={INK.outline} />
+      {/* A bare head behind a red "no" sign: nothing on. */}
+      <InkShape d={ellipsePath(50, 42, 17, 19)} paint={PALETTE.peach} light={[-2, -2]} weight={INK.medium} />
+      <InkLine d="M36 38 Q50 31 64 38" width={INK.medium} />
+      <InkStroke d={`${ellipsePath(50, 42, 30, 30)} M29 21 L71 63`} color={PALETTE.red.base} width={6} />
     </>
   )
 }

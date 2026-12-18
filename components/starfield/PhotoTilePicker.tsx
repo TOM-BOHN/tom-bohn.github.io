@@ -37,6 +37,7 @@ export function PhotoTilePicker<T extends string>({
   art,
   foldAt,
   noun = 'choices',
+  hint = 'Pick one; pick it again to take it off.',
 }: {
   /** The group's name, shown as a small caption above the tiles. */
   label: string
@@ -49,9 +50,12 @@ export function PhotoTilePicker<T extends string>({
   foldAt?: number
   /** What the tiles are, for the More tile's label ("Show all 9 beards"). */
   noun?: string
+  /** How the group works, read after its name: every row holds one pick. */
+  hint?: string
 }) {
   const [open, setOpen] = useState(false)
   const captionId = useId()
+  const hintId = useId()
   const folds = foldAt != null && items.length > foldAt
   const shown = folds && !open ? foldedItems(items, foldAt, pressed) : items
   const hiddenCount = items.length - shown.length
@@ -59,9 +63,12 @@ export function PhotoTilePicker<T extends string>({
   const cols = foldAt != null ? ({ '--picker-cols': foldAt } as CSSProperties) : undefined
 
   return (
-    <div role="group" aria-labelledby={captionId} className="photo-picker" style={cols}>
+    <div role="group" aria-labelledby={captionId} aria-describedby={hintId} className="photo-picker" style={cols}>
       <span id={captionId} className="photo-picker-caption">
         {label}
+      </span>
+      <span id={hintId} className="sr-only">
+        {hint}
       </span>
       {shown.map(({ id, label: name, short }) => {
         const on = pressed(id)

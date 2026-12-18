@@ -10,11 +10,10 @@ import { SITE } from '@/lib/site'
 import { starsShareFields } from '@/lib/starsUrl'
 import { useCopyToClipboard } from '@/lib/useCopyToClipboard'
 import { useDiscoParty } from '@/lib/useDiscoParty'
-import { useLocalStorageChoice } from '@/lib/useLocalStorageChoice'
 import { usePhotoAccessories } from '@/lib/usePhotoAccessories'
 import { useStoredString } from '@/lib/useStoredString'
 import { buildShareUrl, type ShareScope, type ShareSnapshot } from '@/lib/urlState'
-import { WINTER_HAT_IDS, WINTER_HAT_KEY } from '@/lib/winterHatModel'
+import { useWinterHat } from '@/lib/useWinterHat'
 
 /** The visitor's look, without where they are (read from `location` when the link is made). */
 type LookSnapshot = Omit<ShareSnapshot, 'origin' | 'pathname' | 'search' | 'hash'>
@@ -25,7 +24,7 @@ function useShareSnapshot(): LookSnapshot {
   const xanga = useXangaLayoutOptional()
   const { settings, disco, season } = useStarControls()
   const { party } = useDiscoParty()
-  const [hat] = useLocalStorageChoice(WINTER_HAT_KEY, WINTER_HAT_IDS, 'none')
+  const [hat] = useWinterHat()
   const { worn: accessories } = usePhotoAccessories()
   const [trackId] = useStoredString(DISCO_TRACK_STORAGE_KEY)
   const starFields = useMemo(() => starsShareFields(settings), [settings])

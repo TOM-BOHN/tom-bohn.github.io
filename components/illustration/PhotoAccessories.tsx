@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { INK, INK_WOBBLE, InkFlat, InkLine, InkShape, InkStroke, PALETTE, ellipsePath, starPath } from '@/components/illustration/ink'
+import { INK, INK_WOBBLE, InkFlat, InkLine, InkShape, InkStroke, PALETTE, ellipsePath, roundRectPath, starPath } from '@/components/illustration/ink'
 import { CARD_VIEWBOX, fitCardTransform } from '@/lib/faceModel'
 import { FACE_ART_PLACEMENT, type FaceArtId } from '@/lib/photoAccessoryModel'
 
@@ -17,13 +17,6 @@ import { FACE_ART_PLACEMENT, type FaceArtId } from '@/lib/photoAccessoryModel'
  * Lens tints and glints are see-through glass: they sit outside the wobble
  * filter, under the inked frames.
  */
-
-/** A rounded rectangle as a path, centered on (cx, cy). */
-const roundRectPath = (cx: number, cy: number, w: number, h: number, r: number) => {
-  const x = cx - w / 2
-  const y = cy - h / 2
-  return `M${x + r} ${y} H${x + w - r} Q${x + w} ${y} ${x + w} ${y + r} V${y + h - r} Q${x + w} ${y + h} ${x + w - r} ${y + h} H${x + r} Q${x} ${y + h} ${x} ${y + h - r} V${y + r} Q${x} ${y} ${x + r} ${y} Z`
-}
 
 /** Flat pale lens tint plus a white glint (upper left, where the light is). */
 function Lens({ d, glint }: { d: string; glint: string }) {
