@@ -44,9 +44,18 @@ PRs under Upkeep, so deploys don't clutter the timeline.
 
 ```bash
 npm run releases           # new PRs → data/releases.json (+ stub notes for new Major/Milestone releases)
-npm run releases:shots     # captures only new releases; old builds are cached (run in the background: one build per new release)
+npm run releases:shots -- --plan   # which releases need a comparison, and which commits the cache lacks
+npm run releases:shots     # builds only those commits (run in the background: a few minutes per build)
 npm run releases           # fold the measured visual change into the scores
 ```
+
+`releases:shots` keeps every committed comparison that still holds and
+recompares only the releases that need it: a new release, or one whose last
+commit moved (a PR merged into a release already live). So a fresh container
+with an empty cache is fine: `--plan` lists those releases (marking the ones
+not live yet, from `origin/main`) and warns about each commit whose shots
+aren't cached; the run builds just those. Expect a git diff only for those
+releases' entries in `content/releases/visual.json` and their thumbnails.
 
 Then review the printed release table:
 
@@ -56,6 +65,9 @@ Then review the printed release table:
 - **Tier or split surprises** (a release that looks wrong, a tier that moved):
   mention them. Fix with `content/releases/releases.yml` only if the user asks.
 - **Release ids that changed** (the script warns): rename the note file.
+- **Cache warnings** (`! cache is missing …`) are expected in a fresh
+  container; they say what will be built. `! <id>: not recompared` means a
+  capture failed: report it.
 - **Skipped captures** (`! <id> skipped`): an old commit that doesn't build in
   isolation. Report it; the release goes without a comparison. A known
   failure is cached ("build failed on an earlier run"), so it costs nothing.

@@ -17,7 +17,7 @@ Build and data scripts, run from the repo root. This is the one list of them; ot
 | `npm run releases` | `releases/` | Git history → `data/releases.json` for the Release Notes page, with overrides from `content/releases/releases.yml` (see `releases/README.md`) |
 | `npm run ci:wait` | `ci/` | Waits for CI through `gh api`: every check run on a PR (`--pr <n>`) or commit (`--sha`), or a workflow run (`--workflow <file> --branch <name> --after <ISO time>`); exits 0 passed, 1 failed, 2 timed out. The deploy skill waits with it |
 | `npm run greetings:og` | `greetings/` | The holiday card's link preview, `public/images/greetings/og.png`, captured from the built `/greetings/` (run `npm run build` first) |
-| `npm run releases:shots` | `releases/` | Build each release in a temporary worktree and capture before/after screenshots |
+| `npm run releases:shots` | `releases/` | Before/after screenshots for the releases whose comparison is new or stale (others are kept as committed): warns which commits the cache lacks, builds only those in a temporary worktree, captures and compares (`--plan` to only report, `--release <id>`, `--all`) |
 | `npm run refactor:baseline` / `refactor:check` | `refactor/` | Refactoring safety net: snapshot a ref's markup and screenshots of every route, then compare the working tree (see `refactor/README.md`) |
 | `npm run stars` | `starfield/` | `data/starfield.json` → `app/starfield-layers.css` and `components/starfield/starCount.ts` (`--check` runs before every build) |
 | `npm test` | `lib/__tests__/` | Unit tests for the `lib/` models: share links, stars, party state, banners (Node test runner via `tsx`); CI runs them on every PR |

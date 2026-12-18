@@ -448,8 +448,12 @@ Each phase is its own PR to `sandbox`.
 
 - `npm run releases:shots` (`scripts/releases/capture-screenshots.js`, with
   building in `scripts/_shared/static-export.js` and serving in
-  `scripts/_shared/static-server.js`) builds
-  every release's last merge commit in a temporary git worktree (`npm ci
+  `scripts/_shared/static-server.js`) keeps every committed comparison that
+  still holds (same last commit, same release before it, every configured
+  shot) and works only on the rest, so it runs on a machine with an empty
+  cache. It reports which of those aren't live yet (`origin/main`) and which
+  commits the cache lacks, then builds just those: each
+  release's last merge commit in a temporary git worktree (`npm ci
   --ignore-scripts`, `next build`) and caches the export in the git-ignored
   `scripts/releases/.cache/builds/`, so adding or changing shots later never
   rebuilds. It serves the export locally and captures at 1280×800 and 390×844
