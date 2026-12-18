@@ -82,7 +82,7 @@ export const ACCESSORY_PLACEMENT: Record<AccessoryId, { x: string; y: string; wi
   'santa-beard': { x: '47.7%', y: '72%', width: '60%' },
   mustache: { x: '47.7%', y: '60.2%', width: '44%' },
   viking: { x: '47.7%', y: '74.5%', width: '60%' },
-  goatee: { x: '47.7%', y: '65.3%', width: '35%' },
+  goatee: { x: '47.7%', y: '67.6%', width: '44%' },
   glasses: { x: '48%', y: '41.5%', width: '50%' },
   goggles: { x: '48%', y: '41.5%', width: '62%' },
   monocle: { x: '35.8%', y: '41.6%', width: '19%' },
