@@ -50,6 +50,14 @@ describe('photo accessories', () => {
     assert.equal(accessoriesIn('eyewear').length, 9)
   })
 
+  it('lists the rows top to bottom as on the face', () => {
+    assert.deepEqual(ACCESSORY_SLOTS.map((slot) => slot.id), ['eyewear', 'beard', 'shirt'])
+  })
+
+  it('layers beards under eyewear, whatever order they were picked in', () => {
+    assert.deepEqual(wornFaceArt(['monocle', 'pirate']), ['pirate', 'monocle'])
+  })
+
   it('separates shirts from face drawings', () => {
     assert.equal(wornShirt(['viking', 'winter-sweater']), 'winter')
     assert.equal(wornShirt(['viking']), null)

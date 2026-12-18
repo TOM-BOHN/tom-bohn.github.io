@@ -117,7 +117,8 @@ shirt.
   it on phones): None, Santa, Elf and Winter. One tap sets all four parts
   (`QUICK_OUTFITS` in `lib/outfitModel.ts`); a tile shows pressed only while
   the photo wears exactly that look.
-- **A row per part** sits under the photo: Hats, Beards, Eyewear, Shirts.
+- **A row per part** sits under the photo, in the order the parts sit on
+  the face: Hats, Eyewear, Beards, Shirts.
   Each row is one choice; pressing the lit tile takes it off. A row longer
   than four tiles folds: three tiles and a More tile (`+N`) that opens the
   rest, Less to close; while folded, the current pick is swapped into view
@@ -148,6 +149,10 @@ shirt.
   `npm run photo:sheet` measure and check; the steps are in
   `.cursor/skills/photo-face-fit/SKILL.md`. Hats and shirts keep their own
   tuning for now.
+- **Layers:** the picture is built bottom first: shirt, beard, eyewear
+  (glasses over a beard's top), then the hat on top, its face part (elf
+  ears, earmuffs) included (`LAYER_ORDER` in `lib/photoAccessoryModel.ts`;
+  brim hats sit above the card anyway).
 - Look in `app/winter-hat.css`; the pickers are `PhotoTilePicker.tsx` and
   the stage `WinterHatStage.tsx` in `components/starfield/`.
 

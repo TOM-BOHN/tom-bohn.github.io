@@ -10,10 +10,13 @@
 import type { FacePoint } from '@/lib/faceModel'
 import type { HatFaceArtId, WinterShirtStyle } from '@/lib/winterHatModel'
 
-/** The slots, in row order; `label` names each row, `noun` its tiles. */
+/**
+ * The slots, in row order: top to bottom as they sit on the face, under the
+ * Hats row (eyewear, beard, shirt). `label` names each row, `noun` its tiles.
+ */
 export const ACCESSORY_SLOTS = [
-  { id: 'beard', label: 'Beards', noun: 'beards' },
   { id: 'eyewear', label: 'Eyewear', noun: 'eyewear' },
+  { id: 'beard', label: 'Beards', noun: 'beards' },
   { id: 'shirt', label: 'Shirts', noun: 'shirts' },
 ] as const
 export type AccessorySlot = (typeof ACCESSORY_SLOTS)[number]['id']
@@ -74,9 +77,20 @@ export function wornShirt(worn: readonly AccessoryId[]): WinterShirtStyle | null
   return null
 }
 
-/** The face drawings in a worn list (shirts left out). */
+/**
+ * How the picture is built, bottom layer first: the shirt, then the beard,
+ * then eyewear (so glasses sit over a beard's top). Hats go on top of all
+ * three, their face parts included (the stage draws those last).
+ */
+export const LAYER_ORDER: readonly AccessorySlot[] = ['shirt', 'beard', 'eyewear']
+
+const layerOf = (id: AccessoryId) => LAYER_ORDER.indexOf(BY_ID[id].slot)
+
+/** The face drawings in a worn list (shirts left out), bottom layer first. */
 export const wornFaceArt = (worn: readonly AccessoryId[]): FaceAccessoryId[] =>
-  worn.filter((id): id is FaceAccessoryId => BY_ID[id].slot !== 'shirt')
+  worn
+    .filter((id): id is FaceAccessoryId => BY_ID[id].slot !== 'shirt')
+    .sort((a, b) => layerOf(a) - layerOf(b))
 
 /** localStorage key (this browser only), beside `winter-bio-hat`. */
 export const ACCESSORY_KEY = 'winter-bio-accessories'

@@ -157,9 +157,9 @@ function AccessoryTileArt({ id, className }: { id: AccessoryId; className: strin
 /**
  * Dresses the bio picture during Disco in a season with hats. Quick outfits
  * (None, Santa, Elf, Winter) sit beside the photo and set every part at once;
- * under it, a row per part (Hats, Beards, Eyewear, Shirts) changes one on its
+ * under it, a row per part (Hats, Eyewear, Beards, Shirts) changes one on its
  * own. Saves the hat and the accessories, and provides the overlays for the
- * photo frame. Otherwise children render unchanged.
+ * photo frame, layered shirt, beard, eyewear, hat (LAYER_ORDER). Otherwise children render unchanged.
  */
 export function WinterHatStage({ children }: { children: ReactNode }) {
   const { disco, season } = useStarControls()
@@ -170,7 +170,8 @@ export function WinterHatStage({ children }: { children: ReactNode }) {
 
   const look = hatLook(hat)
   const shirt = wornShirt(worn)
-  const faceArt: FaceArtId[] = [...(look?.face ? [look.face] : []), ...wornFaceArt(worn)]
+  // Layers, bottom first: shirt, beard, eyewear, then the hat's face part (the brim hat is above the card).
+  const faceArt: FaceArtId[] = [...wornFaceArt(worn), ...(look?.face ? [look.face] : [])]
 
   return (
     <WinterHatContext.Provider

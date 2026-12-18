@@ -4,7 +4,7 @@
 /**
  * Check every bio-picture drawing on the photo (step 3 of
  * .cursor/skills/photo-face-fit/SKILL.md): serve the static export, turn on
- * Winter Disco, press every tile in the Hats, Beards, Eyewear and Shirts rows
+ * Winter Disco, press every tile in the Hats, Eyewear, Beards and Shirts rows
  * one at a time, and lay the dressed photo cards out in one contact sheet.
  * The tiles are read from the page, so new drawings join the sheet on their
  * own.
