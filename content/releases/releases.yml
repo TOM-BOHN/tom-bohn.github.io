@@ -111,7 +111,7 @@ initiatives:
   # shirts, quick outfits): grows the bio hats into a wardrobe, its own release.
   - id: bio-dress-up
     title: "Dress up the bio picture"
-    prs: [324, 327, 333, 336]
+    prs: [324, 327, 333, 336, 339]
     tier: improvement
   # Deploy tooling (ci:wait, releases:shots that rebuilds only what's
   # needed): upkeep. It shares #327's branch, so it's named here.
