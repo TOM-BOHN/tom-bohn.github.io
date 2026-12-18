@@ -3,8 +3,8 @@
 
 /**
  * The holiday card's link preview (public/images/greetings/og.png, 1200 × 630):
- * the opened card at /greetings/ in the static export, with the DJ stand
- * hidden so the greeting shows. Rerun after changing the card's words
+ * the opened card at /greetings/ in the static export, framed on the photo
+ * and the greeting beside it, with the floating chrome hidden. Rerun after changing the card's words
  * (data/greetings.json) or look. Needs `npm run build` first (out/).
  *
  * Usage: npm run greetings:og
@@ -24,6 +24,22 @@ const HEADING = '#greeting-heading'
 /** The floating chrome, the footer, and what the page marks `data-og-hide`: whatever would crowd the card in the preview. */
 const HIDE = `${FLOATING_CHROME}, .site-footer { display: none !important; } [data-og-hide] { visibility: hidden; }`
 
+/** The bio picture beside the greeting (PhotoDressPhoto) and the header that covers the top of the screen. */
+const PHOTO = '.photo-dress-stage'
+const HEADER = '.site-header'
+
+/**
+ * In the page: scroll so the photo and the greeting beside it sit centred in the space
+ * under the header. The whole card, outfit pickers and all, is taller than the preview.
+ */
+function centreGreeting(heading, { photo, header }) {
+  const boxes = [heading.parentElement, document.querySelector(photo)].map((el) => el.getBoundingClientRect())
+  const top = Math.min(...boxes.map((box) => box.top))
+  const bottom = Math.max(...boxes.map((box) => box.bottom))
+  const under = document.querySelector(header).getBoundingClientRect().bottom
+  window.scrollBy(0, (top + bottom) / 2 - (under + window.innerHeight) / 2)
+}
+
 async function main() {
   const server = await serve(fromRoot('out'))
   const origin = `http://127.0.0.1:${server.address().port}`
@@ -39,7 +55,7 @@ async function main() {
     await page.addStyleTag({ content: FREEZE_CSS + HIDE })
     await page.evaluate(loadImages, 5000)
     await page.waitForTimeout(1500)
-    await page.locator(HEADING).evaluate((el) => el.closest('article').scrollIntoView({ block: 'center' }))
+    await page.locator(HEADING).evaluate(centreGreeting, { photo: PHOTO, header: HEADER })
     await page.waitForTimeout(300)
     await page.screenshot({ path: OUT })
     console.log(`Wrote ${path.relative(process.cwd(), OUT)}`)
