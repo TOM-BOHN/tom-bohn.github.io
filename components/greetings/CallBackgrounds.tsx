@@ -1,6 +1,6 @@
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { glassCardClass } from '@/components/ui/TitledCard'
-import { secondaryButtonClass } from '@/components/ui/buttonStyles'
+import { buttonDetailClass, focusRingClass, secondaryButtonDetailClass } from '@/components/ui/buttonStyles'
 import { mediaFrameClass } from '@/components/ui/cardStyles'
 import { GREETING } from '@/lib/greetingModel'
 
@@ -18,9 +18,9 @@ export function CallBackgrounds() {
       <SectionHeading id="greeting-backgrounds" className="mb-6">
         {COPY.heading}
       </SectionHeading>
-      <div className={`${glassCardClass} flex flex-col gap-5 @2xl:flex-row @2xl:items-center`}>
+      <div className={`${glassCardClass} glass-static flex flex-col gap-5 @2xl:flex-row @2xl:items-center`}>
         <video
-          className={`${mediaFrameClass} aspect-video w-full shrink-0 @2xl:w-72`}
+          className={`${mediaFrameClass} ${focusRingClass} aspect-video w-full shrink-0 @2xl:w-72`}
           src={loop.href}
           poster={picture.href}
           preload="none"
@@ -35,9 +35,9 @@ export function CallBackgrounds() {
           <ul className="flex flex-wrap gap-3">
             {[picture, loop].map(({ href, label, detail }) => (
               <li key={href}>
-                <a href={href} download className={secondaryButtonClass}>
+                <a href={href} download className={secondaryButtonDetailClass}>
                   {label}
-                  <span className="font-normal text-text-secondary">{detail}</span>
+                  <span className={buttonDetailClass}>{detail}</span>
                 </a>
               </li>
             ))}
