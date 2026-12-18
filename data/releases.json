@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-18T17:14:53-06:00",
+  "generatedAt": "2026-12-18T17:45:08-06:00",
   "totals": {
-    "prs": 225,
-    "releases": 21,
+    "prs": 227,
+    "releases": 22,
     "firstMerge": "2026-01-12",
     "lastMerge": "2026-12-18"
   },
@@ -201,7 +201,7 @@
     },
     {
       "week": "2026-12-14",
-      "prs": 21
+      "prs": 23
     }
   ],
   "eras": [
@@ -232,6 +232,75 @@
   ],
   "releases": [
     {
+      "id": "2026-12-p",
+      "title": "Upkeep",
+      "era": "content",
+      "from": "2026-12-18",
+      "to": "2026-12-18",
+      "tier": "upkeep",
+      "investment": 0.205,
+      "impact": 0,
+      "commit": "e6efd074860c8554c688ed5d95b673962aedbca6",
+      "visual": {
+        "change": 0,
+        "pages": [
+          {
+            "page": "/",
+            "label": "Home",
+            "change": 0
+          },
+          {
+            "page": "/about/",
+            "label": "About",
+            "change": 0
+          },
+          {
+            "page": "/blog/",
+            "label": "Blog",
+            "change": 0
+          },
+          {
+            "page": "/projects/",
+            "label": "Projects",
+            "change": 0
+          },
+          {
+            "page": "/hub/",
+            "label": "Hub",
+            "change": 0
+          }
+        ]
+      },
+      "growth": {
+        "routes": 13,
+        "projects": 26,
+        "posts": 7,
+        "badges": 41
+      },
+      "initiatives": [
+        {
+          "id": "release-notes-348",
+          "title": "Dependency & security upkeep",
+          "tier": "upkeep",
+          "kind": "upkeep",
+          "areas": [
+            "design",
+            "docs"
+          ],
+          "investment": 0.206,
+          "impact": 0,
+          "prs": [
+            {
+              "number": 348,
+              "title": "Release notes refresh",
+              "mergedAt": "2026-12-18T17:17:39-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/348"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "2026-12-o",
       "title": "Dress up the bio picture",
       "summary": "In Winter Disco, the photo on the Home page becomes a dress-up: eleven hats, eleven pairs of eyewear, eleven beards and eleven shirts, all in the hand-drawn ink style and fitted to the face, plus quick outfits like Santa, Elf, Jack Frost, Pirate and Wizard that put on a whole look at once. Your look is remembered in this browser and travels with a Share link, and arrow keys move along each row of tiles. The holiday card opens in the full Santa outfit, with every dress-up row laid out under the greeting, and a card you send opens in the outfit you picked. On phones the DJ stand now starts folded to one bar with its own play button, and the dress-up rows sit right under the photo, so the photo and its rows share the screen. With the site saved to a phone's home screen, pulling down from the top of a page refreshes it.",
@@ -239,9 +308,9 @@
       "from": "2026-12-18",
       "to": "2026-12-18",
       "tier": "improvement",
-      "investment": 0.803,
+      "investment": 0.812,
       "impact": 0.355,
-      "commit": "0adf65fde5d9a837ae6532771501053579a82c76",
+      "commit": "04104f19716373859a452f481228286f4ca57431",
       "visual": {
         "change": 0,
         "pages": [
@@ -277,9 +346,9 @@
           "page": "/",
           "label": "Bio-picture dress-up",
           "kind": "mode",
-          "change": 0.089,
+          "change": 0.07,
           "before": "/images/releases/ea051d6/bio-picture-dress-up.webp",
-          "after": "/images/releases/0adf65f/bio-picture-dress-up.webp"
+          "after": "/images/releases/04104f1/bio-picture-dress-up.webp"
         }
       ],
       "growth": {
@@ -301,7 +370,7 @@
             "home",
             "pipeline"
           ],
-          "investment": 0.732,
+          "investment": 0.747,
           "impact": 0.355,
           "prs": [
             {
@@ -339,6 +408,12 @@
               "title": "Phones: dress-up rows under the photo, DJ stand starts folded with icon buttons and Play",
               "mergedAt": "2026-12-18T17:14:53-06:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/346"
+            },
+            {
+              "number": 349,
+              "title": "Phones: card photo fits short screens, Back to top steps aside, stand clears rounded corners, soft left fade",
+              "mergedAt": "2026-12-18T17:45:08-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/349"
             }
           ]
         },
