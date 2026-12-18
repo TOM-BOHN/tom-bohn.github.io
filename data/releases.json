@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-18T15:34:59-06:00",
+  "generatedAt": "2026-12-18T17:14:53-06:00",
   "totals": {
-    "prs": 223,
+    "prs": 225,
     "releases": 21,
     "firstMerge": "2026-01-12",
     "lastMerge": "2026-12-18"
@@ -201,7 +201,7 @@
     },
     {
       "week": "2026-12-14",
-      "prs": 19
+      "prs": 21
     }
   ],
   "eras": [
@@ -234,14 +234,14 @@
     {
       "id": "2026-12-o",
       "title": "Dress up the bio picture",
-      "summary": "In Winter Disco, the photo on the Home page becomes a dress-up: eleven hats, eleven pairs of eyewear, eleven beards and eleven shirts, all in the hand-drawn ink style and fitted to the face, plus quick outfits like Santa, Elf, Jack Frost, Pirate and Wizard that put on a whole look at once. Your look is remembered in this browser and travels with a Share link, and arrow keys move along each row of tiles. The holiday card opens in the full Santa outfit, with every dress-up row laid out under the greeting, and a card you send opens in the outfit you picked. With the site saved to a phone's home screen, pulling down from the top of a page refreshes it.",
+      "summary": "In Winter Disco, the photo on the Home page becomes a dress-up: eleven hats, eleven pairs of eyewear, eleven beards and eleven shirts, all in the hand-drawn ink style and fitted to the face, plus quick outfits like Santa, Elf, Jack Frost, Pirate and Wizard that put on a whole look at once. Your look is remembered in this browser and travels with a Share link, and arrow keys move along each row of tiles. The holiday card opens in the full Santa outfit, with every dress-up row laid out under the greeting, and a card you send opens in the outfit you picked. On phones the DJ stand now starts folded to one bar with its own play button, and the dress-up rows sit right under the photo, so the photo and its rows share the screen. With the site saved to a phone's home screen, pulling down from the top of a page refreshes it.",
       "era": "content",
       "from": "2026-12-18",
       "to": "2026-12-18",
       "tier": "improvement",
-      "investment": 0.785,
+      "investment": 0.803,
       "impact": 0.355,
-      "commit": "04ac75a23868269e40ea36ae169a666827b485c6",
+      "commit": "0adf65fde5d9a837ae6532771501053579a82c76",
       "visual": {
         "change": 0,
         "pages": [
@@ -277,9 +277,9 @@
           "page": "/",
           "label": "Bio-picture dress-up",
           "kind": "mode",
-          "change": 0,
+          "change": 0.089,
           "before": "/images/releases/ea051d6/bio-picture-dress-up.webp",
-          "after": "/images/releases/04ac75a/bio-picture-dress-up.webp"
+          "after": "/images/releases/0adf65f/bio-picture-dress-up.webp"
         }
       ],
       "growth": {
@@ -301,7 +301,7 @@
             "home",
             "pipeline"
           ],
-          "investment": 0.713,
+          "investment": 0.732,
           "impact": 0.355,
           "prs": [
             {
@@ -333,6 +333,12 @@
               "title": "Dress-up: photo and rows paired, centred rows, phone keyboard fix",
               "mergedAt": "2026-12-18T12:58:39-06:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/339"
+            },
+            {
+              "number": 346,
+              "title": "Phones: dress-up rows under the photo, DJ stand starts folded with icon buttons and Play",
+              "mergedAt": "2026-12-18T17:14:53-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/346"
             }
           ]
         },
@@ -475,6 +481,26 @@
               "title": "Release notes refresh for deploy",
               "mergedAt": "2026-12-18T13:01:47-06:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/341"
+            }
+          ]
+        },
+        {
+          "id": "release-notes-345",
+          "title": "Dependency & security upkeep",
+          "tier": "upkeep",
+          "kind": "upkeep",
+          "areas": [
+            "design",
+            "docs"
+          ],
+          "investment": 0.24,
+          "impact": 0,
+          "prs": [
+            {
+              "number": 345,
+              "title": "Release notes refresh",
+              "mergedAt": "2026-12-18T15:39:09-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/345"
             }
           ]
         }
