@@ -1,5 +1,5 @@
 /**
- * Unit tests for lib/photoAccessoryModel.ts (one accessory per face slot).
+ * Unit tests for lib/photoAccessoryModel.ts (one beard and one eyewear).
  * Run: `npm test`.
  */
 
@@ -8,6 +8,8 @@ import { describe, it } from 'node:test'
 import {
   ACCESSORY_IDS,
   ACCESSORY_PLACEMENT,
+  ACCESSORY_SLOTS,
+  accessoriesIn,
   parseAccessories,
   serializeAccessories,
   toggleAccessory,
@@ -20,12 +22,13 @@ describe('photo accessories', () => {
   })
 
   it('swaps within a slot and keeps the other slot', () => {
-    assert.deepEqual(toggleAccessory(['glasses', 'beard'], 'monocle'), ['beard', 'monocle'])
-    assert.deepEqual(toggleAccessory(['beard', 'goggles'], 'mustache'), ['mustache', 'goggles'])
+    assert.deepEqual(toggleAccessory(['glasses', 'santa-beard'], 'monocle'), ['santa-beard', 'monocle'])
+    assert.deepEqual(toggleAccessory(['santa-beard', 'goggles'], 'viking'), ['viking', 'goggles'])
+    assert.deepEqual(toggleAccessory(['goatee', 'star-shades'], 'glasses'), ['goatee', 'glasses'])
   })
 
   it('parses saved and linked lists: known ids, one per slot, picker order', () => {
-    assert.deepEqual(parseAccessories('monocle,beard'), ['beard', 'monocle'])
+    assert.deepEqual(parseAccessories('monocle,santa-beard'), ['santa-beard', 'monocle'])
     assert.deepEqual(parseAccessories('glasses,goggles'), ['glasses'])
     assert.deepEqual(parseAccessories('cape, mustache'), ['mustache'])
     assert.deepEqual(parseAccessories('cape'), [])
@@ -34,7 +37,11 @@ describe('photo accessories', () => {
 
   it('serializes to null when nothing is worn', () => {
     assert.equal(serializeAccessories([]), null)
-    assert.equal(serializeAccessories(['monocle', 'beard']), 'beard,monocle')
+    assert.equal(serializeAccessories(['monocle', 'santa-beard']), 'santa-beard,monocle')
+  })
+
+  it('has four of each: beards and eyewear', () => {
+    for (const slot of ACCESSORY_SLOTS) assert.equal(accessoriesIn(slot.id).length, 4, slot.id)
   })
 
   it('places every accessory', () => {

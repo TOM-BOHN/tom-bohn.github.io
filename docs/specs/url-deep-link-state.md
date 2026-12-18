@@ -41,7 +41,7 @@ address bar.
 | `l` | Party lights | Light ids, comma-separated | ✓ |
 | `hide` | Hide text | `1` | ✓ |
 | `h` | Bio-picture hat | `none`, `santa`, `elf`, `winter` | ✓ |
-| `a` | Bio-picture accessories | Accessory ids, comma-separated, one per face slot (`lib/photoAccessoryModel.ts`) | ✓ |
+| `a` | Bio-picture accessories | Accessory ids, comma-separated, at most one beard and one eyewear (`lib/photoAccessoryModel.ts`) | ✓ |
 | `m` | Track on the DJ stand | A track id from the season's playlist | ✓ |
 | `p` | Star preset | A preset id, `default` included | ✓ |
 | `stars` | Star sliders | A slider pack (`lib/starsUrl.ts`) | ✓ |

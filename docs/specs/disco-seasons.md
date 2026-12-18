@@ -121,14 +121,15 @@ and is saved as `winter-bio-hat`.
 
 ### Accessories on the bio picture
 
-A second picker on the other side of the photo (below it on phones) adds
-accessories: Santa beard, handlebar mustache, glasses, ski goggles and a
-monocle. They're independent of the hat and its shirt, and toggle on and off.
-Each fills one face slot (eyes or mouth), so picking glasses swaps out the
-goggles or monocle, and a beard swaps out the mustache. Saved as
-`winter-bio-accessories` and shared as `a`.
+Two rows of tiles under the photo add accessories: a row of beards (Santa
+beard, handlebar mustache, Viking beard, goatee) and a row of eyewear
+(glasses, ski goggles, monocle, star sunglasses). They're independent of the
+hat and its shirt. Each row is one slot (`ACCESSORY_SLOTS`): the picture wears
+at most one beard and one eyewear, a new pick replaces the row's last one, and
+pressing the lit tile takes it off. Saved as `winter-bio-accessories` and
+shared as `a`.
 
-- `lib/photoAccessoryModel.ts`: the choices, their slots and where each sits
+- `lib/photoAccessoryModel.ts`: the choices, their rows (slots) and where each sits
   on the photo (`ACCESSORY_PLACEMENT`, the viewBox center as % of the card).
   A new profile photo means retuning these too.
 - `lib/usePhotoAccessories.ts` reads and toggles them; the drawings are in

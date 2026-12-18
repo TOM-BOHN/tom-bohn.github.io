@@ -198,9 +198,9 @@ describe('validateShareSearch conflict rule', () => {
   })
 
   it('accepts Winter accessories without a hat, one per slot', () => {
-    const result = validateShareSearch('?t=dark&d=1&s=winter&a=monocle,beard,glasses')
+    const result = validateShareSearch('?t=dark&d=1&s=winter&a=monocle,santa-beard,glasses')
     assert.ok(result.ok && result.kind === 'settings')
-    assert.deepEqual(result.state.accessories, ['beard', 'monocle'])
+    assert.deepEqual(result.state.accessories, ['santa-beard', 'monocle'])
     assert.equal(result.state.hat, 'none')
   })
 
@@ -298,7 +298,7 @@ describe('settings links always land', () => {
         for (const hat of WINTER_HAT_IDS)
           for (const trackId of tracks)
             it(`${theme}, ${season.id}, disco ${disco}, hat ${hat}, track ${trackId}`, () => {
-              const accessories = ['beard', 'monocle'] as const
+              const accessories = ['viking', 'star-shades'] as const
               const stars = disco ? encodeStars(MAX_STARS) : undefined
               const preset = disco ? undefined : ('default' as const)
               const url = buildShareUrl('settings', {
@@ -354,7 +354,7 @@ describe('theme before first paint', () => {
     )
     return theme
   }
-  for (const search of ['', '?q=ai', '?t=light', '?t=light&s=winter', '?t=light&d=1', '?t=xanga&x=left', '?t=dark&p=default', '?d=1', '?p=high', '?s=winter', '?l=snow', '?d=1&a=beard', '?hide=1'])
+  for (const search of ['', '?q=ai', '?t=light', '?t=light&s=winter', '?t=light&d=1', '?t=xanga&x=left', '?t=dark&p=default', '?d=1', '?p=high', '?s=winter', '?l=snow', '?d=1&a=goatee', '?hide=1'])
     it(`matches the validator for "${search}"`, () => {
       const result = validateShareSearch(search)
       const applied = result.ok && result.kind !== 'none' ? result.state.theme : undefined
