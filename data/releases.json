@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-18T09:01:34-06:00",
+  "generatedAt": "2026-12-18T10:40:01-06:00",
   "totals": {
-    "prs": 212,
+    "prs": 214,
     "releases": 21,
     "firstMerge": "2026-01-12",
     "lastMerge": "2026-12-18"
@@ -201,7 +201,7 @@
     },
     {
       "week": "2026-12-14",
-      "prs": 8
+      "prs": 10
     }
   ],
   "eras": [
@@ -239,9 +239,9 @@
       "from": "2026-12-18",
       "to": "2026-12-18",
       "tier": "improvement",
-      "investment": 0.66,
-      "impact": 0.369,
-      "commit": "d2d855995d14a1ebcdc020ba5b933bed2dddfd54",
+      "investment": 0.701,
+      "impact": 0.353,
+      "commit": "7758df23e44ebf3db91b9b1e6ef435f6f199ccf2",
       "visual": {
         "change": 0,
         "pages": [
@@ -279,7 +279,7 @@
           "kind": "mode",
           "change": 0.124,
           "before": "/images/releases/02d78eb/bio-picture-dress-up.webp",
-          "after": "/images/releases/d2d8559/bio-picture-dress-up.webp"
+          "after": "/images/releases/7758df2/bio-picture-dress-up.webp"
         }
       ],
       "growth": {
@@ -298,16 +298,23 @@
             "deps",
             "design",
             "docs",
+            "home",
             "pipeline"
           ],
-          "investment": 0.588,
-          "impact": 0.352,
+          "investment": 0.636,
+          "impact": 0.353,
           "prs": [
             {
               "number": 324,
               "title": "Winter Disco: bio-picture dress-up (hats, eyewear, beards, shirts, quick outfits)",
               "mergedAt": "2026-12-18T08:04:30-06:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/324"
+            },
+            {
+              "number": 327,
+              "title": "Holiday card in the Santa outfit, dress-up help text, pull to refresh in the home-screen app",
+              "mergedAt": "2026-12-18T09:01:34-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/327"
             }
           ]
         },
@@ -332,23 +339,44 @@
           ]
         },
         {
-          "id": "determined-meitner-327",
-          "title": "Holiday card in the Santa outfit, dress-up help text, pull to refresh in the home-screen app",
-          "tier": "improvement",
-          "kind": "design",
+          "id": "release-notes-329",
+          "title": "Dependency & security upkeep",
+          "tier": "upkeep",
+          "kind": "upkeep",
           "areas": [
             "design",
-            "docs",
-            "home"
+            "docs"
           ],
-          "investment": 0.412,
-          "impact": 0.369,
+          "investment": 0.193,
+          "impact": 0,
           "prs": [
             {
-              "number": 327,
-              "title": "Holiday card in the Santa outfit, dress-up help text, pull to refresh in the home-screen app",
-              "mergedAt": "2026-12-18T09:01:34-06:00",
-              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/327"
+              "number": 329,
+              "title": "Release notes refresh",
+              "mergedAt": "2026-12-18T09:14:06-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/329"
+            }
+          ]
+        },
+        {
+          "id": "deploy-tooling-2026-12-18",
+          "title": "Deploy tooling: CI waiter, leaner screenshot refresh",
+          "tier": "upkeep",
+          "kind": "feature",
+          "areas": [
+            "deps",
+            "design",
+            "docs",
+            "pipeline"
+          ],
+          "investment": 0.427,
+          "impact": 0.057,
+          "prs": [
+            {
+              "number": 330,
+              "title": "Deploy tooling: ci:wait, and releases:shots rebuilds only what's needed",
+              "mergedAt": "2026-12-18T10:40:01-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/330"
             }
           ]
         }
