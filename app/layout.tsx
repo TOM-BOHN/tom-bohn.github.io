@@ -14,6 +14,7 @@ import { PERSON_JSON_LD, SITE, pageMetadata } from '@/lib/site'
 import { DEFAULT_THEME } from '@/lib/theme'
 import { THEME_INIT_SCRIPT } from '@/lib/sceneModel'
 import { SceneHost } from '@/components/scene/SceneHost'
+import { PullToRefresh } from '@/components/PullToRefresh'
 import { FIGURE_HOSTS } from '@/lib/projectModel'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { InkDefs } from '@/components/illustration/ink'
@@ -129,6 +130,7 @@ export default function RootLayout({
               </main>
               <Footer />
               <BackToTop />
+              <PullToRefresh />
             </div>
           </XangaLayoutWrapper>
           {/* Last, so Disco's DJ stand comes after the page in the tab order.

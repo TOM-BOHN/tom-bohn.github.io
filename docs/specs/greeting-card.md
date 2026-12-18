@@ -36,7 +36,7 @@ season's greetings, then points them at the rest of the site.
    `components/illustration/Envelope.tsx`). "Open the card" is the user gesture
    that lets the DJ stand start the holiday playlist.
 2. **Card.** Opening it sets the stars to max (Disco) and turns on the lights
-   in `openLights`. The photo wears the scene's look (`PAGE_SCENES`: Santa hat and suit), with the dress-up pickers beside
+   in `openLights`. The photo wears the scene's quick outfit (`PAGE_SCENES`: Santa, so its tile shows picked), with the dress-up pickers beside
    it. Then come the greeting, the message and the sign-off. Focus moves to the
    heading. A reload in the same tab skips the envelope (`greeting-opened` in
    `sessionStorage`).
@@ -83,8 +83,8 @@ instead of offering to keep it. The card sizes itself by its own width
 
 1. Edit `data/greetings.json`: `year`, `message`, and maybe `openLights`,
    `explore` and `copy` (every other word on the card: buttons, headings,
-   hints; `{name}` and `{maxWords}` are filled in). The hat is the scene's,
-   in `lib/sceneModel.ts`.
+   hints; `{name}` and `{maxWords}` are filled in). The photo's outfit is the
+   scene's, in `lib/sceneModel.ts`.
 2. `npm run build`, then `npm run greetings:og` to redo the link preview
    (`public/images/greetings/og.png`).
 3. Turn `FEATURES.greetingsCard` on for the season, and off after.

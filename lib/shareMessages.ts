@@ -89,6 +89,6 @@ export const shareScopeOptions: readonly { id: ShareScope; label: string; toolti
     id: 'settings',
     label: 'Everything you see',
     tooltip:
-      'Include your full look: layout plus dark-mode stars, Disco, lights, hide text, hat, accessories, and track.',
+      'Include your full look: layout plus dark-mode stars, Disco, lights, hide text, photo outfit, and track.',
   },
 ]

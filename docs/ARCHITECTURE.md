@@ -147,6 +147,7 @@ Front to back. Set a new layer's place here first.
 | top layer | Share, Theme and Stars trays (native popovers) | `HeaderPopover.tsx` |
 | 100 | Skip link, when focused | `app/layout.tsx` |
 | 60 | Blog reading progress | `ReadingProgressBar.tsx` |
+| 55 | Pull-to-refresh badge (home-screen app only) | `PullToRefresh.tsx` |
 | 50 | Header; star-crash notice | `Header.tsx`, `StarfieldErrorBoundary.tsx` |
 | 45 | DJ stand | `app/dj-stand.css` |
 | 40 | Back to top; Share banner | `BackToTop.tsx`, `UrlStateBanner.tsx` |
