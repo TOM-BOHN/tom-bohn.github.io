@@ -96,15 +96,28 @@ function PirateHatArt() {
   )
 }
 
-/** Wizard hat: a magenta cone wide enough to hide the hair, bending at the tip; a gold band, stars and a moon, a wide brim. */
+/**
+ * Wizard hat: a cone that rises from a base as wide as his hair and folds
+ * over at the tip; a gold band, stars and a moon; a wide, floppy brim that
+ * covers the temples, its ends drooping.
+ */
 function WizardHatArt() {
   return (
     <>
-      <InkShape d="M8 68 Q28 52 38 32 Q46 16 62 11 Q74 8 84 15 Q70 15 66 26 Q68 48 92 68 Z" paint={PALETTE.magenta} light={[-2.5, -2]} />
-      <InkShape d="M12 60 Q50 52 88 60 L91 68 Q50 60 9 68 Z" paint={PALETTE.gold} light={[-0.8, -0.5]} weight={INK.medium} />
-      <InkShape d="M-4 70 Q50 54 104 70 Q100 82 84 82 Q50 72 16 82 Q0 82 -4 70 Z" paint={PALETTE.magenta} light={[-1.5, -1]} weight={INK.outline} />
-      <InkFlat d={`${starPath(36, 46, 4.5, 1.9)} ${starPath(57, 36, 3.5, 1.5)} ${starPath(70, 46, 3.5, 1.5)}`} paint={PALETTE.gold} />
-      <InkFlat d={`${ellipsePath(51, 25, 4, 4)} ${ellipsePath(52.8, 23.6, 3.4, 3.4)}`} paint={PALETTE.gold} />
+      <InkShape
+        d="M16 66 Q28 52 36 34 Q42 20 52 13 Q62 6 74 9 Q82 12 86 20 Q77 15 69 18 Q62 23 63 36 Q67 54 84 66 Z"
+        paint={PALETTE.magenta}
+        light={[-2.5, -2]}
+      />
+      <InkShape d="M19.5 58.5 Q50 53 79.5 58.5 L84 66 Q50 61 16 66 Z" paint={PALETTE.gold} light={[-0.8, -0.5]} weight={INK.medium} />
+      <InkShape
+        d="M1 73 Q-1 64 8 62.5 Q30 60 50 60 Q70 60 92 62.5 Q101 64 99 73 Q96 70 90 70 Q70 79 50 79 Q30 79 10 70 Q4 70 1 73 Z"
+        paint={PALETTE.magenta}
+        light={[-1.5, -1]}
+        weight={INK.outline}
+      />
+      <InkFlat d={`${starPath(40, 44, 4, 1.7)} ${starPath(58, 30, 3, 1.3)} ${starPath(66, 48, 3, 1.3)}`} paint={PALETTE.gold} />
+      <InkFlat d={`${ellipsePath(49, 25, 3.6, 3.6)} ${ellipsePath(50.6, 23.8, 3, 3)}`} paint={PALETTE.gold} />
     </>
   )
 }
