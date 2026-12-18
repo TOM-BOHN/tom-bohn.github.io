@@ -8,7 +8,7 @@
  */
 
 import { REFERENCE_FACE, eyeMid, type FacePoint } from '@/lib/faceModel'
-import type { WinterShirtStyle } from '@/lib/shirtModel'
+import type { ShirtNeckline } from '@/lib/shirtModel'
 import type { HatFaceArtId } from '@/lib/winterHatModel'
 
 /**
@@ -45,23 +45,24 @@ export const PHOTO_ACCESSORIES = [
   { id: 'heart-shades', label: 'Heart sunglasses', short: 'Hearts', slot: 'eyewear' },
   { id: 'eye-patch', label: 'Pirate eye patch', short: 'Patch', slot: 'eyewear' },
   { id: 'aviators', label: 'Aviator sunglasses', short: 'Aviators', slot: 'eyewear' },
-  { id: 'santa-suit', label: 'Santa suit', short: 'Santa', slot: 'shirt', shirt: 'santa' },
-  { id: 'elf-tunic', label: 'Elf tunic', short: 'Elf', slot: 'shirt', shirt: 'elf' },
-  { id: 'winter-sweater', label: 'Winter sweater', short: 'Sweater', slot: 'shirt', shirt: 'winter' },
-  { id: 'reindeer-sweater', label: 'Reindeer sweater', short: 'Reindeer', slot: 'shirt', shirt: 'reindeer' },
-  { id: 'tuxedo', label: 'Tuxedo with bow tie', short: 'Tux', slot: 'shirt', shirt: 'tuxedo' },
-  { id: 'hawaiian', label: 'Hawaiian shirt', short: 'Hawaii', slot: 'shirt', shirt: 'hawaiian' },
-  { id: 'hockey-jersey', label: 'Hockey jersey', short: 'Hockey', slot: 'shirt', shirt: 'hockey' },
-  { id: 'flannel', label: 'Lumberjack flannel', short: 'Flannel', slot: 'shirt', shirt: 'flannel' },
-  { id: 'pirate-coat', label: 'Pirate coat', short: 'Pirate', slot: 'shirt', shirt: 'pirate' },
-  { id: 'wizard-robe', label: 'Wizard robe', short: 'Wizard', slot: 'shirt', shirt: 'wizard' },
-  { id: 'scarf', label: 'Striped scarf', short: 'Scarf', slot: 'shirt', shirt: 'scarf' },
+  { id: 'santa-suit', label: 'Santa suit', short: 'Santa', slot: 'shirt', neckline: 'v' },
+  { id: 'elf-tunic', label: 'Elf tunic', short: 'Elf', slot: 'shirt', neckline: 'v' },
+  { id: 'winter-sweater', label: 'Winter sweater', short: 'Sweater', slot: 'shirt', neckline: 'closed' },
+  { id: 'reindeer-sweater', label: 'Reindeer sweater', short: 'Reindeer', slot: 'shirt', neckline: 'closed' },
+  { id: 'tuxedo', label: 'Tuxedo with bow tie', short: 'Tux', slot: 'shirt', neckline: 'closed' },
+  { id: 'hawaiian', label: 'Hawaiian shirt', short: 'Hawaii', slot: 'shirt', neckline: 'v' },
+  { id: 'hockey-jersey', label: 'Hockey jersey', short: 'Hockey', slot: 'shirt', neckline: 'closed' },
+  { id: 'flannel', label: 'Lumberjack flannel', short: 'Flannel', slot: 'shirt', neckline: 'v' },
+  { id: 'pirate-coat', label: 'Pirate coat', short: 'Pirate', slot: 'shirt', neckline: 'v' },
+  { id: 'wizard-robe', label: 'Wizard robe', short: 'Wizard', slot: 'shirt', neckline: 'v' },
+  { id: 'scarf', label: 'Striped scarf', short: 'Scarf', slot: 'shirt', neckline: 'closed' },
 ] as const satisfies readonly {
   id: string
   label: string
   short: string
   slot: AccessorySlot
-  shirt?: WinterShirtStyle
+  /** Shirts: which template it's drawn on (lib/shirtModel.ts); a new shirt must pick one. */
+  neckline?: ShirtNeckline
 }[]
 
 type Accessory = (typeof PHOTO_ACCESSORIES)[number]
@@ -81,15 +82,14 @@ const BY_ID = Object.fromEntries(PHOTO_ACCESSORIES.map((a) => [a.id, a])) as Rec
 /** One row's tiles. */
 export const accessoriesIn = (slot: AccessorySlot) => PHOTO_ACCESSORIES.filter((a) => a.slot === slot)
 
-/** The shirt drawing an accessory is, or null for a face drawing. */
-export const shirtOf = (id: AccessoryId): WinterShirtStyle | null => {
-  const item = BY_ID[id]
-  return 'shirt' in item ? item.shirt : null
-}
+/** A shirt (drawn under the face, components/illustration/WinterShirts.tsx). */
+export const isShirt = (id: AccessoryId): id is ShirtAccessoryId => BY_ID[id].slot === 'shirt'
 
-/** The shirt drawing a worn list asks for, if any. */
-export const wornShirt = (worn: readonly AccessoryId[]): WinterShirtStyle | null =>
-  worn.map(shirtOf).find((shirt) => shirt != null) ?? null
+/** A shirt's template: an open V or a closed neckline. */
+export const necklineOf = (id: ShirtAccessoryId): ShirtNeckline => (BY_ID[id] as Extract<Accessory, { slot: 'shirt' }>).neckline
+
+/** The shirt in a worn list, if any. */
+export const wornShirt = (worn: readonly AccessoryId[]): ShirtAccessoryId | null => worn.find(isShirt) ?? null
 
 /**
  * How the picture is built, bottom layer first: the shirt, then the beard,
@@ -101,7 +101,7 @@ export const LAYER_ORDER: readonly AccessorySlot[] = ['shirt', 'beard', 'eyewear
 const layerOf = (id: AccessoryId) => LAYER_ORDER.indexOf(BY_ID[id].slot)
 
 /** A face drawing (beard or eyewear), not a shirt. */
-export const isFaceAccessory = (id: AccessoryId): id is FaceAccessoryId => BY_ID[id].slot !== 'shirt'
+export const isFaceAccessory = (id: AccessoryId): id is FaceAccessoryId => !isShirt(id)
 
 /** The face drawings in a worn list (shirts left out), bottom layer first. */
 export const wornFaceArt = (worn: readonly AccessoryId[]): FaceAccessoryId[] =>

@@ -8,37 +8,29 @@
  * docs/specs/disco-seasons.md.
  */
 
-/** Hats drawn above the brim (components/illustration/WinterHats.tsx). */
-export type BrimHatId =
-  | 'santa'
-  | 'elf'
-  | 'winter'
-  | 'reindeer'
-  | 'trapper'
-  | 'tree'
-  | 'viking-helmet'
-  | 'pirate'
-  | 'wizard'
-  | 'top-hat'
-
 /** Hat parts traced on the face, inside the frame. */
 export type HatFaceArtId = 'elf-ears' | 'earmuffs'
 
 export const WINTER_HATS = [
-  { id: 'santa', label: 'Santa hat', short: 'Santa', brim: 'santa' },
-  { id: 'elf', label: 'Elf hat and ears', short: 'Elf', brim: 'elf', face: 'elf-ears' },
-  { id: 'winter', label: 'Winter hat', short: 'Winter', brim: 'winter' },
-  { id: 'reindeer', label: 'Reindeer antlers and ears', short: 'Reindeer', brim: 'reindeer' },
-  { id: 'trapper', label: 'Trapper hat with ear flaps', short: 'Trapper', brim: 'trapper' },
-  { id: 'tree', label: 'Christmas tree hat', short: 'Tree', brim: 'tree' },
-  { id: 'viking-helmet', label: 'Viking helmet', short: 'Viking', brim: 'viking-helmet' },
-  { id: 'pirate', label: 'Pirate hat', short: 'Pirate', brim: 'pirate' },
-  { id: 'wizard', label: 'Wizard hat', short: 'Wizard', brim: 'wizard' },
-  { id: 'top-hat', label: 'Top hat', short: 'Top hat', brim: 'top-hat' },
+  { id: 'santa', label: 'Santa hat', short: 'Santa', brim: true },
+  { id: 'elf', label: 'Elf hat and ears', short: 'Elf', brim: true, face: 'elf-ears' },
+  { id: 'winter', label: 'Winter hat', short: 'Winter', brim: true },
+  { id: 'reindeer', label: 'Reindeer antlers and ears', short: 'Reindeer', brim: true },
+  { id: 'trapper', label: 'Trapper hat with ear flaps', short: 'Trapper', brim: true },
+  { id: 'tree', label: 'Christmas tree hat', short: 'Tree', brim: true },
+  { id: 'viking-helmet', label: 'Viking helmet', short: 'Viking', brim: true },
+  { id: 'pirate', label: 'Pirate hat', short: 'Pirate', brim: true },
+  { id: 'wizard', label: 'Wizard hat', short: 'Wizard', brim: true },
+  { id: 'top-hat', label: 'Top hat', short: 'Top hat', brim: true },
   { id: 'earmuffs', label: 'Earmuffs', short: 'Muffs', face: 'earmuffs' },
-] as const satisfies readonly { id: string; label: string; short: string; brim?: BrimHatId; face?: HatFaceArtId }[]
+] as const satisfies readonly { id: string; label: string; short: string; brim?: true; face?: HatFaceArtId }[]
 
-export type WornWinterHatId = (typeof WINTER_HATS)[number]['id']
+type WinterHat = (typeof WINTER_HATS)[number]
+
+/** Hats drawn above the brim (components/illustration/WinterHats.tsx): those marked `brim`. */
+export type BrimHatId = Extract<WinterHat, { brim: true }>['id']
+
+export type WornWinterHatId = WinterHat['id']
 export type WinterHatId = 'none' | WornWinterHatId
 
 export const WINTER_HAT_IDS: readonly WinterHatId[] = ['none', ...WINTER_HATS.map((hat) => hat.id)]
@@ -48,9 +40,14 @@ export const isWinterHatId = (value: string): value is WinterHatId => (WINTER_HA
 /** localStorage key (this browser only), same pattern as `disco-season`. */
 export const WINTER_HAT_KEY = 'winter-bio-hat'
 
+const isBrimHat = (hat: WinterHat): hat is Extract<WinterHat, { brim: true }> => 'brim' in hat
+
 /** What a hat draws: its brim drawing and its face drawing, either optional. Null for None. */
-export const hatLook = (id: WinterHatId): { brim?: BrimHatId; face?: HatFaceArtId } | null =>
-  WINTER_HATS.find((hat) => hat.id === id) ?? null
+export function hatLook(id: WinterHatId): { brim?: BrimHatId; face?: HatFaceArtId } | null {
+  const hat = WINTER_HATS.find((h) => h.id === id)
+  if (!hat) return null
+  return { brim: isBrimHat(hat) ? hat.id : undefined, face: 'face' in hat ? hat.face : undefined }
+}
 
 type HatFit = { brim: string; left: string; width: string }
 

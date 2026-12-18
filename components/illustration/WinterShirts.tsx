@@ -11,14 +11,13 @@ import {
   svgUrl,
   type Paint,
 } from '@/components/illustration/ink'
+import { necklineOf, type ShirtAccessoryId } from '@/lib/photoAccessoryModel'
 import {
-  SHIRT_NECKLINE,
   neckFront,
   shirtBodyPath,
   shirtGeom,
   shoulderY,
   type ShirtGeom,
-  type WinterShirtStyle,
 } from '@/lib/shirtModel'
 
 /*
@@ -26,7 +25,7 @@ import {
  * sweater, tuxedo, Hawaiian shirt, hockey jersey, lumberjack flannel, pirate
  * coat, wizard robe and a striped scarf. Shared silhouette from
  * WINTER_SHIRT_OUTLINE (lib/shirtModel.ts: shoulder line + a neckline); each
- * shirt fills that path. SHIRT_NECKLINE picks its template: an open V that
+ * shirt fills that path. Its `neckline` (lib/photoAccessoryModel.ts) picks its template: an open V that
  * leaves his own collar showing, or `closed`, under the chin. `collarTrim`,
  * `chestBand` and `yokeBand` follow either, so one drawing works with both.
  * All ink stays inside the silhouette — nothing crosses the neckline.
@@ -413,20 +412,17 @@ function ScarfFill({ body, g, clipId }: FillProps) {
   )
 }
 
-const SHIRT_FILL: Record<
-  WinterShirtStyle,
-  (props: FillProps) => ReactNode
-> = {
-  santa: SantaSuitFill,
-  elf: ElfTunicFill,
-  winter: UglySweaterFill,
-  reindeer: ReindeerSweaterFill,
+const SHIRT_FILL: Record<ShirtAccessoryId, (props: FillProps) => ReactNode> = {
+  'santa-suit': SantaSuitFill,
+  'elf-tunic': ElfTunicFill,
+  'winter-sweater': UglySweaterFill,
+  'reindeer-sweater': ReindeerSweaterFill,
   tuxedo: TuxedoFill,
   hawaiian: HawaiianFill,
-  hockey: HockeyJerseyFill,
+  'hockey-jersey': HockeyJerseyFill,
   flannel: FlannelFill,
-  pirate: PirateCoatFill,
-  wizard: WizardRobeFill,
+  'pirate-coat': PirateCoatFill,
+  'wizard-robe': WizardRobeFill,
   scarf: ScarfFill,
 }
 
@@ -436,12 +432,12 @@ export function WinterShirtArt({
   className = '',
   tile = false,
 }: {
-  id: WinterShirtStyle
+  id: ShirtAccessoryId
   className?: string
   /** A picker tile: crop to the collar and chest, keep proportions. */
   tile?: boolean
 }) {
-  const g = shirtGeom(SHIRT_NECKLINE[id])
+  const g = shirtGeom(necklineOf(id))
   const body = shirtBodyPath(g)
   const Fill = SHIRT_FILL[id]
   // Unique per drawing: a tile and the photo can show the same shirt at once.

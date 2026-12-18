@@ -17,7 +17,7 @@ fit the drawings to them through one calibration.
 | `data/face.json` | The landmarks measured on the current photo, in % of the photo card (x across, y down) at the desktop card size (320 × 384, `object-cover`), and `shirt`, the shirt outline traced on the same grid. |
 | `lib/faceModel.ts` | `REFERENCE_FACE` (the face the drawings were tuned on), `FACE_FIT` (reference → photo: a scale and shift per axis from the eyes, the face's edges and the chin), `fitPoint`, `fitCardTransform`. |
 | `lib/photoAccessoryModel.ts` | `FACE_ART_PLACEMENT`: each face drawing on the **reference** face, either `at` (its viewBox center) + `width`, or `fill` (traced in card space, viewBox `0 0 100 120`). |
-| `lib/shirtModel.ts` | The two shirt templates: `SHIRT_NECKLINE` (each shirt's), `shirtGeom` / `shirtBodyPath` (the outline's points and body path), `neckFront`, `shoulderY`. |
+| `lib/shirtModel.ts` | The two shirt templates (each shirt picks its `neckline` in `PHOTO_ACCESSORIES`), `shirtGeom` / `shirtBodyPath` (the outline's points and body path), `neckFront`, `shoulderY`. |
 | `npm run photo:grid` | The photo cropped like the card, with a 5% grid, the saved landmarks marked and both shirt templates drawn (open V orange, closed green): `scripts/photo/.cache/face-grid.png`. |
 | `npm run photo:sheet` | Every Quick outfits / Hats / Eyewear / Beards / Shirts tile pressed in turn on the built site, as one contact sheet: `scripts/photo/.cache/dress-sheet-<width>.png`. |
 
@@ -98,11 +98,10 @@ Every shirt fills one outline, traced on the photo and saved as `shirt` in
 
 ### Draw a new shirt
 
-1. Add its style to `WinterShirtStyle` and pick its template in
-   `SHIRT_NECKLINE` (`lib/shirtModel.ts`); add the item to
-   `PHOTO_ACCESSORIES` (`lib/photoAccessoryModel.ts`).
+1. Add the item to `PHOTO_ACCESSORIES` (`lib/photoAccessoryModel.ts`) with
+   `slot: 'shirt'` and its template, `neckline: 'v'` or `'closed'`.
 2. Write its fill in `components/illustration/WinterShirts.tsx` and register
-   it in `SHIRT_FILL`. A fill gets the body path, the geometry `g` and a clip
+   it in `SHIRT_FILL` under the same id. A fill gets the body path, the geometry `g` and a clip
    that keeps ink inside the body. Build it from the outline, never from
    fixed numbers near the neck or shoulders, so it follows a retrace:
    - `collarTrim(g, paint)` for the collar: a trim along the V, or a ribbed
@@ -123,7 +122,7 @@ Every shirt fills one outline, traced on the photo and saved as `shirt` in
    fixed card positions.
 3. Check it: `npm run build`, `npm run photo:sheet -- --only Shirts`, at
    desktop and `--width 375`. Move a shirt between templates by changing its
-   `SHIRT_NECKLINE` entry; a fill built from the helpers needs no other
+   `neckline`; a fill built from the helpers needs no other
    change.
 
 ## Hats

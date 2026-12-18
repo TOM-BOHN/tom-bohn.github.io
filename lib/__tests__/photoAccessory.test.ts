@@ -9,6 +9,7 @@ import { FACE_FIT, PHOTO_FACE, REFERENCE_FACE, faceFit, fitPoint, type FaceLandm
 import { QUICK_OUTFITS, isWearing } from '../outfitModel'
 import { neckFront, shirtGeom, shoulderY } from '../shirtModel'
 import {
+  ACCESSORY_IDS,
   ACCESSORY_SLOTS,
   FACE_ART_PLACEMENT,
   accessoriesIn,
@@ -17,7 +18,8 @@ import {
   serializeAccessories,
   toggleAccessory,
   wornFaceArt,
-  shirtOf,
+  isShirt,
+  necklineOf,
   wornShirt,
 } from '../photoAccessoryModel'
 import { WINTER_HATS } from '../winterHatModel'
@@ -52,10 +54,8 @@ describe('photo accessories', () => {
     for (const slot of ACCESSORY_SLOTS) assert.equal(accessoriesIn(slot.id).length, 11, slot.id)
   })
 
-  it('gives every shirt a drawing of its own', () => {
-    const styles = accessoriesIn('shirt').map((a) => shirtOf(a.id))
-    assert.ok(styles.every(Boolean))
-    assert.equal(new Set(styles).size, styles.length)
+  it('puts every shirt on one of the two necklines', () => {
+    for (const id of ACCESSORY_IDS.filter(isShirt)) assert.ok(['v', 'closed'].includes(necklineOf(id)), id)
   })
 
   it('lists the rows top to bottom as on the face', () => {
@@ -67,7 +67,7 @@ describe('photo accessories', () => {
   })
 
   it('separates shirts from face drawings', () => {
-    assert.equal(wornShirt(['viking', 'winter-sweater']), 'winter')
+    assert.equal(wornShirt(['viking', 'winter-sweater']), 'winter-sweater')
     assert.equal(wornShirt(['viking']), null)
     assert.deepEqual(wornFaceArt(['viking', 'goggles', 'winter-sweater']), ['viking', 'goggles'])
   })

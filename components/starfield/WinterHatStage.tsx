@@ -15,12 +15,12 @@ import {
   ACCESSORY_SLOTS,
   FACE_ART_PLACEMENT,
   accessoriesIn,
-  isFaceAccessory,
-  shirtOf,
+  isShirt,
   wornFaceArt,
   wornShirt,
   type AccessoryId,
   type FaceArtId,
+  type ShirtAccessoryId,
 } from '@/lib/photoAccessoryModel'
 import { useWinterHat } from '@/lib/useWinterHat'
 import { usePhotoAccessories } from '@/lib/usePhotoAccessories'
@@ -31,7 +31,6 @@ import {
   type BrimHatId,
   type WinterHatId,
 } from '@/lib/winterHatModel'
-import type { WinterShirtStyle } from '@/lib/shirtModel'
 import { PhotoTilePicker } from './PhotoTilePicker'
 import { useStarControls } from './useStarControls'
 
@@ -79,7 +78,7 @@ function HatOverlay({ id }: { id: BrimHatId }) {
 }
 
 /** Shirt outline template — full-card overlay; card clips the spill. */
-function ShirtOverlay({ id }: { id: WinterShirtStyle }) {
+function ShirtOverlay({ id }: { id: ShirtAccessoryId }) {
   return (
     <div key={`shirt-${id}`} className="winter-shirt-overlay" aria-hidden="true">
       <WinterShirtArt id={id} className="winter-shirt-overlay-art" />
@@ -131,9 +130,7 @@ function HatTileArt({ id, className }: { id: WinterHatId; className: string }) {
 
 /** An accessory's tile icon: a shirt crop or a face drawing. */
 function AccessoryTileArt({ id, className }: { id: AccessoryId; className: string }) {
-  if (isFaceAccessory(id)) return <FaceArt id={id} className={className} tile />
-  const shirt = shirtOf(id)
-  return shirt && <WinterShirtArt id={shirt} className={className} tile />
+  return isShirt(id) ? <WinterShirtArt id={id} className={className} tile /> : <FaceArt id={id} className={className} tile />
 }
 
 /**

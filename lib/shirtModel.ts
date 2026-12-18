@@ -1,6 +1,6 @@
 /**
- * Bio-picture shirts (Winter Disco): the shirt drawings, which neckline each
- * one uses, and the shared outline they fill. The outline is traced on the
+ * Bio-picture shirts (Winter Disco): the two necklines a shirt can use (each
+ * shirt picks one in lib/photoAccessoryModel.ts) and the shared outline they fill. The outline is traced on the
  * photo's face grid and saved with the face landmarks in `data/face.json`
  * (`shirt`), in % of the photo card (x across, y down). Drawings live in
  * `components/illustration/WinterShirts.tsx`. Client-safe (no React, no
@@ -10,41 +10,12 @@
 
 import face from '@/data/face.json'
 
-/** The shirt drawings. */
-export type WinterShirtStyle =
-  | 'santa'
-  | 'elf'
-  | 'winter'
-  | 'reindeer'
-  | 'tuxedo'
-  | 'hawaiian'
-  | 'hockey'
-  | 'flannel'
-  | 'pirate'
-  | 'wizard'
-  | 'scarf'
-
 /**
  * The two shirt templates: an open `v` that leaves his own collar showing,
  * or `closed`, one curve just under the chin, for crew necks, a shirt
  * buttoned to the neck or anything that wraps the neck.
  */
 export type ShirtNeckline = 'v' | 'closed'
-
-/** Each shirt's template. A new shirt must pick one. */
-export const SHIRT_NECKLINE: Record<WinterShirtStyle, ShirtNeckline> = {
-  santa: 'v',
-  elf: 'v',
-  winter: 'closed',
-  reindeer: 'closed',
-  tuxedo: 'closed',
-  hawaiian: 'v',
-  hockey: 'closed',
-  flannel: 'v',
-  pirate: 'v',
-  wizard: 'v',
-  scarf: 'closed',
-}
 
 /**
  * The outline traced on the photo: each shoulder from the card's edge to his
