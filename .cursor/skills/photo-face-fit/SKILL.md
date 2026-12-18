@@ -136,6 +136,12 @@ Drawings use a 100 × 80 viewBox whose bottom band is the head fit.
      wizard hat both needed only the elf fit (+10%).
   3. **Height:** last, trim the crown so it tops out near the Santa hat's
      tip; a bigger hat is also a taller one.
+  The hair isn't symmetric: on the current photo it sweeps up higher on his
+  right (the card's right), so a crown that narrows evenly leaves a patch
+  there. Lean or fill that side (the wizard cone leans right) rather than
+  widening the whole hat. Check both sides zoomed in: screenshot the page
+  at `deviceScaleFactor: 3` and crop to the top of the card; at normal size
+  a small patch of hair is easy to miss.
 - **Mind what's above.** On desktop the hat spills over the space above
   the card toward the header's string lights; on phones it runs behind the
   quick-outfit tiles (which are opaque and sit above it). Keep crowns about
