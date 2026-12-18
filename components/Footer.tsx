@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { FaGithub, FaLinkedin, FaEnvelope, FaRss } from 'react-icons/fa'
 import { SiMedium } from 'react-icons/si'
 import { RSS_PATH, SITE } from '@/lib/site'
-import { FOOTER_ONLY_ITEMS, NAV_SECTIONS } from '@/lib/nav'
+import { ALL_NAV_ITEMS } from '@/lib/nav'
 import { SmartLink } from '@/components/ui/SmartLink'
 import { focusRingClass } from '@/components/ui/buttonStyles'
 
@@ -26,7 +26,7 @@ export function Footer() {
           {/* Every page, so long pages and the mobile layout don't need a trip back to the header. */}
           <nav aria-label="Site pages" className="mb-5">
             <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1">
-              {[...NAV_SECTIONS.flatMap((section) => section.items), ...FOOTER_ONLY_ITEMS].map((item) => (
+              {ALL_NAV_ITEMS.map((item) => (
                 <li key={item.href}>
                   <Link href={item.href} className={`inline-flex min-h-6 items-center rounded-sm ${LINK_COLOR} ${focusRingClass}`}>
                     {item.label}

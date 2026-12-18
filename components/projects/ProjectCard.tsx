@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { projectPath, type ProjectPageCard } from '@/lib/projectModel'
-import { cardLinkClass } from '@/components/ui/cardStyles'
+import { cardLinkClass, linkTitleClass } from '@/components/ui/cardStyles'
 import { eyebrowClass } from '@/components/ui/textStyles'
 import { ProjectStatusLine } from './ProjectStatusLine'
 
@@ -73,7 +73,7 @@ export function ProjectCard({
         <span className="min-w-0 flex-1">
           <ProjectStatusLine status={page.status} period={page.period} />
           <span
-            className={`mt-1 block font-semibold text-link-title group-hover:text-accent transition-colors ${style.title}`}
+            className={`mt-1 block ${linkTitleClass} ${style.title}`}
           >
             {page.title}
             {/* A no-break space keeps the arrow with the last word. */}

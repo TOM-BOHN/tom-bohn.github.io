@@ -60,11 +60,13 @@ PR and a deploy.
 ## What a page load does
 
 1. The HTML arrives with the default theme (dark) and all content in it.
-2. An inline script in `<head>` (`THEME_INIT_SCRIPT`, `lib/theme.ts`) sets the
-   theme before the first paint: from a Share link, else the saved choice.
+2. An inline script in `<head>` (`themeInitScript`, `lib/theme.ts`) sets the
+   theme before the first paint: the page's own theme when it has a scene,
+   else a Share link's, else the saved choice.
 3. React hydrates. Saved settings are read through `lib/localStore.ts`.
-4. `UrlStateHost` checks the address for a Share link and applies it.
-5. `StarfieldEffects` applies star settings and, past the Disco threshold,
+4. `SceneHost` puts on the page's scene, if it has one (see below).
+5. `UrlStateHost` checks the address for a Share link and applies it.
+6. `StarfieldEffects` applies star settings and, past the Disco threshold,
    starts the party.
 
 The server can't know what a browser has saved, so every stored value renders
@@ -90,6 +92,17 @@ storage.
 | `v2me-plan` | The visitor's V2ME plan | `V2MePageWrapper` | **never** | the page's own controls only |
 
 `site:last-error` (`sessionStorage`) holds the last crash for bug reports.
+`greeting-opened` (`sessionStorage`, `lib/useSessionFlag.ts`) remembers that
+the holiday card was opened in this tab.
+
+**Page scenes.** A page can show a look without saving it: `PAGE_SCENES` in
+`lib/sceneModel.ts` maps a path to a theme, season and hat. While the visitor
+is on that path, `SceneHost` (in the layout) has `lib/localStore.ts` read and
+write those keys, plus stars, lights and track, in memory instead of
+`localStorage`. Every hook works unchanged, and leaving the page puts the
+visitor's own settings back. `keepScene()` saves what the scene shows. The
+holiday card (`/greetings/`) is the only scene today:
+[greeting-card.md](./specs/greeting-card.md).
 
 The two resets are in `lib/siteSettings.ts`: **party** (stars and Disco) and
 **site** (everything but V2ME). A new setting must join one of those lists, or
@@ -99,7 +112,7 @@ a bad value could keep crashing the page after a reset.
 
 | Kind | Keys | Behavior |
 |------|------|----------|
-| Live | `q` `topic` `view` `side` `show` `x` | Change as you browse; stay in the address bar |
+| Live | `q` `topic` `view` `side` `show` `x` `to` | Change as you browse; stay in the address bar |
 | Share-only | `t` `d` `s` `l` `h` `m` `p` `stars` `hide` | Written by Share, applied once on arrival, then removed |
 
 ```
@@ -205,4 +218,5 @@ message when it fails, add the host to the CSP, and add a row above.
 | Stars, Disco mode, DJ stand, ink style | [star-controls.md](./specs/star-controls.md) |
 | Disco seasons (Space, Winter) | [disco-seasons.md](./specs/disco-seasons.md) |
 | Share links and URL state | [url-deep-link-state.md](./specs/url-deep-link-state.md) |
+| Holiday card, page scenes | [greeting-card.md](./specs/greeting-card.md) |
 | Release Notes | [release-notes-timeline.md](./specs/release-notes-timeline.md) |

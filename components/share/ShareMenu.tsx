@@ -1,7 +1,8 @@
 'use client'
 
 import type { IconType } from 'react-icons'
-import { FaCheck, FaEnvelope, FaFileAlt, FaLink, FaShareAlt, FaSlidersH, FaThLarge } from 'react-icons/fa'
+import { FaEnvelope, FaFileAlt, FaShareAlt, FaSlidersH, FaThLarge } from 'react-icons/fa'
+import { CopyButton, CopyStatus } from '@/components/ui/CopyButton'
 import { HeaderPopover } from '@/components/ui/HeaderPopover'
 import { secondaryButtonClass, secondaryButtonSmClass } from '@/components/ui/buttonStyles'
 import { shareMessages, shareScopeOptions } from '@/lib/shareMessages'
@@ -20,8 +21,6 @@ const ACTION_ICON_CLASS = 'h-3.5 w-3.5'
 function ShareRow({ option, title }: { option: (typeof shareScopeOptions)[number]; title?: string }) {
   const { status, copyLink, shareOrCopy, emailHref, canNativeShare } = useShareLink(option.id, title)
   const Icon = SCOPE_ICON[option.id]
-  const copied = status === 'copied'
-  const CopyIcon = copied ? FaCheck : FaLink
   // Every row has the same buttons, so each one's name says which link it's for.
   const forScope = <span className="sr-only">: {option.label}</span>
 
@@ -33,11 +32,14 @@ function ShareRow({ option, title }: { option: (typeof shareScopeOptions)[number
       </div>
       <p className="mb-2 text-xs leading-snug text-text-secondary">{option.tooltip}</p>
       <div className="flex flex-wrap items-center gap-1.5">
-        <button type="button" className={secondaryButtonSmClass} onClick={copyLink}>
-          <CopyIcon className={ACTION_ICON_CLASS} aria-hidden="true" />
-          {copied ? shareMessages.copiedLabel : shareMessages.copyLabel}
-          {forScope}
-        </button>
+        <CopyButton
+          status={status}
+          onCopy={copyLink}
+          label={shareMessages.copyLabel}
+          copiedLabel={shareMessages.copiedLabel}
+          srLabel={`: ${option.label}`}
+          size="sm"
+        />
         {canNativeShare && (
           <button type="button" className={secondaryButtonSmClass} onClick={shareOrCopy}>
             <FaShareAlt className={ACTION_ICON_CLASS} aria-hidden="true" />
@@ -50,10 +52,12 @@ function ShareRow({ option, title }: { option: (typeof shareScopeOptions)[number
           {shareMessages.emailLabel}
           {forScope}
         </a>
-        <span role="status" className={status === 'failed' ? 'basis-full text-xs text-text-secondary' : 'sr-only'}>
-          {status === 'failed' && shareMessages.copyFailedLabel}
-          {copied && shareMessages.copiedLabel}
-        </span>
+        <CopyStatus
+          status={status}
+          copied={shareMessages.copiedLabel}
+          failed={shareMessages.copyFailedLabel}
+          className="basis-full text-xs text-text-secondary"
+        />
       </div>
     </div>
   )

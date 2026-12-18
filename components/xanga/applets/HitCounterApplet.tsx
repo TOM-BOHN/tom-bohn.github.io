@@ -1,6 +1,7 @@
 'use client'
 
 import { useFetched } from '@/lib/useFetched'
+import { markSessionFlag, readSessionFlag } from '@/lib/useSessionFlag'
 import { APPLET_NOTE_CLASS, couldNotLoad } from './appletStyles'
 
 // Abacus is a free, keyless, CORS-enabled drop-in replacement for CountAPI
@@ -21,22 +22,6 @@ type CounterResponse = {
 
 const padCounter = (n: number) => String(Math.max(0, Math.floor(n))).padStart(DIGITS, '0')
 
-function readSessionFlag(key: string): boolean {
-  try {
-    return sessionStorage.getItem(key) !== null
-  } catch {
-    return false
-  }
-}
-
-function writeSessionFlag(key: string): void {
-  try {
-    sessionStorage.setItem(key, '1')
-  } catch {
-    // Storage blocked (private mode etc.) - worst case we count a reload twice.
-  }
-}
-
 /** Counts this visit once per browser session (later page loads only read), and returns the total. */
 async function loadCount(signal: AbortSignal): Promise<number> {
   const sessionKey = `xanga-hit:${NAMESPACE}:${KEY}`
@@ -47,7 +32,7 @@ async function loadCount(signal: AbortSignal): Promise<number> {
   if (!res.ok) throw new Error(`Counter request failed (${res.status})`)
   const json = (await res.json()) as CounterResponse
   if (typeof json.value !== 'number') throw new Error('Unexpected counter response')
-  if (shouldIncrement) writeSessionFlag(sessionKey)
+  if (shouldIncrement) markSessionFlag(sessionKey)
   return json.value
 }
 

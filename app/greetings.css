@@ -1,0 +1,63 @@
+/*
+ * The holiday card at /greetings/ (components/greetings/): the sealed
+ * envelope and the opened card. The card's party is Winter Disco's own
+ * (app/winter.css and friends). Spec: docs/specs/greeting-card.md.
+ */
+
+.greeting-envelope {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.5rem;
+  cursor: pointer;
+}
+
+.greeting-envelope-art {
+  width: min(22rem, 80vw);
+  height: auto;
+  transition: transform 300ms ease;
+}
+
+.greeting-envelope-art .envelope-flap {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  transition: transform 300ms ease;
+}
+
+.greeting-envelope:hover .greeting-envelope-art,
+.greeting-envelope:focus-visible .greeting-envelope-art {
+  transform: translateY(-4px) rotate(-1.5deg);
+}
+
+/* The flap lifts a little, as if about to open. */
+.greeting-envelope:hover .envelope-flap,
+.greeting-envelope:focus-visible .envelope-flap {
+  transform: scaleY(0.92);
+}
+
+.greeting-envelope-label {
+  pointer-events: none;
+}
+
+/* The label is part of the envelope button, so it takes the CTA's hover from there. */
+.greeting-envelope:hover .greeting-envelope-label,
+.greeting-envelope:focus-visible .greeting-envelope-label {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px color-mix(in srgb, var(--btn-primary-from) 50%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .greeting-envelope-art,
+  .greeting-envelope-art .envelope-flap {
+    transition: none;
+  }
+  .greeting-envelope:hover .greeting-envelope-art,
+  .greeting-envelope:focus-visible .greeting-envelope-art,
+  .greeting-envelope:hover .envelope-flap,
+  .greeting-envelope:focus-visible .envelope-flap,
+  .greeting-envelope:hover .greeting-envelope-label,
+  .greeting-envelope:focus-visible .greeting-envelope-label {
+    transform: none;
+  }
+}
