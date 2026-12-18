@@ -43,8 +43,12 @@ measure on the grid, never on the raw image.
 - **One drawing is off on the reference photo:** fix that drawing's
   `FACE_ART_PLACEMENT` entry (anchored ones), or its card-space path in
   `PhotoAccessories.tsx` (`fill` ones), using landmarks from the grid: e.g.
-  a mustache's top edge goes just under `noseBottom`, a beard's sideburns
-  start at `faceEdge`, a chin-strap's bottom at `chin`.
+  a mustache's top edge goes just under `noseBottom` (full beards too:
+  their mustache is the top of the drawing, so place the box's top edge
+  about half a percent below `noseBottom`, or it covers the nostrils), a
+  beard's sideburns start at `faceEdge`, a chin-strap's bottom at `chin`,
+  ears (elf ears) span his real ear: the base a few percent below `ears`,
+  the tip up near the brows.
 - **A new drawing:** pick its anchor from the landmarks (eyewear on the eye
   line, mustaches on `upperLip`, full beards from the cheeks to the chin).
   Drawings that follow the face's outline (chops, chin-strap, ears, an eye
@@ -154,7 +158,10 @@ Drawings use a 100 × 80 viewBox whose bottom band is the head fit.
 
 1. `npm run build`, then `npm run photo:sheet` and
    `npm run photo:sheet -- --width 375` (the phone card). `--only Beards`
-   checks one row. On a machine without Chrome, set `CHROMIUM_PATH`.
+   checks one row; `--lines` draws dashed lines at the eyes (magenta), ears
+   (green), nose bottom (cyan) and chin (yellow), so a drawing that covers
+   the nose or sits low on the ears shows at a glance. On a machine without
+   Chrome, set `CHROMIUM_PATH`.
 2. Look at each card: nothing covers the nose that shouldn't, eyewear sits
    on the eyes, beards follow the jaw, nothing floats off the face.
 3. `npm test` (the face-fit and placement tests in

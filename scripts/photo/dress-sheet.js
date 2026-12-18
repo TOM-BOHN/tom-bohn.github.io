@@ -12,6 +12,7 @@
  *   npm run build && npm run photo:sheet
  *   npm run photo:sheet -- --width 375      # the phone-size card
  *   npm run photo:sheet -- --only Beards    # one row (or "Quick outfits")
+ *   npm run photo:sheet -- --lines          # dashed lines at the eyes, ears, nose bottom and chin
  *
  * Writes scripts/photo/.cache/dress-sheet-<width>.png (git-ignored).
  */
@@ -19,7 +20,7 @@
 const fs = require('fs')
 const path = require('path')
 const sharp = require('sharp')
-const { option } = require('../_shared/cli')
+const { flag, option } = require('../_shared/cli')
 const { FREEZE_CSS, launchBrowser, onlyLocal } = require('../_shared/capture')
 const { serve } = require('../_shared/static-server')
 
@@ -27,6 +28,15 @@ const ROOT = path.resolve(__dirname, '../..')
 const OUT_DIR = path.join(ROOT, 'out')
 const width = Number(option('--width', '1280'))
 const only = option('--only', null)
+const lines = flag('--lines')
+const face = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/face.json'), 'utf8')).landmarks
+/** Landmark heights to mark with --lines: [y in % of the card, color]. */
+const LANDMARK_LINES = [
+  [face.eyes.left.y, '#ff00ff'],
+  [face.ears.left.y, '#39ff14'],
+  [face.noseBottom.y, '#00e5ff'],
+  [face.chin.y, '#ffd23f'],
+]
 const out = option('--out', path.join(__dirname, `.cache/dress-sheet-${width}.png`))
 const COLUMNS = 6
 
@@ -53,6 +63,21 @@ async function main() {
   await page.goto(`${origin}/?t=dark&d=1&s=winter&h=none`)
   await page.addStyleTag({ content: `${FREEZE_CSS} .dj-stand { display: none !important; }` })
   await page.waitForSelector('.photo-dress-column')
+
+  if (lines) {
+    // Dashed landmark lines over the photo, above every drawing.
+    await page.evaluate((marks) => {
+      const img = document.querySelector('.photo-dress-column > :first-child img')
+      const layer = document.createElement('div')
+      layer.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:50'
+      for (const [y, color] of marks) {
+        const line = document.createElement('div')
+        line.style.cssText = `position:absolute;left:0;right:0;top:${y}%;border-top:1px dashed ${color}`
+        layer.appendChild(line)
+      }
+      img.parentElement.appendChild(layer)
+    }, LANDMARK_LINES)
+  }
 
   // Open every folded row.
   const folded = page.locator('.photo-picker [aria-expanded=false]')

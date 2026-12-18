@@ -513,13 +513,13 @@ const aviators = {
 /** Elf ears (with the elf hat): pointed peach ears over his own, tips out and up. */
 const elfEars = {
   viewBox: CARD_VIEWBOX,
-  tileViewBox: '6 44 88 40',
+  tileViewBox: '6 37 88 40',
   Glass: () => null,
   Ink: () => (
     <>
-      <InkShape d="M25 74 C20 72 17.5 66 17 61 C15.5 57 12 52 8 47 C15 49 21 53 25.5 58 Z" paint={PALETTE.peach} light={[-0.8, -0.8]} weight={INK.medium} />
-      <InkShape d="M72.5 74 C77.5 72 80 66 80.5 61 C82 57 85.5 52 89.5 47 C82.5 49 76.5 53 72 58 Z" paint={PALETTE.peach} light={[-0.8, -0.8]} weight={INK.medium} />
-      <InkLine d="M22.5 70 C20 66 19 61 15 55 M75 70 C77.5 66 78.5 61 82.5 55" width={INK.detail} />
+      <InkShape d="M25 66.8 C20 64.8 17.5 58.8 17 53.8 C15.5 49.8 12 44.8 8 39.8 C15 41.8 21 45.8 25.5 50.8 Z" paint={PALETTE.peach} light={[-0.8, -0.8]} weight={INK.medium} />
+      <InkShape d="M72.5 66.8 C77.5 64.8 80 58.8 80.5 53.8 C82 49.8 85.5 44.8 89.5 39.8 C82.5 41.8 76.5 45.8 72 50.8 Z" paint={PALETTE.peach} light={[-0.8, -0.8]} weight={INK.medium} />
+      <InkLine d="M22.5 62.8 C20 58.8 19 53.8 15 47.8 M75 62.8 C77.5 58.8 78.5 53.8 82.5 47.8" width={INK.detail} />
     </>
   ),
 }
