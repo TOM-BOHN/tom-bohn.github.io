@@ -231,14 +231,25 @@ const TILE_ART: Record<BrimHatId | 'none', () => ReactNode> = {
   ...BRIM_HAT_ART,
 }
 
+/** The 100×80 fit band every hat is drawn in. */
+const HAT_VIEW_BOX = '0 0 100 80'
+
+/**
+ * A tile shows the whole drawing above its label: a hat with parts hanging below the
+ * band (the trapper's ear flaps) gets a taller box, so the tile scales it down to fit.
+ */
+const TILE_VIEW_BOX: Partial<Record<BrimHatId, string>> = {
+  trapper: '0 0 100 114',
+}
+
 /**
  * Hat SVG shell. Overlay hats sit on the light photo, so they use INK_WOBBLE
  * (not the dark-bg sticker rim, which also clipped tips). viewBox is the
  * 100×80 fit band; overflow visible for floppy tips and bells.
  */
-function HatSvg({ className = '', children }: { className?: string; children: ReactNode }) {
+function HatSvg({ className = '', viewBox = HAT_VIEW_BOX, children }: { className?: string; viewBox?: string; children: ReactNode }) {
   return (
-    <svg viewBox="0 0 100 80" className={className} aria-hidden="true" focusable="false" overflow="visible">
+    <svg viewBox={viewBox} className={className} aria-hidden="true" focusable="false" overflow="visible">
       <g filter={INK_WOBBLE}>{children}</g>
     </svg>
   )
@@ -258,7 +269,7 @@ export function WinterHatArt({ id, className = '' }: { id: BrimHatId; className?
 export function WinterHatTileArt({ id, className = '' }: { id: BrimHatId | 'none'; className?: string }) {
   const Art = TILE_ART[id]
   return (
-    <HatSvg className={className}>
+    <HatSvg className={className} viewBox={id === 'none' ? undefined : TILE_VIEW_BOX[id]}>
       <Art />
     </HatSvg>
   )

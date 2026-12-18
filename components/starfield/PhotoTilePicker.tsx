@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { focusRingClass } from '@/components/ui/buttonStyles'
 
 interface PickerItem<T extends string> {
@@ -33,6 +33,35 @@ function revealPick(strip: HTMLElement) {
   if (start < strip.scrollLeft || end > strip.scrollLeft) strip.scrollLeft = start
 }
 
+/** The More / Less tile, as a Tab stop. */
+const MORE = 'more' as const
+
+/** The key that moves focus along a row, and where to: a step back or on, or an end. */
+const ROVING_KEYS: Readonly<Record<string, (index: number, last: number) => number>> = {
+  ArrowLeft: (i) => i - 1,
+  ArrowUp: (i) => i - 1,
+  ArrowRight: (i) => i + 1,
+  ArrowDown: (i) => i + 1,
+  Home: () => 0,
+  End: (_, last) => last,
+}
+
+/**
+ * Arrow keys, Home and End move focus between a row's visible tiles (the folded
+ * ones are hidden on desktop), so a row is one Tab stop (roving tabindex).
+ */
+function moveFocus(event: KeyboardEvent<HTMLDivElement>) {
+  const step = ROVING_KEYS[event.key]
+  if (!step) return
+  const tiles = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('.photo-tile')].filter(
+    (tile) => tile.getClientRects().length > 0,
+  )
+  const index = tiles.indexOf(document.activeElement as HTMLButtonElement)
+  if (index < 0) return
+  event.preventDefault()
+  tiles[Math.max(0, Math.min(tiles.length - 1, step(index, tiles.length - 1)))].focus()
+}
+
 /**
  * A captioned column (desktop) / row (phone) of picture tiles for the bio
  * photo: the quick outfits beside it and the part rows under it. Each tile is an `aria-pressed`
@@ -42,6 +71,8 @@ function revealPick(strip: HTMLElement) {
  * `foldAt`, a longer list shows that many tiles on desktop, the last a More
  * tile that opens the rest (and Less closes them). Below 1024px every tile
  * sits in one row you swipe left and right instead (app/winter-hat.css).
+ * Each row is a toolbar and one Tab stop (its lit tile, else its first); arrow keys,
+ * Home and End move between its tiles.
  */
 export function PhotoTilePicker<T extends string>({
   label,
@@ -68,6 +99,8 @@ export function PhotoTilePicker<T extends string>({
   hint?: string
 }) {
   const [open, setOpen] = useState(false)
+  // The tile focused last (arrows or a click): the row's Tab stop, so Tab leaves the row from there.
+  const [focused, setFocused] = useState<T | typeof MORE | null>(null)
   const captionId = useId()
   const hintId = useId()
   const folds = foldAt != null && items.length > foldAt
@@ -80,17 +113,20 @@ export function PhotoTilePicker<T extends string>({
   useEffect(() => {
     if (strip.current) revealPick(strip.current)
   }, [picks])
+  // The row's Tab stop: the tile focused last, else its lit tile (always among the shown ones,
+  // see foldedItems), else its first.
+  const tabStop = focused ?? (shown.find((item) => pressed(item.id)) ?? shown[0]).id
   const cols = foldAt != null ? ({ '--picker-cols': foldAt } as CSSProperties) : undefined
 
   return (
-    <div role="group" aria-labelledby={captionId} aria-describedby={hintId} className="photo-picker" style={cols}>
+    <div role="toolbar" aria-labelledby={captionId} aria-describedby={hintId} className="photo-picker" style={cols}>
       <span id={captionId} className="photo-picker-caption">
         {label}
       </span>
       <span id={hintId} className="sr-only">
         {hint}
       </span>
-      <div ref={strip} className="photo-picker-tiles">
+      <div ref={strip} className="photo-picker-tiles" onKeyDown={moveFocus}>
         {/* Every tile, in list order: the folded ones (`photo-tile-extra`) hide on desktop
             until More, and show in the swipe row on phones and tablets, which has no More tile. */}
         {items.map((item) => {
@@ -101,6 +137,8 @@ export function PhotoTilePicker<T extends string>({
               key={id}
               type="button"
               aria-pressed={on}
+              tabIndex={id === tabStop ? 0 : -1}
+              onFocus={() => setFocused(id)}
               title={name}
               onClick={() => onPick(id)}
               className={`photo-tile ${focusRingClass} ${on ? 'photo-tile-on' : ''} ${shown.includes(item) ? '' : 'photo-tile-extra'}`}
@@ -115,8 +153,14 @@ export function PhotoTilePicker<T extends string>({
           <button
             type="button"
             aria-expanded={open}
+            tabIndex={tabStop === MORE ? 0 : -1}
+            onFocus={() => setFocused(MORE)}
             title={moreLabel}
-            onClick={() => setOpen(!open)}
+            onClick={() => {
+              // Less hides the folded tiles, so the Tab stop can't stay on one (Safari doesn't focus on click).
+              setFocused(MORE)
+              setOpen(!open)
+            }}
             className={`photo-tile photo-tile-more ${focusRingClass}`}
           >
             <span className="photo-tile-icon photo-tile-count" aria-hidden="true">
