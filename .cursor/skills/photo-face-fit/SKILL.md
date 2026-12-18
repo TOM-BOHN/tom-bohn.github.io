@@ -1,6 +1,6 @@
 ---
 name: photo-face-fit
-description: Fit the bio-picture dress-up (Winter Disco hats, beards, eyewear, shirts) to the profile photo by measuring the face. Use when the profile photo changes, when a drawing sits in the wrong place on the face (too high, covering the nose, off the jaw), when adding a new hat, beard, eyewear or shirt drawing, and when checking every drawing still fits.
+description: Fit the bio-picture dress-up (Winter Disco hats, beards, eyewear, shirts) to the profile photo by measuring the face, and draw shirts on its two templates (open V or closed neckline). Use when the profile photo changes, when a drawing sits in the wrong place on the face (too high, covering the nose, off the jaw), when a sliver of his own shirt or hair shows past a drawing, when adding a new hat, beard, eyewear or shirt drawing, and when checking every drawing still fits.
 ---
 
 # Photo face fit
@@ -14,10 +14,11 @@ fit the drawings to them through one calibration.
 
 | Piece | What it holds |
 |-------|---------------|
-| `data/face.json` | The landmarks measured on the current photo, in % of the photo card (x across, y down) at the desktop card size (320 × 384, `object-cover`). |
+| `data/face.json` | The landmarks measured on the current photo, in % of the photo card (x across, y down) at the desktop card size (320 × 384, `object-cover`), and `shirt`, the shirt outline traced on the same grid. |
 | `lib/faceModel.ts` | `REFERENCE_FACE` (the face the drawings were tuned on), `FACE_FIT` (reference → photo: a scale and shift per axis from the eyes, the face's edges and the chin), `fitPoint`, `fitCardTransform`. |
 | `lib/photoAccessoryModel.ts` | `FACE_ART_PLACEMENT`: each face drawing on the **reference** face, either `at` (its viewBox center) + `width`, or `fill` (traced in card space, viewBox `0 0 100 120`). |
-| `npm run photo:grid` | The photo cropped like the card, with a 5% grid and the saved landmarks marked: `scripts/photo/.cache/face-grid.png`. |
+| `lib/shirtModel.ts` | The two shirt templates: `SHIRT_NECKLINE` (each shirt's), `shirtGeom` / `shirtBodyPath` (the outline's points and body path), `neckFront`, `shoulderY`. |
+| `npm run photo:grid` | The photo cropped like the card, with a 5% grid, the saved landmarks marked and both shirt templates drawn (open V orange, closed green): `scripts/photo/.cache/face-grid.png`. |
 | `npm run photo:sheet` | Every Quick outfits / Hats / Eyewear / Beards / Shirts tile pressed in turn on the built site, as one contact sheet: `scripts/photo/.cache/dress-sheet-<width>.png`. |
 
 ## 1. Measure the face
@@ -49,10 +50,91 @@ measure on the grid, never on the raw image.
   Drawings that follow the face's outline (chops, chin-strap, ears, an eye
   patch) are easier traced in card space: viewBox `0 0 100 120`, where x is
   % across and y is 1.2 × % down, so grid readings go straight in.
-- **Hats and shirts** still use their own tuning (`WINTER_HAT_PLACEMENT`,
-  `WINTER_SHIRT_OUTLINE` in `lib/winterHatModel.ts`); a new photo means
-  retuning those by hand until they join the fit. The outline's `closed`
-  neckline control (the scarf) must stay just under the chin landmark.
+- **Hats** still use their own tuning (`WINTER_HAT_PLACEMENT` in
+  `lib/winterHatModel.ts`): see "Hats" below.
+
+## Shirts
+
+Every shirt fills one outline, traced on the photo and saved as `shirt` in
+`data/face.json`. The outline has two templates, its two necklines:
+
+| Template | Neckline | For |
+|----------|----------|-----|
+| `v` | From each collar point down to an apex, leaving his own collar showing | Open collars, jackets and robes worn over his shirt (Santa suit, elf tunic, Hawaiian, flannel, pirate coat, wizard robe) |
+| `closed` | One curve between the collar points, passing just under the chin | Crew necks, a shirt buttoned to the neck, anything that wraps the neck (both sweaters, hockey jersey, tuxedo, scarf) |
+
+### Trace the outline (new photo, or a sliver of his shirt shows)
+
+1. `npm run photo:grid` and open it: the current outline is drawn over the
+   photo (open V orange, closed green).
+2. Read off the grid, in % of the card:
+   - `leftShoulder.edge` / `rightShoulder.edge`: where his shirt's top meets
+     each side of the card;
+   - `leftShoulder.neck` / `rightShoulder.neck`: his collar points, where
+     the collar leaves the neck;
+   - `v`: the open V's sides and apex (below the chin, inside his collar);
+   - `closed`: the curve's control point. The curve's middle lands halfway
+     between the control and the collar points' average height, so for a
+     curve through height `t` (about 1.5 below `chin`), set the control's
+     y to `2 × t − (left neck y + right neck y) / 2`. Check the green line
+     runs just under the `chin` dot.
+3. Err **outside** his shirt: the line should sit on the background or skin
+   just past his collar and shoulders, never inside them, or a sliver of
+   his real shirt shows next to the drawing.
+4. Save them in `data/face.json`, rerun the grid, then `npm run build` and
+   `npm run photo:sheet -- --only Shirts` to see every shirt on the new line.
+   `npm test` checks the closed neckline sits just under the chin and the V
+   opens below it.
+
+### Draw a new shirt
+
+1. Add its style to `WinterShirtStyle` and pick its template in
+   `SHIRT_NECKLINE` (`lib/shirtModel.ts`); add the item to
+   `PHOTO_ACCESSORIES` (`lib/photoAccessoryModel.ts`).
+2. Write its fill in `components/illustration/WinterShirts.tsx` and register
+   it in `SHIRT_FILL`. A fill gets the body path, the geometry `g` and a clip
+   that keeps ink inside the body. Build it from the outline, never from
+   fixed numbers near the neck or shoulders, so it follows a retrace:
+   - `collarTrim(g, paint)` for the collar: a trim along the V, or a ribbed
+     crew collar on a closed neck. Draw it **last** when bands cross the neck,
+     so the collar sits on top.
+   - `chestBand(g, y0, y1, paint)` for a straight band across the chest (it
+     stops at an open V, runs through under a closed neck).
+   - `yokeBand(g, offset, thickness, paint)` and `shoulderY(g, x)` for
+     anything that follows the shoulders (a yoke, a zigzag, motifs on the
+     shoulder panels).
+   - `neckFront(g)` for anything centered under the neck (a tie, a tree, a
+     button line): the V's apex, or the closed curve's middle.
+   - `hemRib(g, paint)` for a knit hem at the card's bottom edge.
+   - Something only one template has (the tuxedo's white shirt between the
+     closed neck and the jacket's V) can use both: `closedNeckPath(g)` and
+     `vCollarTrim(g, ...)` draw the other template's line inside this one.
+   Things far from the neck (a pocket square, flowers, stars) can sit at
+   fixed card positions.
+3. Check it: `npm run build`, `npm run photo:sheet -- --only Shirts`, at
+   desktop and `--width 375`. Move a shirt between templates by changing its
+   `SHIRT_NECKLINE` entry; a fill built from the helpers needs no other
+   change.
+
+## Hats
+
+Hats sit above the brim line (`WINTER_HAT_PLACEMENT`: `brim` is the hat's
+bottom edge, about a third of the way up from the brows to the hairline;
+`left` and `width` size it as a share of the card plus a fixed margin).
+Drawings use a 100 × 80 viewBox whose bottom band is the head fit.
+
+- **Cover the hair.** The crown or cone must be at least as wide as his
+  hair just above the brim, and the brim should reach past the temples, or
+  hair pokes out at the sides. Size the hat up (the wizard and top hat use
+  16% over the shared head fit) and widen the crown's base before making it
+  taller.
+- **Mind what's above.** On desktop the hat spills over the space above
+  the card toward the header's string lights; on phones it runs behind the
+  quick-outfit tiles (which are opaque and sit above it). Keep crowns about
+  as tall as the Santa hat.
+- Check every hat: `npm run photo:sheet -- --only Hats` (the sheet crops at
+  the card, so tall crowns are cut there), then the page itself at desktop
+  and 375px.
 
 ## 3. Check every drawing
 

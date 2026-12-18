@@ -3,9 +3,6 @@
 import {
   createContext,
   useContext,
-  useLayoutEffect,
-  useRef,
-  useState,
   type CSSProperties,
   type ReactNode,
 } from 'react'
@@ -33,8 +30,8 @@ import {
   hatLook,
   type BrimHatId,
   type WinterHatId,
-  type WinterShirtStyle,
 } from '@/lib/winterHatModel'
+import type { WinterShirtStyle } from '@/lib/shirtModel'
 import { PhotoTilePicker } from './PhotoTilePicker'
 import { useStarControls } from './useStarControls'
 
@@ -86,22 +83,9 @@ function HatOverlay({ id }: { id: BrimHatId }) {
 
 /** Shirt outline template — full-card overlay; card clips the spill. */
 function ShirtOverlay({ id }: { id: WinterShirtStyle }) {
-  const ref = useRef<HTMLDivElement>(null)
-  const [cardHeightPx, setCardHeightPx] = useState(384)
-
-  useLayoutEffect(() => {
-    const card = ref.current?.parentElement
-    if (!card) return
-    const measure = () => setCardHeightPx(card.getBoundingClientRect().height)
-    measure()
-    const ro = new ResizeObserver(measure)
-    ro.observe(card)
-    return () => ro.disconnect()
-  }, [])
-
   return (
-    <div ref={ref} key={`shirt-${id}`} className="winter-shirt-overlay" aria-hidden="true">
-      <WinterShirtArt id={id} cardHeightPx={cardHeightPx} className="winter-shirt-overlay-art" />
+    <div key={`shirt-${id}`} className="winter-shirt-overlay" aria-hidden="true">
+      <WinterShirtArt id={id} className="winter-shirt-overlay-art" />
     </div>
   )
 }

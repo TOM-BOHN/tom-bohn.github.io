@@ -143,15 +143,15 @@ shirt.
   sweater, reindeer sweater, tuxedo with bow tie, Hawaiian, hockey jersey,
   lumberjack flannel, pirate coat, wizard robe, striped scarf; each a
   `WinterShirtStyle` drawn by `WinterShirts.tsx` inside the shirt outline traced from
-  the photo, `WINTER_SHIRT_OUTLINE`). The outline has two necklines: an
-  open V that leaves his own collar showing (Santa suit, elf tunic,
-  Hawaiian, flannel, pirate coat, wizard robe), or `closed`, a curve just
-  under the chin (`CLOSED_NECK` in `WinterShirts.tsx`): the two sweaters
-  and the hockey jersey get a ribbed crew collar, the tuxedo a white
-  collared shirt and bow tie inside its lapels, and the scarf wraps the
-  neck. `collarTrim` and `chestBand` follow the shirt's neckline, so a
-  shirt moves between the two by joining or leaving `CLOSED_NECK`. Saved
-  together as
+  the photo, `shirt` in `data/face.json`, read through `lib/shirtModel.ts`).
+  The outline has two templates, its necklines (`SHIRT_NECKLINE`): an open
+  V that leaves his own collar showing (Santa suit, elf tunic, Hawaiian,
+  flannel, pirate coat, wizard robe), or `closed`, a curve just under the
+  chin: the two sweaters and the hockey jersey get a ribbed crew collar, the
+  tuxedo a white collared shirt and bow tie inside its lapels, and the
+  scarf wraps the neck. `collarTrim`, `chestBand` and `yokeBand` follow the
+  shirt's template, so a shirt moves between the two by changing its
+  `SHIRT_NECKLINE` entry. Saved together as
   `winter-bio-accessories`, shared as `a`.
 - **Fitting the face:** the face drawings
   (`components/illustration/PhotoAccessories.tsx`) are placed on a measured
@@ -162,8 +162,9 @@ shirt.
   chin-strap, eye patch, earmuffs, elf ears) are traced in card space
   (viewBox `0 0 100 120`) and fill the card. `npm run photo:grid` and
   `npm run photo:sheet` measure and check; the steps are in
-  `.cursor/skills/photo-face-fit/SKILL.md`. Hats and shirts keep their own
-  tuning for now.
+  `.cursor/skills/photo-face-fit/SKILL.md`, which also covers tracing the
+  shirt outline and drawing a new shirt. Hats keep their own tuning
+  (`WINTER_HAT_PLACEMENT`); their crowns are wide enough to hide his hair.
 - **Layers:** the picture is built bottom first: shirt, beard, eyewear
   (glasses over a beard's top), then the hat on top, its face part (elf
   ears, earmuffs) included (`LAYER_ORDER` in `lib/photoAccessoryModel.ts`;

@@ -8,7 +8,8 @@
  */
 
 import type { FacePoint } from '@/lib/faceModel'
-import type { HatFaceArtId, WinterShirtStyle } from '@/lib/winterHatModel'
+import type { WinterShirtStyle } from '@/lib/shirtModel'
+import type { HatFaceArtId } from '@/lib/winterHatModel'
 
 /**
  * The slots, in row order: top to bottom as they sit on the face, under the

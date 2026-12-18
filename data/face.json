@@ -1,5 +1,5 @@
 {
-  "$comment": "Face landmarks on the profile photo, in % of the photo card (x across, y down) at the desktop card size (320 x 384, object-cover). Re-measure for a new photo with `npm run photo:grid` (see .cursor/skills/photo-face-fit/SKILL.md); the bio-picture accessories follow these.",
+  "$comment": "Face landmarks on the profile photo, in % of the photo card (x across, y down) at the desktop card size (320 x 384, object-cover). Re-measure for a new photo with `npm run photo:grid` (see .cursor/skills/photo-face-fit/SKILL.md); the bio-picture accessories follow these. `shirt` is the shirt outline traced on the same grid (lib/shirtModel.ts).",
   "photo": "/images/profile.jpg",
   "card": { "width": 320, "height": 384 },
   "landmarks": {
@@ -12,5 +12,15 @@
     "upperLip": { "x": 47.7, "y": 59.5 },
     "mouth": { "left": { "x": 35, "y": 61.7 }, "right": { "x": 61, "y": 61 } },
     "chin": { "x": 48.5, "y": 80.5 }
+  },
+  "shirt": {
+    "leftShoulder": { "edge": { "x": 0, "y": 83 }, "neck": { "x": 26, "y": 72 } },
+    "rightShoulder": { "neck": { "x": 70.5, "y": 70.5 }, "edge": { "x": 100, "y": 81 } },
+    "v": {
+      "left": { "x": 41.5, "y": 85.9 },
+      "apex": { "x": 50, "y": 95.4 },
+      "right": { "x": 58.5, "y": 85.9 }
+    },
+    "closed": { "x": 49, "y": 92.5 }
   }
 }

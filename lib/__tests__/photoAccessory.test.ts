@@ -5,8 +5,9 @@
 
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { FACE_FIT, REFERENCE_FACE, faceFit, fitPoint, type FaceLandmarks } from '../faceModel'
+import { FACE_FIT, PHOTO_FACE, REFERENCE_FACE, faceFit, fitPoint, type FaceLandmarks } from '../faceModel'
 import { QUICK_OUTFITS, isWearing } from '../outfitModel'
+import { neckFront, shirtGeom, shoulderY } from '../shirtModel'
 import {
   ACCESSORY_SLOTS,
   FACE_ART_PLACEMENT,
@@ -129,5 +130,26 @@ describe('face fit', () => {
     const chin = fitPoint(REFERENCE_FACE.chin, fit)
     assert.ok(Math.abs(chin.y - other.chin.y) < 1e-9)
     assert.ok(Math.abs(fitPoint(REFERENCE_FACE.eyes.left, fit).x - other.eyes.left.x) < 1e-9)
+  })
+})
+
+describe('shirt templates', () => {
+  const chin = PHOTO_FACE.chin
+
+  it('closes the neckline just under the chin', () => {
+    const front = neckFront(shirtGeom('closed'))
+    assert.ok(front.y > chin.y && front.y < chin.y + 3, `closed neckline at ${front.y}, chin at ${chin.y}`)
+  })
+
+  it('opens the V below the chin, between the collar points', () => {
+    const g = shirtGeom('v')
+    assert.ok(g.apex.y > chin.y)
+    assert.ok(g.leftNeck.x < g.vLeft.x && g.vRight.x < g.rightNeck.x)
+  })
+
+  it('starts the collar points outside the jaw, above the shoulders', () => {
+    const g = shirtGeom('v')
+    assert.ok(g.leftNeck.x < PHOTO_FACE.faceEdge.left.x + 5 && g.rightNeck.x > PHOTO_FACE.faceEdge.right.x - 5)
+    assert.ok(shoulderY(g, 0) > g.leftNeck.y && shoulderY(g, 100) > g.rightNeck.y)
   })
 })

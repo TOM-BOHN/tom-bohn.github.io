@@ -96,27 +96,27 @@ function PirateHatArt() {
   )
 }
 
-/** Wizard hat: tall magenta cone bending at the tip, a gold band, stars and a moon, a wide brim. */
+/** Wizard hat: a magenta cone wide enough to hide the hair, bending at the tip; a gold band, stars and a moon, a wide brim. */
 function WizardHatArt() {
   return (
     <>
-      <InkShape d="M22 68 Q34 46 44 24 Q50 10 62 4 Q74 0 84 7 Q70 7 66 18 Q64 40 78 68 Z" paint={PALETTE.magenta} light={[-2.5, -2]} />
-      <InkShape d="M24 62 Q50 56 76 62 L77 68 Q50 62 23 68 Z" paint={PALETTE.gold} light={[-0.8, -0.5]} weight={INK.medium} />
-      <InkShape d="M0 72 Q50 56 100 72 Q96 80 82 80 Q50 72 18 80 Q4 80 0 72 Z" paint={PALETTE.magenta} light={[-1.5, -1]} weight={INK.outline} />
-      <InkFlat d={`${starPath(42, 46, 4.5, 1.9)} ${starPath(58, 30, 3.5, 1.5)} ${starPath(66, 50, 3, 1.3)}`} paint={PALETTE.gold} />
-      <InkFlat d={`${ellipsePath(51, 18, 4, 4)} ${ellipsePath(52.8, 16.6, 3.4, 3.4)}`} paint={PALETTE.gold} />
+      <InkShape d="M8 68 Q28 52 38 32 Q46 16 62 11 Q74 8 84 15 Q70 15 66 26 Q68 48 92 68 Z" paint={PALETTE.magenta} light={[-2.5, -2]} />
+      <InkShape d="M12 60 Q50 52 88 60 L91 68 Q50 60 9 68 Z" paint={PALETTE.gold} light={[-0.8, -0.5]} weight={INK.medium} />
+      <InkShape d="M-4 70 Q50 54 104 70 Q100 82 84 82 Q50 72 16 82 Q0 82 -4 70 Z" paint={PALETTE.magenta} light={[-1.5, -1]} weight={INK.outline} />
+      <InkFlat d={`${starPath(36, 46, 4.5, 1.9)} ${starPath(57, 36, 3.5, 1.5)} ${starPath(70, 46, 3.5, 1.5)}`} paint={PALETTE.gold} />
+      <InkFlat d={`${ellipsePath(51, 25, 4, 4)} ${ellipsePath(52.8, 23.6, 3.4, 3.4)}`} paint={PALETTE.gold} />
     </>
   )
 }
 
-/** Top hat: a tall black crown with a red band, a narrow brim curled up at the sides. */
+/** Top hat: a tall black crown as wide as the head, a red band, a brim curled up at the sides. */
 function TopHatArt() {
   return (
     <>
-      <InkShape d="M26 68 L24 8 Q50 2 76 8 L74 68 Z" paint={PALETTE.coal} light={[-2.5, -2]} />
-      <InkShape d={ellipsePath(50, 7, 26, 4.5)} paint={PALETTE.coal} light={[-1, -0.8]} weight={INK.medium} />
-      <InkShape d="M25.4 50 Q50 46 74.6 50 L74.2 62 Q50 58 25.8 62 Z" paint={PALETTE.red} light={[-0.8, -0.5]} weight={INK.medium} />
-      <InkShape d="M6 64 Q8 74 18 76 Q50 70 82 76 Q92 74 94 64 Q90 68 82 68 Q50 62 18 68 Q10 68 6 64 Z" paint={PALETTE.coal} light={[-1, -0.6]} weight={INK.outline} />
+      <InkShape d="M14 66 L18 18 Q50 12 82 18 L86 66 Z" paint={PALETTE.coal} light={[-2.5, -2]} />
+      <InkShape d={ellipsePath(50, 17, 32, 5)} paint={PALETTE.coal} light={[-1, -0.8]} weight={INK.medium} />
+      <InkShape d="M15.1 50 Q50 45 84.9 50 L85.6 61 Q50 56 14.4 61 Z" paint={PALETTE.red} light={[-0.8, -0.5]} weight={INK.medium} />
+      <InkShape d="M-2 60 Q0 76 14 80 Q50 72 86 80 Q100 76 102 60 Q96 68 84 68 Q50 60 16 68 Q4 68 -2 60 Z" paint={PALETTE.coal} light={[-1, -0.6]} weight={INK.outline} />
     </>
   )
 }

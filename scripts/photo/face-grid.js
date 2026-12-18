@@ -7,6 +7,8 @@
  * card shows it (object-cover at the card's size), draw a % grid over it and
  * mark the landmarks saved in data/face.json, so you can read new ones off
  * the grid or check the saved ones still sit on the eyes, lips and jaw.
+ * The shirt outline (`shirt` in the same file) is drawn too, both templates:
+ * the open V in orange, the closed neckline in green (lib/shirtModel.ts).
  *
  *   npm run photo:grid                      # the current photo + saved landmarks
  *   npm run photo:grid -- --photo new.jpg   # a new photo (landmarks shown for comparison)
@@ -19,6 +21,8 @@ const fs = require('fs')
 const path = require('path')
 const sharp = require('sharp')
 const { option } = require('../_shared/cli')
+// The site's own outline code (run through tsx: see package.json).
+const { shirtBodyPath, shirtGeom } = require('../../lib/shirtModel.ts')
 
 const ROOT = path.resolve(__dirname, '../..')
 const face = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/face.json'), 'utf8'))
@@ -53,6 +57,15 @@ function overlay() {
       lines.push(`<text x="2" y="${y - 2}" font-size="11" fill="red" font-family="sans-serif">${p}</text>`)
     }
   }
+  // Both shirt templates, in % units stretched over the card.
+  const shirt = [
+    ['v', '#ff9f1c'],
+    ['closed', '#39ff14'],
+  ].map(
+    ([neckline, color]) =>
+      `<path d="${shirtBodyPath(shirtGeom(neckline))}" fill="none" stroke="${color}" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`,
+  )
+  lines.push(`<svg width="${W}" height="${H}" viewBox="0 0 100 100" preserveAspectRatio="none">${shirt.join('')}</svg>`)
   for (const [name, p] of points(face.landmarks)) {
     const x = (p.x / 100) * W
     const y = (p.y / 100) * H
@@ -70,7 +83,7 @@ async function main() {
     .png()
     .toFile(out)
   console.log(`Wrote ${path.relative(process.cwd(), out)} (${W}×${H}: the ${face.card.width}×${face.card.height} card at ${zoom}×).`)
-  console.log('Read landmarks as % of the card (x across, y down) and save them in data/face.json.')
+  console.log('Read landmarks and the shirt outline as % of the card (x across, y down) and save them in data/face.json.')
 }
 
 main().catch((error) => {
