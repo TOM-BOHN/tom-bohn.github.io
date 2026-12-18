@@ -478,7 +478,8 @@ screen (pinned, centered) and slides away when Disco ends. It holds:
    2.5s), the stand unfolds so the player's own play button is in reach;
    the "press play" hint shows only on the open stand. Phones (under 640px)
    start folded: the open stand is about 430px tall at 375 × 812, and the
-   folded one about 78px. Wider screens start open. Not saved.
+   folded one about 64px (Winter keeps 22px under its snow lip there,
+   36px on wider screens). Wider screens start open. Not saved.
 
 #### Look and layout
 
