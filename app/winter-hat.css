@@ -320,8 +320,15 @@
     letter-spacing: 0.04em;
   }
 
+  /* The strip reaches back into the gap before its caption (clear of the caption's words),
+     and tiles fade out there as they scroll under it, like the fade at the right edge; at rest
+     the first tile and its focus ring sit past the fade, fully shown. */
   .photo-dress-panel .photo-picker-tiles {
     flex: 1;
+    padding-left: 1rem;
+    margin-left: -1rem;
+    scroll-padding-left: 1rem;
+    mask-image: linear-gradient(to right, transparent, #000 0.75rem, #000 calc(100% - 1.75rem), transparent);
   }
 
   .photo-dress-panel .photo-tile-icon {

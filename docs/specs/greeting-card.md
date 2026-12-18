@@ -44,7 +44,8 @@ season's greetings, then points them at the rest of the site.
    at the width of the longest row; a row wraps if the card is too narrow, and
    phones swipe each row. The dress-up hint leads the rows on desktop and
    follows them on smaller screens; on phones each caption sits beside its
-   row and the tiles are 48px, and on short phones the photo (with its hats
+   row (tiles fade out at both ends of a strip as they scroll, the left fade
+   in the gap before the caption's words) and the tiles are 48px, and on short phones the photo (with its hats
    and the room above for them) shrinks to fit, down to 176px tall, so the
    photo and all five rows fit between the header and the folded DJ stand's
    snowy edge from a 375 × 667 screen up. The floating Back to top button
