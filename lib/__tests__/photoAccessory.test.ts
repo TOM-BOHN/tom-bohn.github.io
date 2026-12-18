@@ -17,6 +17,7 @@ import {
   serializeAccessories,
   toggleAccessory,
   wornFaceArt,
+  shirtOf,
   wornShirt,
 } from '../photoAccessoryModel'
 import { WINTER_HATS } from '../winterHatModel'
@@ -52,7 +53,7 @@ describe('photo accessories', () => {
   })
 
   it('gives every shirt a drawing of its own', () => {
-    const styles = accessoriesIn('shirt').map((a) => wornShirt([a.id]))
+    const styles = accessoriesIn('shirt').map((a) => shirtOf(a.id))
     assert.ok(styles.every(Boolean))
     assert.equal(new Set(styles).size, styles.length)
   })

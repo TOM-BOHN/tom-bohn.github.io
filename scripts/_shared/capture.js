@@ -39,9 +39,14 @@ const FREEZE_CSS = `
 `
 
 /** Launch the installed Chrome (no browser download). */
-function launchBrowser() {
+async function launchBrowser() {
   const { chromium } = require('playwright-core')
-  return chromium.launch({ channel: 'chrome' })
+  try {
+    return await chromium.launch({ channel: 'chrome' })
+  } catch {
+    // No installed Chrome (cloud machines): Playwright's own Chromium, or CHROMIUM_PATH.
+    return chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {})
+  }
 }
 
 /** Runs in the page before its scripts: Math.random from a fixed seed (mulberry32). */

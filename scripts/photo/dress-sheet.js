@@ -23,13 +23,16 @@ const sharp = require('sharp')
 const { flag, option } = require('../_shared/cli')
 const { FREEZE_CSS, launchBrowser, onlyLocal } = require('../_shared/capture')
 const { serve } = require('../_shared/static-server')
+const { fromRoot, readJson } = require('../_shared/fs-json')
+// The site's own escaping (run through tsx: see package.json).
+const { escapeMarkup } = require('../../lib/format.ts')
 
 const ROOT = path.resolve(__dirname, '../..')
 const OUT_DIR = path.join(ROOT, 'out')
 const width = Number(option('--width', '1280'))
 const only = option('--only', null)
 const lines = flag('--lines')
-const face = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/face.json'), 'utf8')).landmarks
+const face = readJson(fromRoot('data/face.json')).landmarks
 /** Landmark heights to mark with --lines: [y in % of the card, color]. */
 const LANDMARK_LINES = [
   [face.eyes.left.y, '#ff00ff'],
@@ -40,23 +43,11 @@ const LANDMARK_LINES = [
 const out = option('--out', path.join(__dirname, `.cache/dress-sheet-${width}.png`))
 const COLUMNS = 6
 
-/** The installed Chrome, else Playwright's own Chromium (cloud machines). */
-async function browser() {
-  try {
-    return await launchBrowser()
-  } catch {
-    const { chromium } = require('playwright-core')
-    return chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {})
-  }
-}
-
-const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;')
-
 async function main() {
   if (!fs.existsSync(OUT_DIR)) throw new Error('No static export in out/: run `npm run build` first.')
   const server = await serve(OUT_DIR)
   const origin = `http://127.0.0.1:${server.address().port}`
-  const b = await browser()
+  const b = await launchBrowser()
   const page = await b.newPage({ viewport: { width, height: 2000 }, deviceScaleFactor: 1 })
   await onlyLocal(page, origin)
   // A Share link turns on Winter Disco with nothing worn.
@@ -84,16 +75,18 @@ async function main() {
   while ((await folded.count()) > 0) await folded.first().click()
 
   const frame = page.locator('.photo-dress-column > :first-child')
+  // The None quick outfit takes everything off (a second click on an outfit doesn't).
+  const none = page.locator('.photo-picker').first().locator('button[aria-pressed]').first()
   const shots = []
   for (const group of await page.locator('.photo-picker').all()) {
     const row = (await group.locator('.photo-picker-caption').textContent()).trim()
     if (only && row.toLowerCase() !== only.toLowerCase()) continue
     for (const tile of await group.locator('button[aria-pressed]').all()) {
-      const name = await tile.getAttribute('aria-label')
+      const name = await tile.getAttribute('title')
       await tile.click()
       await page.waitForTimeout(150)
       shots.push({ name: `${row}: ${name}`, png: await frame.screenshot() })
-      await tile.click()
+      await none.click()
     }
   }
   await b.close()
@@ -106,7 +99,7 @@ async function main() {
   const composites = shots.flatMap((shot, i) => {
     const left = (i % COLUMNS) * cell.w
     const top = Math.floor(i / COLUMNS) * cell.h
-    const text = `<svg xmlns="http://www.w3.org/2000/svg" width="${cell.w}" height="${label}"><text x="6" y="16" font-size="13" fill="#fff" font-family="sans-serif">${escape(shot.name)}</text></svg>`
+    const text = `<svg xmlns="http://www.w3.org/2000/svg" width="${cell.w}" height="${label}"><text x="6" y="16" font-size="13" fill="#fff" font-family="sans-serif">${escapeMarkup(shot.name)}</text></svg>`
     return [
       { input: Buffer.from(text), left, top },
       { input: shot.png, left, top: top + label },

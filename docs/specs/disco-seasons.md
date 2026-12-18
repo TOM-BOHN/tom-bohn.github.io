@@ -120,7 +120,15 @@ shirt.
   hat and a shirt (a test checks). `icon` picks the tile's drawing: the
   hat, or one of the outfit's parts when the hat doesn't say it
   (Lumberjack's earmuffs show its flannel). A tile shows pressed only while
-  the photo wears exactly that look.
+  the photo wears exactly that look. On phones the gap above the photo
+  leaves room for the tallest hats (wizard, tree), so the row doesn't hide
+  their tips.
+- **The DJ stand folds** when a visitor taps any dress-up tile (the stage is
+  marked `data-folds-dj-stand`; `DjStand` listens), so the fixed stand stops
+  covering the rows. Unfold brings it back.
+- **Tile names** start with the word on the tile, then the full label
+  ("Stache: Handlebar mustache"), so voice control finds a tile by what it
+  shows.
 - **A row per part** sits under the photo, in the order the parts sit on
   the face: Hats, Eyewear, Beards, Shirts.
   Each row is one choice; pressing the lit tile takes it off. A row longer

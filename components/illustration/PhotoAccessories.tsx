@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { INK, INK_WOBBLE, InkFlat, InkLine, InkShape, InkStroke, PALETTE, ellipsePath, starPath } from '@/components/illustration/ink'
-import type { FaceArtId } from '@/lib/photoAccessoryModel'
+import { CARD_VIEWBOX, fitCardTransform } from '@/lib/faceModel'
+import { FACE_ART_PLACEMENT, type FaceArtId } from '@/lib/photoAccessoryModel'
 
 /*
  * Drawings traced on the face for the bio picture (Winter Disco): the beards
@@ -11,7 +12,8 @@ import type { FaceArtId } from '@/lib/photoAccessoryModel'
  *
  * Most viewBoxes are centered on their anchor (the eye line's middle, the
  * upper lip, the jaw), which FACE_ART_PLACEMENT places on the reference face.
- * Card-space drawings (CARD_VIEWBOX) are traced on the whole card instead.
+ * Card-space drawings (`fill` in FACE_ART_PLACEMENT) are traced on the whole
+ * card (CARD_VIEWBOX) instead and carry no viewBox of their own.
  * Lens tints and glints are see-through glass: they sit outside the wobble
  * filter, under the inked frames.
  */
@@ -318,17 +320,14 @@ const lightGlasses = {
   ),
 }
 
-/**
- * Drawings in card space: the viewBox is the whole photo card (100 wide, 120
- * tall, so units are % across and 1.2 × % down), traced against the photo's
- * jaw, ears and eyes. They fill the card (FULL_CARD_PLACEMENT); `tileViewBox`
- * crops a picker tile to the drawing.
+/*
+ * Drawings in card space (100 wide, 120 tall: % across, 1.2 × % down),
+ * traced against the photo's jaw, ears and eyes; `tileViewBox` crops a picker
+ * tile to the drawing.
  */
-const CARD_VIEWBOX = '0 0 100 120'
 
 /** Mutton chops: bushy dark-brown sideburns tapering up into the hair down the cheeks to the jaw, joined by a mustache, chin bare. */
 const muttonChops = {
-  viewBox: CARD_VIEWBOX,
   tileViewBox: '18 48 62 36',
   Glass: () => null,
   Ink: () => (
@@ -374,7 +373,6 @@ const wizard = {
 
 /** Chin-strap (Lincoln): a thin dark line along the jaw from sideburn to sideburn, no mustache. */
 const chinStrap = {
-  viewBox: CARD_VIEWBOX,
   tileViewBox: '18 56 62 44',
   Glass: () => null,
   Ink: () => (
@@ -476,7 +474,6 @@ const heartShades = {
 
 /** Pirate eye patch over the right eye (viewer's side), its strap across the brow. */
 const eyePatch = {
-  viewBox: CARD_VIEWBOX,
   tileViewBox: '28 30 54 36',
   Glass: () => null,
   Ink: () => (
@@ -489,7 +486,6 @@ const eyePatch = {
 
 /** Earmuffs (a hat): fluffy red muffs over the ears on a steel band over the head. */
 const earmuffs = {
-  viewBox: CARD_VIEWBOX,
   tileViewBox: '8 0 84 76',
   Glass: () => null,
   Ink: () => (
@@ -527,7 +523,6 @@ const aviators = {
 
 /** Elf ears (with the elf hat): pointed peach ears over his own, tips out and up. */
 const elfEars = {
-  viewBox: CARD_VIEWBOX,
   tileViewBox: '6 37 88 40',
   Glass: () => null,
   Ink: () => (
@@ -541,7 +536,7 @@ const elfEars = {
 
 const FACE_ART: Record<
   FaceArtId,
-  { viewBox: string; tileViewBox?: string; Glass: () => ReactNode; Ink: () => ReactNode }
+  { viewBox?: string; tileViewBox?: string; Glass: () => ReactNode; Ink: () => ReactNode }
 > = {
   'santa-beard': santaBeard,
   mustache,
@@ -572,33 +567,22 @@ const FACE_ART: Record<
 /**
  * A face drawing as an ink SVG: on the photo (`overflow` visible, so the
  * monocle's chain can hang past its box) or in a picker tile (clipped).
- * `stretch` fills its box exactly and `transform` moves the drawing inside
- * it (card-space drawings fitted to the photo's face).
+ * On the photo, a card-space drawing fills its card-sized box exactly and
+ * moves with the face (FACE_FIT).
  */
-export function FaceArt({
-  id,
-  className = '',
-  tile = false,
-  stretch = false,
-  transform,
-}: {
-  id: FaceArtId
-  className?: string
-  tile?: boolean
-  stretch?: boolean
-  transform?: string
-}) {
-  const { viewBox, tileViewBox, Glass, Ink } = FACE_ART[id]
+export function FaceArt({ id, className = '', tile = false }: { id: FaceArtId; className?: string; tile?: boolean }) {
+  const { viewBox = CARD_VIEWBOX, tileViewBox, Glass, Ink } = FACE_ART[id]
+  const onCard = !tile && 'fill' in FACE_ART_PLACEMENT[id]
   return (
     <svg
       viewBox={tile ? (tileViewBox ?? viewBox) : viewBox}
-      preserveAspectRatio={stretch ? 'none' : undefined}
+      preserveAspectRatio={onCard ? 'none' : undefined}
       className={className}
       aria-hidden="true"
       focusable="false"
       overflow={tile ? 'hidden' : 'visible'}
     >
-      <g transform={transform}>
+      <g transform={onCard ? fitCardTransform() : undefined}>
         <Glass />
         <g filter={INK_WOBBLE}>
           <Ink />

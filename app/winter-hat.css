@@ -22,8 +22,9 @@
 
 @media (max-width: 639px) {
   .winter-hat-stage {
-    /* Extra air above the photo for floppy tips under the tile row. */
-    gap: 1rem;
+    /* Room above the photo for the tallest hats (wizard, tree), so the
+       quick-outfit tiles above don't hide their tips. */
+    gap: 4rem;
   }
 }
 
@@ -37,11 +38,14 @@
 }
 
 .photo-picker {
+  /* One tile size and gap for every picker; --picker-cols comes from foldAt. */
+  --photo-tile-size: 3.5rem;
+  --photo-tile-gap: 0.375rem;
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.375rem;
+  gap: var(--photo-tile-gap);
   /* Above overflowing hat tips (photo branch paints later in the stage). */
   position: relative;
   z-index: 3;
@@ -63,12 +67,13 @@
 /* Each picker's name, a small caption above its tiles. */
 .photo-picker-caption {
   flex-basis: 100%;
-  max-width: 3.5rem;
+  max-width: var(--photo-tile-size);
   margin-inline: auto;
   color: var(--text-secondary);
-  font-size: 0.65rem;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.7rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.12em;
   line-height: 1.15;
   text-align: center;
   text-transform: uppercase;
@@ -104,7 +109,7 @@
   flex-wrap: wrap;
   justify-content: flex-start;
   width: 100%;
-  max-width: calc(4 * 3.5rem + 3 * 0.375rem);
+  max-width: calc(var(--picker-cols) * var(--photo-tile-size) + (var(--picker-cols) - 1) * var(--photo-tile-gap));
   padding-top: 0;
 }
 
@@ -128,8 +133,8 @@
   align-items: center;
   justify-content: center;
   gap: 0.15rem;
-  width: 3.5rem;
-  min-height: 3.5rem;
+  width: var(--photo-tile-size);
+  min-height: var(--photo-tile-size);
   padding: 0.3rem 0.2rem 0.35rem;
   border: 1.5px solid color-mix(in oklab, var(--border) 80%, transparent);
   border-radius: 0.55rem;
@@ -170,7 +175,7 @@
 
 /*
  * Shirt overlay: full-card so viewBox % matches the photo. Shared silhouette
- * (shoulder + V) filled per hat; card overflow:hidden clips sides/bottom.
+ * (open V or closed neckline) filled per shirt (SHIRT_FILL); card overflow:hidden clips sides/bottom.
  */
 .winter-shirt-overlay {
   position: absolute;
@@ -207,7 +212,7 @@
   /* No CSS filter here: filter flattens overflow and clips floppy tips / bells. */
 }
 
-/* Accessory overlay: centered on its spot from ACCESSORY_PLACEMENT; above the shirt. */
+/* Accessory overlay: centered on its spot from FACE_ART_PLACEMENT; above the shirt. */
 .photo-accessory-overlay {
   position: absolute;
   /* Card-space drawings set none of these: they fill the card. */
@@ -249,7 +254,7 @@
   }
 }
 
-/* Opacity only — vertical placement is nudgeYPx on the overlay. */
+/* Opacity only: the outline is placed by data/face.json (lib/shirtModel.ts). */
 @keyframes winter-shirt-settle {
   from {
     opacity: 0;
@@ -284,11 +289,5 @@
 @media (prefers-reduced-motion: reduce) {
   .photo-tile {
     transition: none;
-  }
-
-  .winter-hat-overlay,
-  .winter-shirt-overlay,
-  .photo-accessory-overlay {
-    animation: none;
   }
 }

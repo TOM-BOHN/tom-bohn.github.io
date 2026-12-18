@@ -52,35 +52,34 @@ export const WINTER_HAT_KEY = 'winter-bio-hat'
 export const hatLook = (id: WinterHatId): { brim?: BrimHatId; face?: HatFaceArtId } | null =>
   WINTER_HATS.find((hat) => hat.id === id) ?? null
 
+type HatFit = { brim: string; left: string; width: string }
+
 /**
- * Per-hat fit on the profile photo (tuned against `public/images/profile.jpg`).
- *
- * `brim` is the Y of the hat's bottom edge: about ⅔ of the way down from the
- * hairline toward the eyebrows (⅓ up from the brows).
- *
- * Width is custom per hat (same numbers for now — the drawings map the
- * head-fit band to nearly the full viewBox):
- * - Santa / Elf: overall size so the colored cone reads at head width.
- * - Winter: overall size so the knit brim reads at head width.
+ * The hats' bottom edges sit at `brim`, about ⅔ of the way down from the
+ * hairline toward the eyebrows (⅓ up from the brows); `left` and `width`
+ * size the drawing, recentered on the head (tuned against
+ * `public/images/profile.jpg`).
  */
-export const WINTER_HAT_PLACEMENT: Record<BrimHatId, { brim: string; left: string; width: string }> = {
-  // Santa: 4% larger than the shared head-fit, recentered.
-  santa: { brim: '33%', left: 'calc(12.56% - 10.4px)', width: 'calc(74.88% + 20.8px)' },
-  // Elf: 10% larger than the shared head-fit, recentered.
-  elf: { brim: '33%', left: 'calc(10.4% - 11px)', width: 'calc(79.2% + 22px)' },
-  // Winter knit brim: ~22% smaller than the shared head-fit, recentered.
-  winter: { brim: '33%', left: 'calc(21.773% - 7.84px)', width: 'calc(56.454% + 15.68px)' },
-  // Reindeer headband: the Santa fit, so the band sits like a brim.
-  reindeer: { brim: '33%', left: 'calc(12.56% - 10.4px)', width: 'calc(74.88% + 20.8px)' },
-  // Trapper, tree and Viking helmet: the Santa fit; their fur front, band or
-  // brim spans the head like Santa's.
-  trapper: { brim: '33%', left: 'calc(12.56% - 10.4px)', width: 'calc(74.88% + 20.8px)' },
-  tree: { brim: '33%', left: 'calc(12.56% - 10.4px)', width: 'calc(74.88% + 20.8px)' },
-  'viking-helmet': { brim: '33%', left: 'calc(12.56% - 10.4px)', width: 'calc(74.88% + 20.8px)' },
-  // Pirate tricorn: the brim reaches past the head, as a tricorn does.
-  pirate: { brim: '33%', left: 'calc(10.4% - 11px)', width: 'calc(79.2% + 22px)' },
-  // Wizard and top hat: the elf fit; the brim covers the temples, the cone
-  // or crown the hair above it.
-  wizard: { brim: '33%', left: 'calc(10.4% - 11px)', width: 'calc(79.2% + 22px)' },
-  'top-hat': { brim: '33%', left: 'calc(10.4% - 11px)', width: 'calc(79.2% + 22px)' },
+const BRIM = '33%'
+
+/** The Santa fit: 4% larger than the head, so a brim or band spans it. */
+const SANTA_FIT: HatFit = { brim: BRIM, left: 'calc(12.56% - 10.4px)', width: 'calc(74.88% + 20.8px)' }
+
+/** The elf fit: 10% larger, so a wide brim covers the temples and the crown the hair. */
+const ELF_FIT: HatFit = { brim: BRIM, left: 'calc(10.4% - 11px)', width: 'calc(79.2% + 22px)' }
+
+/** Per-hat fit on the profile photo. */
+export const WINTER_HAT_PLACEMENT: Record<BrimHatId, HatFit> = {
+  santa: SANTA_FIT,
+  elf: ELF_FIT,
+  // The knit brim reads at head width about 22% smaller.
+  winter: { brim: BRIM, left: 'calc(21.773% - 7.84px)', width: 'calc(56.454% + 15.68px)' },
+  reindeer: SANTA_FIT,
+  trapper: SANTA_FIT,
+  tree: SANTA_FIT,
+  'viking-helmet': SANTA_FIT,
+  // A tricorn's brim reaches past the head.
+  pirate: ELF_FIT,
+  wizard: ELF_FIT,
+  'top-hat': ELF_FIT,
 }

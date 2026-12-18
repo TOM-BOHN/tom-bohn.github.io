@@ -7,7 +7,7 @@
  * docs/specs/disco-seasons.md.
  */
 
-import type { FacePoint } from '@/lib/faceModel'
+import { REFERENCE_FACE, eyeMid, type FacePoint } from '@/lib/faceModel'
 import type { WinterShirtStyle } from '@/lib/shirtModel'
 import type { HatFaceArtId } from '@/lib/winterHatModel'
 
@@ -16,7 +16,7 @@ import type { HatFaceArtId } from '@/lib/winterHatModel'
  * Hats row (eyewear, beard, shirt). `label` names each row, `noun` its tiles.
  */
 export const ACCESSORY_SLOTS = [
-  { id: 'eyewear', label: 'Eyewear', noun: 'eyewear' },
+  { id: 'eyewear', label: 'Eyewear', noun: 'glasses' },
   { id: 'beard', label: 'Beards', noun: 'beards' },
   { id: 'shirt', label: 'Shirts', noun: 'shirts' },
 ] as const
@@ -81,14 +81,15 @@ const BY_ID = Object.fromEntries(PHOTO_ACCESSORIES.map((a) => [a.id, a])) as Rec
 /** One row's tiles. */
 export const accessoriesIn = (slot: AccessorySlot) => PHOTO_ACCESSORIES.filter((a) => a.slot === slot)
 
-/** The shirt drawing a worn list asks for, if any. */
-export function wornShirt(worn: readonly AccessoryId[]): WinterShirtStyle | null {
-  for (const id of worn) {
-    const item = BY_ID[id]
-    if ('shirt' in item) return item.shirt
-  }
-  return null
+/** The shirt drawing an accessory is, or null for a face drawing. */
+export const shirtOf = (id: AccessoryId): WinterShirtStyle | null => {
+  const item = BY_ID[id]
+  return 'shirt' in item ? item.shirt : null
 }
+
+/** The shirt drawing a worn list asks for, if any. */
+export const wornShirt = (worn: readonly AccessoryId[]): WinterShirtStyle | null =>
+  worn.map(shirtOf).find((shirt) => shirt != null) ?? null
 
 /**
  * How the picture is built, bottom layer first: the shirt, then the beard,
@@ -99,10 +100,13 @@ export const LAYER_ORDER: readonly AccessorySlot[] = ['shirt', 'beard', 'eyewear
 
 const layerOf = (id: AccessoryId) => LAYER_ORDER.indexOf(BY_ID[id].slot)
 
+/** A face drawing (beard or eyewear), not a shirt. */
+export const isFaceAccessory = (id: AccessoryId): id is FaceAccessoryId => BY_ID[id].slot !== 'shirt'
+
 /** The face drawings in a worn list (shirts left out), bottom layer first. */
 export const wornFaceArt = (worn: readonly AccessoryId[]): FaceAccessoryId[] =>
   worn
-    .filter((id): id is FaceAccessoryId => BY_ID[id].slot !== 'shirt')
+    .filter(isFaceAccessory)
     .sort((a, b) => layerOf(a) - layerOf(b))
 
 /** localStorage key (this browser only), beside `winter-bio-hat`. */
@@ -145,32 +149,40 @@ export function toggleAccessory(worn: readonly AccessoryId[], id: AccessoryId): 
  */
 export type FacePlacement = { at: FacePoint; width: number } | { fill: true }
 
-/** Traced in card space (viewBox `0 0 100 120`, the whole card). */
+/** Traced in card space (CARD_VIEWBOX, the whole card). */
 const FILL = { fill: true } as const
 
+const EYE_LINE = eyeMid(REFERENCE_FACE)
+
+/** Eyewear centered on the eye line (`dy` % lower), `width` % wide. */
+const onEyes = (width: number, dy = 0): FacePlacement => ({ at: { x: EYE_LINE.x, y: EYE_LINE.y + dy }, width })
+
+/** Beards and mustaches centered under the nose, at `y` % down. */
+const underNose = (y: number, width: number): FacePlacement => ({ at: { x: REFERENCE_FACE.upperLip.x, y }, width })
+
 export const FACE_ART_PLACEMENT: Record<FaceArtId, FacePlacement> = {
-  'santa-beard': { at: { x: 47.7, y: 67 }, width: 60 },
-  mustache: { at: { x: 47.7, y: 60.2 }, width: 44 },
-  viking: { at: { x: 47.7, y: 69.5 }, width: 60 },
-  goatee: { at: { x: 47.7, y: 67.6 }, width: 44 },
+  'santa-beard': underNose(67, 60),
+  mustache: underNose(60.2, 44),
+  viking: underNose(69.5, 60),
+  goatee: underNose(67.6, 44),
   'mutton-chops': FILL,
-  'fu-manchu': { at: { x: 47.7, y: 73.7 }, width: 30 },
-  wizard: { at: { x: 47.7, y: 70.5 }, width: 60 },
+  'fu-manchu': underNose(73.7, 30),
+  wizard: underNose(70.5, 60),
   'chin-strap': FILL,
-  pirate: { at: { x: 47.7, y: 69.5 }, width: 60 },
-  'icicle-beard': { at: { x: 47.7, y: 67 }, width: 60 },
-  'snowy-beard': { at: { x: 47.7, y: 69.5 }, width: 60 },
-  glasses: { at: { x: 48, y: 41.5 }, width: 50 },
-  goggles: { at: { x: 48, y: 41.5 }, width: 62 },
-  monocle: { at: { x: 35.8, y: 41.6 }, width: 19 },
-  'star-shades': { at: { x: 48, y: 41.5 }, width: 54 },
-  disguise: { at: { x: 48, y: 49.7 }, width: 50 },
-  '3d-glasses': { at: { x: 48, y: 41.5 }, width: 50 },
-  'heart-shades': { at: { x: 48, y: 41.5 }, width: 54 },
+  pirate: underNose(69.5, 60),
+  'icicle-beard': underNose(67, 60),
+  'snowy-beard': underNose(69.5, 60),
+  glasses: onEyes(50),
+  goggles: onEyes(62),
+  monocle: { at: REFERENCE_FACE.eyes.left, width: 19 },
+  'star-shades': onEyes(54),
+  disguise: onEyes(50, 8.2),
+  '3d-glasses': onEyes(50),
+  'heart-shades': onEyes(54),
   'eye-patch': FILL,
-  aviators: { at: { x: 48, y: 42 }, width: 52 },
-  'snowflake-glasses': { at: { x: 48, y: 41.5 }, width: 54 },
-  'light-glasses': { at: { x: 48, y: 41.5 }, width: 54 },
+  aviators: onEyes(52, 0.5),
+  'snowflake-glasses': onEyes(54),
+  'light-glasses': onEyes(54),
   'elf-ears': FILL,
   earmuffs: FILL,
 }

@@ -53,7 +53,7 @@ export interface FaceFit {
   dy: number
 }
 
-const eyeMid = (f: FaceLandmarks): FacePoint => ({
+export const eyeMid = (f: FaceLandmarks): FacePoint => ({
   x: (f.eyes.left.x + f.eyes.right.x) / 2,
   y: (f.eyes.left.y + f.eyes.right.y) / 2,
 })
@@ -76,9 +76,12 @@ export const fitPoint = (p: FacePoint, fit: FaceFit = FACE_FIT): FacePoint => ({
   y: fit.sy * p.y + fit.dy,
 })
 
-/**
- * The SVG transform for a drawing traced in card space (viewBox `0 0 100
- * 120`, where a unit down is 1.2 × %), so it moves with the face too.
- */
-export const fitCardTransform = (fit: FaceFit = FACE_FIT, unitsPerPercentY = 1.2) =>
-  `matrix(${fit.sx} 0 0 ${fit.sy} ${fit.dx} ${fit.dy * unitsPerPercentY})`
+/** Card space: units are % across, and the card's aspect × % down (1.2 for 320 × 384). */
+const CARD_UNITS_PER_PERCENT_Y = face.card.height / face.card.width
+
+/** The viewBox of a drawing traced on the whole card (`0 0 100 120`). */
+export const CARD_VIEWBOX = `0 0 100 ${100 * CARD_UNITS_PER_PERCENT_Y}`
+
+/** The SVG transform for a drawing traced in card space, so it moves with the face too. */
+export const fitCardTransform = (fit: FaceFit = FACE_FIT) =>
+  `matrix(${fit.sx} 0 0 ${fit.sy} ${fit.dx} ${fit.dy * CARD_UNITS_PER_PERCENT_Y})`

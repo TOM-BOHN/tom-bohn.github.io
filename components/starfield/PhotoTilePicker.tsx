@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useState, type ReactNode } from 'react'
+import { useId, useState, type CSSProperties, type ReactNode } from 'react'
 import { focusRingClass } from '@/components/ui/buttonStyles'
 
 interface PickerItem<T extends string> {
@@ -23,7 +23,8 @@ function foldedItems<T extends string>(items: readonly PickerItem<T>[], count: n
 /**
  * A captioned column (desktop) / row (phone) of picture tiles for the bio
  * photo: the quick outfits beside it and the part rows under it. Each tile is an `aria-pressed`
- * button with an accessible label; `pressed` and `onPick` decide whether the
+ * button named by its visible short label, then its full label (so voice
+ * control finds it by the word on screen); `pressed` and `onPick` decide whether the
  * group acts as one choice (hats) or as toggles (accessories). With
  * `foldAt`, a longer list shows that many tiles, the last a More tile that
  * opens the rest (and Less closes them).
@@ -54,9 +55,11 @@ export function PhotoTilePicker<T extends string>({
   const folds = foldAt != null && items.length > foldAt
   const shown = folds && !open ? foldedItems(items, foldAt, pressed) : items
   const hiddenCount = items.length - shown.length
+  const moreLabel = open ? `show fewer ${noun}` : `show all ${items.length} ${noun}`
+  const cols = foldAt != null ? ({ '--picker-cols': foldAt } as CSSProperties) : undefined
 
   return (
-    <div role="group" aria-labelledby={captionId} className="photo-picker">
+    <div role="group" aria-labelledby={captionId} className="photo-picker" style={cols}>
       <span id={captionId} className="photo-picker-caption">
         {label}
       </span>
@@ -67,13 +70,13 @@ export function PhotoTilePicker<T extends string>({
             key={id}
             type="button"
             aria-pressed={on}
-            aria-label={name}
             title={name}
             onClick={() => onPick(id)}
             className={`photo-tile ${focusRingClass} ${on ? 'photo-tile-on' : ''}`}
           >
             {art(id, 'photo-tile-icon')}
             <span className="photo-tile-label">{short}</span>
+            {name !== short && <span className="sr-only">: {name}</span>}
           </button>
         )
       })}
@@ -81,8 +84,7 @@ export function PhotoTilePicker<T extends string>({
         <button
           type="button"
           aria-expanded={open}
-          aria-label={open ? `Show fewer ${noun}` : `Show all ${items.length} ${noun}`}
-          title={open ? `Show fewer ${noun}` : `Show all ${items.length} ${noun}`}
+          title={moreLabel}
           onClick={() => setOpen(!open)}
           className={`photo-tile photo-tile-more ${focusRingClass}`}
         >
@@ -90,6 +92,7 @@ export function PhotoTilePicker<T extends string>({
             {open ? '−' : `+${hiddenCount}`}
           </span>
           <span className="photo-tile-label">{open ? 'Less' : 'More'}</span>
+          <span className="sr-only">: {moreLabel}</span>
         </button>
       )}
     </div>

@@ -86,6 +86,9 @@ interface FillProps {
 }
 
 /** A knit rib along the hem, in `paint`. */
+/** A belt's or sash's line: a little under the V, clear of the hem. */
+const waistY = (g: ShirtGeom) => Math.min(g.apex.y + 5, g.bottomY - 7)
+
 function hemRib(g: ShirtGeom, paint: Paint) {
   const top = g.bottomY - 5
   return (
@@ -136,7 +139,7 @@ function chestBand(
 
 /** Santa suit: red body, white fur on the V + placket, belt near the hem. */
 function SantaSuitFill({ body, g, clipId }: FillProps) {
-  const beltY = Math.min(Math.max(g.apex.y + 5, g.apex.y + 1), g.bottomY - 7)
+  const beltY = waistY(g)
   return (
     <>
       <InkShape d={body} paint={PALETTE.red} light={[-2.5, -2]} />
@@ -158,7 +161,7 @@ function SantaSuitFill({ body, g, clipId }: FillProps) {
 
 /** Elf tunic: green body, gold V trim, red sash — all inside the body. */
 function ElfTunicFill({ body, g, clipId }: FillProps) {
-  const sashY = Math.min(Math.max(g.apex.y + 5, g.apex.y + 1), g.bottomY - 7)
+  const sashY = waistY(g)
   return (
     <>
       <InkShape d={body} paint={PALETTE.green} light={[-2.5, -2]} />

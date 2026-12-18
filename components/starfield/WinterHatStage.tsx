@@ -9,12 +9,14 @@ import {
 import { FaceArt } from '@/components/illustration/PhotoAccessories'
 import { WinterHatArt, WinterHatTileArt } from '@/components/illustration/WinterHats'
 import { WinterShirtArt } from '@/components/illustration/WinterShirts'
-import { FACE_FIT, fitCardTransform, fitPoint } from '@/lib/faceModel'
+import { FACE_FIT, fitPoint } from '@/lib/faceModel'
 import { QUICK_OUTFITS, isWearing, quickOutfit } from '@/lib/outfitModel'
 import {
   ACCESSORY_SLOTS,
   FACE_ART_PLACEMENT,
   accessoriesIn,
+  isFaceAccessory,
+  shirtOf,
   wornFaceArt,
   wornShirt,
   type AccessoryId,
@@ -101,7 +103,7 @@ function FaceOverlays({ ids }: { ids: readonly FaceArtId[] }) {
     if ('fill' in place) {
       return (
         <div key={id} className="photo-accessory-overlay photo-accessory-fill" aria-hidden="true">
-          <FaceArt id={id} className="photo-accessory-art" stretch transform={fitCardTransform()} />
+          <FaceArt id={id} className="photo-accessory-art" />
         </div>
       )
     }
@@ -134,10 +136,9 @@ function HatTileArt({ id, className }: { id: WinterHatId; className: string }) {
 
 /** An accessory's tile icon: a shirt crop or a face drawing. */
 function AccessoryTileArt({ id, className }: { id: AccessoryId; className: string }) {
-  const shirt = wornShirt([id])
-  const [face] = wornFaceArt([id])
-  if (shirt) return <WinterShirtArt id={shirt} className={className} tile />
-  return face ? <FaceArt id={face} className={className} tile /> : null
+  if (isFaceAccessory(id)) return <FaceArt id={id} className={className} tile />
+  const shirt = shirtOf(id)
+  return shirt && <WinterShirtArt id={shirt} className={className} tile />
 }
 
 /**
@@ -172,14 +173,15 @@ export function WinterHatStage({ children }: { children: ReactNode }) {
         ),
       }}
     >
-      <div className="winter-hat-stage float-animation">
+      <div className="winter-hat-stage float-animation" data-folds-dj-stand>
         <PhotoTilePicker
           label="Quick outfits"
           items={QUICK_OUTFITS}
           pressed={(id) => isWearing(quickOutfit(id), hat, worn)}
           onPick={(id) => {
-            setHat(quickOutfit(id).hat)
-            set(quickOutfit(id).accessories)
+            const outfit = quickOutfit(id)
+            setHat(outfit.hat)
+            set(outfit.accessories)
           }}
           art={(id, className) => {
             const { icon, hat: outfitHat } = quickOutfit(id)

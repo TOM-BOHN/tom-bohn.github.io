@@ -22,7 +22,7 @@
     "projects:ds": "node scripts/projects/ds-repos.js",
     "projects:check": "node scripts/projects/check-pages.js",
     "photo:grid": "node --import tsx scripts/photo/face-grid.js",
-    "photo:sheet": "node scripts/photo/dress-sheet.js",
+    "photo:sheet": "node --import tsx scripts/photo/dress-sheet.js",
     "projects:heroes": "node scripts/projects/heroes.js",
     "releases": "node scripts/releases/build-releases.js",
     "releases:shots": "node scripts/releases/capture-screenshots.js",

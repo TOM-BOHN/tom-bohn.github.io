@@ -148,6 +148,15 @@ function Deck({
   const [stalled, setStalled] = useState(false)
   // Folded to one bar (app/dj-stand.css, [data-slim]).
   const [slim, setSlim] = useState(false)
+  // A click in controls marked [data-folds-dj-stand] (the bio-picture dress-up) folds the stand,
+  // so the fixed stand stops covering what they change.
+  useEffect(() => {
+    const fold = (event: Event) => {
+      if (event.target instanceof Element && event.target.closest('[data-folds-dj-stand]')) setSlim(true)
+    }
+    document.addEventListener('click', fold)
+    return () => document.removeEventListener('click', fold)
+  }, [])
   // Played at least once, so the folded bar says Paused rather than Not playing.
   const [started, setStarted] = useState(false)
   const showHint = stalled && !playing

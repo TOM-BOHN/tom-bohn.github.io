@@ -21,11 +21,12 @@ const fs = require('fs')
 const path = require('path')
 const sharp = require('sharp')
 const { option } = require('../_shared/cli')
+const { readJson } = require('../_shared/fs-json')
 // The site's own outline code (run through tsx: see package.json).
 const { shirtBodyPath, shirtGeom } = require('../../lib/shirtModel.ts')
 
 const ROOT = path.resolve(__dirname, '../..')
-const face = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/face.json'), 'utf8'))
+const face = readJson(path.join(ROOT, 'data/face.json'))
 
 const photo = option('--photo', path.join(ROOT, 'public', face.photo))
 const out = option('--out', path.join(__dirname, '.cache/face-grid.png'))

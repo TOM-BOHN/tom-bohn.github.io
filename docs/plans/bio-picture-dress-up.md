@@ -1,6 +1,6 @@
 # Bio-picture dress-up (Winter Disco): transition notes
 
-Status: **in review**, PR from `claude/determined-meitner-ffupo3` into
+Status: **reviewed, ready to merge**, PR #324 from `claude/determined-meitner-ffupo3` into
 `sandbox`. Not deployed. Spec: [`docs/specs/disco-seasons.md`](../specs/disco-seasons.md);
 fitting process: [`.cursor/skills/photo-face-fit/SKILL.md`](../../.cursor/skills/photo-face-fit/SKILL.md).
 
@@ -22,27 +22,26 @@ up. Bottom layer first: shirt, beard, eyewear, hat.
 - Checking: `npm run photo:sheet` (`--only <Row>`, `--width 375`, `--lines`).
 - Share links carry the look: `h` (hat) and `a` (accessories), spec
   `docs/specs/url-deep-link-state.md`.
-- A test keeps every row at eleven.
+- A test keeps ev## Done in the review round
+
+- Code-standards and UX reviews run; must-fix findings fixed (listed in the
+  PR body), optional ones listed there as deferred.
+- Full-beard picker tiles checked: readable as they are, no crop needed.
+- Frame rate at 6x CPU throttle, 1280px, full outfit vs none: within noise
+  (none 4.4–6.0 fps, outfit 4.8–5.4 over three runs).
+- Release Notes: initiative `bio-dress-up`, release `2026-12-o`
+  ("Dress up the bio picture"), a `shots` entry with the Santa look.
 
 ## Do these next
 
-1. **Reviews (AGENTS.md hard gate, skipped this session to save tokens).**
-   Run `code-standards-review` and `ux-design-review` (or the
-   `code-standards-reviewer` / `ux-design-reviewer` agents) over the PR's
-   diff, fix what they find on the same branch, and list the findings fixed
-   or deferred in the PR body.
-2. **Picker tiles for the full beards.** Their viewBoxes grew upward for the
-   sideburns, so their tiles may look small: check the Beards row at desktop
-   and 375px; if so, add a `tileViewBox` that crops to the beard.
-3. **Frame rate.** Run the artist skill's 6x-throttle check with a full
-   outfit on (hat, beard, eyewear, shirt) against the sandbox build, at
-   1280px and 375px, and put the numbers in the PR body.
-4. **Release Notes.** Add a release for the dress-up in
-   `content/releases/releases.yml` (its own initiative or the Disco
-   seasons one) with a `content/releases/<id>.md` summary and a `shots`
-   entry; check it with `npm run releases -- --dry-run` as the artist skill
-   describes.
-5. Merge to `sandbox` after review; deploy with the deploy skill when the
+1. Owner merges #324 into `sandbox`; deploy with the deploy skill when asked.
+2. Optional follow-ups from the reviews (see the PR body): derive the hat
+   and shirt id unions from their tables, a `useWinterHat()` hook shared
+   with the Share menu, split `PhotoAccessories.tsx` into beards and
+   eyewear files, stop the tiles bobbing with the photo, and announce each
+   row as "pick one".
+
+the
    owner asks.
 
 ## Open ideas (not started)
