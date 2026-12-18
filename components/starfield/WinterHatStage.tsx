@@ -99,11 +99,11 @@ function AccessoryOverlays({ worn }: { worn: readonly AccessoryId[] }) {
     return (
       <div
         key={id}
-        className="photo-accessory-overlay"
+        className={`photo-accessory-overlay ${place.fill ? 'photo-accessory-fill' : ''}`}
         style={{ '--accessory-x': place.x, '--accessory-y': place.y, '--accessory-width': place.width } as CSSProperties}
         aria-hidden="true"
       >
-        <AccessoryArt id={id} className="photo-accessory-art" />
+        <AccessoryArt id={id} className="photo-accessory-art" stretch={place.fill} />
       </div>
     )
   })

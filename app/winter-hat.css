@@ -197,6 +197,15 @@
   overflow: visible;
 }
 
+/* Card-space drawings fill the whole card (same centering transform). */
+.photo-accessory-fill {
+  height: 100%;
+}
+
+.photo-accessory-fill .photo-accessory-art {
+  height: 100%;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .winter-hat-overlay {
     animation: winter-hat-settle 0.45s ease-out;

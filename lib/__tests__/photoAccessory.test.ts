@@ -40,8 +40,9 @@ describe('photo accessories', () => {
     assert.equal(serializeAccessories(['monocle', 'santa-beard']), 'santa-beard,monocle')
   })
 
-  it('fills both rows', () => {
-    for (const slot of ACCESSORY_SLOTS) assert.ok(accessoriesIn(slot.id).length >= 4, slot.id)
+  it('keeps the rows the same length (nine beards, nine eyewear and extras)', () => {
+    const lengths = ACCESSORY_SLOTS.map((slot) => accessoriesIn(slot.id).length)
+    assert.deepEqual(lengths, [9, 9])
   })
 
   it('swaps between the new beards and keeps the disguise', () => {

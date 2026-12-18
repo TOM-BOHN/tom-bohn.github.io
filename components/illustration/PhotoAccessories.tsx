@@ -6,11 +6,12 @@ import type { AccessoryId } from '@/lib/photoAccessoryModel'
  * Bio-picture accessories (Winter Disco): a row of beards (Santa, handlebar
  * mustache, Viking, goatee, mutton chops, Fu Manchu, wizard, chin-strap,
  * pirate) and a row of eyewear (glasses, ski goggles, monocle, star
- * sunglasses, disguise glasses), drawn in the site's ink style
+ * sunglasses, disguise glasses, 3D glasses, heart sunglasses, eye patch,
+ * earmuffs), drawn in the site's ink style
  * (components/illustration/ink.tsx). One wobble filter per drawing. Spec:
  * docs/specs/disco-seasons.md.
  *
- * Each viewBox is centered on its anchor (the eye line's middle, the upper
+ * Most viewBoxes are centered on their anchor (the eye line's middle, the upper
  * lip, the jaw), which the overlay places at ACCESSORY_PLACEMENT's x / y.
  * Lens tints and glints are see-through glass: they sit outside the wobble
  * filter, under the inked frames.
@@ -192,16 +193,25 @@ const starShades = {
   ),
 }
 
-/** Mutton chops: bushy brown sideburns down the cheeks, joined by a mustache, chin bare. */
+/**
+ * Drawings in card space: the viewBox is the whole photo card (100 wide, 120
+ * tall, so units are % across and 1.2 × % down), traced against the photo's
+ * jaw, ears and eyes. They fill the card (FULL_CARD_PLACEMENT); `tileViewBox`
+ * crops a picker tile to the drawing.
+ */
+const CARD_VIEWBOX = '0 0 100 120'
+
+/** Mutton chops: bushy dark-brown sideburns tapering up into the hair down the cheeks to the jaw, joined by a mustache, chin bare. */
 const muttonChops = {
-  viewBox: '0 0 100 60',
+  viewBox: CARD_VIEWBOX,
+  tileViewBox: '18 48 62 36',
   Glass: () => null,
   Ink: () => (
     <>
-      <InkShape d="M4 0 C0 14 2 34 10 46 C16 54 26 56 32 50 C30 44 26 40 22 36 C18 26 16 12 16 0 Z" paint={PALETTE.wood} light={[-1.5, -1.5]} />
-      <InkShape d="M96 0 C100 14 98 34 90 46 C84 54 74 56 68 50 C70 44 74 40 78 36 C82 26 84 12 84 0 Z" paint={PALETTE.wood} light={[-1.5, -1.5]} />
-      <InkShape d="M24 38 C34 30 44 31 50 34 C56 31 66 30 76 38 C70 44 60 42 50 40 C40 42 30 44 24 38 Z" paint={PALETTE.wood} light={[-1, -1]} weight={INK.medium} />
-      <InkLine d="M8 14 q3 6 1 12 M10 30 q4 5 2 11 M92 14 q-3 6 -1 12 M90 30 q-4 5 -2 11" width={INK.detail} />
+      <InkShape d="M23.5 48 Q25.5 45.5 27 48.5 C28.5 60 32 68 37.5 73 C35.5 77.5 32 81 28.5 81 C23 74 22 62 23.5 48 Z" paint={PALETTE.walnut} light={[-0.8, -0.8]} weight={INK.medium} />
+      <InkShape d="M74.5 48 Q72.5 45.5 71 48.5 C69.5 60 66 68 60.5 73 C62.5 77.5 66 81 69.5 81 C75 74 76 62 74.5 48 Z" paint={PALETTE.walnut} light={[-0.8, -0.8]} weight={INK.medium} />
+      <InkShape d="M35.5 73.5 C40 69 45 69 48.5 70.5 C52 69 57 69 61.5 73.5 C57 76.5 52 75 48.5 74 C45 75 40 76.5 35.5 73.5 Z" paint={PALETTE.walnut} light={[-0.6, -0.6]} weight={INK.medium} />
+      <InkLine d="M24.5 58 q1.5 4 0.5 8 M26 70 q2 3 1.5 6 M73.5 58 q-1.5 4 -0.5 8 M72 70 q-2 3 -1.5 6" width={INK.detail * 0.7} />
     </>
   ),
 }
@@ -237,15 +247,20 @@ const wizard = {
   ),
 }
 
-/** Chin-strap (Lincoln): a thin band along the jaw from ear to ear, no mustache. */
+/** Chin-strap (Lincoln): a thin dark line along the jaw from sideburn to sideburn, no mustache. */
 const chinStrap = {
-  viewBox: '0 0 100 70',
+  viewBox: CARD_VIEWBOX,
+  tileViewBox: '18 56 62 44',
   Glass: () => null,
   Ink: () => (
     <>
-      <InkShape d="M2 0 C2 30 24 66 50 68 C76 66 98 30 98 0 L89 0 C87 26 70 57 50 59 C30 57 13 26 11 0 Z" paint={PALETTE.wood} light={[-1, -1]} />
-      <InkLine d="M8 16 l3 4 M14 36 l3 3 M28 54 l2 4 M50 60 v5 M72 54 l-2 4 M86 36 l-3 3 M92 16 l-3 4" width={INK.detail} />
-    </>
+      <InkShape
+        d="M23.5 55 Q25 52.5 26.5 55 C26.5 75 33 88.5 48.5 92.5 C64 88.5 70.5 75 71 55 Q72.5 52.5 74 55 C74 77 66.5 92.5 48.5 96.5 C30.5 92.5 23.5 77 23.5 55 Z"
+        paint={PALETTE.walnut}
+        light={[-0.5, -0.5]}
+        weight={INK.detail}
+      />
+          </>
   ),
 }
 
@@ -293,7 +308,79 @@ const disguise = {
   ),
 }
 
-const ACCESSORY_ART: Record<AccessoryId, { viewBox: string; Glass: () => ReactNode; Ink: () => ReactNode }> = {
+/** 3D glasses: white cardboard frames, one red lens and one blue. */
+const glasses3d = {
+  viewBox: '0 0 100 36',
+  Glass: () => (
+    <>
+      <path d={GLASSES_LENS.left} fill={PALETTE.red.base} fillOpacity={0.5} />
+      <path d={GLASSES_LENS.right} fill={PALETTE.blue.base} fillOpacity={0.5} />
+    </>
+  ),
+  Ink: () => (
+    <>
+      <InkStroke d="M9 13 L1 11 M91 13 L99 11" color={PALETTE.white.base} width={2.6} />
+      <InkStroke d="M41 15 Q50 10 59 15" color={PALETTE.white.base} width={3} />
+      <InkStroke d={GLASSES_LENS.left} color={PALETTE.white.base} width={4} />
+      <InkStroke d={GLASSES_LENS.right} color={PALETTE.white.base} width={4} />
+    </>
+  ),
+}
+
+/** A heart, point down, centered on (cx, cy), about 2s wide. */
+const heartPath = (cx: number, cy: number, s: number) =>
+  `M${cx} ${cy + s * 0.9} C${cx - s * 1.4} ${cy} ${cx - s * 0.9} ${cy - s} ${cx} ${cy - s * 0.4} ` +
+  `C${cx + s * 0.9} ${cy - s} ${cx + s * 1.4} ${cy} ${cx} ${cy + s * 0.9} Z`
+
+/** Heart sunglasses: red heart frames round dark lenses. */
+const heartShades = {
+  viewBox: '0 0 100 40',
+  Glass: () => null,
+  Ink: () => (
+    <>
+      <InkStroke d="M40 18 Q50 13 60 18" color={PALETTE.red.base} width={2.4} />
+      {[25, 75].map((cx) => (
+        <InkShape key={cx} d={heartPath(cx, 20, 17)} paint={PALETTE.red} light={[-1.5, -1.5]}>
+          <path d={heartPath(cx, 20.5, 11)} fill={PALETTE.coal.shade} stroke={INK.color} strokeWidth={INK.detail} />
+          <path d={`M${cx - 8} 17 Q${cx - 7} 14 ${cx - 4} 13`} fill="none" stroke={INK.glint} strokeWidth={INK.medium} strokeLinecap="round" />
+        </InkShape>
+      ))}
+    </>
+  ),
+}
+
+/** Pirate eye patch over the right eye (viewer's side), its strap across the brow. */
+const eyePatch = {
+  viewBox: CARD_VIEWBOX,
+  tileViewBox: '28 30 54 36',
+  Glass: () => null,
+  Ink: () => (
+    <>
+      <InkStroke d="M23 40 C36 40 47 43 54 47 M67.5 53 C71 55 74 57 77 59" color={PALETTE.coal.base} width={1.4} />
+      <InkShape d={ellipsePath(60.5, 50, 8.5, 6.8)} paint={PALETTE.coal} light={[-1, -1]} weight={INK.medium} />
+    </>
+  ),
+}
+
+/** Earmuffs: fluffy red muffs over the ears on a steel band over the head (under any hat). */
+const earmuffs = {
+  viewBox: CARD_VIEWBOX,
+  tileViewBox: '8 0 84 76',
+  Glass: () => null,
+  Ink: () => (
+    <>
+      <InkStroke d="M20.5 54 C18 22 30 4 48.5 4 C67 4 79 22 77 54" color={PALETTE.steel.base} width={2.6} />
+      <InkShape d={ellipsePath(20.5, 60, 7, 8.5)} paint={PALETTE.red} light={[-1.2, -1.2]} />
+      <InkShape d={ellipsePath(77, 60, 7, 8.5)} paint={PALETTE.red} light={[-1.2, -1.2]} />
+      <InkLine d="M17 55 q2 -2 4 0 M18 63 q2 2 4 0 M74 55 q2 -2 4 0 M75 63 q2 2 4 0" width={INK.detail * 0.8} />
+    </>
+  ),
+}
+
+const ACCESSORY_ART: Record<
+  AccessoryId,
+  { viewBox: string; tileViewBox?: string; Glass: () => ReactNode; Ink: () => ReactNode }
+> = {
   'santa-beard': santaBeard,
   mustache,
   viking,
@@ -308,16 +395,38 @@ const ACCESSORY_ART: Record<AccessoryId, { viewBox: string; Glass: () => ReactNo
   monocle,
   'star-shades': starShades,
   disguise,
+  '3d-glasses': glasses3d,
+  'heart-shades': heartShades,
+  'eye-patch': eyePatch,
+  earmuffs,
 }
 
 /**
  * An accessory as an ink SVG: on the photo (`overflow` visible, so the
  * monocle's chain can hang past its box) or in a picker tile (clipped).
+ * `stretch` fills its box exactly (card-space drawings on the photo).
  */
-export function AccessoryArt({ id, className = '', tile = false }: { id: AccessoryId; className?: string; tile?: boolean }) {
-  const { viewBox, Glass, Ink } = ACCESSORY_ART[id]
+export function AccessoryArt({
+  id,
+  className = '',
+  tile = false,
+  stretch = false,
+}: {
+  id: AccessoryId
+  className?: string
+  tile?: boolean
+  stretch?: boolean
+}) {
+  const { viewBox, tileViewBox, Glass, Ink } = ACCESSORY_ART[id]
   return (
-    <svg viewBox={viewBox} className={className} aria-hidden="true" focusable="false" overflow={tile ? 'hidden' : 'visible'}>
+    <svg
+      viewBox={tile ? (tileViewBox ?? viewBox) : viewBox}
+      preserveAspectRatio={stretch ? 'none' : undefined}
+      className={className}
+      aria-hidden="true"
+      focusable="false"
+      overflow={tile ? 'hidden' : 'visible'}
+    >
       <Glass />
       <g filter={INK_WOBBLE}>
         <Ink />

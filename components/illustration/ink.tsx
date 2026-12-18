@@ -53,6 +53,8 @@ export const PALETTE = {
   green: { base: '#3fb760', shade: '#22793a' },
   gold: { base: '#ffd23f', shade: '#c99a12' },
   wood: { base: '#a8703f', shade: '#6f4422' },
+  /** Dark brown hair, matched to the profile photo (beards that blend into stubble). */
+  walnut: { base: '#6b4527', shade: '#45291a' },
   coal: { base: '#433d52', shade: '#24202e' },
 } as const satisfies Record<string, Paint>
 

@@ -123,9 +123,11 @@ and is saved as `winter-bio-hat`.
 
 Two rows of tiles under the photo add accessories: a row of beards (Santa
 beard, handlebar mustache, Viking beard, goatee, mutton chops, Fu Manchu,
-wizard beard, chin-strap, pirate beard) and a row of eyewear (glasses, ski
-goggles, monocle, star sunglasses, disguise glasses with nose, brows and
-mustache). They're independent of the hat and its shirt. Each row is one slot
+wizard beard, chin-strap, pirate beard) and a row of eyewear and extras
+(glasses, ski goggles, monocle, star sunglasses, disguise glasses with nose,
+brows and mustache, 3D glasses, heart sunglasses, pirate eye patch,
+earmuffs). The rows stay the same length (nine each; a test holds them to
+it). They're independent of the hat and its shirt. Each row is one slot
 (`ACCESSORY_SLOTS`): the picture wears at most one beard and one eyewear, a
 new pick replaces the row's last one, and pressing the lit tile takes it off.
 A row longer than four tiles folds: three tiles and a More tile (`+N`) that
@@ -138,7 +140,10 @@ shared as `a`.
   A new profile photo means retuning these too.
 - `lib/usePhotoAccessories.ts` reads and toggles them; the drawings are in
   `components/illustration/PhotoAccessories.tsx` (lens tints and glints sit
-  outside the wobble filter); look in `app/winter-hat.css`.
+  outside the wobble filter); look in `app/winter-hat.css`. Drawings that
+  follow the face's outline (mutton chops, chin-strap, eye patch, earmuffs)
+  are traced in card space (viewBox `0 0 100 120`, the whole card) and
+  stretch to fill it, so they stay on the jaw and ears at both card sizes.
 
 ### Reduced motion
 
