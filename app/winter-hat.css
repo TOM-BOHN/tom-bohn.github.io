@@ -246,14 +246,14 @@
   }
 
   .photo-picker-tiles {
-    /* Room for focus rings and the pressed glow inside the scroll box, and at the end
+    /* Room for focus rings (2px plus a 2px gap) and the pressed glow inside the scroll box, and at the end
        for the last tile to scroll clear of the fade. */
-    padding: 3px 1.75rem 3px 3px;
-    margin: -3px;
+    padding: 4px 1.75rem 4px 4px;
+    margin: -4px;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-snap-type: x proximity;
-    scroll-padding-inline: 3px;
+    scroll-padding-inline: 4px;
     scrollbar-width: thin;
     mask-image: linear-gradient(to right, #000 calc(100% - 1.75rem), transparent);
   }

@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { focusRingClass } from '@/components/ui/buttonStyles'
+import { useMediaQuery } from '@/lib/useMediaQuery'
 
 interface PickerItem<T extends string> {
   id: T
@@ -32,6 +33,9 @@ function revealPick(strip: HTMLElement) {
   const end = tile.offsetLeft + tile.offsetWidth + parseFloat(style.paddingRight) - strip.clientWidth
   if (start < strip.scrollLeft || end > strip.scrollLeft) strip.scrollLeft = start
 }
+
+/** Where rows fold behind a More tile; below it they swipe. Matches the breakpoint in app/winter-hat.css. */
+const PICKER_FOLD_QUERY = '(min-width: 1024px)'
 
 /** The tile focused last in a row: one of its items, or its More / Less tile. */
 type FocusedTile<T> = { item: T } | { more: true }
@@ -105,8 +109,12 @@ export function PhotoTilePicker<T extends string>({
   const captionId = useId()
   const hintId = useId()
   const folds = foldAt != null && items.length > foldAt
-  const shown = folds && !open ? foldedItems(items, foldAt, pressed) : items
-  const hiddenCount = items.length - shown.length
+  // The desktop list while folded; the rest carry `photo-tile-extra` and hide until More.
+  const folded = folds && !open ? foldedItems(items, foldAt, pressed) : items
+  const hiddenCount = items.length - folded.length
+  // What's on screen: the folded list on desktop; every tile in the swipe row below it (no More tile).
+  const desktop = useMediaQuery(PICKER_FOLD_QUERY, true)
+  const shown = desktop ? folded : items
   const moreLabel = open ? `show fewer ${noun}` : `show all ${items.length} ${noun}`
   const strip = useRef<HTMLDivElement>(null)
   // A pick made elsewhere (a quick outfit, a Share link) may sit off-screen in the swipe row.
@@ -115,9 +123,9 @@ export function PhotoTilePicker<T extends string>({
     if (strip.current) revealPick(strip.current)
   }, [picks])
   // The row's Tab stop: the tile focused last while it's still shown, else the lit tile (always
-  // among the shown ones, see foldedItems), else the first. The More tile is shown while the row folds.
+  // among the shown ones, see foldedItems), else the first. The More tile shows on a folding row on desktop.
   const focusedShown =
-    focused && ('more' in focused ? folds : shown.some((item) => item.id === focused.item)) ? focused : null
+    focused && ('more' in focused ? folds && desktop : shown.some((item) => item.id === focused.item)) ? focused : null
   const tabStop: FocusedTile<T> = focusedShown ?? { item: (shown.find((item) => pressed(item.id)) ?? shown[0]).id }
   const cols = foldAt != null ? ({ '--picker-cols': foldAt } as CSSProperties) : undefined
 
@@ -144,11 +152,11 @@ export function PhotoTilePicker<T extends string>({
               onFocus={() => setFocused({ item: id })}
               title={name}
               onClick={() => onPick(id)}
-              className={`photo-tile ${focusRingClass} ${on ? 'photo-tile-on' : ''} ${shown.includes(item) ? '' : 'photo-tile-extra'}`}
+              className={`photo-tile ${focusRingClass} ${on ? 'photo-tile-on' : ''} ${folded.includes(item) ? '' : 'photo-tile-extra'}`}
+              aria-label={name === short ? undefined : `${short}: ${name}`}
             >
               {art(id, 'photo-tile-icon')}
               <span className="photo-tile-label">{short}</span>
-              {name !== short && <span className="sr-only">: {name}</span>}
             </button>
           )
         })}
@@ -159,6 +167,7 @@ export function PhotoTilePicker<T extends string>({
             tabIndex={'more' in tabStop ? 0 : -1}
             onFocus={() => setFocused({ more: true })}
             title={moreLabel}
+            aria-label={`${open ? 'Less' : 'More'}: ${moreLabel}`}
             onClick={() => {
               // The Tab stop follows the click (Safari doesn't focus a clicked button).
               setFocused({ more: true })
@@ -170,7 +179,6 @@ export function PhotoTilePicker<T extends string>({
               {open ? '−' : `+${hiddenCount}`}
             </span>
             <span className="photo-tile-label">{open ? 'Less' : 'More'}</span>
-            <span className="sr-only">: {moreLabel}</span>
           </button>
         )}
       </div>
