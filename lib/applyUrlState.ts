@@ -1,6 +1,6 @@
 /**
  * Apply a validated Share link: save the look it carries (theme, Xanga panel,
- * stars, season, hat, party, track), then strip the Share-only keys from the
+ * stars, season, hat, accessories, party, track), then strip the Share-only keys from the
  * address bar. Client-only. Spec: docs/specs/url-deep-link-state.md.
  */
 
@@ -12,6 +12,7 @@ import {
   STARFIELD_STORAGE_KEY,
   serializeParty,
 } from '@/lib/discoPartyModel'
+import { ACCESSORY_KEY, serializeAccessories } from '@/lib/photoAccessoryModel'
 import { isDefaultStars } from '@/lib/starfieldModel'
 import { resolveShareStars } from '@/lib/starsUrl'
 import { THEME_STORAGE_KEY } from '@/lib/theme'
@@ -48,6 +49,7 @@ export function applyShare(state: AppliedShareState) {
 
   if (state.season) writeStorage(DISCO_SEASON_STORAGE_KEY, state.season)
   if (state.hat) writeStorage(WINTER_HAT_KEY, state.hat)
+  if (state.accessories) writeStorage(ACCESSORY_KEY, serializeAccessories(state.accessories))
   if (state.trackId) writeStorage(DISCO_TRACK_STORAGE_KEY, state.trackId)
   if (state.disco) {
     writeStorage(PARTY_STORAGE_KEY, serializeParty({ hideText: Boolean(state.hideText), lights: state.lights ?? [] }))

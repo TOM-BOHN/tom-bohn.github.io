@@ -86,8 +86,8 @@ export function GreetingCard() {
               </p>
             ))}
             <p className="text-xl font-semibold text-text-primary">– {GREETING.signoff}</p>
-            {/* Only while the hat picker and the stand are there to point at (Disco, in a season with hats). */}
-            {disco && season.hats && (
+            {/* Only while the hat picker and the stand are there to point at (Disco, in a season with the dress-up). */}
+            {disco && season.dressUp && (
               <p className={`${dividerClass} pt-4 text-sm text-text-secondary`}>
                 {GREETING.copy.card.toysHint}
               </p>

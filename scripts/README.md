@@ -12,6 +12,8 @@ Build and data scripts, run from the repo root. This is the one list of them; ot
 | `npm run projects:ds` | `projects/` | Capture the public MsDS repos (notebooks, charts, reports) and publish Data Science page figures |
 | `npm run projects:heroes` | `projects/` | Title-card hero images for project pages |
 | `npm run projects:check` | `projects/` | Quality gate for project pages; CI runs it on PRs that touch them |
+| `npm run photo:grid` | `photo/` | The profile photo cropped like its card, with a % grid, the face landmarks and both shirt outlines from `data/face.json` (`.cache/face-grid.png`) |
+| `npm run photo:sheet` | `photo/` | Every bio-picture quick outfit, hat, beard, eyewear and shirt on the built photo, as one contact sheet (`.cache/dress-sheet-<width>.png`); `--lines` marks the face landmarks |
 | `npm run releases` | `releases/` | Git history → `data/releases.json` for the Release Notes page, with overrides from `content/releases/releases.yml` (see `releases/README.md`) |
 | `npm run greetings:og` | `greetings/` | The holiday card's link preview, `public/images/greetings/og.png`, captured from the built `/greetings/` (run `npm run build` first) |
 | `npm run releases:shots` | `releases/` | Build each release in a temporary worktree and capture before/after screenshots |
@@ -36,7 +38,7 @@ Not run through npm: `ci/` holds the promotion workflow's tracking-issue script 
 | `archive.js` | `sha256`, `today`, `mainCheckoutRoot` (capture scripts) |
 | `download-image.js` | `downloadImage`, `fetchImage`, `mediaType`, `IMAGE_EXT_BY_TYPE`, `sanitizeFilename` |
 | `badges.js` | Badge pipelines: provider files, category rule tables, `learning.json` updates |
-| `static-export.js`, `static-server.js`, `capture.js`, `pixel-diff.js` | Build a commit in a temp worktree (cached), serve it, screenshot it in each theme, diff pixels; used by `releases:shots` and `refactor:*` |
+| `static-export.js`, `static-server.js`, `capture.js`, `pixel-diff.js` | Build a commit in a temp worktree (cached), serve it, screenshot it in each theme, diff pixels; used by `releases:shots`, `refactor:*` and `photo:sheet` |
 
 ```js
 const { fromRoot, readJson, writeJson } = require('../_shared/fs-json')

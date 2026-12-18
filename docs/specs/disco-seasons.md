@@ -31,7 +31,7 @@ again and the new playlist opens on a random track.
 
 | What | Where |
 |------|-------|
-| Facts: label, playlist, lights, wording, `hats` | `DISCO_SEASONS`, `lib/discoSeasonModel.ts` |
+| Facts: label, playlist, lights, wording, `dressUp` | `DISCO_SEASONS`, `lib/discoSeasonModel.ts` |
 | Art: centerpiece, header and stand decor | `SEASON_ART`, `components/starfield/seasons.tsx` |
 | A light's sky art | `EFFECTS`, `components/starfield/PartyLights.tsx` |
 | A light's dancers on the stand | `STAND_DANCERS`, `components/starfield/DjStand.tsx` |
@@ -107,23 +107,99 @@ The sky's order, back to front: snow, trees, Santa and presents, elves. The
 whole site's order is in
 [ARCHITECTURE.md](../ARCHITECTURE.md#stacking-order).
 
-### Hats on the bio picture
+### Dressing the bio picture
 
-While Winter Disco is on, a picker (None, Santa, Elf, Winter) sits beside the
-profile photo on Home and About. A choice adds the hat and a matching shirt,
-and is saved as `winter-bio-hat`.
+While Winter Disco is on, the profile photo on Home and About (and the
+holiday card) can be dressed up in four parts: a hat, a beard, eyewear and a
+shirt.
 
-- `lib/winterHatModel.ts`: the choices, each hat's fit (`WINTER_HAT_PLACEMENT`)
-  and the shirt outline traced from the photo (`WINTER_SHIRT_OUTLINE`). A new
-  profile photo means retuning both.
-- `WinterHatPicker.tsx`, `WinterHatStage.tsx` in `components/starfield/`; the
-  drawings in `components/illustration/`; look in `app/winter-hat.css`.
+- **Quick outfits** sit beside the photo (a column on desktop, a row above
+  it on phones): None, Santa, Elf, Winter, Jack Frost, Pirate, Wizard,
+  Lumberjack and Fancy (on desktop folded behind More after Winter). One tap sets all four parts
+  (`QUICK_OUTFITS` in `lib/outfitModel.ts`); every outfit but None wears a
+  hat and a shirt (a test checks). `icon` picks the tile's drawing: the
+  hat, or one of the outfit's parts when the hat doesn't say it
+  (Lumberjack's earmuffs show its flannel). A tile shows pressed only while
+  the photo wears exactly that look. On phones the gap above the photo
+  leaves room for the tallest hats (wizard, tree), so the row doesn't hide
+  their tips.
+- **The DJ stand folds** when a visitor picks a dress-up tile (an
+  `aria-pressed` tile inside `[data-folds-dj-stand]`; `DjStand` listens), so
+  the fixed stand stops covering the rows. Once the visitor unfolds it by
+  hand, picks leave it open. Keyboard focus scrolls clear of the stand
+  (`scroll-padding-bottom: var(--dj-stand-h)`).
+- **Layout:** quick outfits sit in a column beside the photo from 1024px,
+  with room above for the tallest hats (clear of a sticky bar such as
+  About's "On this page"); below 1024px they're a row above the photo.
+- **Phones and tablets swipe** (below 1024px): every picker is one row that
+  holds all its tiles and drags left and right (scroll snap, a fade at the
+  right edge saying there's more; a thin scroll bar only for a mouse);
+  there's no More tile. Tiles stay in list order, so a pick never moves a
+  tile, and a pick made elsewhere (a quick outfit, a Share link) scrolls its
+  row to show the lit tile.
+- **Tile names** start with the word on the tile, then the full label
+  ("Stache: Handlebar mustache"), so voice control finds a tile by what it
+  shows. Each row is announced with how it works ("Pick one; pick it again
+  to take it off"). Only the photo floats; the tiles stay still.
+- **A row per part** sits under the photo, in the order the parts sit on
+  the face: Hats, Eyewear, Beards, Shirts.
+  Each row is one choice; pressing the lit tile takes it off. On desktop a row longer
+  than four tiles folds: three tiles and a More tile (`+N`) that opens the
+  rest, Less to close; while folded, the current pick is swapped into view
+  (`PhotoTilePicker`'s `foldAt`).
+- **Hats** (`WINTER_HATS` in `lib/winterHatModel.ts`): Santa, Elf (the hat
+  brings elf ears), Winter beanie, Reindeer antlers and ears, Trapper hat
+  (fur ear flaps), Christmas tree, Viking helmet, Pirate tricorn, Wizard
+  hat, Top hat, Earmuffs. A
+  hat is a `brim` drawing that may spill past the frame
+  (`components/illustration/WinterHats.tsx`, fit by `WINTER_HAT_PLACEMENT`),
+  a `face` drawing inside it, or both. Saved as `winter-bio-hat`, shared as
+  `h`.
+- **Beards, eyewear and shirts** (`PHOTO_ACCESSORIES` in
+  `lib/photoAccessoryModel.ts`): eleven beards (Santa, handlebar mustache,
+  Viking, Jack Frost icicle beard, snowy lumberjack beard, goatee, mutton
+  chops, Fu Manchu, wizard, chin-strap, pirate), eleven eyewear (glasses,
+  ski goggles, monocle, snowflake glasses, Christmas-light glasses, star
+  sunglasses, disguise glasses, 3D glasses, heart sunglasses, pirate eye
+  patch, aviators) and eleven shirts (Santa suit, elf tunic, winter
+  sweater, reindeer sweater, tuxedo with bow tie, Hawaiian, hockey jersey,
+  lumberjack flannel, pirate coat, wizard robe, striped scarf; each a
+  shirt accessory drawn by `WinterShirts.tsx` under its own id inside the shirt outline traced from
+  the photo, `shirt` in `data/face.json`, read through `lib/shirtModel.ts`).
+  The outline has two templates, its necklines (each shirt's `neckline`): an open
+  V that leaves his own collar showing (Santa suit, elf tunic, Hawaiian,
+  flannel, pirate coat, wizard robe), or `closed`, a curve just under the
+  chin: the two sweaters and the hockey jersey get a ribbed crew collar, the
+  tuxedo a white collared shirt and bow tie inside its lapels, and the
+  scarf wraps the neck. `collarTrim`, `chestBand` and `yokeBand` follow the
+  shirt's template, so a shirt moves between the two by changing its
+  `neckline`. Saved together as
+  `winter-bio-accessories`, shared as `a`. A test keeps all four rows, hats
+  included, at eleven.
+- **Fitting the face:** the face drawings
+  (`components/illustration/face/`, drawn by `PhotoAccessories.tsx`) are placed on a measured
+  face, not by eye. `data/face.json` holds the landmarks measured on the
+  photo; `lib/faceModel.ts` maps the reference face the drawings were tuned
+  on onto it (`FACE_FIT`), so a new photo needs new measurements, not new
+  drawings. Drawings that follow the face's outline (mutton chops,
+  chin-strap, eye patch, earmuffs, elf ears) are traced in card space
+  (viewBox `0 0 100 120`) and fill the card. `npm run photo:grid` and
+  `npm run photo:sheet` measure and check; the steps are in
+  `.cursor/skills/photo-face-fit/SKILL.md`, which also covers tracing the
+  shirt outline and drawing a new shirt. Hats keep their own tuning
+  (`WINTER_HAT_PLACEMENT`); their crowns are wide enough to hide his hair.
+- **Layers:** the picture is built bottom first: shirt, beard, eyewear
+  (glasses over a beard's top), then the hat on top, its face part (elf
+  ears, earmuffs) included (`LAYER_ORDER` in `lib/photoAccessoryModel.ts`;
+  brim hats sit above the card anyway).
+- Look in `app/winter-hat.css`; the pickers are `PhotoTilePicker.tsx` and
+  the stage `PhotoDressStage.tsx` in `components/starfield/`.
 
 ### Reduced motion
 
 Everything holds still and stays visible: flakes hang, the drift is full, bulbs
 rest at `--holiday-twinkle-rest`, Santa is parked over a small pile, one elf
-stands per side, and hats appear without settling.
+stands per side, and the photo's hats and accessories appear without settling.
 
 ## 4. Frame rate
 

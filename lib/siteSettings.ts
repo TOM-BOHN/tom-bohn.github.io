@@ -12,17 +12,19 @@ import {
   STARFIELD_STORAGE_KEY,
 } from '@/lib/discoPartyModel'
 import { writeStorage } from '@/lib/localStore'
+import { ACCESSORY_KEY } from '@/lib/photoAccessoryModel'
 import { THEME_STORAGE_KEY } from '@/lib/theme'
 import { XANGA_PANEL_LAST_VISIBLE_KEY, XANGA_PANEL_STORAGE_KEY } from '@/lib/urlState'
 import { WINTER_HAT_KEY } from '@/lib/winterHatModel'
 
-/** Disco / star / hat keys — the party layer of Share settings. */
+/** Disco / star / hat / accessory keys — the party layer of Share settings. */
 export const PARTY_SETTING_KEYS = [
   STARFIELD_STORAGE_KEY,
   DISCO_SEASON_STORAGE_KEY,
   PARTY_STORAGE_KEY,
   DISCO_TRACK_STORAGE_KEY,
   WINTER_HAT_KEY,
+  ACCESSORY_KEY,
 ] as const
 
 /** Every chrome setting the site persists (not V2ME). */

@@ -53,6 +53,8 @@ export const PALETTE = {
   green: { base: '#3fb760', shade: '#22793a' },
   gold: { base: '#ffd23f', shade: '#c99a12' },
   wood: { base: '#a8703f', shade: '#6f4422' },
+  /** Dark brown hair, matched to the profile photo (beards that blend into stubble). */
+  walnut: { base: '#6b4527', shade: '#45291a' },
   coal: { base: '#433d52', shade: '#24202e' },
 } as const satisfies Record<string, Paint>
 
@@ -136,6 +138,21 @@ export function InkDefs() {
 /** A closed ellipse as a path, for InkShape. */
 export const ellipsePath = (cx: number, cy: number, rx: number, ry: number) =>
   `M${cx - rx} ${cy} a${rx} ${ry} 0 1 0 ${2 * rx} 0 a${rx} ${ry} 0 1 0 ${-2 * rx} 0 Z`
+
+/** A rounded rectangle as a path, centered on (cx, cy). */
+export const roundRectPath = (cx: number, cy: number, w: number, h: number, r: number) => {
+  const x = cx - w / 2
+  const y = cy - h / 2
+  return `M${x + r} ${y} H${x + w - r} Q${x + w} ${y} ${x + w} ${y + r} V${y + h - r} Q${x + w} ${y + h} ${x + w - r} ${y + h} H${x + r} Q${x} ${y + h} ${x} ${y + h - r} V${y + r} Q${x} ${y} ${x + r} ${y} Z`
+}
+
+/** A star with `points` tips, outer radius `R`, inner radius `r`, one tip straight up. */
+export const starPath = (cx: number, cy: number, R: number, r: number, points = 5) =>
+  Array.from({ length: points * 2 }, (_, i) => {
+    const radius = i % 2 === 0 ? R : r
+    const angle = (Math.PI * i) / points - Math.PI / 2
+    return `${i === 0 ? 'M' : 'L'}${(cx + radius * Math.cos(angle)).toFixed(2)} ${(cy + radius * Math.sin(angle)).toFixed(2)}`
+  }).join(' ') + ' Z'
 
 /**
  * A filled shape in the style: the shadow tone underneath with hatching,

@@ -33,8 +33,8 @@ export const DISCO_SEASONS = [
     music: 'music',
     /** The party lights in words, for the Home page's Disco mode card. */
     lightsTour: 'spotlights, lasers, a glowing dance floor, a flying saucer and a crew of dancing aliens',
-    /** Whether the bio picture gets a hat picker (lib/winterHatModel.ts). */
-    hats: false,
+    /** Whether the bio picture can be dressed up: hats, eyewear, beards, shirts (PhotoDressStage). */
+    dressUp: false,
     /** The party lights on the DJ stand's Lights tray, in order, after Max stars and Hide text. */
     lights: [
       { id: 'spots', label: 'Spotlights' },
@@ -54,7 +54,7 @@ export const DISCO_SEASONS = [
     arrival: 'a big moon comes out',
     music: 'holiday music',
     lightsTour: 'an aurora, falling snow, Santa’s sleigh, Christmas trees, parachuting elves and a crew of dancing friends',
-    hats: true,
+    dressUp: true,
     lights: [
       { id: 'aurora', label: 'Aurora' },
       { id: 'snow', label: 'Snow' },
@@ -73,7 +73,7 @@ export const DISCO_SEASONS = [
   arrival: string
   music: string
   lightsTour: string
-  hats: boolean
+  dressUp: boolean
   lights: readonly LightRow[]
 }[]
 

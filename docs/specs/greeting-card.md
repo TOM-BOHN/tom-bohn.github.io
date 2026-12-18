@@ -36,7 +36,7 @@ season's greetings, then points them at the rest of the site.
    `components/illustration/Envelope.tsx`). "Open the card" is the user gesture
    that lets the DJ stand start the holiday playlist.
 2. **Card.** Opening it sets the stars to max (Disco) and turns on the lights
-   in `openLights`. The photo wears the scene's hat (`PAGE_SCENES`, Santa), with the hat picker beside
+   in `openLights`. The photo wears the scene's look (`PAGE_SCENES`: Santa hat and suit), with the dress-up pickers beside
    it. Then come the greeting, the message and the sign-off. Focus moves to the
    heading. A reload in the same tab skips the envelope (`greeting-opened` in
    `sessionStorage`).
@@ -55,7 +55,7 @@ resealed card flashes first.
 
 The card's look must not overwrite a visitor's own theme or Disco settings. A
 **page scene** (`PAGE_SCENES`, `lib/sceneModel.ts`) gives a path a theme,
-season and hat:
+season, hat and accessories:
 
 - `SceneHost` (in `app/layout.tsx`, outside the Xanga layout wrapper so a
   theme swap can't remount it) calls `enterScene` on that path and
