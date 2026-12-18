@@ -1780,7 +1780,7 @@
         }
       ]
     },
-    "04ac75a23868269e40ea36ae169a666827b485c6": {
+    "0adf65fde5d9a837ae6532771501053579a82c76": {
       "before": "ea051d62dbc21f320614ef2cdfeba76967e5e734",
       "pages": {
         "/": {
@@ -1866,14 +1866,14 @@
           "label": "Bio-picture dress-up",
           "kind": "mode",
           "path": "/",
-          "change": 0,
+          "change": 0.089,
           "show": true
         }
       ]
     }
   },
   "thumbnails": [
-    "04ac75a",
+    "0adf65f",
     "130aa77",
     "2142e8a",
     "2250038",

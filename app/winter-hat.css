@@ -272,6 +272,56 @@
   .photo-tile-more {
     display: none;
   }
+
+  /* The card's panel: the hint after the rows, so the photo and every row share the screen. */
+  .photo-dress-panel-intro {
+    order: 1;
+  }
+}
+
+/* Phones: the card's rows sit closer, each caption beside its strip and the tiles a little
+   smaller (still a 48px target), to fit the photo and all five rows on screen. */
+@media (max-width: 639px) {
+  .photo-dress-panel-body {
+    gap: 0.125rem;
+  }
+
+  .photo-dress-panel .photo-picker {
+    --photo-tile-size: 3rem;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .photo-dress-panel .photo-picker-caption {
+    flex: none;
+    width: 3.75rem;
+    font-size: 0.625rem;
+    letter-spacing: 0.04em;
+  }
+
+  .photo-dress-panel .photo-picker-tiles {
+    flex: 1;
+  }
+
+  .photo-dress-panel .photo-tile-icon {
+    width: 2rem;
+    height: 1.5rem;
+  }
+
+  /* Fits the longest short names ("Reindeer", "Monocle") inside the smaller tile. */
+  .photo-dress-panel .photo-tile-label {
+    font-size: 0.6rem;
+  }
+
+  .photo-dress-panel .photo-tile {
+    padding-block: 0.25rem;
+  }
+
+  /* The hint, after the rows, stands apart from the last strip. */
+  .photo-dress-panel-intro {
+    margin-top: 0.5rem;
+  }
 }
 
 /* Tablets: the card's panel is wide enough to wrap its rows, so every tile shows
