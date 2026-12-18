@@ -140,7 +140,10 @@ shirt.
   sweater, reindeer sweater, tuxedo with bow tie, Hawaiian, hockey jersey,
   lumberjack flannel, pirate coat, wizard robe, striped scarf; each a
   `WinterShirtStyle` drawn by `WinterShirts.tsx` inside the shirt outline traced from
-  the photo, `WINTER_SHIRT_OUTLINE`). Saved together as
+  the photo, `WINTER_SHIRT_OUTLINE`). Most shirts leave his own collar
+  showing in an open V; the scarf uses the outline's `closed` neckline, a
+  curve just under the chin, so it can wrap the neck (`CLOSED_NECK` in
+  `WinterShirts.tsx`). Saved together as
   `winter-bio-accessories`, shared as `a`.
 - **Fitting the face:** the face drawings
   (`components/illustration/PhotoAccessories.tsx`) are placed on a measured

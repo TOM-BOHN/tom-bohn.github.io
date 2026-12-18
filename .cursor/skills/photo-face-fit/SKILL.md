@@ -51,7 +51,8 @@ measure on the grid, never on the raw image.
   % across and y is 1.2 × % down, so grid readings go straight in.
 - **Hats and shirts** still use their own tuning (`WINTER_HAT_PLACEMENT`,
   `WINTER_SHIRT_OUTLINE` in `lib/winterHatModel.ts`); a new photo means
-  retuning those by hand until they join the fit.
+  retuning those by hand until they join the fit. The outline's `closed`
+  neckline control (the scarf) must stay just under the chin landmark.
 
 ## 3. Check every drawing
 

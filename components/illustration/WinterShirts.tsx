@@ -17,16 +17,21 @@ import { WINTER_SHIRT_OUTLINE, type WinterShirtStyle } from '@/lib/winterHatMode
  * Winter Disco bio shirts: Santa suit, elf tunic, winter sweater, reindeer
  * sweater, tuxedo, Hawaiian shirt, hockey jersey, lumberjack flannel, pirate
  * coat, wizard robe and a striped scarf. Shared silhouette from
- * WINTER_SHIRT_OUTLINE (shoulder line + open-collar V); each shirt fills that
- * path (the scarf only wraps it, over his own shirt).
- * All ink stays inside the silhouette — nothing crosses the open V.
+ * WINTER_SHIRT_OUTLINE (shoulder line + a neckline); each shirt fills that
+ * path. Most leave his own collar showing in an open V; a `closed` neckline
+ * (the scarf) runs under the chin instead, so the shirt can wrap the neck.
+ * All ink stays inside the silhouette — nothing crosses the neckline.
  * Spec: docs/specs/disco-seasons.md.
  */
+
+/** How a shirt meets the neck: his own collar in an open V, or closed under the chin. */
+type Neckline = 'v' | 'closed'
 
 /** Build the closed shirt outline path from the shared template + nudges. */
 function winterShirtOutlinePath(
   outline: typeof WINTER_SHIRT_OUTLINE = WINTER_SHIRT_OUTLINE,
   cardHeightPx = 384,
+  neckline: Neckline = 'v',
 ): string {
   const nudgePct = (outline.nudgeYPx / cardHeightPx) * 100
   const vPct = (outline.vDepthPx / cardHeightPx) * 100
@@ -41,10 +46,14 @@ function winterShirtOutlinePath(
     `M 0 ${bottomY}`,
     `L ${ls.edge.x} ${y(ls.edge.y)}`,
     `Q 12 ${y((ls.edge.y + ls.neck.y) / 2)} ${ls.neck.x} ${y(ls.neck.y)}`,
-    `L ${vn.left.x} ${y(vn.left.y, vPct * 0.35)}`,
-    `L ${vn.apex.x} ${y(vn.apex.y, vPct)}`,
-    `L ${vn.right.x} ${y(vn.right.y, vPct * 0.35)}`,
-    `L ${rs.neck.x} ${y(rs.neck.y)}`,
+    ...(neckline === 'closed'
+      ? [`Q ${outline.closed.x} ${y(outline.closed.y)} ${rs.neck.x} ${y(rs.neck.y)}`]
+      : [
+          `L ${vn.left.x} ${y(vn.left.y, vPct * 0.35)}`,
+          `L ${vn.apex.x} ${y(vn.apex.y, vPct)}`,
+          `L ${vn.right.x} ${y(vn.right.y, vPct * 0.35)}`,
+          `L ${rs.neck.x} ${y(rs.neck.y)}`,
+        ]),
     `Q 88 ${y((rs.neck.y + rs.edge.y) / 2)} ${rs.edge.x} ${y(rs.edge.y)}`,
     `L 100 ${bottomY}`,
     `Z`,
@@ -64,6 +73,8 @@ function outlineGeom(cardHeightPx: number) {
     vLeft: { x: o.v.left.x, y: y(o.v.left.y, vPct * 0.35) },
     apex: { x: o.v.apex.x, y: y(o.v.apex.y, vPct) },
     vRight: { x: o.v.right.x, y: y(o.v.right.y, vPct * 0.35) },
+    /** Control point of the closed neckline's curve under the chin. */
+    closed: { x: o.closed.x, y: y(o.closed.y) },
   }
 }
 
@@ -356,16 +367,50 @@ function WizardRobeFill({ body, g, clipId }: FillProps) {
 }
 
 /** Striped scarf: wrapped round the neck over his own shirt, one end hanging down the front. */
-function ScarfFill({ g, clipId }: FillProps) {
+function ScarfFill({ body, g, clipId }: FillProps) {
+  const { leftNeck, rightNeck, closed } = g
+  // The wrap: the closed neckline on top, a deeper curve beneath.
+  const wrap = [
+    `M ${leftNeck.x} ${leftNeck.y}`,
+    `Q ${closed.x} ${closed.y} ${rightNeck.x} ${rightNeck.y}`,
+    `L ${rightNeck.x + 4} ${rightNeck.y + 8}`,
+    `Q ${closed.x} ${closed.y + 18} ${leftNeck.x - 4} ${leftNeck.y + 8}`,
+    'Z',
+  ].join(' ')
+  const bands = (xs: number[], y0: number, y1: number) =>
+    xs.map((x) => `M ${x} ${y0} L ${x + 2.4} ${y0} L ${x + 2.4} ${y1} L ${x} ${y1} Z`).join(' ')
+  const rows = (ys: number[]) => ys.map((y) => `M 20 ${y} L 60 ${y} L 60 ${y + 2.4} L 20 ${y + 2.4} Z`).join(' ')
+  const stripe = PALETTE.white.base
   return (
-    <InsideShirt clipId={clipId}>
-      {vCollarTrim(g, PALETTE.red, 2.2)}
-      <InkShape d="M 33 86 L 43 88 L 41 100 L 31 100 Z" paint={PALETTE.red} light={[-0.8, -0.6]} weight={INK.medium} />
-      <InkShape d="M 32.3 90 L 42.3 92 L 42 94 L 32 92 Z M 31.6 95 L 41.6 97 L 41.3 99 L 31.3 97 Z" paint={PALETTE.white} light={[-0.3, -0.3]} weight={INK.detail} />
-      <InkLine d="M 32 100 l -1 2 M 35 100 l -0.5 2 M 38 100 v 2 M 40.5 100 l 0.5 2" width={INK.detail} />
-    </InsideShirt>
+    <>
+      <InkShape d={body} paint={PALETTE.blue} light={[-2.5, -2]} />
+      <InsideShirt clipId={clipId}>
+        <InkLine d={`M ${closed.x + 4} ${g.bottomY - 8} V ${g.bottomY}`} width={INK.medium} />
+        {/* Back tail, then the front one: both hang from the knot, striped across. */}
+        <InkShape d="M 44 91 L 53 92 L 55 101 L 45 101 Z" paint={PALETTE.red} light={[-0.6, -0.5]} weight={INK.medium}>
+          <path d={rows([94, 98])} fill={stripe} />
+        </InkShape>
+        <InkShape d="M 34 90 L 43 91.5 L 40 101 L 28 101 Z" paint={PALETTE.red} light={[-0.6, -0.5]} weight={INK.medium}>
+          <path d={rows([93, 97.5])} fill={stripe} />
+        </InkShape>
+        <InkShape d={wrap} paint={PALETTE.red} light={[-0.8, -0.6]} weight={INK.medium}>
+          <path d={bands([26, 31, 60, 65, 70], 60, 100)} fill={stripe} />
+        </InkShape>
+        {/* The knot: a soft bundle with two folds. */}
+        <InkShape
+          d="M 34.5 85.5 Q 41 82.5 47.5 85.5 Q 49.5 90 46 93.5 Q 40.5 95 35 92.5 Q 33 89 34.5 85.5 Z"
+          paint={PALETTE.red}
+          light={[-0.5, -0.4]}
+          weight={INK.medium}
+        />
+        <InkLine d="M 37.2 86 Q 39 89.5 37.6 92.6 M 44.8 85.8 Q 43.5 89.5 45.4 93" width={INK.detail} />
+      </InsideShirt>
+    </>
   )
 }
+
+/** Shirts that close under the chin; the rest leave his own collar open. */
+const CLOSED_NECK: ReadonlySet<WinterShirtStyle> = new Set(['scarf'])
 
 const SHIRT_FILL: Record<
   WinterShirtStyle,
@@ -397,7 +442,7 @@ export function WinterShirtArt({
   /** A picker tile: crop to the collar and chest, keep proportions. */
   tile?: boolean
 }) {
-  const body = winterShirtOutlinePath(WINTER_SHIRT_OUTLINE, cardHeightPx)
+  const body = winterShirtOutlinePath(WINTER_SHIRT_OUTLINE, cardHeightPx, CLOSED_NECK.has(id) ? 'closed' : 'v')
   const g = outlineGeom(cardHeightPx)
   const Fill = SHIRT_FILL[id]
   // Unique per drawing: a tile and the photo can show the same shirt at once.

@@ -91,6 +91,8 @@ export const WINTER_SHIRT_OUTLINE = {
     apex: { x: 50, y: 97.5 },
     right: { x: 58.5, y: 90.5 },
   },
+  /** A closed neckline's curve control: neck join to neck join, just under the chin. */
+  closed: { x: 49, y: 95 },
   /** Whole outline vertical nudge in px (negative = up). */
   nudgeYPx: -23,
   /** Extra V depth in px (positive = deeper). */
