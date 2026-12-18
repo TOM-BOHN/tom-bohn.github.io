@@ -3,6 +3,8 @@
  * theme menu, the Home page's theme card and the pre-paint script in
  * app/layout.tsx. No React or Node imports, so server and client both use it.
  */
+
+import { scriptJson } from '@/lib/format'
 export const THEMES = ['light', 'dark', 'xanga'] as const
 export type Theme = (typeof THEMES)[number]
 
@@ -44,4 +46,4 @@ const jsList = (words: readonly string[]) => `'${words.join(' ')}'.split(' ')`
  * banner.
  */
 export const themeInitScript = (pageThemes: Readonly<Record<string, Theme>>) =>
-  `try{var themes=${jsList(THEMES)};var ok=function(t){return themes.indexOf(t)>=0};var path=location.pathname||'/';if(path.slice(-1)!=='/')path+='/';var pages=${JSON.stringify(pageThemes)};var p=new URLSearchParams(location.search);var t=p.get('t');var darkOnly=${jsList(DARK_ONLY_SHARE_KEYS)}.some(function(k){return p.has(k)});var theme=Object.prototype.hasOwnProperty.call(pages,path)?pages[path]:darkOnly?(t===null||t==='dark'?'dark':null):t;if(!ok(theme))theme=localStorage.getItem('${THEME_STORAGE_KEY}');if(ok(theme))document.documentElement.setAttribute('data-theme',theme)}catch(e){}`
+  `try{var themes=${jsList(THEMES)};var ok=function(t){return themes.indexOf(t)>=0};var path=location.pathname||'/';if(path.slice(-1)!=='/')path+='/';var pages=${scriptJson(pageThemes)};var p=new URLSearchParams(location.search);var t=p.get('t');var darkOnly=${jsList(DARK_ONLY_SHARE_KEYS)}.some(function(k){return p.has(k)});var theme=Object.prototype.hasOwnProperty.call(pages,path)?pages[path]:darkOnly?(t===null||t==='dark'?'dark':null):t;if(!ok(theme))theme=localStorage.getItem('${THEME_STORAGE_KEY}');if(ok(theme))document.documentElement.setAttribute('data-theme',theme)}catch(e){}`
