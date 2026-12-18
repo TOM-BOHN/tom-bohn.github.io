@@ -2,7 +2,8 @@
 
 import { Open_Sans } from 'next/font/google'
 import { ErrorRecovery } from '@/components/ErrorRecovery'
-import { DEFAULT_THEME, THEME_INIT_SCRIPT } from '@/lib/theme'
+import { DEFAULT_THEME } from '@/lib/theme'
+import { THEME_INIT_SCRIPT } from '@/lib/sceneModel'
 import './globals.css'
 
 const openSans = Open_Sans({

@@ -15,6 +15,8 @@ export type WornWinterHatId = Exclude<WinterHatId, 'none'>
 
 export const WINTER_HAT_IDS: readonly WinterHatId[] = WINTER_HATS.map((hat) => hat.id)
 
+export const isWinterHatId = (value: string): value is WinterHatId => (WINTER_HAT_IDS as readonly string[]).includes(value)
+
 /** localStorage key (this browser only), same pattern as `disco-season`. */
 export const WINTER_HAT_KEY = 'winter-bio-hat'
 

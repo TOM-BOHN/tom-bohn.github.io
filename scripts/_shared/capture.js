@@ -84,6 +84,10 @@ async function captureOne(page, origin, shot, viewport, file) {
   fs.writeFileSync(file, previous)
 }
 
+/** Only the local export loads: no fonts, embeds, analytics or live widgets. */
+const onlyLocal = (target, origin) =>
+  target.route('**/*', (route) => (route.request().url().startsWith(origin) ? route.continue() : route.abort()))
+
 /**
  * Serve `root` and capture every shot at every viewport into
  * `fileFor(shot, viewport)`. `onShot` is called after each one (progress).
@@ -114,10 +118,7 @@ async function captureShots(browser, root, shots, { fileFor, onShot = () => {} }
           { t: theme, saved: storage },
         )
         await context.addInitScript(seedRandom)
-        // Only the local export: no fonts, embeds, analytics or live widgets.
-        await context.route('**/*', (route) =>
-          route.request().url().startsWith(origin) ? route.continue() : route.abort(),
-        )
+        await onlyLocal(context, origin)
         const queue = shots.filter((s) => setupOf(s) === setup)
         const worker = async () => {
           const page = await context.newPage()
@@ -135,4 +136,4 @@ async function captureShots(browser, root, shots, { fileFor, onShot = () => {} }
   }
 }
 
-module.exports = { VIEWPORTS, launchBrowser, captureShots }
+module.exports = { VIEWPORTS, FREEZE_CSS, launchBrowser, seedRandom, loadImages, onlyLocal, captureShots }

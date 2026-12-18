@@ -40,7 +40,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     return () => cancelAnimationFrame(frame)
   }, [announcement])
 
-  // THEME_INIT_SCRIPT paints the saved theme before hydration; this keeps
+  // themeInitScript (lib/theme.ts) paints the saved theme before hydration; this keeps
   // <html> in step with later choices (in this tab or another). It applies the
   // saved value, not `theme`: hydration renders DEFAULT_THEME before storage is
   // read, and applying that would flash the default over a saved theme.

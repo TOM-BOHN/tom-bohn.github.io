@@ -19,7 +19,8 @@ import { DISCO_SEASONS } from '../discoSeasonModel'
 import { getPlaylist } from '../playlists'
 import { MAX_STARS } from '../starfieldModel'
 import { encodeStars } from '../starsUrl'
-import { THEMES, THEME_INIT_SCRIPT } from '../theme'
+import { THEME_INIT_SCRIPT } from '../sceneModel'
+import { THEMES } from '../theme'
 import { WINTER_HAT_IDS } from '../winterHatModel'
 
 describe('buildShareUrl page scope', () => {

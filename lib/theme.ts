@@ -3,6 +3,8 @@
  * theme menu, the Home page's theme card and the pre-paint script in
  * app/layout.tsx. No React or Node imports, so server and client both use it.
  */
+
+import { scriptJson } from '@/lib/format'
 export const THEMES = ['light', 'dark', 'xanga'] as const
 export type Theme = (typeof THEMES)[number]
 
@@ -36,9 +38,12 @@ export const DARK_ONLY_SHARE_KEYS = ['d', 'l', 'h', 'm', 'p', 'stars', 'hide'] a
 const jsList = (words: readonly string[]) => `'${words.join(' ')}'.split(' ')`
 
 /**
- * Inline <head> script that applies the theme before first paint: a Share
- * link's `t=`, or dark when the link only carries dark-only keys. A conflict
- * between the two falls through to the saved theme (or the layout default),
- * and the client shows the conflict banner.
+ * Inline <head> script that applies the theme before first paint: the page's
+ * own theme when it has one (`pageThemes`, from the page scenes in
+ * lib/sceneModel.ts), else a Share link's `t=`, or dark when the link only
+ * carries dark-only keys. A conflict between the two falls through to the
+ * saved theme (or the layout default), and the client shows the conflict
+ * banner.
  */
-export const THEME_INIT_SCRIPT = `try{var themes=${jsList(THEMES)};var ok=function(t){return themes.indexOf(t)>=0};var p=new URLSearchParams(location.search);var t=p.get('t');var darkOnly=${jsList(DARK_ONLY_SHARE_KEYS)}.some(function(k){return p.has(k)});var theme=darkOnly?(t===null||t==='dark'?'dark':null):t;if(!ok(theme))theme=localStorage.getItem('${THEME_STORAGE_KEY}');if(ok(theme))document.documentElement.setAttribute('data-theme',theme)}catch(e){}`
+export const themeInitScript = (pageThemes: Readonly<Record<string, Theme>>) =>
+  `try{var themes=${jsList(THEMES)};var ok=function(t){return themes.indexOf(t)>=0};var path=location.pathname||'/';if(path.slice(-1)!=='/')path+='/';var pages=${scriptJson(pageThemes)};var p=new URLSearchParams(location.search);var t=p.get('t');var darkOnly=${jsList(DARK_ONLY_SHARE_KEYS)}.some(function(k){return p.has(k)});var theme=Object.prototype.hasOwnProperty.call(pages,path)?pages[path]:darkOnly?(t===null||t==='dark'?'dark':null):t;if(!ok(theme))theme=localStorage.getItem('${THEME_STORAGE_KEY}');if(ok(theme))document.documentElement.setAttribute('data-theme',theme)}catch(e){}`

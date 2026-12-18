@@ -20,3 +20,6 @@ export const cardClass = `${cardFrameClass} p-3 transition-all hover:border-acce
 
 /** The same card when the whole card is a link. */
 export const cardLinkClass = `group ${cardClass} ${focusRingClass}`
+
+/** A card link's title: lights up with the card's hover (needs `group` on the card, as cardLinkClass has). */
+export const linkTitleClass = 'font-semibold text-link-title group-hover:text-accent transition-colors'

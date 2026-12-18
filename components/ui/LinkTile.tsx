@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { BrandAvatar } from './BrandAvatar'
 import { SmartLink } from './SmartLink'
-import { cardLinkClass } from './cardStyles'
+import { cardLinkClass, linkTitleClass } from './cardStyles'
 
 const SIZES = {
   /** Links page: many small tiles in a grid. */
@@ -37,7 +37,7 @@ export function LinkTile({ id, href, title, description, size = 'sm', badge }: L
     <SmartLink href={href} className={`${cardLinkClass} ${s.tile}`}>
       <BrandAvatar id={id} title={title} size={s.avatar} className="group-hover:scale-105 transition-transform" />
       <span className="min-w-0">
-        <span className={`flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold text-link-title group-hover:text-accent transition-colors ${s.title}`}>
+        <span className={`flex flex-wrap items-center gap-x-2 gap-y-1 ${linkTitleClass} ${s.title}`}>
           {title}
           {badge}
         </span>

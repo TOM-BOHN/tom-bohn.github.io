@@ -13,6 +13,7 @@ Build and data scripts, run from the repo root. This is the one list of them; ot
 | `npm run projects:heroes` | `projects/` | Title-card hero images for project pages |
 | `npm run projects:check` | `projects/` | Quality gate for project pages; CI runs it on PRs that touch them |
 | `npm run releases` | `releases/` | Git history → `data/releases.json` for the Release Notes page, with overrides from `content/releases/releases.yml` (see `releases/README.md`) |
+| `npm run greetings:og` | `greetings/` | The holiday card's link preview, `public/images/greetings/og.png`, captured from the built `/greetings/` (run `npm run build` first) |
 | `npm run releases:shots` | `releases/` | Build each release in a temporary worktree and capture before/after screenshots |
 | `npm run refactor:baseline` / `refactor:check` | `refactor/` | Refactoring safety net: snapshot a ref's markup and screenshots of every route, then compare the working tree (see `refactor/README.md`) |
 | `npm run stars` | `starfield/` | `data/starfield.json` → `app/starfield-layers.css` and `components/starfield/starCount.ts` (`--check` runs before every build) |
