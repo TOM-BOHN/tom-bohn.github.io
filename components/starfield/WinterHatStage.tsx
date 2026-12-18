@@ -9,10 +9,14 @@ import {
   type CSSProperties,
   type ReactNode,
 } from 'react'
-import { WinterHatArt } from '@/components/illustration/WinterHats'
+import { AccessoryArt } from '@/components/illustration/PhotoAccessories'
+import { WinterHatArt, WinterHatTileArt } from '@/components/illustration/WinterHats'
 import { WinterShirtArt } from '@/components/illustration/WinterShirts'
+import { ACCESSORY_PLACEMENT, PHOTO_ACCESSORIES, type AccessoryId } from '@/lib/photoAccessoryModel'
 import { useLocalStorageChoice } from '@/lib/useLocalStorageChoice'
+import { usePhotoAccessories } from '@/lib/usePhotoAccessories'
 import {
+  WINTER_HATS,
   WINTER_HAT_IDS,
   WINTER_HAT_KEY,
   WINTER_HAT_PLACEMENT,
@@ -20,21 +24,21 @@ import {
   type WornWinterHatId,
 } from '@/lib/winterHatModel'
 import { useStarControls } from './useStarControls'
-import { WinterHatPicker } from './WinterHatPicker'
+import { PhotoTilePicker } from './PhotoTilePicker'
 
 interface WinterHatContextValue {
   /** Winter Disco is dressing the photo: stage owns the float. */
   dressed: boolean
   /** Hat spills past the frame (sibling of the clipped card). */
   hatOverlay: ReactNode
-  /** Shirt stays inside the overflow-hidden photo card. */
-  shirtOverlay: ReactNode
+  /** Shirt and accessories stay inside the overflow-hidden photo card. */
+  cardOverlay: ReactNode
 }
 
 const WinterHatContext = createContext<WinterHatContextValue>({
   dressed: false,
   hatOverlay: null,
-  shirtOverlay: null,
+  cardOverlay: null,
 })
 
 /** Read by the framed photo so hat + shirt mount in the right clip contexts. */
@@ -85,15 +89,34 @@ function ShirtOverlay({ id }: { id: WornWinterHatId }) {
   )
 }
 
+/** The worn accessories, each centered on its spot on the face (ACCESSORY_PLACEMENT). */
+function AccessoryOverlays({ worn }: { worn: readonly AccessoryId[] }) {
+  return worn.map((id) => {
+    const place = ACCESSORY_PLACEMENT[id]
+    return (
+      <div
+        key={id}
+        className="photo-accessory-overlay"
+        style={{ '--accessory-x': place.x, '--accessory-y': place.y, '--accessory-width': place.width } as CSSProperties}
+        aria-hidden="true"
+      >
+        <AccessoryArt id={id} className="photo-accessory-art" />
+      </div>
+    )
+  })
+}
+
 /**
- * Dresses the bio picture during Disco in a season with hats: persists the hat choice, mounts the
- * picker, and provides hat + shirt overlays for the photo frame. Otherwise
+ * Dresses the bio picture during Disco in a season with hats: persists the hat choice and the
+ * accessories (independent of each other), mounts both pickers (hats before
+ * the photo, accessories after), and provides hat, shirt and accessory overlays for the photo frame. Otherwise
  * children render unchanged.
  */
 export function WinterHatStage({ children }: { children: ReactNode }) {
   const { disco, season } = useStarControls()
   const [hat, setHat] = useLocalStorageChoice(WINTER_HAT_KEY, WINTER_HAT_IDS, 'none')
   const worn = wornWinterHat(hat)
+  const [accessories, toggleAccessory] = usePhotoAccessories()
 
   if (!disco || !season.hats) return children
 
@@ -102,12 +125,30 @@ export function WinterHatStage({ children }: { children: ReactNode }) {
       value={{
         dressed: true,
         hatOverlay: worn ? <HatOverlay id={worn} /> : null,
-        shirtOverlay: worn ? <ShirtOverlay id={worn} /> : null,
+        cardOverlay: (
+          <>
+            {worn && <ShirtOverlay id={worn} />}
+            <AccessoryOverlays worn={accessories} />
+          </>
+        ),
       }}
     >
       <div className="winter-hat-stage float-animation">
-        <WinterHatPicker value={hat} onChange={setHat} />
+        <PhotoTilePicker
+          label="Winter hat for the photo"
+          items={WINTER_HATS}
+          pressed={(id) => id === hat}
+          onPick={setHat}
+          art={(id, className) => <WinterHatTileArt id={id} className={className} />}
+        />
         {children}
+        <PhotoTilePicker
+          label="Accessories for the photo"
+          items={PHOTO_ACCESSORIES}
+          pressed={(id) => accessories.includes(id)}
+          onPick={toggleAccessory}
+          art={(id, className) => <AccessoryArt id={id} className={className} tile />}
+        />
       </div>
     </WinterHatContext.Provider>
   )

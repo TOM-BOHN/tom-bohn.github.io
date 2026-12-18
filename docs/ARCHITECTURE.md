@@ -89,6 +89,7 @@ storage.
 | `disco-party` | Party lights, Hide text | `lib/useDiscoParty.ts` | `l`, `hide` | Disco ending, either reset |
 | `disco-track` | The track on the DJ stand | `lib/usePlaylist.ts` | `m` | Disco ending, either reset |
 | `winter-bio-hat` | Hat on the profile photo | `WinterHatStage` | `h` | either reset |
+| `winter-bio-accessories` | Accessories on the profile photo (comma list) | `WinterHatStage`, `lib/usePhotoAccessories.ts` | `a` | either reset |
 | `v2me-plan` | The visitor's V2ME plan | `V2MePageWrapper` | **never** | the page's own controls only |
 
 `site:last-error` (`sessionStorage`) holds the last crash for bug reports.
@@ -113,7 +114,7 @@ a bad value could keep crashing the page after a reset.
 | Kind | Keys | Behavior |
 |------|------|----------|
 | Live | `q` `topic` `view` `side` `show` `x` `to` | Change as you browse; stay in the address bar |
-| Share-only | `t` `d` `s` `l` `h` `m` `p` `stars` `hide` | Written by Share, applied once on arrival, then removed |
+| Share-only | `t` `d` `s` `l` `h` `a` `m` `p` `stars` `hide` | Written by Share, applied once on arrival, then removed |
 
 ```
 Share menu ─ useShareLink ─▶ buildShareUrl ─▶ link

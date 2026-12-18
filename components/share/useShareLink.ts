@@ -11,6 +11,7 @@ import { starsShareFields } from '@/lib/starsUrl'
 import { useCopyToClipboard } from '@/lib/useCopyToClipboard'
 import { useDiscoParty } from '@/lib/useDiscoParty'
 import { useLocalStorageChoice } from '@/lib/useLocalStorageChoice'
+import { usePhotoAccessories } from '@/lib/usePhotoAccessories'
 import { useStoredString } from '@/lib/useStoredString'
 import { buildShareUrl, type ShareScope, type ShareSnapshot } from '@/lib/urlState'
 import { WINTER_HAT_IDS, WINTER_HAT_KEY } from '@/lib/winterHatModel'
@@ -25,6 +26,7 @@ function useShareSnapshot(): LookSnapshot {
   const { settings, disco, season } = useStarControls()
   const { party } = useDiscoParty()
   const [hat] = useLocalStorageChoice(WINTER_HAT_KEY, WINTER_HAT_IDS, 'none')
+  const [accessories] = usePhotoAccessories()
   const [trackId] = useStoredString(DISCO_TRACK_STORAGE_KEY)
   const starFields = useMemo(() => starsShareFields(settings), [settings])
 
@@ -36,12 +38,13 @@ function useShareSnapshot(): LookSnapshot {
       season: season.id,
       lights: party.lights.length > 0 ? [...party.lights] : undefined,
       hat,
+      accessories,
       trackId: trackId ?? undefined,
       preset: starFields.preset,
       stars: starFields.stars,
       hideText: party.hideText || undefined,
     }),
-    [theme, xanga, disco, season.id, party.lights, party.hideText, hat, trackId, starFields],
+    [theme, xanga, disco, season.id, party.lights, party.hideText, hat, accessories, trackId, starFields],
   )
 }
 

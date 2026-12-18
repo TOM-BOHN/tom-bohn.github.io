@@ -20,6 +20,7 @@ import {
   playlistHasTrack,
 } from '@/lib/discoPartyModel'
 import { FEATURES } from '@/lib/features'
+import { parseAccessories, serializeAccessories, type AccessoryId } from '@/lib/photoAccessoryModel'
 import { STAR_PRESETS, isDisco, type StarPresetId } from '@/lib/starfieldModel'
 import { resolveShareStars } from '@/lib/starsUrl'
 import { DARK_ONLY_SHARE_KEYS, THEMES, type Theme, isTheme } from '@/lib/theme'
@@ -43,6 +44,8 @@ export const URL_STATE_KEYS = {
   s: 's',
   l: 'l',
   h: 'h',
+  /** Bio-picture accessories, comma-separated (lib/photoAccessoryModel.ts). */
+  a: 'a',
   m: 'm',
   p: 'p',
   stars: 'stars',
@@ -61,6 +64,7 @@ export const SHARE_ONLY_KEYS = [
   URL_STATE_KEYS.s,
   URL_STATE_KEYS.l,
   URL_STATE_KEYS.h,
+  URL_STATE_KEYS.a,
   URL_STATE_KEYS.m,
   URL_STATE_KEYS.p,
   URL_STATE_KEYS.stars,
@@ -124,6 +128,7 @@ export type ParsedUrlState = {
   s: DiscoSeasonId | null
   l: PartyLightId[]
   h: WinterHatId | null
+  a: AccessoryId[]
   m: string | null
   p: StarPresetId | null
   /** Raw slider encoding (lib/starsUrl.ts). */
@@ -152,6 +157,7 @@ export type ShareSnapshot = {
   season?: DiscoSeasonId
   lights?: readonly PartyLightId[]
   hat?: WinterHatId
+  accessories?: readonly AccessoryId[]
   trackId?: string
   preset?: StarPresetId
   stars?: string
@@ -165,6 +171,7 @@ export type AppliedShareState = {
   season?: DiscoSeasonId
   lights?: PartyLightId[]
   hat?: WinterHatId
+  accessories?: AccessoryId[]
   trackId?: string
   preset?: StarPresetId
   stars?: string
@@ -274,6 +281,11 @@ export function parseUrlState(search: string): ParsedUrlState {
   const { lights, invalid: lightsInvalid } = parsePartyLights(lightsRaw)
   if (lightsInvalid) invalidKeys.push(URL_STATE_KEYS.l)
 
+  // Like lights: unknown ids are dropped, but a value with nothing known is invalid.
+  const accessoriesRaw = params.get(URL_STATE_KEYS.a)
+  const accessories = parseAccessories(accessoriesRaw)
+  if (accessoriesRaw != null && accessories.length === 0) invalidKeys.push(URL_STATE_KEYS.a)
+
   const hasShareOnlyKeys = SHARE_ONLY_KEYS.some((key) => params.has(key))
   const impliesDark = DARK_ONLY_SHARE_KEYS.some((key) => params.has(key))
 
@@ -289,6 +301,7 @@ export function parseUrlState(search: string): ParsedUrlState {
     s: readAllowed('s'),
     l: lights,
     h: readAllowed('h'),
+    a: accessories,
     m: params.get(URL_STATE_KEYS.m),
     p: readAllowed('p'),
     stars: params.get(URL_STATE_KEYS.stars),
@@ -332,7 +345,7 @@ export function validateShareSearch(search: string): ValidateShareResult {
     return { ok: false, reason: 'conflict' }
   }
   const wantsStandToys =
-    parsed.l.length > 0 || parsed.hide || parsed.m != null || parsed.h != null
+    parsed.l.length > 0 || parsed.hide || parsed.m != null || parsed.h != null || parsed.a.length > 0
   if (wantsStandToys && !FEATURES.djStand) {
     return { ok: false, reason: 'conflict' }
   }
@@ -347,8 +360,9 @@ export function validateShareSearch(search: string): ValidateShareResult {
   const { lights, crossSeason } = filterLightsForSeason(parsed.l, season)
   if (crossSeason) return { ok: false, reason: 'conflict' }
 
-  // Hat needs a season with hats + a Disco path (d, lights, hide, or a disco-level star pack).
-  if (parsed.h && parsed.h !== 'none') {
+  // A hat or accessories need a season with hats + a Disco path (d, lights, hide, or a disco-level star pack).
+  const dressed = (parsed.h != null && parsed.h !== 'none') || parsed.a.length > 0
+  if (dressed) {
     if (!discoSeason(season).hats) return { ok: false, reason: 'conflict' }
     const stars = resolveShareStars({
       disco: parsed.d,
@@ -376,19 +390,23 @@ export function validateShareSearch(search: string): ValidateShareResult {
   if (wantsSettings && parsed.s) state.season = parsed.s
   if (lights.length > 0) state.lights = lights
   if (parsed.h) state.hat = parsed.h
+  if (parsed.a.length > 0) state.accessories = parsed.a
   if (parsed.m) state.trackId = parsed.m
   if (parsed.p) state.preset = parsed.p
   if (parsed.stars) state.stars = parsed.stars
   if (parsed.hide) state.hideText = true
 
   // Coherent settings imply Disco when lights/hide/hat/track ask for the stand.
-  if (wantsSettings && (state.lights?.length || state.hideText || state.trackId || (state.hat && state.hat !== 'none'))) {
+  if (wantsSettings && (state.lights?.length || state.hideText || state.trackId || dressed)) {
     state.disco = true
   }
   if (state.disco) {
-    // Toys without a season belong to the deployed one, and no `h` means no hat.
+    // Toys without a season belong to the deployed one; no `h` means no hat, no `a` no accessories.
     state.season = season
-    if (discoSeason(season).hats) state.hat ??= 'none'
+    if (discoSeason(season).hats) {
+      state.hat ??= 'none'
+      state.accessories ??= []
+    }
   }
   if (parsed.impliesDark && !state.theme) state.theme = 'dark'
 
@@ -430,6 +448,8 @@ function appendSettingsParams(params: URLSearchParams, snapshot: ShareSnapshot) 
     params.set(URL_STATE_KEYS.s, season.id)
     if (lights.length > 0) params.set(URL_STATE_KEYS.l, lights.join(','))
     if (season.hats && snapshot.hat && snapshot.hat !== 'none') params.set(URL_STATE_KEYS.h, snapshot.hat)
+    const accessories = season.hats ? serializeAccessories(snapshot.accessories ?? []) : null
+    if (accessories) params.set(URL_STATE_KEYS.a, accessories)
     if (snapshot.trackId && playlistHasTrack(season.playlist, snapshot.trackId)) {
       params.set(URL_STATE_KEYS.m, snapshot.trackId)
     }

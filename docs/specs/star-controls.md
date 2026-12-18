@@ -674,6 +674,11 @@ illustrations will move to it, so its parts live in one module,
   tried and dropped (Dec 2026): flashing on and off at each move's peak, they
   read as strobing and pulled the eye. The motion itself carries the dance.
 - **Characters, not recolors:** each figure has its own body, face and moves.
+- **Photo accessories** (`components/illustration/PhotoAccessories.tsx`):
+  the bio picture's beard, mustache, glasses, goggles and monocle sit on the
+  light photo, so they use `INK_WOBBLE`, not the sticker. Lens tints and
+  glints stay outside the filter (see-through glass); frames and the monocle
+  chain are `InkStroke`s.
 
 Everything is inline SVG with no raster images. `<InkDefs />` is mounted
 once for the whole site (`app/layout.tsx`), and every drawing references its

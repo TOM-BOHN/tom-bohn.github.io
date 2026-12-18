@@ -1,8 +1,9 @@
 /*
- * Winter hat + shirt on the bio picture (Winter Disco only). The picker sits
- * beside the framed photo; the chosen hat overlays the head (may spill past
- * the frame) and a matching shirt covers the real shirt (clipped to the
- * frame). Spec: docs/specs/disco-seasons.md.
+ * Winter hat + shirt and accessories on the bio picture (Winter Disco only).
+ * Two tile pickers flank the framed photo (hats before it, accessories after);
+ * the chosen hat overlays the head (may spill past the frame), a matching
+ * shirt covers the real shirt, and accessories sit on the face (both clipped
+ * to the frame). Spec: docs/specs/disco-seasons.md.
  */
 
 .winter-hat-stage {
@@ -34,7 +35,7 @@
   }
 }
 
-.winter-hat-picker {
+.photo-picker {
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
@@ -45,20 +46,20 @@
   z-index: 3;
 }
 
-.winter-hat-stage > :not(.winter-hat-picker) {
+.winter-hat-stage > :not(.photo-picker) {
   position: relative;
   z-index: 1;
 }
 
 @media (min-width: 640px) {
-  .winter-hat-picker {
+  .photo-picker {
     flex-direction: column;
     flex-wrap: nowrap;
     padding-top: 0.5rem;
   }
 }
 
-.winter-hat-tile {
+.photo-tile {
   display: inline-flex;
   flex-direction: column;
   align-items: center;
@@ -78,27 +79,27 @@
     box-shadow 0.15s ease;
 }
 
-.winter-hat-tile:hover {
+.photo-tile:hover {
   color: var(--text-primary);
   border-color: color-mix(in oklab, var(--accent-orange) 55%, var(--border));
   background: var(--bg-secondary);
 }
 
-.winter-hat-tile-on {
+.photo-tile-on {
   color: var(--text-primary);
   border-color: var(--accent-orange);
   box-shadow: 0 0 0 1px color-mix(in oklab, var(--accent-orange) 55%, transparent);
   background: color-mix(in oklab, var(--accent-orange) 14%, var(--bg-secondary));
 }
 
-.winter-hat-tile-label {
+.photo-tile-label {
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.02em;
   line-height: 1.1;
 }
 
-.winter-hat-icon {
+.photo-tile-icon {
   display: block;
   width: 2.25rem;
   height: 1.8rem;
@@ -143,9 +144,31 @@
   /* No CSS filter here: filter flattens overflow and clips floppy tips / bells. */
 }
 
+/* Accessory overlay: centered on its spot from ACCESSORY_PLACEMENT; above the shirt. */
+.photo-accessory-overlay {
+  position: absolute;
+  left: var(--accessory-x);
+  top: var(--accessory-y);
+  width: var(--accessory-width);
+  z-index: 1;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.photo-accessory-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .winter-hat-overlay {
     animation: winter-hat-settle 0.45s ease-out;
+  }
+
+  .photo-accessory-overlay {
+    animation: photo-accessory-settle 0.35s ease-out;
   }
 
   .winter-shirt-overlay {
@@ -163,6 +186,17 @@
   }
 }
 
+@keyframes photo-accessory-settle {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.15);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
 @keyframes winter-hat-settle {
   from {
     opacity: 0;
@@ -175,12 +209,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .winter-hat-tile {
+  .photo-tile {
     transition: none;
   }
 
   .winter-hat-overlay,
-  .winter-shirt-overlay {
+  .winter-shirt-overlay,
+  .photo-accessory-overlay {
     animation: none;
   }
 }

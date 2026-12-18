@@ -116,14 +116,30 @@ and is saved as `winter-bio-hat`.
 - `lib/winterHatModel.ts`: the choices, each hat's fit (`WINTER_HAT_PLACEMENT`)
   and the shirt outline traced from the photo (`WINTER_SHIRT_OUTLINE`). A new
   profile photo means retuning both.
-- `WinterHatPicker.tsx`, `WinterHatStage.tsx` in `components/starfield/`; the
+- `PhotoTilePicker.tsx` (both pickers), `WinterHatStage.tsx` in `components/starfield/`; the
   drawings in `components/illustration/`; look in `app/winter-hat.css`.
+
+### Accessories on the bio picture
+
+A second picker on the other side of the photo (below it on phones) adds
+accessories: Santa beard, handlebar mustache, glasses, ski goggles and a
+monocle. They're independent of the hat and its shirt, and toggle on and off.
+Each fills one face slot (eyes or mouth), so picking glasses swaps out the
+goggles or monocle, and a beard swaps out the mustache. Saved as
+`winter-bio-accessories` and shared as `a`.
+
+- `lib/photoAccessoryModel.ts`: the choices, their slots and where each sits
+  on the photo (`ACCESSORY_PLACEMENT`, the viewBox center as % of the card).
+  A new profile photo means retuning these too.
+- `lib/usePhotoAccessories.ts` reads and toggles them; the drawings are in
+  `components/illustration/PhotoAccessories.tsx` (lens tints and glints sit
+  outside the wobble filter); look in `app/winter-hat.css`.
 
 ### Reduced motion
 
 Everything holds still and stays visible: flakes hang, the drift is full, bulbs
 rest at `--holiday-twinkle-rest`, Santa is parked over a small pile, one elf
-stands per side, and hats appear without settling.
+stands per side, and hats and accessories appear without settling.
 
 ## 4. Frame rate
 
