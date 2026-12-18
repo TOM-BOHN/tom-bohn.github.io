@@ -43,9 +43,9 @@ function crewCollarTrim(g: ShirtGeom, paint: Paint, depth = 1) {
   const front = neckFront(g)
   const ribs = [-12, -6, 0, 6, 12].map((dx) => `M ${front.x + dx} ${front.y - 1} v ${3 * depth + 1}`).join(' ')
   return (
-    <InkShape d={d} paint={paint} light={[-1, -0.6]} weight={INK.medium}>
+    <Band d={d} paint={paint}>
       <path d={ribs} stroke={INK.color} strokeWidth={INK.detail} fill="none" />
-    </InkShape>
+    </Band>
   )
 }
 
@@ -74,7 +74,7 @@ function vCollarTrim(g: ShirtGeom, paint: Paint, depth = 1) {
     `L ${leftNeck.x - 1.5 * depth} ${leftNeck.y + 3 * depth}`,
     `Z`,
   ].join(' ')
-  return <InkShape d={d} paint={paint} light={[-1, -0.6]} weight={INK.medium} />
+  return <Band d={d} paint={paint} />
 }
 
 /** Every fill's props: the body path, its geometry and the clip that keeps ink off the open V. */
@@ -92,7 +92,7 @@ function hemRib(g: ShirtGeom, paint: Paint) {
   const top = g.bottomY - 5
   return (
     <>
-      <InkShape d={`M 0 ${top} L 100 ${top} L 100 ${g.bottomY} L 0 ${g.bottomY} Z`} paint={paint} light={[-1, -0.4]} weight={INK.medium} />
+      <Band d={`M 0 ${top} L 100 ${top} L 100 ${g.bottomY} L 0 ${g.bottomY} Z`} paint={paint} />
       <InkLine d={[10, 30, 50, 70, 90].map((x) => `M ${x} ${top} V ${g.bottomY}`).join(' ')} width={INK.detail} />
     </>
   )
@@ -103,6 +103,15 @@ function InsideShirt({ clipId, children }: { clipId: string; children: ReactNode
   return <g clipPath={svgUrl(clipId)}>{children}</g>
 }
 
+/** A trim, band or collar on a shirt: one light and line weight for all of them. */
+function Band({ d, paint, children }: { d: string; paint: Paint; children?: ReactNode }) {
+  return (
+    <InkShape d={d} paint={paint} light={[-1, -0.5]} weight={INK.medium}>
+      {children}
+    </InkShape>
+  )
+}
+
 /** Points along the shoulder line, `offset` below it, left to right. */
 const SHOULDER_XS = Array.from({ length: 21 }, (_, i) => i * 5)
 const alongShoulders = (g: ShirtGeom, offset: number) => SHOULDER_XS.map((x) => `${x} ${shoulderY(g, x) + offset}`)
@@ -110,28 +119,23 @@ const alongShoulders = (g: ShirtGeom, offset: number) => SHOULDER_XS.map((x) => 
 /** A yoke: a band that follows the shoulders `offset` below them (the body clips it at the neckline). */
 function yokeBand(g: ShirtGeom, offset: number, thickness: number, paint: Paint) {
   const d = `M ${alongShoulders(g, offset).join(' L ')} L ${alongShoulders(g, offset + thickness).reverse().join(' L ')} Z`
-  return <InkShape d={d} paint={paint} light={[-1, -0.5]} weight={INK.medium} />
+  return <Band d={d} paint={paint} />
 }
 
 /** A chest band: left / right halves that stop at an open V, one band under a closed neck. */
-function chestBand(
-  g: ShirtGeom,
-  y0: number,
-  y1: number,
-  paint: Paint,
-) {
+function chestBand(g: ShirtGeom, y0: number, y1: number, paint: Paint) {
   const left = `M 1 ${y0} L ${g.vLeft.x - 2} ${y0} L ${g.apex.x - 3} ${y1} L 1 ${y1} Z`
   const right = `M ${g.vRight.x + 2} ${y0} L 99 ${y0} L 99 ${y1} L ${g.apex.x + 3} ${y1} Z`
   // Below the apex, or under a closed neck, one band (the body clips it).
   if (g.neckline === 'closed' || y0 >= g.apex.y + 1) {
     return (
-      <InkShape d={`M 1 ${y0} L 99 ${y0} L 99 ${y1} L 1 ${y1} Z`} paint={paint} light={[-1, -0.5]} weight={INK.medium} />
+      <Band d={`M 1 ${y0} L 99 ${y0} L 99 ${y1} L 1 ${y1} Z`} paint={paint} />
     )
   }
   return (
     <>
-      <InkShape d={left} paint={paint} light={[-1, -0.5]} weight={INK.medium} />
-      <InkShape d={right} paint={paint} light={[-1, -0.5]} weight={INK.medium} />
+      <Band d={left} paint={paint} />
+      <Band d={right} paint={paint} />
     </>
   )
 }
