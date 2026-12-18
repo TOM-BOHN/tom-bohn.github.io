@@ -1,0 +1,65 @@
+# Spec: Holiday card (`/greetings/`)
+
+Status: **live** · Owner: Tom Bohn · Words: `data/greetings.json` · Model: `lib/greetingModel.ts` · UI: `components/greetings/`
+
+## 1. The idea
+
+A digital holiday card on the site, sent as a link. It opens with the Winter
+Disco party ([disco-seasons.md](./disco-seasons.md)), wishes the visitor
+season's greetings, then points them at the rest of the site.
+
+- **Link-only.** Not in the header. The footer lists it while
+  `FEATURES.greetingsCard` is on, and `robots: noindex` keeps it out of search.
+  With the flag off, the footer link goes but the page stays up, so links
+  already sent keep working.
+- **Personal.** `/greetings/?to=Sarah` says "A card for Sarah" and "Happy
+  holidays, Sarah!". Names are plain text: letters, spaces and `' - . & ,`, at
+  most 40 characters (`readRecipient`). Anything else gets the generic wording.
+  The name is never in the page title or link preview, which a static export
+  can't personalize anyway.
+
+## 2. What a visitor sees
+
+1. **Envelope.** A dark starry sky and a sealed ink envelope (`EnvelopeArt`,
+   `components/illustration/Envelope.tsx`). "Open the card" is the user gesture
+   that lets the DJ stand start the holiday playlist.
+2. **Card.** Opening it sets the stars to max (Disco) and turns on the lights
+   in `openLights`. The photo wears `defaultHat`, with the hat picker beside
+   it. Then come the greeting, the message and the sign-off. Focus moves to the
+   heading. A reload in the same tab skips the envelope (`greeting-opened` in
+   `sessionStorage`).
+3. **While you're here.** Tiles for the pages in `explore` (blurbs from
+   `lib/nav.ts`), **Explore the site**, and **Bring the party with you**.
+4. **Send this card.** An optional name field and **Copy link**.
+
+Unlike other pages, the card has no `PageHeader`: its h1 (the envelope's
+"A card for …", then the greeting) is set in plain bold, like a card's own
+words. Until hydration, the static HTML shows the sealed envelope with the
+generic "A card for you". The name, or a card reopened after a reload, shows a
+moment later.
+
+## 3. Page scenes: show it, don't save it
+
+The card's look must not overwrite a visitor's own theme or Disco settings. A
+**page scene** (`PAGE_SCENES`, `lib/sceneModel.ts`) gives a path a theme,
+season and hat:
+
+- `SceneHost` (in `app/layout.tsx`, outside the Xanga layout wrapper so a
+  theme swap can't remount it) calls `enterScene` on that path and
+  `leaveScene` when the visitor moves on.
+- While a scene is on, `lib/localStore.ts` reads and writes its keys (theme,
+  season, hat, stars, party lights, track) in memory. Every hook works
+  unchanged, and the visitor can still play with the lights, hat and music.
+- `themeInitScript(PAGE_THEMES)` paints the scene's theme before hydration.
+- **Bring the party with you** calls `keepScene()`, which saves what the scene
+  shows now, the visitor's changes included.
+
+A new scene page is a row in `PAGE_SCENES`. No component checks the path.
+
+## 4. Each year
+
+1. Edit `data/greetings.json`: `year`, `message`, and maybe `defaultHat`,
+   `openLights` and `explore`.
+2. `npm run build`, then `npm run greetings:og` to redo the link preview
+   (`public/images/greetings/og.png`).
+3. Turn `FEATURES.greetingsCard` on for the season, and off after.

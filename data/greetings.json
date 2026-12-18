@@ -1,0 +1,13 @@
+{
+  "year": 2026,
+  "eyebrow": "Season’s greetings",
+  "headline": "Happy holidays",
+  "message": [
+    "Thanks for being part of my year. Whether we worked together, learned together or just traded a few messages, I’m grateful for it.",
+    "I hope the season brings you rest, good food and time with the people you love. Here’s to a bright new year."
+  ],
+  "signoff": "Tom",
+  "defaultHat": "santa",
+  "openLights": ["snow", "santa", "trees", "elves"],
+  "explore": ["/about/", "/blog/", "/projects/", "/releases/"]
+}

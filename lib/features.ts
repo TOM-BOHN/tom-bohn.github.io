@@ -29,4 +29,10 @@ export const FEATURES = {
    * visitor's browser. Off: the picker is gone and everyone gets discoSeason.
    */
   seasonPicker: true,
+  /**
+   * The holiday card (/greetings/) in the footer's page list. Off: the
+   * footer link goes, but the page stays up so links already sent still
+   * work. Spec: docs/specs/greeting-card.md.
+   */
+  greetingsCard: true,
 } as const

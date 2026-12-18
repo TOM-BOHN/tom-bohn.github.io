@@ -1,0 +1,106 @@
+/**
+ * The holiday card (/greetings/): the `?to=` name, its setup, and the page
+ * scene that shows the party without saving it. Run: `npm test`
+ */
+
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
+import { discoSeason } from '../discoSeasonModel'
+import { GREETING, GREETING_PATH, greetingHeadline, greetingUrl, readRecipient } from '../greetingModel'
+import { enterScene, keepScene, leaveScene, readStorage, writeStorage } from '../localStore'
+import { ALL_NAV_ITEMS, navItemByHref } from '../nav'
+import { PAGE_THEMES, pageScene, sceneStorage } from '../sceneModel'
+import { PARTY_SETTING_KEYS } from '../siteSettings'
+import { themeInitScript } from '../theme'
+import { stripShareOnlyParams } from '../urlState'
+
+describe('readRecipient', () => {
+  for (const name of ['Sarah', 'Mary Jo', "O'Brien", 'Anne-Marie', 'José', 'the Smith family', 'Sam & Alex', 'Dr. Lee'])
+    it(`keeps "${name}"`, () => assert.equal(readRecipient(name), name))
+
+  it('tidies spaces', () => assert.equal(readRecipient('  Sarah   Jane '), 'Sarah Jane'))
+
+  for (const raw of [null, '', '   ', '<script>alert(1)</script>', 'Sarah<b>', 'https://evil.example', '1234', "'Sarah", 'x'.repeat(41)])
+    it(`drops ${JSON.stringify(raw)}`, () => assert.equal(readRecipient(raw), null))
+})
+
+describe('greeting wording and links', () => {
+  it('greets by name or everyone', () => {
+    assert.equal(greetingHeadline('Sarah'), `${GREETING.headline}, Sarah!`)
+    assert.equal(greetingHeadline(null), `${GREETING.headline}!`)
+  })
+
+  it('builds the card link, leaving out a bad name', () => {
+    assert.equal(greetingUrl('https://x.com/', 'Mary Jo'), 'https://x.com/greetings/?to=Mary+Jo')
+    assert.equal(greetingUrl('https://x.com', '<b>'), 'https://x.com/greetings/')
+  })
+
+  it('opens with Winter lights and a real hat', () => {
+    const winter = discoSeason('winter').lights.map((light) => light.id) as readonly string[]
+    assert.ok(GREETING.openLights.length > 0)
+    for (const id of GREETING.openLights) assert.ok(winter.includes(id), id)
+    assert.notEqual(GREETING.defaultHat, 'none')
+  })
+
+  it('suggests pages that exist, each with a blurb', () => {
+    for (const href of GREETING.explore) assert.ok(navItemByHref(href)?.blurb, href)
+  })
+
+  it('is in the footer while the flag is on', () => {
+    assert.ok(ALL_NAV_ITEMS.some((item) => item.href === GREETING_PATH))
+  })
+
+  it('keeps ?to= when Share-only keys are stripped', () => {
+    assert.equal(stripShareOnlyParams('?to=Sarah&d=1&s=winter'), '?to=Sarah')
+  })
+})
+
+describe('page scene', () => {
+  it('finds the card with or without the trailing slash', () => {
+    assert.ok(pageScene('/greetings/'))
+    assert.ok(pageScene('/greetings'))
+    assert.equal(pageScene('/'), null)
+    assert.equal(pageScene(null), null)
+  })
+
+  it('holds every party setting, so nothing on the card is saved', () => {
+    const keys = Object.keys(sceneStorage(pageScene(GREETING_PATH)!))
+    for (const key of [...PARTY_SETTING_KEYS, 'theme']) assert.ok(keys.includes(key), key)
+  })
+
+  it('paints the card dark before hydration, whatever is saved or linked', () => {
+    const paint = (pathname: string, search: string, saved: string | null) => {
+      let theme = 'unset'
+      new Function('location', 'localStorage', 'document', themeInitScript(PAGE_THEMES))(
+        { pathname, search },
+        { getItem: () => saved },
+        { documentElement: { setAttribute: (_: string, value: string) => void (theme = value) } },
+      )
+      return theme
+    }
+    assert.equal(paint('/greetings/', '', 'light'), 'dark')
+    assert.equal(paint('/greetings', '?t=xanga', 'xanga'), 'dark')
+    assert.equal(paint('/', '', 'light'), 'light')
+  })
+
+  it('shows its values without saving them, and leaves the saved ones as they were', () => {
+    const scene = sceneStorage(pageScene(GREETING_PATH)!)
+    writeStorage('theme', 'light')
+    enterScene(scene)
+    assert.equal(readStorage('theme'), 'dark')
+    writeStorage('disco-party', '{"lights":["snow"]}')
+    assert.equal(readStorage('disco-party'), '{"lights":["snow"]}')
+    leaveScene()
+    assert.equal(readStorage('theme'), 'light')
+    assert.equal(readStorage('disco-party'), null)
+  })
+
+  it('keeps what the scene shows when asked', () => {
+    enterScene(sceneStorage(pageScene(GREETING_PATH)!))
+    writeStorage('disco-party', '{"lights":["santa"]}')
+    keepScene()
+    assert.equal(readStorage('theme'), 'dark')
+    assert.equal(readStorage('disco-party'), '{"lights":["santa"]}')
+    assert.equal(readStorage('winter-bio-hat'), GREETING.defaultHat)
+  })
+})

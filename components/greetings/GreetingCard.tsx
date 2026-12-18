@@ -1,0 +1,101 @@
+'use client'
+
+import { useCallback, useEffect, useRef } from 'react'
+import { ProfilePhoto } from '@/components/ProfilePhoto'
+import { STAR_MESSAGES, announce } from '@/components/starfield/announcement'
+import { useStarControls } from '@/components/starfield/useStarControls'
+import { glassPanelClass } from '@/components/ui/TitledCard'
+import { dividerClass } from '@/components/ui/cardStyles'
+import {
+  GREETING,
+  GREETING_OPENED_KEY,
+  RECIPIENT_PARAM,
+  greetingHeadline,
+  readRecipient,
+} from '@/lib/greetingModel'
+import { MAX_STARS } from '@/lib/starfieldModel'
+import { useDiscoParty } from '@/lib/useDiscoParty'
+import { useSessionFlag } from '@/lib/useSessionFlag'
+import { useUrlParam } from '@/lib/useUrlParam'
+import { ExploreAfterCard } from './ExploreAfterCard'
+import { GreetingEyebrow } from './GreetingEyebrow'
+import { SealedEnvelope } from './SealedEnvelope'
+import { SendCard } from './SendCard'
+
+/**
+ * The holiday card: a sealed envelope that, opened, starts the Winter party
+ * (Disco stars, a few lights, the holiday playlist) and shows the greeting,
+ * then points at the rest of the site. The look is the page's scene
+ * (lib/sceneModel.ts), so none of it is saved unless the visitor keeps it.
+ */
+export function GreetingCard() {
+  const name = readRecipient(useUrlParam(RECIPIENT_PARAM))
+  const { setAll, disco, season } = useStarControls()
+  const { setParty } = useDiscoParty()
+  const [opened, markOpened] = useSessionFlag(GREETING_OPENED_KEY)
+  const headingRef = useRef<HTMLHeadingElement>(null)
+
+  const startParty = useCallback(() => {
+    setAll(MAX_STARS)
+    setParty({ hideText: false, lights: GREETING.openLights })
+  }, [setAll, setParty])
+
+  // Opened earlier in this tab: a reload starts the party again (the page's
+  // scene began with none). Once, on arrival; the visitor's changes after
+  // that are theirs.
+  const reopened = useRef(false)
+  useEffect(() => {
+    if (!opened || reopened.current) return
+    reopened.current = true
+    startParty()
+  }, [opened, startParty])
+
+  // The open click is the gesture that lets the DJ stand start the music.
+  const open = () => {
+    reopened.current = true
+    markOpened()
+    startParty()
+    announce(STAR_MESSAGES.discoOn)
+    requestAnimationFrame(() => headingRef.current?.focus())
+  }
+
+  if (!opened) return <SealedEnvelope name={name} onOpen={open} />
+
+  return (
+    <div className="greeting fade-in-up space-y-12">
+      <article aria-labelledby="greeting-heading" className={glassPanelClass}>
+        <div className="grid items-center gap-8 md:grid-cols-[auto_minmax(0,1fr)] md:gap-12">
+          {/* On phones the greeting comes first: the DJ stand covers the lower half of the screen. */}
+          <div className="order-last flex justify-center md:order-first">
+            <ProfilePhoto />
+          </div>
+          <div className="space-y-4">
+            <GreetingEyebrow />
+            <h1
+              id="greeting-heading"
+              ref={headingRef}
+              tabIndex={-1}
+              className="text-4xl font-bold break-words text-text-primary focus:outline-hidden md:text-5xl"
+            >
+              {greetingHeadline(name)}
+            </h1>
+            {GREETING.message.map((paragraph) => (
+              <p key={paragraph} className="leading-relaxed text-text-secondary">
+                {paragraph}
+              </p>
+            ))}
+            <p className="text-xl font-semibold text-text-primary">– {GREETING.signoff}</p>
+            {/* Only while the hat picker and the stand are there to point at (Disco, in a season with hats). */}
+            {disco && season.hats && (
+              <p className={`${dividerClass} pt-4 text-sm text-text-secondary`}>
+                Pick me a different hat, or turn on more party lights from the DJ stand at the bottom of the screen.
+              </p>
+            )}
+          </div>
+        </div>
+      </article>
+      <ExploreAfterCard />
+      <SendCard />
+    </div>
+  )
+}

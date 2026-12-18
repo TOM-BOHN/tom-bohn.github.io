@@ -37,6 +37,8 @@ export const URL_STATE_KEYS = {
   show: 'show',
   t: 't',
   x: 'x',
+  /** The holiday card's recipient (lib/greetingModel.ts). */
+  to: 'to',
   d: 'd',
   s: 's',
   l: 'l',

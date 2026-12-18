@@ -11,7 +11,9 @@ import { StarfieldEffects } from '@/components/starfield/StarfieldEffects'
 import { StarfieldErrorBoundary } from '@/components/starfield/StarfieldErrorBoundary'
 import { UrlStateHost } from '@/components/share/UrlStateHost'
 import { PERSON_JSON_LD, SITE, pageMetadata } from '@/lib/site'
-import { DEFAULT_THEME, THEME_INIT_SCRIPT } from '@/lib/theme'
+import { DEFAULT_THEME, themeInitScript } from '@/lib/theme'
+import { PAGE_THEMES } from '@/lib/sceneModel'
+import { SceneHost } from '@/components/scene/SceneHost'
 import { FIGURE_HOSTS } from '@/lib/projectModel'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { InkDefs } from '@/components/illustration/ink'
@@ -92,7 +94,7 @@ export default function RootLayout({
             visitors keep the DEFAULT_THEME above), so there's no
             flash of the wrong theme. Allowed by the CSP's 'unsafe-inline'. */}
         <script
-          dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }}
+          dangerouslySetInnerHTML={{ __html: themeInitScript(PAGE_THEMES) }}
         />
         <meta httpEquiv="Content-Security-Policy" content={CONTENT_SECURITY_POLICY} />
         <meta name="referrer" content="strict-origin-when-cross-origin" />
@@ -116,6 +118,8 @@ export default function RootLayout({
           }}
         />
         <ThemeProvider>
+          {/* Outside the layout wrapper, so a theme change that swaps layouts can't end a page's scene. */}
+          <SceneHost />
           <XangaLayoutWrapper>
             <div className="min-h-screen flex flex-col">
               <Header />
