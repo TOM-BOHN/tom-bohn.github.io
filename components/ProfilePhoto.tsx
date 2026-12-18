@@ -1,6 +1,7 @@
 'use client'
 
 import Image from 'next/image'
+import type { ComponentProps } from 'react'
 import { usePhotoDressSlot, PhotoDressStage } from '@/components/starfield/PhotoDressStage'
 import { SITE } from '@/lib/site'
 
@@ -28,10 +29,13 @@ function PhotoFrame() {
   )
 }
 
-/** Framed, floating headshot shared by the Home and About heroes. */
-export function ProfilePhoto() {
+/**
+ * Framed, floating headshot shared by the Home and About heroes and the holiday card.
+ * `pickers` places the dress-up tiles (PhotoDressStage): around the photo, or apart.
+ */
+export function ProfilePhoto({ pickers }: { pickers?: ComponentProps<typeof PhotoDressStage>['pickers'] }) {
   return (
-    <PhotoDressStage>
+    <PhotoDressStage pickers={pickers}>
       <PhotoFrame />
     </PhotoDressStage>
   )

@@ -36,8 +36,11 @@ season's greetings, then points them at the rest of the site.
    `components/illustration/Envelope.tsx`). "Open the card" is the user gesture
    that lets the DJ stand start the holiday playlist.
 2. **Card.** Opening it sets the stars to max (Disco) and turns on the lights
-   in `openLights`. The photo wears the scene's quick outfit (`PAGE_SCENES`: Santa, so its tile shows picked), with the dress-up pickers beside
-   it. Then come the greeting, the message and the sign-off. Focus moves to the
+   in `openLights`. The photo wears the scene's quick outfit (`PAGE_SCENES`: Santa, so its tile shows picked). Beside
+   it come the greeting, the message and the sign-off; a pick never moves them.
+   Under both, after a rule, every dress-up picker spans the card
+   (`ProfilePhoto pickers="apart"` + `PhotoDressPickers`): every tile shows on
+   desktop, a row wraps if the card is too narrow, and phones swipe each row. Focus moves to the
    heading. A reload in the same tab skips the envelope (`greeting-opened` in
    `sessionStorage`).
 3. **While you're here.** Tiles for the pages in `explore` (blurbs from

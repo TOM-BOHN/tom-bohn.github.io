@@ -133,19 +133,112 @@ function AccessoryTileArt({ id, className }: { id: AccessoryId; className: strin
   return isShirt(id) ? <WinterShirtArt id={id} className={className} tile /> : <FaceArt id={id} className={className} tile />
 }
 
+/** The quick outfits: each sets the hat and every accessory at once. */
+function QuickOutfitPicker({ foldAt }: { foldAt?: number }) {
+  const [hat, setHat] = useWinterHat()
+  const { worn, set } = usePhotoAccessories()
+  return (
+    <PhotoTilePicker
+      label="Quick outfits"
+      items={QUICK_OUTFITS}
+      pressed={(id) => isWearing(quickOutfit(id), hat, worn)}
+      onPick={(id) => {
+        const outfit = quickOutfit(id)
+        setHat(outfit.hat)
+        set(outfit.accessories)
+      }}
+      art={(id, className) => {
+        const { icon, hat: outfitHat } = quickOutfit(id)
+        return icon === 'hat' ? (
+          <HatTileArt id={outfitHat} className={className} />
+        ) : (
+          <AccessoryTileArt id={icon} className={className} />
+        )
+      }}
+      foldAt={foldAt}
+      noun="outfits"
+      hint="Pick one to put on the whole look."
+    />
+  )
+}
+
+/** A row per part (Hats, then ACCESSORY_SLOTS), each changing one part on its own. */
+function PartPickers({ foldAt }: { foldAt?: number }) {
+  const [hat, setHat] = useWinterHat()
+  const { worn, toggle } = usePhotoAccessories()
+  return (
+    <>
+      <PhotoTilePicker
+        label="Hats"
+        noun="hats"
+        items={WINTER_HATS}
+        pressed={(id) => id === hat}
+        onPick={(id) => setHat(id === hat ? 'none' : id)}
+        art={(id, className) => <HatTileArt id={id} className={className} />}
+        foldAt={foldAt}
+      />
+      {ACCESSORY_SLOTS.map((slot) => (
+        <PhotoTilePicker
+          key={slot.id}
+          label={slot.label}
+          noun={slot.noun}
+          items={accessoriesIn(slot.id)}
+          pressed={(id) => worn.includes(id)}
+          onPick={toggle}
+          art={(id, className) => <AccessoryTileArt id={id} className={className} />}
+          foldAt={foldAt}
+        />
+      ))}
+    </>
+  )
+}
+
+/** Whether the bio picture can be dressed now: Disco, in a season with `dressUp`. */
+function useDressUp() {
+  const { disco, season } = useStarControls()
+  return disco && season.dressUp
+}
+
+/**
+ * Every picker of the dress-up as one full-width panel, every tile showing (rows wrap
+ * when they run out of room on desktop, and swipe on phones and tablets). For a page that
+ * puts the photo beside other content and the pickers under both: pair it with
+ * `<PhotoDressStage pickers="apart">`. `intro` leads the panel. Renders nothing while
+ * the photo can't be dressed.
+ */
+export function PhotoDressPickers({ intro, className = '' }: { intro?: ReactNode; className?: string }) {
+  if (!useDressUp()) return null
+  return (
+    <section aria-label="Dress up the photo" className={`photo-dress-panel ${className}`} data-folds-dj-stand>
+      {intro}
+      <QuickOutfitPicker />
+      <PartPickers />
+    </section>
+  )
+}
+
 /**
  * Dresses the bio picture during Disco in a season with `dressUp`. Quick outfits
  * (QUICK_OUTFITS) sit beside the photo and set every part at once;
  * under it, a row per part (Hats, Eyewear, Beards, Shirts) changes one on its
- * own. Saves the hat and the accessories, and provides the overlays for the
- * photo frame, layered shirt, beard, eyewear, hat (LAYER_ORDER). Otherwise children render unchanged.
+ * own. With `pickers="apart"` the stage shows only the dressed photo, and the page
+ * places PhotoDressPickers itself. Saves the hat and the accessories, and provides the
+ * overlays for the photo frame, layered shirt, beard, eyewear, hat (LAYER_ORDER).
+ * Otherwise children render unchanged.
  */
-export function PhotoDressStage({ children }: { children: ReactNode }) {
-  const { disco, season } = useStarControls()
-  const [hat, setHat] = useWinterHat()
-  const { worn, toggle, set } = usePhotoAccessories()
+export function PhotoDressStage({
+  children,
+  pickers = 'around',
+}: {
+  children: ReactNode
+  /** `around`: quick outfits beside the photo, part rows under it. `apart`: none here (PhotoDressPickers). */
+  pickers?: 'around' | 'apart'
+}) {
+  const dressUp = useDressUp()
+  const [hat] = useWinterHat()
+  const { worn } = usePhotoAccessories()
 
-  if (!disco || !season.dressUp) return children
+  if (!dressUp) return children
 
   const look = hatLook(hat)
   const shirt = wornShirt(worn)
@@ -165,53 +258,17 @@ export function PhotoDressStage({ children }: { children: ReactNode }) {
       }}
     >
       {/* Only the photo floats (PhotoFrame); the tiles stay still under the pointer. */}
-      <div className="photo-dress-stage" data-folds-dj-stand>
-        <PhotoTilePicker
-          label="Quick outfits"
-          items={QUICK_OUTFITS}
-          pressed={(id) => isWearing(quickOutfit(id), hat, worn)}
-          onPick={(id) => {
-            const outfit = quickOutfit(id)
-            setHat(outfit.hat)
-            set(outfit.accessories)
-          }}
-          art={(id, className) => {
-            const { icon, hat: outfitHat } = quickOutfit(id)
-            return icon === 'hat' ? (
-              <HatTileArt id={outfitHat} className={className} />
-            ) : (
-              <AccessoryTileArt id={icon} className={className} />
-            )
-          }}
-          foldAt={OUTFIT_TILES}
-          noun="outfits"
-          hint="Pick one to put on the whole look."
-        />
-        <div className="photo-dress-column">
-          {children}
-          <PhotoTilePicker
-            label="Hats"
-            noun="hats"
-            items={WINTER_HATS}
-            pressed={(id) => id === hat}
-            onPick={(id) => setHat(id === hat ? 'none' : id)}
-            art={(id, className) => <HatTileArt id={id} className={className} />}
-            foldAt={ROW_TILES}
-          />
-          {ACCESSORY_SLOTS.map((slot) => (
-            <PhotoTilePicker
-              key={slot.id}
-              label={slot.label}
-              noun={slot.noun}
-              items={accessoriesIn(slot.id)}
-              pressed={(id) => worn.includes(id)}
-              onPick={toggle}
-              art={(id, className) => <AccessoryTileArt id={id} className={className} />}
-              foldAt={ROW_TILES}
-            />
-          ))}
+      {pickers === 'apart' ? (
+        <div className="photo-dress-stage photo-dress-stage-apart">{children}</div>
+      ) : (
+        <div className="photo-dress-stage" data-folds-dj-stand>
+          <QuickOutfitPicker foldAt={OUTFIT_TILES} />
+          <div className="photo-dress-column">
+            {children}
+            <PartPickers foldAt={ROW_TILES} />
+          </div>
         </div>
-      </div>
+      )}
     </PhotoDressContext.Provider>
   )
 }
