@@ -43,17 +43,17 @@ export const QUICK_OUTFITS = [
     id: 'pirate',
     label: 'Pirate outfit',
     short: 'Pirate',
-    hat: 'none',
+    hat: 'pirate',
     accessories: ['pirate', 'eye-patch', 'pirate-coat'],
-    icon: 'pirate',
+    icon: 'hat',
   },
   {
     id: 'wizard',
     label: 'Wizard outfit',
     short: 'Wizard',
-    hat: 'none',
+    hat: 'wizard',
     accessories: ['wizard', 'monocle', 'wizard-robe'],
-    icon: 'wizard',
+    icon: 'hat',
   },
   {
     id: 'lumberjack',
@@ -67,9 +67,9 @@ export const QUICK_OUTFITS = [
     id: 'fancy',
     label: 'Fancy outfit',
     short: 'Fancy',
-    hat: 'none',
+    hat: 'top-hat',
     accessories: ['mustache', 'monocle', 'tuxedo'],
-    icon: 'tuxedo',
+    icon: 'hat',
   },
 ] as const satisfies readonly QuickOutfit[]
 

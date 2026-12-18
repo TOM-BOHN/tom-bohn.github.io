@@ -87,6 +87,13 @@ describe('quick outfits', () => {
     }
   })
 
+  it('dresses every outfit but None in a hat and a shirt', () => {
+    for (const outfit of QUICK_OUTFITS.filter((o) => o.id !== 'none')) {
+      assert.notEqual(outfit.hat, 'none', outfit.id)
+      assert.ok(wornShirt(outfit.accessories), outfit.id)
+    }
+  })
+
   it('draws each tile from a part the outfit wears', () => {
     assert.equal(new Set(QUICK_OUTFITS.map((o) => o.id)).size, QUICK_OUTFITS.length)
     for (const outfit of QUICK_OUTFITS) {

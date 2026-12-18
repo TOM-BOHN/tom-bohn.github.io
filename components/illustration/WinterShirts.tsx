@@ -61,7 +61,7 @@ function winterShirtOutlinePath(
 }
 
 /** Geometry helpers from the locked outline (for trim + motifs). */
-function outlineGeom(cardHeightPx: number) {
+function outlineGeom(cardHeightPx: number, neckline: Neckline) {
   const o = WINTER_SHIRT_OUTLINE
   const nudgePct = (o.nudgeYPx / cardHeightPx) * 100
   const vPct = (o.vDepthPx / cardHeightPx) * 100
@@ -75,14 +75,46 @@ function outlineGeom(cardHeightPx: number) {
     vRight: { x: o.v.right.x, y: y(o.v.right.y, vPct * 0.35) },
     /** Control point of the closed neckline's curve under the chin. */
     closed: { x: o.closed.x, y: y(o.closed.y) },
+    neckline,
   }
+}
+
+type ShirtGeom = ReturnType<typeof outlineGeom>
+
+/** The middle of the neckline: where a centered motif, tie or button line starts. */
+function neckFront(g: ShirtGeom) {
+  if (g.neckline === 'v') return g.apex
+  const { leftNeck: l, closed: c, rightNeck: r } = g
+  return { x: (l.x + r.x) / 4 + c.x / 2, y: (l.y + r.y) / 4 + c.y / 2 }
+}
+
+/** The closed neckline's curve, from the left neck join to the right. */
+const closedNeckPath = (g: ShirtGeom) =>
+  `M ${g.leftNeck.x} ${g.leftNeck.y} Q ${g.closed.x} ${g.closed.y} ${g.rightNeck.x} ${g.rightNeck.y}`
+
+/** A ribbed crew collar hugging the closed neckline. */
+function crewCollarTrim(g: ShirtGeom, paint: Paint, depth = 1) {
+  const { leftNeck, rightNeck, closed } = g
+  const d = `${closedNeckPath(g)} L ${rightNeck.x + depth} ${rightNeck.y + 3 * depth} Q ${closed.x} ${closed.y + 6 * depth} ${leftNeck.x - depth} ${leftNeck.y + 3 * depth} Z`
+  const front = neckFront(g)
+  const ribs = [-12, -6, 0, 6, 12].map((dx) => `M ${front.x + dx} ${front.y - 1} v ${3 * depth + 1}`).join(' ')
+  return (
+    <InkShape d={d} paint={paint} light={[-1, -0.6]} weight={INK.medium}>
+      <path d={ribs} stroke={INK.color} strokeWidth={INK.detail} fill="none" />
+    </InkShape>
+  )
+}
+
+/** The collar trim for the shirt's neckline: along the V, or a crew rib. */
+function collarTrim(g: ShirtGeom, paint: Paint, depth = 1) {
+  return g.neckline === 'v' ? vCollarTrim(g, paint, depth) : crewCollarTrim(g, paint, depth)
 }
 
 /**
  * Fur / gold / rib trim hugging the V from the fabric side (inside the body).
  * `depth` scales how far it reaches in: 1 is a collar, 2 a scarf.
  */
-function vCollarTrim(g: ReturnType<typeof outlineGeom>, paint: Paint, depth = 1) {
+function vCollarTrim(g: ShirtGeom, paint: Paint, depth = 1) {
   const { leftNeck, vLeft, apex, vRight, rightNeck } = g
   // Band inset into the shirt body along the V — never into the open neck.
   const d = [
@@ -104,12 +136,12 @@ function vCollarTrim(g: ReturnType<typeof outlineGeom>, paint: Paint, depth = 1)
 /** Every fill's props: the body path, its geometry and the clip that keeps ink off the open V. */
 interface FillProps {
   body: string
-  g: ReturnType<typeof outlineGeom>
+  g: ShirtGeom
   clipId: string
 }
 
 /** A knit rib along the hem, in `paint`. */
-function hemRib(g: ReturnType<typeof outlineGeom>, paint: Paint) {
+function hemRib(g: ShirtGeom, paint: Paint) {
   const top = g.bottomY - 5
   return (
     <>
@@ -124,17 +156,17 @@ function InsideShirt({ clipId, children }: { clipId: string; children: ReactNode
   return <g clipPath={svgUrl(clipId)}>{children}</g>
 }
 
-/** Left / right chest bands that stop at the V (never bridge the neck opening). */
-function splitChestBand(
-  g: ReturnType<typeof outlineGeom>,
+/** A chest band: left / right halves that stop at an open V, one band under a closed neck. */
+function chestBand(
+  g: ShirtGeom,
   y0: number,
   y1: number,
   paint: Paint,
 ) {
   const left = `M 1 ${y0} L ${g.vLeft.x - 2} ${y0} L ${g.apex.x - 3} ${y1} L 1 ${y1} Z`
   const right = `M ${g.vRight.x + 2} ${y0} L 99 ${y0} L 99 ${y1} L ${g.apex.x + 3} ${y1} Z`
-  // When the band sits fully below the apex, use a single clipped rect instead.
-  if (y0 >= g.apex.y + 1) {
+  // Below the apex, or under a closed neck, one band (the body clips it).
+  if (g.neckline === 'closed' || y0 >= g.apex.y + 1) {
     return (
       <InkShape d={`M 1 ${y0} L 99 ${y0} L 99 ${y1} L 1 ${y1} Z`} paint={paint} light={[-1, -0.5]} weight={INK.medium} />
     )
@@ -154,14 +186,14 @@ function SantaSuitFill({ body, g, clipId }: FillProps) {
     <>
       <InkShape d={body} paint={PALETTE.red} light={[-2.5, -2]} />
       <InsideShirt clipId={clipId}>
-        {vCollarTrim(g, PALETTE.white)}
+        {collarTrim(g, PALETTE.white)}
         <InkShape
           d={`M ${g.apex.x - 2.5} ${g.apex.y + 0.8} L ${g.apex.x + 2.5} ${g.apex.y + 0.8} L ${g.apex.x + 3} ${g.bottomY} L ${g.apex.x - 3} ${g.bottomY} Z`}
           paint={PALETTE.white}
           light={[-0.8, -0.5]}
           weight={INK.medium}
         />
-        {splitChestBand(g, beltY, beltY + 4.5, PALETTE.coal)}
+        {chestBand(g, beltY, beltY + 4.5, PALETTE.coal)}
         <InkFlat d={`M ${g.apex.x - 5} ${beltY - 0.5} H ${g.apex.x + 5} V ${beltY + 5} H ${g.apex.x - 5} Z`} paint={PALETTE.gold} />
         <InkLine d={`M ${g.apex.x} ${beltY} V ${beltY + 4.5}`} width={INK.detail} />
       </InsideShirt>
@@ -176,8 +208,8 @@ function ElfTunicFill({ body, g, clipId }: FillProps) {
     <>
       <InkShape d={body} paint={PALETTE.green} light={[-2.5, -2]} />
       <InsideShirt clipId={clipId}>
-        {vCollarTrim(g, PALETTE.gold)}
-        {splitChestBand(g, sashY, sashY + 4, PALETTE.red)}
+        {collarTrim(g, PALETTE.gold)}
+        {chestBand(g, sashY, sashY + 4, PALETTE.red)}
         <InkFlat d={ellipsePath(g.apex.x, sashY + 2, 4.5, 3.5)} paint={PALETTE.gold} />
         <InkLine d={`M 14 ${g.leftNeck.y + 8} Q 28 ${g.leftNeck.y + 11} 36 ${g.vLeft.y + 6}`} width={INK.detail} />
         <InkLine d={`M 86 ${g.rightNeck.y + 8} Q 72 ${g.rightNeck.y + 11} 64 ${g.vRight.y + 6}`} width={INK.detail} />
@@ -193,12 +225,13 @@ function ElfTunicFill({ body, g, clipId }: FillProps) {
 function UglySweaterFill({ body, g, clipId }: FillProps) {
   const yokeTop = Math.max(g.leftNeck.y, g.rightNeck.y) + 4
   const motifY = yokeTop + 7
+  const front = neckFront(g)
+  const treeY = front.y + 5
   return (
     <>
       <InkShape d={body} paint={PALETTE.blue} light={[-2.5, -2]} />
       <InsideShirt clipId={clipId}>
-        {vCollarTrim(g, PALETTE.white)}
-        {splitChestBand(g, yokeTop, yokeTop + 5, PALETTE.white)}
+        {chestBand(g, yokeTop, yokeTop + 5, PALETTE.white)}
         {/* Snowflakes on the shoulder panels only. */}
         <InkLine
           d={`M 18 ${motifY} L 18 ${motifY + 6} M 15 ${motifY + 3} H 21 M 16 ${motifY + 1} L 20 ${motifY + 5} M 16 ${motifY + 5} L 20 ${motifY + 1}`}
@@ -208,15 +241,17 @@ function UglySweaterFill({ body, g, clipId }: FillProps) {
           d={`M 82 ${motifY} L 82 ${motifY + 6} M 79 ${motifY + 3} H 85 M 80 ${motifY + 1} L 84 ${motifY + 5} M 80 ${motifY + 5} L 84 ${motifY + 1}`}
           width={INK.detail}
         />
-        {/* Tree below the V apex, inside the body. */}
+        {/* Tree under the neckline, inside the body. */}
         <InkShape
-          d={`M ${g.apex.x} ${g.apex.y + 3} L ${g.apex.x + 5} ${g.apex.y + 9} L ${g.apex.x + 2} ${g.apex.y + 9} L ${g.apex.x + 6} ${g.apex.y + 14} L ${g.apex.x - 6} ${g.apex.y + 14} L ${g.apex.x - 2} ${g.apex.y + 9} L ${g.apex.x - 5} ${g.apex.y + 9} Z`}
+          d={`M ${front.x} ${treeY} L ${front.x + 5} ${treeY + 6} L ${front.x + 2} ${treeY + 6} L ${front.x + 6} ${treeY + 11} L ${front.x - 6} ${treeY + 11} L ${front.x - 2} ${treeY + 6} L ${front.x - 5} ${treeY + 6} Z`}
           paint={PALETTE.white}
           light={[-1, -0.5]}
           weight={INK.medium}
         />
-        <InkFlat d={ellipsePath(g.apex.x, g.apex.y + 2.2, 2.2, 2.2)} paint={PALETTE.gold} />
+        <InkFlat d={ellipsePath(front.x, treeY - 1.2, 2.2, 2.2)} paint={PALETTE.gold} />
         {hemRib(g, PALETTE.white)}
+        {/* Last, so the collar sits over the yoke. */}
+        {collarTrim(g, PALETTE.white)}
       </InsideShirt>
     </>
   )
@@ -231,8 +266,7 @@ function ReindeerSweaterFill({ body, g, clipId }: FillProps) {
     <>
       <InkShape d={body} paint={PALETTE.red} light={[-2.5, -2]} />
       <InsideShirt clipId={clipId}>
-        {vCollarTrim(g, PALETTE.white)}
-        {splitChestBand(g, yokeTop - 0.5, yokeTop + 4.5, PALETTE.green)}
+        {chestBand(g, yokeTop - 0.5, yokeTop + 4.5, PALETTE.green)}
         <InkLine d={zigzag} width={INK.detail} />
         {[18, 82].map((x) => (
           <g key={x}>
@@ -242,32 +276,43 @@ function ReindeerSweaterFill({ body, g, clipId }: FillProps) {
           </g>
         ))}
         {hemRib(g, PALETTE.green)}
+        {/* Last, so the collar sits over the yoke. */}
+        {collarTrim(g, PALETTE.white)}
       </InsideShirt>
     </>
   )
 }
 
-/** Tuxedo: black jacket with satin lapels, a white shirt front, a bow tie and a pocket square. */
+/**
+ * Tuxedo: black jacket with satin lapels over a white collared shirt, closed
+ * at the neck with a bow tie; studs down the front and a pocket square.
+ */
 function TuxedoFill({ body, g, clipId }: FillProps) {
-  const tieY = g.apex.y + 2
+  const { leftNeck, vLeft, apex, vRight, rightNeck } = g
+  const front = neckFront(g)
+  const tieY = front.y + 2.6
+  // The shirt shows between the neckline and the jacket's V.
+  const shirt = `${closedNeckPath(g)} L ${vRight.x} ${vRight.y} L ${apex.x} ${apex.y} L ${vLeft.x} ${vLeft.y} Z`
+  // Collar points either side of the tie.
+  const collar = `M ${front.x - 1} ${front.y + 0.6} L ${front.x - 9} ${front.y - 1.4} L ${front.x - 6} ${front.y + 4.6} Z M ${front.x + 1} ${front.y + 0.6} L ${front.x + 9} ${front.y - 1.4} L ${front.x + 6} ${front.y + 4.6} Z`
   return (
     <>
       <InkShape d={body} paint={PALETTE.coal} light={[-2.5, -2]} />
       <InsideShirt clipId={clipId}>
+        <InkShape d={shirt} paint={PALETTE.white} light={[-0.6, -0.4]} weight={INK.medium} />
+        <InkLine d={`M ${leftNeck.x} ${leftNeck.y + 0.5} L ${front.x - 9} ${front.y - 1.4} M ${rightNeck.x} ${rightNeck.y + 0.5} L ${front.x + 9} ${front.y - 1.4}`} width={INK.detail} />
+        {[tieY + 4.5, tieY + 8.5].map((y) => (
+          <InkFlat key={y} d={ellipsePath(front.x, y, 0.8, 0.8)} paint={PALETTE.coal} />
+        ))}
         {vCollarTrim(g, PALETTE.steel, 1.3)}
+        <InkShape d={collar} paint={PALETTE.white} light={[-0.3, -0.3]} weight={INK.detail} />
         <InkShape
-          d={`M ${g.apex.x - 3.5} ${g.apex.y + 0.5} L ${g.apex.x + 3.5} ${g.apex.y + 0.5} L ${g.apex.x + 5} ${g.bottomY} L ${g.apex.x - 5} ${g.bottomY} Z`}
-          paint={PALETTE.white}
-          light={[-0.6, -0.4]}
-          weight={INK.medium}
-        />
-        <InkShape
-          d={`M ${g.apex.x} ${tieY} L ${g.apex.x - 6} ${tieY - 2.2} L ${g.apex.x - 6} ${tieY + 2.2} Z M ${g.apex.x} ${tieY} L ${g.apex.x + 6} ${tieY - 2.2} L ${g.apex.x + 6} ${tieY + 2.2} Z`}
+          d={`M ${front.x} ${tieY} L ${front.x - 5} ${tieY - 2} L ${front.x - 5} ${tieY + 2} Z M ${front.x} ${tieY} L ${front.x + 5} ${tieY - 2} L ${front.x + 5} ${tieY + 2} Z`}
           paint={PALETTE.coal}
           light={[-0.4, -0.4]}
           weight={INK.medium}
         />
-        <InkFlat d={ellipsePath(g.apex.x, tieY, 1.3, 1.3)} paint={PALETTE.coal} />
+        <InkFlat d={ellipsePath(front.x, tieY, 1.2, 1.2)} paint={PALETTE.coal} />
         <InkShape d="M 14 90 L 24 90 L 21 86 L 18.5 88 L 16 86 Z" paint={PALETTE.white} light={[-0.4, -0.3]} weight={INK.detail} />
         <InkLine d="M 12 90 H 26" width={INK.medium} />
       </InsideShirt>
@@ -282,7 +327,7 @@ function HawaiianFill({ body, g, clipId }: FillProps) {
     <>
       <InkShape d={body} paint={PALETTE.sky} light={[-2.5, -2]} />
       <InsideShirt clipId={clipId}>
-        {vCollarTrim(g, PALETTE.white)}
+        {collarTrim(g, PALETTE.white)}
         {flowers.map(([x, y]) => (
           <g key={`${x}-${y}`}>
             <InkFlat d={ellipsePath(x + 3.5, y + 2, 2.6, 1.3)} paint={PALETTE.green} />
@@ -301,9 +346,9 @@ function HockeyJerseyFill({ body, g, clipId }: FillProps) {
     <>
       <InkShape d={body} paint={PALETTE.red} light={[-2.5, -2]} />
       <InsideShirt clipId={clipId}>
-        {vCollarTrim(g, PALETTE.white)}
-        {splitChestBand(g, 90, 93.5, PALETTE.white)}
-        {splitChestBand(g, 93.5, 96, PALETTE.blue)}
+        {collarTrim(g, PALETTE.white)}
+        {chestBand(g, 90, 93.5, PALETTE.white)}
+        {chestBand(g, 93.5, 96, PALETTE.blue)}
         <InkFlat d={ellipsePath(18, 85, 3.6, 3.2)} paint={PALETTE.white} />
         <InkFlat d={starPath(18, 85.3, 2.6, 1.1)} paint={PALETTE.blue} />
       </InsideShirt>
@@ -321,7 +366,7 @@ function FlannelFill({ body, g, clipId }: FillProps) {
       <InsideShirt clipId={clipId}>
         <path d={columns} fill={PALETTE.coal.base} fillOpacity={0.45} />
         <path d={rows} fill={PALETTE.coal.base} fillOpacity={0.45} />
-        {vCollarTrim(g, PALETTE.red)}
+        {collarTrim(g, PALETTE.red)}
       </InsideShirt>
     </>
   )
@@ -334,7 +379,7 @@ function PirateCoatFill({ body, g, clipId }: FillProps) {
     <>
       <InkShape d={body} paint={PALETTE.wood} light={[-2.5, -2]} />
       <InsideShirt clipId={clipId}>
-        {vCollarTrim(g, PALETTE.gold)}
+        {collarTrim(g, PALETTE.gold)}
         <InkShape d={ruffle} paint={PALETTE.white} light={[-0.5, -0.4]} weight={INK.medium} />
         {[
           [35, 91],
@@ -356,7 +401,7 @@ function WizardRobeFill({ body, g, clipId }: FillProps) {
     <>
       <InkShape d={body} paint={PALETTE.magenta} light={[-2.5, -2]} />
       <InsideShirt clipId={clipId}>
-        {vCollarTrim(g, PALETTE.gold)}
+        {collarTrim(g, PALETTE.gold)}
         {stars.map(([x, y]) => (
           <InkFlat key={`${x}-${y}`} d={starPath(x, y, 2.3, 1)} paint={PALETTE.gold} />
         ))}
@@ -410,7 +455,7 @@ function ScarfFill({ body, g, clipId }: FillProps) {
 }
 
 /** Shirts that close under the chin; the rest leave his own collar open. */
-const CLOSED_NECK: ReadonlySet<WinterShirtStyle> = new Set(['scarf'])
+const CLOSED_NECK: ReadonlySet<WinterShirtStyle> = new Set(['winter', 'reindeer', 'tuxedo', 'hockey', 'scarf'])
 
 const SHIRT_FILL: Record<
   WinterShirtStyle,
@@ -442,8 +487,9 @@ export function WinterShirtArt({
   /** A picker tile: crop to the collar and chest, keep proportions. */
   tile?: boolean
 }) {
-  const body = winterShirtOutlinePath(WINTER_SHIRT_OUTLINE, cardHeightPx, CLOSED_NECK.has(id) ? 'closed' : 'v')
-  const g = outlineGeom(cardHeightPx)
+  const neckline: Neckline = CLOSED_NECK.has(id) ? 'closed' : 'v'
+  const body = winterShirtOutlinePath(WINTER_SHIRT_OUTLINE, cardHeightPx, neckline)
+  const g = outlineGeom(cardHeightPx, neckline)
   const Fill = SHIRT_FILL[id]
   // Unique per drawing: a tile and the photo can show the same shirt at once.
   const clipId = `winter-shirt-clip-${useId()}`

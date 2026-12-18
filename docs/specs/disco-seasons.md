@@ -116,9 +116,11 @@ shirt.
 - **Quick outfits** sit beside the photo (a column on desktop, a row above
   it on phones): None, Santa, Elf, Winter, Pirate, Wizard, Lumberjack and
   Fancy, folded behind More after Winter. One tap sets all four parts
-  (`QUICK_OUTFITS` in `lib/outfitModel.ts`; `icon` picks the tile's drawing:
-  the hat, or one of the outfit's parts when it has no hat that says it); a
-  tile shows pressed only while the photo wears exactly that look.
+  (`QUICK_OUTFITS` in `lib/outfitModel.ts`); every outfit but None wears a
+  hat and a shirt (a test checks). `icon` picks the tile's drawing: the
+  hat, or one of the outfit's parts when the hat doesn't say it
+  (Lumberjack's earmuffs show its flannel). A tile shows pressed only while
+  the photo wears exactly that look.
 - **A row per part** sits under the photo, in the order the parts sit on
   the face: Hats, Eyewear, Beards, Shirts.
   Each row is one choice; pressing the lit tile takes it off. A row longer
@@ -126,7 +128,8 @@ shirt.
   rest, Less to close; while folded, the current pick is swapped into view
   (`PhotoTilePicker`'s `foldAt`).
 - **Hats** (`WINTER_HATS` in `lib/winterHatModel.ts`): Santa, Elf (the hat
-  brings elf ears), Winter beanie, Reindeer antlers and ears, Earmuffs. A
+  brings elf ears), Winter beanie, Reindeer antlers and ears, Pirate
+  tricorn, Wizard hat, Top hat, Earmuffs. A
   hat is a `brim` drawing that may spill past the frame
   (`components/illustration/WinterHats.tsx`, fit by `WINTER_HAT_PLACEMENT`),
   a `face` drawing inside it, or both. Saved as `winter-bio-hat`, shared as
@@ -140,10 +143,15 @@ shirt.
   sweater, reindeer sweater, tuxedo with bow tie, Hawaiian, hockey jersey,
   lumberjack flannel, pirate coat, wizard robe, striped scarf; each a
   `WinterShirtStyle` drawn by `WinterShirts.tsx` inside the shirt outline traced from
-  the photo, `WINTER_SHIRT_OUTLINE`). Most shirts leave his own collar
-  showing in an open V; the scarf uses the outline's `closed` neckline, a
-  curve just under the chin, so it can wrap the neck (`CLOSED_NECK` in
-  `WinterShirts.tsx`). Saved together as
+  the photo, `WINTER_SHIRT_OUTLINE`). The outline has two necklines: an
+  open V that leaves his own collar showing (Santa suit, elf tunic,
+  Hawaiian, flannel, pirate coat, wizard robe), or `closed`, a curve just
+  under the chin (`CLOSED_NECK` in `WinterShirts.tsx`): the two sweaters
+  and the hockey jersey get a ribbed crew collar, the tuxedo a white
+  collared shirt and bow tie inside its lapels, and the scarf wraps the
+  neck. `collarTrim` and `chestBand` follow the shirt's neckline, so a
+  shirt moves between the two by joining or leaving `CLOSED_NECK`. Saved
+  together as
   `winter-bio-accessories`, shared as `a`.
 - **Fitting the face:** the face drawings
   (`components/illustration/PhotoAccessories.tsx`) are placed on a measured

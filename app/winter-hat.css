@@ -133,7 +133,7 @@
   padding: 0.3rem 0.2rem 0.35rem;
   border: 1.5px solid color-mix(in oklab, var(--border) 80%, transparent);
   border-radius: 0.55rem;
-  background: color-mix(in oklab, var(--bg-secondary) 85%, transparent);
+  background: var(--bg-secondary);
   color: var(--text-secondary);
   transition:
     background-color 0.15s ease,

@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react'
-import { INK, INK_WOBBLE, InkFlat, InkLine, InkShape, InkStroke, PALETTE, ellipsePath } from '@/components/illustration/ink'
+import { INK, INK_WOBBLE, InkFlat, InkLine, InkShape, InkStroke, PALETTE, ellipsePath, starPath } from '@/components/illustration/ink'
 import type { BrimHatId } from '@/lib/winterHatModel'
 
 /*
- * Winter hats for the bio picture (Winter Disco): Santa, elf, knit beanie and
- * reindeer headband,
+ * Hats for the bio picture (Winter Disco): Santa, elf, knit beanie, reindeer
+ * headband, pirate tricorn, wizard hat and top hat,
  * drawn in the site's ink style (components/illustration/ink.tsx). One wobble
  * filter per drawing. Spec: docs/specs/disco-seasons.md.
  *
@@ -77,6 +77,50 @@ function ReindeerArt() {
   )
 }
 
+/** Pirate tricorn: black, gold-edged brim turned up at both sides, skull and crossbones. */
+function PirateHatArt() {
+  return (
+    <>
+      <InkShape d="M20 64 Q20 22 50 18 Q80 22 80 64 Z" paint={PALETTE.coal} light={[-2.5, -2]} />
+      <InkShape
+        d="M0 56 Q4 40 16 44 Q30 58 50 58 Q70 58 84 44 Q96 40 100 56 Q96 74 82 78 Q50 70 18 78 Q4 74 0 56 Z"
+        paint={PALETTE.coal}
+        light={[-1.5, -1]}
+        weight={INK.outline}
+      />
+      <InkStroke d="M2 55 Q5 44 15 46 Q30 60 50 60 Q70 60 85 46 Q95 44 98 55" color={PALETTE.gold.base} width={2.4} />
+      <InkStroke d="M36 34 L64 52 M64 34 L36 52" color={PALETTE.white.base} width={3} />
+      <InkShape d="M42 33 Q42 24 50 24 Q58 24 58 33 Q58 37 55 38 L55 42 L45 42 L45 38 Q42 37 42 33 Z" paint={PALETTE.white} light={[-0.6, -0.5]} weight={INK.medium} />
+      <InkFlat d={`${ellipsePath(46.8, 32, 2, 2.2)} ${ellipsePath(53.2, 32, 2, 2.2)}`} paint={PALETTE.coal} />
+    </>
+  )
+}
+
+/** Wizard hat: tall magenta cone bending at the tip, a gold band, stars and a moon, a wide brim. */
+function WizardHatArt() {
+  return (
+    <>
+      <InkShape d="M22 68 Q34 46 44 24 Q50 10 62 4 Q74 0 84 7 Q70 7 66 18 Q64 40 78 68 Z" paint={PALETTE.magenta} light={[-2.5, -2]} />
+      <InkShape d="M24 62 Q50 56 76 62 L77 68 Q50 62 23 68 Z" paint={PALETTE.gold} light={[-0.8, -0.5]} weight={INK.medium} />
+      <InkShape d="M0 72 Q50 56 100 72 Q96 80 82 80 Q50 72 18 80 Q4 80 0 72 Z" paint={PALETTE.magenta} light={[-1.5, -1]} weight={INK.outline} />
+      <InkFlat d={`${starPath(42, 46, 4.5, 1.9)} ${starPath(58, 30, 3.5, 1.5)} ${starPath(66, 50, 3, 1.3)}`} paint={PALETTE.gold} />
+      <InkFlat d={`${ellipsePath(51, 18, 4, 4)} ${ellipsePath(52.8, 16.6, 3.4, 3.4)}`} paint={PALETTE.gold} />
+    </>
+  )
+}
+
+/** Top hat: a tall black crown with a red band, a narrow brim curled up at the sides. */
+function TopHatArt() {
+  return (
+    <>
+      <InkShape d="M26 68 L24 8 Q50 2 76 8 L74 68 Z" paint={PALETTE.coal} light={[-2.5, -2]} />
+      <InkShape d={ellipsePath(50, 7, 26, 4.5)} paint={PALETTE.coal} light={[-1, -0.8]} weight={INK.medium} />
+      <InkShape d="M25.4 50 Q50 46 74.6 50 L74.2 62 Q50 58 25.8 62 Z" paint={PALETTE.red} light={[-0.8, -0.5]} weight={INK.medium} />
+      <InkShape d="M6 64 Q8 74 18 76 Q50 70 82 76 Q92 74 94 64 Q90 68 82 68 Q50 62 18 68 Q10 68 6 64 Z" paint={PALETTE.coal} light={[-1, -0.6]} weight={INK.outline} />
+    </>
+  )
+}
+
 /** Picker tile for "None": an uncovered head with a soft clear-mark slash. */
 function NoHatArt() {
   return (
@@ -93,6 +137,9 @@ const BRIM_HAT_ART: Record<BrimHatId, () => ReactNode> = {
   elf: ElfHatArt,
   winter: BeanieHatArt,
   reindeer: ReindeerArt,
+  pirate: PirateHatArt,
+  wizard: WizardHatArt,
+  'top-hat': TopHatArt,
 }
 
 const TILE_ART: Record<BrimHatId | 'none', () => ReactNode> = {

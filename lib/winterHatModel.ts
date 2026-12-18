@@ -9,7 +9,7 @@
  */
 
 /** Hats drawn above the brim (components/illustration/WinterHats.tsx). */
-export type BrimHatId = 'santa' | 'elf' | 'winter' | 'reindeer'
+export type BrimHatId = 'santa' | 'elf' | 'winter' | 'reindeer' | 'pirate' | 'wizard' | 'top-hat'
 
 /** Hat parts traced on the face, inside the frame. */
 export type HatFaceArtId = 'elf-ears' | 'earmuffs'
@@ -19,6 +19,9 @@ export const WINTER_HATS = [
   { id: 'elf', label: 'Elf hat and ears', short: 'Elf', brim: 'elf', face: 'elf-ears' },
   { id: 'winter', label: 'Winter hat', short: 'Winter', brim: 'winter' },
   { id: 'reindeer', label: 'Reindeer antlers and ears', short: 'Reindeer', brim: 'reindeer' },
+  { id: 'pirate', label: 'Pirate hat', short: 'Pirate', brim: 'pirate' },
+  { id: 'wizard', label: 'Wizard hat', short: 'Wizard', brim: 'wizard' },
+  { id: 'top-hat', label: 'Top hat', short: 'Top hat', brim: 'top-hat' },
   { id: 'earmuffs', label: 'Earmuffs', short: 'Muffs', face: 'earmuffs' },
 ] as const satisfies readonly { id: string; label: string; short: string; brim?: BrimHatId; face?: HatFaceArtId }[]
 
@@ -70,6 +73,12 @@ export const WINTER_HAT_PLACEMENT: Record<BrimHatId, { brim: string; left: strin
   winter: { brim: '33%', left: 'calc(21.773% - 7.84px)', width: 'calc(56.454% + 15.68px)' },
   // Reindeer headband: the Santa fit, so the band sits like a brim.
   reindeer: { brim: '33%', left: 'calc(12.56% - 10.4px)', width: 'calc(74.88% + 20.8px)' },
+  // Pirate tricorn: the brim reaches past the head, as a tricorn does.
+  pirate: { brim: '33%', left: 'calc(10.4% - 11px)', width: 'calc(79.2% + 22px)' },
+  // Wizard: the Santa fit; the brim spans the head.
+  wizard: { brim: '33%', left: 'calc(12.56% - 10.4px)', width: 'calc(74.88% + 20.8px)' },
+  // Top hat: the Santa fit; its crown is narrower than its brim.
+  'top-hat': { brim: '33%', left: 'calc(12.56% - 10.4px)', width: 'calc(74.88% + 20.8px)' },
 }
 
 /**
