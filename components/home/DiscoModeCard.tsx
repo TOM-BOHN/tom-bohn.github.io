@@ -50,7 +50,9 @@ export function DiscoModeCard() {
           <p className="text-text-secondary leading-relaxed mb-3">
             In the dark theme, the ✨ button in the header tunes the night sky: brightness, twinkle, star count, size
             and color. Push the sliders past 80% and the party starts: {season.arrival}, and a DJ stand rises with{' '}
-            {season.music}, spinning records and a tray of party lights: {season.lightsTour}. Heads up: it plays music.
+            {season.music}, spinning records and a tray of party lights: {season.lightsTour}.
+            {season.dressUp && ' My photo up top joins in: dress me up in a quick outfit, or mix hats, glasses, beards and shirts.'}{' '}
+            Heads up: it plays music.
           </p>
           <p className="text-text-secondary text-sm leading-relaxed">
             Start it here, or build up to it with the ✨ button.{' '}
