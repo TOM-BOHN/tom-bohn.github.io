@@ -422,6 +422,22 @@ html[data-text-hidden] [data-back-to-top] {
   opacity: 0.45;
 }
 
+/* Phones: buttons clear of the screen's rounded bottom corners. With Safari's toolbar
+   collapsed (or saved to the home screen) the stand reaches the bottom edge, and the site
+   doesn't opt into viewport-fit=cover, so env(safe-area-inset-bottom) is 0 there: a floor
+   keeps the corner buttons (Play, Party's over) above the curve. */
+@media (max-width: 639px) {
+  .dj-stand,
+  .dj-stand[data-slim] {
+    padding-inline: 18px;
+    padding-bottom: max(18px, calc(10px + env(safe-area-inset-bottom)));
+  }
+
+  .dj-stand[data-slim] {
+    padding-bottom: max(16px, calc(8px + env(safe-area-inset-bottom)));
+  }
+}
+
 /* Phones: the title gets two lines, beside the buttons. */
 @media (max-width: 639px) {
   .dj-stand[data-slim] .dj-now {
