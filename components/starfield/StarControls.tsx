@@ -38,8 +38,8 @@ const SEASON_OPTIONS = DISCO_SEASONS.map(({ id, emoji, label }) => ({
 }))
 
 /** Under the sliders: what pushing them all the way up does in this season, so the music never comes as a surprise. */
-const discoNote = ({ arrival, music }: DiscoSeason) =>
-  `Turn the sliders up, past about ${Math.round(DISCO_THRESHOLD * 100)}% on average, and the stars throw a party: ${arrival}, and a DJ stand starts playing ${music}.`
+const discoNote = ({ arrival, music, dressUp }: DiscoSeason) =>
+  `Turn the sliders up, past about ${Math.round(DISCO_THRESHOLD * 100)}% on average, and the stars throw a party: ${arrival}, and a DJ stand starts playing ${music}.${dressUp ? ' The bio photo on Home and About can be dressed up too.' : ''}`
 
 /**
  * ✨ header button (dark theme only) opening the star presets (Default /
