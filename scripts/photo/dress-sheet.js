@@ -4,14 +4,14 @@
 /**
  * Check every bio-picture drawing on the photo (step 3 of
  * .cursor/skills/photo-face-fit/SKILL.md): serve the static export, turn on
- * Winter Disco, press every tile in the Hats, Eyewear, Beards and Shirts rows
- * one at a time, and lay the dressed photo cards out in one contact sheet.
+ * Winter Disco, press every tile in the Quick outfits, Hats, Eyewear, Beards
+ * and Shirts rows one at a time, and lay the dressed photo cards out in one contact sheet.
  * The tiles are read from the page, so new drawings join the sheet on their
  * own.
  *
  *   npm run build && npm run photo:sheet
  *   npm run photo:sheet -- --width 375      # the phone-size card
- *   npm run photo:sheet -- --only Beards    # one row
+ *   npm run photo:sheet -- --only Beards    # one row (or "Quick outfits")
  *
  * Writes scripts/photo/.cache/dress-sheet-<width>.png (git-ignored).
  */
@@ -55,12 +55,12 @@ async function main() {
   await page.waitForSelector('.photo-dress-column')
 
   // Open every folded row.
-  const folded = page.locator('.photo-dress-column [aria-expanded=false]')
+  const folded = page.locator('.photo-picker [aria-expanded=false]')
   while ((await folded.count()) > 0) await folded.first().click()
 
   const frame = page.locator('.photo-dress-column > :first-child')
   const shots = []
-  for (const group of await page.locator('.photo-dress-column [role=group]').all()) {
+  for (const group of await page.locator('.photo-picker').all()) {
     const row = (await group.locator('.photo-picker-caption').textContent()).trim()
     if (only && row.toLowerCase() !== only.toLowerCase()) continue
     for (const tile of await group.locator('button[aria-pressed]').all()) {

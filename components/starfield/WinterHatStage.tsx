@@ -60,6 +60,8 @@ export function useWinterHatSlot() {
 
 /** Tiles in a folded row (the last is More): one row under the photo. */
 const ROW_TILES = 4
+/** Quick-outfit tiles while folded, More included: as many as fit beside the photo on desktop. */
+const OUTFIT_TILES = 5
 
 /** Hat overlay on the framed photo (brim-anchored percentages). */
 function HatOverlay({ id }: { id: BrimHatId }) {
@@ -156,7 +158,7 @@ function AccessoryTileArt({ id, className }: { id: AccessoryId; className: strin
 
 /**
  * Dresses the bio picture during Disco in a season with hats. Quick outfits
- * (None, Santa, Elf, Winter) sit beside the photo and set every part at once;
+ * (QUICK_OUTFITS) sit beside the photo and set every part at once;
  * under it, a row per part (Hats, Eyewear, Beards, Shirts) changes one on its
  * own. Saves the hat and the accessories, and provides the overlays for the
  * photo frame, layered shirt, beard, eyewear, hat (LAYER_ORDER). Otherwise children render unchanged.
@@ -195,7 +197,16 @@ export function WinterHatStage({ children }: { children: ReactNode }) {
             setHat(quickOutfit(id).hat)
             set(quickOutfit(id).accessories)
           }}
-          art={(id, className) => <HatTileArt id={quickOutfit(id).hat} className={className} />}
+          art={(id, className) => {
+            const { icon, hat: outfitHat } = quickOutfit(id)
+            return icon === 'hat' ? (
+              <HatTileArt id={outfitHat} className={className} />
+            ) : (
+              <AccessoryTileArt id={icon} className={className} />
+            )
+          }}
+          foldAt={OUTFIT_TILES}
+          noun="outfits"
         />
         <div className="photo-dress-column">
           {children}

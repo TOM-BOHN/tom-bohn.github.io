@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { INK, INK_WOBBLE, InkFlat, InkLine, InkShape, InkStroke, PALETTE, ellipsePath } from '@/components/illustration/ink'
+import { INK, INK_WOBBLE, InkFlat, InkLine, InkShape, InkStroke, PALETTE, ellipsePath, starPath } from '@/components/illustration/ink'
 import type { FaceArtId } from '@/lib/photoAccessoryModel'
 
 /*
@@ -166,14 +166,6 @@ const goatee = {
     </>
   ),
 }
-
-/** A star with `points` tips, outer radius `R`, inner radius `r`, one tip straight up. */
-const starPath = (cx: number, cy: number, R: number, r: number, points = 5) =>
-  Array.from({ length: points * 2 }, (_, i) => {
-    const radius = i % 2 === 0 ? R : r
-    const angle = (Math.PI * i) / points - Math.PI / 2
-    return `${i === 0 ? 'M' : 'L'}${(cx + radius * Math.cos(angle)).toFixed(2)} ${(cy + radius * Math.sin(angle)).toFixed(2)}`
-  }).join(' ') + ' Z'
 
 /** Star sunglasses: magenta party-star frames round dark lenses. */
 const starShades = {

@@ -36,8 +36,19 @@ export const WINTER_HAT_KEY = 'winter-bio-hat'
 export const hatLook = (id: WinterHatId): { brim?: BrimHatId; face?: HatFaceArtId } | null =>
   WINTER_HATS.find((hat) => hat.id === id) ?? null
 
-/** The three shirt drawings (components/illustration/WinterShirts.tsx). */
-export type WinterShirtStyle = 'santa' | 'elf' | 'winter'
+/** The shirt drawings (components/illustration/WinterShirts.tsx). */
+export type WinterShirtStyle =
+  | 'santa'
+  | 'elf'
+  | 'winter'
+  | 'reindeer'
+  | 'tuxedo'
+  | 'hawaiian'
+  | 'hockey'
+  | 'flannel'
+  | 'pirate'
+  | 'wizard'
+  | 'scarf'
 
 /**
  * Per-hat fit on the profile photo (tuned against `public/images/profile.jpg`).

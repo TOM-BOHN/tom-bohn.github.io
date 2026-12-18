@@ -43,6 +43,14 @@ export const PHOTO_ACCESSORIES = [
   { id: 'santa-suit', label: 'Santa suit', short: 'Santa', slot: 'shirt', shirt: 'santa' },
   { id: 'elf-tunic', label: 'Elf tunic', short: 'Elf', slot: 'shirt', shirt: 'elf' },
   { id: 'winter-sweater', label: 'Winter sweater', short: 'Sweater', slot: 'shirt', shirt: 'winter' },
+  { id: 'reindeer-sweater', label: 'Reindeer sweater', short: 'Reindeer', slot: 'shirt', shirt: 'reindeer' },
+  { id: 'tuxedo', label: 'Tuxedo with bow tie', short: 'Tux', slot: 'shirt', shirt: 'tuxedo' },
+  { id: 'hawaiian', label: 'Hawaiian shirt', short: 'Hawaii', slot: 'shirt', shirt: 'hawaiian' },
+  { id: 'hockey-jersey', label: 'Hockey jersey', short: 'Hockey', slot: 'shirt', shirt: 'hockey' },
+  { id: 'flannel', label: 'Lumberjack flannel', short: 'Flannel', slot: 'shirt', shirt: 'flannel' },
+  { id: 'pirate-coat', label: 'Pirate coat', short: 'Pirate', slot: 'shirt', shirt: 'pirate' },
+  { id: 'wizard-robe', label: 'Wizard robe', short: 'Wizard', slot: 'shirt', shirt: 'wizard' },
+  { id: 'scarf', label: 'Striped scarf', short: 'Scarf', slot: 'shirt', shirt: 'scarf' },
 ] as const satisfies readonly {
   id: string
   label: string

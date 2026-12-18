@@ -114,9 +114,11 @@ holiday card) can be dressed up in four parts: a hat, a beard, eyewear and a
 shirt.
 
 - **Quick outfits** sit beside the photo (a column on desktop, a row above
-  it on phones): None, Santa, Elf and Winter. One tap sets all four parts
-  (`QUICK_OUTFITS` in `lib/outfitModel.ts`); a tile shows pressed only while
-  the photo wears exactly that look.
+  it on phones): None, Santa, Elf, Winter, Pirate, Wizard, Lumberjack and
+  Fancy, folded behind More after Winter. One tap sets all four parts
+  (`QUICK_OUTFITS` in `lib/outfitModel.ts`; `icon` picks the tile's drawing:
+  the hat, or one of the outfit's parts when it has no hat that says it); a
+  tile shows pressed only while the photo wears exactly that look.
 - **A row per part** sits under the photo, in the order the parts sit on
   the face: Hats, Eyewear, Beards, Shirts.
   Each row is one choice; pressing the lit tile takes it off. A row longer
@@ -134,8 +136,10 @@ shirt.
   Viking, goatee, mutton chops, Fu Manchu, wizard, chin-strap, pirate), nine
   eyewear (glasses, ski goggles, monocle, star sunglasses, disguise glasses,
   3D glasses, heart sunglasses, pirate eye patch, aviators; a test keeps the
-  two rows the same length) and three shirts (Santa suit, elf tunic, winter
-  sweater, drawn by `WinterShirts.tsx` inside the shirt outline traced from
+  two rows the same length) and eleven shirts (Santa suit, elf tunic, winter
+  sweater, reindeer sweater, tuxedo with bow tie, Hawaiian, hockey jersey,
+  lumberjack flannel, pirate coat, wizard robe, striped scarf; each a
+  `WinterShirtStyle` drawn by `WinterShirts.tsx` inside the shirt outline traced from
   the photo, `WINTER_SHIRT_OUTLINE`). Saved together as
   `winter-bio-accessories`, shared as `a`.
 - **Fitting the face:** the face drawings

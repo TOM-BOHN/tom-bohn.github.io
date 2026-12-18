@@ -139,6 +139,14 @@ export function InkDefs() {
 export const ellipsePath = (cx: number, cy: number, rx: number, ry: number) =>
   `M${cx - rx} ${cy} a${rx} ${ry} 0 1 0 ${2 * rx} 0 a${rx} ${ry} 0 1 0 ${-2 * rx} 0 Z`
 
+/** A star with `points` tips, outer radius `R`, inner radius `r`, one tip straight up. */
+export const starPath = (cx: number, cy: number, R: number, r: number, points = 5) =>
+  Array.from({ length: points * 2 }, (_, i) => {
+    const radius = i % 2 === 0 ? R : r
+    const angle = (Math.PI * i) / points - Math.PI / 2
+    return `${i === 0 ? 'M' : 'L'}${(cx + radius * Math.cos(angle)).toFixed(2)} ${(cy + radius * Math.sin(angle)).toFixed(2)}`
+  }).join(' ') + ' Z'
+
 /**
  * A filled shape in the style: the shadow tone underneath with hatching,
  * the base color offset toward the light (up and left) so a crescent of

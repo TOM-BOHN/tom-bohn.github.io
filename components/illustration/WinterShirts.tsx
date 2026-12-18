@@ -7,14 +7,18 @@ import {
   InkShape,
   PALETTE,
   ellipsePath,
+  starPath,
   svgUrl,
   type Paint,
 } from '@/components/illustration/ink'
 import { WINTER_SHIRT_OUTLINE, type WinterShirtStyle } from '@/lib/winterHatModel'
 
 /*
- * Winter Disco bio shirts. Shared silhouette from WINTER_SHIRT_OUTLINE
- * (shoulder line + open-collar V); each hat fills that path with its outfit.
+ * Winter Disco bio shirts: Santa suit, elf tunic, winter sweater, reindeer
+ * sweater, tuxedo, Hawaiian shirt, hockey jersey, lumberjack flannel, pirate
+ * coat, wizard robe and a striped scarf. Shared silhouette from
+ * WINTER_SHIRT_OUTLINE (shoulder line + open-collar V); each shirt fills that
+ * path (the scarf only wraps it, over his own shirt).
  * All ink stays inside the silhouette — nothing crosses the open V.
  * Spec: docs/specs/disco-seasons.md.
  */
@@ -63,8 +67,11 @@ function outlineGeom(cardHeightPx: number) {
   }
 }
 
-/** Fur / gold / rib trim hugging the V from the fabric side (inside the body). */
-function vCollarTrim(g: ReturnType<typeof outlineGeom>, paint: Paint) {
+/**
+ * Fur / gold / rib trim hugging the V from the fabric side (inside the body).
+ * `depth` scales how far it reaches in: 1 is a collar, 2 a scarf.
+ */
+function vCollarTrim(g: ReturnType<typeof outlineGeom>, paint: Paint, depth = 1) {
   const { leftNeck, vLeft, apex, vRight, rightNeck } = g
   // Band inset into the shirt body along the V — never into the open neck.
   const d = [
@@ -73,14 +80,32 @@ function vCollarTrim(g: ReturnType<typeof outlineGeom>, paint: Paint) {
     `L ${apex.x} ${apex.y}`,
     `L ${vRight.x} ${vRight.y}`,
     `L ${rightNeck.x} ${rightNeck.y}`,
-    `L ${rightNeck.x + 1.5} ${rightNeck.y + 3}`,
-    `L ${vRight.x + 1} ${vRight.y + 3.5}`,
-    `L ${apex.x} ${apex.y + 4}`,
-    `L ${vLeft.x - 1} ${vLeft.y + 3.5}`,
-    `L ${leftNeck.x - 1.5} ${leftNeck.y + 3}`,
+    `L ${rightNeck.x + 1.5 * depth} ${rightNeck.y + 3 * depth}`,
+    `L ${vRight.x + depth} ${vRight.y + 3.5 * depth}`,
+    `L ${apex.x} ${apex.y + 4 * depth}`,
+    `L ${vLeft.x - depth} ${vLeft.y + 3.5 * depth}`,
+    `L ${leftNeck.x - 1.5 * depth} ${leftNeck.y + 3 * depth}`,
     `Z`,
   ].join(' ')
   return <InkShape d={d} paint={paint} light={[-1, -0.6]} weight={INK.medium} />
+}
+
+/** Every fill's props: the body path, its geometry and the clip that keeps ink off the open V. */
+interface FillProps {
+  body: string
+  g: ReturnType<typeof outlineGeom>
+  clipId: string
+}
+
+/** A knit rib along the hem, in `paint`. */
+function hemRib(g: ReturnType<typeof outlineGeom>, paint: Paint) {
+  const top = g.bottomY - 5
+  return (
+    <>
+      <InkShape d={`M 0 ${top} L 100 ${top} L 100 ${g.bottomY} L 0 ${g.bottomY} Z`} paint={paint} light={[-1, -0.4]} weight={INK.medium} />
+      <InkLine d={[10, 30, 50, 70, 90].map((x) => `M ${x} ${top} V ${g.bottomY}`).join(' ')} width={INK.detail} />
+    </>
+  )
 }
 
 /** Clip children to the shirt body so no stroke can cross the open V. */
@@ -112,15 +137,7 @@ function splitChestBand(
 }
 
 /** Santa suit: red body, white fur on the V + placket, belt near the hem. */
-function SantaSuitFill({
-  body,
-  g,
-  clipId,
-}: {
-  body: string
-  g: ReturnType<typeof outlineGeom>
-  clipId: string
-}) {
+function SantaSuitFill({ body, g, clipId }: FillProps) {
   const beltY = Math.min(Math.max(g.apex.y + 5, g.apex.y + 1), g.bottomY - 7)
   return (
     <>
@@ -142,15 +159,7 @@ function SantaSuitFill({
 }
 
 /** Elf tunic: green body, gold V trim, red sash — all inside the body. */
-function ElfTunicFill({
-  body,
-  g,
-  clipId,
-}: {
-  body: string
-  g: ReturnType<typeof outlineGeom>
-  clipId: string
-}) {
+function ElfTunicFill({ body, g, clipId }: FillProps) {
   const sashY = Math.min(Math.max(g.apex.y + 5, g.apex.y + 1), g.bottomY - 7)
   return (
     <>
@@ -170,15 +179,7 @@ function ElfTunicFill({
  * Ugly sweater matched to the blue winter hat: blue knit body, white ribs,
  * motifs on the shoulder panels only (nothing across the open V).
  */
-function UglySweaterFill({
-  body,
-  g,
-  clipId,
-}: {
-  body: string
-  g: ReturnType<typeof outlineGeom>
-  clipId: string
-}) {
+function UglySweaterFill({ body, g, clipId }: FillProps) {
   const yokeTop = Math.max(g.leftNeck.y, g.rightNeck.y) + 4
   const motifY = yokeTop + 7
   return (
@@ -204,29 +205,183 @@ function UglySweaterFill({
           weight={INK.medium}
         />
         <InkFlat d={ellipsePath(g.apex.x, g.apex.y + 2.2, 2.2, 2.2)} paint={PALETTE.gold} />
-        {/* Hem rib. */}
-        <InkShape
-          d={`M 0 ${g.bottomY - 5} L 100 ${g.bottomY - 5} L 100 ${g.bottomY} L 0 ${g.bottomY} Z`}
-          paint={PALETTE.white}
-          light={[-1, -0.4]}
-          weight={INK.medium}
-        />
-        <InkLine
-          d={`M 10 ${g.bottomY - 5} V ${g.bottomY} M 30 ${g.bottomY - 5} V ${g.bottomY} M 50 ${g.bottomY - 5} V ${g.bottomY} M 70 ${g.bottomY - 5} V ${g.bottomY} M 90 ${g.bottomY - 5} V ${g.bottomY}`}
-          width={INK.detail}
-        />
+        {hemRib(g, PALETTE.white)}
       </InsideShirt>
     </>
   )
 }
 
+/** Reindeer sweater: red knit, a green yoke with a white zigzag, a reindeer on each shoulder. */
+function ReindeerSweaterFill({ body, g, clipId }: FillProps) {
+  const yokeTop = Math.max(g.leftNeck.y, g.rightNeck.y) + 4
+  const headY = yokeTop + 10
+  const zigzag = Array.from({ length: 17 }, (_, i) => `${i === 0 ? 'M' : 'L'} ${i * 6.25} ${yokeTop + (i % 2 ? 1 : 3)}`).join(' ')
+  return (
+    <>
+      <InkShape d={body} paint={PALETTE.red} light={[-2.5, -2]} />
+      <InsideShirt clipId={clipId}>
+        {vCollarTrim(g, PALETTE.white)}
+        {splitChestBand(g, yokeTop - 0.5, yokeTop + 4.5, PALETTE.green)}
+        <InkLine d={zigzag} width={INK.detail} />
+        {[18, 82].map((x) => (
+          <g key={x}>
+            <InkLine d={`M ${x - 2} ${headY - 2} L ${x - 4} ${headY - 5} M ${x - 3} ${headY - 3.5} L ${x - 5} ${headY - 3} M ${x + 2} ${headY - 2} L ${x + 4} ${headY - 5} M ${x + 3} ${headY - 3.5} L ${x + 5} ${headY - 3}`} width={INK.detail} />
+            <InkShape d={ellipsePath(x, headY, 3, 2.6)} paint={PALETTE.wood} light={[-0.6, -0.5]} weight={INK.detail} />
+            <InkFlat d={ellipsePath(x, headY + 2, 1.1, 1)} paint={PALETTE.red} />
+          </g>
+        ))}
+        {hemRib(g, PALETTE.green)}
+      </InsideShirt>
+    </>
+  )
+}
+
+/** Tuxedo: black jacket with satin lapels, a white shirt front, a bow tie and a pocket square. */
+function TuxedoFill({ body, g, clipId }: FillProps) {
+  const tieY = g.apex.y + 2
+  return (
+    <>
+      <InkShape d={body} paint={PALETTE.coal} light={[-2.5, -2]} />
+      <InsideShirt clipId={clipId}>
+        {vCollarTrim(g, PALETTE.steel, 1.3)}
+        <InkShape
+          d={`M ${g.apex.x - 3.5} ${g.apex.y + 0.5} L ${g.apex.x + 3.5} ${g.apex.y + 0.5} L ${g.apex.x + 5} ${g.bottomY} L ${g.apex.x - 5} ${g.bottomY} Z`}
+          paint={PALETTE.white}
+          light={[-0.6, -0.4]}
+          weight={INK.medium}
+        />
+        <InkShape
+          d={`M ${g.apex.x} ${tieY} L ${g.apex.x - 6} ${tieY - 2.2} L ${g.apex.x - 6} ${tieY + 2.2} Z M ${g.apex.x} ${tieY} L ${g.apex.x + 6} ${tieY - 2.2} L ${g.apex.x + 6} ${tieY + 2.2} Z`}
+          paint={PALETTE.coal}
+          light={[-0.4, -0.4]}
+          weight={INK.medium}
+        />
+        <InkFlat d={ellipsePath(g.apex.x, tieY, 1.3, 1.3)} paint={PALETTE.coal} />
+        <InkShape d="M 14 90 L 24 90 L 21 86 L 18.5 88 L 16 86 Z" paint={PALETTE.white} light={[-0.4, -0.3]} weight={INK.detail} />
+        <InkLine d="M 12 90 H 26" width={INK.medium} />
+      </InsideShirt>
+    </>
+  )
+}
+
+/** Hawaiian shirt: sky blue with pink hibiscus and green leaves, a white camp collar. */
+function HawaiianFill({ body, g, clipId }: FillProps) {
+  const flowers: [number, number][] = [[9, 93], [24, 85], [35, 97], [65, 97], [77, 85], [91, 94]]
+  return (
+    <>
+      <InkShape d={body} paint={PALETTE.sky} light={[-2.5, -2]} />
+      <InsideShirt clipId={clipId}>
+        {vCollarTrim(g, PALETTE.white)}
+        {flowers.map(([x, y]) => (
+          <g key={`${x}-${y}`}>
+            <InkFlat d={ellipsePath(x + 3.5, y + 2, 2.6, 1.3)} paint={PALETTE.green} />
+            <InkFlat d={starPath(x, y, 3.6, 2, 5)} paint={PALETTE.pink} />
+            <InkFlat d={ellipsePath(x, y, 0.9, 0.9)} paint={PALETTE.gold} />
+          </g>
+        ))}
+      </InsideShirt>
+    </>
+  )
+}
+
+/** Hockey jersey: red with white and blue hem stripes, a white collar and a star crest. */
+function HockeyJerseyFill({ body, g, clipId }: FillProps) {
+  return (
+    <>
+      <InkShape d={body} paint={PALETTE.red} light={[-2.5, -2]} />
+      <InsideShirt clipId={clipId}>
+        {vCollarTrim(g, PALETTE.white)}
+        {splitChestBand(g, 90, 93.5, PALETTE.white)}
+        {splitChestBand(g, 93.5, 96, PALETTE.blue)}
+        <InkFlat d={ellipsePath(18, 85, 3.6, 3.2)} paint={PALETTE.white} />
+        <InkFlat d={starPath(18, 85.3, 2.6, 1.1)} paint={PALETTE.blue} />
+      </InsideShirt>
+    </>
+  )
+}
+
+/** Lumberjack flannel: red buffalo check (dark stripes both ways, darker where they cross). */
+function FlannelFill({ body, g, clipId }: FillProps) {
+  const columns = Array.from({ length: 13 }, (_, i) => `M ${i * 8} 70 h 4 V ${g.bottomY} h -4 Z`).join(' ')
+  const rows = Array.from({ length: 6 }, (_, i) => `M 0 ${72 + i * 5} H 100 v 2.5 H 0 Z`).join(' ')
+  return (
+    <>
+      <InkShape d={body} paint={PALETTE.red} light={[-2.5, -2]} />
+      <InsideShirt clipId={clipId}>
+        <path d={columns} fill={PALETTE.coal.base} fillOpacity={0.45} />
+        <path d={rows} fill={PALETTE.coal.base} fillOpacity={0.45} />
+        {vCollarTrim(g, PALETTE.red)}
+      </InsideShirt>
+    </>
+  )
+}
+
+/** Pirate coat: brown with gold trim and two rows of gold buttons, a white ruffled cravat. */
+function PirateCoatFill({ body, g, clipId }: FillProps) {
+  const ruffle = `M ${g.apex.x - 5} ${g.apex.y + 0.5} q 1.25 2 2.5 0 q 1.25 2 2.5 0 q 1.25 2 2.5 0 q 1.25 2 2.5 0 L ${g.apex.x + 4} ${g.bottomY} L ${g.apex.x - 4} ${g.bottomY} Z`
+  return (
+    <>
+      <InkShape d={body} paint={PALETTE.wood} light={[-2.5, -2]} />
+      <InsideShirt clipId={clipId}>
+        {vCollarTrim(g, PALETTE.gold)}
+        <InkShape d={ruffle} paint={PALETTE.white} light={[-0.5, -0.4]} weight={INK.medium} />
+        {[
+          [35, 91],
+          [34, 97],
+          [65, 91],
+          [66, 97],
+        ].map(([x, y]) => (
+          <InkFlat key={`${x}-${y}`} d={ellipsePath(x, y, 1.4, 1.3)} paint={PALETTE.gold} />
+        ))}
+      </InsideShirt>
+    </>
+  )
+}
+
+/** Wizard robe: purple with a gold collar, gold stars and a crescent moon. */
+function WizardRobeFill({ body, g, clipId }: FillProps) {
+  const stars: [number, number][] = [[10, 92], [22, 86], [30, 96], [70, 96], [88, 97]]
+  return (
+    <>
+      <InkShape d={body} paint={PALETTE.magenta} light={[-2.5, -2]} />
+      <InsideShirt clipId={clipId}>
+        {vCollarTrim(g, PALETTE.gold)}
+        {stars.map(([x, y]) => (
+          <InkFlat key={`${x}-${y}`} d={starPath(x, y, 2.3, 1)} paint={PALETTE.gold} />
+        ))}
+        <InkFlat d={`${ellipsePath(80, 88, 3.4, 3)} ${ellipsePath(81.6, 87, 2.8, 2.6)}`} fillRule="evenodd" paint={PALETTE.gold} />
+      </InsideShirt>
+    </>
+  )
+}
+
+/** Striped scarf: wrapped round the neck over his own shirt, one end hanging down the front. */
+function ScarfFill({ g, clipId }: FillProps) {
+  return (
+    <InsideShirt clipId={clipId}>
+      {vCollarTrim(g, PALETTE.red, 2.2)}
+      <InkShape d="M 33 86 L 43 88 L 41 100 L 31 100 Z" paint={PALETTE.red} light={[-0.8, -0.6]} weight={INK.medium} />
+      <InkShape d="M 32.3 90 L 42.3 92 L 42 94 L 32 92 Z M 31.6 95 L 41.6 97 L 41.3 99 L 31.3 97 Z" paint={PALETTE.white} light={[-0.3, -0.3]} weight={INK.detail} />
+      <InkLine d="M 32 100 l -1 2 M 35 100 l -0.5 2 M 38 100 v 2 M 40.5 100 l 0.5 2" width={INK.detail} />
+    </InsideShirt>
+  )
+}
+
 const SHIRT_FILL: Record<
   WinterShirtStyle,
-  (props: { body: string; g: ReturnType<typeof outlineGeom>; clipId: string }) => ReactNode
+  (props: FillProps) => ReactNode
 > = {
   santa: SantaSuitFill,
   elf: ElfTunicFill,
   winter: UglySweaterFill,
+  reindeer: ReindeerSweaterFill,
+  tuxedo: TuxedoFill,
+  hawaiian: HawaiianFill,
+  hockey: HockeyJerseyFill,
+  flannel: FlannelFill,
+  pirate: PirateCoatFill,
+  wizard: WizardRobeFill,
+  scarf: ScarfFill,
 }
 
 /** Ink shirt fill inside the locked outline (card clips the overflow). */

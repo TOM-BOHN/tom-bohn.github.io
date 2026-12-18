@@ -13,7 +13,7 @@ Build and data scripts, run from the repo root. This is the one list of them; ot
 | `npm run projects:heroes` | `projects/` | Title-card hero images for project pages |
 | `npm run projects:check` | `projects/` | Quality gate for project pages; CI runs it on PRs that touch them |
 | `npm run photo:grid` | `photo/` | The profile photo cropped like its card, with a % grid and the face landmarks from `data/face.json` (`.cache/face-grid.png`) |
-| `npm run photo:sheet` | `photo/` | Every bio-picture hat, beard, eyewear and shirt on the built photo, as one contact sheet (`.cache/dress-sheet-<width>.png`) |
+| `npm run photo:sheet` | `photo/` | Every bio-picture quick outfit, hat, beard, eyewear and shirt on the built photo, as one contact sheet (`.cache/dress-sheet-<width>.png`) |
 | `npm run releases` | `releases/` | Git history → `data/releases.json` for the Release Notes page, with overrides from `content/releases/releases.yml` (see `releases/README.md`) |
 | `npm run greetings:og` | `greetings/` | The holiday card's link preview, `public/images/greetings/og.png`, captured from the built `/greetings/` (run `npm run build` first) |
 | `npm run releases:shots` | `releases/` | Build each release in a temporary worktree and capture before/after screenshots |

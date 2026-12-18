@@ -18,7 +18,7 @@ fit the drawings to them through one calibration.
 | `lib/faceModel.ts` | `REFERENCE_FACE` (the face the drawings were tuned on), `FACE_FIT` (reference → photo: a scale and shift per axis from the eyes, the face's edges and the chin), `fitPoint`, `fitCardTransform`. |
 | `lib/photoAccessoryModel.ts` | `FACE_ART_PLACEMENT`: each face drawing on the **reference** face, either `at` (its viewBox center) + `width`, or `fill` (traced in card space, viewBox `0 0 100 120`). |
 | `npm run photo:grid` | The photo cropped like the card, with a 5% grid and the saved landmarks marked: `scripts/photo/.cache/face-grid.png`. |
-| `npm run photo:sheet` | Every Hats / Eyewear / Beards / Shirts tile pressed in turn on the built site, as one contact sheet: `scripts/photo/.cache/dress-sheet-<width>.png`. |
+| `npm run photo:sheet` | Every Quick outfits / Hats / Eyewear / Beards / Shirts tile pressed in turn on the built site, as one contact sheet: `scripts/photo/.cache/dress-sheet-<width>.png`. |
 
 ## 1. Measure the face
 

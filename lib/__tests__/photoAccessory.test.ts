@@ -50,6 +50,13 @@ describe('photo accessories', () => {
     assert.equal(accessoriesIn('eyewear').length, 9)
   })
 
+  it('gives every shirt a drawing of its own', () => {
+    const styles = accessoriesIn('shirt').map((a) => wornShirt([a.id]))
+    assert.equal(styles.length, 11)
+    assert.ok(styles.every(Boolean))
+    assert.equal(new Set(styles).size, styles.length)
+  })
+
   it('lists the rows top to bottom as on the face', () => {
     assert.deepEqual(ACCESSORY_SLOTS.map((slot) => slot.id), ['eyewear', 'beard', 'shirt'])
   })
@@ -77,6 +84,14 @@ describe('quick outfits', () => {
   it('each sets a hat and at most one per row', () => {
     for (const outfit of QUICK_OUTFITS) {
       assert.deepEqual(normalizeAccessories(outfit.accessories).length, outfit.accessories.length, outfit.id)
+    }
+  })
+
+  it('draws each tile from a part the outfit wears', () => {
+    assert.equal(new Set(QUICK_OUTFITS.map((o) => o.id)).size, QUICK_OUTFITS.length)
+    for (const outfit of QUICK_OUTFITS) {
+      const shown = outfit.icon === 'hat' ? outfit.hat !== 'none' || outfit.id === 'none' : (outfit.accessories as readonly string[]).includes(outfit.icon)
+      assert.ok(shown, outfit.id)
     }
   })
 

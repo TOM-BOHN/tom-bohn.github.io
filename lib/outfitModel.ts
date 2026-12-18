@@ -15,25 +15,61 @@ export interface QuickOutfit {
   hat: WinterHatId
   /** One per accessory row at most (lib/photoAccessoryModel.ts). */
   accessories: readonly AccessoryId[]
+  /** The tile's picture: the hat's, or one of the outfit's accessories. */
+  icon: 'hat' | AccessoryId
 }
 
 export const QUICK_OUTFITS = [
-  { id: 'none', label: 'No outfit: take everything off', short: 'None', hat: 'none', accessories: [] },
+  { id: 'none', label: 'No outfit: take everything off', short: 'None', hat: 'none', accessories: [], icon: 'hat' },
   {
     id: 'santa',
     label: 'Santa outfit',
     short: 'Santa',
     hat: 'santa',
     accessories: ['santa-beard', 'glasses', 'santa-suit'],
+    icon: 'hat',
   },
   // Elves are clean-shaven: no beard.
-  { id: 'elf', label: 'Elf outfit', short: 'Elf', hat: 'elf', accessories: ['star-shades', 'elf-tunic'] },
+  { id: 'elf', label: 'Elf outfit', short: 'Elf', hat: 'elf', accessories: ['star-shades', 'elf-tunic'], icon: 'hat' },
   {
     id: 'winter',
     label: 'Winter outfit',
     short: 'Winter',
     hat: 'winter',
     accessories: ['viking', 'goggles', 'winter-sweater'],
+    icon: 'hat',
+  },
+  {
+    id: 'pirate',
+    label: 'Pirate outfit',
+    short: 'Pirate',
+    hat: 'none',
+    accessories: ['pirate', 'eye-patch', 'pirate-coat'],
+    icon: 'pirate',
+  },
+  {
+    id: 'wizard',
+    label: 'Wizard outfit',
+    short: 'Wizard',
+    hat: 'none',
+    accessories: ['wizard', 'monocle', 'wizard-robe'],
+    icon: 'wizard',
+  },
+  {
+    id: 'lumberjack',
+    label: 'Lumberjack outfit',
+    short: 'Lumber',
+    hat: 'earmuffs',
+    accessories: ['mutton-chops', 'flannel'],
+    icon: 'flannel',
+  },
+  {
+    id: 'fancy',
+    label: 'Fancy outfit',
+    short: 'Fancy',
+    hat: 'none',
+    accessories: ['mustache', 'monocle', 'tuxedo'],
+    icon: 'tuxedo',
   },
 ] as const satisfies readonly QuickOutfit[]
 
