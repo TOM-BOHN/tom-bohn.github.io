@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState, type AnimationEventHandler, type MouseEvent, type Dispatch, type SetStateAction } from 'react'
+import { useEffect, useEffectEvent, useRef, useState, type AnimationEventHandler, type MouseEvent, type Dispatch, type SetStateAction } from 'react'
 import { FaCheck, FaPause, FaPlay, FaShareAlt } from 'react-icons/fa'
 import { SoundCloudPlayer, type SoundCloudControls } from '@/components/music/SoundCloudPlayer'
 import { TrackPicker } from '@/components/music/TrackPicker'
@@ -21,6 +21,7 @@ import { DISCO_TRACK_STORAGE_KEY, toggleLight, type DiscoPartyState } from '@/li
 import { shareMessages } from '@/lib/shareMessages'
 import { ResetStarsButton } from './ResetStarsButton'
 import { SEASON_ART } from './seasons'
+import { STAND_BUTTON_CLASS, STAND_CONTROL_CLASS } from './standStyles'
 import { Turntable } from './Turntable'
 import { useStarControls } from './useStarControls'
 
@@ -49,10 +50,6 @@ const STAND_DANCERS: LightArt = {
 /** CSS exit for the stand crew sinking back into the stand (app/stand-crew.css). */
 const CREW_SINK = 'crew-sink'
 
-/** Every control on the stand shares one ink-style look (.dj-control, app/dj-stand.css). */
-const CONTROL_CLASS = 'dj-control text-xs'
-/** A labelled button that folds to its icon alone, one square size, on the folded stand (.dj-icon-button). */
-const ICON_BUTTON_CLASS = `${CONTROL_CLASS} dj-icon-button h-8 shrink-0 px-3 ${focusRingClass}`
 
 /**
  * The stand's hand-drawn edge: an ink outline on a paper-white rim, wobbled
@@ -164,8 +161,17 @@ function Deck({
   const playerRef = useRef<SoundCloudControls>(null)
   // Play was pressed on the folded bar and the music hasn't started yet.
   const [awaitingPlay, setAwaitingPlay] = useState(false)
+  const playButtonRef = useRef<HTMLButtonElement>(null)
+  const foldButtonRef = useRef<HTMLButtonElement>(null)
+  // The bar's Play couldn't start the music: unfold to the player, and if Play had focus
+  // (it hides on the open stand), hand it to the Fold button beside the player.
+  const unfoldFromPlay = () => {
+    const hadFocus = document.activeElement === playButtonRef.current
+    unfold()
+    if (hadFocus) requestAnimationFrame(() => foldButtonRef.current?.focus())
+  }
   const playOrPause = () => {
-    if (!playerRef.current?.toggle()) return unfold()
+    if (!playerRef.current?.toggle()) return unfoldFromPlay()
     if (!playing) setAwaitingPlay(true)
   }
   // A pick (an aria-pressed tile) inside [data-folds-dj-stand] (the bio-picture dress-up) folds
@@ -196,12 +202,13 @@ function Deck({
   }, [playing, track, round])
 
   // The browser wouldn't let the folded bar start the music: unfold, so the player's own play button is in reach.
+  const playBlocked = useEffectEvent(() => {
+    setAwaitingPlay(false)
+    unfoldFromPlay()
+  })
   useEffect(() => {
     if (!awaitingPlay || playing) return
-    const timer = setTimeout(() => {
-      setAwaitingPlay(false)
-      unfold()
-    }, AUTOPLAY_GRACE_MS)
+    const timer = setTimeout(playBlocked, AUTOPLAY_GRACE_MS)
     return () => clearTimeout(timer)
   }, [awaitingPlay, playing])
 
@@ -248,14 +255,16 @@ function Deck({
                   index={index}
                   onSelect={select}
                   onShuffle={shuffle}
-                  selectClassName={`${CONTROL_CLASS} px-2`}
-                  buttonClassName={CONTROL_CLASS}
+                  selectClassName={`${STAND_CONTROL_CLASS} px-2`}
+                  buttonClassName={STAND_CONTROL_CLASS}
                 />
               </div>
               <button
+                ref={playButtonRef}
                 type="button"
                 onClick={playOrPause}
-                className={`${ICON_BUTTON_CLASS} dj-play`}
+                aria-busy={(awaitingPlay && !playing) || undefined}
+                className={`${STAND_BUTTON_CLASS} dj-play`}
                 aria-label={playing ? 'Pause' : 'Play'}
                 title={playing ? 'Pause' : 'Play'}
               >
@@ -271,7 +280,7 @@ function Deck({
           <button
             type="button"
             onClick={shareOrCopy}
-            className={ICON_BUTTON_CLASS}
+            className={STAND_BUTTON_CLASS}
             title={shareMessages.standTooltip}
             aria-label={shareMessages.standAriaLabel}
           >
@@ -281,8 +290,8 @@ function Deck({
           <span role="status" className="sr-only">
             {SHARE_STATUS[shareStatus]}
           </span>
-          <button type="button" onClick={toggleSlim} className={ICON_BUTTON_CLASS} title={slim ? 'Unfold the stand' : undefined}>
-            <ChevronUpIcon className="dj-icon h-4 w-4" />
+          <button ref={foldButtonRef} type="button" onClick={toggleSlim} className={STAND_BUTTON_CLASS} title={slim ? 'Unfold the stand' : undefined}>
+            <ChevronUpIcon className="dj-icon" />
             <span className="dj-label">{slim ? 'Unfold' : 'Fold'}</span>
             <span className="sr-only"> the stand</span>
           </button>

@@ -2,7 +2,7 @@
 
 import { useEffect, useImperativeHandle, useRef, type Ref } from 'react'
 import { soundCloudEmbedSrc, type MusicTrack } from '@/lib/playlists'
-import { loadSoundCloudApi } from '@/lib/soundCloudWidget'
+import { loadSoundCloudApi, type SoundCloudWidget } from '@/lib/soundCloudWidget'
 
 /** Play / pause from outside the player (the folded DJ stand's play button). */
 export interface SoundCloudControls {
@@ -18,11 +18,11 @@ interface SoundCloudPlayerProps {
   height?: number
   /** Start playing on load (the URL flag, plus play() once the widget is ready, for browsers that honor one but not the other). */
   autoPlay?: boolean
-  /** Playing / paused, from the Widget API. Passing this (or onFinish) loads the API. */
+  /** Playing / paused, from the Widget API. Passing this (onFinish or ref too) loads the API. */
   onPlayingChange?: (playing: boolean) => void
   /** The track played to the end. */
   onFinish?: () => void
-  /** Play / pause from outside; needs the API, so pass onPlayingChange too. */
+  /** Play / pause from outside (loads the API, like the listeners). */
   ref?: Ref<SoundCloudControls>
 }
 
@@ -33,14 +33,18 @@ interface SoundCloudPlayerProps {
 export function SoundCloudPlayer({ track, height = SOUNDCLOUD_PLAYER_HEIGHT, autoPlay = false, onPlayingChange, onFinish, ref }: SoundCloudPlayerProps) {
   const iframeRef = useRef<HTMLIFrameElement>(null)
   // The widget once the API has bound it, for toggle().
-  const widgetRef = useRef<{ toggle(): void } | null>(null)
-  useImperativeHandle(ref, () => ({
-    toggle: () => {
-      widgetRef.current?.toggle()
-      return Boolean(widgetRef.current)
-    },
-  }))
-  const listen = Boolean(onPlayingChange || onFinish)
+  const widgetRef = useRef<SoundCloudWidget | null>(null)
+  useImperativeHandle(
+    ref,
+    () => ({
+      toggle: () => {
+        widgetRef.current?.toggle()
+        return Boolean(widgetRef.current)
+      },
+    }),
+    []
+  )
+  const listen = Boolean(onPlayingChange || onFinish) || ref != null
   // Latest callbacks, so the widget binding (made once per track) never calls stale ones.
   const callbacks = useRef({ onPlayingChange, onFinish })
   useEffect(() => {

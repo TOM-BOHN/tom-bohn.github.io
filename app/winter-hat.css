@@ -317,6 +317,11 @@
   .photo-dress-panel .photo-tile {
     padding-block: 0.25rem;
   }
+
+  /* The hint, after the rows, stands apart from the last strip. */
+  .photo-dress-panel-intro {
+    margin-top: 0.5rem;
+  }
 }
 
 /* Tablets: the card's panel is wide enough to wrap its rows, so every tile shows

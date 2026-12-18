@@ -349,7 +349,8 @@ html[data-text-hidden] [data-back-to-top] {
    here. */
 .dj-stand[data-slim] {
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 4px 10px;
+  /* The column gap matches .dj-top's, so the bar's buttons sit evenly apart. */
+  gap: 4px 8px;
   padding: 8px 14px calc(8px + env(safe-area-inset-bottom));
 }
 
@@ -377,12 +378,13 @@ html[data-text-hidden] [data-back-to-top] {
   display: block;
 }
 
-.dj-stand[data-slim] .dj-screen {
+.dj-stand[data-slim] :is(.dj-screen, .dj-label) {
   position: absolute;
   width: 1px;
   height: 1px;
   padding: 0;
   overflow: hidden;
+  white-space: nowrap;
   clip-path: inset(50%);
 }
 
@@ -390,8 +392,9 @@ html[data-text-hidden] [data-back-to-top] {
   align-self: center;
 }
 
-/* Folded, every button is its icon alone, one square size: play (only here), Share, Unfold
-   and Party's over. The words stay for screen readers (.dj-label clipped, not removed). */
+/* Folded, every button is its icon alone, one square size with one icon size: play (only
+   here), Share, Unfold and Party's over. The words stay for screen readers (.dj-label is
+   clipped with the player above, not removed). */
 .dj-play,
 .dj-icon {
   display: none;
@@ -401,7 +404,7 @@ html[data-text-hidden] [data-back-to-top] {
   display: block;
 }
 
-.dj-stand[data-slim] .dj-icon-button {
+.dj-stand[data-slim] :is(.dj-icon-button, .dj-play) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -409,13 +412,14 @@ html[data-text-hidden] [data-back-to-top] {
   padding: 0;
 }
 
-.dj-stand[data-slim] .dj-label {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  white-space: nowrap;
-  clip-path: inset(50%);
+.dj-stand[data-slim] .dj-icon-button svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+/* Play pressed, waiting on the player: the icon dims until the music starts (or the stand unfolds). */
+.dj-play[aria-busy] svg {
+  opacity: 0.45;
 }
 
 /* Phones: the title gets two lines, beside the buttons. */

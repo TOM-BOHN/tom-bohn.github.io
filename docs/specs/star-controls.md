@@ -475,7 +475,8 @@ screen (pinned, centered) and slides away when Disco ends. It holds:
    ends the party. The player stays mounted but clipped out of sight and
    inert, so folding never stops the music. If the browser won't let the
    bar's Play start the music (no Widget API, or nothing plays within
-   2.5s), the stand unfolds so the player's own play button is in reach;
+   2.5s; the icon dims meanwhile, `aria-busy`), the stand unfolds so the
+   player's own play button is in reach, and focus moves from Play to Fold;
    the "press play" hint shows only on the open stand. Phones (under 640px)
    start folded: the open stand is about 430px tall at 375 × 812, and the
    folded one about 64px (Winter keeps 22px under its snow lip there,
