@@ -5,7 +5,7 @@ import { SmartLink } from '@/components/ui/SmartLink'
 import { TerminalStatusCard } from '@/components/ui/TerminalStatusCard'
 import { SITE } from '@/lib/site'
 import { inlineLinkClass } from '@/components/ui/buttonStyles'
-import { PageTile } from '@/components/ui/PageTile'
+import { PAGE_TILE_GRID, PageTile } from '@/components/ui/PageTile'
 
 export const metadata: Metadata = {
   title: 'Page not found',
@@ -13,10 +13,10 @@ export const metadata: Metadata = {
 }
 
 const destinations = [
-  { href: '/', label: 'Home', hint: 'Start over' },
-  { href: '/blog/', label: 'Blog', hint: 'Writing on data, AI, and leadership' },
-  { href: '/about/', label: 'About', hint: 'Who I am and how this site is built' },
-  { href: '/hub/', label: 'Hub', hint: 'Every profile and credential in one place' },
+  { href: '/', label: 'Home', hint: 'Start over from the front page.' },
+  { href: '/blog/', label: 'Blog', hint: 'Writing on data, AI and leadership.' },
+  { href: '/about/', label: 'About', hint: 'Who I am and how this site is built.' },
+  { href: '/hub/', label: 'Hub', hint: 'Every profile and credential in one place.' },
 ]
 
 export default function NotFound() {
@@ -34,7 +34,7 @@ export default function NotFound() {
           </p>
         </TerminalStatusCard>
 
-        <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+        <ul className={`mt-6 ${PAGE_TILE_GRID}`}>
           {destinations.map((item) => (
             <li key={item.href}>
               <PageTile href={item.href} label={item.label} hint={item.hint} />

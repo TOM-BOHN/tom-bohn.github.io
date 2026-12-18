@@ -24,6 +24,10 @@ export type NavSection = {
 /** Tooltip on VIP + Beta links (desktop bar and mobile menu). */
 export const VIP_TITLE = 'VIP + Beta content'
 
+/** The badge on a VIP + Beta page's tile, and the note under it. */
+export const VIP_BADGE_LABEL = 'VIP + Beta'
+export const VIP_SIGN_IN_NOTE = 'Early access: locked unless you’re on the VIP list.'
+
 export const NAV_SECTIONS: NavSection[] = [
   {
     id: 'main',
@@ -78,7 +82,7 @@ export const GREETING_PATH = '/greetings/'
 export const FOOTER_ONLY_ITEMS: NavItem[] = [
   { href: '/releases/', label: 'Release Notes' },
   // The holiday card is sent as a link; the footer is its only way in.
-  ...(FEATURES.greetingsCard ? [{ href: GREETING_PATH, label: 'Holiday card' }] : []),
+  ...(FEATURES.greetingsCard ? [{ href: GREETING_PATH, label: 'Holiday Card' }] : []),
 ]
 
 /** Every page in the header and the footer, in the footer's order. */

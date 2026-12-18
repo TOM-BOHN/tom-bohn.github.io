@@ -14,6 +14,9 @@ export type UrlStateBannerKind = 'conflict' | 'successSetup' | 'successSettings'
  * All dismissible banner strings and its gap under the header. `dismissMs: 0` means
  * manual dismiss only.
  */
+/** When the Clipboard API is blocked: says so, then how to copy by hand. */
+export const copyFailedMessage = (howToCopy: string) => `Copy is blocked in this browser. ${howToCopy}`
+
 export const shareMessages = {
   conflictTitle: "This link's settings could not be applied.",
   conflictBody: 'Shared settings in this link were skipped. The page opened with your usual theme and setup.',
@@ -34,7 +37,7 @@ export const shareMessages = {
   menuTitle: 'Share',
   copyLabel: 'Copy link',
   copiedLabel: 'Link copied',
-  copyFailedLabel: 'Copy is blocked in this browser. Copy the address bar instead.',
+  copyFailedLabel: copyFailedMessage('Copy the address bar instead.'),
   nativeShareLabel: 'Share…',
   emailLabel: 'Email',
   emailSubjectPrefix: 'Link from',

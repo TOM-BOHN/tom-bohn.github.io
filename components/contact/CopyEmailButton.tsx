@@ -1,6 +1,7 @@
 'use client'
 
 import { CopyButton, CopyStatus } from '@/components/ui/CopyButton'
+import { copyFailedMessage } from '@/lib/shareMessages'
 import { useCopyToClipboard } from '@/lib/useCopyToClipboard'
 
 /**
@@ -19,12 +20,12 @@ export function CopyEmailButton({ email }: { email: string }) {
         copiedLabel="Copied"
         srLabel=" email address"
         icon="copy"
-        quiet
+        className="theme-quiet"
       />
       <CopyStatus
         status={status}
         copied="Email address copied to clipboard."
-        failed="Copy is blocked in this browser. Select the address to copy it."
+        failed={copyFailedMessage('Select the address to copy it.')}
       />
     </>
   )

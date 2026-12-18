@@ -13,10 +13,14 @@ import { URL_STATE_KEYS } from '@/lib/urlState'
 /** Query key for the recipient's name: `/greetings/?to=Sarah`. */
 export const RECIPIENT_PARAM = URL_STATE_KEYS.to
 
-/** sessionStorage key: the card was opened in this tab, so a reload doesn't seal it again. */
+/** The name rules and word lists, in data/greetings.json so they're edited without code. */
 const NAMES = greetings.names
 
 export const RECIPIENT_MAX_LENGTH = NAMES.maxLength
+export const RECIPIENT_MAX_WORDS = NAMES.maxWords
+
+/** What the name field says when a name doesn't pass, built from the same rules. */
+export const RECIPIENT_RULES = `Use just a name, up to ${NAMES.maxWords} words: letters, with ’ - . inside a word, or & between two names.`
 
 /** One word of a name: a letter, then letters and the marks names use inside a word (O’Brien, Anne-Marie, Dr.). */
 const WORD = /^\p{L}[\p{L}\p{M}'’.\-]*$/u
@@ -27,18 +31,17 @@ const WORD = /^\p{L}[\p{L}\p{M}'’.\-]*$/u
  * words that turn a name into a message. `allowedNames` are real names the
  * list flags by mistake.
  */
-const matcher = new RegExpMatcher({
-  ...(() => {
-    const built = NAMES.blockedWords
-      .reduce(
-        (dataset, word) => dataset.addPhrase((phrase) => phrase.setMetadata({ originalWord: word }).addPattern(parseRawPattern(`|${word}|`))),
-        new DataSet<{ originalWord: string }>().addAll(englishDataset),
-      )
-      .build()
-    return { ...built, whitelistedTerms: [...(built.whitelistedTerms ?? []), ...NAMES.allowedNames] }
-  })(),
-  ...englishRecommendedTransformers,
-})
+function nameDataset() {
+  const built = NAMES.blockedWords
+    .reduce(
+      (dataset, word) => dataset.addPhrase((phrase) => phrase.setMetadata({ originalWord: word }).addPattern(parseRawPattern(`|${word}|`))),
+      new DataSet<{ originalWord: string }>().addAll(englishDataset),
+    )
+    .build()
+  return { ...built, whitelistedTerms: [...(built.whitelistedTerms ?? []), ...NAMES.allowedNames] }
+}
+
+const matcher = new RegExpMatcher({ ...nameDataset(), ...englishRecommendedTransformers })
 
 /**
  * The name to greet, or null (the generic wording) unless it reads like a
@@ -61,4 +64,3 @@ export function greetingUrl(origin: string, name?: string | null): string {
   const query = recipient ? `?${new URLSearchParams({ [RECIPIENT_PARAM]: recipient })}` : ''
   return `${origin.replace(/\/$/, '')}${GREETING_PATH}${query}`
 }
-

@@ -17,7 +17,6 @@ import { itemLabel, type V2MeItem } from '@/lib/v2meModel'
 /** A 32px square icon button inside an item (edit, drag handle). Add a text color. */
 export const itemIconButtonClass = `inline-flex h-8 min-w-8 shrink-0 items-center justify-center rounded-sm transition-colors ${focusRingClass}`
 
-const fieldClass = textFieldSmClass
 
 /** Compact Markdown for a visitor's own notes: lists keep their markers, headings stay small. */
 const markdownClass =
@@ -168,14 +167,14 @@ export function MarkdownItemCard({
             onChange={(e) => setDraft({ ...draft, title: e.target.value })}
             placeholder={`Title of this ${noun}`}
             aria-label={`Title of this ${noun}`}
-            className={`${fieldClass} font-medium`}
+            className={`${textFieldSmClass} font-medium`}
           />
           <textarea
             value={draft.description}
             onChange={(e) => setDraft({ ...draft, description: e.target.value })}
             placeholder="Description (Markdown supported)"
             aria-label={`Description of this ${noun} (Markdown supported)`}
-            className={`${fieldClass} min-h-[120px] resize-y font-mono`}
+            className={`${textFieldSmClass} min-h-[120px] resize-y font-mono`}
           />
           <div className="flex flex-wrap items-center justify-between gap-2">
             {onRemove ? (

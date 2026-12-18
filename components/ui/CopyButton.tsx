@@ -4,10 +4,8 @@ import type { CopyStatus } from '@/lib/useCopyToClipboard'
 import { secondaryButtonClass, secondaryButtonSmClass } from './buttonStyles'
 
 const ICONS = { copy: FaCopy, link: FaLink } as const
-const SIZES = {
-  md: { button: secondaryButtonClass, icon: 'h-3.5 w-3.5' },
-  sm: { button: secondaryButtonSmClass, icon: 'h-3.5 w-3.5' },
-} as const
+const SIZES = { md: secondaryButtonClass, sm: secondaryButtonSmClass } as const
+const ICON_CLASS = 'h-3.5 w-3.5'
 
 interface CopyButtonProps {
   /** From useCopyToClipboard (or a hook built on it, like useShareLink). */
@@ -19,18 +17,17 @@ interface CopyButtonProps {
   srLabel?: ReactNode
   icon?: keyof typeof ICONS
   size?: keyof typeof SIZES
-  /** Quiet secondary button (theme-quiet), for a copy beside the thing it copies. */
-  quiet?: boolean
+  /** Extra classes, e.g. `theme-quiet` for a copy beside the thing it copies. */
+  className?: string
 }
 
 /** The site's one copy button: an icon that turns into a check, and its label. Pair it with CopyStatus. */
-export function CopyButton({ status, onCopy, label, copiedLabel, srLabel, icon = 'link', size = 'md', quiet = false }: CopyButtonProps) {
+export function CopyButton({ status, onCopy, label, copiedLabel, srLabel, icon = 'link', size = 'md', className = '' }: CopyButtonProps) {
   const copied = status === 'copied'
   const Icon = copied ? FaCheck : ICONS[icon]
-  const s = SIZES[size]
   return (
-    <button type="button" onClick={onCopy} className={`${quiet ? 'theme-quiet ' : ''}${s.button}`}>
-      <Icon className={`${s.icon} ${copied ? 'text-accent' : ''}`} aria-hidden="true" />
+    <button type="button" onClick={onCopy} className={`${className} ${SIZES[size]}`}>
+      <Icon className={`${ICON_CLASS} ${copied ? 'text-accent' : ''}`} aria-hidden="true" />
       {copied ? copiedLabel : label}
       {srLabel && <span className="sr-only">{srLabel}</span>}
     </button>

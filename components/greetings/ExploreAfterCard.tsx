@@ -2,13 +2,14 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
+import { FaCheck } from 'react-icons/fa'
 import { SectionHeading } from '@/components/ui/SectionHeading'
-import { disabledControlClass, secondaryButtonClass } from '@/components/ui/buttonStyles'
-import { PageTile } from '@/components/ui/PageTile'
+import { secondaryButtonClass } from '@/components/ui/buttonStyles'
+import { PAGE_TILE_GRID, PageTile } from '@/components/ui/PageTile'
 import { cardFrameClass } from '@/components/ui/cardStyles'
 import { GREETING } from '@/lib/greetingModel'
 import { keepScene } from '@/lib/localStore'
-import { isVipHref, navItemByHref } from '@/lib/nav'
+import { navItemByHref } from '@/lib/nav'
 
 const PAGES = GREETING.explore.flatMap(({ href, hint }) => {
   const item = navItemByHref(href)
@@ -29,18 +30,17 @@ export function ExploreAfterCard() {
   }
 
   return (
-    <section aria-labelledby="greeting-explore">
+    <section aria-labelledby="greeting-explore" data-og-hide>
       <SectionHeading id="greeting-explore" className="mb-6">
         WHILE YOU’RE HERE
       </SectionHeading>
-      <ul className="grid gap-4 sm:grid-cols-2">
+      <ul className={PAGE_TILE_GRID}>
         {PAGES.map((page) => (
           <li key={page.href}>
             <PageTile
               href={page.href}
               label={page.label}
               hint={page.hint}
-              vip={isVipHref(page.href)}
             />
           </li>
         ))}
@@ -49,17 +49,15 @@ export function ExploreAfterCard() {
         <div>
           <p className="font-semibold text-text-primary">Like the party?</p>
           <p className="text-sm text-text-secondary">Keep the dark theme and the winter lights on as you look around.</p>
-          <p role="status" className="text-sm text-text-secondary empty:hidden">
+          {/* Always in the page, so screen readers hear the message when it arrives. */}
+          <p role="status" className={kept ? 'text-sm text-text-secondary' : 'sr-only'}>
             {kept ? 'Saved in this browser. End it any time with Party’s over on the DJ stand.' : ''}
           </p>
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-3">
-          <button
-            type="button"
-            onClick={keep}
-            aria-disabled={kept || undefined}
-            className={`${secondaryButtonClass} ${disabledControlClass}`}
-          >
+          {/* Done reads like a copied link: full strength, with a check, and a second click does nothing. */}
+          <button type="button" onClick={keep} className={secondaryButtonClass}>
+            {kept && <FaCheck className="h-3.5 w-3.5 text-accent" aria-hidden="true" />}
             {kept ? 'The party’s coming with you' : 'Bring the party with you'}
           </button>
           <Link href="/" className={secondaryButtonClass}>

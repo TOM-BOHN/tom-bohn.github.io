@@ -36,7 +36,7 @@ season's greetings, then points them at the rest of the site.
    `components/illustration/Envelope.tsx`). "Open the card" is the user gesture
    that lets the DJ stand start the holiday playlist.
 2. **Card.** Opening it sets the stars to max (Disco) and turns on the lights
-   in `openLights`. The photo wears `defaultHat`, with the hat picker beside
+   in `openLights`. The photo wears the scene's hat (`PAGE_SCENES`, Santa), with the hat picker beside
    it. Then come the greeting, the message and the sign-off. Focus moves to the
    heading. A reload in the same tab skips the envelope (`greeting-opened` in
    `sessionStorage`).
@@ -63,7 +63,7 @@ season and hat:
 - While a scene is on, `lib/localStore.ts` reads and writes its keys (theme,
   season, hat, stars, party lights, track) in memory. Every hook works
   unchanged, and the visitor can still play with the lights, hat and music.
-- `themeInitScript(PAGE_THEMES)` paints the scene's theme before hydration.
+- `THEME_INIT_SCRIPT` (`themeInitScript(PAGE_THEMES)`) paints the scene's theme before hydration.
 - **Bring the party with you** calls `keepScene()`, which saves what the scene
   shows now, the visitor's changes included.
 
@@ -71,8 +71,8 @@ A new scene page is a row in `PAGE_SCENES`. No component checks the path.
 
 ## 4. Each year
 
-1. Edit `data/greetings.json`: `year`, `message`, and maybe `defaultHat`,
-   `openLights` and `explore`.
+1. Edit `data/greetings.json`: `year`, `message`, and maybe `openLights` and `explore` (the
+   hat is the scene's, in `lib/sceneModel.ts`).
 2. `npm run build`, then `npm run greetings:og` to redo the link preview
    (`public/images/greetings/og.png`).
 3. Turn `FEATURES.greetingsCard` on for the season, and off after.

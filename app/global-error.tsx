@@ -2,8 +2,8 @@
 
 import { Open_Sans } from 'next/font/google'
 import { ErrorRecovery } from '@/components/ErrorRecovery'
-import { DEFAULT_THEME, themeInitScript } from '@/lib/theme'
-import { PAGE_THEMES } from '@/lib/sceneModel'
+import { DEFAULT_THEME } from '@/lib/theme'
+import { THEME_INIT_SCRIPT } from '@/lib/sceneModel'
 import './globals.css'
 
 const openSans = Open_Sans({
@@ -39,7 +39,7 @@ export default function GlobalError({
   return (
     <html lang="en" data-theme={DEFAULT_THEME} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript(PAGE_THEMES) }} />
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body className={`${openSans.className} ${openSans.variable}`} suppressHydrationWarning>
         <div className="min-h-screen flex flex-col bg-bg-primary text-text-primary">

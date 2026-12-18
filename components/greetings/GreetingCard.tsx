@@ -62,7 +62,7 @@ export function GreetingCard() {
   if (!opened) return <SealedEnvelope name={name} onOpen={open} />
 
   return (
-    <div className="greeting fade-in-up space-y-12">
+    <div className="fade-in-up space-y-12">
       <article aria-labelledby="greeting-heading" className={glassPanelClass}>
         <div className="grid items-center gap-8 md:grid-cols-[auto_minmax(0,1fr)] md:gap-12">
           {/* On phones the greeting comes first: the DJ stand covers the lower half of the screen. */}

@@ -21,7 +21,8 @@ const SIZE = { width: 1200, height: 630 }
 const PAGE = '/greetings/'
 const OPENED_KEY = 'greeting-opened'
 const HEADING = '#greeting-heading'
-const HIDE = `[aria-label="DJ stand"], .site-footer { display: none !important; } .greeting > section { visibility: hidden; }`
+/** Marked `data-og-hide` on the page: whatever would crowd the card in the preview. */
+const HIDE = `[aria-label="DJ stand"], .site-footer { display: none !important; } [data-og-hide] { visibility: hidden; }`
 
 async function main() {
   const server = await serve(fromRoot('out'))

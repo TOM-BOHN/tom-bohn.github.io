@@ -1,7 +1,6 @@
 import greetings from '@/data/greetings.json'
 import { isPartyLightId } from '@/lib/discoPartyModel'
 import { GREETING_PATH } from '@/lib/nav'
-import { isWinterHatId } from '@/lib/winterHatModel'
 
 /**
  * The holiday card at /greetings/: its words and setup (data/greetings.json).
@@ -20,8 +19,6 @@ export const GREETING = {
   headline: greetings.headline,
   message: greetings.message,
   signoff: greetings.signoff,
-  /** The hat Tom wears when the card opens. */
-  defaultHat: isWinterHatId(greetings.defaultHat) ? greetings.defaultHat : 'none',
   /** Party lights that come on when the card opens (Winter's ids). */
   openLights: greetings.openLights.filter(isPartyLightId),
   /** Pages the card suggests next: the nav's label (lib/nav.ts) and a hint written for the card, about the same length each. */

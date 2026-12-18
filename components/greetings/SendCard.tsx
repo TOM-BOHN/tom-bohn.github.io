@@ -4,8 +4,8 @@ import { useId, useState } from 'react'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { CopyButton, CopyStatus } from '@/components/ui/CopyButton'
 import { textFieldClass } from '@/components/ui/buttonStyles'
-import { RECIPIENT_MAX_LENGTH, greetingUrl, readRecipient } from '@/lib/greetingName'
-import { shareMessages } from '@/lib/shareMessages'
+import { RECIPIENT_MAX_LENGTH, RECIPIENT_RULES, greetingUrl, readRecipient } from '@/lib/greetingName'
+import { copyFailedMessage, shareMessages } from '@/lib/shareMessages'
 import { SITE } from '@/lib/site'
 import { useCopyToClipboard } from '@/lib/useCopyToClipboard'
 
@@ -19,7 +19,7 @@ export function SendCard() {
   const invalid = to.trim() !== '' && !recipient
 
   return (
-    <section aria-labelledby="greeting-send">
+    <section aria-labelledby="greeting-send" data-og-hide>
       <SectionHeading id="greeting-send" className="mb-4">
         SEND THIS CARD
       </SectionHeading>
@@ -33,6 +33,8 @@ export function SendCard() {
             value={to}
             maxLength={RECIPIENT_MAX_LENGTH}
             autoComplete="off"
+            autoCapitalize="words"
+            spellCheck={false}
             aria-describedby={`${fieldId}-hint ${fieldId}-link`}
             aria-invalid={invalid || undefined}
             onChange={(event) => setTo(event.target.value)}
@@ -46,16 +48,16 @@ export function SendCard() {
           copiedLabel={shareMessages.copiedLabel}
         />
       </div>
-      <p id={`${fieldId}-hint`} className="mt-2 text-sm text-text-secondary">
-        {invalid ? 'Use just a name, up to four words: letters, with ’ - . inside a word, or & between two names.' : ''}
+      <p id={`${fieldId}-hint`} aria-live="polite" className="mt-2 text-sm text-text-secondary">
+        {invalid ? RECIPIENT_RULES : ''}
       </p>
       <p id={`${fieldId}-link`} className="break-all font-mono text-xs text-text-secondary">
         {link}
       </p>
       <CopyStatus
         status={status}
-        copied={shareMessages.copiedLabel}
-        failed="Copy is blocked in this browser. Select the link above to copy it."
+        copied={invalid ? 'Link copied, without a name.' : shareMessages.copiedLabel}
+        failed={copyFailedMessage('Select the link above to copy it.')}
         className="mt-2 block text-sm text-text-secondary"
       />
     </section>

@@ -1,8 +1,8 @@
 import { DISCO_SEASON_STORAGE_KEY } from '@/lib/discoPartyModel'
 import type { DiscoSeasonId } from '@/lib/discoSeasonModel'
-import { GREETING, GREETING_PATH } from '@/lib/greetingModel'
+import { GREETING_PATH } from '@/lib/nav'
 import { PARTY_SETTING_KEYS } from '@/lib/siteSettings'
-import { THEME_STORAGE_KEY, type Theme } from '@/lib/theme'
+import { THEME_STORAGE_KEY, themeInitScript, type Theme } from '@/lib/theme'
 import { WINTER_HAT_KEY, type WinterHatId } from '@/lib/winterHatModel'
 
 /**
@@ -21,8 +21,8 @@ export interface PageScene {
 }
 
 export const PAGE_SCENES: Readonly<Record<string, PageScene>> = {
-  /** The holiday card: dark sky, Winter, Tom in a hat. Its party starts when the card opens. */
-  [GREETING_PATH]: { theme: 'dark', season: 'winter', hat: GREETING.defaultHat },
+  /** The holiday card: dark sky, Winter, Tom in a Santa hat. Its party starts when the card opens. */
+  [GREETING_PATH]: { theme: 'dark', season: 'winter', hat: 'santa' },
 }
 
 /** The path with the site's trailing slash. */
@@ -48,3 +48,6 @@ export const sceneStorage = (scene: PageScene): Record<string, string | null> =>
   [DISCO_SEASON_STORAGE_KEY]: scene.season,
   [WINTER_HAT_KEY]: scene.hat,
 })
+
+/** The <head> script that paints the theme before hydration, scene pages included (app/layout.tsx, app/global-error.tsx). */
+export const THEME_INIT_SCRIPT = themeInitScript(PAGE_THEMES)

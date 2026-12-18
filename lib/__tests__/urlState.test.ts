@@ -19,8 +19,8 @@ import { DISCO_SEASONS } from '../discoSeasonModel'
 import { getPlaylist } from '../playlists'
 import { MAX_STARS } from '../starfieldModel'
 import { encodeStars } from '../starsUrl'
-import { PAGE_THEMES } from '../sceneModel'
-import { THEMES, themeInitScript } from '../theme'
+import { THEME_INIT_SCRIPT } from '../sceneModel'
+import { THEMES } from '../theme'
 import { WINTER_HAT_IDS } from '../winterHatModel'
 
 describe('buildShareUrl page scope', () => {
@@ -319,7 +319,7 @@ describe('settings links always land', () => {
 describe('theme before first paint', () => {
   const paint = (search: string, saved: string | null) => {
     let theme = 'dark'
-    new Function('location', 'localStorage', 'document', themeInitScript(PAGE_THEMES))(
+    new Function('location', 'localStorage', 'document', THEME_INIT_SCRIPT)(
       { search },
       { getItem: () => saved },
       { documentElement: { setAttribute: (_: string, value: string) => void (theme = value) } },
