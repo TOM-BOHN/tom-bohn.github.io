@@ -13,7 +13,7 @@
 const path = require('path')
 const { fromRoot } = require('../_shared/fs-json')
 const { serve } = require('../_shared/static-server')
-const { FREEZE_CSS, launchBrowser, loadImages, onlyLocal, seedRandom } = require('../_shared/capture')
+const { FLOATING_CHROME, FREEZE_CSS, launchBrowser, loadImages, onlyLocal, seedRandom } = require('../_shared/capture')
 
 const OUT = fromRoot('public/images/greetings/og.png')
 const SIZE = { width: 1200, height: 630 }
@@ -21,8 +21,8 @@ const SIZE = { width: 1200, height: 630 }
 const PAGE = '/greetings/'
 const OPENED_KEY = 'greeting-opened'
 const HEADING = '#greeting-heading'
-/** Marked `data-og-hide` on the page: whatever would crowd the card in the preview. */
-const HIDE = `[aria-label="DJ stand"], .site-footer { display: none !important; } [data-og-hide] { visibility: hidden; }`
+/** The floating chrome, the footer, and what the page marks `data-og-hide`: whatever would crowd the card in the preview. */
+const HIDE = `${FLOATING_CHROME}, .site-footer { display: none !important; } [data-og-hide] { visibility: hidden; }`
 
 async function main() {
   const server = await serve(fromRoot('out'))

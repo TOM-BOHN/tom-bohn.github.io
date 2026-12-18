@@ -25,7 +25,7 @@ const { execFileSync } = require('child_process')
 const { flag } = require('../_shared/cli')
 const { fromRoot, readJson } = require('../_shared/fs-json')
 const { serve } = require('../_shared/static-server')
-const { launchBrowser, onlyLocal, seedRandom } = require('../_shared/capture')
+const { FLOATING_CHROME, launchBrowser, onlyLocal, seedRandom } = require('../_shared/capture')
 
 const GREETINGS = readJson(fromRoot('data/greetings.json'))
 /** Where the files go: the hrefs the card links to (`backgrounds` in data/greetings.json). */
@@ -46,8 +46,8 @@ const WARMUP_PASSES = 1
 const LOOK = `/?t=dark&d=1&s=winter&l=${['aurora', ...GREETINGS.openLights].join(',')}&hide=1`
 /** Santa's flight (app/santa.css). */
 const SANTA_FLY = 'santa-fly'
-/** Everything but the sky: the header, the "look applied" banner, the DJ stand, Back to top. */
-const HIDE = '.site-header, [data-url-state-banner], .dj-stand, [data-back-to-top] { visibility: hidden !important; }'
+/** Everything but the sky: the header and the floating chrome. */
+const HIDE = `.site-header, ${FLOATING_CHROME} { visibility: hidden !important; }`
 
 /**
  * In the page: a clock that holds every animation paused and sets it to
