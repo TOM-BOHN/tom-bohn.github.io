@@ -38,13 +38,12 @@ const FREEZE_CSS = `
   .typewriter-cursor { visibility: hidden !important; }
 `
 
-/** Launch the installed Chrome (no browser download). */
+/** Launch the installed Chrome; without one (cloud machines), Playwright's Chromium or `CHROMIUM_PATH`. */
 async function launchBrowser() {
   const { chromium } = require('playwright-core')
   try {
     return await chromium.launch({ channel: 'chrome' })
   } catch {
-    // No installed Chrome (cloud machines): Playwright's own Chromium, or CHROMIUM_PATH.
     return chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {})
   }
 }

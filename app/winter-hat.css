@@ -1,5 +1,5 @@
 /*
- * Winter hat + shirt and accessories on the bio picture (Winter Disco only).
+ * The bio-picture dress-up (Winter Disco only): hats, eyewear, beards and shirts.
  * Quick outfits sit beside the framed photo, and a row per part (hats,
  * beards, eyewear, shirts) sits under it;
  * the chosen hat overlays the head (may spill past the frame), a matching
@@ -7,7 +7,7 @@
  * to the frame). Spec: docs/specs/disco-seasons.md.
  */
 
-.winter-hat-stage {
+.photo-dress-stage {
   /* SVG brim sits on the bottom edge of the viewBox — hang so it lands on --hat-brim. */
   --hat-hang: -100%;
   display: flex;
@@ -21,7 +21,7 @@
 }
 
 @media (max-width: 639px) {
-  .winter-hat-stage {
+  .photo-dress-stage {
     /* Room above the photo for the tallest hats (wizard, tree), so the
        quick-outfit tiles above don't hide their tips. */
     gap: 4rem;
@@ -30,7 +30,7 @@
 
 /* Desktop: vertical tile column to the left of the photo. */
 @media (min-width: 640px) {
-  .winter-hat-stage {
+  .photo-dress-stage {
     flex-direction: row;
     align-items: flex-start;
     gap: 0.625rem;
@@ -51,7 +51,7 @@
   z-index: 3;
 }
 
-.winter-hat-stage > :not(.photo-picker) {
+.photo-dress-stage > :not(.photo-picker) {
   position: relative;
   z-index: 1;
 }

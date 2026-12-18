@@ -18,7 +18,6 @@ const earmuffs = {
   ),
 }
 
-
 /** Elf ears (with the elf hat): pointed peach ears over his own, tips out and up. */
 const elfEars = {
   tileViewBox: '6 37 88 40',
@@ -31,7 +30,6 @@ const elfEars = {
     </>
   ),
 }
-
 
 export const HAT_FACE_ART: Record<HatFaceArtId, FaceDrawing> = {
   'elf-ears': elfEars,

@@ -30,12 +30,9 @@ type WinterHat = (typeof WINTER_HATS)[number]
 /** Hats drawn above the brim (components/illustration/WinterHats.tsx): those marked `brim`. */
 export type BrimHatId = Extract<WinterHat, { brim: true }>['id']
 
-export type WornWinterHatId = WinterHat['id']
-export type WinterHatId = 'none' | WornWinterHatId
+export type WinterHatId = 'none' | WinterHat['id']
 
 export const WINTER_HAT_IDS: readonly WinterHatId[] = ['none', ...WINTER_HATS.map((hat) => hat.id)]
-
-export const isWinterHatId = (value: string): value is WinterHatId => (WINTER_HAT_IDS as readonly string[]).includes(value)
 
 /** localStorage key (this browser only), same pattern as `disco-season`. */
 export const WINTER_HAT_KEY = 'winter-bio-hat'

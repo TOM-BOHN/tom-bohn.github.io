@@ -146,7 +146,6 @@ export const roundRectPath = (cx: number, cy: number, w: number, h: number, r: n
   return `M${x + r} ${y} H${x + w - r} Q${x + w} ${y} ${x + w} ${y + r} V${y + h - r} Q${x + w} ${y + h} ${x + w - r} ${y + h} H${x + r} Q${x} ${y + h} ${x} ${y + h - r} V${y + r} Q${x} ${y} ${x + r} ${y} Z`
 }
 
-
 /** A star with `points` tips, outer radius `R`, inner radius `r`, one tip straight up. */
 export const starPath = (cx: number, cy: number, R: number, r: number, points = 5) =>
   Array.from({ length: points * 2 }, (_, i) => {

@@ -13,8 +13,8 @@ import { FACE_ART_PLACEMENT, type FaceArtId } from '@/lib/photoAccessoryModel'
  * drawing. Spec: docs/specs/disco-seasons.md; fitting them to a photo:
  * .cursor/skills/photo-face-fit/SKILL.md.
  *
- * Most viewBoxes are centered on their anchor (the eye line's middle, the
- * upper lip, the jaw), which FACE_ART_PLACEMENT places on the reference face.
+ * Most viewBoxes are centered on their anchor (the eye line's middle, or
+ * under the nose; the monocle on the left eye), which FACE_ART_PLACEMENT places on the reference face.
  * Card-space drawings (`fill` in FACE_ART_PLACEMENT) are traced on the whole
  * card (CARD_VIEWBOX) instead and carry no viewBox of their own.
  * Lens tints and glints are see-through glass: they sit outside the wobble

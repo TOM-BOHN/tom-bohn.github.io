@@ -1,26 +1,24 @@
 import { INK, InkFlat, InkLine, InkShape, InkStroke, PALETTE, ellipsePath, roundRectPath, starPath } from '@/components/illustration/ink'
-import { Lens, snowflakePath, type FaceDrawing } from './shared'
+import { FramePair, Lens, LensPair, lensPair, snowflakePath, type FaceDrawing } from './shared'
 import type { AccessoryIdIn } from '@/lib/photoAccessoryModel'
 
 /* The Eyewear row, centered on the eye line (FACE_ART_PLACEMENT); the eye patch is traced in card space. */
 
-const GLASSES_LENS = { left: roundRectPath(25, 18, 32, 24, 8), right: roundRectPath(75, 18, 32, 24, 8) }
+const GLASSES_LENS = lensPair((cx) => roundRectPath(cx, 18, 32, 24, 8))
 
 /** Round-cornered red frames over both eyes. */
 const glasses = {
   viewBox: '0 0 100 36',
   Glass: () => (
     <>
-      <Lens d={GLASSES_LENS.left} glint="M14 13 Q16 9 21 9" />
-      <Lens d={GLASSES_LENS.right} glint="M64 13 Q66 9 71 9" />
+      <LensPair lens={GLASSES_LENS} glint={(dx) => `M${14 + dx} 13 Q${16 + dx} 9 ${21 + dx} 9`} />
     </>
   ),
   Ink: () => (
     <>
       <InkStroke d="M9 13 L1 11 M91 13 L99 11" color={PALETTE.red.base} width={2.4} />
       <InkStroke d="M41 15 Q50 9 59 15" color={PALETTE.red.base} width={2.2} />
-      <InkStroke d={GLASSES_LENS.left} color={PALETTE.red.base} width={3.2} />
-      <InkStroke d={GLASSES_LENS.right} color={PALETTE.red.base} width={3.2} />
+      <FramePair lens={GLASSES_LENS} color={PALETTE.red.base} width={3.2} />
     </>
   ),
 }
@@ -58,7 +56,6 @@ const monocle = {
   ),
 }
 
-
 /** Star sunglasses: magenta party-star frames round dark lenses. */
 const starShades = {
   viewBox: '0 0 100 40',
@@ -76,30 +73,27 @@ const starShades = {
   ),
 }
 
-
-const SNOWFLAKE_LENS = { left: ellipsePath(25, 21, 14, 13), right: ellipsePath(75, 21, 14, 13) }
+const SNOWFLAKE_LENS = lensPair((cx) => ellipsePath(cx, 21, 14, 13))
 
 /** Snowflake glasses: round icy-blue frames, a snowflake on each outer corner. */
 const snowflakeGlasses = {
   viewBox: '0 0 100 40',
   Glass: () => (
     <>
-      <Lens d={SNOWFLAKE_LENS.left} glint="M15 16 Q17 12 22 11" />
-      <Lens d={SNOWFLAKE_LENS.right} glint="M65 16 Q67 12 72 11" />
+      <LensPair lens={SNOWFLAKE_LENS} glint={(dx) => `M${15 + dx} 16 Q${17 + dx} 12 ${22 + dx} 11`} />
     </>
   ),
   Ink: () => (
     <>
       <InkStroke d="M11 18 L1 15 M89 18 L99 15" color={PALETTE.sky.shade} width={2.4} />
       <InkStroke d="M39 19 Q50 13 61 19" color={PALETTE.sky.shade} width={2.2} />
-      <InkStroke d={SNOWFLAKE_LENS.left} color={PALETTE.sky.base} width={3.4} />
-      <InkStroke d={SNOWFLAKE_LENS.right} color={PALETTE.sky.base} width={3.4} />
+      <FramePair lens={SNOWFLAKE_LENS} color={PALETTE.sky.base} width={3.4} />
       <InkStroke d={`${snowflakePath(10, 7, 7)} ${snowflakePath(90, 7, 7)}`} color={PALETTE.white.base} width={1.6} />
     </>
   ),
 }
 
-const LIGHT_LENS = { left: roundRectPath(25, 20, 30, 22, 9), right: roundRectPath(75, 20, 30, 22, 9) }
+const LIGHT_LENS = lensPair((cx) => roundRectPath(cx, 20, 30, 22, 9))
 const BULB_PAINTS = [PALETTE.red, PALETTE.gold, PALETTE.blue, PALETTE.green, PALETTE.magenta]
 
 /** Christmas-light glasses: a green wire frame strung with colored bulbs, like the header's lights. */
@@ -107,16 +101,14 @@ const lightGlasses = {
   viewBox: '0 0 100 40',
   Glass: () => (
     <>
-      <Lens d={LIGHT_LENS.left} glint="M15 15 Q17 11 22 11" />
-      <Lens d={LIGHT_LENS.right} glint="M65 15 Q67 11 72 11" />
+      <LensPair lens={LIGHT_LENS} glint={(dx) => `M${15 + dx} 15 Q${17 + dx} 11 ${22 + dx} 11`} />
     </>
   ),
   Ink: () => (
     <>
       <InkStroke d="M10 17 L1 14 M90 17 L99 14" color={PALETTE.green.shade} width={2.2} />
       <InkStroke d="M40 18 Q50 12 60 18" color={PALETTE.green.shade} width={2} />
-      <InkStroke d={LIGHT_LENS.left} color={PALETTE.green.shade} width={2.6} />
-      <InkStroke d={LIGHT_LENS.right} color={PALETTE.green.shade} width={2.6} />
+      <FramePair lens={LIGHT_LENS} color={PALETTE.green.shade} width={2.6} />
       {[25, 75].flatMap((cx, side) =>
         // Bulbs hang off the frame, pointing out: three on top, two below, one on the outer side.
         [
@@ -137,23 +129,20 @@ const lightGlasses = {
   ),
 }
 
-
-const DISGUISE_LENS = { left: roundRectPath(25, 20, 30, 22, 10), right: roundRectPath(75, 20, 30, 22, 10) }
+const DISGUISE_LENS = lensPair((cx) => roundRectPath(cx, 20, 30, 22, 10))
 
 /** Disguise glasses: black frames with bushy brows, a big pink nose and a mustache built in. */
 const disguise = {
   viewBox: '0 0 100 80',
   Glass: () => (
     <>
-      <Lens d={DISGUISE_LENS.left} glint="M15 15 Q17 11 22 11" />
-      <Lens d={DISGUISE_LENS.right} glint="M65 15 Q67 11 72 11" />
+      <LensPair lens={DISGUISE_LENS} glint={(dx) => `M${15 + dx} 15 Q${17 + dx} 11 ${22 + dx} 11`} />
     </>
   ),
   Ink: () => (
     <>
       <InkStroke d="M10 15 L2 13 M90 15 L98 13" color={PALETTE.coal.base} width={2.4} />
-      <InkStroke d={DISGUISE_LENS.left} color={PALETTE.coal.base} width={3.2} />
-      <InkStroke d={DISGUISE_LENS.right} color={PALETTE.coal.base} width={3.2} />
+      <FramePair lens={DISGUISE_LENS} color={PALETTE.coal.base} width={3.2} />
       <InkShape d="M8 9 C12 0 34 -2 44 5 C36 7 22 6 10 12 Z" paint={PALETTE.coal} light={[-1, -1]} weight={INK.medium} />
       <InkShape d="M92 9 C88 0 66 -2 56 5 C64 7 78 6 90 12 Z" paint={PALETTE.coal} light={[-1, -1]} weight={INK.medium} />
       <InkShape d="M43 16 C41 32 35 44 37 53 C39 62 61 62 63 53 C65 44 59 32 57 16 Z" paint={PALETTE.pink} light={[-2, -2]} />
@@ -175,8 +164,7 @@ const glasses3d = {
     <>
       <InkStroke d="M9 13 L1 11 M91 13 L99 11" color={PALETTE.white.base} width={2.6} />
       <InkStroke d="M41 15 Q50 10 59 15" color={PALETTE.white.base} width={3} />
-      <InkStroke d={GLASSES_LENS.left} color={PALETTE.white.base} width={4} />
-      <InkStroke d={GLASSES_LENS.right} color={PALETTE.white.base} width={4} />
+      <FramePair lens={GLASSES_LENS} color={PALETTE.white.base} width={4} />
     </>
   ),
 }
@@ -215,7 +203,6 @@ const eyePatch = {
   ),
 }
 
-
 /** Aviators: thin gold wire frames, mirrored steel teardrop lenses. */
 const AVIATOR_LENS = {
   left: 'M12 8 Q25 5 38 8 Q41 18 34 27 Q25 32 16 27 Q9 18 12 8 Z',
@@ -238,7 +225,6 @@ const aviators = {
     </>
   ),
 }
-
 
 export const EYEWEAR_ART: Record<AccessoryIdIn<'eyewear'>, FaceDrawing> = {
   glasses,

@@ -46,7 +46,7 @@ const PhotoDressContext = createContext<PhotoDressContextValue>({
   cardOverlay: null,
 })
 
-/** Read by the framed photo so hat + shirt mount in the right clip contexts. */
+/** Read by the framed photo so the hat, shirt and face drawings mount in the right clip contexts. */
 export function usePhotoDressSlot() {
   return useContext(PhotoDressContext)
 }
@@ -165,7 +165,7 @@ export function PhotoDressStage({ children }: { children: ReactNode }) {
       }}
     >
       {/* Only the photo floats (PhotoFrame); the tiles stay still under the pointer. */}
-      <div className="winter-hat-stage" data-folds-dj-stand>
+      <div className="photo-dress-stage" data-folds-dj-stand>
         <PhotoTilePicker
           label="Quick outfits"
           items={QUICK_OUTFITS}

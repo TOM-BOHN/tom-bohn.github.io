@@ -149,7 +149,7 @@ export function toggleAccessory(worn: readonly AccessoryId[], id: AccessoryId): 
  * drawings are traced in card space and cover the whole card. The stage moves
  * every one onto the photo's face with FACE_FIT.
  */
-export type FacePlacement = { at: FacePoint; width: number } | { fill: true }
+type FacePlacement = { at: FacePoint; width: number } | { fill: true }
 
 /** Traced in card space (CARD_VIEWBOX, the whole card). */
 const FILL = { fill: true } as const

@@ -99,7 +99,6 @@ const goatee = {
   ),
 }
 
-
 /** Jack Frost's beard: icy blue, falling to icicle points, with a frosted white mustache. */
 const icicleBeard = {
   viewBox: fullBeardBox(70),
@@ -149,27 +148,6 @@ const snowyBeard = {
   ),
 }
 
-
-/*
- * Drawings in card space (100 wide, 120 tall: % across, 1.2 × % down),
- * traced against the photo's jaw, ears and eyes; `tileViewBox` crops a picker
- * tile to the drawing.
- */
-
-/** Mutton chops: bushy dark-brown sideburns tapering up into the hair down the cheeks to the jaw, joined by a mustache, chin bare. */
-const muttonChops = {
-  tileViewBox: '18 48 62 36',
-  Glass: () => null,
-  Ink: () => (
-    <>
-      <InkShape d="M23.5 48 Q25.5 45.5 27 48.5 C28.5 60 32 68 37.5 73 C35.5 77.5 32 81 28.5 81 C23 74 22 62 23.5 48 Z" paint={PALETTE.walnut} light={[-0.8, -0.8]} weight={INK.medium} />
-      <InkShape d="M74.5 48 Q72.5 45.5 71 48.5 C69.5 60 66 68 60.5 73 C62.5 77.5 66 81 69.5 81 C75 74 76 62 74.5 48 Z" paint={PALETTE.walnut} light={[-0.8, -0.8]} weight={INK.medium} />
-      <InkShape d="M35.5 73.5 C40 69 45 69 48.5 70.5 C52 69 57 69 61.5 73.5 C57 76.5 52 75 48.5 74 C45 75 40 76.5 35.5 73.5 Z" paint={PALETTE.walnut} light={[-0.6, -0.6]} weight={INK.medium} />
-      <InkLine d="M24.5 58 q1.5 4 0.5 8 M26 70 q2 3 1.5 6 M73.5 58 q-1.5 4 -0.5 8 M72 70 q-2 3 -1.5 6" width={INK.detail * 0.7} />
-    </>
-  ),
-}
-
 /** Fu Manchu: a thin mustache whose ends hang straight down past the chin. */
 const fuManchu = {
   viewBox: '0 0 60 80',
@@ -201,22 +179,6 @@ const wizard = {
   ),
 }
 
-/** Chin-strap (Lincoln): a thin dark line along the jaw from sideburn to sideburn, no mustache. */
-const chinStrap = {
-  tileViewBox: '18 56 62 44',
-  Glass: () => null,
-  Ink: () => (
-    <>
-      <InkShape
-        d="M23.5 55 Q25 52.5 26.5 55 C26.5 75 33 88.5 48.5 92.5 C64 88.5 70.5 75 71 55 Q72.5 52.5 74 55 C74 77 66.5 92.5 48.5 96.5 C30.5 92.5 23.5 77 23.5 55 Z"
-        paint={PALETTE.walnut}
-        light={[-0.5, -0.5]}
-        weight={INK.detail}
-      />
-          </>
-  ),
-}
-
 /** Pirate beard: black and scraggly, with red and gold beads on its spikes. */
 const pirate = {
   viewBox: fullBeardBox(80),
@@ -237,6 +199,41 @@ const pirate = {
   ),
 }
 
+/*
+ * Drawings in card space (100 wide, 120 tall: % across, 1.2 × % down),
+ * traced against the photo's jaw, ears and eyes; `tileViewBox` crops a picker
+ * tile to the drawing.
+ */
+
+/** Mutton chops: bushy dark-brown sideburns tapering up into the hair down the cheeks to the jaw, joined by a mustache, chin bare. */
+const muttonChops = {
+  tileViewBox: '18 48 62 36',
+  Glass: () => null,
+  Ink: () => (
+    <>
+      <InkShape d="M23.5 48 Q25.5 45.5 27 48.5 C28.5 60 32 68 37.5 73 C35.5 77.5 32 81 28.5 81 C23 74 22 62 23.5 48 Z" paint={PALETTE.walnut} light={[-0.8, -0.8]} weight={INK.medium} />
+      <InkShape d="M74.5 48 Q72.5 45.5 71 48.5 C69.5 60 66 68 60.5 73 C62.5 77.5 66 81 69.5 81 C75 74 76 62 74.5 48 Z" paint={PALETTE.walnut} light={[-0.8, -0.8]} weight={INK.medium} />
+      <InkShape d="M35.5 73.5 C40 69 45 69 48.5 70.5 C52 69 57 69 61.5 73.5 C57 76.5 52 75 48.5 74 C45 75 40 76.5 35.5 73.5 Z" paint={PALETTE.walnut} light={[-0.6, -0.6]} weight={INK.medium} />
+      <InkLine d="M24.5 58 q1.5 4 0.5 8 M26 70 q2 3 1.5 6 M73.5 58 q-1.5 4 -0.5 8 M72 70 q-2 3 -1.5 6" width={INK.detail * 0.7} />
+    </>
+  ),
+}
+
+/** Chin-strap (Lincoln): a thin dark line along the jaw from sideburn to sideburn, no mustache. */
+const chinStrap = {
+  tileViewBox: '18 56 62 44',
+  Glass: () => null,
+  Ink: () => (
+    <>
+      <InkShape
+        d="M23.5 55 Q25 52.5 26.5 55 C26.5 75 33 88.5 48.5 92.5 C64 88.5 70.5 75 71 55 Q72.5 52.5 74 55 C74 77 66.5 92.5 48.5 96.5 C30.5 92.5 23.5 77 23.5 55 Z"
+        paint={PALETTE.walnut}
+        light={[-0.5, -0.5]}
+        weight={INK.detail}
+      />
+          </>
+  ),
+}
 
 export const BEARD_ART: Record<AccessoryIdIn<'beard'>, FaceDrawing> = {
   'santa-beard': santaBeard,
