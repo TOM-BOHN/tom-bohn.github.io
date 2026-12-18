@@ -52,6 +52,11 @@ measure on the grid, never on the raw image.
   the tip up near the brows.
 - **A new drawing:** pick its anchor from the landmarks (eyewear on the eye
   line, mustaches on `upperLip`, full beards from the cheeks to the chin).
+  A full beard's top is a U, not a flat line across the cheeks: build it
+  with `fullBeardPath` (`PhotoAccessories.tsx`), whose arms are sideburns
+  in front of the ears (up to about the ear's top, below the eyes, never
+  over the ear) and whose curve sweeps down the cheeks and scoops just under
+  the nose; each beard only draws its own bottom from jaw to jaw.
   Drawings that follow the face's outline (chops, chin-strap, ears, an eye
   patch) are easier traced in card space: viewBox `0 0 100 120`, where x is
   % across and y is 1.2 × % down, so grid readings go straight in.

@@ -103,9 +103,24 @@ const mustache = {
   ),
 }
 
-/** Santa's beard outline: sideburns down the jaw to a scalloped point. */
-const FULL_BEARD_PATH =
-  'M6 4 C0 4 0 22 8 32 C4 40 8 46 16 46 C14 54 22 58 28 56 C28 64 38 68 44 64 C48 72 56 72 58 64 C64 68 74 64 72 56 C80 58 88 52 84 46 C92 46 96 40 92 32 C100 22 100 4 94 4 C88 4 84 10 76 13 C66 9 58 7 50 7 C42 7 34 9 24 13 C16 10 12 4 6 4 Z'
+/**
+ * A full beard's outline, in its 100-wide box (the mustache's top at y 4):
+ * a U whose arms are the sideburns in front of each ear (up to y -20)
+ * and whose curve sweeps down the cheeks and scoops under the nose. `bottom` runs from the left jaw (8, `jawY`) to the right (92, `jawY`).
+ */
+const fullBeardPath = (jawY: number, bottom: string) =>
+  `M10 -20 C6 -12 2 -2 1 8 C1 ${jawY - 12} 3 ${jawY - 5} 8 ${jawY} ${bottom} ` +
+  `C97 ${jawY - 5} 99 ${jawY - 12} 99 8 C98 -2 94 -12 90 -20 Q85.5 -25 81 -20 ` +
+  'C80 -4 70 5 50 5 C30 5 20 -4 19 -20 Q14.5 -25 10 -20 Z'
+
+/** The full beards' boxes: the sideburns rise 26 units above the mustache. */
+const fullBeardBox = (height: number) => `0 -26 100 ${height + 26}`
+
+/** Santa's beard outline: down the jaw to a scalloped point. */
+const FULL_BEARD_PATH = fullBeardPath(
+  32,
+  'C4 40 8 46 16 46 C14 54 22 58 28 56 C28 64 38 68 44 64 C48 72 56 72 58 64 C64 68 74 64 72 56 C80 58 88 52 84 46 C92 46 96 40 92 32',
+)
 
 /** The full beards' puffy mustache over the lip. */
 const PUFF_MUSTACHE_PATH =
@@ -113,7 +128,7 @@ const PUFF_MUSTACHE_PATH =
 
 /** Santa's beard: a fluffy white cloud down the jaw with a puffy mustache over the lip. */
 const santaBeard = {
-  viewBox: '0 0 100 70',
+  viewBox: fullBeardBox(70),
   Glass: () => null,
   Ink: () => (
     <>
@@ -135,7 +150,7 @@ const santaBeard = {
 
 /** Viking beard: a squared-off ginger beard with two braids hanging below, banded in gold. */
 const viking = {
-  viewBox: '0 0 100 80',
+  viewBox: fullBeardBox(80),
   Glass: () => null,
   Ink: () => (
     <>
@@ -144,7 +159,7 @@ const viking = {
       <InkLine d="M34 58 L42 60 M34 70 L42 72 M58 60 L66 58 M58 72 L66 70" width={INK.detail} />
       <InkFlat d="M33 63 H43 V67 H33 Z M57 63 H67 V67 H57 Z" paint={PALETTE.gold} />
       <InkShape
-        d="M6 4 C0 4 0 22 8 32 C10 44 20 52 30 54 C38 56 44 55 50 54 C56 55 62 56 70 54 C80 52 90 44 92 32 C100 22 100 4 94 4 C88 4 84 10 76 13 C66 9 58 7 50 7 C42 7 34 9 24 13 C16 10 12 4 6 4 Z"
+        d={fullBeardPath(32, 'C10 44 20 52 30 54 C38 56 44 55 50 54 C56 55 62 56 70 54 C80 52 90 44 92 32')}
         paint={PALETTE.orange}
         light={[-2, -2]}
       />
@@ -186,12 +201,12 @@ const starShades = {
 
 /** Jack Frost's beard: icy blue, falling to icicle points, with a frosted white mustache. */
 const icicleBeard = {
-  viewBox: '0 0 100 70',
+  viewBox: fullBeardBox(70),
   Glass: () => null,
   Ink: () => (
     <>
       <InkShape
-        d="M6 4 C0 4 0 22 8 32 L12 44 L17 39 L21 53 L26 44 L31 60 L36 48 L41 66 L46 52 L50 72 L54 52 L59 66 L64 48 L69 60 L74 44 L79 53 L83 39 L88 44 L92 32 C100 22 100 4 94 4 C88 4 84 10 76 13 C66 9 58 7 50 7 C42 7 34 9 24 13 C16 10 12 4 6 4 Z"
+        d={fullBeardPath(32, 'L12 44 L17 39 L21 53 L26 44 L31 60 L36 48 L41 66 L46 52 L50 72 L54 52 L59 66 L64 48 L69 60 L74 44 L79 53 L83 39 L88 44 L92 32')}
         paint={PALETTE.sky}
         light={[-2, -2]}
       />
@@ -204,12 +219,12 @@ const icicleBeard = {
 
 /** Snowy lumberjack beard: a bushy brown beard dusted with snow, snow resting on the mustache. */
 const snowyBeard = {
-  viewBox: '0 0 100 80',
+  viewBox: fullBeardBox(80),
   Glass: () => null,
   Ink: () => (
     <>
       <InkShape
-        d="M6 4 C0 4 0 24 8 36 C10 48 18 58 28 64 C36 70 44 72 50 72 C56 72 64 70 72 64 C82 58 90 48 92 36 C100 24 100 4 94 4 C88 4 84 10 76 13 C66 9 58 7 50 7 C42 7 34 9 24 13 C16 10 12 4 6 4 Z"
+        d={fullBeardPath(36, 'C10 48 18 58 28 64 C36 70 44 72 50 72 C56 72 64 70 72 64 C82 58 90 48 92 36')}
         paint={PALETTE.wood}
         light={[-2, -2]}
       />
@@ -342,12 +357,12 @@ const fuManchu = {
 
 /** Wizard beard: a long grey beard tapering to a point down onto the shirt. */
 const wizard = {
-  viewBox: '0 0 100 90',
+  viewBox: fullBeardBox(90),
   Glass: () => null,
   Ink: () => (
     <>
       <InkShape
-        d="M6 4 C0 4 0 22 8 32 C12 46 24 58 34 70 C40 78 46 84 50 90 C54 84 58 78 64 70 C76 58 88 46 92 32 C100 22 100 4 94 4 C88 4 84 10 76 13 C66 9 58 7 50 7 C42 7 34 9 24 13 C16 10 12 4 6 4 Z"
+        d={fullBeardPath(32, 'C12 46 24 58 34 70 C40 78 46 84 50 90 C54 84 58 78 64 70 C76 58 88 46 92 32')}
         paint={PALETTE.steel}
         light={[-2, -2]}
       />
@@ -376,12 +391,12 @@ const chinStrap = {
 
 /** Pirate beard: black and scraggly, with red and gold beads on its spikes. */
 const pirate = {
-  viewBox: '0 0 100 80',
+  viewBox: fullBeardBox(80),
   Glass: () => null,
   Ink: () => (
     <>
       <InkShape
-        d="M6 4 C0 4 0 22 8 34 L12 50 L18 44 L22 60 L28 52 L34 68 L40 58 L46 74 L52 60 L58 72 L64 56 L70 64 L74 50 L80 56 L84 44 L88 48 L92 34 C100 22 100 4 94 4 C88 4 84 10 76 13 C66 9 58 7 50 7 C42 7 34 9 24 13 C16 10 12 4 6 4 Z"
+        d={fullBeardPath(34, 'L12 50 L18 44 L22 60 L28 52 L34 68 L40 58 L46 74 L52 60 L58 72 L64 56 L70 64 L74 50 L80 56 L84 44 L88 48 L92 34')}
         paint={PALETTE.coal}
         light={[-2, -2]}
       />
