@@ -279,6 +279,24 @@
   }
 }
 
+/* Phones, the holiday card: the photo shrinks on short screens (keeping its 4:5 frame, and
+   the hats and overlays with it, which are placed in percentages) so it and all five rows fit
+   between the header and the folded DJ stand. 22rem is the rest of that span: the hat
+   headroom, the frame's bottom bar, the rule and the five rows. */
+@media (max-width: 639px) {
+  .photo-dress-stage-apart {
+    --photo-h: clamp(11rem, calc(100svh - var(--site-header-h, 69px) - var(--dj-stand-h, 0px) - 22rem), 20rem);
+  }
+
+  .photo-dress-stage-apart .photo-frame {
+    width: calc(var(--photo-h) * 0.8);
+  }
+
+  .photo-dress-stage-apart .photo-frame-box {
+    height: var(--photo-h);
+  }
+}
+
 /* Phones: the card's rows sit closer, each caption beside its strip and the tiles a little
    smaller (still a 48px target), to fit the photo and all five rows on screen. */
 @media (max-width: 639px) {

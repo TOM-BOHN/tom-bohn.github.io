@@ -1,20 +1,39 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { focusRingClass } from '@/components/ui/buttonStyles'
 import { ChevronUpIcon } from '@/components/ui/icons'
 import { scrollBehavior } from '@/lib/usePrefersReducedMotion'
 
 const SHOW_AFTER_PX = 400
+/** Content the button steps aside for rather than cover (the dress-up tiles on a phone). */
+const KEEP_CLEAR = '[data-keep-clear]'
+
+/** Whether the button's spot on screen overlaps anything marked `data-keep-clear`. */
+function coversKeepClear(button: HTMLElement) {
+  const spot = button.getBoundingClientRect()
+  return [...document.querySelectorAll(KEEP_CLEAR)].some((el) => {
+    const box = el.getBoundingClientRect()
+    return box.left < spot.right && box.right > spot.left && box.top < spot.bottom && box.bottom > spot.top
+  })
+}
 
 export function BackToTop() {
   const [visible, setVisible] = useState(false)
+  const buttonRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
-    const handleScroll = () => setVisible(window.scrollY > SHOW_AFTER_PX)
+    const handleScroll = () => {
+      const button = buttonRef.current
+      setVisible(window.scrollY > SHOW_AFTER_PX && !(button && coversKeepClear(button)))
+    }
     handleScroll()
     window.addEventListener('scroll', handleScroll, { passive: true })
-    return () => window.removeEventListener('scroll', handleScroll)
+    window.addEventListener('resize', handleScroll)
+    return () => {
+      window.removeEventListener('scroll', handleScroll)
+      window.removeEventListener('resize', handleScroll)
+    }
   }, [])
 
   const scrollToTop = useCallback(() => {
@@ -23,6 +42,7 @@ export function BackToTop() {
 
   return (
     <button
+      ref={buttonRef}
       type="button"
       onClick={scrollToTop}
       aria-label="Back to top"
