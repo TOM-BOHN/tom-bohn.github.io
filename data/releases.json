@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-18T10:40:01-06:00",
+  "generatedAt": "2026-12-18T12:02:04-06:00",
   "totals": {
-    "prs": 214,
+    "prs": 216,
     "releases": 21,
     "firstMerge": "2026-01-12",
     "lastMerge": "2026-12-18"
@@ -201,7 +201,7 @@
     },
     {
       "week": "2026-12-14",
-      "prs": 10
+      "prs": 12
     }
   ],
   "eras": [
@@ -239,49 +239,9 @@
       "from": "2026-12-18",
       "to": "2026-12-18",
       "tier": "improvement",
-      "investment": 0.701,
-      "impact": 0.353,
-      "commit": "7758df23e44ebf3db91b9b1e6ef435f6f199ccf2",
-      "visual": {
-        "change": 0,
-        "pages": [
-          {
-            "page": "/",
-            "label": "Home",
-            "change": 0
-          },
-          {
-            "page": "/about/",
-            "label": "About",
-            "change": 0
-          },
-          {
-            "page": "/blog/",
-            "label": "Blog",
-            "change": 0
-          },
-          {
-            "page": "/projects/",
-            "label": "Projects",
-            "change": 0
-          },
-          {
-            "page": "/hub/",
-            "label": "Hub",
-            "change": 0
-          }
-        ]
-      },
-      "screenshots": [
-        {
-          "page": "/",
-          "label": "Bio-picture dress-up",
-          "kind": "mode",
-          "change": 0.124,
-          "before": "/images/releases/02d78eb/bio-picture-dress-up.webp",
-          "after": "/images/releases/7758df2/bio-picture-dress-up.webp"
-        }
-      ],
+      "investment": 0.736,
+      "impact": 0.472,
+      "commit": "4c3723bbc705133b9d7626108720c28be20edf91",
       "growth": {
         "routes": 13,
         "projects": 26,
@@ -301,8 +261,8 @@
             "home",
             "pipeline"
           ],
-          "investment": 0.636,
-          "impact": 0.353,
+          "investment": 0.671,
+          "impact": 0.472,
           "prs": [
             {
               "number": 324,
@@ -315,6 +275,12 @@
               "title": "Holiday card in the Santa outfit, dress-up help text, pull to refresh in the home-screen app",
               "mergedAt": "2026-12-18T09:01:34-06:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/327"
+            },
+            {
+              "number": 333,
+              "title": "Holiday card: sender's outfit in the link, dress-up rows across the card",
+              "mergedAt": "2026-12-18T12:02:04-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/333"
             }
           ]
         },
@@ -370,13 +336,33 @@
             "pipeline"
           ],
           "investment": 0.427,
-          "impact": 0.057,
+          "impact": 0.076,
           "prs": [
             {
               "number": 330,
               "title": "Deploy tooling: ci:wait, and releases:shots rebuilds only what's needed",
               "mergedAt": "2026-12-18T10:40:01-06:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/330"
+            }
+          ]
+        },
+        {
+          "id": "release-notes-332",
+          "title": "Dependency & security upkeep",
+          "tier": "upkeep",
+          "kind": "upkeep",
+          "areas": [
+            "design",
+            "docs"
+          ],
+          "investment": 0.224,
+          "impact": 0,
+          "prs": [
+            {
+              "number": 332,
+              "title": "Release notes refresh",
+              "mergedAt": "2026-12-18T10:43:21-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/332"
             }
           ]
         }
