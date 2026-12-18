@@ -5,7 +5,8 @@ description: Fit the bio-picture dress-up (Winter Disco hats, beards, eyewear, s
 
 # Photo face fit
 
-The bio picture's drawings (`components/illustration/PhotoAccessories.tsx`,
+The bio picture's drawings (`components/illustration/face/`: beards, eyewear,
+hat parts, drawn by `PhotoAccessories.tsx`;
 `WinterHats.tsx`, `WinterShirts.tsx`) are placed by **measuring the face**,
 not by eye. The process: take the picture, find the face's features, then
 fit the drawings to them through one calibration.
@@ -42,7 +43,7 @@ measure on the grid, never on the raw image.
   or the placements for a new photo.
 - **One drawing is off on the reference photo:** fix that drawing's
   `FACE_ART_PLACEMENT` entry (anchored ones), or its card-space path in
-  `PhotoAccessories.tsx` (`fill` ones), using landmarks from the grid: e.g.
+  `components/illustration/face/` (`fill` ones), using landmarks from the grid: e.g.
   a mustache's top edge goes just under `noseBottom` (full beards too:
   their puffy mustache's top should meet `noseBottom`. A percent higher
   covers the nostrils; a few percent lower and the beard looks dropped off
@@ -53,7 +54,7 @@ measure on the grid, never on the raw image.
 - **A new drawing:** pick its anchor from the landmarks (eyewear on the eye
   line, mustaches on `upperLip`, full beards from the cheeks to the chin).
   A full beard's top is a U, not a flat line across the cheeks: build it
-  with `fullBeardPath` (`PhotoAccessories.tsx`), whose arms are sideburns
+  with `fullBeardPath` (`components/illustration/face/beards.tsx`), whose arms are sideburns
   in front of the ears (up to about the ear's top, below the eyes, never
   over the ear) and whose curve sweeps down the cheeks and scoops just under
   the nose; each beard only draws its own bottom from jaw to jaw.

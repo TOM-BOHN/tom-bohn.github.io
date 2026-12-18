@@ -166,7 +166,7 @@ shirt.
   `winter-bio-accessories`, shared as `a`. A test keeps all four rows, hats
   included, at eleven.
 - **Fitting the face:** the face drawings
-  (`components/illustration/PhotoAccessories.tsx`) are placed on a measured
+  (`components/illustration/face/`, drawn by `PhotoAccessories.tsx`) are placed on a measured
   face, not by eye. `data/face.json` holds the landmarks measured on the
   photo; `lib/faceModel.ts` maps the reference face the drawings were tuned
   on onto it (`FACE_FIT`), so a new photo needs new measurements, not new

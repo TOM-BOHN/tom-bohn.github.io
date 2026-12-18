@@ -67,7 +67,9 @@ export const PHOTO_ACCESSORIES = [
 
 type Accessory = (typeof PHOTO_ACCESSORIES)[number]
 export type AccessoryId = Accessory['id']
-export type ShirtAccessoryId = Extract<Accessory, { slot: 'shirt' }>['id']
+/** The accessories in one row. */
+export type AccessoryIdIn<S extends AccessorySlot> = Extract<Accessory, { slot: S }>['id']
+export type ShirtAccessoryId = AccessoryIdIn<'shirt'>
 /** Accessories drawn on the face (everything but shirts). */
 export type FaceAccessoryId = Exclude<AccessoryId, ShirtAccessoryId>
 /** Every drawing traced on the face inside the frame: face accessories and the face parts of hats. */

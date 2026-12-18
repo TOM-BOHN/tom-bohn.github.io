@@ -12,8 +12,8 @@ up. Bottom layer first: shirt, beard, eyewear, hat.
 | Part | Count | Where |
 |------|-------|-------|
 | Hats (brim art + earmuffs) | 11 | `lib/winterHatModel.ts`, `components/illustration/WinterHats.tsx` |
-| Eyewear | 11 | `lib/photoAccessoryModel.ts`, `components/illustration/PhotoAccessories.tsx` |
-| Beards | 11 | same; the six full beards share the U-shaped `fullBeardPath` |
+| Eyewear | 11 | `lib/photoAccessoryModel.ts`, `components/illustration/face/eyewear.tsx` |
+| Beards | 11 | `components/illustration/face/beards.tsx`; the six full beards share the U-shaped `fullBeardPath` |
 | Shirts (open V or closed neckline) | 11 | `lib/shirtModel.ts`, `components/illustration/WinterShirts.tsx` |
 | Quick outfits | 9 (incl. None) | `lib/outfitModel.ts` |
 
