@@ -132,9 +132,11 @@ shirt.
   with room above for the tallest hats (clear of a sticky bar such as
   About's "On this page"); below 1024px they're a row above the photo.
 - **Phones and tablets swipe** (below 1024px): every picker is one row that
-  holds all its tiles and drags left and right (scroll snap, no scroll bar,
-  a fade at the right edge saying there's more); there's no More tile.
-  Tiles stay in list order, so a pick never moves a tile.
+  holds all its tiles and drags left and right (scroll snap, a fade at the
+  right edge saying there's more; a thin scroll bar only for a mouse);
+  there's no More tile. Tiles stay in list order, so a pick never moves a
+  tile, and a pick made elsewhere (a quick outfit, a Share link) scrolls its
+  row to show the lit tile.
 - **Tile names** start with the word on the tile, then the full label
   ("Stache: Handlebar mustache"), so voice control finds a tile by what it
   shows. Each row is announced with how it works ("Pick one; pick it again

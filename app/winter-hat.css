@@ -204,14 +204,11 @@
     overscroll-behavior-x: contain;
     scroll-snap-type: x proximity;
     scroll-padding-inline: 3px;
-    scrollbar-width: none;
+    scrollbar-width: thin;
     mask-image: linear-gradient(to right, #000 calc(100% - 1.75rem), transparent);
   }
 
-  .photo-picker-tiles::-webkit-scrollbar {
-    display: none;
-  }
-
+  
   /* The quick outfits center while they fit, and start at the left once they scroll. */
   .photo-dress-stage > .photo-picker .photo-picker-tiles {
     justify-content: safe center;
@@ -224,6 +221,23 @@
 
   .photo-tile-more {
     display: none;
+  }
+}
+
+/* Touch screens swipe, so the strip needs no scroll bar; a mouse keeps a thin one to drag. */
+@media (max-width: 1023px) and (pointer: coarse) {
+  .photo-picker-tiles {
+    scrollbar-width: none;
+  }
+
+  .photo-picker-tiles::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+  .photo-picker-tiles {
+    scroll-behavior: smooth;
   }
 }
 

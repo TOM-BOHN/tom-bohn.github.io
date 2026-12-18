@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { focusRingClass } from '@/components/ui/buttonStyles'
 
 interface PickerItem<T extends string> {
@@ -18,6 +18,19 @@ function foldedItems<T extends string>(items: readonly PickerItem<T>[], count: n
   const shown = items.slice(0, count - 1)
   const hiddenPick = items.slice(count - 1).find((item) => pressed(item.id))
   return hiddenPick && !shown.some((item) => pressed(item.id)) ? [...shown.slice(0, -1), hiddenPick] : shown
+}
+
+/**
+ * Brings a swipe strip's lit tile into view when it's off-screen or under the end fade,
+ * leading the row (a snap point, so scroll snap doesn't pull it back); a strip that fits is left alone.
+ */
+function revealPick(strip: HTMLElement) {
+  const tile = strip.querySelector<HTMLElement>('.photo-tile-on')
+  if (!tile || strip.scrollWidth <= strip.clientWidth) return
+  const style = getComputedStyle(strip)
+  const start = tile.offsetLeft - parseFloat(style.paddingLeft)
+  const end = tile.offsetLeft + tile.offsetWidth + parseFloat(style.paddingRight) - strip.clientWidth
+  if (start < strip.scrollLeft || end > strip.scrollLeft) strip.scrollLeft = start
 }
 
 /**
@@ -61,6 +74,12 @@ export function PhotoTilePicker<T extends string>({
   const shown = folds && !open ? foldedItems(items, foldAt, pressed) : items
   const hiddenCount = items.length - shown.length
   const moreLabel = open ? `show fewer ${noun}` : `show all ${items.length} ${noun}`
+  const strip = useRef<HTMLDivElement>(null)
+  // A pick made elsewhere (a quick outfit, a Share link) may sit off-screen in the swipe row.
+  const picks = items.filter((item) => pressed(item.id)).map((item) => item.id).join()
+  useEffect(() => {
+    if (strip.current) revealPick(strip.current)
+  }, [picks])
   const cols = foldAt != null ? ({ '--picker-cols': foldAt } as CSSProperties) : undefined
 
   return (
@@ -71,7 +90,7 @@ export function PhotoTilePicker<T extends string>({
       <span id={hintId} className="sr-only">
         {hint}
       </span>
-      <div className="photo-picker-tiles">
+      <div ref={strip} className="photo-picker-tiles">
         {/* Every tile, in list order: the folded ones (`photo-tile-extra`) hide on desktop
             until More, and show in the swipe row on phones and tablets, which has no More tile. */}
         {items.map((item) => {
