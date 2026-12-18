@@ -212,3 +212,7 @@ shots:
       starfield: { brightness: 2, speed: 4, count: 2, size: 4, color: 1 }
       disco-season: winter
       winter-bio-hat: santa
+  # The holiday card, a new page: its sealed envelope (the page's own scene sets the look).
+  - pr: 318
+    label: Holiday card
+    path: /greetings/
