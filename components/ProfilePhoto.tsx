@@ -1,7 +1,9 @@
 'use client'
 
 import Image from 'next/image'
-import { usePhotoDressSlot, PhotoDressStage, type PhotoPickersPlacement } from '@/components/starfield/PhotoDressStage'
+import type { ReactNode } from 'react'
+import { PhotoDressPickers, PhotoDressStage, usePhotoDressSlot } from '@/components/starfield/PhotoDressStage'
+import { dividerClass } from '@/components/ui/cardStyles'
 import { SITE } from '@/lib/site'
 
 /** The framed headshot; reads the Winter Disco overlays from context when dressed. */
@@ -28,14 +30,32 @@ function PhotoFrame() {
   )
 }
 
-/**
- * Framed, floating headshot shared by the Home and About heroes and the holiday card.
- * `pickers` places the dress-up tiles (PhotoDressStage): around the photo, or apart.
- */
-export function ProfilePhoto({ pickers }: { pickers?: PhotoPickersPlacement }) {
+/** Framed, floating headshot shared by the Home and About heroes, its dress-up tiles around it. */
+export function ProfilePhoto() {
   return (
-    <PhotoDressStage pickers={pickers}>
+    <PhotoDressStage>
       <PhotoFrame />
     </PhotoDressStage>
+  )
+}
+
+/**
+ * The headshot beside `children` (the holiday card's greeting), with every dress-up tile in one
+ * panel across both, led by `intro`, so a pick never moves the text. Phones put `children` first:
+ * the DJ stand covers the lower half of the screen. Sized by its container (`@container` above it).
+ */
+export function ProfilePhotoBeside({ children, intro }: { children: ReactNode; intro: ReactNode }) {
+  return (
+    <>
+      <div className="grid items-center gap-8 @2xl:grid-cols-[auto_minmax(0,1fr)] @2xl:gap-12">
+        <div className="order-last flex justify-center @2xl:order-first">
+          <PhotoDressStage pickers="apart">
+            <PhotoFrame />
+          </PhotoDressStage>
+        </div>
+        <div className="space-y-4">{children}</div>
+      </div>
+      <PhotoDressPickers className={`${dividerClass} mt-8 pt-6`} intro={intro} />
+    </>
   )
 }

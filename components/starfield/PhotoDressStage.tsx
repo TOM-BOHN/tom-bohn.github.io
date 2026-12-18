@@ -198,7 +198,7 @@ function PartPickers({ foldAt }: { foldAt?: number }) {
  * Where the dress-up pickers go. `around`: quick outfits beside the photo, part rows under it.
  * `apart`: none with the photo; the page places PhotoDressPickers (once) where it wants them.
  */
-export type PhotoPickersPlacement = 'around' | 'apart'
+type PhotoPickersPlacement = 'around' | 'apart'
 
 /** Whether the bio picture can be dressed now: Disco, in a season with `dressUp`. */
 function useDressUp() {
@@ -208,10 +208,10 @@ function useDressUp() {
 
 /**
  * Every picker of the dress-up as one full-width panel, every tile showing (rows wrap
- * when they run out of room on desktop, and swipe on phones and tablets). For a page that
- * puts the photo beside other content and the pickers under both: pair it with
- * `<PhotoDressStage pickers="apart">`. `intro` leads the panel. Renders nothing while
- * the photo can't be dressed.
+ * when they run out of room on desktop, and swipe on phones and tablets), centred at the
+ * width of its longest row. Paired with `<PhotoDressStage pickers="apart">` in one place,
+ * ProfilePhotoBeside (components/ProfilePhoto.tsx). `intro` leads the panel. Renders nothing
+ * while the photo can't be dressed.
  */
 export function PhotoDressPickers({ intro, className = '' }: { intro?: ReactNode; className?: string }) {
   const introId = useId()
@@ -223,9 +223,15 @@ export function PhotoDressPickers({ intro, className = '' }: { intro?: ReactNode
       className={`photo-dress-panel ${className}`}
       data-folds-dj-stand
     >
-      {intro && <div id={introId}>{intro}</div>}
-      <QuickOutfitPicker />
-      <PartPickers />
+      <div className="photo-dress-panel-body">
+        {intro && (
+          <div id={introId} className="photo-dress-panel-intro">
+            {intro}
+          </div>
+        )}
+        <QuickOutfitPicker />
+        <PartPickers />
+      </div>
     </section>
   )
 }
@@ -234,8 +240,8 @@ export function PhotoDressPickers({ intro, className = '' }: { intro?: ReactNode
  * Dresses the bio picture during Disco in a season with `dressUp`. Quick outfits
  * (QUICK_OUTFITS) sit beside the photo and set every part at once;
  * under it, a row per part (Hats, Eyewear, Beards, Shirts) changes one on its
- * own. With `pickers="apart"` the stage shows only the dressed photo, and the page
- * places PhotoDressPickers itself. Saves the hat and the accessories, and provides the
+ * own. With `pickers="apart"` the stage shows only the dressed photo, and
+ * ProfilePhotoBeside places PhotoDressPickers under it and its neighbour. Saves the hat and the accessories, and provides the
  * overlays for the photo frame, layered shirt, beard, eyewear, hat (LAYER_ORDER).
  * Otherwise children render unchanged.
  */

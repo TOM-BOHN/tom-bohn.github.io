@@ -1,12 +1,10 @@
 'use client'
 
 import { useCallback, useEffect, useRef } from 'react'
-import { ProfilePhoto } from '@/components/ProfilePhoto'
+import { ProfilePhotoBeside } from '@/components/ProfilePhoto'
 import { STAR_MESSAGES, announce } from '@/components/starfield/announcement'
-import { PhotoDressPickers } from '@/components/starfield/PhotoDressStage'
 import { useStarControls } from '@/components/starfield/useStarControls'
 import { glassPanelClass } from '@/components/ui/TitledCard'
-import { dividerClass } from '@/components/ui/cardStyles'
 import { GREETING, GREETING_OPENED_KEY, greetingHeadline } from '@/lib/greetingModel'
 import { RECIPIENT_PARAM, readRecipient } from '@/lib/greetingName'
 import { MAX_STARS } from '@/lib/starfieldModel'
@@ -66,34 +64,24 @@ export function GreetingCard() {
   return (
     <div className="fade-in-up space-y-12 @container">
       <article aria-labelledby="greeting-heading" className={glassPanelClass}>
-        <div className="grid items-center gap-8 @2xl:grid-cols-[auto_minmax(0,1fr)] @2xl:gap-12">
-          {/* On phones the greeting comes first: the DJ stand covers the lower half of the screen. */}
-          <div className="order-last flex justify-center @2xl:order-first">
-            <ProfilePhoto pickers="apart" />
-          </div>
-          <div className="space-y-4">
-            <GreetingEyebrow />
-            <h1
-              id="greeting-heading"
-              ref={headingRef}
-              tabIndex={-1}
-              className="text-4xl font-bold break-words text-text-primary focus:outline-hidden @2xl:text-5xl"
-            >
-              {greetingHeadline(name)}
-            </h1>
-            {GREETING.message.map((paragraph) => (
-              <p key={paragraph} className="leading-relaxed text-text-secondary">
-                {paragraph}
-              </p>
-            ))}
-            <p className="text-xl font-semibold text-text-primary">– {GREETING.signoff}</p>
-          </div>
-        </div>
-        {/* Under the photo and the greeting, across the card, so a pick never moves the greeting. */}
-        <PhotoDressPickers
-          className={`${dividerClass} mt-8 pt-6`}
-          intro={<p className="text-sm text-text-secondary">{GREETING.copy.card.toysHint}</p>}
-        />
+        {/* The greeting beside the photo; every dress-up row across the card under both. */}
+        <ProfilePhotoBeside intro={<p className="text-sm text-text-secondary">{GREETING.copy.card.toysHint}</p>}>
+          <GreetingEyebrow />
+          <h1
+            id="greeting-heading"
+            ref={headingRef}
+            tabIndex={-1}
+            className="text-4xl font-bold break-words text-text-primary focus:outline-hidden @2xl:text-5xl"
+          >
+            {greetingHeadline(name)}
+          </h1>
+          {GREETING.message.map((paragraph) => (
+            <p key={paragraph} className="leading-relaxed text-text-secondary">
+              {paragraph}
+            </p>
+          ))}
+          <p className="text-xl font-semibold text-text-primary">– {GREETING.signoff}</p>
+        </ProfilePhotoBeside>
       </article>
       <ExploreAfterCard />
       <SendCard />

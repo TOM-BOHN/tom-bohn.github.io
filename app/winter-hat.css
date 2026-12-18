@@ -102,8 +102,9 @@
   padding-top: var(--hat-headroom);
 }
 
-/* Every picker as one full-width panel (PhotoDressPickers): a row each, every tile showing. */
-.photo-dress-panel {
+/* Every picker in one panel across the card (PhotoDressPickers): a row each, every tile
+   showing; on desktop centred at the width of the longest row (the rule above it spans the card). */
+.photo-dress-panel-body {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -202,6 +203,18 @@
 
   .photo-dress-column .photo-picker-tiles {
     flex-wrap: wrap;
+  }
+
+  /* The panel: as wide as its longest row (the intro wraps to it), centred. */
+  .photo-dress-panel-body {
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
+  }
+
+  .photo-dress-panel-intro {
+    width: 0;
+    min-width: 100%;
   }
 
   /* The panel: the caption beside its row; a row too long for the card wraps. */
