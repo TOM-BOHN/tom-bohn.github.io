@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { ProfilePhoto } from '@/components/ProfilePhoto'
 import { STAR_MESSAGES, announce } from '@/components/starfield/announcement'
+import { PhotoDressPickers } from '@/components/starfield/PhotoDressStage'
 import { useStarControls } from '@/components/starfield/useStarControls'
 import { glassPanelClass } from '@/components/ui/TitledCard'
 import { dividerClass } from '@/components/ui/cardStyles'
@@ -26,7 +27,7 @@ import { SendCard } from './SendCard'
  */
 export function GreetingCard() {
   const name = readRecipient(useUrlParam(RECIPIENT_PARAM))
-  const { setAll, disco, season } = useStarControls()
+  const { setAll } = useStarControls()
   const { setParty } = useDiscoParty()
   const [opened, markOpened] = useSessionFlag(GREETING_OPENED_KEY)
   const hydrated = useHydrated()
@@ -68,7 +69,7 @@ export function GreetingCard() {
         <div className="grid items-center gap-8 @2xl:grid-cols-[auto_minmax(0,1fr)] @2xl:gap-12">
           {/* On phones the greeting comes first: the DJ stand covers the lower half of the screen. */}
           <div className="order-last flex justify-center @2xl:order-first">
-            <ProfilePhoto />
+            <ProfilePhoto pickers="apart" />
           </div>
           <div className="space-y-4">
             <GreetingEyebrow />
@@ -86,14 +87,13 @@ export function GreetingCard() {
               </p>
             ))}
             <p className="text-xl font-semibold text-text-primary">– {GREETING.signoff}</p>
-            {/* Only while the hat picker and the stand are there to point at (Disco, in a season with the dress-up). */}
-            {disco && season.dressUp && (
-              <p className={`${dividerClass} pt-4 text-sm text-text-secondary`}>
-                {GREETING.copy.card.toysHint}
-              </p>
-            )}
           </div>
         </div>
+        {/* Under the photo and the greeting, across the card, so a pick never moves the greeting. */}
+        <PhotoDressPickers
+          className={`${dividerClass} mt-8 pt-6`}
+          intro={<p className="text-sm text-text-secondary">{GREETING.copy.card.toysHint}</p>}
+        />
       </article>
       <ExploreAfterCard />
       <SendCard />
