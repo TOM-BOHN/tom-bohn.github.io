@@ -184,6 +184,125 @@ const starShades = {
   ),
 }
 
+/** Jack Frost's beard: icy blue, falling to icicle points, with a frosted white mustache. */
+const icicleBeard = {
+  viewBox: '0 0 100 70',
+  Glass: () => null,
+  Ink: () => (
+    <>
+      <InkShape
+        d="M6 4 C0 4 0 22 8 32 L12 44 L17 39 L21 53 L26 44 L31 60 L36 48 L41 66 L46 52 L50 72 L54 52 L59 66 L64 48 L69 60 L74 44 L79 53 L83 39 L88 44 L92 32 C100 22 100 4 94 4 C88 4 84 10 76 13 C66 9 58 7 50 7 C42 7 34 9 24 13 C16 10 12 4 6 4 Z"
+        paint={PALETTE.sky}
+        light={[-2, -2]}
+      />
+      {/* Frost: thin white streaks down toward the icicles. */}
+      <path d="M16 26 L19 36 M30 34 L32 46 M50 38 L50 54 M70 34 L68 46 M84 26 L81 36" fill="none" stroke={PALETTE.white.base} strokeWidth={1.6} strokeLinecap="round" />
+      <InkShape d={PUFF_MUSTACHE_PATH} paint={PALETTE.white} light={[-1.5, -1.5]} weight={INK.medium} />
+    </>
+  ),
+}
+
+/** Snowy lumberjack beard: a bushy brown beard dusted with snow, snow resting on the mustache. */
+const snowyBeard = {
+  viewBox: '0 0 100 80',
+  Glass: () => null,
+  Ink: () => (
+    <>
+      <InkShape
+        d="M6 4 C0 4 0 24 8 36 C10 48 18 58 28 64 C36 70 44 72 50 72 C56 72 64 70 72 64 C82 58 90 48 92 36 C100 24 100 4 94 4 C88 4 84 10 76 13 C66 9 58 7 50 7 C42 7 34 9 24 13 C16 10 12 4 6 4 Z"
+        paint={PALETTE.wood}
+        light={[-2, -2]}
+      />
+      <InkLine d="M16 30 q3 6 1 12 M28 40 q3 7 0 14 M42 48 q2 7 0 13 M58 48 q-2 7 0 13 M72 40 q-3 7 0 14 M84 30 q-3 6 -1 12" width={INK.detail} />
+      <InkShape d={PUFF_MUSTACHE_PATH} paint={PALETTE.wood} light={[-1.5, -1.5]} weight={INK.medium} />
+      {/* Snow piled on the mustache, and flakes caught in the beard. */}
+      <InkShape
+        d="M22 13 C26 4 40 0 50 6 C60 0 74 4 78 13 C74 11 70 13 66 11 C62 14 56 12 50 13 C44 12 38 14 34 11 C30 13 26 11 22 13 Z"
+        paint={PALETTE.white}
+        light={[-0.5, -0.5]}
+        weight={INK.medium}
+      />
+      <path
+        d={[[16, 26], [30, 44], [50, 56], [70, 44], [84, 26], [40, 64], [60, 64]].map(([x, y]) => snowflakePath(x, y, 3.8)).join(' ')}
+        fill="none"
+        stroke={PALETTE.white.base}
+        strokeWidth={1.2}
+        strokeLinecap="round"
+      />
+    </>
+  ),
+}
+
+/** Six spokes with a branch near each tip: a snowflake at (cx, cy). */
+const snowflakePath = (cx: number, cy: number, r: number) =>
+  Array.from({ length: 6 }, (_, i) => {
+    const a = (i * Math.PI) / 3
+    const [dx, dy] = [Math.cos(a), Math.sin(a)]
+    const [bx, by] = [cx + dx * r * 0.6, cy + dy * r * 0.6]
+    const branch = (turn: number) => `M${bx} ${by} L${bx + Math.cos(a + turn) * r * 0.35} ${by + Math.sin(a + turn) * r * 0.35}`
+    return `M${cx} ${cy} L${cx + dx * r} ${cy + dy * r} ${branch(0.7)} ${branch(-0.7)}`
+  }).join(' ')
+
+const SNOWFLAKE_LENS = { left: ellipsePath(25, 21, 14, 13), right: ellipsePath(75, 21, 14, 13) }
+
+/** Snowflake glasses: round icy-blue frames, a snowflake on each outer corner. */
+const snowflakeGlasses = {
+  viewBox: '0 0 100 40',
+  Glass: () => (
+    <>
+      <Lens d={SNOWFLAKE_LENS.left} glint="M15 16 Q17 12 22 11" />
+      <Lens d={SNOWFLAKE_LENS.right} glint="M65 16 Q67 12 72 11" />
+    </>
+  ),
+  Ink: () => (
+    <>
+      <InkStroke d="M11 18 L1 15 M89 18 L99 15" color={PALETTE.sky.shade} width={2.4} />
+      <InkStroke d="M39 19 Q50 13 61 19" color={PALETTE.sky.shade} width={2.2} />
+      <InkStroke d={SNOWFLAKE_LENS.left} color={PALETTE.sky.base} width={3.4} />
+      <InkStroke d={SNOWFLAKE_LENS.right} color={PALETTE.sky.base} width={3.4} />
+      <InkStroke d={`${snowflakePath(10, 7, 7)} ${snowflakePath(90, 7, 7)}`} color={PALETTE.white.base} width={1.6} />
+    </>
+  ),
+}
+
+const LIGHT_LENS = { left: roundRectPath(25, 20, 30, 22, 9), right: roundRectPath(75, 20, 30, 22, 9) }
+const BULB_PAINTS = [PALETTE.red, PALETTE.gold, PALETTE.blue, PALETTE.green, PALETTE.magenta]
+
+/** Christmas-light glasses: a green wire frame strung with colored bulbs, like the header's lights. */
+const lightGlasses = {
+  viewBox: '0 0 100 40',
+  Glass: () => (
+    <>
+      <Lens d={LIGHT_LENS.left} glint="M15 15 Q17 11 22 11" />
+      <Lens d={LIGHT_LENS.right} glint="M65 15 Q67 11 72 11" />
+    </>
+  ),
+  Ink: () => (
+    <>
+      <InkStroke d="M10 17 L1 14 M90 17 L99 14" color={PALETTE.green.shade} width={2.2} />
+      <InkStroke d="M40 18 Q50 12 60 18" color={PALETTE.green.shade} width={2} />
+      <InkStroke d={LIGHT_LENS.left} color={PALETTE.green.shade} width={2.6} />
+      <InkStroke d={LIGHT_LENS.right} color={PALETTE.green.shade} width={2.6} />
+      {[25, 75].flatMap((cx, side) =>
+        // Bulbs hang off the frame, pointing out: three on top, two below, one on the outer side.
+        [
+          [cx - 9, 9, 0],
+          [cx, 9, 0],
+          [cx + 9, 9, 0],
+          [cx - 7, 31, 180],
+          [cx + 7, 31, 180],
+          [side ? cx + 15 : cx - 15, 20, side ? 90 : -90],
+        ].map(([x, y, turn], i) => (
+          <g key={`${cx}-${i}`} transform={`rotate(${turn} ${x} ${y})`}>
+            <InkShape d={ellipsePath(x, y - 4.2, 2.4, 3.4)} paint={BULB_PAINTS[(i + side * 2) % BULB_PAINTS.length]} light={[-0.5, -0.6]} weight={INK.detail} />
+            <InkFlat d={`M${x - 1.4} ${y - 1.4} H${x + 1.4} V${y} H${x - 1.4} Z`} paint={PALETTE.coal} />
+          </g>
+        )),
+      )}
+    </>
+  ),
+}
+
 /**
  * Drawings in card space: the viewBox is the whole photo card (100 wide, 120
  * tall, so units are % across and 1.2 × % down), traced against the photo's
@@ -418,6 +537,8 @@ const FACE_ART: Record<
   wizard,
   'chin-strap': chinStrap,
   pirate,
+  'icicle-beard': icicleBeard,
+  'snowy-beard': snowyBeard,
   glasses,
   goggles,
   monocle,
@@ -427,6 +548,8 @@ const FACE_ART: Record<
   'heart-shades': heartShades,
   'eye-patch': eyePatch,
   aviators,
+  'snowflake-glasses': snowflakeGlasses,
+  'light-glasses': lightGlasses,
   'elf-ears': elfEars,
   earmuffs,
 }

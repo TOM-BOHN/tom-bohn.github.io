@@ -9,7 +9,17 @@
  */
 
 /** Hats drawn above the brim (components/illustration/WinterHats.tsx). */
-export type BrimHatId = 'santa' | 'elf' | 'winter' | 'reindeer' | 'pirate' | 'wizard' | 'top-hat'
+export type BrimHatId =
+  | 'santa'
+  | 'elf'
+  | 'winter'
+  | 'reindeer'
+  | 'trapper'
+  | 'tree'
+  | 'viking-helmet'
+  | 'pirate'
+  | 'wizard'
+  | 'top-hat'
 
 /** Hat parts traced on the face, inside the frame. */
 export type HatFaceArtId = 'elf-ears' | 'earmuffs'
@@ -19,6 +29,9 @@ export const WINTER_HATS = [
   { id: 'elf', label: 'Elf hat and ears', short: 'Elf', brim: 'elf', face: 'elf-ears' },
   { id: 'winter', label: 'Winter hat', short: 'Winter', brim: 'winter' },
   { id: 'reindeer', label: 'Reindeer antlers and ears', short: 'Reindeer', brim: 'reindeer' },
+  { id: 'trapper', label: 'Trapper hat with ear flaps', short: 'Trapper', brim: 'trapper' },
+  { id: 'tree', label: 'Christmas tree hat', short: 'Tree', brim: 'tree' },
+  { id: 'viking-helmet', label: 'Viking helmet', short: 'Viking', brim: 'viking-helmet' },
   { id: 'pirate', label: 'Pirate hat', short: 'Pirate', brim: 'pirate' },
   { id: 'wizard', label: 'Wizard hat', short: 'Wizard', brim: 'wizard' },
   { id: 'top-hat', label: 'Top hat', short: 'Top hat', brim: 'top-hat' },
@@ -59,6 +72,11 @@ export const WINTER_HAT_PLACEMENT: Record<BrimHatId, { brim: string; left: strin
   winter: { brim: '33%', left: 'calc(21.773% - 7.84px)', width: 'calc(56.454% + 15.68px)' },
   // Reindeer headband: the Santa fit, so the band sits like a brim.
   reindeer: { brim: '33%', left: 'calc(12.56% - 10.4px)', width: 'calc(74.88% + 20.8px)' },
+  // Trapper, tree and Viking helmet: the Santa fit; their fur front, band or
+  // brim spans the head like Santa's.
+  trapper: { brim: '33%', left: 'calc(12.56% - 10.4px)', width: 'calc(74.88% + 20.8px)' },
+  tree: { brim: '33%', left: 'calc(12.56% - 10.4px)', width: 'calc(74.88% + 20.8px)' },
+  'viking-helmet': { brim: '33%', left: 'calc(12.56% - 10.4px)', width: 'calc(74.88% + 20.8px)' },
   // Pirate tricorn: the brim reaches past the head, as a tricorn does.
   pirate: { brim: '33%', left: 'calc(10.4% - 11px)', width: 'calc(79.2% + 22px)' },
   // Wizard and top hat: the elf fit; the brim covers the temples, the cone

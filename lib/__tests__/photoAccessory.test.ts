@@ -46,14 +46,13 @@ describe('photo accessories', () => {
     assert.equal(serializeAccessories(['monocle', 'santa-beard']), 'santa-beard,monocle')
   })
 
-  it('keeps nine beards and nine eyewear', () => {
-    assert.equal(accessoriesIn('beard').length, 9)
-    assert.equal(accessoriesIn('eyewear').length, 9)
+  it('keeps every row the same length: eleven hats, eyewear, beards and shirts', () => {
+    assert.equal(WINTER_HATS.length, 11)
+    for (const slot of ACCESSORY_SLOTS) assert.equal(accessoriesIn(slot.id).length, 11, slot.id)
   })
 
   it('gives every shirt a drawing of its own', () => {
     const styles = accessoriesIn('shirt').map((a) => wornShirt([a.id]))
-    assert.equal(styles.length, 11)
     assert.ok(styles.every(Boolean))
     assert.equal(new Set(styles).size, styles.length)
   })

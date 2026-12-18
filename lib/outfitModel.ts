@@ -40,6 +40,14 @@ export const QUICK_OUTFITS = [
     icon: 'hat',
   },
   {
+    id: 'jack-frost',
+    label: 'Jack Frost outfit',
+    short: 'Frost',
+    hat: 'trapper',
+    accessories: ['icicle-beard', 'snowflake-glasses', 'scarf'],
+    icon: 'icicle-beard',
+  },
+  {
     id: 'pirate',
     label: 'Pirate outfit',
     short: 'Pirate',

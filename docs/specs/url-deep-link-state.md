@@ -40,7 +40,7 @@ address bar.
 | `d` | Disco on | `1` | ✓ |
 | `l` | Party lights | Light ids, comma-separated | ✓ |
 | `hide` | Hide text | `1` | ✓ |
-| `h` | Bio-picture hat | `none`, `santa`, `elf`, `winter`, `reindeer`, `pirate`, `wizard`, `top-hat`, `earmuffs` | ✓ |
+| `h` | Bio-picture hat | `none`, `santa`, `elf`, `winter`, `reindeer`, `trapper`, `tree`, `viking-helmet`, `pirate`, `wizard`, `top-hat`, `earmuffs` | ✓ |
 | `a` | Bio-picture beard, eyewear and shirt | Accessory ids, comma-separated, at most one per row (`lib/photoAccessoryModel.ts`) | ✓ |
 | `m` | Track on the DJ stand | A track id from the season's playlist | ✓ |
 | `p` | Star preset | A preset id, `default` included | ✓ |

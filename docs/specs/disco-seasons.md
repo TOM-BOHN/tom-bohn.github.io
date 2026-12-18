@@ -114,8 +114,8 @@ holiday card) can be dressed up in four parts: a hat, a beard, eyewear and a
 shirt.
 
 - **Quick outfits** sit beside the photo (a column on desktop, a row above
-  it on phones): None, Santa, Elf, Winter, Pirate, Wizard, Lumberjack and
-  Fancy, folded behind More after Winter. One tap sets all four parts
+  it on phones): None, Santa, Elf, Winter, Jack Frost, Pirate, Wizard,
+  Lumberjack and Fancy, folded behind More after Winter. One tap sets all four parts
   (`QUICK_OUTFITS` in `lib/outfitModel.ts`); every outfit but None wears a
   hat and a shirt (a test checks). `icon` picks the tile's drawing: the
   hat, or one of the outfit's parts when the hat doesn't say it
@@ -128,18 +128,20 @@ shirt.
   rest, Less to close; while folded, the current pick is swapped into view
   (`PhotoTilePicker`'s `foldAt`).
 - **Hats** (`WINTER_HATS` in `lib/winterHatModel.ts`): Santa, Elf (the hat
-  brings elf ears), Winter beanie, Reindeer antlers and ears, Pirate
-  tricorn, Wizard hat, Top hat, Earmuffs. A
+  brings elf ears), Winter beanie, Reindeer antlers and ears, Trapper hat
+  (fur ear flaps), Christmas tree, Viking helmet, Pirate tricorn, Wizard
+  hat, Top hat, Earmuffs. A
   hat is a `brim` drawing that may spill past the frame
   (`components/illustration/WinterHats.tsx`, fit by `WINTER_HAT_PLACEMENT`),
   a `face` drawing inside it, or both. Saved as `winter-bio-hat`, shared as
   `h`.
 - **Beards, eyewear and shirts** (`PHOTO_ACCESSORIES` in
-  `lib/photoAccessoryModel.ts`): nine beards (Santa, handlebar mustache,
-  Viking, goatee, mutton chops, Fu Manchu, wizard, chin-strap, pirate), nine
-  eyewear (glasses, ski goggles, monocle, star sunglasses, disguise glasses,
-  3D glasses, heart sunglasses, pirate eye patch, aviators; a test keeps the
-  two rows the same length) and eleven shirts (Santa suit, elf tunic, winter
+  `lib/photoAccessoryModel.ts`): eleven beards (Santa, handlebar mustache,
+  Viking, Jack Frost icicle beard, snowy lumberjack beard, goatee, mutton
+  chops, Fu Manchu, wizard, chin-strap, pirate), eleven eyewear (glasses,
+  ski goggles, monocle, snowflake glasses, Christmas-light glasses, star
+  sunglasses, disguise glasses, 3D glasses, heart sunglasses, pirate eye
+  patch, aviators) and eleven shirts (Santa suit, elf tunic, winter
   sweater, reindeer sweater, tuxedo with bow tie, Hawaiian, hockey jersey,
   lumberjack flannel, pirate coat, wizard robe, striped scarf; each a
   `WinterShirtStyle` drawn by `WinterShirts.tsx` inside the shirt outline traced from
@@ -152,7 +154,8 @@ shirt.
   scarf wraps the neck. `collarTrim`, `chestBand` and `yokeBand` follow the
   shirt's template, so a shirt moves between the two by changing its
   `SHIRT_NECKLINE` entry. Saved together as
-  `winter-bio-accessories`, shared as `a`.
+  `winter-bio-accessories`, shared as `a`. A test keeps all four rows, hats
+  included, at eleven.
 - **Fitting the face:** the face drawings
   (`components/illustration/PhotoAccessories.tsx`) are placed on a measured
   face, not by eye. `data/face.json` holds the landmarks measured on the

@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react'
-import { INK, INK_WOBBLE, InkFlat, InkLine, InkShape, InkStroke, PALETTE, ellipsePath, starPath } from '@/components/illustration/ink'
+import { INK, INK_WOBBLE, InkFlat, InkLine, InkShape, InkStroke, PALETTE, ellipsePath, starPath, type Paint } from '@/components/illustration/ink'
 import type { BrimHatId } from '@/lib/winterHatModel'
 
 /*
  * Hats for the bio picture (Winter Disco): Santa, elf, knit beanie, reindeer
- * headband, pirate tricorn, wizard hat and top hat,
+ * headband, trapper hat, Christmas tree, Viking helmet, pirate tricorn,
+ * wizard hat and top hat,
  * drawn in the site's ink style (components/illustration/ink.tsx). One wobble
  * filter per drawing. Spec: docs/specs/disco-seasons.md.
  *
@@ -73,6 +74,63 @@ function ReindeerArt() {
       <InkShape d="M76 70 C85 68 94 62 99 52 C89 51 80 56 72 63 Z" paint={PALETTE.wood} light={[-1, -1]} weight={INK.medium} />
       <InkLine d="M8 55 Q16 58 22 64 M92 55 Q84 58 78 64" width={INK.detail} />
       <InkShape d="M6 72 Q50 58 94 72 L94 80 Q50 66 6 80 Z" paint={PALETTE.red} light={[-1, -0.8]} weight={INK.medium} />
+    </>
+  )
+}
+
+/** Trapper hat (ushanka): a brown crown, a fur front turned up, fur ear flaps hanging past the brim over the ears. */
+function TrapperHatArt() {
+  return (
+    <>
+      <InkShape d="M4 56 Q0 84 6 106 Q13 112 20 106 Q22 84 20 58 Z" paint={PALETTE.bone} light={[-1, -1]} weight={INK.medium} />
+      <InkShape d="M96 56 Q100 84 94 106 Q87 112 80 106 Q78 84 80 58 Z" paint={PALETTE.bone} light={[-1, -1]} weight={INK.medium} />
+      <InkLine d="M9 70 q3 4 0 8 M9 88 q3 4 0 8 M91 70 q-3 4 0 8 M91 88 q-3 4 0 8" width={INK.detail} />
+      <InkShape d="M14 60 Q12 16 50 12 Q88 16 86 60 Z" paint={PALETTE.wood} light={[-2.5, -2]} />
+      <InkLine d="M50 13 V44 M30 20 Q36 32 34 46 M70 20 Q64 32 66 46" width={INK.detail} />
+      <InkShape d="M5 50 Q50 38 95 50 Q99 64 95 78 Q50 68 5 78 Q1 64 5 50 Z" paint={PALETTE.bone} light={[-1, -0.8]} weight={INK.medium} />
+      <InkLine d="M16 54 q3 5 0 10 M32 50 q3 5 0 10 M50 48 q3 5 0 10 M68 50 q3 5 0 10 M84 54 q3 5 0 10" width={INK.detail} />
+    </>
+  )
+}
+
+/** Christmas tree hat: three green tiers with ornaments, a gold star on top, a red band. */
+function TreeHatArt() {
+  const ornaments: [number, number, Paint][] = [
+    [32, 56, PALETTE.red],
+    [52, 60, PALETTE.gold],
+    [70, 55, PALETTE.blue],
+    [40, 40, PALETTE.blue],
+    [60, 40, PALETTE.red],
+    [50, 25, PALETTE.gold],
+  ]
+  return (
+    <>
+      <InkShape d="M12 64 L50 26 L88 64 Q50 70 12 64 Z" paint={PALETTE.green} light={[-2, -1.5]} />
+      <InkShape d="M22 46 L50 14 L78 46 Q50 52 22 46 Z" paint={PALETTE.green} light={[-1.8, -1.4]} />
+      <InkShape d="M32 30 L50 9 L68 30 Q50 35 32 30 Z" paint={PALETTE.green} light={[-1.5, -1.2]} />
+      {ornaments.map(([x, y, paint]) => (
+        <InkShape key={`${x}-${y}`} d={ellipsePath(x, y, 3, 3)} paint={paint} light={[-0.6, -0.6]} weight={INK.detail} />
+      ))}
+      <InkShape d={starPath(50, 8, 7.5, 3.2)} paint={PALETTE.gold} light={[-0.8, -0.8]} weight={INK.medium} />
+      <InkShape d="M6 64 Q50 56 94 64 L94 78 Q50 70 6 78 Z" paint={PALETTE.red} light={[-1, -0.8]} weight={INK.medium} />
+      <InkStroke d="M7 71 Q50 63 93 71" color={PALETTE.gold.base} width={1.8} />
+    </>
+  )
+}
+
+/** Viking helmet: a steel dome with a ridge, curved horns, a leather band with gold rivets. */
+function VikingHelmetArt() {
+  return (
+    <>
+      <InkShape d="M18 54 Q4 50 2 34 Q1 22 8 12 Q8 30 14 38 Q20 44 28 46 Z" paint={PALETTE.bone} light={[-1, -1]} weight={INK.medium} />
+      <InkShape d="M82 54 Q96 50 98 34 Q99 22 92 12 Q92 30 86 38 Q80 44 72 46 Z" paint={PALETTE.bone} light={[-1, -1]} weight={INK.medium} />
+      <InkShape d="M14 64 Q12 20 50 16 Q88 20 86 64 Z" paint={PALETTE.steel} light={[-2.5, -2]} />
+      <InkLine d="M50 17 V58" width={INK.medium} />
+      <InkShape d="M8 60 Q50 52 92 60 L92 76 Q50 68 8 76 Z" paint={PALETTE.wood} light={[-1, -0.8]} weight={INK.medium} />
+      <InkFlat
+        d={[[18, 67], [34, 64.5], [50, 64], [66, 64.5], [82, 67]].map(([x, y]) => ellipsePath(x, y, 1.8, 1.8)).join(' ')}
+        paint={PALETTE.gold}
+      />
     </>
   )
 }
@@ -159,6 +217,9 @@ const BRIM_HAT_ART: Record<BrimHatId, () => ReactNode> = {
   elf: ElfHatArt,
   winter: BeanieHatArt,
   reindeer: ReindeerArt,
+  trapper: TrapperHatArt,
+  tree: TreeHatArt,
+  'viking-helmet': VikingHelmetArt,
   pirate: PirateHatArt,
   wizard: WizardHatArt,
   'top-hat': TopHatArt,
