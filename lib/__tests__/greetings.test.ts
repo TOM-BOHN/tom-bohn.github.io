@@ -10,6 +10,7 @@ import { GREETING, GREETING_PATH, greetingHeadline } from '../greetingModel'
 import { greetingUrl, readRecipient } from '../greetingName'
 import { enterScene, keepScene, leaveScene, readStorage, writeStorage } from '../localStore'
 import { ALL_NAV_ITEMS, navItemByHref } from '../nav'
+import { quickOutfit } from '../outfitModel'
 import { THEME_INIT_SCRIPT, pageScene, sceneStorage } from '../sceneModel'
 import { PARTY_SETTING_KEYS } from '../siteSettings'
 import { stripShareOnlyParams } from '../urlState'
@@ -44,11 +45,11 @@ describe('greeting wording and links', () => {
     assert.equal(greetingUrl('https://x.com', '<b>'), 'https://x.com/greetings/')
   })
 
-  it('opens with Winter lights and a real hat', () => {
+  it('opens with Winter lights and a real outfit', () => {
     const winter = discoSeason('winter').lights.map((light) => light.id) as readonly string[]
     assert.ok(GREETING.openLights.length > 0)
     for (const id of GREETING.openLights) assert.ok(winter.includes(id), id)
-    assert.notEqual(pageScene(GREETING_PATH)?.hat, 'none')
+    assert.notEqual(quickOutfit(pageScene(GREETING_PATH)!.outfit).hat, 'none')
   })
 
   it('suggests pages that exist, each with a hint of about the same length', () => {
@@ -118,6 +119,6 @@ describe('page scene', () => {
     keepScene()
     assert.equal(readStorage('theme'), 'dark')
     assert.equal(readStorage('disco-party'), '{"lights":["santa"]}')
-    assert.equal(readStorage('winter-bio-hat'), pageScene(GREETING_PATH)!.hat)
+    assert.equal(readStorage('winter-bio-hat'), quickOutfit(pageScene(GREETING_PATH)!.outfit).hat)
   })
 })

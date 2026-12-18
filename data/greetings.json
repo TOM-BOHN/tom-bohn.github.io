@@ -7,7 +7,7 @@
     "I hope the season brings you rest, good food and time with the people you love. Here’s to a bright new year."
   ],
   "signoff": "Tom",
-  "pageDescription": "A holiday card from Tom Bohn: open it to a winter party on his site, with snow, Santa’s sleigh and holiday music.",
+  "pageDescription": "A holiday card from Tom Bohn: open it to a winter party on his site, with snow, Santa’s sleigh, holiday music and a photo to dress up.",
   "copy": {
     "_note": "Every other word on the card. {name} is the screened ?to= name; {maxWords} comes from names.maxWords.",
     "envelope": {
@@ -17,12 +17,12 @@
       "sound": "Turn your sound on: the card plays holiday music."
     },
     "card": {
-      "toysHint": "Pick me a different hat, or turn on more party lights from the DJ stand at the bottom of the screen."
+      "toysHint": "Dress me up: tap a quick outfit, or pick a hat, glasses, a beard and a shirt one at a time. More party lights are on the DJ stand at the bottom of the screen."
     },
     "explore": {
       "heading": "WHILE YOU’RE HERE",
       "keepTitle": "Like the party?",
-      "keepText": "Keep the dark theme and the winter lights on as you look around.",
+      "keepText": "Keep the dark theme, the winter lights and my outfit on as you look around.",
       "darkOnlyTitle": "The party plays in the dark theme.",
       "darkOnlyText": "Switch to Dark from the theme menu to see the snow and Santa, and to hear the music.",
       "keep": "Bring the party with you",
