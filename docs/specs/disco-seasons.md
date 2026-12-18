@@ -31,7 +31,7 @@ again and the new playlist opens on a random track.
 
 | What | Where |
 |------|-------|
-| Facts: label, playlist, lights, wording, `hats` | `DISCO_SEASONS`, `lib/discoSeasonModel.ts` |
+| Facts: label, playlist, lights, wording, `dressUp` | `DISCO_SEASONS`, `lib/discoSeasonModel.ts` |
 | Art: centerpiece, header and stand decor | `SEASON_ART`, `components/starfield/seasons.tsx` |
 | A light's sky art | `EFFECTS`, `components/starfield/PartyLights.tsx` |
 | A light's dancers on the stand | `STAND_DANCERS`, `components/starfield/DjStand.tsx` |
@@ -182,7 +182,7 @@ shirt.
   ears, earmuffs) included (`LAYER_ORDER` in `lib/photoAccessoryModel.ts`;
   brim hats sit above the card anyway).
 - Look in `app/winter-hat.css`; the pickers are `PhotoTilePicker.tsx` and
-  the stage `WinterHatStage.tsx` in `components/starfield/`.
+  the stage `PhotoDressStage.tsx` in `components/starfield/`.
 
 ### Reduced motion
 

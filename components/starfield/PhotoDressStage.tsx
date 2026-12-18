@@ -34,21 +34,21 @@ import {
 import { PhotoTilePicker } from './PhotoTilePicker'
 import { useStarControls } from './useStarControls'
 
-interface WinterHatContextValue {
+interface PhotoDressContextValue {
   /** Hat spills past the frame (sibling of the clipped card). */
   hatOverlay: ReactNode
   /** Shirt and face drawings stay inside the overflow-hidden photo card. */
   cardOverlay: ReactNode
 }
 
-const WinterHatContext = createContext<WinterHatContextValue>({
+const PhotoDressContext = createContext<PhotoDressContextValue>({
   hatOverlay: null,
   cardOverlay: null,
 })
 
 /** Read by the framed photo so hat + shirt mount in the right clip contexts. */
-export function useWinterHatSlot() {
-  return useContext(WinterHatContext)
+export function usePhotoDressSlot() {
+  return useContext(PhotoDressContext)
 }
 
 /** Tiles in a folded row (the last is More): one row under the photo. */
@@ -134,18 +134,18 @@ function AccessoryTileArt({ id, className }: { id: AccessoryId; className: strin
 }
 
 /**
- * Dresses the bio picture during Disco in a season with hats. Quick outfits
+ * Dresses the bio picture during Disco in a season with `dressUp`. Quick outfits
  * (QUICK_OUTFITS) sit beside the photo and set every part at once;
  * under it, a row per part (Hats, Eyewear, Beards, Shirts) changes one on its
  * own. Saves the hat and the accessories, and provides the overlays for the
  * photo frame, layered shirt, beard, eyewear, hat (LAYER_ORDER). Otherwise children render unchanged.
  */
-export function WinterHatStage({ children }: { children: ReactNode }) {
+export function PhotoDressStage({ children }: { children: ReactNode }) {
   const { disco, season } = useStarControls()
   const [hat, setHat] = useWinterHat()
   const { worn, toggle, set } = usePhotoAccessories()
 
-  if (!disco || !season.hats) return children
+  if (!disco || !season.dressUp) return children
 
   const look = hatLook(hat)
   const shirt = wornShirt(worn)
@@ -153,7 +153,7 @@ export function WinterHatStage({ children }: { children: ReactNode }) {
   const faceArt: FaceArtId[] = [...wornFaceArt(worn), ...(look?.face ? [look.face] : [])]
 
   return (
-    <WinterHatContext.Provider
+    <PhotoDressContext.Provider
       value={{
         hatOverlay: look?.brim ? <HatOverlay id={look.brim} /> : null,
         cardOverlay: (
@@ -212,6 +212,6 @@ export function WinterHatStage({ children }: { children: ReactNode }) {
           ))}
         </div>
       </div>
-    </WinterHatContext.Provider>
+    </PhotoDressContext.Provider>
   )
 }

@@ -323,8 +323,8 @@ describe('settings links always land', () => {
               assert.equal(result.state.disco, party ? true : undefined)
               assert.equal(result.state.season, party ? season.id : undefined)
               assert.deepEqual(result.state.lights, party ? [season.id === 'winter' ? 'snow' : 'aliens'] : undefined)
-              assert.equal(result.state.hat, party && season.hats ? hat : undefined)
-              assert.deepEqual(result.state.accessories, party && season.hats ? accessories : undefined)
+              assert.equal(result.state.hat, party && season.dressUp ? hat : undefined)
+              assert.deepEqual(result.state.accessories, party && season.dressUp ? accessories : undefined)
               assert.equal(result.state.trackId, party && getPlaylist(season.playlist).some((t) => t.id === trackId) ? trackId : undefined)
               assert.equal(result.state.hideText, party ? true : undefined)
               // A plain dark link resets the stars, so the visitor's own Disco doesn't stay on.

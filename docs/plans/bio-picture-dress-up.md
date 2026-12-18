@@ -35,16 +35,11 @@ up. Bottom layer first: shirt, beard, eyewear, hat.
 ## Do these next
 
 1. Owner merges #324 into `sandbox`; deploy with the deploy skill when asked.
-2. Optional follow-ups left from the reviews (see the PR body): derive the
-   hat and shirt id unions from their tables (key shirts by accessory id),
-   split `PhotoAccessories.tsx` into beards and eyewear files, a `Band`
-   helper for the shirts, and a row-config entry for the Hats row. Done in
-   the tail pass: `useWinterHat()`, `roundRectPath` in the ink kit, still
-   tiles, the "pick one" hint, a clearer None icon, bigger aviator, star
-   and heart glasses.
-
-the
-   owner asks.
+2. Every review finding is now fixed, the optional ones included: hat and
+   shirt ids derived from their tables (shirts keyed by accessory id, each
+   with its `neckline`), a `Band` helper for shirt trims, the face drawings
+   split into `components/illustration/face/` (beards, eyewear, hat parts),
+   and the stage renamed `PhotoDressStage` with the season flag `dressUp`.
 
 ## Open ideas (not started)
 

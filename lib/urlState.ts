@@ -360,10 +360,10 @@ export function validateShareSearch(search: string): ValidateShareResult {
   const { lights, crossSeason } = filterLightsForSeason(parsed.l, season)
   if (crossSeason) return { ok: false, reason: 'conflict' }
 
-  // A hat or accessories need a season with hats + a Disco path (d, lights, hide, or a disco-level star pack).
+  // A hat or accessories need a season with the dress-up (`dressUp`) + a Disco path (d, lights, hide, or a disco-level star pack).
   const dressed = (parsed.h != null && parsed.h !== 'none') || parsed.a.length > 0
   if (dressed) {
-    if (!discoSeason(season).hats) return { ok: false, reason: 'conflict' }
+    if (!discoSeason(season).dressUp) return { ok: false, reason: 'conflict' }
     const stars = resolveShareStars({
       disco: parsed.d,
       preset: parsed.p ?? undefined,
@@ -403,7 +403,7 @@ export function validateShareSearch(search: string): ValidateShareResult {
   if (state.disco) {
     // Toys without a season belong to the deployed one; no `h` means no hat, no `a` no accessories.
     state.season = season
-    if (discoSeason(season).hats) {
+    if (discoSeason(season).dressUp) {
       state.hat ??= 'none'
       state.accessories ??= []
     }
@@ -447,8 +447,8 @@ function appendSettingsParams(params: URLSearchParams, snapshot: ShareSnapshot) 
     params.set(URL_STATE_KEYS.d, FLAG_ON)
     params.set(URL_STATE_KEYS.s, season.id)
     if (lights.length > 0) params.set(URL_STATE_KEYS.l, lights.join(','))
-    if (season.hats && snapshot.hat && snapshot.hat !== 'none') params.set(URL_STATE_KEYS.h, snapshot.hat)
-    const accessories = season.hats ? serializeAccessories(snapshot.accessories ?? []) : null
+    if (season.dressUp && snapshot.hat && snapshot.hat !== 'none') params.set(URL_STATE_KEYS.h, snapshot.hat)
+    const accessories = season.dressUp ? serializeAccessories(snapshot.accessories ?? []) : null
     if (accessories) params.set(URL_STATE_KEYS.a, accessories)
     if (snapshot.trackId && playlistHasTrack(season.playlist, snapshot.trackId)) {
       params.set(URL_STATE_KEYS.m, snapshot.trackId)

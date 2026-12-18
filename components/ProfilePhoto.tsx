@@ -1,12 +1,12 @@
 'use client'
 
 import Image from 'next/image'
-import { useWinterHatSlot, WinterHatStage } from '@/components/starfield/WinterHatStage'
+import { usePhotoDressSlot, PhotoDressStage } from '@/components/starfield/PhotoDressStage'
 import { SITE } from '@/lib/site'
 
 /** The framed headshot; reads the Winter Disco overlays from context when dressed. */
 function PhotoFrame() {
-  const { hatOverlay, cardOverlay } = useWinterHatSlot()
+  const { hatOverlay, cardOverlay } = usePhotoDressSlot()
   return (
     <div className="w-64 md:w-80 float-animation">
       {/*
@@ -31,8 +31,8 @@ function PhotoFrame() {
 /** Framed, floating headshot shared by the Home and About heroes. */
 export function ProfilePhoto() {
   return (
-    <WinterHatStage>
+    <PhotoDressStage>
       <PhotoFrame />
-    </WinterHatStage>
+    </PhotoDressStage>
   )
 }
