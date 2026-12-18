@@ -84,6 +84,9 @@ export const FOOTER_ONLY_ITEMS: NavItem[] = [
 /** Every page in the header and the footer, in the footer's order. */
 export const ALL_NAV_ITEMS: NavItem[] = [...NAV_SECTIONS.flatMap((section) => section.items), ...FOOTER_ONLY_ITEMS]
 
+/** Whether a page is in the VIP + Beta program (locked to people on the list). */
+export const isVipHref = (href: string): boolean => navItems('vip').some((item) => item.href === href)
+
 /** A page's nav entry by href, for pages that point at others. */
 export const navItemByHref = (href: string): NavItem | undefined => ALL_NAV_ITEMS.find((item) => item.href === href)
 

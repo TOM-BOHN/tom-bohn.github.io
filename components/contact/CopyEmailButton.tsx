@@ -1,7 +1,6 @@
 'use client'
 
-import { FaCheck, FaCopy } from 'react-icons/fa'
-import { secondaryButtonClass } from '@/components/ui/buttonStyles'
+import { CopyButton, CopyStatus } from '@/components/ui/CopyButton'
 import { useCopyToClipboard } from '@/lib/useCopyToClipboard'
 
 /**
@@ -13,23 +12,20 @@ export function CopyEmailButton({ email }: { email: string }) {
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => copy(email)}
-        className={`theme-quiet ${secondaryButtonClass}`}
-      >
-        {status === 'copied' ? (
-          <FaCheck className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
-        ) : (
-          <FaCopy className="w-3.5 h-3.5" aria-hidden="true" />
-        )}
-        {status === 'copied' ? 'Copied' : 'Copy'}
-        <span className="sr-only"> email address</span>
-      </button>
-      <span role="status" className={status === 'failed' ? 'text-sm text-text-secondary' : 'sr-only'}>
-        {status === 'copied' && 'Email address copied to clipboard.'}
-        {status === 'failed' && 'Copy is blocked in this browser. Select the address to copy it.'}
-      </span>
+      <CopyButton
+        status={status}
+        onCopy={() => copy(email)}
+        label="Copy"
+        copiedLabel="Copied"
+        srLabel=" email address"
+        icon="copy"
+        quiet
+      />
+      <CopyStatus
+        status={status}
+        copied="Email address copied to clipboard."
+        failed="Copy is blocked in this browser. Select the address to copy it."
+      />
     </>
   )
 }

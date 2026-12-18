@@ -5,7 +5,7 @@ import { TagChip } from './TagChip'
 import { ChevronDownIcon } from '@/components/ui/icons'
 import { HEADER_SCROLL_MT } from './scrollOffsets'
 import type { ListFilterState } from '@/lib/useListFilter'
-import { fieldFocusClass, textButtonClass } from './buttonStyles'
+import { fieldFocusClass, textButtonClass, textFieldClass } from './buttonStyles'
 
 interface ListFilterProps {
   /** What's being filtered, for labels: "posts", "links", "projects". */
@@ -61,7 +61,7 @@ export const ListFilter = forwardRef<HTMLDivElement, ListFilterProps>(function L
               }
             }}
             placeholder={`Filter ${noun}${examples.length ? `, e.g. ${examples.map((e) => `“${e}”`).join(' or ')}` : ''}`}
-            className={`w-full rounded-md border border-border bg-bg-secondary px-3 py-2 text-sm text-text-primary placeholder:text-text-secondary/70 ${fieldFocusClass}`}
+            className={textFieldClass}
           />
         </label>
         <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-end">

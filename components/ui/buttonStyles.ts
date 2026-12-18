@@ -61,6 +61,14 @@ export const textButtonClass = `inline-flex min-h-8 items-center rounded-sm ${li
 /** Focus for text fields and selects: an accent border and a soft ring (no offset outline, which clicks would also show). */
 export const fieldFocusClass = 'focus:outline-hidden focus:border-accent focus:ring-2 focus:ring-accent/30'
 
+const TEXT_FIELD_BASE = `w-full border border-border bg-bg-secondary text-sm text-text-primary placeholder:text-text-secondary/70 aria-invalid:border-accent-orange ${fieldFocusClass}`
+
+/** A text box (list filters, the holiday card's name field). */
+export const textFieldClass = `rounded-md px-3 py-2 ${TEXT_FIELD_BASE}`
+
+/** A compact text box inside a card (V2ME entries). */
+export const textFieldSmClass = `rounded-sm px-2 py-1 ${TEXT_FIELD_BASE}`
+
 /** Square 36px icon button in the site header (star settings, theme menu, mobile menu). Add a text color. */
 export const headerIconButtonClass = `relative w-9 h-9 flex items-center justify-center rounded-sm hover:bg-bg-secondary transition-colors ${focusRingClass}`
 

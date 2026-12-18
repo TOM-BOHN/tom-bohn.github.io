@@ -34,9 +34,10 @@ season's greetings, then points them at the rest of the site.
 
 Unlike other pages, the card has no `PageHeader`: its h1 (the envelope's
 "A card for …", then the greeting) is set in plain bold, like a card's own
-words. Until hydration, the static HTML shows the sealed envelope with the
-generic "A card for you". The name, or a card reopened after a reload, shows a
-moment later.
+words. The static HTML holds the card's space empty until hydration
+(`useHydrated`), because only the browser knows the `?to=` name and whether
+the card was already opened. That way neither the generic envelope nor a
+resealed card flashes first.
 
 ## 3. Page scenes: show it, don't save it
 

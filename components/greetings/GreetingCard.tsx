@@ -15,6 +15,7 @@ import {
 } from '@/lib/greetingModel'
 import { MAX_STARS } from '@/lib/starfieldModel'
 import { useDiscoParty } from '@/lib/useDiscoParty'
+import { useHydrated } from '@/lib/useHydrated'
 import { useSessionFlag } from '@/lib/useSessionFlag'
 import { useUrlParam } from '@/lib/useUrlParam'
 import { ExploreAfterCard } from './ExploreAfterCard'
@@ -33,6 +34,7 @@ export function GreetingCard() {
   const { setAll, disco, season } = useStarControls()
   const { setParty } = useDiscoParty()
   const [opened, markOpened] = useSessionFlag(GREETING_OPENED_KEY)
+  const hydrated = useHydrated()
   const headingRef = useRef<HTMLHeadingElement>(null)
 
   const startParty = useCallback(() => {
@@ -59,6 +61,9 @@ export function GreetingCard() {
     requestAnimationFrame(() => headingRef.current?.focus())
   }
 
+  // The static HTML can't know the name or whether the card was opened, so it
+  // holds the space (no flash of "A card for you", or of the envelope on reload).
+  if (!hydrated) return <div className="min-h-[70vh]" aria-busy="true" />
   if (!opened) return <SealedEnvelope name={name} onOpen={open} />
 
   return (

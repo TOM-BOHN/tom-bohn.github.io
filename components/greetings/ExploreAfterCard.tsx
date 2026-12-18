@@ -4,10 +4,10 @@ import Link from 'next/link'
 import { useState } from 'react'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { disabledControlClass, primaryButtonClass, secondaryButtonClass } from '@/components/ui/buttonStyles'
-import { cardLinkClass, linkTitleClass } from '@/components/ui/cardStyles'
+import { PageTile } from '@/components/ui/PageTile'
 import { GREETING } from '@/lib/greetingModel'
 import { keepScene } from '@/lib/localStore'
-import { navItemByHref, type NavItem } from '@/lib/nav'
+import { isVipHref, navItemByHref, type NavItem } from '@/lib/nav'
 
 const PAGES = GREETING.explore.map(navItemByHref).filter((item): item is NavItem => Boolean(item))
 
@@ -35,10 +35,12 @@ export function ExploreAfterCard() {
       <ul className="grid gap-4 sm:grid-cols-2">
         {PAGES.map((page) => (
           <li key={page.href}>
-            <Link href={page.href} className={`${cardLinkClass} flex h-full flex-col gap-1`}>
-              <span className={linkTitleClass}>{page.label}</span>
-              {page.blurb && <span className="text-sm text-text-secondary">{sentence(page.blurb)}</span>}
-            </Link>
+            <PageTile
+              href={page.href}
+              label={page.label}
+              hint={page.blurb && sentence(page.blurb)}
+              vip={isVipHref(page.href)}
+            />
           </li>
         ))}
       </ul>
