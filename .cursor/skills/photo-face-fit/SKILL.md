@@ -175,3 +175,27 @@ Drawings use a 100 × 80 viewBox whose bottom band is the head fit.
 
 Never commit the `.cache` images. Spec: `docs/specs/disco-seasons.md`
 ("Dressing the bio picture").
+
+## How a tuning round goes
+
+What worked while building the dress-up with the owner:
+
+- **Fix the shape before the position.** When a drawing keeps looking off
+  after a move or two (the full beards covered the nose, then looked
+  dropped), the outline is wrong, not the placement: redraw it on the
+  landmarks (the U-shaped beard top) instead of nudging it again.
+- **Small steps, then compare side by side.** Move by a percent or two;
+  if a move overshoots, split the difference rather than going back. Show
+  the owner one strip with every affected drawing (a zoomed crop of the
+  card with `--lines`), not one drawing at a time.
+- **Change the shared part once.** A fix that applies to a family of
+  drawings (full beards, both shirt templates, the hat fits) goes in its
+  shared helper or placement, and every member is checked in the same
+  sheet.
+- **Changing a box changes its anchor.** Anchored drawings are placed by
+  their viewBox's center, so growing a viewBox (taller sideburns) moves the
+  drawing unless `FACE_ART_PLACEMENT` moves with it by half the growth
+  (in card %, at the drawing's scale). Picker tiles show the whole viewBox
+  unless a `tileViewBox` crops it: look at the row after a box grows.
+- **Commit each round** the owner accepts, with a one-line message saying
+  what moved and why, so a step back is one revert.
