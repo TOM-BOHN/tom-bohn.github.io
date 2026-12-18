@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, type AnimationEventHandler, type MouseEvent, type Dispatch, type SetStateAction } from 'react'
+import { useEffect, useRef, useState, type AnimationEventHandler, type MouseEvent, type Dispatch, type SetStateAction } from 'react'
 import { SoundCloudPlayer } from '@/components/music/SoundCloudPlayer'
 import { TrackPicker } from '@/components/music/TrackPicker'
 import { focusRingClass } from '@/components/ui/buttonStyles'
@@ -148,11 +148,19 @@ function Deck({
   const [stalled, setStalled] = useState(false)
   // Folded to one bar (app/dj-stand.css, [data-slim]).
   const [slim, setSlim] = useState(false)
-  // A click in controls marked [data-folds-dj-stand] (the bio-picture dress-up) folds the stand,
-  // so the fixed stand stops covering what they change.
+  // Unfolded by hand: the visitor wants the stand open, so picks no longer fold it.
+  const openedByHand = useRef(false)
+  const toggleSlim = () => {
+    if (slim) openedByHand.current = true
+    setSlim(!slim)
+  }
+  // A pick (an aria-pressed tile) inside [data-folds-dj-stand] (the bio-picture dress-up) folds
+  // the stand, so the fixed stand stops covering what the picks change; once only, until the
+  // visitor opens it again by hand.
   useEffect(() => {
     const fold = (event: Event) => {
-      if (event.target instanceof Element && event.target.closest('[data-folds-dj-stand]')) setSlim(true)
+      if (openedByHand.current || !(event.target instanceof Element)) return
+      if (event.target.closest('[data-folds-dj-stand] [aria-pressed]')) setSlim(true)
     }
     document.addEventListener('click', fold)
     return () => document.removeEventListener('click', fold)
@@ -179,7 +187,7 @@ function Deck({
   // (and the player) keep their own clicks. A mouse shortcut only: the
   // Fold / Unfold button is the keyboard and screen-reader way.
   const foldOnBackground = (event: MouseEvent<HTMLElement>) => {
-    if (!(event.target as Element).closest('button, a, select, input, iframe')) setSlim((s) => !s)
+    if (!(event.target as Element).closest('button, a, select, input, iframe')) toggleSlim()
   }
 
   return (
@@ -239,7 +247,7 @@ function Deck({
           <span role="status" className="sr-only">
             {SHARE_STATUS[shareStatus]}
           </span>
-          <button type="button" onClick={() => setSlim((s) => !s)} className={`${CONTROL_CLASS} h-8 shrink-0 px-3 ${focusRingClass}`}>
+          <button type="button" onClick={toggleSlim} className={`${CONTROL_CLASS} h-8 shrink-0 px-3 ${focusRingClass}`}>
             {slim ? 'Unfold' : 'Fold'}
             <span className="sr-only"> the stand</span>
           </button>

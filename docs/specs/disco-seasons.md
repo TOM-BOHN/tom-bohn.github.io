@@ -123,9 +123,14 @@ shirt.
   the photo wears exactly that look. On phones the gap above the photo
   leaves room for the tallest hats (wizard, tree), so the row doesn't hide
   their tips.
-- **The DJ stand folds** when a visitor taps any dress-up tile (the stage is
-  marked `data-folds-dj-stand`; `DjStand` listens), so the fixed stand stops
-  covering the rows. Unfold brings it back.
+- **The DJ stand folds** when a visitor picks a dress-up tile (an
+  `aria-pressed` tile inside `[data-folds-dj-stand]`; `DjStand` listens), so
+  the fixed stand stops covering the rows. Once the visitor unfolds it by
+  hand, picks leave it open. Keyboard focus scrolls clear of the stand
+  (`scroll-padding-bottom: var(--dj-stand-h)`).
+- **Layout:** quick outfits sit in a column beside the photo from 1024px,
+  with room above for the tallest hats (clear of a sticky bar such as
+  About's "On this page"); below 1024px they're a row above the photo.
 - **Tile names** start with the word on the tile, then the full label
   ("Stache: Handlebar mustache"), so voice control finds a tile by what it
   shows. Each row is announced with how it works ("Pick one; pick it again

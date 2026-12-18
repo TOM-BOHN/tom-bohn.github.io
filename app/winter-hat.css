@@ -20,7 +20,7 @@
   padding-top: 0.25rem;
 }
 
-@media (max-width: 639px) {
+@media (max-width: 1023px) {
   .photo-dress-stage {
     /* Room above the photo for the tallest hats (wizard, tree), so the
        quick-outfit tiles above don't hide their tips. */
@@ -28,12 +28,24 @@
   }
 }
 
-/* Desktop: vertical tile column to the left of the photo. */
-@media (min-width: 640px) {
+/* Phones: the quick-outfit row's tiles a little smaller, so all five fit on
+   one row inside a padded panel too (the greetings card). */
+@media (max-width: 420px) {
+  .photo-dress-stage > .photo-picker {
+    --photo-tile-size: 3.2rem;
+    --photo-tile-gap: 0.3rem;
+  }
+}
+
+/* Desktop (wide enough for the column and the photo side by side): the
+   quick outfits in a column to the left of the photo; room above for the
+   tallest hats, clear of a sticky bar above (About's "On this page"). */
+@media (min-width: 1024px) {
   .photo-dress-stage {
     flex-direction: row;
     align-items: flex-start;
     gap: 0.625rem;
+    padding-top: 3.5rem;
   }
 }
 
@@ -56,7 +68,7 @@
   z-index: 1;
 }
 
-@media (min-width: 640px) {
+@media (min-width: 1024px) {
   .photo-picker {
     flex-direction: column;
     flex-wrap: nowrap;
@@ -85,7 +97,7 @@
   margin-top: 0.25rem;
 }
 
-@media (max-width: 639px) {
+@media (max-width: 1023px) {
   .photo-picker-caption {
     max-width: none;
   }
@@ -135,7 +147,7 @@
   gap: 0.15rem;
   width: var(--photo-tile-size);
   min-height: var(--photo-tile-size);
-  padding: 0.3rem 0.2rem 0.35rem;
+  padding: 0.3rem 0.1rem 0.35rem;
   border: 1.5px solid color-mix(in oklab, var(--border) 80%, transparent);
   border-radius: 0.55rem;
   background: var(--bg-secondary);
@@ -161,9 +173,10 @@
 }
 
 .photo-tile-label {
-  font-size: 0.75rem;
+  /* Fits the longest short names ("Reindeer", "Trapper") inside the tile. */
+  font-size: 0.7rem;
   font-weight: 700;
-  letter-spacing: 0.02em;
+  letter-spacing: 0;
   line-height: 1.1;
 }
 
