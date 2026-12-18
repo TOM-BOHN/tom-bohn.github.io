@@ -281,11 +281,13 @@
 
 /* Phones, the holiday card: the photo shrinks on short screens (keeping its 4:5 frame, and
    the hats and overlays with it, which are placed in percentages) so it and all five rows fit
-   between the header and the folded DJ stand. 22rem is the rest of that span: the hat
-   headroom, the frame's bottom bar, the rule and the five rows. */
+   between the header and the folded DJ stand's snowy edge. 19.5rem is the rest of that span
+   (the frame's bottom bar, the rule, the five rows and the snow lip); the hat headroom shrinks
+   with the photo (3.5rem over a 20rem photo), hence the divide by 1.175. */
 @media (max-width: 639px) {
   .photo-dress-stage-apart {
-    --photo-h: clamp(11rem, calc(100svh - var(--site-header-h, 69px) - var(--dj-stand-h, 0px) - 22rem), 20rem);
+    --photo-h: clamp(11rem, calc((100svh - var(--site-header-h, 69px) - var(--dj-stand-h, 0px) - 19.5rem) / 1.175), 20rem);
+    --hat-headroom: calc(var(--photo-h) * 0.175);
   }
 
   .photo-dress-stage-apart .photo-frame {
