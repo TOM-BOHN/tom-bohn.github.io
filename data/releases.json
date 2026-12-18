@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-18T12:58:39-06:00",
+  "generatedAt": "2026-12-18T15:34:59-06:00",
   "totals": {
-    "prs": 220,
+    "prs": 223,
     "releases": 21,
     "firstMerge": "2026-01-12",
     "lastMerge": "2026-12-18"
@@ -201,7 +201,7 @@
     },
     {
       "week": "2026-12-14",
-      "prs": 16
+      "prs": 19
     }
   ],
   "eras": [
@@ -239,9 +239,9 @@
       "from": "2026-12-18",
       "to": "2026-12-18",
       "tier": "improvement",
-      "investment": 0.778,
+      "investment": 0.785,
       "impact": 0.355,
-      "commit": "92759ada76f3186758e3fee4286ad4598cbfecfb",
+      "commit": "04ac75a23868269e40ea36ae169a666827b485c6",
       "visual": {
         "change": 0,
         "pages": [
@@ -277,9 +277,9 @@
           "page": "/",
           "label": "Bio-picture dress-up",
           "kind": "mode",
-          "change": 0.124,
-          "before": "/images/releases/02d78eb/bio-picture-dress-up.webp",
-          "after": "/images/releases/92759ad/bio-picture-dress-up.webp"
+          "change": 0,
+          "before": "/images/releases/ea051d6/bio-picture-dress-up.webp",
+          "after": "/images/releases/04ac75a/bio-picture-dress-up.webp"
         }
       ],
       "growth": {
@@ -457,19 +457,40 @@
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/337"
             }
           ]
+        },
+        {
+          "id": "release-notes-341",
+          "title": "Dependency & security upkeep",
+          "tier": "upkeep",
+          "kind": "upkeep",
+          "areas": [
+            "design",
+            "docs"
+          ],
+          "investment": 0.166,
+          "impact": 0,
+          "prs": [
+            {
+              "number": 341,
+              "title": "Release notes refresh for deploy",
+              "mergedAt": "2026-12-18T13:01:47-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/341"
+            }
+          ]
         }
       ]
     },
     {
       "id": "2026-12-n",
-      "title": "A holiday card to send · Dependency & security upkeep",
+      "title": "A holiday card to send",
+      "summary": "The site has a holiday card at /greetings/: it opens in the Winter Disco sky with a greeting beside the photo, and you can add a name and copy a link to send it on. At the bottom, the winter sky is offered as a video-call background for Google Meet, Teams or Zoom, as a picture or a 20-second looping video with Santa's sleigh, string lights, parachuting elves and a tree on each side. Shared links to the card now show a fresh preview of it.",
       "era": "content",
       "from": "2026-12-17",
-      "to": "2026-12-17",
+      "to": "2026-12-18",
       "tier": "improvement",
-      "investment": 0.653,
+      "investment": 0.693,
       "impact": 0.561,
-      "commit": "02d78ebc695ae87e9e51033cbc8344d396eeb3d6",
+      "commit": "ea051d62dbc21f320614ef2cdfeba76967e5e734",
       "visual": {
         "change": 0.042,
         "pages": [
@@ -508,7 +529,7 @@
           "change": 1,
           "new": true,
           "before": null,
-          "after": "/images/releases/02d78eb/holiday-card.webp"
+          "after": "/images/releases/ea051d6/holiday-card.webp"
         },
         {
           "page": "/blog/",
@@ -516,7 +537,7 @@
           "kind": "page",
           "change": 0.103,
           "before": "/images/releases/a651bb9/blog.webp",
-          "after": "/images/releases/02d78eb/blog.webp"
+          "after": "/images/releases/ea051d6/blog.webp"
         },
         {
           "page": "/projects/",
@@ -524,7 +545,7 @@
           "kind": "page",
           "change": 0.097,
           "before": "/images/releases/a651bb9/projects.webp",
-          "after": "/images/releases/02d78eb/projects.webp"
+          "after": "/images/releases/ea051d6/projects.webp"
         }
       ],
       "growth": {
@@ -549,7 +570,7 @@
             "v2me",
             "xanga"
           ],
-          "investment": 0.551,
+          "investment": 0.626,
           "impact": 0.561,
           "prs": [
             {
@@ -557,6 +578,18 @@
               "title": "Holiday card at /greetings/ (page scenes, name screening, shared tiles and copy button)",
               "mergedAt": "2026-12-17T20:33:19-06:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/318"
+            },
+            {
+              "number": 342,
+              "title": "Holiday card: the winter sky as a video-call background",
+              "mergedAt": "2026-12-18T15:29:50-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/342"
+            },
+            {
+              "number": 343,
+              "title": "Holiday card link preview: frame the photo and greeting under the header",
+              "mergedAt": "2026-12-18T15:34:59-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/343"
             }
           ]
         },

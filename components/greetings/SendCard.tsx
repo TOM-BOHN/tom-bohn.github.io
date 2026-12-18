@@ -28,7 +28,7 @@ export function SendCard() {
 
   return (
     <section aria-labelledby="greeting-send" data-og-hide>
-      <SectionHeading id="greeting-send" className="mb-4">
+      <SectionHeading id="greeting-send" className="mb-6">
         {COPY.heading}
       </SectionHeading>
       <p className="mb-4 text-text-secondary">{COPY.intro}</p>

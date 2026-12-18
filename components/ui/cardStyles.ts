@@ -14,6 +14,9 @@ export const panelFrameClass = 'theme-card glass rounded-lg border bg-surface'
 export const dashedFrameClass = 'theme-card theme-dashed rounded-lg border border-dashed border-border/80'
 
 /** A rule between parts of a card (a footer, a caption, table rows). Add the border color. */
+/** A framed image or video inside a card. */
+export const mediaFrameClass = 'theme-card rounded-lg border border-border bg-bg-secondary'
+
 export const dividerClass = 'theme-divider border-t'
 
 export const cardClass = `${cardFrameClass} p-3 transition-all hover:border-accent hover:shadow-md`

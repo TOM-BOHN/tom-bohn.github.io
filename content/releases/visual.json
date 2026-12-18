@@ -1680,7 +1680,7 @@
         }
       ]
     },
-    "02d78ebc695ae87e9e51033cbc8344d396eeb3d6": {
+    "ea051d62dbc21f320614ef2cdfeba76967e5e734": {
       "before": "a651bb900f07d19a6ae2d0ddb3a80b8475bae02e",
       "pages": {
         "/": {
@@ -1780,8 +1780,8 @@
         }
       ]
     },
-    "92759ada76f3186758e3fee4286ad4598cbfecfb": {
-      "before": "02d78ebc695ae87e9e51033cbc8344d396eeb3d6",
+    "04ac75a23868269e40ea36ae169a666827b485c6": {
+      "before": "ea051d62dbc21f320614ef2cdfeba76967e5e734",
       "pages": {
         "/": {
           "desktop": 0,
@@ -1866,14 +1866,14 @@
           "label": "Bio-picture dress-up",
           "kind": "mode",
           "path": "/",
-          "change": 0.124,
+          "change": 0,
           "show": true
         }
       ]
     }
   },
   "thumbnails": [
-    "02d78eb",
+    "04ac75a",
     "130aa77",
     "2142e8a",
     "2250038",
@@ -1884,7 +1884,6 @@
     "53f5e26",
     "5706801",
     "7a6fa21",
-    "92759ad",
     "a651bb9",
     "ada9d96",
     "b3a9a82",
@@ -1892,6 +1891,7 @@
     "c71fa21",
     "cafeaed",
     "db961ef",
+    "ea051d6",
     "ed183c6",
     "f2643ac"
   ]

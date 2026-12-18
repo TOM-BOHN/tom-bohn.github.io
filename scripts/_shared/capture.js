@@ -30,6 +30,9 @@ const MAX_ATTEMPTS = 4
 /** Pages captured at once per browser context. */
 const CONCURRENCY = 4
 
+/** What floats over a page's content: the "look applied" banner, the DJ stand and Back to top. Scene captures hide it. */
+const FLOATING_CHROME = '[data-url-state-banner], .dj-stand, [data-back-to-top]'
+
 const FREEZE_CSS = `
   *, *::before, *::after {
     animation-duration: 0s !important; animation-delay: 0s !important;
@@ -140,4 +143,4 @@ async function captureShots(browser, root, shots, { fileFor, onShot = () => {} }
   }
 }
 
-module.exports = { VIEWPORTS, FREEZE_CSS, launchBrowser, seedRandom, loadImages, onlyLocal, captureShots }
+module.exports = { VIEWPORTS, FREEZE_CSS, FLOATING_CHROME, launchBrowser, seedRandom, loadImages, onlyLocal, captureShots }

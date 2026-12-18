@@ -127,7 +127,7 @@ initiatives:
   # The link-only holiday card at /greetings/, with page scenes and name screening.
   - id: holiday-card
     title: "A holiday card to send"
-    prs: [318]
+    prs: [318, 342, 343]
     tier: improvement
 
 releases:
