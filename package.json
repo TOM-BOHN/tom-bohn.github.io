@@ -27,6 +27,7 @@
     "releases": "node scripts/releases/build-releases.js",
     "releases:shots": "node scripts/releases/capture-screenshots.js",
     "greetings:og": "node scripts/greetings/og.js",
+    "ci:wait": "node scripts/ci/wait.js",
     "refactor:baseline": "node scripts/refactor/baseline.js",
     "refactor:check": "node scripts/refactor/check.js",
     "stars": "node scripts/starfield/build-star-layers.js",
