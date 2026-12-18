@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-17T20:33:19-06:00",
+  "generatedAt": "2026-12-17T21:02:47-06:00",
   "totals": {
-    "prs": 205,
+    "prs": 208,
     "releases": 20,
     "firstMerge": "2026-01-12",
     "lastMerge": "2026-12-17"
@@ -201,7 +201,7 @@
     },
     {
       "week": "2026-12-14",
-      "prs": 1
+      "prs": 4
     }
   ],
   "eras": [
@@ -233,14 +233,14 @@
   "releases": [
     {
       "id": "2026-12-n",
-      "title": "A holiday card to send",
+      "title": "A holiday card to send · Dependency & security upkeep",
       "era": "content",
       "from": "2026-12-17",
       "to": "2026-12-17",
       "tier": "improvement",
-      "investment": 0.55,
+      "investment": 0.638,
       "impact": 0.561,
-      "commit": "ea1d71dc8287c18c6fcb137411004d9eb00aada8",
+      "commit": "4515320940eb826a006c0799f610a711b8a1ed3c",
       "visual": {
         "change": 0.041,
         "pages": [
@@ -279,7 +279,7 @@
           "change": 1,
           "new": true,
           "before": null,
-          "after": "/images/releases/ea1d71d/holiday-card.webp"
+          "after": "/images/releases/4515320/holiday-card.webp"
         },
         {
           "page": "/blog/",
@@ -287,7 +287,7 @@
           "kind": "page",
           "change": 0.097,
           "before": "/images/releases/a651bb9/blog.webp",
-          "after": "/images/releases/ea1d71d/blog.webp"
+          "after": "/images/releases/4515320/blog.webp"
         },
         {
           "page": "/projects/",
@@ -295,7 +295,7 @@
           "kind": "page",
           "change": 0.096,
           "before": "/images/releases/a651bb9/projects.webp",
-          "after": "/images/releases/ea1d71d/projects.webp"
+          "after": "/images/releases/4515320/projects.webp"
         }
       ],
       "growth": {
@@ -328,6 +328,51 @@
               "title": "Holiday card at /greetings/ (page scenes, name screening, shared tiles and copy button)",
               "mergedAt": "2026-12-17T20:33:19-06:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/318"
+            }
+          ]
+        },
+        {
+          "id": "release-notes-320",
+          "title": "Dependency & security upkeep",
+          "tier": "upkeep",
+          "kind": "upkeep",
+          "areas": [
+            "design",
+            "docs"
+          ],
+          "investment": 0.386,
+          "impact": 0,
+          "prs": [
+            {
+              "number": 320,
+              "title": "Release notes refresh",
+              "mergedAt": "2026-12-17T20:38:22-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/320"
+            }
+          ]
+        },
+        {
+          "id": "pr-317",
+          "title": "Dependency & security upkeep",
+          "tier": "upkeep",
+          "kind": "upkeep",
+          "areas": [
+            "deps"
+          ],
+          "investment": 0.271,
+          "impact": 0,
+          "prs": [
+            {
+              "number": 317,
+              "title": "Chore(deps)(deps-dev): bump @types/node from 26.6.11 to 26.6.12",
+              "mergedAt": "2026-12-17T20:52:37-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/317"
+            },
+            {
+              "number": 321,
+              "title": "Chore(deps)(deps): bump the npm_and_yarn group across 1 directory with 8 updates",
+              "mergedAt": "2026-12-17T21:02:47-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/321"
             }
           ]
         }
