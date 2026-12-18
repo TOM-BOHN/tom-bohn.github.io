@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-18T12:02:04-06:00",
+  "generatedAt": "2026-12-18T12:17:19-06:00",
   "totals": {
-    "prs": 216,
+    "prs": 218,
     "releases": 21,
     "firstMerge": "2026-01-12",
     "lastMerge": "2026-12-18"
@@ -201,7 +201,7 @@
     },
     {
       "week": "2026-12-14",
-      "prs": 12
+      "prs": 14
     }
   ],
   "eras": [
@@ -234,14 +234,14 @@
     {
       "id": "2026-12-o",
       "title": "Dress up the bio picture",
-      "summary": "In Winter Disco, the photo on the Home page becomes a dress-up: eleven hats, eleven pairs of eyewear, eleven beards and eleven shirts, all in the hand-drawn ink style and fitted to the face, plus quick outfits like Santa, Elf, Jack Frost, Pirate and Wizard that put on a whole look at once. Your look is remembered in this browser and travels with a Share link. The holiday card opens in the full Santa outfit, with every dress-up row laid out under the greeting, and a card you send opens in the outfit you picked. With the site saved to a phone's home screen, pulling down from the top of a page refreshes it.",
+      "summary": "In Winter Disco, the photo on the Home page becomes a dress-up: eleven hats, eleven pairs of eyewear, eleven beards and eleven shirts, all in the hand-drawn ink style and fitted to the face, plus quick outfits like Santa, Elf, Jack Frost, Pirate and Wizard that put on a whole look at once. Your look is remembered in this browser and travels with a Share link, and arrow keys move along each row of tiles. The holiday card opens in the full Santa outfit, with every dress-up row laid out under the greeting, and a card you send opens in the outfit you picked. With the site saved to a phone's home screen, pulling down from the top of a page refreshes it.",
       "era": "content",
       "from": "2026-12-18",
       "to": "2026-12-18",
       "tier": "improvement",
-      "investment": 0.736,
+      "investment": 0.756,
       "impact": 0.354,
-      "commit": "4c3723bbc705133b9d7626108720c28be20edf91",
+      "commit": "b3bb7b8e68d9cd4200a42ff28b2c3f438f68f88f",
       "visual": {
         "change": 0,
         "pages": [
@@ -279,7 +279,7 @@
           "kind": "mode",
           "change": 0.124,
           "before": "/images/releases/02d78eb/bio-picture-dress-up.webp",
-          "after": "/images/releases/4c3723b/bio-picture-dress-up.webp"
+          "after": "/images/releases/b3bb7b8/bio-picture-dress-up.webp"
         }
       ],
       "growth": {
@@ -301,7 +301,7 @@
             "home",
             "pipeline"
           ],
-          "investment": 0.671,
+          "investment": 0.691,
           "impact": 0.354,
           "prs": [
             {
@@ -321,6 +321,12 @@
               "title": "Holiday card: sender's outfit in the link, dress-up rows across the card",
               "mergedAt": "2026-12-18T12:02:04-06:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/333"
+            },
+            {
+              "number": 336,
+              "title": "Dress-up tiles: arrow keys between tiles, Trapper tile fits",
+              "mergedAt": "2026-12-18T12:17:19-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/336"
             }
           ]
         },
@@ -403,6 +409,26 @@
               "title": "Release notes refresh",
               "mergedAt": "2026-12-18T10:43:21-06:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/332"
+            }
+          ]
+        },
+        {
+          "id": "release-notes-335",
+          "title": "Dependency & security upkeep",
+          "tier": "upkeep",
+          "kind": "upkeep",
+          "areas": [
+            "design",
+            "docs"
+          ],
+          "investment": 0.193,
+          "impact": 0,
+          "prs": [
+            {
+              "number": 335,
+              "title": "Release notes refresh for deploy",
+              "mergedAt": "2026-12-18T12:05:34-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/335"
             }
           ]
         }

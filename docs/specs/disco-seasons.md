@@ -140,7 +140,9 @@ shirt.
 - **Tile names** start with the word on the tile, then the full label
   ("Stache: Handlebar mustache"), so voice control finds a tile by what it
   shows. Each row is announced with how it works ("Pick one; pick it again
-  to take it off"). Only the photo floats; the tiles stay still.
+  to take it off"). Each row is a toolbar and one Tab stop (its lit tile,
+  else its first); arrow keys, Home and End move between its visible tiles,
+  the More tile included. Only the photo floats; the tiles stay still.
 - **A row per part** sits under the photo, in the order the parts sit on
   the face: Hats, Eyewear, Beards, Shirts.
   Each row is one choice; pressing the lit tile takes it off. On desktop a row longer
