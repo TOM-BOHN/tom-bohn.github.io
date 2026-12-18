@@ -16,7 +16,7 @@ export function SceneHost() {
 
   useLayoutEffect(() => {
     if (!scene) return
-    enterScene(sceneStorage(scene, linkLook(window.location.search)))
+    enterScene(sceneStorage(scene, linkLook(scene, window.location.search)))
     return leaveScene
   }, [scene])
 

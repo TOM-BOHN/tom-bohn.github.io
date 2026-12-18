@@ -11,6 +11,8 @@
 .photo-dress-stage {
   /* SVG brim sits on the bottom edge of the viewBox — hang so it lands on --hat-brim. */
   --hat-hang: -100%;
+  /* Room above the photo for the tallest hats (wizard, tree), clear of a sticky bar above (About's "On this page"). */
+  --hat-headroom: 3.5rem;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -37,7 +39,7 @@
     flex-direction: row;
     align-items: flex-start;
     gap: 0.625rem;
-    padding-top: 3.5rem;
+    padding-top: var(--hat-headroom);
   }
 }
 
@@ -97,7 +99,7 @@
 
 /* Apart (the holiday card): the stage holds only the photo, with room above for the tallest hats. */
 .photo-dress-stage-apart {
-  padding-top: 3.5rem;
+  padding-top: var(--hat-headroom);
 }
 
 /* Every picker as one full-width panel (PhotoDressPickers): a row each, every tile showing. */
@@ -256,6 +258,23 @@
 
   .photo-tile-more {
     display: none;
+  }
+}
+
+/* Tablets: the card's panel is wide enough to wrap its rows, so every tile shows
+   instead of a strip cut off by a tile or two. */
+@media (min-width: 640px) and (max-width: 1023px) {
+  /* A tighter gap fits a row of 11 on one line from about 768px. */
+  .photo-dress-panel .photo-picker {
+    --photo-tile-gap: 0.1875rem;
+  }
+
+  .photo-dress-panel .photo-picker-tiles {
+    flex-wrap: wrap;
+    padding: 0;
+    margin: 0;
+    overflow: visible;
+    mask-image: none;
   }
 }
 

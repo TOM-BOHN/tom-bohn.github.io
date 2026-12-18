@@ -3,6 +3,7 @@
 import {
   createContext,
   useContext,
+  useId,
   type CSSProperties,
   type ReactNode,
 } from 'react'
@@ -193,6 +194,12 @@ function PartPickers({ foldAt }: { foldAt?: number }) {
   )
 }
 
+/**
+ * Where the dress-up pickers go. `around`: quick outfits beside the photo, part rows under it.
+ * `apart`: none with the photo; the page places PhotoDressPickers (once) where it wants them.
+ */
+export type PhotoPickersPlacement = 'around' | 'apart'
+
 /** Whether the bio picture can be dressed now: Disco, in a season with `dressUp`. */
 function useDressUp() {
   const { disco, season } = useStarControls()
@@ -207,10 +214,16 @@ function useDressUp() {
  * the photo can't be dressed.
  */
 export function PhotoDressPickers({ intro, className = '' }: { intro?: ReactNode; className?: string }) {
+  const introId = useId()
   if (!useDressUp()) return null
   return (
-    <section aria-label="Dress up the photo" className={`photo-dress-panel ${className}`} data-folds-dj-stand>
-      {intro}
+    <section
+      aria-label="Dress up the photo"
+      aria-describedby={intro ? introId : undefined}
+      className={`photo-dress-panel ${className}`}
+      data-folds-dj-stand
+    >
+      {intro && <div id={introId}>{intro}</div>}
       <QuickOutfitPicker />
       <PartPickers />
     </section>
@@ -231,8 +244,7 @@ export function PhotoDressStage({
   pickers = 'around',
 }: {
   children: ReactNode
-  /** `around`: quick outfits beside the photo, part rows under it. `apart`: none here (PhotoDressPickers). */
-  pickers?: 'around' | 'apart'
+  pickers?: PhotoPickersPlacement
 }) {
   const dressUp = useDressUp()
   const [hat] = useWinterHat()

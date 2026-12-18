@@ -7,14 +7,13 @@ import { textFieldClass } from '@/components/ui/buttonStyles'
 import { GREETING, GREETING_PATH } from '@/lib/greetingModel'
 import { RECIPIENT_MAX_LENGTH, RECIPIENT_RULES, greetingUrl, readRecipient } from '@/lib/greetingName'
 import { copyFailedMessage, shareMessages } from '@/lib/shareMessages'
-import { lookParams, pageScene } from '@/lib/sceneModel'
+import { GREETING_SCENE, lookParams } from '@/lib/sceneModel'
 import { SITE } from '@/lib/site'
 import { useCopyToClipboard } from '@/lib/useCopyToClipboard'
 import { usePhotoAccessories } from '@/lib/usePhotoAccessories'
 import { useWinterHat } from '@/lib/useWinterHat'
 
 const COPY = GREETING.copy.send
-const SCENE = pageScene(GREETING_PATH)!
 
 /** Pass it on: a link to this card, made out to someone if you like, with the photo in the outfit the sender picked. */
 export function SendCard() {
@@ -24,7 +23,7 @@ export function SendCard() {
   const [hat] = useWinterHat()
   const { worn } = usePhotoAccessories()
   const recipient = readRecipient(to)
-  const link = greetingUrl(SITE.url, recipient, lookParams(SCENE, { hat, accessories: worn }))
+  const link = greetingUrl(SITE.url, recipient, lookParams(GREETING_SCENE, { hat, accessories: worn }))
   const invalid = to.trim() !== '' && !recipient
 
   return (

@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react'
 import { applyShare, stripShareOnlyFromLocation } from '@/lib/applyUrlState'
-import { pageScene, sceneLinkKeys } from '@/lib/sceneModel'
+import { pageScene } from '@/lib/sceneModel'
 import { announceShareValidation } from '@/lib/urlStateBanner'
 import { validateShareSearch } from '@/lib/urlState'
 import { UrlStateBanner } from './UrlStateBanner'
@@ -20,7 +20,7 @@ export function UrlStateHost() {
   useEffect(() => {
     const scene = pageScene(window.location.pathname)
     if (scene) {
-      stripShareOnlyFromLocation(sceneLinkKeys(scene))
+      stripShareOnlyFromLocation(scene.linkKeys)
       return
     }
     const result = validateShareSearch(window.location.search)

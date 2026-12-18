@@ -437,6 +437,21 @@ function appendSetupParams(params: URLSearchParams, snapshot: ShareSnapshot) {
  * its season has it. The Default stars are written out, so the link also
  * turns off a recipient's own Disco.
  */
+/**
+ * The link keys for the bio picture's look: `h` (the hat) and `a` (the accessories, when any).
+ * A bare hat (`none`) is left out unless `keepNone`, for a page whose own look a link overrides.
+ */
+export function photoLookParams(
+  look: { hat: WinterHatId; accessories: readonly AccessoryId[] },
+  { keepNone = false } = {},
+): Record<string, string> {
+  const worn = serializeAccessories(look.accessories)
+  return {
+    ...(look.hat !== 'none' || keepNone ? { [URL_STATE_KEYS.h]: look.hat } : {}),
+    ...(worn ? { [URL_STATE_KEYS.a]: worn } : {}),
+  }
+}
+
 function appendSettingsParams(params: URLSearchParams, snapshot: ShareSnapshot) {
   appendSetupParams(params, snapshot)
   if (snapshot.theme !== 'dark') return
@@ -447,9 +462,10 @@ function appendSettingsParams(params: URLSearchParams, snapshot: ShareSnapshot) 
     params.set(URL_STATE_KEYS.d, FLAG_ON)
     params.set(URL_STATE_KEYS.s, season.id)
     if (lights.length > 0) params.set(URL_STATE_KEYS.l, lights.join(','))
-    if (season.dressUp && snapshot.hat && snapshot.hat !== 'none') params.set(URL_STATE_KEYS.h, snapshot.hat)
-    const accessories = season.dressUp ? serializeAccessories(snapshot.accessories ?? []) : null
-    if (accessories) params.set(URL_STATE_KEYS.a, accessories)
+    if (season.dressUp) {
+      const look = { hat: snapshot.hat ?? 'none', accessories: snapshot.accessories ?? [] }
+      for (const [key, value] of Object.entries(photoLookParams(look))) params.set(key, value)
+    }
     if (snapshot.trackId && playlistHasTrack(season.playlist, snapshot.trackId)) {
       params.set(URL_STATE_KEYS.m, snapshot.trackId)
     }

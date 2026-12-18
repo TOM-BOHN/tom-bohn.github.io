@@ -73,11 +73,11 @@ season, hat and accessories:
 - A Share link's look (`?t=light` and the other Share-only keys) is ignored on a
   scene page: `UrlStateHost` drops those keys without applying them, so a
   card link always opens dark. `?to=` is a page key and stays.
-- **The photo's look is the exception** on a scene with `dressedByLink` (the
-  card): `SceneHost` dresses the photo from the link's `h` and `a`
+- **The photo's look is the exception** on a scene whose `linkKeys` carry it
+  (`LOOK_KEYS`, the card): `SceneHost` dresses the photo from the link's `h` and `a`
   (`linkLook`; unknown ids are dropped, and a link with none falls back to the
   scene's outfit), and `UrlStateHost` keeps those two keys in the address
-  bar (`sceneLinkKeys`), so a reload keeps the sender's outfit. It lives in
+  bar (`linkKeys`), so a reload keeps the sender's outfit. It lives in
   the scene's memory like the rest, so the recipient's own saved look is
   untouched.
 - **Bring the party with you** calls `keepScene()`, which saves what the scene
