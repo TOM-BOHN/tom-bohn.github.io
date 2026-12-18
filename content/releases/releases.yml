@@ -112,6 +112,11 @@ initiatives:
     title: "URL deep links & Share"
     prs: [290, 293, 294]
     tier: major
+  # The link-only holiday card at /greetings/, with page scenes and name screening.
+  - id: holiday-card
+    title: "A holiday card to send"
+    prs: [318]
+    tier: improvement
 
 releases:
   # The January sandbox merges were one launch, not several releases.
