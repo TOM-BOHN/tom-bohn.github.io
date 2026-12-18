@@ -80,7 +80,7 @@ export function toggleAccessory(worn: readonly AccessoryId[], id: AccessoryId): 
  */
 export const ACCESSORY_PLACEMENT: Record<AccessoryId, { x: string; y: string; width: string }> = {
   'santa-beard': { x: '47.7%', y: '72%', width: '60%' },
-  mustache: { x: '47.7%', y: '57.8%', width: '44%' },
+  mustache: { x: '47.7%', y: '60.2%', width: '44%' },
   viking: { x: '47.7%', y: '74.5%', width: '60%' },
   goatee: { x: '47.7%', y: '65.3%', width: '35%' },
   glasses: { x: '48%', y: '41.5%', width: '50%' },
