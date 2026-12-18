@@ -479,8 +479,12 @@ screen (pinned, centered) and slides away when Disco ends. It holds:
    player's own play button is in reach, and focus moves from Play to Fold;
    the "press play" hint shows only on the open stand. Phones (under 640px)
    start folded: the open stand is about 430px tall at 375 × 812, and the
-   folded one about 64px (Winter keeps 22px under its snow lip there,
-   36px on wider screens). Wider screens start open. Not saved.
+   folded one about 72px (Winter keeps 22px under its snow lip there,
+   36px on wider screens). On phones the stand keeps its buttons at least
+   18px from the sides and 16–18px from the bottom, clear of the screen's
+   rounded corners (the site doesn't use viewport-fit=cover, so the
+   safe-area inset reads 0 when Safari's toolbar collapses). Wider screens
+   start open. Not saved.
 
 #### Look and layout
 
