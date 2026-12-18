@@ -109,14 +109,23 @@ function WizardHatArt() {
   )
 }
 
-/** Top hat: a tall black crown as wide as the head, a red band, a brim curled up at the sides. */
+/**
+ * Top hat: a tall crown with a slight waist that flares at the top, a red
+ * band, and a flat brim curled up at both ends with a dip at the front.
+ * The crown's base is as wide as his hair above the brim.
+ */
 function TopHatArt() {
   return (
     <>
-      <InkShape d="M14 66 L18 18 Q50 12 82 18 L86 66 Z" paint={PALETTE.coal} light={[-2.5, -2]} />
-      <InkShape d={ellipsePath(50, 17, 32, 5)} paint={PALETTE.coal} light={[-1, -0.8]} weight={INK.medium} />
-      <InkShape d="M15.1 50 Q50 45 84.9 50 L85.6 61 Q50 56 14.4 61 Z" paint={PALETTE.red} light={[-0.8, -0.5]} weight={INK.medium} />
-      <InkShape d="M-2 60 Q0 76 14 80 Q50 72 86 80 Q100 76 102 60 Q96 68 84 68 Q50 60 16 68 Q4 68 -2 60 Z" paint={PALETTE.coal} light={[-1, -0.6]} weight={INK.outline} />
+      <InkShape d="M21 66 Q25 42 18 18 L82 18 Q75 42 79 66 Z" paint={PALETTE.coal} light={[-2.5, -2]} />
+      <InkShape d={ellipsePath(50, 18, 32, 4.5)} paint={PALETTE.coal} light={[-1, -0.8]} weight={INK.medium} />
+      <InkShape d="M23.4 50 Q50 47 76.6 50 L78.2 62 Q50 59 21.8 62 Z" paint={PALETTE.red} light={[-0.8, -0.5]} weight={INK.medium} />
+      <InkShape
+        d="M4 64 Q1 57 7 55 Q12 62 26 63.5 Q50 65 74 63.5 Q88 62 93 55 Q99 57 96 64 Q90 77 50 78 Q10 77 4 64 Z"
+        paint={PALETTE.coal}
+        light={[-1, -0.6]}
+        weight={INK.outline}
+      />
     </>
   )
 }

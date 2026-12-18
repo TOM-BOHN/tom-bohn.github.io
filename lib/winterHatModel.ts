@@ -61,8 +61,8 @@ export const WINTER_HAT_PLACEMENT: Record<BrimHatId, { brim: string; left: strin
   reindeer: { brim: '33%', left: 'calc(12.56% - 10.4px)', width: 'calc(74.88% + 20.8px)' },
   // Pirate tricorn: the brim reaches past the head, as a tricorn does.
   pirate: { brim: '33%', left: 'calc(10.4% - 11px)', width: 'calc(79.2% + 22px)' },
-  // Wizard and top hat: 16% larger than the shared head-fit, so the cone and
-  // crown cover the hair at the temples.
+  // Wizard: 16% larger than the shared head-fit, so the cone covers the hair at the temples.
   wizard: { brim: '33%', left: 'calc(8.24% - 11.6px)', width: 'calc(83.52% + 23.2px)' },
-  'top-hat': { brim: '33%', left: 'calc(8.24% - 11.6px)', width: 'calc(83.52% + 23.2px)' },
+  // Top hat: the elf fit; its curled brim covers the temples, its crown the hair above.
+  'top-hat': { brim: '33%', left: 'calc(10.4% - 11px)', width: 'calc(79.2% + 22px)' },
 }

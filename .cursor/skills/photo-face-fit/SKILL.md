@@ -123,11 +123,18 @@ bottom edge, about a third of the way up from the brows to the hairline;
 `left` and `width` size it as a share of the card plus a fixed margin).
 Drawings use a 100 × 80 viewBox whose bottom band is the head fit.
 
-- **Cover the hair.** The crown or cone must be at least as wide as his
-  hair just above the brim, and the brim should reach past the temples, or
-  hair pokes out at the sides. Size the hat up (the wizard and top hat use
-  16% over the shared head fit) and widen the crown's base before making it
-  taller.
+- **Cover the hair, keep the shape.** Hair pokes out at the sides when
+  the crown or cone is narrower than his hair just above the brim, or the
+  brim stops short of the temples. Balance three levers, in this order:
+  1. **Shape:** let the part that touches the head do the covering (a brim
+     curled up at the ends, a cone that flares at its base) while the rest
+     keeps the hat's real silhouette. Never just widen a crown toward the
+     bottom: the top hat turned into a bucket that way.
+  2. **Scale:** then size the whole hat (`width` in `WINTER_HAT_PLACEMENT`)
+     only as far as coverage still needs: the top hat uses the elf fit
+     (+10%), the wizard +16%.
+  3. **Height:** last, trim the crown so it tops out near the Santa hat's
+     tip; a bigger hat is also a taller one.
 - **Mind what's above.** On desktop the hat spills over the space above
   the card toward the header's string lights; on phones it runs behind the
   quick-outfit tiles (which are opaque and sit above it). Keep crowns about
