@@ -44,9 +44,18 @@ PRs under Upkeep, so deploys don't clutter the timeline.
 
 ```bash
 npm run releases           # new PRs → data/releases.json (+ stub notes for new Major/Milestone releases)
-npm run releases:shots     # captures only new releases; old builds are cached (run in the background: one build per new release)
+npm run releases:shots -- --plan   # which releases need a comparison, and which commits the cache lacks
+npm run releases:shots     # builds only those commits (run in the background: a few minutes per build)
 npm run releases           # fold the measured visual change into the scores
 ```
+
+`releases:shots` keeps every committed comparison that still holds and
+recompares only the releases that need it: a new release, or one whose last
+commit moved (a PR merged into a release already live). So a fresh container
+with an empty cache is fine: `--plan` lists those releases (marking the ones
+not live yet, from `origin/main`) and warns about each commit whose shots
+aren't cached; the run builds just those. Expect a git diff only for those
+releases' entries in `content/releases/visual.json` and their thumbnails.
 
 Then review the printed release table:
 
@@ -56,6 +65,9 @@ Then review the printed release table:
 - **Tier or split surprises** (a release that looks wrong, a tier that moved):
   mention them. Fix with `content/releases/releases.yml` only if the user asks.
 - **Release ids that changed** (the script warns): rename the note file.
+- **Cache warnings** (`! cache is missing …`) are expected in a fresh
+  container; they say what will be built. `! <id>: not recompared` means a
+  capture failed: report it.
 - **Skipped captures** (`! <id> skipped`): an old commit that doesn't build in
   isolation. Report it; the release goes without a comparison. A known
   failure is cached ("build failed on an earlier run"), so it costs nothing.
@@ -82,7 +94,7 @@ git add data/releases.json content/releases public/images/releases
 git commit -m "Release notes refresh for deploy"   # + the Co-Authored-By trailer
 git push -u origin HEAD
 gh pr create --base sandbox --title "Release notes refresh" --body "…"
-gh pr checks <n> --watch   # CI (build, lint, tests) and CodeQL
+npm run ci:wait -- --pr <n>   # CI (build, lint, tests) and CodeQL; exit 0 = all passed
 gh pr merge <n> --merge
 ```
 
@@ -94,8 +106,7 @@ The merge into `sandbox` triggers `.github/workflows/promote-sandbox-to-main.yml
 which builds `sandbox` and opens or updates the `sandbox → main` PR.
 
 ```bash
-gh run list --workflow promote-sandbox-to-main.yml --branch sandbox --limit 1
-gh run watch <run-id> --exit-status
+npm run ci:wait -- --workflow promote-sandbox-to-main.yml --branch sandbox --after <refresh merge time, ISO>
 gh pr list --base main --head sandbox --state open
 ```
 
@@ -115,14 +126,21 @@ gh pr merge <promotion-pr> --merge
 Merging into `main` runs `.github/workflows/deploy.yml` (GitHub Pages).
 
 ```bash
-gh run list --workflow deploy.yml --branch main --limit 1
-gh run watch <run-id> --exit-status
+npm run ci:wait -- --workflow deploy.yml --branch main --after <promotion merge time, ISO>
 ```
 
 When it succeeds, report: what shipped (PR list), the release-notes changes
 (new releases, tiers, new stub notes awaiting summaries), anything skipped,
 and the live URL (https://thomaslbohn.com/releases/). If it fails, report the
 failed step and don't retry blindly.
+
+## Waiting on CI
+
+Wait with `npm run ci:wait` (`scripts/ci/wait.js`), not a hand-written loop.
+It uses only `gh api` (REST), so it works where `gh pr checks --watch` and
+`gh run watch` don't, counts checks as done only once their set stops
+growing, and exits 0 (all passed), 1 (a failure, listed) or 2 (timed out).
+To wait on the promotion PR's checks: `npm run ci:wait -- --pr <promotion-pr>`.
 
 ## Guardrails
 

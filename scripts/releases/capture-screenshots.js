@@ -23,12 +23,21 @@
  * `refactor:check`: scripts/_shared/static-export.js, capture.js and
  * pixel-diff.js.
  *
+ * Only what's needed is rebuilt, so a fresh machine with an empty cache is
+ * fine: a release whose committed comparison still holds (same commit, same
+ * release before it, every configured shot) is kept as committed. The rest
+ * (new releases, or one whose last commit moved) are the run's scope. It says
+ * which of them aren't live yet (origin/main), warns about each commit whose
+ * shots the cache lacks, builds just those, recompares just the scope, and
+ * adds or removes only the thumbnails that changed.
+ *
  * Usage:
- *   npm run releases:shots                   # releases not captured yet
- *   npm run releases:shots -- --release 2026-12-b
- *   npm run releases:shots -- --all          # recapture everything
+ *   npm run releases:shots                   # releases whose comparison is missing or stale
+ *   npm run releases:shots -- --plan         # just say what would be captured and what the cache lacks
+ *   npm run releases:shots -- --release 2026-12-b   # recompare one release
+ *   npm run releases:shots -- --all          # recapture and recompare everything
  *   npm run releases:shots -- --keep         # keep the temp worktrees
- *   npm run releases:shots -- --diff-only    # no captures: redo diffs + thumbnails from the cache
+ *   npm run releases:shots -- --diff-only    # no captures: recompare the scope from the cache
  *   npm run releases:shots -- --rebuild      # rebuild exports even if cached (and retry failed builds)
  *
  * Then rerun `npm run releases`. Full-size captures are cached in the
@@ -191,8 +200,79 @@ async function thumbnail(commit, slug) {
 }
 
 // ---------------------------------------------------------------------------
+// Plan: which releases need a fresh comparison
+// ---------------------------------------------------------------------------
+
+/** The comparisons a ref has committed (empty when the ref or file is missing). */
+function committedVisual(ref) {
+  try {
+    return JSON.parse(git('show', `${ref}:${path.relative(fromRoot(), VISUAL_FILE)}`))
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Why a release's committed comparison can't be kept, or null when it can:
+ * no comparison for its commit yet (new, or its last commit moved), a
+ * different release before it, or a configured toggle shot it doesn't have.
+ */
+function staleReason(release, before, entry, toggleIds) {
+  if (!entry) return 'no comparison for its commit yet'
+  if ((entry.before ?? null) !== (before?.commit ?? null)) return 'the release before it changed'
+  const missing = toggleIds.filter((id) => !entry.shots.some((shot) => shot.id === id))
+  return missing.length ? `missing configured shot ${missing.join(', ')}` : null
+}
+
+/** Whether a commit's cache holds this shot as needed (same page and theme, both widths). */
+function cached(commit, shot) {
+  const meta = readMeta(commit)
+  return meta.shots[shot.id]?.path === shot.path && meta.shots[shot.id]?.theme === shot.theme && has(commit, shot.id)
+}
+
+// ---------------------------------------------------------------------------
 // Main
 // ---------------------------------------------------------------------------
+
+/** Compare one release with the one before it, shot by shot, from the cache. Null when there's nothing to compare. */
+async function compare(before, after, samples, toggles) {
+  const [metaBefore, metaAfter] = [before && readMeta(before.commit), readMeta(after.commit)]
+  // No usable "before" capture at all (e.g. that commit doesn't build): no comparison.
+  if (before && !PAGES.every((p) => has(before.commit, p.slug) && has(after.commit, p.slug))) return null
+  const pages = {}
+  const shots = []
+  for (const shot of shotsFor(after, samples, toggles)) {
+    const a = metaAfter.shots[shot.id]
+    if (!a?.exists || !has(after.commit, shot.id)) continue
+    const b = metaBefore?.shots[shot.id]
+    const isNew = !b?.exists || !has(before.commit, shot.id)
+    const widths = {}
+    if (!isNew)
+      for (const v of VIEWPORTS) widths[v.id] = round3(await changedShare(png(before.commit, shot.id, v.id), png(after.commit, shot.id, v.id)))
+    if (shot.kind === 'page' && before) pages[a.path] = widths
+    const change = isNew ? 1 : round3(mean(Object.values(widths)))
+    shots.push({
+      id: shot.id,
+      label: shot.label,
+      kind: shot.kind,
+      path: a.path,
+      change,
+      ...(isNew ? { new: true } : {}),
+      // Shown on the card when the page is new, a featured toggle, or changed by MIN_PAGE_CHANGE or more.
+      show: !before || (after.tier !== 'upkeep' && (isNew || shot.featured || change >= MIN_PAGE_CHANGE)),
+    })
+  }
+  return before || shots.length ? { before: before?.commit ?? null, pages, shots } : null
+}
+
+/** The thumbnails a set of comparisons shows: "<commit>/<shot id>" for each shown shot, and its before. */
+function shownThumbs(diffs) {
+  const keys = new Set()
+  for (const [commit, diff] of Object.entries(diffs))
+    for (const shot of diff.shots.filter((s) => s.show))
+      for (const c of shot.new ? [commit] : [commit, diff.before]) keys.add(`${c}/${shot.id}`)
+  return keys
+}
 
 async function main() {
   const data = readJson(RELEASES_FILE)
@@ -205,40 +285,55 @@ async function main() {
   const samples = pickSamples(releases)
   const toggles = loadToggleShots()
 
-  // What each commit needs: its own release's shots and the next release's
-  // (as that release's "before"), resolved to this commit's paths.
-  const needs = new Map(releases.map((r) => [r.commit, new Map()]))
+  // 1. Scope: releases whose committed comparison can't be kept (or the one asked for, or all).
+  //    Everything else is kept exactly as committed, whatever this machine's cache holds.
+  const committed = readJson(VISUAL_FILE, null) ?? { diffs: {} }
+  const scope = new Map()
   releases.forEach((r, i) => {
-    const commits = i > 0 ? [r.commit, releases[i - 1].commit] : [r.commit]
-    for (const shot of shotsFor(r, samples, toggles))
-      for (const commit of commits) {
-        const p = shot.path(commit)
-        if (p) needs.get(commit).set(shot.id, { ...shot, path: p })
-      }
+    const before = releases[i - 1] ?? null
+    const toggleIds = shotsFor(r, samples, toggles).filter((s) => s.featured).map((s) => s.id)
+    const reason = flag('--all') ? 'recapturing everything (--all)' : onlyId ? (r.id === onlyId ? 'asked for (--release)' : null) : staleReason(r, before, committed.diffs[r.commit], toggleIds)
+    if (reason) scope.set(r.id, { release: r, before, reason })
   })
 
-  // Capture what's missing (or everything with --all), building only commits with no cached export.
-  if (!flag('--diff-only')) {
+  // 2. What's live: GitHub Pages serves main, so its comparisons are the ones visitors see.
+  const live = committedVisual('origin/main')
+  const liveCommits = new Set(Object.keys(live?.diffs ?? {}))
+  console.log(live ? `Live (origin/main): ${liveCommits.size} comparisons.` : 'Live (origin/main): not found; run `git fetch origin main` to compare.')
+  if (scope.size === 0) console.log('Every release already has a current comparison: nothing to capture.')
+  for (const { release: r, reason } of scope.values())
+    console.log(`  ${r.id}  ${r.title}  (${shortSha(r.commit)}): ${reason}${liveCommits.has(r.commit) ? '' : live ? ' [not live yet]' : ''}`)
+
+  // 3. Cache: the shots each scoped release needs, from its own commit and the one before.
+  const needs = new Map()
+  const want = (commit, shot) => {
+    const p = shot.path(commit)
+    if (!p) return
+    if (!needs.has(commit)) needs.set(commit, new Map())
+    needs.get(commit).set(shot.id, { ...shot, path: p })
+  }
+  for (const { release: r, before } of scope.values())
+    for (const shot of shotsFor(r, samples, toggles)) for (const c of before ? [r.commit, before.commit] : [r.commit]) want(c, shot)
+  const missing = new Map(
+    [...needs].map(([commit, shots]) => [commit, [...shots.values()].filter((s) => flag('--all') || !cached(commit, s))]).filter(([, shots]) => shots.length),
+  )
+  const label = (commit) => releases.find((r) => r.commit === commit)?.id ?? shortSha(commit)
+  for (const [commit, shots] of missing)
+    console.warn(`  ! cache is missing ${shots.length} shot(s) of ${label(commit)} (${shortSha(commit)}): ${flag('--diff-only') ? 'not captured (--diff-only), its comparison may be skipped' : 'building it'}`)
+  if (flag('--plan')) return
+
+  // 4. Capture only what's missing, building only commits with no cached export.
+  if (!flag('--diff-only') && missing.size) {
     const browser = await launchBrowser()
     try {
-      for (const r of releases) {
-        if (onlyId && r.id !== onlyId) continue
-        const meta = readMeta(r.commit)
-        const missing = [...needs.get(r.commit).values()].filter(
-          (s) =>
-            flag('--all') ||
-            meta.shots[s.id]?.path !== s.path ||
-            meta.shots[s.id]?.theme !== s.theme ||
-            !has(r.commit, s.id),
-        )
-        if (missing.length === 0) continue
-        console.log(`\n${r.id}  ${r.title}  (${shortSha(r.commit)}): ${missing.length} shot(s)`)
+      for (const [commit, shots] of missing) {
+        console.log(`\n${label(commit)}  (${shortSha(commit)}): ${shots.length} shot(s)`)
         try {
-          const out = exportFor(r.commit, { dest: path.join(BUILD_CACHE, r.commit), rebuild: flag('--rebuild'), keep: flag('--keep') })
+          const out = exportFor(commit, { dest: path.join(BUILD_CACHE, commit), rebuild: flag('--rebuild'), keep: flag('--keep') })
           console.log('    capturing…')
-          await capture(browser, out, r.commit, missing)
+          await capture(browser, out, commit, shots)
         } catch (error) {
-          console.warn(`  ! ${r.id} skipped: ${String(error.message).replace(/\n/g, '\n      ')}`)
+          console.warn(`  ! ${label(commit)} skipped: ${String(error.message).replace(/\n/g, '\n      ')}`)
         }
       }
     } finally {
@@ -246,57 +341,49 @@ async function main() {
     }
   }
 
-  // Compare each release with the one before, shot by shot. The first
-  // release (the launch) has nothing before it: every page it captured is new,
-  // so its card shows the whole set (and it gets no visual score).
-  const visual = { pages: PAGES.map(({ path: p, slug, label }) => ({ path: p, slug, label })), diffs: {} }
-  for (let i = 0; i < releases.length; i++) {
-    const [before, after] = [releases[i - 1] ?? null, releases[i]]
-    const [metaBefore, metaAfter] = [before && readMeta(before.commit), readMeta(after.commit)]
-    // No usable "before" capture at all (e.g. that commit doesn't build): no comparison.
-    if (before && !PAGES.every((p) => has(before.commit, p.slug) && has(after.commit, p.slug))) continue
-    const pages = {}
-    const shots = []
-    for (const shot of shotsFor(after, samples, toggles)) {
-      const a = metaAfter.shots[shot.id]
-      if (!a?.exists || !has(after.commit, shot.id)) continue
-      const b = metaBefore?.shots[shot.id]
-      const isNew = !b?.exists || !has(before.commit, shot.id)
-      const widths = {}
-      if (!isNew)
-        for (const v of VIEWPORTS) widths[v.id] = round3(await changedShare(png(before.commit, shot.id, v.id), png(after.commit, shot.id, v.id)))
-      if (shot.kind === 'page' && before) pages[a.path] = widths
-      const change = isNew ? 1 : round3(mean(Object.values(widths)))
-      shots.push({
-        id: shot.id,
-        label: shot.label,
-        kind: shot.kind,
-        path: a.path,
-        change,
-        ...(isNew ? { new: true } : {}),
-        // Shown on the card when the page is new, a featured toggle, or changed by MIN_PAGE_CHANGE or more.
-        show: !before || (after.tier !== 'upkeep' && (isNew || shot.featured || change >= MIN_PAGE_CHANGE)),
-      })
-    }
-    if (before || shots.length) visual.diffs[after.commit] = { before: before?.commit ?? null, pages, shots }
+  // 5. Recompare the scoped releases; keep every other release's committed comparison.
+  const releaseCommits = new Set(releases.map((r) => r.commit))
+  const visual = { pages: PAGES.map(({ path: p, slug, label: l }) => ({ path: p, slug, label: l })), diffs: {} }
+  const recompared = {}
+  for (const r of releases) {
+    const scoped = scope.get(r.id)
+    // A scoped release that can't be recompared keeps the comparison it has for this commit, if any.
+    const diff = (scoped && (await compare(scoped.before, r, samples, toggles))) || committed.diffs[r.commit]
+    if (scoped && diff === committed.diffs[r.commit])
+      console.warn(`  ! ${r.id}: not recompared (a capture is missing; see above)${diff ? ', kept its committed comparison' : ', left without one'}`)
+    if (diff) visual.diffs[r.commit] = diff
+    if (diff && diff !== committed.diffs[r.commit]) recompared[r.commit] = diff
   }
+  const dropped = Object.keys(committed.diffs).filter((c) => !releaseCommits.has(c))
+  if (dropped.length) console.log(`Dropped ${dropped.length} comparison(s) for commits that no longer end a release: ${dropped.map(shortSha).join(', ')}`)
 
-  // Thumbnails for exactly the shots shown; the folder is rebuilt each run.
-  fs.rmSync(THUMB_DIR, { recursive: true, force: true })
-  const thumbs = new Set()
-  for (const [commit, diff] of Object.entries(visual.diffs))
-    for (const shot of diff.shots.filter((s) => s.show)) {
-      for (const c of shot.new ? [commit] : [commit, diff.before]) {
-        const key = `${c}/${shot.id}`
-        if (thumbs.has(key)) continue
-        thumbs.add(key)
-        await thumbnail(c, shot.id)
-      }
+  // 6. Thumbnails: make the ones the recompared releases show, keep the rest, and remove any no card shows.
+  const shown = shownThumbs(visual.diffs)
+  const fresh = shownThumbs(recompared)
+  for (const key of shown) {
+    const [commit, id] = key.split('/')
+    if (fresh.has(key) || !fs.existsSync(thumbFile(commit, id))) {
+      if (has(commit, id)) await thumbnail(commit, id)
+      else console.warn(`  ! thumbnail ${shortSha(commit)}/${id} is missing and not in the cache`)
     }
-  visual.thumbnails = [...new Set([...thumbs].map(shortSha))].sort()
+  }
+  const keepFiles = new Set([...shown].map((key) => path.relative(THUMB_DIR, thumbFile(...key.split('/')))))
+  let removed = 0
+  for (const dir of fs.existsSync(THUMB_DIR) ? fs.readdirSync(THUMB_DIR) : []) {
+    for (const file of fs.readdirSync(path.join(THUMB_DIR, dir)))
+      if (!keepFiles.has(path.join(dir, file))) {
+        fs.rmSync(path.join(THUMB_DIR, dir, file))
+        removed++
+      }
+    if (fs.readdirSync(path.join(THUMB_DIR, dir)).length === 0) fs.rmdirSync(path.join(THUMB_DIR, dir))
+  }
+  visual.thumbnails = [...new Set([...shown].map((key) => shortSha(key.split('/')[0])))].sort()
 
   writeJson(VISUAL_FILE, visual)
-  console.log(`\nWrote ${path.relative(fromRoot(), VISUAL_FILE)} (${Object.keys(visual.diffs).length} comparisons, ${thumbs.size} thumbnails)`)
+  console.log(
+    `\nWrote ${path.relative(fromRoot(), VISUAL_FILE)}: ${Object.keys(visual.diffs).length} comparisons (${Object.keys(recompared).length} recompared), ` +
+      `${shown.size} thumbnails (${fresh.size} made, ${removed} removed)`,
+  )
   console.log('Now rerun `npm run releases` to fold visual change into the scores.')
 }
 
