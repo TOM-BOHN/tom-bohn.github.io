@@ -5,17 +5,18 @@ import { useState } from 'react'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { disabledControlClass, primaryButtonClass, secondaryButtonClass } from '@/components/ui/buttonStyles'
 import { PageTile } from '@/components/ui/PageTile'
+import { cardFrameClass } from '@/components/ui/cardStyles'
 import { GREETING } from '@/lib/greetingModel'
 import { keepScene } from '@/lib/localStore'
-import { isVipHref, navItemByHref, type NavItem } from '@/lib/nav'
+import { isVipHref, navItemByHref } from '@/lib/nav'
 
-const PAGES = GREETING.explore.map(navItemByHref).filter((item): item is NavItem => Boolean(item))
-
-/** Nav blurbs are lowercase fragments; on a tile they start a sentence. */
-const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
+const PAGES = GREETING.explore.flatMap(({ href, hint }) => {
+  const item = navItemByHref(href)
+  return item ? [{ ...item, hint }] : []
+})
 
 /**
- * After the greeting: a few pages to visit next (blurbs from lib/nav.ts),
+ * After the greeting: a few pages to visit next (data/greetings.json),
  * and a button that keeps the party on for the rest of the visit.
  */
 export function ExploreAfterCard() {
@@ -38,31 +39,34 @@ export function ExploreAfterCard() {
             <PageTile
               href={page.href}
               label={page.label}
-              hint={page.blurb && sentence(page.blurb)}
+              hint={page.hint}
               vip={isVipHref(page.href)}
             />
           </li>
         ))}
       </ul>
-      <p className="mt-6 text-sm text-text-secondary">
-        Like the party? Keep the dark theme and the winter lights on as you look around.
-      </p>
-      <div className="mt-3 flex flex-wrap items-center gap-4">
-        <Link href="/" className={primaryButtonClass}>
-          Explore the site
-        </Link>
-        <button
-          type="button"
-          onClick={keep}
-          aria-disabled={kept || undefined}
-          className={`${secondaryButtonClass} ${disabledControlClass}`}
-        >
-          {kept ? 'The party’s coming with you' : 'Bring the party with you'}
-        </button>
+      <div className={`${cardFrameClass} mt-4 flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between`}>
+        <div>
+          <p className="font-semibold text-text-primary">Like the party?</p>
+          <p className="text-sm text-text-secondary">Keep the dark theme and the winter lights on as you look around.</p>
+          <p role="status" className="text-sm text-text-secondary empty:hidden">
+            {kept ? 'Saved in this browser. End it any time with Party’s over on the DJ stand.' : ''}
+          </p>
+        </div>
+        <div className="flex shrink-0 flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={keep}
+            aria-disabled={kept || undefined}
+            className={`${secondaryButtonClass} ${disabledControlClass}`}
+          >
+            {kept ? 'The party’s coming with you' : 'Bring the party with you'}
+          </button>
+          <Link href="/" className={primaryButtonClass}>
+            Explore the site
+          </Link>
+        </div>
       </div>
-      <p role="status" className="mt-2 text-sm text-text-secondary">
-        {kept ? 'Saved in this browser. End it any time with Party’s over on the DJ stand.' : ''}
-      </p>
     </section>
   )
 }

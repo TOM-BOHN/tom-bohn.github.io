@@ -29,8 +29,8 @@ export const NAV_SECTIONS: NavSection[] = [
     id: 'main',
     items: [
       { href: '/', label: 'Home' },
-      { href: '/about/', label: 'About', blurb: 'my background, the work I care about and how I like to work' },
-      { href: '/blog/', label: 'Blog', blurb: 'articles on data products, data governance, technical writing and engineering leadership' },
+      { href: '/about/', label: 'About' },
+      { href: '/blog/', label: 'Blog' },
       { href: '/contact/', label: 'Contact' },
     ],
   },
@@ -76,7 +76,7 @@ export const GREETING_PATH = '/greetings/'
  * visitor seldom needs from every page.
  */
 export const FOOTER_ONLY_ITEMS: NavItem[] = [
-  { href: '/releases/', label: 'Release Notes', blurb: 'what changed on this site, release by release' },
+  { href: '/releases/', label: 'Release Notes' },
   // The holiday card is sent as a link; the footer is its only way in.
   ...(FEATURES.greetingsCard ? [{ href: GREETING_PATH, label: 'Holiday card' }] : []),
 ]

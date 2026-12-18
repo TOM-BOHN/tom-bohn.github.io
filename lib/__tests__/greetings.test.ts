@@ -52,8 +52,11 @@ describe('greeting wording and links', () => {
     assert.notEqual(GREETING.defaultHat, 'none')
   })
 
-  it('suggests pages that exist, each with a blurb', () => {
-    for (const href of GREETING.explore) assert.ok(navItemByHref(href)?.blurb, href)
+  it('suggests pages that exist, each with a hint of about the same length', () => {
+    for (const { href, hint } of GREETING.explore) {
+      assert.ok(navItemByHref(href), href)
+      assert.ok(hint.length >= 60 && hint.length <= 120, `${href}: ${hint.length} characters`)
+    }
   })
 
   it('is in the footer while the flag is on', () => {

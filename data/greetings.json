@@ -15,10 +15,22 @@
     "elves"
   ],
   "explore": [
-    "/about/",
-    "/blog/",
-    "/projects/",
-    "/releases/"
+    {
+      "href": "/about/",
+      "hint": "Who I am and what I work on: AI products, data management and analytics. Plus how this site came together."
+    },
+    {
+      "href": "/blog/",
+      "hint": "Articles on data products, data governance, technical writing and leadership, each with a short summary here."
+    },
+    {
+      "href": "/projects/",
+      "hint": "Case studies of products I’ve led: the problem, how each one works and my role."
+    },
+    {
+      "href": "/releases/",
+      "hint": "How this site has grown since January, release by release, including the winter party you’re at now."
+    }
   ],
   "names": {
     "_note": "Rules for the ?to= name (lib/greetingName.ts). blockedWords are added to the obscenity library's English profanity list: words that turn a name into a message. allowedNames are real names that list flags by mistake.",

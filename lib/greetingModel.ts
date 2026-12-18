@@ -24,7 +24,7 @@ export const GREETING = {
   defaultHat: isWinterHatId(greetings.defaultHat) ? greetings.defaultHat : 'none',
   /** Party lights that come on when the card opens (Winter's ids). */
   openLights: greetings.openLights.filter(isPartyLightId),
-  /** Pages the card suggests next, by href (blurbs from lib/nav.ts). */
+  /** Pages the card suggests next: the nav's label (lib/nav.ts) and a hint written for the card, about the same length each. */
   explore: greetings.explore,
   /** The link preview: the opened card, captured by `npm run greetings:og`. */
   ogImage: {

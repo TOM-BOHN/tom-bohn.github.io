@@ -33,7 +33,7 @@ export function PageTile({ href, label, hint, vip = false }: PageTileProps) {
       {hint && <span className="text-sm text-text-secondary">{hint}</span>}
       {vip && (
         <span className="text-xs text-text-secondary">
-          Early access: it may ask you to sign in, and it stays locked until you’re on the list.
+          Early access: you may need to sign in.
         </span>
       )}
     </Link>
