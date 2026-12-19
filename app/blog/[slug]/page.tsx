@@ -10,8 +10,9 @@ import { ReadingProgressBar } from '@/components/blog/ReadingProgressBar'
 import { PostMeta } from '@/components/blog/PostMeta'
 import { ShareButton } from '@/components/share/ShareButton'
 import { TagChip } from '@/components/ui/TagChip'
-import { focusRingClass, primaryButtonClass, secondaryButtonClass } from '@/components/ui/buttonStyles'
+import { primaryButtonClass, secondaryButtonClass } from '@/components/ui/buttonStyles'
 import { DetailColumns, DetailHeader, DetailMetaBar, HeroFigure, RelatedLinkList } from '@/components/ui/DetailPage'
+import { glassCardLinkClass } from '@/components/ui/cardStyles'
 import { TitledCard } from '@/components/ui/TitledCard'
 import { eyebrowClass } from '@/components/ui/textStyles'
 import { JsonLd } from '@/components/seo/JsonLd'
@@ -47,12 +48,12 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   })
 }
 
-/** A newer/older post link in the sidebar's "More posts" nav. */
+/** A newer/older post link in the sidebar's "More posts" nav: frosted, as it sits straight on the page. */
 function PostNavCard({ label, post }: { label: string; post: Pick<BlogPost, 'slug' | 'title'> }) {
   return (
     <Link
       href={blogPostPath(post.slug)}
-      className={`theme-card flex flex-col gap-[0.35rem] rounded-xl border border-border bg-bg-secondary px-5 py-4 hover:border-accent motion-safe:transition motion-safe:duration-200 motion-safe:hover:-translate-y-0.5 ${focusRingClass}`}
+      className={`${glassCardLinkClass} flex flex-col gap-[0.35rem] px-5 py-4`}
     >
       <span className={`${eyebrowClass} text-accent-orange-text`}>{label}</span>
       <span className="font-semibold text-text-primary">{post.title}</span>
