@@ -1780,7 +1780,7 @@
         }
       ]
     },
-    "04104f19716373859a452f481228286f4ca57431": {
+    "c603d9a050efe8427bfbdd77013afdf41e87c966": {
       "before": "ea051d62dbc21f320614ef2cdfeba76967e5e734",
       "pages": {
         "/": {
@@ -1866,13 +1866,13 @@
           "label": "Bio-picture dress-up",
           "kind": "mode",
           "path": "/",
-          "change": 0.07,
+          "change": 0.205,
           "show": true
         }
       ]
     },
     "d680b16df1d137fb824afb62a8df0301f4c8028e": {
-      "before": "04104f19716373859a452f481228286f4ca57431",
+      "before": "c603d9a050efe8427bfbdd77013afdf41e87c966",
       "pages": {
         "/": {
           "desktop": 0,
@@ -2036,10 +2036,92 @@
           "show": false
         }
       ]
+    },
+    "b4d33ab2326da61af3248a50be06252f81cad9af": {
+      "before": "0d392ee4fee8d13a1f3b76dfa5da72768917244e",
+      "pages": {
+        "/": {
+          "desktop": 0,
+          "mobile": 0
+        },
+        "/about/": {
+          "desktop": 0,
+          "mobile": 0
+        },
+        "/blog/": {
+          "desktop": 0,
+          "mobile": 0
+        },
+        "/projects/": {
+          "desktop": 0,
+          "mobile": 0
+        },
+        "/hub/": {
+          "desktop": 0,
+          "mobile": 0
+        }
+      },
+      "shots": [
+        {
+          "id": "home",
+          "label": "Home",
+          "kind": "page",
+          "path": "/",
+          "change": 0,
+          "show": false
+        },
+        {
+          "id": "about",
+          "label": "About",
+          "kind": "page",
+          "path": "/about/",
+          "change": 0,
+          "show": false
+        },
+        {
+          "id": "blog",
+          "label": "Blog",
+          "kind": "page",
+          "path": "/blog/",
+          "change": 0,
+          "show": false
+        },
+        {
+          "id": "projects",
+          "label": "Projects",
+          "kind": "page",
+          "path": "/projects/",
+          "change": 0,
+          "show": false
+        },
+        {
+          "id": "hub",
+          "label": "Hub",
+          "kind": "page",
+          "path": "/hub/",
+          "change": 0,
+          "show": false
+        },
+        {
+          "id": "blog-post",
+          "label": "Blog post",
+          "kind": "detail",
+          "path": "/blog/the-4-cs-of-data-governance-measurement/",
+          "change": 0,
+          "show": false
+        },
+        {
+          "id": "project-page",
+          "label": "Project page",
+          "kind": "detail",
+          "path": "/projects/customer-success-score/",
+          "change": 0,
+          "show": false
+        }
+      ]
     }
   },
   "thumbnails": [
-    "04104f1",
     "130aa77",
     "2142e8a",
     "2250038",
@@ -2054,6 +2136,7 @@
     "ada9d96",
     "b3a9a82",
     "b6d4c03",
+    "c603d9a",
     "c71fa21",
     "cafeaed",
     "db961ef",

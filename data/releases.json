@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-18T18:47:46-06:00",
+  "generatedAt": "2026-12-18T19:40:36-06:00",
   "totals": {
-    "prs": 231,
-    "releases": 23,
+    "prs": 233,
+    "releases": 24,
     "firstMerge": "2026-01-12",
     "lastMerge": "2026-12-18"
   },
@@ -201,7 +201,7 @@
     },
     {
       "week": "2026-12-14",
-      "prs": 27
+      "prs": 29
     }
   ],
   "eras": [
@@ -232,13 +232,102 @@
   ],
   "releases": [
     {
+      "id": "2026-12-r",
+      "title": "Upkeep",
+      "era": "content",
+      "from": "2026-12-18",
+      "to": "2026-12-18",
+      "tier": "upkeep",
+      "investment": 0.362,
+      "impact": 0,
+      "commit": "b4d33ab2326da61af3248a50be06252f81cad9af",
+      "visual": {
+        "change": 0,
+        "pages": [
+          {
+            "page": "/",
+            "label": "Home",
+            "change": 0
+          },
+          {
+            "page": "/about/",
+            "label": "About",
+            "change": 0
+          },
+          {
+            "page": "/blog/",
+            "label": "Blog",
+            "change": 0
+          },
+          {
+            "page": "/projects/",
+            "label": "Projects",
+            "change": 0
+          },
+          {
+            "page": "/hub/",
+            "label": "Hub",
+            "change": 0
+          }
+        ]
+      },
+      "growth": {
+        "routes": 13,
+        "projects": 26,
+        "posts": 7,
+        "badges": 41
+      },
+      "initiatives": [
+        {
+          "id": "release-notes-354",
+          "title": "Dependency & security upkeep",
+          "tier": "upkeep",
+          "kind": "upkeep",
+          "areas": [
+            "design",
+            "docs"
+          ],
+          "investment": 0.308,
+          "impact": 0,
+          "prs": [
+            {
+              "number": 354,
+              "title": "Refresh Release Notes",
+              "mergedAt": "2026-12-18T18:36:43-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/354"
+            }
+          ]
+        },
+        {
+          "id": "release-notes-357",
+          "title": "Dependency & security upkeep",
+          "tier": "upkeep",
+          "kind": "upkeep",
+          "areas": [
+            "design",
+            "docs"
+          ],
+          "investment": 0.2,
+          "impact": 0,
+          "prs": [
+            {
+              "number": 357,
+              "title": "Refresh Release Notes",
+              "mergedAt": "2026-12-18T18:50:16-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/357"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "2026-12-q",
-      "title": "Frosted glass on every card · Dependency & security upkeep",
+      "title": "Frosted glass on every card",
       "era": "content",
       "from": "2026-12-18",
       "to": "2026-12-18",
       "tier": "improvement",
-      "investment": 0.476,
+      "investment": 0.431,
       "impact": 0.373,
       "commit": "0d392ee4fee8d13a1f3b76dfa5da72768917244e",
       "visual": {
@@ -304,26 +393,6 @@
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/355"
             }
           ]
-        },
-        {
-          "id": "release-notes-354",
-          "title": "Dependency & security upkeep",
-          "tier": "upkeep",
-          "kind": "upkeep",
-          "areas": [
-            "design",
-            "docs"
-          ],
-          "investment": 0.308,
-          "impact": 0,
-          "prs": [
-            {
-              "number": 354,
-              "title": "Refresh Release Notes",
-              "mergedAt": "2026-12-18T18:36:43-06:00",
-              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/354"
-            }
-          ]
         }
       ]
     },
@@ -334,7 +403,7 @@
       "from": "2026-12-18",
       "to": "2026-12-18",
       "tier": "upkeep",
-      "investment": 0.365,
+      "investment": 0.407,
       "impact": 0,
       "commit": "d680b16df1d137fb824afb62a8df0301f4c8028e",
       "visual": {
@@ -374,6 +443,26 @@
         "badges": 41
       },
       "initiatives": [
+        {
+          "id": "release-notes-345",
+          "title": "Dependency & security upkeep",
+          "tier": "upkeep",
+          "kind": "upkeep",
+          "areas": [
+            "design",
+            "docs"
+          ],
+          "investment": 0.24,
+          "impact": 0,
+          "prs": [
+            {
+              "number": 345,
+              "title": "Release notes refresh",
+              "mergedAt": "2026-12-18T15:39:09-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/345"
+            }
+          ]
+        },
         {
           "id": "release-notes-348",
           "title": "Dependency & security upkeep",
@@ -419,14 +508,14 @@
     {
       "id": "2026-12-o",
       "title": "Dress up the bio picture",
-      "summary": "In Winter Disco, the photo on the Home page becomes a dress-up: eleven hats, eleven pairs of eyewear, eleven beards and eleven shirts, all in the hand-drawn ink style and fitted to the face, plus quick outfits like Santa, Elf, Jack Frost, Pirate and Wizard that put on a whole look at once. Your look is remembered in this browser and travels with a Share link, and arrow keys move along each row of tiles. The holiday card opens in the full Santa outfit, with every dress-up row laid out under the greeting, and a card you send opens in the outfit you picked. On phones the DJ stand now starts folded to one bar with its own play button, and the dress-up rows sit right under the photo, so the photo and its rows share the screen. With the site saved to a phone's home screen, pulling down from the top of a page refreshes it.",
+      "summary": "In Winter Disco, the photo on the Home and About pages and the holiday card becomes a dress-up: eleven hats, eleven pairs of eyewear, eleven beards and eleven shirts, all in the hand-drawn ink style and fitted to the face, plus quick outfits like Santa, Elf, Jack Frost, Pirate and Wizard that put on a whole look at once. Your look is remembered in this browser and travels with a Share link, and arrow keys move along each row of tiles. Every page lays the dress-up rows out the same way, in one panel under the photo. The holiday card opens in the full Santa outfit, and a card you send opens in the outfit you picked. On phones the DJ stand now starts folded to one bar with its own play button, and the dress-up rows sit right under the photo, so the photo and its rows share the screen. With the site saved to a phone's home screen, pulling down from the top of a page refreshes it.",
       "era": "content",
       "from": "2026-12-18",
       "to": "2026-12-18",
       "tier": "improvement",
-      "investment": 0.812,
-      "impact": 0.355,
-      "commit": "04104f19716373859a452f481228286f4ca57431",
+      "investment": 0.824,
+      "impact": 0.356,
+      "commit": "c603d9a050efe8427bfbdd77013afdf41e87c966",
       "visual": {
         "change": 0,
         "pages": [
@@ -462,9 +551,9 @@
           "page": "/",
           "label": "Bio-picture dress-up",
           "kind": "mode",
-          "change": 0.07,
+          "change": 0.205,
           "before": "/images/releases/ea051d6/bio-picture-dress-up.webp",
-          "after": "/images/releases/04104f1/bio-picture-dress-up.webp"
+          "after": "/images/releases/c603d9a/bio-picture-dress-up.webp"
         }
       ],
       "growth": {
@@ -486,8 +575,8 @@
             "home",
             "pipeline"
           ],
-          "investment": 0.747,
-          "impact": 0.355,
+          "investment": 0.771,
+          "impact": 0.356,
           "prs": [
             {
               "number": 324,
@@ -530,6 +619,12 @@
               "title": "Phones: card photo fits short screens, Back to top steps aside, stand clears rounded corners, soft left fade",
               "mergedAt": "2026-12-18T17:45:08-06:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/349"
+            },
+            {
+              "number": 358,
+              "title": "One dress-up panel on Home, About and the holiday card",
+              "mergedAt": "2026-12-18T19:40:36-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/358"
             }
           ]
         },
@@ -672,26 +767,6 @@
               "title": "Release notes refresh for deploy",
               "mergedAt": "2026-12-18T13:01:47-06:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/341"
-            }
-          ]
-        },
-        {
-          "id": "release-notes-345",
-          "title": "Dependency & security upkeep",
-          "tier": "upkeep",
-          "kind": "upkeep",
-          "areas": [
-            "design",
-            "docs"
-          ],
-          "investment": 0.24,
-          "impact": 0,
-          "prs": [
-            {
-              "number": 345,
-              "title": "Release notes refresh",
-              "mergedAt": "2026-12-18T15:39:09-06:00",
-              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/345"
             }
           ]
         }
