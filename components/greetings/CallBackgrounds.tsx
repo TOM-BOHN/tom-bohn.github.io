@@ -1,8 +1,8 @@
-import { SectionHeading } from '@/components/ui/SectionHeading'
-import { glassCardClass } from '@/components/ui/TitledCard'
 import { buttonDetailClass, focusRingClass, secondaryButtonDetailClass } from '@/components/ui/buttonStyles'
+import { glassStaticCardClass } from '@/components/ui/TitledCard'
 import { mediaFrameClass } from '@/components/ui/cardStyles'
 import { GREETING } from '@/lib/greetingModel'
+import { GreetingSection } from './GreetingSection'
 
 const COPY = GREETING.copy.backgrounds
 const { picture, loop } = GREETING.backgrounds
@@ -14,11 +14,8 @@ const { picture, loop } = GREETING.backgrounds
  */
 export function CallBackgrounds() {
   return (
-    <section aria-labelledby="greeting-backgrounds" data-og-hide className="@container">
-      <SectionHeading id="greeting-backgrounds" className="mb-6">
-        {COPY.heading}
-      </SectionHeading>
-      <div className={`${glassCardClass} glass-static flex flex-col gap-5 @2xl:flex-row @2xl:items-center`}>
+    <GreetingSection id="greeting-backgrounds" heading={COPY.heading}>
+      <div className={`${glassStaticCardClass} flex flex-col gap-5 @2xl:flex-row @2xl:items-center`}>
         <video
           className={`${mediaFrameClass} ${focusRingClass} aspect-video w-full shrink-0 @2xl:w-72`}
           src={loop.href}
@@ -45,6 +42,6 @@ export function CallBackgrounds() {
           <p className="text-sm text-text-secondary">{COPY.tip}</p>
         </div>
       </div>
-    </section>
+    </GreetingSection>
   )
 }
