@@ -241,6 +241,36 @@
       "investment": 0.393,
       "impact": 0,
       "commit": "648b595bb61c95ff0bb67de7f1ff6c637183b0ec",
+      "visual": {
+        "change": 0,
+        "pages": [
+          {
+            "page": "/",
+            "label": "Home",
+            "change": 0
+          },
+          {
+            "page": "/about/",
+            "label": "About",
+            "change": 0
+          },
+          {
+            "page": "/blog/",
+            "label": "Blog",
+            "change": 0
+          },
+          {
+            "page": "/projects/",
+            "label": "Projects",
+            "change": 0
+          },
+          {
+            "page": "/hub/",
+            "label": "Hub",
+            "change": 0
+          }
+        ]
+      },
       "growth": {
         "routes": 13,
         "projects": 26,
@@ -279,8 +309,38 @@
       "to": "2026-12-18",
       "tier": "polish",
       "investment": 0.701,
-      "impact": 0.034,
+      "impact": 0.026,
       "commit": "4adfb74931f9720f6f88f95735919e08e1dd6833",
+      "visual": {
+        "change": 0,
+        "pages": [
+          {
+            "page": "/",
+            "label": "Home",
+            "change": 0
+          },
+          {
+            "page": "/about/",
+            "label": "About",
+            "change": 0
+          },
+          {
+            "page": "/blog/",
+            "label": "Blog",
+            "change": 0
+          },
+          {
+            "page": "/projects/",
+            "label": "Projects",
+            "change": 0
+          },
+          {
+            "page": "/hub/",
+            "label": "Hub",
+            "change": 0
+          }
+        ]
+      },
       "growth": {
         "routes": 13,
         "projects": 26,
@@ -322,7 +382,7 @@
             "projects"
           ],
           "investment": 0.69,
-          "impact": 0.034,
+          "impact": 0.026,
           "prs": [
             {
               "number": 363,
@@ -386,6 +446,36 @@
       "investment": 0.435,
       "impact": 0,
       "commit": "55458d09fc45108b5ffa498db695edc65caa687d",
+      "visual": {
+        "change": 0,
+        "pages": [
+          {
+            "page": "/",
+            "label": "Home",
+            "change": 0
+          },
+          {
+            "page": "/about/",
+            "label": "About",
+            "change": 0
+          },
+          {
+            "page": "/blog/",
+            "label": "Blog",
+            "change": 0
+          },
+          {
+            "page": "/projects/",
+            "label": "Projects",
+            "change": 0
+          },
+          {
+            "page": "/hub/",
+            "label": "Hub",
+            "change": 0
+          }
+        ]
+      },
       "growth": {
         "routes": 13,
         "projects": 26,
