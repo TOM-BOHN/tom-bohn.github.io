@@ -4,7 +4,7 @@
 /**
  * Check every bio-picture drawing on the photo (step 3 of
  * .cursor/skills/photo-face-fit/SKILL.md): serve the static export, turn on
- * Winter Disco, press every tile in the Quick outfits, Hats, Eyewear, Beards
+ * Winter Disco, pick every stop in the Quick outfits, Hats, Eyewear, Beards
  * and Shirts rows one at a time, and lay the dressed photo cards out in one contact sheet.
  * The tiles are read from the page, so new drawings join the sheet on their
  * own.
@@ -71,18 +71,24 @@ async function main() {
   }
 
   const frame = page.locator('.photo-dress-stage .photo-frame')
-  // The None quick outfit takes everything off (a second click on an outfit doesn't).
-  const none = page.locator('.photo-picker').first().locator('button[aria-pressed]').first()
+  // The None quick outfit takes everything off. Below 1024px the rows are dials: a click
+  // turns the tile into the window, and it's picked once the dial comes to rest.
+  const none = page.locator('.photo-picker').first().locator('[role="radio"]').first()
+  const settle = width < 1024 ? 700 : 150
+  const press = async (tile) => {
+    await tile.click()
+    await page.waitForTimeout(settle)
+  }
   const shots = []
   for (const group of await page.locator('.photo-picker').all()) {
     const row = (await group.locator('.photo-picker-caption').textContent()).trim()
     if (only && row.toLowerCase() !== only.toLowerCase()) continue
-    for (const tile of await group.locator('button[aria-pressed]').all()) {
-      const name = await tile.getAttribute('title')
-      await tile.click()
-      await page.waitForTimeout(150)
+    // Every stop but Custom, which puts nothing on.
+    for (const tile of await group.locator('[role="radio"]:not([aria-disabled])').all()) {
+      const name = (await tile.getAttribute('aria-label')) ?? (await tile.textContent()).trim()
+      await press(tile)
       shots.push({ name: `${row}: ${name}`, png: await frame.screenshot() })
-      await none.click()
+      await press(none)
     }
   }
   await b.close()

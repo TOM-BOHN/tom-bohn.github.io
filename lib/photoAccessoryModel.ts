@@ -12,12 +12,12 @@ import type { HatFaceArtId } from '@/lib/winterHatModel'
 
 /**
  * The slots, in row order: top to bottom as they sit on the face, under the
- * Hats row (eyewear, beard, shirt). `label` names each row.
+ * Hats row (eyewear, beard, shirt). `label` names each row, `noun` one of its parts.
  */
 export const ACCESSORY_SLOTS = [
-  { id: 'eyewear', label: 'Eyewear' },
-  { id: 'beard', label: 'Beards' },
-  { id: 'shirt', label: 'Shirts' },
+  { id: 'eyewear', label: 'Eyewear', noun: 'eyewear' },
+  { id: 'beard', label: 'Beards', noun: 'beard' },
+  { id: 'shirt', label: 'Shirts', noun: 'shirt' },
 ] as const
 export type AccessorySlot = (typeof ACCESSORY_SLOTS)[number]['id']
 
@@ -136,11 +136,14 @@ export const parseAccessories = (raw: string | null | undefined): AccessoryId[] 
 export const serializeAccessories = (worn: readonly AccessoryId[]): string | null =>
   worn.length > 0 ? normalizeAccessories(worn).join(',') : null
 
-/** Take an accessory off, or put it on in place of whatever shares its slot. */
-export function toggleAccessory(worn: readonly AccessoryId[], id: AccessoryId): AccessoryId[] {
-  if (worn.includes(id)) return worn.filter((other) => other !== id)
-  return normalizeAccessories([id, ...worn.filter((other) => BY_ID[other].slot !== BY_ID[id].slot)])
+/** Put an accessory on in its slot, in place of whatever was there; null takes the slot's off. */
+export function wearInSlot(worn: readonly AccessoryId[], slot: AccessorySlot, id: AccessoryId | null): AccessoryId[] {
+  return normalizeAccessories([...(id ? [id] : []), ...worn.filter((other) => BY_ID[other].slot !== slot)])
 }
+
+/** What a slot's dial shows: the accessory worn there, or None. */
+export const wornIn = (worn: readonly AccessoryId[], slot: AccessorySlot): AccessoryId | 'none' =>
+  worn.find((id) => BY_ID[id].slot === slot) ?? 'none'
 
 /**
  * Where a face drawing sits, on REFERENCE_FACE (lib/faceModel.ts), in % of

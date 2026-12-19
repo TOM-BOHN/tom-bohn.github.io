@@ -202,17 +202,6 @@ function TopHatArt() {
 }
 
 /** Picker tile for "None": an uncovered head with a soft clear-mark slash. */
-function NoHatArt() {
-  return (
-    <>
-      {/* A bare head behind a red "no" sign: nothing on. */}
-      <InkShape d={ellipsePath(50, 42, 17, 19)} paint={PALETTE.peach} light={[-2, -2]} weight={INK.medium} />
-      <InkLine d="M36 38 Q50 31 64 38" width={INK.medium} />
-      <InkStroke d={`${ellipsePath(50, 42, 30, 30)} M29 21 L71 63`} color={PALETTE.red.base} width={6} />
-    </>
-  )
-}
-
 const BRIM_HAT_ART: Record<BrimHatId, () => ReactNode> = {
   santa: SantaHatArt,
   elf: ElfHatArt,
@@ -226,11 +215,6 @@ const BRIM_HAT_ART: Record<BrimHatId, () => ReactNode> = {
   'top-hat': TopHatArt,
 }
 
-const TILE_ART: Record<BrimHatId | 'none', () => ReactNode> = {
-  none: NoHatArt,
-  ...BRIM_HAT_ART,
-}
-
 /** The 100×80 fit band every hat is drawn in. */
 const HAT_VIEW_BOX = '0 0 100 80'
 
@@ -238,7 +222,7 @@ const HAT_VIEW_BOX = '0 0 100 80'
  * A tile shows the whole drawing above its label: a hat with parts hanging below the
  * band (the trapper's ear flaps) gets a taller box, so the tile scales it down to fit.
  */
-const TILE_VIEW_BOX: Partial<Record<BrimHatId | 'none', string>> = {
+const TILE_VIEW_BOX: Partial<Record<BrimHatId, string>> = {
   trapper: '0 0 100 114',
 }
 
@@ -265,9 +249,9 @@ export function WinterHatArt({ id, className = '' }: { id: BrimHatId; className?
   )
 }
 
-/** Ink icon for a picker tile: a brim hat, or None (a bare head). */
-export function WinterHatTileArt({ id, className = '' }: { id: BrimHatId | 'none'; className?: string }) {
-  const Art = TILE_ART[id]
+/** Ink icon for a picker tile: a brim hat (None is TileMarks' NoneTileArt). */
+export function WinterHatTileArt({ id, className = '' }: { id: BrimHatId; className?: string }) {
+  const Art = BRIM_HAT_ART[id]
   return (
     <HatSvg className={className} viewBox={TILE_VIEW_BOX[id]}>
       <Art />

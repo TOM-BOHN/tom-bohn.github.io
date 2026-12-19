@@ -15,14 +15,16 @@ up. Bottom layer first: shirt, beard, eyewear, hat.
 | Eyewear | 11 | `lib/photoAccessoryModel.ts`, `components/illustration/face/eyewear.tsx` |
 | Beards | 11 | `components/illustration/face/beards.tsx`; the six full beards share the U-shaped `fullBeardPath` |
 | Shirts (open V or closed neckline) | 11 | `lib/shirtModel.ts`, `components/illustration/WinterShirts.tsx` |
-| Quick outfits | 9 (incl. None) | `lib/outfitModel.ts` |
+| Quick outfits | 9 (incl. None), then Custom | `lib/outfitModel.ts` |
 
 - Face landmarks and the shirt outline: `data/face.json`, measured with
   `npm run photo:grid`; drawings follow them through `lib/faceModel.ts`.
 - Checking: `npm run photo:sheet` (`--only <Row>`, `--width 375`, `--lines`).
 - Share links carry the look: `h` (hat) and `a` (accessories), spec
   `docs/specs/url-deep-link-state.md`.
-- A test keeps every row at eleven.
+- A test keeps every row at eleven, plus None first.
+- Phones and tablets turn each row like a combination-lock dial (None and
+  Custom stops, no ends): `docs/plans/dress-up-dial-picker.md`.
 - One picker panel on every page (#358): Home and About use the holiday card's
   `PhotoDressPickers` (framed by `ProfilePhotoPickers`), so the phone tuning
   applies everywhere; the quick-outfit column and the More / Less folding are gone.
