@@ -1,0 +1,138 @@
+# Dress-up pickers on phones: a combination-lock dial
+
+Status: **plan, awaiting go-ahead**. Feature: the bio-picture dress-up
+(`docs/plans/bio-picture-dress-up.md`, spec `docs/specs/disco-seasons.md` →
+"Dressing the bio picture").
+
+## The ask
+
+On phones, stop tapping tiles. Each row gets a fixed selection outline in its
+middle; you drag the row left and right, and whatever settles in the outline is
+worn, like the wheels of a combination lock. To make that work, every row needs
+a **None** stop, and the Quick outfits row needs a **Custom** stop for a mix
+that isn't one of the presets.
+
+## Today
+
+- `components/starfield/PhotoTilePicker.tsx`: a row of `aria-pressed` tile
+  buttons; under 1024px it's a horizontal scroll strip (snap `start`, fades),
+  640–1023px wraps instead.
+- Hats, Eyewear, Beards, Shirts rows are toggles (tap the lit tile again to take
+  it off). Only Quick outfits has a None tile; the Hats row has `NoHatArt`
+  already drawn (`WinterHatTileArt id="none"`) but no tile.
+- `DjStand` folds when an `[aria-pressed]` tile inside `[data-folds-dj-stand]`
+  is clicked.
+- The phone fit (`--photo-below` in `app/winter-hat.css`) counts five rows of
+  `--dress-tile-size`.
+
+## Design
+
+### 1. Every row is one choice with a None stop (all widths)
+
+- **Model** (no React):
+  - `PART_ROWS` (new, in `lib/outfitModel.ts` or a small `lib/dressRowModel.ts`):
+    one row description per part, Hats then `ACCESSORY_SLOTS`, each with
+    `items` (None first), `current(hat, worn)` and `pick(id)`. The component
+    maps over it instead of special-casing Hats vs accessories.
+  - `NONE` item `{ id: 'none', label: 'No <part>', short: 'None' }` prepended
+    per row. Hats already has `'none'` as a `WinterHatId`; accessories use a
+    row-local `'none'` that maps to "remove this slot" (`toggleAccessory`
+    gains a sibling `wearInSlot(worn, slot, id | null)`).
+  - Quick outfits: add `{ id: 'custom', short: 'Custom', label: 'Your own mix' }`
+    at the end. `currentOutfit(hat, worn)` returns the matching preset id, else
+    `'custom'` (never undefined, so the dial always has something centred).
+  - The "eleven per row" test becomes "eleven plus None"; a new test covers
+    `currentOutfit` and `wearInSlot`.
+- **Desktop and tablet keep tapping** (a mouse has nothing to drag), but the
+  rows become radio groups: tap None to take a part off; tapping the lit tile
+  no longer toggles. One behaviour on every width.
+- **Icons**: one shared `NoneTileArt` (a dashed empty circle with a slash, ink
+  style, `components/illustration/`) for every None tile, replacing the
+  bare-hat `NoHatArt` there; a new `CustomOutfitArt` (a small mannequin/dress
+  form with a sparkle) for Custom.
+
+### 2. The dial (phones, below 640px)
+
+A new `PhotoDialPicker` view of the same row props, chosen by
+`useMediaQuery('(max-width: 639px)')` inside `PhotoTilePicker` (one component,
+two layouts; tablets keep the wrapped tiles).
+
+- **Layout**: the strip keeps its place beside the row caption. A fixed
+  outline (`.photo-dial-window`, `pointer-events: none`, theme accent ring) sits
+  at the strip's centre. Strip padding of `50% − tile/2` on both sides lets the
+  first and last tiles reach the centre. Fades at both ends; tiles away from the
+  centre dim slightly so the window reads as "the pick".
+- **Snap**: `scroll-snap-type: x mandatory`, `scroll-snap-align: center`,
+  `scroll-snap-stop: always` (one stop per flick is optional; see decisions).
+- **Selecting**: on settle (`scrollend`, with a 120ms debounced `scroll`
+  fallback for browsers without it), the centred index =
+  `round(scrollLeft / (tile + gap))`; if it differs from the current value and
+  the scroll was started by the visitor (pointer, touch, wheel or key), call
+  `onPick`. Programmatic scrolls never pick, so there's no feedback loop.
+- **Following outside changes**: when the value changes elsewhere (a quick
+  outfit sets the four part dials, a part dial moves the outfit dial to its
+  preset or Custom, a Share link, Reset), the dial scrolls that item into the
+  window (smooth unless reduced motion). This replaces `revealPick`.
+- **Custom on the outfit dial**: landing on Custom puts back the visitor's last
+  own mix (kept in memory for the visit); with no mix yet it leaves the picture
+  as it is. (Decision below.)
+- **Tap**: tapping a tile off-centre scrolls it into the window, which then
+  picks it. Kept as a quiet fallback for screen readers and switch access;
+  there's no tap-to-toggle anywhere.
+- **Accessibility**: each dial is `role="radiogroup"` named by its caption,
+  tiles `role="radio"` + `aria-checked`, one Tab stop; Left/Right/Home/End move
+  the selection and scroll it into the window (radio semantics: arrows pick).
+  The live name of the centred item is already the checked radio's name, so no
+  extra live region.
+- **DJ stand fold**: `DjStand` listens for a `dress-up-pick` event (dispatched
+  by both layouts' `onPick`) instead of clicks on `[aria-pressed]`, so a drag
+  folds it too.
+
+### 3. Fit and copy
+
+- Row height is unchanged, so `--photo-below` stays; re-check at 375×667 and
+  390×844 that the photo plus five dials clear the folded stand.
+- `DRESS_UP_COPY`: phone hint "Drag each row; whatever stops in the box is
+  worn." Row hint becomes "Pick one; None takes it off." Update
+  `docs/site-content.json` entry if the wording moves.
+- Spec (`docs/specs/disco-seasons.md` → "Phones swipe", "Tile names") and
+  `docs/plans/bio-picture-dress-up.md` updated.
+- `scripts/photo/dress-sheet.js`: picks by `role="radio"` name instead of
+  `aria-pressed`; check `--width 375` still drives the dials (it can call the
+  keyboard path).
+
+## Files
+
+| File | Change |
+|------|--------|
+| `lib/outfitModel.ts` | `custom` outfit, `currentOutfit()` |
+| `lib/photoAccessoryModel.ts` | `wearInSlot()`; None items per slot |
+| `lib/__tests__/photoAccessory.test.ts` (+ outfit test) | row lengths, `currentOutfit`, `wearInSlot` |
+| `components/starfield/PhotoTilePicker.tsx` | radio semantics; dial layout under 640px; settle detection; follow-value scroll |
+| `components/starfield/PhotoDress.tsx` | rows from one table; None/Custom art; `dress-up-pick` event |
+| `components/starfield/DjStand.tsx` | fold on `dress-up-pick` |
+| `components/illustration/` | `NoneTileArt`, `CustomOutfitArt` (ink kit) |
+| `app/winter-hat.css` | dial window, centre padding, mandatory centre snap, dimming |
+| `docs/specs/disco-seasons.md`, `docs/plans/bio-picture-dress-up.md`, `docs/site-content.json` | behaviour and copy |
+| `scripts/photo/dress-sheet.js` | select by radio |
+
+## Review and checks
+
+**Full** tier (shared picker component, new illustrations, behaviour change):
+code-standards and UX reviews; screenshots at 375 and 390 wide in dark Disco
+Winter, plus desktop and tablet to confirm the None tiles; a Playwright touch
+drag on a phone viewport to confirm settle → pick, outfit ↔ part dial sync, no
+pick on programmatic scroll, and the stand folding. `npm run build`, `lint`,
+`test`, `docs:check`. Release Notes entry joins the `bio-dress-up` initiative.
+
+## Decisions for the owner
+
+1. **Scope of the dial**: phones only (below 640px, recommended), or tablets too?
+2. **Custom stop**: restores your last own mix (recommended), or is it only a
+   read-out that shows "you've mixed your own" and does nothing when landed on?
+3. **Tap**: keep tap-to-centre as an accessibility fallback (recommended), or
+   ignore taps entirely?
+4. **When it applies**: on settle (recommended; the photo changes once per
+   stop), or live as each tile passes the window (busier, more storage writes)?
+5. **Desktop rows**: drop tap-again-to-remove in favour of None everywhere
+   (recommended, one behaviour), or keep the toggle on desktop?
