@@ -71,7 +71,7 @@ async function main() {
   }
 
   const frame = page.locator('.photo-dress-stage .photo-frame')
-  // The None quick outfit takes everything off. Below 1024px the rows are dials: a click
+  // The None quick outfit takes everything off. Below 1024px (the sheet runs without touch) the rows are dials: a click
   // turns the tile into the window, and it's picked once the dial comes to rest.
   const none = page.locator('.photo-picker').first().locator('[role="radio"]').first()
   const settle = width < 1024 ? 700 : 150

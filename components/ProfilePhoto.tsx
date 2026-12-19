@@ -9,7 +9,7 @@ import { SITE } from '@/lib/site'
 
 /** The framed headshot; reads the Winter Disco overlays from context when dressed. */
 function PhotoFrame() {
-  const { hatOverlay, cardOverlay } = usePhotoDressSlot()
+  const { hatOverlay, cardOverlay, frameControl } = usePhotoDressSlot()
   return (
     // photo-frame / photo-frame-box: hooks for the dress-up's phone sizing (app/winter-hat.css).
     <div className="photo-frame w-64 md:w-80 float-animation">
@@ -26,6 +26,7 @@ function PhotoFrame() {
           {cardOverlay}
         </div>
         {hatOverlay}
+        {frameControl}
       </div>
       <div className="h-1.5 bg-linear-to-r from-accent-orange-hover via-accent-orange to-accent rounded-b-lg" />
     </div>

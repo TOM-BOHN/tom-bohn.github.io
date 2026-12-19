@@ -139,10 +139,12 @@ shirt.
   hand, picks leave it open. Keyboard focus scrolls clear of the stand
   (`scroll-padding-bottom: var(--dj-stand-h)`).
 - **Layout:** the photo has room above it for the tallest hats (clear of a
-  sticky bar such as About's "On this page"). On desktop (1024px and up)
-  each caption sits beside its row, every tile showing, and long rows wrap
+  sticky bar such as About's "On this page"). On desktop (1024px and up
+  with a mouse or trackpad, or wider than 1400px) each caption sits beside its row, every tile showing, and long rows wrap
   (`PhotoTilePicker`).
-- **Phones and tablets turn dials** (below 1024px, `PhotoDialPicker`): each
+- **Phones and tablets turn dials** (`PhotoDialPicker`, where `DIAL_QUERY`
+  in `components/starfield/pickerParts.tsx` matches: below 1024px, or a
+  touch-only screen up to 1400px, so a big iPad in either orientation): each
   row is a combination-lock wheel with a fixed window in its middle;
   drag it left and right, and whatever comes to rest in the window is
   picked. A tap turns that tile into the window. The wheel has no ends: its
@@ -164,8 +166,9 @@ shirt.
   over the header and the DJ stand). Nothing scrolls: the page behind is
   locked, and the dialog is the screen's height (`dvh`, inside the safe
   areas): a bar with the title and an X, the photo as big as the room
-  left, then the rows (names above the dials on portrait phones; a phone on
-  its side puts the photo left and the rows right). Picks apply live, so
+  left (up to 36rem tall), then the rows (names above the dials on portrait
+  phones; a phone or touch tablet on its side puts the photo left and the
+  rows right). Picks apply live, so
   leaving only closes it: the X, Escape, or the phone's Back (opening adds
   one history entry, and closing any other way takes it back off). Focus
   goes back to the button, and the page keeps its scroll position.
