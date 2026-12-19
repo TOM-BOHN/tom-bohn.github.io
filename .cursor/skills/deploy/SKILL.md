@@ -20,9 +20,12 @@ so production ships with notes that cover what it ships.
 
 ## 0. Preflight
 
+GitHub calls here use `gh api` (REST): it works everywhere, while `gh pr`
+needs GraphQL, which cloud sessions refuse.
+
 ```bash
 git fetch origin
-gh pr list --base sandbox --state open      # anything the user expects in this deploy?
+gh api 'repos/TOM-BOHN/tom-bohn.github.io/pulls?base=sandbox&state=open' -q '.[] | "#\(.number) \(.title)"'   # anything the user expects in this deploy?
 git log --oneline origin/main..origin/sandbox
 ```
 
@@ -103,9 +106,10 @@ npm run build              # required gate
 git add data/releases.json content/releases public/images/releases
 git commit -m "Release notes refresh for deploy"   # + the Co-Authored-By trailer
 git push -u origin HEAD
-gh pr create --base sandbox --title "Release notes refresh" --body "…"
+gh api repos/TOM-BOHN/tom-bohn.github.io/pulls -f base=sandbox -f head="$(git branch --show-current)" \
+  -f title="Release notes refresh" -f body="…" -q .number
 npm run ci:wait -- --pr <n>   # CI (build, lint, tests, docs check) and CodeQL; exit 0 = all passed
-gh pr merge <n> --merge
+gh api -X PUT repos/TOM-BOHN/tom-bohn.github.io/pulls/<n>/merge -f merge_method=merge
 ```
 
 Only stage release-notes files. If the build fails, stop and report.
@@ -117,7 +121,7 @@ which builds `sandbox` and opens or updates the `sandbox → main` PR.
 
 ```bash
 npm run ci:wait -- --workflow promote-sandbox-to-main.yml --branch sandbox --after <refresh merge time, ISO>
-gh pr list --base main --head sandbox --state open
+gh api 'repos/TOM-BOHN/tom-bohn.github.io/pulls?base=main&head=TOM-BOHN:sandbox&state=open' -q '.[] | "#\(.number) \(.head.sha)"'
 ```
 
 - Wait for the run that started **after** the refresh merge. If it fails, or
@@ -128,7 +132,7 @@ gh pr list --base main --head sandbox --state open
   origin/main..origin/sandbox`, merge commits only) and merge it:
 
 ```bash
-gh pr merge <promotion-pr> --merge
+gh api -X PUT repos/TOM-BOHN/tom-bohn.github.io/pulls/<promotion-pr>/merge -f merge_method=merge
 ```
 
 ## 4. Confirm the deploy

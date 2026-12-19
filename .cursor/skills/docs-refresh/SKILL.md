@@ -170,3 +170,4 @@ A Check runs the same steps, limited to the docs its batch touched.
 |------|------|--------------|-----|
 | 2026-12-19 | Skill and `docs:check` added; first full refresh planned in `docs/plans/docs-refresh-plan.md` | `55458d0` | |
 | 2026-12-19 | Full refresh, phase 1 (checker clean, `docs:check` in CI) | `b406847` | |
+| 2026-12-19 | Full refresh, phase 6 (agent docs); first full refresh done | `3174587` | |

@@ -23,7 +23,8 @@ Keep dependencies current for security and freshness. A failed upgrade is a
 
 ## Hard rules
 
-1. PRs target **`sandbox`**. Required gate: `npm run build`. Lint is informational.
+1. PRs target **`sandbox`**. Required gates (CI runs them): `npm run build`,
+   `npm run lint`, `npm test`, `npm run docs:check`.
 2. **Never** add a Dependabot `ignore` without an open tracking issue that has
    acceptance criteria and a path to remove the ignore.
 3. **Never** close a failing upgrade as “won’t update.” Open an issue, then fix
@@ -38,7 +39,7 @@ Keep dependencies current for security and freshness. A failed upgrade is a
 1. Read the Dependabot PR diff (`package.json` / lockfile / Actions pins).
 2. On a feature branch from latest `sandbox`, apply the bump (or check out the
    Dependabot branch and validate).
-3. Run `npm install` (if npm) then `npm run build`. Optionally `npm audit`.
+3. Run `npm install` (if npm), then the required gates. Optionally `npm audit`.
 4. If green: merge path is a PR into `sandbox` (or approve the Dependabot PR).
 5. For **grouped** PRs that mix good and bad updates: land the safe subset in a
    superseding PR; do **not** merge the red group as-a-whole.
@@ -47,14 +48,14 @@ Keep dependencies current for security and freshness. A failed upgrade is a
 
 ```text
 Dependabot / bump PR
-    → npm install && npm run build (or Actions workflow)
+    → npm install && the required gates (or the Actions workflow)
     → FAIL
          1. Comment on the PR with the failure excerpt (command + error)
          2. Open a GitHub issue with the blocked-dependency-upgrade template
          3. Close or leave unmerged the red Dependabot PR (do not merge red)
          4. Only if drive-by Dependabot would keep re-opening the same breaker:
             add a narrow ignore in dependabot.yml with comment `# tracking: #N`
-         5. Implement the migration on `cursor/<pkg>-upgrade-…` targeting sandbox
+         5. Implement the migration on its own branch, targeting sandbox
          6. Migration PR: Fixes #N, removes the ignore, build green
 ```
 
@@ -80,7 +81,8 @@ Before editing `.github/dependabot.yml`:
 
 - [ ] Tracking issue is open and linked in the YAML comment (`# tracking: #N`)
 - [ ] Ignore is scoped (prefer `semver-major`, not all updates)
-- [ ] `AGENTS.md` / `SECURITY.md` footguns list cites the same `#N`
+- [ ] `AGENTS.md` ("Dependency upgrades"), the table below and
+      `.cursor/rules/dependabot-upgrades.mdc` cite the same `#N`
 - [ ] Issue acceptance criteria include removing the ignore
 
 ### Migration PR checklist
@@ -88,7 +90,7 @@ Before editing `.github/dependabot.yml`:
 - [ ] Branch from `sandbox`; PR targets `sandbox`
 - [ ] Body references the issue; include `Fixes #N`
 - [ ] Removes the matching `ignore` (and group exclude if no longer needed)
-- [ ] `npm run build` green; for UI-facing migrations follow `CLOUD.md` screenshots
+- [ ] Required gates green; for UI-facing migrations follow `CLOUD.md` screenshots
 - [ ] Does not reintroduce a forever pin without a new tracking issue
 
 ## Grouped updates
