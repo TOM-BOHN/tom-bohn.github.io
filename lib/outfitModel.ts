@@ -88,8 +88,23 @@ const BY_ID: Record<QuickOutfitId, QuickOutfit> = Object.fromEntries(QUICK_OUTFI
 /** The outfit for an id. */
 export const quickOutfit = (id: QuickOutfitId): QuickOutfit => BY_ID[id]
 
-/** Whether the picture is wearing exactly this outfit (so its tile shows pressed). */
+/** Whether the picture is wearing exactly this outfit (so its stop is the one picked). */
 export function isWearing(outfit: QuickOutfit, hat: WinterHatId, worn: readonly AccessoryId[]): boolean {
   const want = normalizeAccessories(outfit.accessories)
   return hat === outfit.hat && want.length === worn.length && want.every((id) => worn.includes(id))
 }
+
+/**
+ * The outfit row's last stop: where it rests when the parts are a mix of your own. It
+ * puts nothing on (a stop the visitor can't pick); the part rows lead it there.
+ */
+export const CUSTOM_OUTFIT = { id: 'custom', label: 'Your own mix', short: 'Custom' } as const
+
+export type OutfitStopId = QuickOutfitId | typeof CUSTOM_OUTFIT.id
+
+/** The outfit row: every quick outfit, then Custom. */
+export const OUTFIT_STOPS: readonly { id: OutfitStopId; label: string; short: string }[] = [...QUICK_OUTFITS, CUSTOM_OUTFIT]
+
+/** The outfit the picture is wearing, else Custom. */
+export const currentOutfit = (hat: WinterHatId, worn: readonly AccessoryId[]): OutfitStopId =>
+  QUICK_OUTFITS.find((outfit) => isWearing(outfit, hat, worn))?.id ?? CUSTOM_OUTFIT.id

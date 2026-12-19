@@ -1,6 +1,6 @@
 # Dress-up pickers on phones: a combination-lock dial
 
-Status: **plan, decisions taken (see the end); awaiting go-ahead to build**. Feature: the bio-picture dress-up
+Status: **built** (decisions at the end; the curve extra included). Where it differs from the first draft: the tile count is set by a `ResizeObserver` alone (`dialSide`), and the shared pieces live in `components/starfield/pickerParts.tsx`, the dial maths in `lib/pickerModel.ts`. Feature: the bio-picture dress-up
 (`docs/plans/bio-picture-dress-up.md`, spec `docs/specs/disco-seasons.md` →
 "Dressing the bio picture").
 
@@ -30,14 +30,12 @@ that isn't one of the presets.
 ### 1. Every row is one choice with a None stop (all widths)
 
 - **Model** (no React):
-  - `PART_ROWS` (new, in `lib/outfitModel.ts` or a small `lib/dressRowModel.ts`):
-    one row description per part, Hats then `ACCESSORY_SLOTS`, each with
-    `items` (None first), `current(hat, worn)` and `pick(id)`. The component
-    maps over it instead of special-casing Hats vs accessories.
-  - `NONE` item `{ id: 'none', label: 'No <part>', short: 'None' }` prepended
-    per row. Hats already has `'none'` as a `WinterHatId`; accessories use a
-    row-local `'none'` that maps to "remove this slot" (`toggleAccessory`
-    gains a sibling `wearInSlot(worn, slot, id | null)`).
+  - Rows: `PartPickers` in `PhotoDress.tsx` maps Hats and `ACCESSORY_SLOTS`
+    the same way, each with None first (`noneStop` in `lib/pickerModel.ts`).
+  - `noneStop(noun)` → `{ id: 'none', label: 'No <part>', short: 'None' }`
+    prepended per row. Hats already has `'none'` as a `WinterHatId`;
+    accessories use a row-local `'none'` that maps to "take this slot off"
+    (`wearInSlot(worn, slot, id | null)` replaces `toggleAccessory`).
   - Quick outfits: add `{ id: 'custom', short: 'Custom', label: 'Your own mix' }`
     at the end. `currentOutfit(hat, worn)` returns the matching preset id, else
     `'custom'` (never undefined, so the dial always has something centred).
