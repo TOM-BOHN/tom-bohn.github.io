@@ -129,6 +129,11 @@ initiatives:
     title: "A holiday card to send"
     prs: [318, 342, 343]
     tier: improvement
+  # Cards straight on the sky made frosted glass, like the rest (holiday card, 404, blog posts).
+  - id: glass-cards
+    title: "Frosted glass on every card"
+    prs: [352, 355]
+    tier: improvement
 
 releases:
   # The January sandbox merges were one launch, not several releases.

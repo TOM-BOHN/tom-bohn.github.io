@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-18T18:33:31-06:00",
+  "generatedAt": "2026-12-18T18:47:46-06:00",
   "totals": {
-    "prs": 229,
+    "prs": 231,
     "releases": 23,
     "firstMerge": "2026-01-12",
     "lastMerge": "2026-12-18"
@@ -201,7 +201,7 @@
     },
     {
       "week": "2026-12-14",
-      "prs": 25
+      "prs": 27
     }
   ],
   "eras": [
@@ -233,14 +233,14 @@
   "releases": [
     {
       "id": "2026-12-q",
-      "title": "Frost the cards that sit straight on the sky",
+      "title": "Frosted glass on every card · Dependency & security upkeep",
       "era": "content",
       "from": "2026-12-18",
       "to": "2026-12-18",
-      "tier": "polish",
-      "investment": 0.316,
-      "impact": 0.192,
-      "commit": "ac9ccba7cbcd04b561048f9c5f5cfdb740cd3978",
+      "tier": "improvement",
+      "investment": 0.476,
+      "impact": 0.373,
+      "commit": "0d392ee4fee8d13a1f3b76dfa5da72768917244e",
       "visual": {
         "change": 0,
         "pages": [
@@ -279,23 +279,49 @@
       },
       "initiatives": [
         {
-          "id": "determined-meitner-352",
-          "title": "Frost the cards that sit straight on the sky",
-          "tier": "polish",
+          "id": "glass-cards",
+          "title": "Frosted glass on every card",
+          "tier": "improvement",
           "kind": "design",
           "areas": [
             "blog",
             "design",
             "docs"
           ],
-          "investment": 0.317,
-          "impact": 0.192,
+          "investment": 0.431,
+          "impact": 0.373,
           "prs": [
             {
               "number": 352,
               "title": "Frost the cards that sit straight on the sky",
               "mergedAt": "2026-12-18T18:33:31-06:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/352"
+            },
+            {
+              "number": 355,
+              "title": "Put Send this card in a glass card",
+              "mergedAt": "2026-12-18T18:47:46-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/355"
+            }
+          ]
+        },
+        {
+          "id": "release-notes-354",
+          "title": "Dependency & security upkeep",
+          "tier": "upkeep",
+          "kind": "upkeep",
+          "areas": [
+            "design",
+            "docs"
+          ],
+          "investment": 0.308,
+          "impact": 0,
+          "prs": [
+            {
+              "number": 354,
+              "title": "Refresh Release Notes",
+              "mergedAt": "2026-12-18T18:36:43-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/354"
             }
           ]
         }
