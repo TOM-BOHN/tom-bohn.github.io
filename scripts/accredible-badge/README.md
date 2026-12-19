@@ -23,8 +23,8 @@ public/badges/accredible/
 ## Workflow
 
 1. **Extract Data** (Manual): Run `browser-extract-accredible.js` in browser console
-2. **Process Badges**: Run `node scripts/accredible-badge/process-accredible-badges.js`
-3. **Organize Data**: Run `node scripts/accredible-badge/organize-accredible-badges.js`
+2. **Process Badges**: Run `npm run badges:accredible`
+3. **Organize Data**: Run `node scripts/accredible-badge/organize-accredible-badges.js` (writes into the hand-curated `data/learning/learning.json`: review its diff)
 
 ## What Gets Extracted
 

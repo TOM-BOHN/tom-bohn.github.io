@@ -71,23 +71,29 @@ Add a tier or area there, never in a script.
 ## Screenshots and visual change
 
 ```bash
-npm run releases:shots                          # capture what's missing
-npm run releases:shots -- --release 2026-12-b   # one release
-npm run releases:shots -- --all                 # recapture every shot (cached builds)
+npm run releases:shots                          # releases whose comparison is new or stale
+npm run releases:shots -- --plan                # only report what would be captured and what the cache lacks
+npm run releases:shots -- --release 2026-12-b   # recompare one release
+npm run releases:shots -- --all                 # recapture and recompare every release
 npm run releases:shots -- --rebuild             # rebuild the cached exports, retry failed builds
-npm run releases:shots -- --diff-only           # no captures: redo diffs + thumbnails
+npm run releases:shots -- --keep                # keep the temporary worktrees
+npm run releases:shots -- --diff-only           # no captures: recompare the scope from the cache
 npm run releases                                # fold the result into the scores
 ```
 
-`capture-screenshots.js` builds each release's last commit once
-(`../_shared/static-export.js`; the export is cached in the git-ignored `.cache/builds/`, about 30 MB each), then
-captures it in dark mode at desktop and phone widths: Home, About, Blog,
+A release whose committed comparison still holds (same last commit, same
+release before it, every configured shot) is kept as committed; the rest are
+the run's scope. For each commit in scope whose shots the cache lacks,
+`capture-screenshots.js` builds it once in a temporary worktree
+(`../_shared/static-export.js`; the export is cached in the git-ignored
+`.cache/builds/`, about 30 MB each), then captures it in dark mode at desktop and phone widths: Home, About, Blog,
 Projects and Hub, a sample blog post and project page, Home in Xanga mode
 when the release touches Xanga, and any view toggles listed under `shots:` in
 `releases.yml`. Each release is compared with the one before. It writes
 `content/releases/visual.json` and thumbnails of the shots cards show (new
 page types, or 5%+ change, `MIN_PAGE_CHANGE`) to
-`public/images/releases/<short commit>/`; commit both.
+`public/images/releases/<short commit>/`, adding or removing only the
+thumbnails that changed; commit both.
 
 A build that finishes its export but exits 1 only because the old Next.js
 version has a security advisory is still used. A commit that really doesn't

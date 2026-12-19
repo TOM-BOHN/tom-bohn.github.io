@@ -19,4 +19,4 @@ Requires `sharp` (devDependency).
 
 ## Output
 
-`public/images/og-image.png` — referenced by Open Graph / Twitter Card meta in the root layout.
+`public/images/og-image.png`: the default Open Graph / Twitter Card image, set in `pageMetadata()` (`lib/site.ts`).

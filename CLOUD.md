@@ -1,302 +1,76 @@
 # Cloud Agent Instructions
 
-These instructions are for automated changes in this repository. The main
-priority is to keep the site building successfully after every change.
+For agents making changes in a cloud session. The main rule: the site must
+build after every change. Architecture, shared parts and data ownership are in
+[`AGENTS.md`](./AGENTS.md).
 
-For durable architecture context (folder map, dependency pins, data ownership),
-see root [`AGENTS.md`](./AGENTS.md).
+## Required checks
 
-## Required checks (always run)
+Install with `npm install` (or `npm ci`), then run the four checks in
+[CONTRIBUTING.md → Required checks](./CONTRIBUTING.md#required-checks): build,
+lint, tests and `docs:check`. Content-only and link-only changes still need
+the build. Target PRs at **`sandbox`**, never `main`.
 
-1. Install dependencies (if not already installed):
-   - `npm install`
-2. Run the production build:
-   - `npm run build`
-3. Run lint, the unit tests and the docs check:
-   - `npm run lint`
-   - `npm test`
-   - `npm run docs:check`
+### When the build fails
 
-Target PRs at **`sandbox`** (not `main`); promotion: `.cursor/rules/sandbox-to-main-promotion.mdc`.
+Read the whole build output, fix the cause in code or config, and run
+`npm run build` again. Repeat until it passes; don't stop on a failed build.
 
-## Build failure workflow (mandatory)
+## Screenshots of a UI change
 
-If the build fails, you must:
-
-1. Read the full build output and identify the error source.
-2. Fix the error in code or configuration.
-3. Re-run `npm run build`.
-4. Repeat until the build succeeds.
-
-Do not stop after a failed build. Keep iterating until it passes.
-
----
-
-## UI Testing & Screenshot Process (for UI changes)
-
-When making UI changes (styling, components, layout, animations, etc.), you MUST follow this process to verify and document the changes visually.
-
-### Step 1: Build the site
+Take them after the build passes, from the static export in `out/`, with the
+same helpers the Release Notes and refactoring checks use
+(`scripts/_shared/capture.js`, which serves `out/` through
+`scripts/_shared/static-server.js`). They set the theme the way the site saves
+it (localStorage `theme`), block outside requests (fonts, SoundCloud, live
+widgets), turn animations off and wait for images, so a shot shows the page
+and nothing else. Widths are 1280 (desktop) and 390 (phone).
 
 ```bash
-npm install
-npm run build
-```
-
-### Step 2: Start the local server
-
-This site uses static export, so use `serve` to host the built files:
-
-```bash
-npx serve out -l 3000 &
-```
-
-Wait for the server to start, then verify it's running:
-
-```bash
-curl -s http://localhost:3000 -o /dev/null -w "%{http_code}"
-# Should return 200
-```
-
-### Step 3: Ensure screenshots directory exists
-
-All screenshots should be saved to `public/screenshots/` directory:
-
-```bash
-mkdir -p public/screenshots
-```
-
-### Step 4: Take screenshots with Puppeteer
-
-Puppeteer is already installed as a dev dependency. Run this inline script to capture full-page screenshots of all major pages:
-
-```bash
-node --input-type=module -e "
-import puppeteer from 'puppeteer';
-import path from 'path';
-
-const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
-
-const SCREENSHOT_DIR = '/workspace/public/screenshots';
-
-async function takeScreenshots() {
-  console.log('Starting puppeteer...');
-  const browser = await puppeteer.launch({
-    headless: true,
-    args: ['--no-sandbox', '--disable-setuid-sandbox']
-  });
-  
-  const page = await browser.newPage();
-  
-  // Pages to screenshot - add/remove based on what changed
-  // Public pages
-  const pages = [
-    { name: 'home', url: '/' },
-    { name: 'about', url: '/about' },
-    { name: 'blog', url: '/blog' },
-    { name: 'projects', url: '/projects' },
-    { name: 'certifications', url: '/certifications' },
-    { name: 'contact', url: '/contact' },
-    // VIP pages
-    { name: 'hub', url: '/hub' },
-    { name: 'links', url: '/links' },
-    { name: 'v2me', url: '/v2me' },
-  ];
-  
-  // Desktop viewport
-  await page.setViewport({ width: 1440, height: 900 });
-  
-  // Take screenshots in dark mode first
-  console.log('\\n=== DARK MODE SCREENSHOTS ===');
-  await page.goto('http://localhost:3000', { waitUntil: 'networkidle0', timeout: 30000 });
-  await page.evaluate(() => {
-    const darkBtn = document.querySelector('button[aria-label=\"Dark theme\"]');
-    if (darkBtn) darkBtn.click();
-  });
-  await delay(500);
-  
-  for (const p of pages) {
-    console.log('Taking dark mode screenshot: ' + p.name + '...');
-    await page.goto('http://localhost:3000' + p.url, { waitUntil: 'networkidle0', timeout: 30000 });
-    await delay(1000);
-    await page.screenshot({
-      path: path.join(SCREENSHOT_DIR, 'screenshot-' + p.name + '-dark.png'),
-      fullPage: true
-    });
-  }
-  
-  // Take screenshots in light mode
-  console.log('\\n=== LIGHT MODE SCREENSHOTS ===');
-  await page.evaluate(() => {
-    const lightBtn = document.querySelector('button[aria-label=\"Light theme\"]');
-    if (lightBtn) lightBtn.click();
-  });
-  await delay(500);
-  
-  for (const p of pages) {
-    console.log('Taking light mode screenshot: ' + p.name + '...');
-    await page.goto('http://localhost:3000' + p.url, { waitUntil: 'networkidle0', timeout: 30000 });
-    await delay(1000);
-    await page.screenshot({
-      path: path.join(SCREENSHOT_DIR, 'screenshot-' + p.name + '-light.png'),
-      fullPage: true
-    });
-  }
-  
-  // Mobile screenshots (dark mode)
-  console.log('\\n=== MOBILE SCREENSHOTS ===');
-  await page.setViewport({ width: 375, height: 812 });
-  await page.evaluate(() => {
-    const darkBtn = document.querySelector('button[aria-label=\"Dark theme\"]');
-    if (darkBtn) darkBtn.click();
-  });
-  await delay(500);
-  
-  for (const p of pages) {
-    console.log('Taking mobile dark screenshot: ' + p.name + '...');
-    await page.goto('http://localhost:3000' + p.url, { waitUntil: 'networkidle0', timeout: 30000 });
-    await delay(800);
-    await page.screenshot({
-      path: path.join(SCREENSHOT_DIR, 'screenshot-' + p.name + '-mobile-dark.png'),
-      fullPage: true
-    });
-  }
-  
-  await browser.close();
-  console.log('\\nAll screenshots saved to public/screenshots/');
-}
-
-takeScreenshots().catch(console.error);
+mkdir -p .cache/screenshots
+node -e "
+const path = require('path')
+const { launchBrowser, captureShots } = require('./scripts/_shared/capture')
+const pages = ['/', '/about/']               // the pages the change touches
+const themes = ['dark', 'light', 'xanga']
+const shots = pages.flatMap((p) => themes.map((theme) => ({ path: p, theme })))
+;(async () => {
+  const browser = await launchBrowser()
+  await captureShots(browser, path.resolve('out'), shots, {
+    fileFor: (s, v) => path.resolve('.cache/screenshots', (s.path.replace(/\//g, '') || 'home') + '-' + s.theme + '-' + v.id + '.png'),
+  })
+  await browser.close()
+})()
 "
 ```
 
-### Step 5: Share screenshots in the chat
+`.cache/` is git-ignored. Don't save screenshots under `public/`: everything
+there is deployed. Open the PNGs with the Read tool to check them, and share
+the ones that show the change with the user.
 
-After taking screenshots, use the Read tool to display them in the chat:
+To check that a change alters nothing visible (a refactor), use
+`npm run refactor:check` instead: it compares every route in every theme
+against `origin/sandbox` ([`scripts/refactor/README.md`](./scripts/refactor/README.md)).
 
-```
-Read the image file: /workspace/public/screenshots/screenshot-home-dark.png
-Read the image file: /workspace/public/screenshots/screenshot-home-light.png
-Read the image file: /workspace/public/screenshots/screenshot-about-dark.png
-// etc.
-```
+### Which pages
 
-This allows the user to review the UI changes visually before merging.
+| Change | Capture |
+|--------|---------|
+| Any visible change | `/` and each page the change touches |
+| Shared chrome, theme tokens, `components/ui/` | Every page, all three themes, both widths (Full review tier in `AGENTS.md`) |
+| Header, nav, responsive layout | Phone width too |
+| Blog post or project page layout | A sample `/blog/<slug>/` or `/projects/<slug>/` |
+| Medium sync | `/` (the Medium module) and each newly synced `/blog/<slug>/`: check its title, date and "Read on Medium" link |
 
-### Step 6: Medium sync validation (required when blog sync/home Medium module changes)
-
-If a change touches Medium sync automation, homepage Medium links, or blog pages generated from Medium:
-
-1. Capture and share screenshots for:
-   - `/` (homepage Medium module visible)
-   - Each newly synced blog page under `/blog/[slug]`
-2. Verify each new blog page includes:
-   - Title
-   - Date
-   - "Read on Medium" or "Continue reading on Medium" link
-3. Include screenshot file paths in the final status update.
-
-### Step 7: Commit screenshots (optional)
-
-If the user wants screenshots included in the PR for documentation:
-
-```bash
-git add public/screenshots/
-git commit -m "docs: Add UI screenshots for PR review"
-git push origin <branch-name>
-```
-
----
-
-## Screenshot Directory Structure
-
-All screenshots are saved to `public/screenshots/` with the following naming convention:
-
-```
-public/screenshots/
-├── screenshot-{page}-dark.png       # Desktop dark mode
-├── screenshot-{page}-light.png      # Desktop light mode
-├── screenshot-{page}-mobile-dark.png # Mobile dark mode
-```
-
-Where `{page}` is one of: `home`, `about`, `blog`, `projects`, `certifications`, `contact`, `hub`, `links`, `v2me`
-
----
-
-## Screenshot Checklist
-
-For UI changes, the script automatically captures:
-
-| Screenshot Type | Description | Files Generated |
-|-----------------|-------------|-----------------|
-| Desktop Dark Mode | All pages in dark theme (full-page capture) | `screenshot-*-dark.png` |
-| Desktop Light Mode | All pages in light theme (full-page capture) | `screenshot-*-light.png` |
-| Mobile Dark Mode | All pages in mobile viewport (full-page capture) | `screenshot-*-mobile-dark.png` |
-
-### Minimum Required Screenshots
-
-| Screenshot | Required |
-|------------|----------|
-| Homepage (both themes) | Always |
-| Pages with changes | Yes |
-| Mobile view | Yes (for responsive/nav changes) |
-| Medium sync updates: homepage + each new `/blog/[slug]` page | Yes |
-
----
-
-## Page-Specific Screenshots
-
-The standard script captures these pages:
-
-### Main and Explore pages
-
-| Page | URL | When to capture |
-|------|-----|-----------------|
-| Homepage | `/` | Always for any UI changes |
-| About | `/about` | Global layout, typography changes |
-| Blog | `/blog` | Card styles, topic filter, listing changes |
-| Certifications | `/certifications` | Accordion, badge display changes |
-| Contact | `/contact` | Form styles, layout changes |
-| Hub | `/hub` | Linktree-style layout, section styling |
-| Links | `/links` | Links directory, section styling |
-
-### VIP + Beta pages (labeled in the nav, publicly reachable; included in standard script)
-
-| Page | URL | When to capture |
-|------|-----|-----------------|
-| Projects | `/projects` | Card styles, section changes |
-| V2ME | `/v2me` | V2ME framework components, progress bar |
-
-### Additional pages (add to script if needed):
-
-| Page | URL | When to capture |
-|------|-----|-----------------|
-| Blog Post | `/blog/[slug]` | Article layout, sidebar, synced content styling |
-| Project page | `/projects/[slug]` | Case-study layout, figures, archive gallery, Sources list |
-
----
+How deep to review each change, and when screenshots are enough, is the review
+tier table in [`AGENTS.md`](./AGENTS.md) ("Session economy"); the UX checks are
+`.cursor/skills/ux-design-review/SKILL.md`.
 
 ## Troubleshooting
 
-### Server won't start
-- Kill any existing processes: `pkill -f "serve out"`
-- Try a different port: `npx serve out -l 3001`
-
-### Puppeteer errors
-- Ensure `--no-sandbox` flag is used
-- Use `delay()` helper instead of deprecated `page.waitForTimeout()`
-- Increase timeout for slow pages
-
-### Screenshots are blank or incomplete
-- Increase delay after navigation (animations need time)
-- Check if page requires JavaScript hydration
-- Verify server is responding: `curl http://localhost:3000`
-
----
-
-## Notes
-
-- `npm run build` is the canonical check for release readiness.
-- If you are only changing content or links, the build is still required.
-- Screenshots should be taken AFTER the build succeeds.
-- Always share screenshots in the chat for user review before completing the task.
+- **No browser**: `launchBrowser()` tries the installed Chrome, then
+  Playwright's Chromium; set `CHROMIUM_PATH` to point it at another binary.
+- **A shot is blank or shows the 404 page**: the path is wrong or `out/` is
+  stale; run `npm run build` again. Paths end in `/` (`/about/`).
+- **A widget is empty**: outside requests are blocked on purpose; check those
+  widgets in the dev server (`npm run dev`) instead.

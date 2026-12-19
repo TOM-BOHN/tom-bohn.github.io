@@ -8,6 +8,13 @@ PRs merge into **`sandbox`**; a human-reviewed **sandbox → main** promotion PR
 
 A push to `main` runs `.github/workflows/deploy.yml`: the shared setup action (`.github/actions/setup`: Node from `.nvmrc`, `npm ci`), `npm run build`, then the GitHub Pages deploy. The site is available at [thomaslbohn.com](https://thomaslbohn.com) (and the `tom-bohn.github.io` GitHub Pages URL).
 
+| Workflow | Runs on | Does |
+|----------|---------|------|
+| `.github/workflows/ci.yml` | Every PR to `sandbox` | Build, lint, tests, `docs:check` (the required checks: [CONTRIBUTING.md](./CONTRIBUTING.md#required-checks)) |
+| `.github/workflows/project-pages.yml` | PRs touching project pages | `npm run projects:check` |
+| `.github/workflows/promote-sandbox-to-main.yml` | Pushes to `sandbox` | Builds, tests and lints `sandbox` again, then opens or updates the **sandbox → main** PR; opens a tracking issue when that fails (templates in `scripts/ci/`) |
+| `.github/workflows/deploy.yml` | Pushes to `main` | Build and deploy to GitHub Pages |
+
 ## Manual Deployment
 
 If you need to deploy manually:
@@ -25,14 +32,7 @@ npm run build
 
 ### For Cloudflare Users (thomaslbohn.com)
 
-1. Create a `CNAME` file in the `public/` directory with your domain:
-   ```
-   thomaslbohn.com
-   ```
-   Or if you want to use www:
-   ```
-   www.thomaslbohn.com
-   ```
+1. `public/CNAME` holds the domain (`thomaslbohn.com`) and is copied into every build. To serve from `www` instead, put `www.thomaslbohn.com` there.
 
 2. Configure DNS records in Cloudflare:
    
@@ -123,18 +123,9 @@ If you see a "Certificate not yet created" error:
    - Retype the domain name and click **Save** again
    - This will cancel and restart the certificate provisioning process
 
-### Mixed Content Issues
+### Mixed Content
 
-If you enable HTTPS but your site still references assets over HTTP, you'll have **mixed content** issues:
-
-- **Problem**: Mixed content makes your site less secure and can cause assets to fail loading
-- **Solution**: Update all asset references from `http://` to `https://` in your HTML files
-- **Common locations**:
-  - CSS: `<link>` tags in `<head>` section
-  - JavaScript: `<script>` tags in `<head>` or before `</body>`
-  - Images: `<img>` tags in `<body>` section
-
-**Tip**: Search your source files for `http://` to find all HTTP references.
+Every asset is served from the site itself over HTTPS, and the Content Security Policy only allows HTTPS outside hosts ([SECURITY.md](./SECURITY.md)), so there is no mixed content to fix. Keep new references on `https://`.
 
 ### DNS Configuration for HTTPS
 
@@ -156,10 +147,6 @@ To ensure HTTPS certificates generate correctly:
 
 ## Security Notes
 
-⚠️ **Important**: GitHub Pages sites are publicly available on the internet, even if the repository is private (depending on your plan). 
-
-- Do not use GitHub Pages for sensitive transactions (passwords, credit card numbers)
-- Remove sensitive data from your repository before publishing
-- Always enforce HTTPS for production sites
+GitHub Pages sites are public. Nothing secret goes in this repo or its build; the "VIP + Beta" pages are a label, not access control (above). Reporting and the outside services the site uses: [SECURITY.md](./SECURITY.md).
 
 For more information, see [GitHub's HTTPS documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/securing-your-github-pages-site-with-https).

@@ -41,7 +41,7 @@ This guide walks you through extracting credential data from your Accredible (cr
 
 1. **Run the processing script**:
    ```bash
-   node scripts/accredible-badge/process-accredible-badges.js
+   npm run badges:accredible
    ```
 
 2. **What this does**:

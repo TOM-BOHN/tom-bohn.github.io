@@ -24,13 +24,12 @@ Use this workflow when the user asks to sync Medium articles, add new Medium pos
    - `npm run build` (must succeed; this also statically generates the new
      `/blog/[slug]` pages, which is a strong signal the new frontmatter is valid).
 5. Visual validation (required whenever new blog posts or homepage selection changed):
-   - `npx serve out -l 3000` (build output is a static export)
-   - Using Puppeteer (see `CLOUD.md` for the reusable screenshot script), capture
-     full-page screenshots (dark + light) of:
+   - With the shared capture helpers (`CLOUD.md` → "Screenshots of a UI
+     change"), capture dark and light shots of:
      - `/` (homepage Medium module)
-     - each newly created `/blog/[slug]/` page
-   - Save them to `public/screenshots/` following the existing naming convention
-     (`screenshot-home-medium-{dark,light}.png`, `screenshot-blog-<slug>-{dark,light}.png`).
+     - each newly created `/blog/<slug>/` page
+   - Save them under the git-ignored `.cache/screenshots/`, never `public/`
+     (everything there is deployed).
    - Confirm each new blog screenshot shows a title, a date, and a working
      "Continue reading on Medium" / "Read on Medium" link.
 6. Commit and push the updated files, using a descriptive message such as

@@ -24,7 +24,7 @@ Since automated scraping didn't work (Credly may have anti-bot protection), here
 
 6. **Process the badges**:
    ```bash
-   node scripts/credly-badge/process-manual-badges.js
+   npm run badges:credly
    ```
 
 This will:
@@ -62,7 +62,7 @@ If the browser script doesn't work, you can manually collect badge data:
 
 3. Run the processing script:
 ```bash
-node scripts/credly-badge/process-manual-badges.js
+npm run badges:credly
 ```
 
 ## After Processing
