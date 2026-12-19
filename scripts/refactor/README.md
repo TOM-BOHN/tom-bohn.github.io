@@ -74,7 +74,7 @@ npm run refactor:check -- --tolerance 0.005   # allow more pixel change per shot
 ```
 
 A baseline takes about 1.5 minutes (install and build in a temporary
-worktree, then 264 screenshots of 44 routes); a check about the same. A
+worktree, then six screenshots of every route: three themes at two widths); a check about the same. A
 baseline is about 90 MB (export 30, screenshots 60); delete old
 `.cache/<sha>/` folders when you like.
 

@@ -38,7 +38,7 @@ This guide walks you through extracting Trailhead metadata from your Salesforce 
 
 1. **Run the processing script**:
    ```bash
-   node scripts/trailhead-badge/process-trailhead-badges.js
+   npm run badges:trailhead
    ```
 
 2. **What this does**:

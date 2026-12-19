@@ -21,7 +21,7 @@ data/badges/trailhead/
 
 1. **Extract Data** (Manual): Run `browser-extract-trailhead.js` in browser console
 2. **Process Metadata**: Run `npm run badges:trailhead`
-3. **Organize Data**: Run `node scripts/trailhead-badge/organize-trailhead-badges.js`
+3. **Organize Data**: Run `node scripts/trailhead-badge/organize-trailhead-badges.js` (writes into the hand-curated `data/learning/learning.json`: review its diff)
 
 ## What Gets Extracted
 

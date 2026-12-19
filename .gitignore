@@ -38,6 +38,8 @@ next-env.d.ts
 
 # script caches (release-notes PR titles and builds, refactoring baselines)
 /scripts/*/.cache/
+# script outputs (photo:grid, photo:sheet, screenshots from CLOUD.md)
+/.cache/
 
 # local Claude Code launch config and session worktrees
 /.claude/launch.json
