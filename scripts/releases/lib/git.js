@@ -75,8 +75,29 @@ function readFiles(pr) {
   return files
 }
 
+/** Closed PRs read per request, and the most pages read (a guard; the repo has far fewer). */
+const PER_PAGE = 100
+const MAX_PAGES = 50
+
 /**
- * PR titles by number, cached across runs. `gh` is called only when a PR has
+ * Every merged PR's title, by number, from GitHub's REST API through `gh api`, a page at
+ * a time. Not `gh pr list`: it needs GraphQL, which cloud agent sessions refuse, and
+ * without titles the release entries fall back to branch names (and their ids change).
+ */
+function mergedPrTitles() {
+  const titles = {}
+  for (let page = 1; page <= MAX_PAGES; page++) {
+    const query = `repos/{owner}/{repo}/pulls?state=closed&per_page=${PER_PAGE}&page=${page}`
+    const out = sh('gh', ['api', query, '--jq', '.[] | [.number, .title, .merged_at != null]'], fromRoot())
+    const rows = out.split('\n').filter(Boolean).map((line) => JSON.parse(line))
+    for (const [number, title, merged] of rows) if (merged) titles[number] = title
+    if (rows.length < PER_PAGE) break
+  }
+  return titles
+}
+
+/**
+ * PR titles by number, cached across runs. GitHub is asked only when a PR has
  * no title in its merge message and none cached; `save: false` leaves the
  * cache file alone.
  */
@@ -85,8 +106,7 @@ function prTitles(prs, { refresh, save }) {
   const missing = prs.filter((pr) => !pr.title && !cache[pr.number])
   if (missing.length) {
     try {
-      const out = sh('gh', ['pr', 'list', '--state', 'merged', '--limit', '1000', '--json', 'number,title'], fromRoot())
-      for (const { number, title } of JSON.parse(out)) cache[number] = title
+      Object.assign(cache, mergedPrTitles())
       if (save) writeJson(TITLE_CACHE, cache)
     } catch {
       console.warn('! gh unavailable: PRs without a title in the merge message use their branch name')
