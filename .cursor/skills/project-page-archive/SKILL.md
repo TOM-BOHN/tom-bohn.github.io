@@ -95,7 +95,7 @@ reference: `content/projects/README.md`. Page renderer:
   delete them unless the user asked for that theme to be cleaned up.
 - Add each source to `links:` with a **plain title** as `label`. The page
   shows the publisher (Trailhead, Salesforce Help, …) from the URL via
-  `PUBLISHERS` in the page component, so don't prefix labels with it. Add a
+  `PUBLISHERS` in `lib/sources.ts`, so don't prefix labels with it. Add a
   host to `PUBLISHERS` if it's new.
 
 ```yaml
@@ -126,7 +126,8 @@ for d in archive/sources/<slug>/*/; do t=$(ls -d "$d"20* | tail -1); \
   in the script) rather than hand-copying.
 - Salesforce Help text comes out as long run-on lines; that's expected (the
   PDF/screenshot keep the layout).
-- Spot-check one screenshot per site (downscale with `sips -Z 1400`): the
+- Spot-check one screenshot per site (downscale with `sips -Z 1400` on
+  macOS, or ImageMagick `convert -resize 1400x1400` elsewhere): the
   whole article should be there, without chat bubbles or banners on top. If
   part is missing or covered, fix `prepareForCapture` in the script and rerun
   with `--force`.
@@ -157,7 +158,7 @@ git -C "$ARCHIVE" push
   folder, move its `.git` into `archive/`, and commit what's new. Never
   delete existing captures to make room for the clone.
 - Before the first push in a session, confirm the repo is still private:
-  `gh repo view TOM-BOHN/tom-bohn-site-archive --json visibility -q .visibility`
+  `gh api repos/TOM-BOHN/tom-bohn-site-archive -q .visibility`
   must print `PRIVATE`. If it doesn't, stop and tell the user.
 - `projects:sources` prints a reminder with this command when `archive/` has
   uncommitted captures, so a clean run prints nothing.
@@ -183,11 +184,13 @@ Project pages illustrate the product with the publisher's own images
      archive/sources/<slug>/*/20*/meta.json
    ```
 2. Look before choosing: downscale with `sips -s format jpeg -Z 520 <file>
-   --out <scratchpad>/NN.jpg` and Read the JPGs. Pick the 3–5 that best show
+   --out <scratchpad>/NN.jpg` (macOS; `convert <file> -resize 520x520
+   <scratchpad>/NN.jpg` elsewhere) and Read the JPGs. Pick the 3–5 that best show
    what the product is: hero first.
-3. The image host must be in `FIGURE_HOSTS` (`lib/projectModel.ts`) **and**
-   the CSP `img-src` (`app/layout.tsx`). Add new hosts to both, or the image
-   is silently dropped/blocked.
+3. The image host must be in `FIGURE_HOSTS` (`lib/projectModel.ts`); the
+   CSP `img-src` in `app/layout.tsx` is built from that list. A host missing
+   there is silently dropped. A new host also goes in `SECURITY.md` →
+   "Outside services".
 4. Prefer a resized variant when the host supports it (WordPress: `?w=1400`);
    multi-MB originals load slowly.
 5. Add them to frontmatter; use one as the hero; place the rest in the body:
@@ -228,11 +231,11 @@ metrics. Ask.
 ### 7. Verify
 
 ```bash
-npm run lint && npx tsc --noEmit && npm run build
+npm run projects:check <slug> && npm run lint && npx tsc --noEmit && npm run build
 ```
 
-Preview with the `static-out` launch config (serves `out/` on :4173) and check
-the page:
+Serve `out/` (`scripts/_shared/static-server.js`; `CLOUD.md` shows the
+screenshot helpers built on it) and check the page:
 
 ```js
 // all figures loaded? (run in the page)

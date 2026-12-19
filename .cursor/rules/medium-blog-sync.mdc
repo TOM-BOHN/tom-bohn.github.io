@@ -19,10 +19,12 @@ Use this workflow when the user asks to sync Medium articles, add new Medium pos
    - It prints which existing auto-synced posts were refreshed.
    - It prints the final homepage featured-article selection with scores.
    - Cross-check this against `git status` / `git diff` — the only expected changes
-     are new/updated files under `content/blog/*.md` and `data/medium-homepage.json`.
+     are new/updated files under `content/blog/*.md`, their images under
+     `public/images/blog/<slug>/`, and `data/medium-homepage.json`.
 4. Validate:
    - `npm run build` (must succeed; this also statically generates the new
-     `/blog/[slug]` pages, which is a strong signal the new frontmatter is valid).
+     `/blog/[slug]` pages, which is a strong signal the new frontmatter is valid),
+     then the other required gates: `npm run lint`, `npm test`, `npm run docs:check`.
 5. Visual validation (required whenever new blog posts or homepage selection changed):
    - With the shared capture helpers (`CLOUD.md` → "Screenshots of a UI
      change"), capture dark and light shots of:

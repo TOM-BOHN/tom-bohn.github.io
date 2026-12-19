@@ -172,7 +172,7 @@ request that touches a project page, its images, `data/projects.json`, or
 `scripts/projects/`; an error fails the PR.
 
 Score each criterion 0–2. **Ship at 20/22 or higher with no zeros**;
-otherwise fix and score again. ⚙ criteria are checked by `--check` (errors
+otherwise fix and score again. ⚙ criteria are checked by `projects:check` (errors
 are zeros); the rest need a read with `brief.md` open next to the page.
 
 | # | Criterion | 2 means… |
@@ -215,7 +215,7 @@ link to the page automatically when its `repo:` matches.
 After **every** capture run:
 
 ```bash
-cd /Users/tbohn/github/tom-bohn.github.io/archive && git add -A && git commit -m "capture: MsDS repos <date>" && git push
+cd "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/archive" && git add -A && git commit -m "capture: MsDS repos <date>" && git push
 ```
 
 Never stage `archive/` in the site repo, and never copy `brief.md`,

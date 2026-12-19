@@ -13,10 +13,14 @@ description: >-
 
 # Artist: hand-drawn ink style
 
-The site's illustrations are moving to one hand-drawn look. Disco mode was
-the first (PR #247: the aliens, saucer, space alien, mirror ball,
-turntables and DJ stand). Every new drawing reuses the same kit, so the
-look stays consistent and is cheap to change in one place.
+The site's illustrations share one hand-drawn look: Disco mode (the
+aliens, saucer, mirror ball, turntables, DJ stand and its crew), the Winter
+season (`docs/specs/disco-seasons.md`: Santa, elves, trees, snow, holiday
+lights, the moon), the bio-picture dress-up (`components/illustration/`:
+hats, beards, eyewear, shirts) and the holiday card's envelope. Every new
+drawing reuses the same kit, so the look stays consistent and is cheap to
+change in one place. A drawing fitted to the profile photo also follows
+`.cursor/skills/photo-face-fit/SKILL.md`.
 
 **Sources of truth, in this order:**
 1. The owner's style guide: `docs/specs/images/dancing-aliens-style-guide.jpg`
@@ -35,15 +39,15 @@ look stays consistent and is cheap to change in one place.
 | `InkShape` | Any filled shape: shadow tone + hatching underneath, the base color offset toward the light (up and left), the paper grain, then the ink outline. Children are clipped inside it (a belly, a pilot in a dome). |
 | `InkStroke` | A colored stroke with ink edges on both sides (arms, stalks, a tonearm). |
 | `InkLine` | A plain ink line (mouths, lids, knuckles, glints' outlines). |
-| `ellipsePath` | Circles and ellipses as paths, for `InkShape` and for crescents (`fillRule="evenodd"` of two offset ellipses). |
+| `InkFlat` | A part too small to show hatching (a bell, a button nose, a bulb): a flat fill with a thin ink rim. |
+| `InkStillShade` | A still shadow crescent over a moving or unfiltered surface (mirror-ball facets, a spinning platter, the moon): shade at partial opacity, then the same path hatched. |
+| `ellipsePath`, `roundRectPath`, `starPath` | Circles and ellipses, rounded rectangles and stars as paths, for `InkShape` and for crescents (`fillRule="evenodd"` of two offset shapes). |
 | `INK_WOBBLE` | The hand-drawn wobble filter, on a light background. |
 | `INK_STICKER` | The wobble plus a paper-white rim, for drawings on a dark background (every Disco drawing). |
-| `INK_IDS.hatch`, `.paper`, `.paperLight` | Fill directly with the cross-hatch, the dark grain, or the pale grain (for dark fills such as vinyl, where dark speckles vanish). |
+| `INK_IDS` + `svgUrl(id)` | Fill or filter directly by id: `.hatch` (cross-hatch), `.paper` (dark grain tile), `.paperLight` (pale grain tile, for dark fills such as vinyl, where dark speckles vanish); `.grain` / `.grainLight` are the filters behind the tiles. |
 
 `<InkDefs />` is mounted once in `app/layout.tsx`; drawings reference its
-ids. A drawing that needs a gradient-free shadow on a surface the kit
-doesn't cover (the mirror ball, a platter) draws a still crescent: shade
-color at partial opacity, then the same path filled with the hatch.
+ids.
 
 ## Drawing rules
 
@@ -101,7 +105,8 @@ changes. Plan what moves before choosing where the filter goes:
 
 ## Verify every redraw
 
-Build (`npm run build`), serve `out/`, and check in the in-app browser:
+Build (`npm run build`), serve `out/`, and check in a browser (the
+pre-installed Playwright Chromium in a cloud session):
 
 1. **Look closely.** Small art (a 56px ball) can't be judged at size:
    inject a temporary debug `<style>` that enlarges and pauses it, screenshot
@@ -110,8 +115,8 @@ Build (`npm run build`), serve `out/`, and check in the in-app browser:
    `el.getAnimations().map(a => a.animationName + ':' + a.playState)` shows
    `running` (saucer lights `party-glow`, ball `disco-spin`, records `dj-spin`
    with the stand's `data-playing` set, meter `dj-vu`, dancers' moves).
-3. **Frame rate against a baseline** in headless Chromium (Playwright,
-   `browser_run_code_unsafe`) with CDP `Emulation.setCPUThrottlingRate`
+3. **Frame rate against a baseline** in headless Chromium (a Playwright
+   script) with CDP `Emulation.setCPUThrottlingRate`
    at 6, counting `requestAnimationFrame` calls over 5s, for this build and
    the current sandbox build, at 1280px and 375px, with and without the
    heavy lights. Gotchas that produced wrong numbers before:
