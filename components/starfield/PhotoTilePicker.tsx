@@ -1,9 +1,9 @@
 'use client'
 
-import { useId, useState, type KeyboardEvent } from 'react'
+import { useState, type KeyboardEvent } from 'react'
 import { focusRingClass } from '@/components/ui/buttonStyles'
 import { keyedStop } from '@/lib/pickerModel'
-import { TileFace, pickStop, stopRadio, type PickerProps } from './pickerParts'
+import { PickerRow, TileFace, pickStop, restIndex, stopRadio, type PickerProps } from './pickerParts'
 
 /**
  * A dress-up row on desktop: a caption beside its tiles, every tile showing, wrapping when
@@ -14,13 +14,11 @@ import { TileFace, pickStop, stopRadio, type PickerProps } from './pickerParts'
  * get PhotoDialPicker instead.
  */
 export function PhotoTilePicker<T extends string>(props: PickerProps<T>) {
-  const { label, hint, stops, value, restOnly, art } = props
+  const { label, hint, stops, value, art } = props
   // The tile focused last (arrows or a click): the row's Tab stop, so Tab leaves the row from there.
   const [focused, setFocused] = useState<T | null>(null)
-  const captionId = useId()
-  const hintId = useId()
   const tabStop = focused ?? value
-  const skip = stops.findIndex((stop) => stop.id === restOnly)
+  const skip = restIndex(props)
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const tiles = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]')]
@@ -33,13 +31,7 @@ export function PhotoTilePicker<T extends string>(props: PickerProps<T>) {
   }
 
   return (
-    <div role="radiogroup" aria-labelledby={captionId} aria-describedby={hintId} className="photo-picker">
-      <span id={captionId} className="photo-picker-caption">
-        {label}
-      </span>
-      <span id={hintId} className="sr-only">
-        {hint}
-      </span>
+    <PickerRow label={label} hint={hint}>
       <div className="photo-picker-tiles" onKeyDown={onKeyDown}>
         {stops.map((stop) => {
           const on = stop.id === value
@@ -58,6 +50,6 @@ export function PhotoTilePicker<T extends string>(props: PickerProps<T>) {
           )
         })}
       </div>
-    </div>
+    </PickerRow>
   )
 }

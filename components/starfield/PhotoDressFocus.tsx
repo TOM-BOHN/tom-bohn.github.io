@@ -2,7 +2,8 @@
 
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { CloseIcon, ExpandIcon } from '@/components/ui/icons'
-import { headerIconButtonClass } from '@/components/ui/buttonStyles'
+import { headerIconButtonClass, secondaryIconButtonClass } from '@/components/ui/buttonStyles'
+import { eyebrowClass } from '@/components/ui/textStyles'
 
 /** Marks the history entry focus mode adds, so Back closes it rather than leaving the page. */
 const FOCUS_ENTRY = 'dressUpFocus'
@@ -52,10 +53,10 @@ export function PhotoDressFocus({ title, photo, children }: { title: string; pho
         ref={openButton}
         type="button"
         aria-haspopup="dialog"
-        aria-label="Full screen"
+        aria-label="Dress up full screen"
         title="Full screen"
         onClick={enter}
-        className={`${headerIconButtonClass} border border-btn-secondary-border bg-btn-secondary text-btn-secondary-text`}
+        className={secondaryIconButtonClass}
       >
         <ExpandIcon />
       </button>
@@ -68,7 +69,7 @@ export function PhotoDressFocus({ title, photo, children }: { title: string; pho
         {open && (
           <div className="dress-focus-body">
             <div className="dress-focus-bar">
-              <h2 id={titleId} className="dress-focus-title">
+              <h2 id={titleId} className={`${eyebrowClass} font-bold text-text-secondary`}>
                 {title}
               </h2>
               <button ref={closeButton} type="button" aria-label="Close full screen" onClick={() => dialog.current?.close()} className={`${headerIconButtonClass} dress-focus-close`}>

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 
 /** One stop on a dress-up row: a tile with its drawing and short name. */
 export interface PickerStop<T extends string> {
@@ -37,6 +37,30 @@ export function pickStop<T extends string>({ value, restOnly, onPick }: PickerPr
   if (id === restOnly || id === value) return
   onPick(id)
   from.dispatchEvent(new Event(PHOTO_PICK_EVENT, { bubbles: true }))
+}
+
+/** Where the `restOnly` stop sits in the row (-1 if none), for keys and the dial to step over. */
+export const restIndex = <T extends string>({ stops, restOnly }: PickerProps<T>) =>
+  stops.findIndex((stop) => stop.id === restOnly)
+
+/**
+ * A dress-up row's frame, for both pickers: a radio group named by its caption and
+ * described by its hint (read after the name, not shown).
+ */
+export function PickerRow({ label, hint, className = '', children }: { label: string; hint: string; className?: string; children: ReactNode }) {
+  const captionId = useId()
+  const hintId = useId()
+  return (
+    <div role="radiogroup" aria-labelledby={captionId} aria-describedby={hintId} className={`photo-picker ${className}`}>
+      <span id={captionId} className="photo-picker-caption">
+        {label}
+      </span>
+      <span id={hintId} className="sr-only">
+        {hint}
+      </span>
+      {children}
+    </div>
+  )
 }
 
 /**

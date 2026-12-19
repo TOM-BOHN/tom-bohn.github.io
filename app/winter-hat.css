@@ -12,6 +12,13 @@
   --hat-hang: -100%;
   /* Room above the photo for the tallest hats (wizard, tree), clear of a sticky bar above (About's "On this page"). */
   --hat-headroom: 3.5rem;
+  /* Where the photo is sized to the room (phones, focus mode: --photo-h), the headroom mostly
+     shrinks with the photo (3.5rem over a full 20rem photo), plus a fixed part: the hats'
+     placements have fixed px terms, so tall ones (Wizard, Tree) don't shrink quite as much. */
+  --hat-headroom-ratio: 0.175;
+  --hat-headroom-fixed: 1rem;
+  /* ProfilePhoto's bar under the photo (h-1.5). */
+  --photo-frame-bar: 0.375rem;
   position: relative;
   display: flex;
   justify-content: center;
@@ -84,6 +91,27 @@
   color: var(--text-primary);
   border-color: color-mix(in oklab, var(--accent-orange) 55%, var(--border));
   background: var(--bg-secondary);
+}
+
+/* A tile that only shows where the row rests (Custom) can't be picked: no hover, no pointer,
+   and dimmer while another tile is lit. */
+.photo-tile[aria-disabled] {
+  cursor: default;
+}
+
+.photo-tile[aria-disabled]:not(.photo-tile-on):hover {
+  color: var(--text-secondary);
+  border-color: color-mix(in oklab, var(--border) 80%, transparent);
+  background: var(--bg-secondary);
+}
+
+.photo-tile[aria-disabled]:not(.photo-tile-on),
+.photo-dial-slot[aria-disabled]:not([aria-checked='true']) .photo-tile {
+  opacity: 0.6;
+}
+
+.photo-dial-slot[aria-disabled] {
+  cursor: default;
 }
 
 .photo-tile-on {
@@ -253,18 +281,13 @@
   }
 
   .photo-dress-stage {
-    /* Everything from the photo's bottom to the stand: the frame's bar (h-1.5), the panel's
+    /* Everything from the photo's bottom to the stand: the frame's bar, the panel's
        frame (the card's rule, mt-4 1px pt-4; Home's and About's glass card adds about 4px and
        12px more, within the room the clamp leaves), the five rows, and the stand's snow lip,
        which hangs above it. */
     --photo-below: calc(
-      0.375rem + 2rem + 1px + 5 * var(--dress-tile-size) + 4 * var(--dress-row-gap) + var(--stand-snow-lip, 1.5rem)
+      var(--photo-frame-bar) + 2rem + 1px + 5 * var(--dress-tile-size) + 4 * var(--dress-row-gap) + var(--stand-snow-lip, 1.5rem)
     );
-    /* The hat headroom mostly shrinks with the photo (3.5rem over a full 20rem photo), plus a
-       fixed part: the hats' placements have fixed px terms, so tall ones (Wizard, Tree) don't
-       shrink quite as much as the photo. */
-    --hat-headroom-ratio: 0.175;
-    --hat-headroom-fixed: 1rem;
     /* Sized for the folded stand (the phone default; opened, the stand covers the page anyway),
        so opening it never shrinks the photo. */
     --photo-h: clamp(
@@ -335,12 +358,12 @@
 }
 
 /* The Full screen button (PhotoDressFocus): in the photo's bottom-right corner, like an image
-   or video viewer's, so it costs the phone layout no height. */
+   or video viewer's, so it costs the phone layout no height. Inside the frame, so it floats with it. */
 .photo-dress-expand {
   position: absolute;
   z-index: 3;
   right: 0.5rem;
-  bottom: calc(0.375rem + 0.5rem);
+  bottom: 0.5rem;
 }
 
 /*
@@ -390,14 +413,6 @@ html:has(.dress-focus[open]) {
   justify-content: space-between;
 }
 
-.dress-focus-title {
-  color: var(--text-secondary);
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
 
 /* A 44px target. */
 .dress-focus-close {
@@ -415,11 +430,8 @@ html:has(.dress-focus[open]) {
 }
 
 .dress-focus .photo-dress-stage {
-  --hat-headroom-ratio: 0.175;
-  --hat-headroom-fixed: 1rem;
-  /* The frame's bar (h-1.5) sits under the photo. */
   --photo-h: min(
-    calc((100cqh - var(--hat-headroom-fixed) - 0.375rem) / (1 + var(--hat-headroom-ratio))),
+    calc((100cqh - var(--hat-headroom-fixed) - var(--photo-frame-bar)) / (1 + var(--hat-headroom-ratio))),
     calc(100cqw * 5 / 4),
     28rem
   );
@@ -447,8 +459,10 @@ html:has(.dress-focus[open]) {
     gap: 0;
   }
 
+  /* Above the dial there's the full width, so the names can be the site's eyebrow size. */
   .dress-focus .photo-picker-caption {
     width: auto;
+    font-size: 0.75rem;
   }
 }
 

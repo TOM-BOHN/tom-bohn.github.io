@@ -230,3 +230,25 @@ export function InkFlat({ d, paint, ...rest }: { d: string; paint: Pick<Paint, '
 export function InkLine({ d, width = INK.detail }: { d: string; width?: number }) {
   return <path d={d} fill="none" stroke={INK.color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" />
 }
+
+/**
+ * A drawing's SVG shell: decorative (hidden from assistive tech, never focused) with the
+ * ink wobble on everything inside. `overflow="visible"` lets parts poke past the viewBox.
+ */
+export function InkSvg({
+  viewBox,
+  overflow,
+  className = '',
+  children,
+}: {
+  viewBox: string
+  overflow?: 'visible'
+  className?: string
+  children: ReactNode
+}) {
+  return (
+    <svg viewBox={viewBox} className={className} aria-hidden="true" focusable="false" overflow={overflow}>
+      <g filter={INK_WOBBLE}>{children}</g>
+    </svg>
+  )
+}

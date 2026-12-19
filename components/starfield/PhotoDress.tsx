@@ -47,11 +47,14 @@ interface PhotoDressContextValue {
   hatOverlay: ReactNode
   /** Shirt and face drawings stay inside the overflow-hidden photo card. */
   cardOverlay: ReactNode
+  /** A control in the photo's corner (Full screen), inside the frame so it floats with the photo. */
+  frameControl: ReactNode
 }
 
 const PhotoDressContext = createContext<PhotoDressContextValue>({
   hatOverlay: null,
   cardOverlay: null,
+  frameControl: null,
 })
 
 /** The dress-up panel's words: its name and hint, and how each kind of row works (read after a row's name). */
@@ -169,7 +172,7 @@ function QuickOutfitPicker() {
       value={currentOutfit(hat, worn)}
       restOnly={CUSTOM_OUTFIT.id}
       onPick={(id) => {
-        if (id === CUSTOM_OUTFIT.id) return
+        if (id === CUSTOM_OUTFIT.id) return // never picked (restOnly); narrows id to a real outfit
         const outfit = quickOutfit(id)
         setHat(outfit.hat)
         set(outfit.accessories)
@@ -262,7 +265,7 @@ export function PhotoDressPickers({ className = '' }: { className?: string }) {
  * Provides the overlays for the photo frame, layered shirt, beard, eyewear, hat
  * (LAYER_ORDER), from the saved hat and accessories.
  */
-function PhotoDressProvider({ children }: { children: ReactNode }) {
+function PhotoDressProvider({ frameControl, children }: { frameControl: ReactNode; children: ReactNode }) {
   const [hat] = useWinterHat()
   const { worn } = usePhotoAccessories()
   const look = hatLook(hat)
@@ -280,6 +283,7 @@ function PhotoDressProvider({ children }: { children: ReactNode }) {
             <FaceOverlays ids={faceArt} />
           </>
         ),
+        frameControl,
       }}
     >
       {children}
@@ -297,18 +301,16 @@ function PhotoDressProvider({ children }: { children: ReactNode }) {
 export function PhotoDressPhoto({ children, expandable = true }: { children: ReactNode; expandable?: boolean }) {
   const dials = useMediaQuery(DIAL_QUERY)
   if (!useDressUp()) return children
+  const frameControl = expandable && dials && (
+    <div className="photo-dress-expand">
+      <PhotoDressFocus title={DRESS_UP_COPY.label} photo={<PhotoDressPhoto expandable={false}>{children}</PhotoDressPhoto>}>
+        <DressUpRows />
+      </PhotoDressFocus>
+    </div>
+  )
   return (
-    <PhotoDressProvider>
-      <div className="photo-dress-stage">
-        {children}
-        {expandable && dials && (
-          <div className="photo-dress-expand">
-            <PhotoDressFocus title={DRESS_UP_COPY.label} photo={<PhotoDressPhoto expandable={false}>{children}</PhotoDressPhoto>}>
-              <DressUpRows />
-            </PhotoDressFocus>
-          </div>
-        )}
-      </div>
+    <PhotoDressProvider frameControl={frameControl}>
+      <div className="photo-dress-stage">{children}</div>
     </PhotoDressProvider>
   )
 }
