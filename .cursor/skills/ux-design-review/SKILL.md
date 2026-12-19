@@ -17,6 +17,12 @@ can use the next. Review every visible change against the rules below, in
 the browser, then fix what fails in the same PR. Code structure is
 `.cursor/skills/code-standards-review/SKILL.md`; run both on UI work.
 
+**Depth.** Run this skill at the tier `AGENTS.md` → "Session economy" sets:
+**Skip** (user said "skip reviews", or no code changed), **Quick** (small
+fix or visual tweak: reread your own diff against the Rules headings below, with one screenshot of the changed page at desktop and phone in the theme it affects;
+no subagent), or **Full** (structural change: every step below, every theme, width and state). The
+user's words pick the tier; say which one ran in the PR body.
+
 ## How to review
 
 1. **List what changed for visitors**: pages, sections, cards, controls,
@@ -35,7 +41,8 @@ the browser, then fix what fails in the same PR. Code structure is
 4. **Record findings** as `page/element — rule — problem — fix`, with a
    screenshot when it helps.
 5. **Fix** in the same PR (shared component or token, not a one-off
-   override), recheck, and report fixed / deferred in the PR body.
+   override), recheck, and report fixed / deferred in the PR body (each
+   deferred finding logged as a `parking-lot` issue: `.cursor/skills/parking-lot/SKILL.md`).
 
 ## Rules
 

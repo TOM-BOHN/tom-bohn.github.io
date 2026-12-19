@@ -1,8 +1,8 @@
 # Star controls & Disco mode: closeout notes
 
-Status: **deployed** to thomaslbohn.com (Dec 4, 2026, promotion #198 →
-`main` a5e2929). The build plan is done. This file lists what's left, for a
-future session to pick up. Spec and architecture:
+**Status: done** (deployed Dec 4, 2026, promotion #198 → `main` a5e2929).
+The build plan is finished; this file lists the open items and ideas left
+for a future session. Spec and architecture:
 [`docs/specs/star-controls.md`](../specs/star-controls.md).
 
 ## What shipped

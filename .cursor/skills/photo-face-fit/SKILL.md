@@ -101,9 +101,10 @@ Every shirt fills one outline, traced on the photo and saved as `shirt` in
 
 1. Add the item to `PHOTO_ACCESSORIES` (`lib/photoAccessoryModel.ts`) with
    `slot: 'shirt'` and its template, `neckline: 'v'` or `'closed'`.
-2. Write its fill in `components/illustration/WinterShirts.tsx` and register
-   it in `SHIRT_FILL` under the same id. A fill gets the body path, the geometry `g` and a clip
-   that keeps ink inside the body. Build it from the outline, never from
+2. Register it in `SHIRT_FILL` (`components/illustration/WinterShirts.tsx`)
+   under the same id: its body `paint` and a `Details` component.
+   `WinterShirtArt` draws the body once, clipped to the outline, and
+   `Details` gets the geometry `g` to draw over it. Build details from the outline, never from
    fixed numbers near the neck or shoulders, so it follows a retrace:
    - `collarTrim(g, paint)` for the collar: a trim along the V, or a ribbed
      crew collar on a closed neck. Draw it **last** when bands cross the neck,

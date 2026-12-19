@@ -1,0 +1,197 @@
+{
+  "$comment": "Places on the live site that describe how the site works. `sources` hold the visitor-facing words; `truth` is the code and docs those words describe. `npm run docs:check` checks every path exists, and `-- --stale` ranks entries by how often their truth changed since their sources did. `live` entries stay current; `history` entries were true when written and are only checked for names and links, never rewritten. Add an entry when a page starts explaining the site. Process: .cursor/skills/docs-refresh/SKILL.md",
+  "entries": [
+    {
+      "id": "about-site-stack",
+      "where": "/about/#site-stack, #site-ai-workflow, #site-cicd, #site-integrations",
+      "what": "The stack, how agents build the site, CI/CD and promotion, outside integrations",
+      "kind": "live",
+      "sources": [
+        "app/about/page.tsx",
+        "components/about/aboutContent.tsx"
+      ],
+      "truth": [
+        "package.json",
+        ".nvmrc",
+        ".github/workflows/",
+        ".github/dependabot.yml",
+        "AGENTS.md",
+        ".cursor/skills/",
+        ".claude/agents/",
+        "docs/ARCHITECTURE.md",
+        "SECURITY.md"
+      ]
+    },
+    {
+      "id": "about-site-history",
+      "where": "/about/#site-history",
+      "what": "Eras of the site's history",
+      "kind": "history",
+      "sources": [
+        "components/about/aboutContent.tsx"
+      ],
+      "truth": [
+        "content/releases/releases.yml"
+      ]
+    },
+    {
+      "id": "about-vip-beta",
+      "where": "/about/#vip-beta",
+      "what": "Which pages are VIP + Beta and how access works (Cloudflare Access)",
+      "kind": "live",
+      "sources": [
+        "app/about/page.tsx",
+        "components/about/aboutContent.tsx"
+      ],
+      "truth": [
+        "lib/nav.ts",
+        "DEPLOYMENT.md",
+        "lib/site.ts"
+      ]
+    },
+    {
+      "id": "page-intros",
+      "where": "Every page's intro (PageHeader description), meta description, and its one-line description in the header menu, footer and Home / About page lists",
+      "what": "What each page is for and what a visitor can do there",
+      "kind": "live",
+      "sources": [
+        "app/about/page.tsx",
+        "app/blog/page.tsx",
+        "app/certifications/page.tsx",
+        "app/contact/page.tsx",
+        "app/hub/page.tsx",
+        "app/links/page.tsx",
+        "app/projects/page.tsx",
+        "app/releases/page.tsx",
+        "app/v2me/page.tsx",
+        "components/releases/ReleasesPageWrapper.tsx",
+        "lib/site.ts",
+        "lib/nav.ts",
+        "components/hub/HubPageWrapper.tsx",
+        "components/hub/LearningPageWrapper.tsx",
+        "components/links/LinksPageWrapper.tsx",
+        "components/projects/ProjectsPageWrapper.tsx",
+        "components/v2me/V2MePageWrapper.tsx"
+      ],
+      "truth": [
+        "components/blog/",
+        "components/hub/",
+        "components/links/",
+        "components/projects/",
+        "components/releases/",
+        "components/v2me/",
+        "lib/useListFilter.ts",
+        "CONTRIBUTING.md",
+        "components/greetings/"
+      ]
+    },
+    {
+      "id": "home-cards",
+      "where": "/ (Behind this site, Theme mode and Disco mode cards, Explore card, Show me buttons)",
+      "what": "How themes, Disco mode and its seasons work, and where their controls are",
+      "kind": "live",
+      "sources": [
+        "app/page.tsx",
+        "components/home/"
+      ],
+      "truth": [
+        "lib/theme.ts",
+        "components/header/",
+        "lib/discoSeasonModel.ts",
+        "components/starfield/useStarControls.ts",
+        "lib/features.ts"
+      ]
+    },
+    {
+      "id": "star-controls",
+      "where": "Star controls panel, Disco announcements (dark theme) and the photo dress-up panel",
+      "what": "Labels, tooltips and announcements for the sliders, presets, seasons, party lights and reset, and the dress-up panel's hints",
+      "kind": "live",
+      "sources": [
+        "components/starfield/StarControls.tsx",
+        "components/starfield/announcement.ts",
+        "components/starfield/ResetStarsButton.tsx",
+        "components/starfield/PhotoTilePicker.tsx",
+        "components/starfield/PhotoDress.tsx"
+      ],
+      "truth": [
+        "docs/specs/star-controls.md",
+        "docs/specs/disco-seasons.md",
+        "lib/starfieldModel.ts",
+        "lib/discoSeasonModel.ts",
+        "lib/useDiscoParty.ts"
+      ]
+    },
+    {
+      "id": "share-copy",
+      "where": "Share menu and the banner shown when a shared link opens",
+      "what": "What a Share link carries and what opening one does",
+      "kind": "live",
+      "sources": [
+        "lib/shareMessages.ts",
+        "components/share/"
+      ],
+      "truth": [
+        "lib/urlState.ts",
+        "lib/applyUrlState.ts",
+        "docs/specs/url-deep-link-state.md"
+      ]
+    },
+    {
+      "id": "greeting-page-hints",
+      "where": "/greetings/ (holiday card's tour of the site)",
+      "what": "One hint per page describing what's there",
+      "kind": "live",
+      "sources": [
+        "data/greetings.json"
+      ],
+      "truth": [
+        "lib/nav.ts",
+        "lib/greetingModel.ts",
+        "docs/specs/greeting-card.md"
+      ]
+    },
+    {
+      "id": "release-pipeline",
+      "where": "/releases/ (How code ships, How content gets in, How these release notes are made)",
+      "what": "The path a change takes to the live site, the content scripts, and how the Release Notes are built",
+      "kind": "live",
+      "sources": [
+        "components/releases/PipelineDiagrams.tsx"
+      ],
+      "truth": [
+        ".github/workflows/",
+        ".github/dependabot.yml",
+        "scripts/README.md",
+        "scripts/releases/README.md",
+        ".cursor/skills/deploy/SKILL.md",
+        "docs/specs/release-notes-timeline.md"
+      ]
+    },
+    {
+      "id": "error-recovery",
+      "where": "The error screen shown when a page crashes",
+      "what": "What lives in the browser and what the reset clears",
+      "kind": "live",
+      "sources": [
+        "components/ErrorRecovery.tsx"
+      ],
+      "truth": [
+        "lib/siteSettings.ts",
+        "docs/ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "release-summaries",
+      "where": "/releases/ (each release's summary)",
+      "what": "What a release shipped",
+      "kind": "history",
+      "sources": [
+        "content/releases/"
+      ],
+      "truth": [
+        "data/releases.json"
+      ]
+    }
+  ]
+}

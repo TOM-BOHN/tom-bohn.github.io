@@ -134,6 +134,15 @@ initiatives:
     title: "Frosted glass on every card"
     prs: [352, 355]
     tier: improvement
+  # The first full docs refresh: docs:check in CI, then each doc checked
+  # against the code in six phases (several sessions shared branches).
+  - id: docs-refresh
+    title: "Docs refresh: every doc checked against the code"
+    prs: [363, 364, 365, 366, 367, 368, 369, 370]
+    tier: polish
+  - pr: 377
+    title: "Parking lot: out-of-scope items become tracked issues"
+    tier: upkeep
 
 releases:
   # The January sandbox merges were one launch, not several releases.

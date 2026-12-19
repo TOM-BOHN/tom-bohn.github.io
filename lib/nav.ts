@@ -24,9 +24,13 @@ export type NavSection = {
 /** Tooltip on VIP + Beta links (desktop bar and mobile menu). */
 export const VIP_TITLE = 'VIP + Beta content'
 
-/** The badge on a VIP + Beta page's tile, and the note under it. */
+/**
+ * The badge on a VIP + Beta page's tile, and the note under it. The pages
+ * aren't locked yet (DEPLOYMENT.md, "Cloudflare Access and VIP pages"), so
+ * the note says what the program is, not that it keeps anyone out.
+ */
 export const VIP_BADGE_LABEL = 'VIP + Beta'
-export const VIP_SIGN_IN_NOTE = 'Early access: locked unless you’re on the VIP list.'
+export const VIP_TILE_NOTE = 'Early access: still taking shape with feedback from the VIP list.'
 
 export const NAV_SECTIONS: NavSection[] = [
   {

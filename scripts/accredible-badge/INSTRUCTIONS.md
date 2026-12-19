@@ -1,5 +1,7 @@
 # Accredible Credential Extraction Instructions
 
+<!-- docs-check: ignore public/badges/accredible/ (created by the script on its first run) -->
+
 This guide walks you through extracting credential data from your Accredible (credential.net) wallet.
 
 ## Prerequisites
@@ -39,7 +41,7 @@ This guide walks you through extracting credential data from your Accredible (cr
 
 1. **Run the processing script**:
    ```bash
-   node scripts/accredible-badge/process-accredible-badges.js
+   npm run badges:accredible
    ```
 
 2. **What this does**:

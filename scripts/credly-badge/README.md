@@ -5,7 +5,7 @@ This directory contains scripts for extracting and organizing badges from Credly
 ## Workflow
 
 1. **Extract badges from browser** → `browser-extract-badges.js`
-2. **Process and cache badges** → `process-manual-badges.js`
+2. **Process and cache badges** → `process-manual-badges.js` (`npm run badges:credly`)
 3. **Organize into groups** → `organize-badges.js`
 
 ## Scripts
@@ -27,7 +27,7 @@ Processes raw badge data and downloads images.
 Organizes badges into certification groups and updates learning.json.
 - Deduplicates badges
 - Categorizes by issuer/type (Tableau, Salesforce, CIMP, etc.)
-- Updates `data/learning/learning.json` with organized groups
+- Updates `data/learning/learning.json` with organized groups (the file is curated by hand: review its diff)
 - Saves organized data to `data/badges/credly/organized.json`
 
 ## Usage

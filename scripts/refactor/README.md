@@ -1,5 +1,7 @@
 # Refactoring safety net
 
+<!-- docs-check: ignore markup/styles.css (written under the git-ignored .cache/working/) -->
+
 The unit tests (`npm test`) cover logic, not looks, so "this refactor changes
 nothing visitors see" is checked by comparing builds. Plan: [`docs/plans/refactoring-plan.md`](../../docs/plans/refactoring-plan.md)
 (phase R0).
@@ -72,7 +74,7 @@ npm run refactor:check -- --tolerance 0.005   # allow more pixel change per shot
 ```
 
 A baseline takes about 1.5 minutes (install and build in a temporary
-worktree, then 264 screenshots of 44 routes); a check about the same. A
+worktree, then six screenshots of every route: three themes at two widths); a check about the same. A
 baseline is about 90 MB (export 30, screenshots 60); delete old
 `.cache/<sha>/` folders when you like.
 

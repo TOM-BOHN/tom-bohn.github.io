@@ -42,7 +42,7 @@ notification automatically.
 The workflow is expected to fail loudly and notify a human rather than fail
 silently:
 
-- **Build fails** → the workflow opens/updates a GitHub Issue titled
+- **Build or tests fail** → the workflow opens/updates a GitHub Issue titled
   "Sandbox promotion automation needs attention: build failed" with a link to
   the run. No promotion PR is touched. The issue auto-closes the next time the
   build passes.
@@ -70,12 +70,13 @@ Use this manual flow only if asked to promote directly, to check status, or if
 CI/CD isn't available/didn't run:
 
 1. Confirm the relevant PR(s) actually merged into `sandbox`
-   (`git log origin/sandbox` / `gh pr view <n>`).
+   (`git log origin/sandbox`, or `gh api repos/TOM-BOHN/tom-bohn.github.io/pulls/<n> -q .merged`).
 2. Validate locally exactly like CI does:
    - `npm install` (if `node_modules/` is missing)
-   - `npm run build` (must pass — this is the hard gate)
+   - `npm run build` and `npm test` (both must pass — these are the hard gates)
 3. Check for an existing open promotion PR before creating a new one:
-   - `gh pr list --base main --head sandbox --state open`
+   - `gh api 'repos/TOM-BOHN/tom-bohn.github.io/pulls?base=main&head=TOM-BOHN:sandbox&state=open'`
+     (`gh api` works everywhere; `gh pr` needs GraphQL, which cloud sessions refuse)
    - If one exists, update it (new commits/description) rather than opening a
      duplicate.
 4. If none exists and the build passed, open a `sandbox → main` PR (not draft,

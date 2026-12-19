@@ -1,6 +1,6 @@
 # Spec: Release Notes timeline (`/releases/`)
 
-Status: **Phases 1–4 implemented** (`npm run releases`, `npm run releases:shots`, `/releases/`) · Date: 2026-12-03 · Owner: Tom Bohn
+Status: **Implemented** (phases 1–4: `npm run releases`, `npm run releases:shots`, `/releases/`) · Written: 2026-12-03 · Owner: Tom Bohn
 
 ## 1. Goal
 
@@ -119,7 +119,10 @@ a manual decision (same idea as `pinned:` in the blog sync).
 number. Ids are stable as long as overrides pin them; the script warns when an
 existing id would change.
 
-### Expected result on the current history (sanity check)
+### Expected result on the history at the time (sanity check)
+
+The table phase 1 was tuned against (history up to early December 2026);
+`content/releases/releases.yml` holds the overrides that came out of it.
 
 | Release | Dates | Initiatives | Tier |
 |---|---|---|---|
@@ -135,8 +138,6 @@ existing id would change.
 | Project archive & DS pages | Dec 2–3 | Archive skill, project pages, DS pages | Milestone |
 | Projects timeline & filters | Dec 3 | Timeline view, tag filters, site audits | Major |
 
-The script's output is checked against this table during implementation;
-differences are either tuning or an override.
 
 ## 4. Significance scoring
 
@@ -236,8 +237,9 @@ dependencies; uses `git` and `gh` via `child_process`, shared helpers from
 `scripts/_shared/`). The entry point only orders the steps; each lives in
 `scripts/releases/lib/`: `git.js` (step 1–2 reads), `classify.js`,
 `cluster.js` (bursts, initiatives), `segment.js` (releases), `score.js`,
-`overrides.js` (`releases.yml` and notes), `activity.js` (activity, growth)
-and `output.js`; tunables in `config.js`. Tier and area names and labels are
+`overrides.js` (`releases.yml` and notes), `activity.js` (activity, growth),
+`output.js` and `time.js` (date helpers); tunables in `config.js`. Helpers
+shared with the screenshot script are in `scripts/releases/shared.js`. Tier and area names and labels are
 in `lib/releaseVocab.json`, read by both these scripts and
 `lib/releaseModel.ts`, so they can't drift.
 
@@ -266,48 +268,14 @@ Committing the output matches `data/medium-homepage.json`.
 
 ### `data/releases.json` shape
 
-```ts
-// lib/releases.ts (types are client-safe; loader reads the file)
-export type Tier = 'milestone' | 'major' | 'improvement' | 'polish' | 'upkeep'
-export type Area = 'projects' | 'blog' | 'xanga' | 'hub' | 'v2me' | 'home'
-  | 'design' | 'pipeline' | 'deps' | 'docs'
-
-export interface ReleasePR { number: number; title: string; mergedAt: string; url: string }
-
-export interface Initiative {
-  id: string
-  title: string
-  tier: Tier
-  areas: Area[]
-  kind: 'feature' | 'fix' | 'content' | 'design' | 'upkeep' | 'docs'
-  investment: number   // 0–1, internal: sizes nodes, never printed as a number
-  impact: number       // 0–1
-  prs: ReleasePR[]
-}
-
-export interface Release {
-  id: string           // '2026-12-b'
-  title: string
-  summary?: string     // from content/releases/<id>.md
-  era: string
-  from: string         // YYYY-MM-DD
-  to: string
-  tier: Tier
-  investment: number
-  impact: number
-  initiatives: Initiative[]
-  growth: { routes: number; projects: number; posts: number; badges: number }
-  screenshots?: { page: string; before?: string; after: string }[]
-}
-
-export interface ReleasesData {
-  generatedAt: string
-  totals: { prs: number; releases: number; firstMerge: string; lastMerge: string }
-  activity: { week: string; prs: number }[]   // ISO week → PR count
-  eras: { id: string; title: string; from: string; to: string }[]
-  releases: Release[]  // newest first
-}
-```
+The types are in `lib/releaseModel.ts` (client-safe; `lib/releases.ts` is the
+build-time loader): `ReleasesData` holds `generatedAt`, `totals`, weekly
+`activity`, `eras` and `releases` (newest first). Each `Release` has its id
+(`2026-12-b`), title, optional `summary` (from its note), era, date range,
+tier, `investment` and `impact` (0–1, never printed as numbers), its
+`initiatives` (each with tier, areas, kind and `prs`), `growth` counters and,
+after phase 4, `commit`, `visual` and `screenshots`. Tier and area names come
+from `lib/releaseVocab.json`.
 
 ### Hand-written notes
 
@@ -332,21 +300,22 @@ page-intro rubric, 11+/12).
 
 ### Sections, top to bottom
 
-1. **At a glance**: a stats row: PRs merged, releases, months active, and
-   current growth counters (pages, projects, posts, certifications).
-2. **Activity strip**: a full-width calendar heatmap of PRs per week, first
-   merge to today. Era bands sit underneath as labeled spans. Clicking a week
-   or era scrolls to that release. Quiet stretches (Feb–Jun 2026) show as
+`components/releases/ReleasesPageWrapper.tsx`, with a sticky "On this page"
+`JumpBar` and the site's gradient divider between the three sections.
+
+**Releases**
+
+1. **Activity strip** (`ActivityStrip.tsx`): a full-width calendar heatmap of
+   PRs per week, first merge to today. Era bands sit underneath as labeled
+   spans. Clicking a week or era scrolls to that release, widening the view
+   first when the filters hide it. Quiet stretches (Feb–Jun 2026) show as
    empty, which is part of the story.
-3. **Growth chart**: a small step-line chart of the growth counters per
-   release (shows the site getting bigger, which says more than PR counts).
-   Optional second view: an **investment × impact** scatter of initiatives,
-   labeled, which makes "big migration, little visible change" vs. "small PR,
-   big UX change" obvious.
-4. **Filters**: tier chips (default: Milestone, Major and Improvement ("Notable"; "Highlights" and "Everything" one click away)) and area chips,
-   using `ListFilter` / `useListFilter` (`?tier=`, `?topic=` for area, `?q=`
-   for text) so filtered views are linkable.
-5. **Timeline**: vertical, newest first, grouped by year with a sticky year
+2. **Filters**: the shared `ListFilter` bar with `useListFilter` (`?q=` for
+   text, `?topic=` for an area chip), plus a `SegmentedControl` for
+   significance in `?show=`: **Highlights** (Milestone and Major),
+   **Notable** (adds Improvement; the default) and **Everything**. Filtered
+   views are linkable.
+3. **Timeline** (`ReleaseTimeline.tsx`): vertical, newest first, grouped by year with a sticky year
    bar like `ProjectTimeline`, and era headers within years.
    - **Node** on the axis per release: size by investment, color by primary
      area, ★ or ring for Milestone.
@@ -357,7 +326,20 @@ page-intro rubric, 11+/12).
      PRs (title, number, link to GitHub) inside each.
    - Upkeep releases render as a thin, collapsed band ("Upkeep · Aug 3 –
      Oct 8 · 18 PRs") rather than a full card.
-6. **How the site ships**: diagrams (§7).
+
+**By the Numbers**
+
+4. **Stats row**: PRs merged, releases, months active, and the latest
+   release's growth counters (pages, project pages, posts; badges belong to
+   the Hub).
+5. **Charts** (`ChartFigure` frame, data in `chartData.ts`): growth per
+   release (`GrowthChart.tsx`) and an investment × impact scatter of
+   initiatives (`InvestmentImpactChart.tsx`), which makes "big migration,
+   little visible change" vs. "small PR, big UX change" obvious.
+
+**How the Site Ships**
+
+6. Pipeline diagrams (§7).
 
 Charts and the heatmap are hand-rolled SVG components (no chart library),
 themed with the site's CSS variables and working in Xanga mode. Every chart
@@ -365,9 +347,8 @@ has a text alternative (a visually hidden table or summary sentence).
 
 ### Navigation
 
-Linked from the footer's page list and from the About page ("How this site
-evolved"). Not in the top nav. Add via `lib/nav.ts` only if footer-only links
-are supported; otherwise add a footer-specific link.
+Linked from the footer's page list (`FOOTER_ONLY_ITEMS` in `lib/nav.ts`) and
+from the About page. Not in the header.
 
 ## 7. Pipeline diagrams
 
@@ -377,8 +358,7 @@ they reflow at phone width, follow every theme, and read as ordered lists to
 screen readers. Dashed boxes are automatic steps; the orange box is the one
 human approval:
 
-1. **How code ships**: idea → branch → PR → checks (`npm run build`,
-   `projects:check`) → merge to `sandbox` → promotion PR → human review →
+1. **How code ships**: idea → branch → PR → checks → merge to `sandbox` → promotion PR → human review →
    `main` → GitHub Pages deploy. Dependabot enters at the PR step.
 2. **How content gets in**: Medium → `sync:medium` → `content/blog/`; links →
    `projects:sources` → private archive + Internet Archive → project page;
@@ -416,17 +396,17 @@ Each phase is its own PR to `sandbox`.
   Upkeep; "Highlights" shows only Milestone and Major.
 - Every chart has a text alternative; the timeline is navigable by keyboard.
 
-## 10. Open questions
+## 10. Decisions on the open questions
 
-1. **Public PR titles**: show individual PR titles and links in details, or
-   only initiative rollups? (Spec assumes titles are shown, collapsed.)
-2. **Footer placement**: is `/releases/` a footer link only, or also under
-   "Explore"?
-3. **Upkeep folding**: one band per quiet stretch, or one per era?
-4. **Pre-sandbox history**: PRs #2–#20 merged as `sandbox` branch names; do
-   they cluster into one "Launch" initiative by hand, or by area?
-5. **Refresh cadence**: run `npm run releases` manually after a burst, or add
-   a scheduled workflow that opens a PR with the updated JSON?
+1. **Public PR titles**: shown, inside each initiative's collapsed details.
+2. **Footer placement**: footer only (`FOOTER_ONLY_ITEMS`), plus the About
+   page link.
+3. **Upkeep folding**: one band per run of upkeep bursts (§3, pass 1).
+4. **Pre-sandbox history**: PRs #2–#18 are joined into "Launch" by a
+   `merge_prs` override in `releases.yml`.
+5. **Refresh cadence**: by hand, as the first step of every deploy
+   (`.cursor/skills/deploy/SKILL.md`: `releases` → `releases:shots` →
+   `releases`).
 
 ## Implementation notes (phase 3)
 
@@ -439,10 +419,8 @@ Each phase is its own PR to `sandbox`.
   against white, so both charts ship visible labels and a table view.
 - The scatter never prints investment or impact numbers; its table shows
   them as low / medium / high.
-- Page order (revised after review): **Releases** (weekly heatmap with eras,
-  which sets the time frame, then filters + timeline) first, then **By the
-  Numbers** (stats, growth, scatter), then **How the Site Ships**, separated by the site's gradient divider, with the About
-  page's sticky "On this page" jump bar.
+- Page order: see §6. Releases come first because the heatmap sets the time
+  frame; the numbers follow.
 
 ## Implementation notes (phase 4)
 

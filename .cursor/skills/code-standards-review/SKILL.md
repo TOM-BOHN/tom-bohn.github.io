@@ -21,6 +21,12 @@ don't silently skip it).
 The UX side (does it look and behave like the rest of the site?) is
 `.cursor/skills/ux-design-review/SKILL.md`. Run both on UI work.
 
+**Depth.** Run this skill at the tier `AGENTS.md` → "Session economy" sets:
+**Skip** (user said "skip reviews", or no code changed), **Quick** (small
+fix or visual tweak: reread your own diff against the Standards headings below, fix what fails in the touched files;
+no subagent), or **Full** (structural change: every step below, subagent allowed). The
+user's words pick the tier; say which one ran in the PR body.
+
 ## How to review
 
 1. **Scope.** `git diff origin/sandbox...HEAD --stat` (or the PR's files),
@@ -40,7 +46,8 @@ The UX side (does it look and behave like the rest of the site?) is
    rerun the script and diff its output (generated data should be
    byte-identical unless the fix is meant to change it); for UI, look at the
    page (desktop and ~375px).
-6. **Report** in the PR body: findings fixed, findings deferred (with why),
+6. **Report** in the PR body: findings fixed, findings deferred (with why,
+   each logged as a `parking-lot` issue: `.cursor/skills/parking-lot/SKILL.md`),
    and how behavior was verified.
 
 ## Standards

@@ -431,13 +431,6 @@ function appendSetupParams(params: URLSearchParams, snapshot: ShareSnapshot) {
 }
 
 /**
- * Setup plus the sky. A snapshot can hold leftovers (a hat from last week, a
- * track from the other season), so only what's on screen goes in the link:
- * stars in the dark theme, party toys during Disco, and each toy only where
- * its season has it. The Default stars are written out, so the link also
- * turns off a recipient's own Disco.
- */
-/**
  * The link keys for the bio picture's look: `h` (the hat) and `a` (the accessories, when any).
  * A bare hat (`none`) is left out unless `keepNone`, for a page whose own look a link overrides.
  */
@@ -452,6 +445,13 @@ export function photoLookParams(
   }
 }
 
+/**
+ * Setup plus the sky. A snapshot can hold leftovers (a hat from last week, a
+ * track from the other season), so only what's on screen goes in the link:
+ * stars in the dark theme, party toys during Disco, and each toy only where
+ * its season has it. The Default stars are written out, so the link also
+ * turns off a recipient's own Disco.
+ */
 function appendSettingsParams(params: URLSearchParams, snapshot: ShareSnapshot) {
   appendSetupParams(params, snapshot)
   if (snapshot.theme !== 'dark') return

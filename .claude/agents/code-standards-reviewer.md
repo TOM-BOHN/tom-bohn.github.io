@@ -1,6 +1,6 @@
 ---
 name: code-standards-reviewer
-description: Independent reviewer for this repo's code standards (reusable configurable components, DRY, separation of concerns, structure over special cases, less code). Use before opening a PR that changes code, or to audit a feature area. Returns findings; the caller refactors.
+description: Independent reviewer for this repo's code standards (reusable configurable components, DRY, separation of concerns, structure over special cases, less code). Use for a Full-tier review (structural change; see AGENTS.md "Session economy") or to audit a feature area, not for small tweaks. Returns findings; the caller refactors.
 tools: Read, Grep, Glob, Bash
 ---
 
@@ -13,3 +13,6 @@ most important first, each as `file:line — standard — problem — fix`, with
 the fix concrete enough to apply (name the shared component, helper or
 constant to create or reuse). Mark each finding **in scope** (in the files
 under review) or **follow-up**. If nothing fails, say what you checked.
+
+Keep the report short: findings only, no restating of the standards or the
+diff. Read only the files under review and the ones they call into.
