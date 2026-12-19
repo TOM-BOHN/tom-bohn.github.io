@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-18T19:40:36-06:00",
+  "generatedAt": "2026-12-19T08:43:02-06:00",
   "totals": {
-    "prs": 233,
-    "releases": 24,
+    "prs": 244,
+    "releases": 26,
     "firstMerge": "2026-01-12",
-    "lastMerge": "2026-12-18"
+    "lastMerge": "2026-12-19"
   },
   "activity": [
     {
@@ -201,7 +201,7 @@
     },
     {
       "week": "2026-12-14",
-      "prs": 29
+      "prs": 40
     }
   ],
   "eras": [
@@ -232,15 +232,220 @@
   ],
   "releases": [
     {
+      "id": "2026-12-t",
+      "title": "Upkeep",
+      "era": "content",
+      "from": "2026-12-19",
+      "to": "2026-12-19",
+      "tier": "upkeep",
+      "investment": 0.393,
+      "impact": 0,
+      "commit": "648b595bb61c95ff0bb67de7f1ff6c637183b0ec",
+      "visual": {
+        "change": 0,
+        "pages": [
+          {
+            "page": "/",
+            "label": "Home",
+            "change": 0
+          },
+          {
+            "page": "/about/",
+            "label": "About",
+            "change": 0
+          },
+          {
+            "page": "/blog/",
+            "label": "Blog",
+            "change": 0
+          },
+          {
+            "page": "/projects/",
+            "label": "Projects",
+            "change": 0
+          },
+          {
+            "page": "/hub/",
+            "label": "Hub",
+            "change": 0
+          }
+        ]
+      },
+      "growth": {
+        "routes": 13,
+        "projects": 26,
+        "posts": 7,
+        "badges": 41
+      },
+      "initiatives": [
+        {
+          "id": "clever-shannon-377",
+          "title": "Parking lot: out-of-scope items become tracked issues",
+          "tier": "upkeep",
+          "kind": "feature",
+          "areas": [
+            "deps",
+            "docs",
+            "pipeline"
+          ],
+          "investment": 0.394,
+          "impact": 0,
+          "prs": [
+            {
+              "number": 377,
+              "title": "Parking lot: track out-of-scope items as GitHub issues",
+              "mergedAt": "2026-12-19T08:43:02-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/377"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2026-12-s",
+      "title": "Docs refresh: every doc checked against the code · Agent instructions: session economy and review tiers",
+      "era": "content",
+      "from": "2026-12-18",
+      "to": "2026-12-18",
+      "tier": "polish",
+      "investment": 0.701,
+      "impact": 0.026,
+      "commit": "4adfb74931f9720f6f88f95735919e08e1dd6833",
+      "visual": {
+        "change": 0,
+        "pages": [
+          {
+            "page": "/",
+            "label": "Home",
+            "change": 0
+          },
+          {
+            "page": "/about/",
+            "label": "About",
+            "change": 0
+          },
+          {
+            "page": "/blog/",
+            "label": "Blog",
+            "change": 0
+          },
+          {
+            "page": "/projects/",
+            "label": "Projects",
+            "change": 0
+          },
+          {
+            "page": "/hub/",
+            "label": "Hub",
+            "change": 0
+          }
+        ]
+      },
+      "growth": {
+        "routes": 13,
+        "projects": 26,
+        "posts": 7,
+        "badges": 41
+      },
+      "initiatives": [
+        {
+          "id": "lucid-cray-361",
+          "title": "Agent instructions: session economy and review tiers",
+          "tier": "upkeep",
+          "kind": "docs",
+          "areas": [
+            "docs"
+          ],
+          "investment": 0.315,
+          "impact": 0,
+          "prs": [
+            {
+              "number": 361,
+              "title": "Agent instructions: session economy and review tiers",
+              "mergedAt": "2026-12-18T20:04:14-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/361"
+            }
+          ]
+        },
+        {
+          "id": "docs-refresh",
+          "title": "Docs refresh: every doc checked against the code",
+          "tier": "polish",
+          "kind": "docs",
+          "areas": [
+            "deps",
+            "design",
+            "docs",
+            "home",
+            "hub",
+            "pipeline",
+            "projects"
+          ],
+          "investment": 0.69,
+          "impact": 0.026,
+          "prs": [
+            {
+              "number": 363,
+              "title": "Docs refresh skill, docs:check and site-content manifest",
+              "mergedAt": "2026-12-18T20:14:08-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/363"
+            },
+            {
+              "number": 364,
+              "title": "Docs refresh phase 1: docs:check clean and in CI",
+              "mergedAt": "2026-12-18T20:25:15-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/364"
+            },
+            {
+              "number": 365,
+              "title": "Docs refresh: entry docs",
+              "mergedAt": "2026-12-18T20:35:19-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/365"
+            },
+            {
+              "number": 366,
+              "title": "Docs refresh: developer docs",
+              "mergedAt": "2026-12-18T20:41:25-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/366"
+            },
+            {
+              "number": 367,
+              "title": "Docs refresh: architecture and specs",
+              "mergedAt": "2026-12-18T22:50:05-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/367"
+            },
+            {
+              "number": 368,
+              "title": "Docs refresh: site content",
+              "mergedAt": "2026-12-18T22:59:03-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/368"
+            },
+            {
+              "number": 369,
+              "title": "VIP tile note: say what the program is, not that it locks",
+              "mergedAt": "2026-12-18T23:02:41-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/369"
+            },
+            {
+              "number": 370,
+              "title": "Docs refresh: agent docs (phase 6)",
+              "mergedAt": "2026-12-18T23:09:34-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/370"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "2026-12-r",
       "title": "Upkeep",
       "era": "content",
       "from": "2026-12-18",
       "to": "2026-12-18",
       "tier": "upkeep",
-      "investment": 0.362,
+      "investment": 0.435,
       "impact": 0,
-      "commit": "b4d33ab2326da61af3248a50be06252f81cad9af",
+      "commit": "55458d09fc45108b5ffa498db695edc65caa687d",
       "visual": {
         "change": 0,
         "pages": [
@@ -315,6 +520,26 @@
               "title": "Refresh Release Notes",
               "mergedAt": "2026-12-18T18:50:16-06:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/357"
+            }
+          ]
+        },
+        {
+          "id": "release-notes-360",
+          "title": "Dependency & security upkeep",
+          "tier": "upkeep",
+          "kind": "upkeep",
+          "areas": [
+            "design",
+            "docs"
+          ],
+          "investment": 0.331,
+          "impact": 0,
+          "prs": [
+            {
+              "number": 360,
+              "title": "Refresh Release Notes",
+              "mergedAt": "2026-12-18T19:44:00-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/360"
             }
           ]
         }
