@@ -1,7 +1,6 @@
 import { SectionHeading } from '@/components/ui/SectionHeading'
-import { glassCardClass } from '@/components/ui/TitledCard'
 import { buttonDetailClass, focusRingClass, secondaryButtonDetailClass } from '@/components/ui/buttonStyles'
-import { mediaFrameClass } from '@/components/ui/cardStyles'
+import { glassStaticFrameClass, mediaFrameClass } from '@/components/ui/cardStyles'
 import { GREETING } from '@/lib/greetingModel'
 
 const COPY = GREETING.copy.backgrounds
@@ -18,7 +17,7 @@ export function CallBackgrounds() {
       <SectionHeading id="greeting-backgrounds" className="mb-6">
         {COPY.heading}
       </SectionHeading>
-      <div className={`${glassCardClass} glass-static flex flex-col gap-5 @2xl:flex-row @2xl:items-center`}>
+      <div className={`${glassStaticFrameClass} p-5 flex flex-col gap-5 @2xl:flex-row @2xl:items-center`}>
         <video
           className={`${mediaFrameClass} ${focusRingClass} aspect-video w-full shrink-0 @2xl:w-72`}
           src={loop.href}
