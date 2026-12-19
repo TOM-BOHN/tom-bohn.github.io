@@ -151,3 +151,21 @@ pick on programmatic scroll, and the stand folding. `npm run build`, `lint`,
   the browser can't do it).
 - The 640–1023px wrap rules in `app/winter-hat.css` go; the strip rules
   apply below 1024px.
+
+### How many tiles show (owner, 2026-12-19)
+
+- The window shows an odd number of whole tiles: the centre plus `k` on each
+  side, `k` = as many whole tiles as fit in the row's width, at least 1, and
+  capped so no item shows twice (`2k + 1` ≤ the row's stops: 5 per side for
+  the 12-stop rows, 4 for Quick outfits).
+- The strip is sized to exactly `2k + 1` tile spacings, so the end fades fall
+  on tile boundaries (container query on the row's width, `round(down, …)`,
+  with a `ResizeObserver` fallback that sets `--dial-side`).
+- Rough estimate (to be measured): beside the caption, a 375–390px phone
+  gives the strip about 240–260px, and five of today's 48px tiles need about
+  265px. So the dial spaces tiles about 42px apart and scales the centre one to
+  about 48px inside the outline, with side tiles shrinking and fading
+  (the curve). That gives about 1 per side at 320px, 2 at 360–430px,
+  3–4 on portrait tablets and 4–5 in landscape.
+- Check: screenshots at 320, 375, 390, 430, 768 and 1024 wide showing the
+  per-side count.
