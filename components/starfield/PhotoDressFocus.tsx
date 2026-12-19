@@ -1,12 +1,25 @@
 'use client'
 
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { CloseIcon, ExpandIcon } from '@/components/ui/icons'
 import { headerIconButtonClass, secondaryIconButtonClass } from '@/components/ui/buttonStyles'
 import { eyebrowClass } from '@/components/ui/textStyles'
+import { DRESS_UP_FULL, URL_STATE_KEYS, mergeSearchParams } from '@/lib/urlState'
+import { notifyUrlChange } from '@/lib/urlHistory'
+import { replaceUrlParam, useUrlParam } from '@/lib/useUrlParam'
 
 /** Marks the history entry focus mode adds, so Back closes it rather than leaving the page. */
 const FOCUS_ENTRY = 'dressUpFocus'
+
+/** The link key and value for focus mode (`?dress=full`), in the address bar while it's open. */
+const LINK_KEY = URL_STATE_KEYS.dress
+const LINK_VALUE = DRESS_UP_FULL
+
+/** This page's URL with focus mode's key on it. */
+function linkedUrl() {
+  const { pathname, search, hash } = window.location
+  return `${pathname}${mergeSearchParams(search, { [LINK_KEY]: LINK_VALUE })}${hash}`
+}
 
 /**
  * Focus mode for the dress-up on phones and tablets: a Full screen (expand icon) button that opens the
@@ -14,36 +27,49 @@ const FOCUS_ENTRY = 'dressUpFocus'
  * nothing else of the page shows and nothing scrolls (app/winter-hat.css). Picks apply live,
  * so leaving only closes it: the X, Escape, or the phone's Back. Opening adds one history
  * entry so Back has something to close; closing any other way takes that entry back off.
- * Focus goes back to the button.
+ * Focus goes back to the button. That entry's address carries `?dress=full`, so it can be
+ * copied, and a page opened with it starts in focus mode (the page's own entry without the
+ * key, then the open one, so Back still lands on the page).
  * Plan: docs/plans/dress-up-dial-picker.md → "Subplan: focus mode".
  */
 export function PhotoDressFocus({ title, photo, children }: { title: string; photo: ReactNode; children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const closeButton = useRef<HTMLButtonElement>(null)
   const openButton = useRef<HTMLButtonElement>(null)
-  const [open, setOpen] = useState(false)
   const titleId = useId()
-
-  // Shown once its photo and rows have rendered, so the dials measure the full-screen room.
-  useEffect(() => {
-    if (!open || dialog.current?.open) return
-    dialog.current?.showModal()
-    closeButton.current?.focus()
-    const onBack = () => dialog.current?.close()
-    window.addEventListener('popstate', onBack)
-    return () => window.removeEventListener('popstate', onBack)
-  }, [open])
+  // Open while the address says so: the button pushes an entry with the key, Back pops it.
+  const open = useUrlParam(LINK_KEY) === LINK_VALUE
 
   const enter = () => {
-    window.history.pushState({ [FOCUS_ENTRY]: true }, '')
-    setOpen(true)
+    window.history.pushState({ [FOCUS_ENTRY]: true }, '', linkedUrl())
+    notifyUrlChange()
   }
 
-  // However it closed, drop the entry opening added (unless Back already did), and hand focus
-  // back to the button (a tap on a phone doesn't focus it, so the dialog alone wouldn't).
+  // The dialog follows the address. Shown once its photo and rows have rendered, so the dials
+  // measure the full-screen room. A page opened with the key moves it to an entry of its own
+  // first, so Back lands on the page rather than leaving the site.
+  useEffect(() => {
+    const box = dialog.current
+    if (!box) return
+    if (!open) {
+      if (box.open) box.close()
+      return
+    }
+    if (!window.history.state?.[FOCUS_ENTRY]) {
+      replaceUrlParam(LINK_KEY, null)
+      enter()
+    }
+    if (box.open) return
+    box.showModal()
+    closeButton.current?.focus()
+  }, [open])
+
+  // However it closed (X, Escape, Back), take the key off the address: drop the entry opening
+  // added (unless Back already did), and hand focus back to the button (a tap on a phone doesn't
+  // focus it, so the dialog alone wouldn't).
   const closed = () => {
-    setOpen(false)
     if (window.history.state?.[FOCUS_ENTRY]) window.history.back()
+    else if (new URLSearchParams(window.location.search).has(LINK_KEY)) replaceUrlParam(LINK_KEY, null)
     openButton.current?.focus({ preventScroll: true })
   }
 

@@ -28,6 +28,7 @@ says how it went. Canonical URLs stay path-only. V2ME is never shared.
 | `side` | Projects | `show`, `hide` |
 | `show` | Release Notes | `highlights`, `notable`, `all` |
 | `x` | Any, in Xanga | `left`, `right`, `hide` (`right` is the default and left out) |
+| `dress` | Home, About, holiday card, with the bio-picture dress-up showing (Winter Disco) | `full`: the dress-up in focus mode on phones and tablets (`PhotoDressFocus`); on desktop, which has no focus mode, the panel scrolls into view and the key comes off. It's in the address bar while focus mode is open; Back closes it. Ignored where the dress-up isn't showing, so a link for anyone also turns Winter Disco on: `/?d=1&s=winter&dress=full` |
 | `to` | Holiday card (`/greetings/`) | The recipient's name: up to 4 words and 32 characters, screened for profanity and non-name words; anything else shows the generic greeting ([greeting-card.md](./greeting-card.md)) |
 
 **Share-only keys** are written by Share, applied once, then removed from the

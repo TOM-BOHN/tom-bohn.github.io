@@ -40,6 +40,8 @@ export const URL_STATE_KEYS = {
   x: 'x',
   /** The holiday card's recipient (lib/greetingModel.ts). */
   to: 'to',
+  /** The bio-picture dress-up opened full screen (components/starfield/PhotoDressFocus.tsx). */
+  dress: 'dress',
   d: 'd',
   s: 's',
   l: 'l',
@@ -80,6 +82,11 @@ export type TimelineSideValue = (typeof TIMELINE_SIDE_VALUES)[number]
 export const RELEASE_SHOW_VALUES = ['highlights', 'notable', 'all'] as const
 export type ReleaseShowValue = (typeof RELEASE_SHOW_VALUES)[number]
 
+/** `dress=full`: the dress-up in focus mode (the panel scrolled into view where there's none). */
+export const DRESS_UP_VIEW_VALUES = ['full'] as const
+export type DressUpViewValue = (typeof DRESS_UP_VIEW_VALUES)[number]
+export const DRESS_UP_FULL: DressUpViewValue = 'full'
+
 export const XANGA_PANEL_VALUES = ['left', 'right', 'hide'] as const
 export type XangaPanelValue = (typeof XANGA_PANEL_VALUES)[number]
 
@@ -109,6 +116,7 @@ export const URL_VALUE_ALLOWLISTS = {
   view: PROJECT_VIEW_VALUES,
   side: TIMELINE_SIDE_VALUES,
   show: RELEASE_SHOW_VALUES,
+  dress: DRESS_UP_VIEW_VALUES,
   s: DISCO_SEASON_IDS,
   h: WINTER_HAT_IDS,
   p: STAR_PRESET_IDS,
@@ -122,6 +130,7 @@ export type ParsedUrlState = {
   view: ProjectViewValue | null
   side: TimelineSideValue | null
   show: ReleaseShowValue | null
+  dress: DressUpViewValue | null
   t: Theme | null
   x: XangaPanelValue | null
   d: boolean
@@ -295,6 +304,7 @@ export function parseUrlState(search: string): ParsedUrlState {
     view: readAllowed('view'),
     side: readAllowed('side'),
     show: readAllowed('show'),
+    dress: readAllowed('dress'),
     t: readAllowed('t'),
     x: readAllowed('x'),
     d: readFlag('d'),

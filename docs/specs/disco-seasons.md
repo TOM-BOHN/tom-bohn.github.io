@@ -171,7 +171,11 @@ shirt.
   rows right). Picks apply live, so
   leaving only closes it: the X, Escape, or the phone's Back (opening adds
   one history entry, and closing any other way takes it back off). Focus
-  goes back to the button, and the page keeps its scroll position.
+  goes back to the button, and the page keeps its scroll position. That
+  entry's address carries `?dress=full`, a deep link: a page opened with it
+  starts in focus mode (desktop scrolls to the panel instead), and
+  `/?d=1&s=winter&dress=full` gets any visitor there
+  ([url-deep-link-state.md](./url-deep-link-state.md)).
 - **Tile names** start with the word on the tile, then the full label
   ("Stache: Handlebar mustache"), so voice control finds a tile by what it
   shows. Each row is announced with how it works ("Pick one; None takes it
