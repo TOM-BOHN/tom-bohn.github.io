@@ -4,7 +4,7 @@ import { useId, useRef, type ReactNode } from 'react'
 import { useCollapsibleHeight } from '@/lib/useCollapsibleHeight'
 import { ToggleIcon } from '@/components/ui/icons'
 import { focusRingClass } from './buttonStyles'
-import { cardFrameClass } from './cardStyles'
+import { cardFrameClass, glassStaticFrameClass } from './cardStyles'
 import { eyebrowClass } from './textStyles'
 
 const ITEM = {
@@ -23,7 +23,7 @@ const ITEM = {
  */
 const VARIANTS = {
   section: {
-    frame: 'glass-card glass-static rounded-xl overflow-hidden',
+    frame: `${glassStaticFrameClass} overflow-hidden`,
     heading: 'text-2xl font-semibold text-text-primary',
     header: 'px-4 py-3',
     body: 'px-4 pb-4',
