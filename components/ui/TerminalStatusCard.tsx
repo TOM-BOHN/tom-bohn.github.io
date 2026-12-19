@@ -1,5 +1,6 @@
 import type { ReactNode, Ref } from 'react'
 import { SITE } from '@/lib/site'
+import { glassStaticFrameClass } from './cardStyles'
 
 type TerminalStatusCardProps = {
   /** Shell prompt line after `$ `. */
@@ -27,7 +28,7 @@ export function TerminalStatusCard({
   children,
 }: TerminalStatusCardProps) {
   return (
-    <div className="glass-card glass-static rounded-xl overflow-hidden">
+    <div className={`${glassStaticFrameClass} overflow-hidden`}>
       <div className="flex items-center gap-2 border-b border-border px-4 py-2" aria-hidden="true">
         <span className="h-3 w-3 rounded-full bg-accent-orange/70" />
         <span className="h-3 w-3 rounded-full bg-text-secondary/40" />

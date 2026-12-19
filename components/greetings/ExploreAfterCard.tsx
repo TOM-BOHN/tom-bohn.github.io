@@ -4,13 +4,13 @@ import Link from 'next/link'
 import { useState } from 'react'
 import { FaCheck } from 'react-icons/fa'
 import { useStarControls } from '@/components/starfield/useStarControls'
-import { SectionHeading } from '@/components/ui/SectionHeading'
 import { secondaryButtonClass } from '@/components/ui/buttonStyles'
 import { PAGE_TILE_GRID, PageTile } from '@/components/ui/PageTile'
 import { glassStaticFrameClass } from '@/components/ui/cardStyles'
 import { GREETING } from '@/lib/greetingModel'
 import { keepScene } from '@/lib/localStore'
 import { navItemByHref } from '@/lib/nav'
+import { GreetingSection } from './GreetingSection'
 
 const COPY = GREETING.copy.explore
 
@@ -34,10 +34,7 @@ export function ExploreAfterCard() {
   }
 
   return (
-    <section aria-labelledby="greeting-explore" data-og-hide className="@container">
-      <SectionHeading id="greeting-explore" className="mb-6">
-        {COPY.heading}
-      </SectionHeading>
+    <GreetingSection id="greeting-explore" heading={COPY.heading}>
       <ul className={PAGE_TILE_GRID}>
         {PAGES.map((page) => (
           <li key={page.href}>
@@ -72,6 +69,6 @@ export function ExploreAfterCard() {
           </Link>
         </div>
       </div>
-    </section>
+    </GreetingSection>
   )
 }
