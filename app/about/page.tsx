@@ -110,7 +110,7 @@ export default function About() {
       <div className="flex flex-col gap-6 md:block mb-6">
         <div className="contents md:grid md:grid-cols-[auto_1fr] md:gap-8">
           <div
-            className={`flex justify-center md:justify-start md:self-start ${MD_STICKY_BELOW_JUMP_BAR} fade-in-up fade-in-up-delay-1`}
+            className={`flex justify-center md:justify-start md:self-start md:mb-10 ${MD_STICKY_BELOW_JUMP_BAR} fade-in-up fade-in-up-delay-1`}
           >
             <ProfilePhoto />
           </div>

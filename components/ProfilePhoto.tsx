@@ -2,7 +2,7 @@
 
 import Image from 'next/image'
 import type { ReactNode } from 'react'
-import { PhotoDressPhoto, PhotoDressPickers, usePhotoDressSlot } from '@/components/starfield/PhotoDressStage'
+import { PhotoDressPhoto, PhotoDressPickers, usePhotoDressSlot } from '@/components/starfield/PhotoDress'
 import { dividerClass } from '@/components/ui/cardStyles'
 import { glassStaticCardClass } from '@/components/ui/TitledCard'
 import { SITE } from '@/lib/site'

@@ -114,10 +114,10 @@ holiday card) can be dressed up in four parts: a hat, a beard, eyewear and a
 shirt.
 
 - **One panel, every page:** Home, About and the holiday card place the
-  same picker panel (`PhotoDressPickers`, in `components/starfield/PhotoDressStage.tsx`)
+  same picker panel (`PhotoDressPickers`, in `components/starfield/PhotoDress.tsx`)
   with the photo (`PhotoDressPhoto`, through `ProfilePhoto`), so a layout change
   lands everywhere at once. The panel is a row per picker, every tile
-  showing, with its hint (`DRESS_UP_HINT`, `lib/outfitModel.ts`): Quick
+  showing, with its hint (`DRESS_UP_COPY` in `PhotoDress.tsx`, with the panel's other words): Quick
   outfits, then Hats, Eyewear, Beards, Shirts. On phones it sits right under
   the photo: on Home after the bio, on About between the photo and the bio,
   on the card after the greeting. On desktop it sits under the hero on Home,
@@ -203,7 +203,7 @@ shirt.
   ears, earmuffs) included (`LAYER_ORDER` in `lib/photoAccessoryModel.ts`;
   brim hats sit above the card anyway).
 - Look in `app/winter-hat.css`; the pickers are `PhotoTilePicker.tsx` and
-  the photo and panel `PhotoDressStage.tsx` in `components/starfield/`.
+  the photo and panel `PhotoDress.tsx` in `components/starfield/`.
 
 ### Reduced motion
 

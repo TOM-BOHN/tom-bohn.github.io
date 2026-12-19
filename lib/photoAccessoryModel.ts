@@ -1,9 +1,8 @@
 /**
- * Winter Disco bio-picture accessories: the Beards, Eyewear and Shirts rows
- * under the profile photo (the Hats row is lib/winterHatModel.ts; quick
- * outfits that set all four are lib/outfitModel.ts). Each row is one slot, so
- * the picture wears at most one of each; a row longer than four tiles folds
- * behind a More tile. Client-safe (no React, no DOM). Spec:
+ * Winter Disco bio-picture accessories: the Eyewear, Beards and Shirts rows
+ * of the dress-up panel (PhotoDressPickers; the Hats row is lib/winterHatModel.ts,
+ * quick outfits that set all four are lib/outfitModel.ts). Each row is one slot,
+ * so the picture wears at most one of each. Client-safe (no React, no DOM). Spec:
  * docs/specs/disco-seasons.md.
  */
 

@@ -11,7 +11,7 @@ import { FaceArt } from '@/components/illustration/PhotoAccessories'
 import { WinterHatArt, WinterHatTileArt } from '@/components/illustration/WinterHats'
 import { WinterShirtArt } from '@/components/illustration/WinterShirts'
 import { FACE_FIT, fitPoint } from '@/lib/faceModel'
-import { DRESS_UP_HINT, QUICK_OUTFITS, isWearing, quickOutfit } from '@/lib/outfitModel'
+import { QUICK_OUTFITS, isWearing, quickOutfit } from '@/lib/outfitModel'
 import {
   ACCESSORY_SLOTS,
   FACE_ART_PLACEMENT,
@@ -46,6 +46,14 @@ const PhotoDressContext = createContext<PhotoDressContextValue>({
   hatOverlay: null,
   cardOverlay: null,
 })
+
+/** The dress-up panel's words: its name and hint, and how each kind of row works (read after a row's name). */
+const DRESS_UP_COPY = {
+  label: 'Dress up the photo',
+  hint: 'Dress me up: pick a quick outfit, or mix your own hat, glasses, beard and shirt. More party lights are on the DJ stand at the bottom of the screen.',
+  outfitsHint: 'Pick one to put on the whole look.',
+  rowHint: 'Pick one; pick it again to take it off.',
+}
 
 /** Read by the framed photo so the hat, shirt and face drawings mount in the right clip contexts. */
 export function usePhotoDressSlot() {
@@ -151,7 +159,7 @@ function QuickOutfitPicker() {
           <AccessoryTileArt id={icon} className={className} />
         )
       }}
-      hint="Pick one to put on the whole look."
+      hint={DRESS_UP_COPY.outfitsHint}
     />
   )
 }
@@ -164,6 +172,7 @@ function PartPickers() {
     <>
       <PhotoTilePicker
         label="Hats"
+        hint={DRESS_UP_COPY.rowHint}
         items={WINTER_HATS}
         pressed={(id) => id === hat}
         onPick={(id) => setHat(id === hat ? 'none' : id)}
@@ -173,6 +182,7 @@ function PartPickers() {
         <PhotoTilePicker
           key={slot.id}
           label={slot.label}
+          hint={DRESS_UP_COPY.rowHint}
           items={accessoriesIn(slot.id)}
           pressed={(id) => worn.includes(id)}
           onPick={toggle}
@@ -192,7 +202,7 @@ function useDressUp() {
 /**
  * Every picker of the dress-up in one panel, every tile showing (rows wrap when they run
  * out of room, and swipe on phones), centred on desktop at the width of its longest row,
- * with its hint (DRESS_UP_HINT) read as the panel's description. The pages place it with
+ * with its hint (DRESS_UP_COPY) read as the panel's description. The pages place it with
  * the photo (PhotoDressPhoto): right under it on phones, so the two share the screen.
  * Renders nothing while the photo can't be dressed.
  */
@@ -201,14 +211,14 @@ export function PhotoDressPickers({ className = '' }: { className?: string }) {
   if (!useDressUp()) return null
   return (
     <section
-      aria-label="Dress up the photo"
+      aria-label={DRESS_UP_COPY.label}
       aria-describedby={introId}
       className={`photo-dress-panel ${className}`}
       data-folds-dj-stand
     >
       <div className="photo-dress-panel-body">
         <p id={introId} className="photo-dress-panel-intro text-sm text-text-secondary">
-          {DRESS_UP_HINT}
+          {DRESS_UP_COPY.hint}
         </p>
         <QuickOutfitPicker />
         <PartPickers />

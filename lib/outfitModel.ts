@@ -1,7 +1,7 @@
 /**
- * Quick outfits for the Winter Disco bio picture: the row beside the photo
- * that dresses it in one tap (a hat, a beard, eyewear and a shirt). Each part
- * can still be changed on its own in the rows under the photo. Client-safe
+ * Quick outfits for the Winter Disco bio picture: the first row of the dress-up
+ * panel (PhotoDressPickers), which dresses it in one tap (a hat, a beard, eyewear
+ * and a shirt). Each part can still be changed on its own in the rows after it. Client-safe
  * (no React, no DOM). Spec: docs/specs/disco-seasons.md.
  */
 
@@ -93,7 +93,3 @@ export function isWearing(outfit: QuickOutfit, hat: WinterHatId, worn: readonly 
   const want = normalizeAccessories(outfit.accessories)
   return hat === outfit.hat && want.length === worn.length && want.every((id) => worn.includes(id))
 }
-
-/** The dress-up panel's hint, on every page that dresses the photo (PhotoDressPickers). */
-export const DRESS_UP_HINT =
-  'Dress me up: tap a quick outfit, or mix your own hat, glasses, beard and shirt. More party lights are on the DJ stand at the bottom of the screen.'

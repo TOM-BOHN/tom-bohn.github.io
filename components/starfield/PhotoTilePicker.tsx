@@ -59,17 +59,17 @@ export function PhotoTilePicker<T extends string>({
   pressed,
   onPick,
   art,
-  hint = 'Pick one; pick it again to take it off.',
+  hint,
 }: {
-  /** The group's name, shown as a small caption above the tiles. */
+  /** The group's name, a small caption beside its tiles (above them on tablets). */
   label: string
   items: readonly PickerItem<T>[]
   pressed: (id: T) => boolean
   onPick: (id: T) => void
   /** The tile's drawing, given the icon class. */
   art: (id: T, className: string) => ReactNode
-  /** How the group works, read after its name: every row holds one pick. */
-  hint?: string
+  /** How the group works, read after its name. */
+  hint: string
 }) {
   // The tile focused last (arrows or a click): the row's Tab stop, so Tab leaves the row from there.
   const [focused, setFocused] = useState<T | null>(null)
