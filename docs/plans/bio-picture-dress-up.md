@@ -1,12 +1,12 @@
 # Bio-picture dress-up (Winter Disco): transition notes
 
-Status: **reviewed, ready to merge**, PR #324 from `claude/determined-meitner-ffupo3` into
-`sandbox`. Not deployed. Spec: [`docs/specs/disco-seasons.md`](../specs/disco-seasons.md);
+Status: **live** (first shipped in #324, tuned since; see the `bio-dress-up` initiative in
+`content/releases/releases.yml`). Spec: [`docs/specs/disco-seasons.md`](../specs/disco-seasons.md);
 fitting process: [`.cursor/skills/photo-face-fit/SKILL.md`](../../.cursor/skills/photo-face-fit/SKILL.md).
 
 ## What's built
 
-In Disco's Winter season, the profile photo on the home page can be dressed
+In Disco's Winter season, the profile photo on Home, About and the holiday card can be dressed
 up. Bottom layer first: shirt, beard, eyewear, hat.
 
 | Part | Count | Where |
@@ -22,11 +22,12 @@ up. Bottom layer first: shirt, beard, eyewear, hat.
 - Checking: `npm run photo:sheet` (`--only <Row>`, `--width 375`, `--lines`).
 - Share links carry the look: `h` (hat) and `a` (accessories), spec
   `docs/specs/url-deep-link-state.md`.
-- A test keeps ev## Done in the review round
+- A test keeps every row at eleven.
+- One picker panel on every page (#358): Home and About use the holiday card's
+  `PhotoDressPickers` (framed by `ProfilePhotoPickers`), so the phone tuning
+  applies everywhere; the quick-outfit column and the More / Less folding are gone.
 
-- Phones and tablets (below 1024px): every picker row is a swipe row with
-  all its tiles in place of the More tile; desktop keeps More / Less
-  (`app/winter-hat.css`, `photo-tile-extra`).
+## Done in the review round
 
 - Code-standards and UX reviews run; must-fix findings fixed (listed in the
   PR body), optional ones listed there as deferred.

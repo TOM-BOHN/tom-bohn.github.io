@@ -113,42 +113,50 @@ While Winter Disco is on, the profile photo on Home and About (and the
 holiday card) can be dressed up in four parts: a hat, a beard, eyewear and a
 shirt.
 
-- **Quick outfits** sit beside the photo (a column on desktop, a row above
-  it on phones): None, Santa, Elf, Winter, Jack Frost, Pirate, Wizard,
-  Lumberjack and Fancy (on desktop folded behind More after Winter). One tap sets all four parts
+- **One panel, every page:** Home, About and the holiday card place the
+  same picker panel (`PhotoDressPickers`, in `components/starfield/PhotoDress.tsx`)
+  with the photo (`PhotoDressPhoto`, through `ProfilePhoto`), so a layout change
+  lands everywhere at once. The panel is a row per picker, every tile
+  showing, with its hint (`DRESS_UP_COPY` in `PhotoDress.tsx`, with the panel's other words): Quick
+  outfits, then Hats, Eyewear, Beards, Shirts. On phones it sits right under
+  the photo: on Home after the bio, on About between the photo and the bio,
+  on the card after the greeting. On desktop it sits under the hero on Home,
+  under the About me bio on About (beside the photo, which stays in view as you
+  scroll), and across the card under the greeting. Home and About frame it in
+  a glass card (`ProfilePhotoPickers`); the card puts it after a rule.
+- **Quick outfits**: None, Santa, Elf, Winter, Jack Frost, Pirate, Wizard,
+  Lumberjack and Fancy. One tap sets all four parts
   (`QUICK_OUTFITS` in `lib/outfitModel.ts`); every outfit but None wears a
   hat and a shirt (a test checks). `icon` picks the tile's drawing: the
   hat, or one of the outfit's parts when the hat doesn't say it
   (Lumberjack's earmuffs show its flannel). A tile shows pressed only while
-  the photo wears exactly that look. On phones the gap above the photo
-  leaves room for the tallest hats (wizard, tree), so the row doesn't hide
-  their tips.
+  the photo wears exactly that look.
 - **The DJ stand folds** when a visitor picks a dress-up tile (an
   `aria-pressed` tile inside `[data-folds-dj-stand]`; `DjStand` listens), so
   the fixed stand stops covering the rows. Once the visitor unfolds it by
   hand, picks leave it open. Keyboard focus scrolls clear of the stand
   (`scroll-padding-bottom: var(--dj-stand-h)`).
-- **Layout:** quick outfits sit in a column beside the photo from 1024px,
-  with room above for the tallest hats (clear of a sticky bar such as
-  About's "On this page"); below 1024px they're a row above the photo.
-- **Phones and tablets swipe** (below 1024px): every picker is one row that
-  holds all its tiles and drags left and right (scroll snap, a fade at the
-  right edge saying there's more; a thin scroll bar only for a mouse);
-  there's no More tile. Tiles stay in list order, so a pick never moves a
+- **Layout:** the photo has room above it for the tallest hats (clear of a
+  sticky bar such as About's "On this page"). On desktop each caption sits
+  beside its row and long rows wrap; tablets (640–1023px) wrap too.
+- **Phones swipe** (below 640px): every picker is one strip that holds all
+  its tiles and drags left and right (scroll snap, a fade at each end
+  saying there's more; a thin scroll bar only for a mouse), its caption
+  beside it. The tiles are a little smaller (still a 48px target), the hint
+  follows the rows, and the photo shrinks on short screens so it and all five
+  rows fit between the header and the folded DJ stand (`--photo-h` in
+  `app/winter-hat.css`). Tiles stay in list order, so a pick never moves a
   tile, and a pick made elsewhere (a quick outfit, a Share link) scrolls its
   row to show the lit tile.
 - **Tile names** start with the word on the tile, then the full label
   ("Stache: Handlebar mustache"), so voice control finds a tile by what it
   shows. Each row is announced with how it works ("Pick one; pick it again
   to take it off"). Each row is a toolbar and one Tab stop (its lit tile,
-  else its first); arrow keys, Home and End move between its visible tiles,
-  the More tile included. Only the photo floats; the tiles stay still.
-- **A row per part** sits under the photo, in the order the parts sit on
-  the face: Hats, Eyewear, Beards, Shirts.
-  Each row is one choice; pressing the lit tile takes it off. On desktop a row longer
-  than four tiles folds: three tiles and a More tile (`+N`) that opens the
-  rest, Less to close; while folded, the current pick is swapped into view
-  (`PhotoTilePicker`'s `foldAt`).
+  else its first); arrow keys, Home and End move between its tiles. Only
+  the photo floats; the tiles stay still.
+- **A row per part**, in the order the parts sit on the face: Hats,
+  Eyewear, Beards, Shirts. Each row is one choice; pressing the lit tile
+  takes it off.
 - **Hats** (`WINTER_HATS` in `lib/winterHatModel.ts`): Santa, Elf (the hat
   brings elf ears), Winter beanie, Reindeer antlers and ears, Trapper hat
   (fur ear flaps), Christmas tree, Viking helmet, Pirate tricorn, Wizard
@@ -195,7 +203,7 @@ shirt.
   ears, earmuffs) included (`LAYER_ORDER` in `lib/photoAccessoryModel.ts`;
   brim hats sit above the card anyway).
 - Look in `app/winter-hat.css`; the pickers are `PhotoTilePicker.tsx` and
-  the stage `PhotoDressStage.tsx` in `components/starfield/`.
+  the photo and panel `PhotoDress.tsx` in `components/starfield/`.
 
 ### Reduced motion
 

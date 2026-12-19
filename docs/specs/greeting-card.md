@@ -39,8 +39,9 @@ season's greetings, then points them at the rest of the site.
    in `openLights`. The photo wears the scene's quick outfit (`PAGE_SCENES`: Santa, so its tile shows picked). Beside
    it come the greeting, the message and the sign-off; a pick never moves them.
    Under both, after a rule, every dress-up picker spans the card
-   (`ProfilePhotoBeside`, which pairs the photo with `PhotoDressPickers` so a
-   page can't place one without the other): every tile shows on desktop, centred
+   (`ProfilePhotoBeside` lays the photo and `PhotoDressPickers` out for the card;
+   Home and About place `ProfilePhoto` and `ProfilePhotoPickers`, the same panel,
+   docs/specs/disco-seasons.md): every tile shows on desktop, centred
    at the width of the longest row; a row wraps if the card is too narrow, and
    phones swipe each row. The dress-up hint leads the rows on desktop and
    follows them on smaller screens; on phones each caption sits beside its
