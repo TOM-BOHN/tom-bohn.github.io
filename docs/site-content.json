@@ -66,7 +66,12 @@
         "app/v2me/page.tsx",
         "components/releases/ReleasesPageWrapper.tsx",
         "lib/site.ts",
-        "lib/nav.ts"
+        "lib/nav.ts",
+        "components/hub/HubPageWrapper.tsx",
+        "components/hub/LearningPageWrapper.tsx",
+        "components/links/LinksPageWrapper.tsx",
+        "components/projects/ProjectsPageWrapper.tsx",
+        "components/v2me/V2MePageWrapper.tsx"
       ],
       "truth": [
         "components/blog/",
@@ -82,10 +87,11 @@
     },
     {
       "id": "home-cards",
-      "where": "/ (Theme mode and Disco mode cards, Explore card, Show me buttons)",
+      "where": "/ (Behind this site, Theme mode and Disco mode cards, Explore card, Show me buttons)",
       "what": "How themes, Disco mode and its seasons work, and where their controls are",
       "kind": "live",
       "sources": [
+        "app/page.tsx",
         "components/home/"
       ],
       "truth": [
@@ -98,14 +104,15 @@
     },
     {
       "id": "star-controls",
-      "where": "Star controls panel and Disco announcements (dark theme)",
-      "what": "Labels, tooltips and announcements for the sliders, presets, seasons, party lights and reset",
+      "where": "Star controls panel, Disco announcements (dark theme) and the photo dress-up panel",
+      "what": "Labels, tooltips and announcements for the sliders, presets, seasons, party lights and reset, and the dress-up panel's hints",
       "kind": "live",
       "sources": [
         "components/starfield/StarControls.tsx",
         "components/starfield/announcement.ts",
         "components/starfield/ResetStarsButton.tsx",
-        "components/starfield/PhotoTilePicker.tsx"
+        "components/starfield/PhotoTilePicker.tsx",
+        "components/starfield/PhotoDress.tsx"
       ],
       "truth": [
         "docs/specs/star-controls.md",
@@ -142,6 +149,36 @@
         "lib/nav.ts",
         "lib/greetingModel.ts",
         "docs/specs/greeting-card.md"
+      ]
+    },
+    {
+      "id": "release-pipeline",
+      "where": "/releases/ (How code ships, How content gets in, How these release notes are made)",
+      "what": "The path a change takes to the live site, the content scripts, and how the Release Notes are built",
+      "kind": "live",
+      "sources": [
+        "components/releases/PipelineDiagrams.tsx"
+      ],
+      "truth": [
+        ".github/workflows/",
+        ".github/dependabot.yml",
+        "scripts/README.md",
+        "scripts/releases/README.md",
+        ".cursor/skills/deploy/SKILL.md",
+        "docs/specs/release-notes-timeline.md"
+      ]
+    },
+    {
+      "id": "error-recovery",
+      "where": "The error screen shown when a page crashes",
+      "what": "What lives in the browser and what the reset clears",
+      "kind": "live",
+      "sources": [
+        "components/ErrorRecovery.tsx"
+      ],
+      "truth": [
+        "lib/siteSettings.ts",
+        "docs/ARCHITECTURE.md"
       ]
     },
     {

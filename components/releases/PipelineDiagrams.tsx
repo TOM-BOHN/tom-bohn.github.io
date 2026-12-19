@@ -99,7 +99,7 @@ export function PipelineDiagrams() {
               { label: 'Idea or issue' },
               { label: 'Branch', detail: 'one change per branch' },
               { label: 'Pull request', detail: 'into sandbox' },
-              { label: 'Checks', detail: 'CodeQL, project pages', auto: true },
+              { label: 'Checks', detail: 'build, lint, tests, docs, CodeQL', auto: true },
               { label: 'Merge to sandbox' },
               { label: 'Build + promotion PR', detail: 'sandbox → main', auto: true },
               { label: 'Review', gate: true },
@@ -160,8 +160,8 @@ export function PipelineDiagrams() {
               { label: 'Merged PRs' },
               { label: 'Bursts', detail: 'split on quiet gaps', auto: true },
               { label: 'Initiatives', detail: 'grouped by branch and area', auto: true },
-              { label: 'Releases', detail: 'split on scope', auto: true },
               { label: 'Scores', detail: 'effort and visible change', auto: true },
+              { label: 'Releases', detail: 'split on scope', auto: true },
               { label: 'Curate', detail: 'titles, tiers, eras', gate: true },
               { label: 'This page' },
             ]}

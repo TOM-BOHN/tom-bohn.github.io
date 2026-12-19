@@ -59,18 +59,23 @@ export const STACK: LabeledItem[] = [
   { label: 'Design', body: 'Tailwind CSS 4 with a token-based design system and three themes: light, dark, and Xanga' },
   {
     label: 'Content',
-    body: 'Markdown blog posts (gray-matter and remark) and JSON data files for the Hub, Links, Learning, Projects, and V2ME pages',
+    body: 'Markdown blog posts and project case studies (gray-matter and remark), and JSON data files for the Hub, Links, Learning, Projects, V2ME, music, and Release Notes',
   },
   {
     label: 'UI libraries',
-    body: 'react-icons for brand logos, dnd-kit for drag-and-drop lists on V2ME, and sanitize-html for safe rendering',
+    body: 'react-icons for brand logos, dnd-kit and react-markdown for the V2ME editor, sanitize-html for safe rendering, and obscenity to screen names on the holiday card',
   },
 ]
 
 export const CICD: LabeledItem[] = [
   {
     label: 'Pull requests',
-    body: <>every change lands on a {code('sandbox')} branch through a pull request, with GitHub CodeQL scanning each one</>,
+    body: (
+      <>
+        every change lands on a {code('sandbox')} branch through a pull request, which must pass the build, lint, unit
+        tests, and a docs check, with GitHub CodeQL scanning each one
+      </>
+    ),
   },
   {
     label: 'Promotion',
@@ -98,7 +103,10 @@ export const INTEGRATIONS: LabeledItem[] = [
     label: 'Xanga sidebar',
     body: 'live weather from Open-Meteo, a SoundCloud player, recent podcast episodes from RSS feeds, and a retro hit counter',
   },
-  { label: 'Images', body: 'Puppeteer renders the social preview image and sharp generates the favicon set' },
+  {
+    label: 'Images',
+    body: 'sharp composes the social preview image and the favicon set, and Playwright takes the before-and-after screenshots on the Release Notes',
+  },
   {
     label: 'Domain',
     body: 'Cloudflare DNS for thomaslbohn.com, with a Content Security Policy that limits scripts and connections to the services above',
@@ -124,8 +132,11 @@ export const HISTORY: LabeledItem[] = [
 /** The VIP + Beta pages, named and described as in the site nav. */
 export const VIP_PAGES: LabeledItem[] = navItems('vip').map(({ label, blurb }) => ({ label, body: blurb }))
 
+/** The VIP + Beta page names as a phrase ("V2ME or Projects"), so the steps follow the nav. */
+const vipPageNames = new Intl.ListFormat('en', { type: 'disjunction' }).format(VIP_PAGES.map(({ label }) => label))
+
 export const VIP_ACCESS_STEPS: LabeledItem[] = [
-  { label: 'Sign in', body: 'opening V2ME or Projects sends you to a Cloudflare sign-in page instead of the page itself' },
+  { label: 'Sign in', body: `opening ${vipPageNames} sends you to a Cloudflare sign-in page instead of the page itself` },
   { label: 'Verify', body: 'you confirm your identity with your Google or GitHub account' },
   {
     label: 'Allow list',
