@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 import { PageHeader } from '@/components/PageHeader'
 import { PageShell } from '@/components/PageShell'
-import { ProfilePhoto } from '@/components/ProfilePhoto'
+import { ProfilePhoto, ProfilePhotoPickers } from '@/components/ProfilePhoto'
 import { ScrollReveal } from '@/components/ScrollReveal'
 import { JumpBar } from '@/components/ui/JumpBar'
 import { JUMP_BAR_SCROLL_MT, MD_STICKY_BELOW_JUMP_BAR } from '@/components/ui/scrollOffsets'
@@ -103,52 +103,59 @@ export default function About() {
 
       <JumpBar items={OUTLINE} />
 
-      {/* The photo sits beside the About me bio only. */}
-      <div className="grid md:grid-cols-[auto_1fr] gap-6 md:gap-8 mb-6">
-        <div
-          className={`flex justify-center md:justify-start md:self-start ${MD_STICKY_BELOW_JUMP_BAR} fade-in-up fade-in-up-delay-1`}
-        >
-          <ProfilePhoto />
+      {/* The photo sits beside the About me bio only, and stays in view while the bio scrolls (its
+          grid holds it). During Winter Disco its dress-up pickers sit right under the photo on phones
+          (the grid steps aside, display: contents, so the three can reorder), so the two share the
+          screen, and across the page under the bio on desktop. */}
+      <div className="flex flex-col gap-6 md:block mb-6">
+        <div className="contents md:grid md:grid-cols-[auto_1fr] md:gap-8">
+          <div
+            className={`flex justify-center md:justify-start md:self-start ${MD_STICKY_BELOW_JUMP_BAR} fade-in-up fade-in-up-delay-1`}
+          >
+            <ProfilePhoto />
+          </div>
+
+          <ScrollReveal className="order-last md:order-none">
+            <AboutSection id="about-me" title="ABOUT ME">
+              <div className="text-text-secondary leading-loose space-y-5">
+                <p>
+                  I&apos;m a product manager and software designer with 15+ years of experience leading data-driven
+                  solutions and AI products. At Salesforce, I serve as Senior Manager of AI Products, where I focus on
+                  improving Data Management Maturity (DMM) to feed AI and Agents with the trusted data, metadata, and
+                  context needed for intelligent automation.
+                </p>
+                <p>
+                  My approach combines product strategy with hands-on technical execution. I use software engineering
+                  tools and large language models to define product requirements, explore concepts faster, and build
+                  proof-of-concepts that directly validate customer needs. This hybrid approach allows me to understand
+                  customer problems deeply and move quickly from concept to working prototypes.
+                </p>
+                <p>
+                  Throughout my career, I&apos;ve architected enterprise data solutions, led organizational transformation
+                  programs, and built products that drive measurable business impact. I founded the Data Visualization
+                  Center of Excellence, managed enterprise DMM programs that improved scores by 20% year-over-year, and
+                  mentored over 200 data visualization engineers supporting 30,000+ users.
+                </p>
+                <p>
+                  I&apos;m passionate about data products that power AI, metadata management, and building context-rich
+                  systems that enable trusted automation. My work spans data architecture, product strategy, and technical
+                  implementation—from designing reference data applications to developing metadata AI products that
+                  identify patterns in data lakes.
+                </p>
+                <p>
+                  When I&apos;m not building products, I&apos;m learning and writing. I recently finished an{' '}
+                  <Link href="/certifications/#education" className={inlineLinkClass}>
+                    MS in Computer Science at CU Boulder
+                  </Link>
+                  , and I write about data governance, product strategy, and technical leadership to help others navigate
+                  the intersection of data, AI, and product management.
+                </p>
+              </div>
+            </AboutSection>
+          </ScrollReveal>
         </div>
 
-        <ScrollReveal>
-          <AboutSection id="about-me" title="ABOUT ME">
-            <div className="text-text-secondary leading-loose space-y-5">
-              <p>
-                I&apos;m a product manager and software designer with 15+ years of experience leading data-driven
-                solutions and AI products. At Salesforce, I serve as Senior Manager of AI Products, where I focus on
-                improving Data Management Maturity (DMM) to feed AI and Agents with the trusted data, metadata, and
-                context needed for intelligent automation.
-              </p>
-              <p>
-                My approach combines product strategy with hands-on technical execution. I use software engineering
-                tools and large language models to define product requirements, explore concepts faster, and build
-                proof-of-concepts that directly validate customer needs. This hybrid approach allows me to understand
-                customer problems deeply and move quickly from concept to working prototypes.
-              </p>
-              <p>
-                Throughout my career, I&apos;ve architected enterprise data solutions, led organizational transformation
-                programs, and built products that drive measurable business impact. I founded the Data Visualization
-                Center of Excellence, managed enterprise DMM programs that improved scores by 20% year-over-year, and
-                mentored over 200 data visualization engineers supporting 30,000+ users.
-              </p>
-              <p>
-                I&apos;m passionate about data products that power AI, metadata management, and building context-rich
-                systems that enable trusted automation. My work spans data architecture, product strategy, and technical
-                implementation—from designing reference data applications to developing metadata AI products that
-                identify patterns in data lakes.
-              </p>
-              <p>
-                When I&apos;m not building products, I&apos;m learning and writing. I recently finished an{' '}
-                <Link href="/certifications/#education" className={inlineLinkClass}>
-                  MS in Computer Science at CU Boulder
-                </Link>
-                , and I write about data governance, product strategy, and technical leadership to help others navigate
-                the intersection of data, AI, and product management.
-              </p>
-            </div>
-          </AboutSection>
-        </ScrollReveal>
+        <ProfilePhotoPickers className="md:mb-4 fade-in-up fade-in-up-delay-1" />
       </div>
 
       {/* Everything after About me runs full page width, so there's no empty

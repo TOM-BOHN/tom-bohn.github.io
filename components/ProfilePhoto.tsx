@@ -2,15 +2,16 @@
 
 import Image from 'next/image'
 import type { ReactNode } from 'react'
-import { PhotoDressPhoto, PhotoDressPickers, PhotoDressStage, usePhotoDressSlot } from '@/components/starfield/PhotoDressStage'
+import { PhotoDressPhoto, PhotoDressPickers, usePhotoDressSlot } from '@/components/starfield/PhotoDressStage'
 import { dividerClass } from '@/components/ui/cardStyles'
+import { glassStaticCardClass } from '@/components/ui/TitledCard'
 import { SITE } from '@/lib/site'
 
 /** The framed headshot; reads the Winter Disco overlays from context when dressed. */
 function PhotoFrame() {
   const { hatOverlay, cardOverlay } = usePhotoDressSlot()
   return (
-    // photo-frame / photo-frame-box: hooks for the holiday card's phone sizing (app/winter-hat.css).
+    // photo-frame / photo-frame-box: hooks for the dress-up's phone sizing (app/winter-hat.css).
     <div className="photo-frame w-64 md:w-80 float-animation">
       {/*
         Glow lives on the image card only. A filter on this relative wrapper
@@ -31,33 +32,42 @@ function PhotoFrame() {
   )
 }
 
-/** Framed, floating headshot shared by the Home and About heroes, its dress-up tiles around it. */
+/**
+ * Framed, floating headshot of the Home and About heroes, dressed up during Winter Disco. The
+ * page places its pickers (PhotoDressPickers) right after it on phones, so the two share the screen.
+ */
 export function ProfilePhoto() {
   return (
-    <PhotoDressStage>
+    <PhotoDressPhoto>
       <PhotoFrame />
-    </PhotoDressStage>
+    </PhotoDressPhoto>
   )
 }
 
 /**
+ * ProfilePhoto's dress-up pickers in a glass card, for a page that has no card around them
+ * (Home, About). Renders nothing while the photo can't be dressed.
+ */
+export function ProfilePhotoPickers({ className = '' }: { className?: string }) {
+  return <PhotoDressPickers className={`${glassStaticCardClass} ${className}`} />
+}
+
+/**
  * The headshot beside `children` (the holiday card's greeting), with every dress-up tile in one
- * panel across both with the `intro` hint (above the rows on desktop, after them on smaller screens,
- * so the photo and the rows share the screen), so a pick never moves the text. Phones put `children`
+ * panel across both (its hint above the rows on desktop, after them on smaller screens, so the
+ * photo and the rows share the screen), so a pick never moves the text. Phones put `children`
  * first, then the photo right above the rows. Sized by its container (`@container` above it).
  */
-export function ProfilePhotoBeside({ children, intro }: { children: ReactNode; intro: string }) {
+export function ProfilePhotoBeside({ children }: { children: ReactNode }) {
   return (
     <>
       <div className="grid items-center gap-8 @2xl:grid-cols-[auto_minmax(0,1fr)] @2xl:gap-12">
         <div className="order-last flex justify-center @2xl:order-first">
-          <PhotoDressPhoto>
-            <PhotoFrame />
-          </PhotoDressPhoto>
+          <ProfilePhoto />
         </div>
         <div className="space-y-4">{children}</div>
       </div>
-      <PhotoDressPickers className={`${dividerClass} mt-4 pt-4 @2xl:mt-8 @2xl:pt-6`} intro={intro} />
+      <PhotoDressPickers className={`${dividerClass} mt-4 pt-4 @2xl:mt-8 @2xl:pt-6`} />
     </>
   )
 }

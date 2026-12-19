@@ -24,6 +24,11 @@ up. Bottom layer first: shirt, beard, eyewear, hat.
   `docs/specs/url-deep-link-state.md`.
 - A test keeps ev## Done in the review round
 
+- Later (#358): Home and About use the holiday card's one picker panel
+  (`PhotoDressPickers`, framed by `ProfilePhotoPickers`), so the phone tuning
+  applies everywhere; the quick-outfit column, the More / Less folding and
+  `PhotoDressStage`'s stage are gone. The note below about More is history.
+
 - Phones and tablets (below 1024px): every picker row is a swipe row with
   all its tiles in place of the More tile; desktop keeps More / Less
   (`app/winter-hat.css`, `photo-tile-extra`).

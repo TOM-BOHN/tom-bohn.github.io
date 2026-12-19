@@ -53,12 +53,12 @@ async function main() {
   // A Share link turns on Winter Disco with nothing worn.
   await page.goto(`${origin}/?t=dark&d=1&s=winter&h=none`)
   await page.addStyleTag({ content: `${FREEZE_CSS} .dj-stand { display: none !important; }` })
-  await page.waitForSelector('.photo-dress-column')
+  await page.waitForSelector('.photo-dress-stage .photo-frame')
 
   if (lines) {
     // Dashed landmark lines over the photo, above every drawing.
     await page.evaluate((marks) => {
-      const img = document.querySelector('.photo-dress-column > :first-child img')
+      const img = document.querySelector('.photo-dress-stage .photo-frame img')
       const layer = document.createElement('div')
       layer.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:50'
       for (const [y, color] of marks) {
@@ -70,11 +70,7 @@ async function main() {
     }, LANDMARK_LINES)
   }
 
-  // Open every folded row.
-  const folded = page.locator('.photo-picker [aria-expanded=false]:visible')
-  while ((await folded.count()) > 0) await folded.first().click()
-
-  const frame = page.locator('.photo-dress-column > :first-child')
+  const frame = page.locator('.photo-dress-stage .photo-frame')
   // The None quick outfit takes everything off (a second click on an outfit doesn't).
   const none = page.locator('.photo-picker').first().locator('button[aria-pressed]').first()
   const shots = []

@@ -93,3 +93,7 @@ export function isWearing(outfit: QuickOutfit, hat: WinterHatId, worn: readonly 
   const want = normalizeAccessories(outfit.accessories)
   return hat === outfit.hat && want.length === worn.length && want.every((id) => worn.includes(id))
 }
+
+/** The dress-up panel's hint, on every page that dresses the photo (PhotoDressPickers). */
+export const DRESS_UP_HINT =
+  'Dress me up: tap a quick outfit, or mix your own hat, glasses, beard and shirt. More party lights are on the DJ stand at the bottom of the screen.'

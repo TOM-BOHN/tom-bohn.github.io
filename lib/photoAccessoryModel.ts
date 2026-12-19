@@ -13,12 +13,12 @@ import type { HatFaceArtId } from '@/lib/winterHatModel'
 
 /**
  * The slots, in row order: top to bottom as they sit on the face, under the
- * Hats row (eyewear, beard, shirt). `label` names each row, `noun` its tiles.
+ * Hats row (eyewear, beard, shirt). `label` names each row.
  */
 export const ACCESSORY_SLOTS = [
-  { id: 'eyewear', label: 'Eyewear', noun: 'glasses' },
-  { id: 'beard', label: 'Beards', noun: 'beards' },
-  { id: 'shirt', label: 'Shirts', noun: 'shirts' },
+  { id: 'eyewear', label: 'Eyewear' },
+  { id: 'beard', label: 'Beards' },
+  { id: 'shirt', label: 'Shirts' },
 ] as const
 export type AccessorySlot = (typeof ACCESSORY_SLOTS)[number]['id']
 
