@@ -12,7 +12,24 @@ Personal site: Next.js 16 App Router, React 19, TypeScript, Tailwind CSS **4**, 
 - Promotion: merge to `sandbox` → CI may open **sandbox → main** for human review → merge to `main` deploys. Details: `.cursor/rules/sandbox-to-main-promotion.mdc`.
 - **Deploy** ("deploy", "ship", "push to prod"): follow `.cursor/skills/deploy/SKILL.md` (also linked at `.claude/skills/`): refresh the Release Notes (`npm run releases` → `releases:shots` → `releases`), merge that to `sandbox`, then merge the promotion PR. The user's deploy request is the approval for that one promotion merge.
 - Cloud Agent build/UI screenshot process: `CLOUD.md`.
-- **Standards are always enforced.** Before any PR that changes code, review it with `.cursor/skills/code-standards-review/SKILL.md` (reusable configurable components, DRY, separation of concerns, structure over special cases, less code) and refactor what it finds in the area you touched. Before any PR that changes what visitors see, also run `.cursor/skills/ux-design-review/SKILL.md` in the browser. Claude Code can run either as an independent subagent (`code-standards-reviewer`, `ux-design-reviewer` in `.claude/agents/`). Report findings fixed or deferred in the PR body.
+- **Standards are always enforced, at a depth that fits the change** (tiers in "Session economy" below). Before any PR that changes code, review it with `.cursor/skills/code-standards-review/SKILL.md` (reusable configurable components, DRY, separation of concerns, structure over special cases, less code) and refactor what it finds in the area you touched. Before any PR that changes what visitors see, also run `.cursor/skills/ux-design-review/SKILL.md` in the browser. Claude Code can run either as an independent subagent (`code-standards-reviewer`, `ux-design-reviewer` in `.claude/agents/`), on full reviews only. Report the review tier and findings fixed or deferred in the PR body.
+
+## Session economy (spend less per change)
+
+Long sessions re-read their whole context on every turn, so cost grows with session length, not just with the work. Keep sessions short and the work batched.
+
+- **One feature per session.** When a feature is merged, or after any deploy, say so in one line and suggest starting a fresh session for the next feature rather than carrying on here. Don't re-read files or re-run checks already done in this session.
+- **Batch.** When the user lists several fixes ("fix A, B and C, then ship once"), do them on one branch, in one PR, with one review pass and at most one deploy. Don't open a PR or deploy per item.
+- **Deploy only when asked.** Finishing a change means merged into `sandbox`, not shipped. If the user says the deploy can wait ("hold the deploy", "don't ship yet"), stop at the `sandbox` merge and say what is waiting there (`git log --oneline origin/main..origin/sandbox`). When they ask to deploy, one deploy ships everything piled up on `sandbox`.
+- **Scale reviews to the change.** Pick one tier, say which in the PR body. The user's words win: "skip reviews" → Skip, "quick self-review" → Quick, "full review" → Full. Otherwise pick by the change:
+
+  | Tier | When | What it costs |
+  |------|------|---------------|
+  | **Skip** | User said so, or docs / copy / data-only (JSON, Markdown) with no code | Required checks only (build, lint, test) |
+  | **Quick** | Small fix or visual tweak: a few files, no new or changed shared component, hook, model or page | Reread your own diff against the skill's standard headings; for a visual change, one screenshot of the changed page at desktop and phone in the theme it affects. No subagents |
+  | **Full** | Structural: a new page, component, hook or model, a change to shared UI (`components/ui/`, chrome, theme tokens), a refactor, or many files | Both skills in full, all themes and widths; subagent reviewers allowed |
+
+  When unsure between Quick and Full, ask in one line or pick Full for anything shared.
 
 ## Architecture map
 
