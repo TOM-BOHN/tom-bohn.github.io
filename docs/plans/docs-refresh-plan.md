@@ -1,6 +1,6 @@
 # Docs refresh plan (first full refresh)
 
-**Status: in progress** (phases 1 to 4 done). Process: `.cursor/skills/docs-refresh/SKILL.md`. One
+**Status: in progress** (phases 1 to 5 done). Process: `.cursor/skills/docs-refresh/SKILL.md`. One
 phase per session and PR into `sandbox`, docs-only (Skip review tier), no
 deploy of its own. Measured on 2026-12-19 at `55458d0` with
 `npm run docs:check -- --stale`.
@@ -41,7 +41,7 @@ deploy of its own. Measured on 2026-12-19 at `55458d0` with
 | 2 ✅ | Entry docs | `README.md`, `QUICKSTART.md`, `CONTRIBUTING.md`, `SITE.md` | One home per fact (skill's map): README = overview + tree + links; QUICKSTART = first run only; CONTRIBUTING = conventions + adding content. `SITE.md` live pages against `app/` and `lib/nav.ts` (`/greetings/`, `/releases/`) | No fact written twice; every route listed |
 | 3 ✅ | Developer docs | `scripts/README.md`, `scripts/*/README.md`, `scripts/*/INSTRUCTIONS.md`, `data/README.md`, `data/learning/README.md`, `DEPLOYMENT.md`, `CLOUD.md`, `SECURITY.md` | `scripts/releases/README.md` against the current module layout; `CLOUD.md` cut to the checks and a pointer to the shared capture helpers instead of an inline script; `SECURITY.md` outside services against the code's hosts; `DEPLOYMENT.md` workflow names | Each script README matches its folder; `CLOUD.md` under ~120 lines |
 | 4 ✅ | Architecture and specs | `docs/ARCHITECTURE.md`, `docs/specs/*.md`, `docs/plans/*.md` | Saved-state, Share-key, stacking-order and outside-host tables against the code; `release-notes-timeline.md` and `star-controls.md` against their features; a status line on each plan (`star-controls-closeout`, `refactoring-plan`, `bio-picture-dress-up`) | Tables match a grep of the code; every plan has a status |
-| 5 | Site content | every `live` entry in `docs/site-content.json` | Read each entry's `sources` against its `truth` (About stack against `package.json` and workflows, VIP + Beta against `lib/nav.ts`, Home cards against themes and seasons, star-control labels against the spec, Share copy against `lib/urlState.ts`, page intros against the 12-point rubric); check each changed section in the browser; scan for pages that explain the site but have no entry | No entry's `sources` contradicts its `truth`; Quick review |
+| 5 ✅ | Site content | every `live` entry in `docs/site-content.json` | Read each entry's `sources` against its `truth` (About stack against `package.json` and workflows, VIP + Beta against `lib/nav.ts`, Home cards against themes and seasons, star-control labels against the spec, Share copy against `lib/urlState.ts`, page intros against the 12-point rubric); check each changed section in the browser; scan for pages that explain the site but have no entry | No entry's `sources` contradicts its `truth`; Quick review |
 | 6 | Agent docs | `AGENTS.md`, `.cursor/skills/*/SKILL.md`, `.cursor/rules/*.mdc`, `.claude/agents/*.md` | `AGENTS.md` architecture map against `components/ui/` and `lib/`; the three skills furthest behind (`artist-hand-drawn`, `ds-project-pages`, `project-page-archive`) against their code; every skill linked at `.claude/skills/` | Map names only things that exist; log row added to the skill |
 
 Phase 1 changes CI and phase 5 changes what visitors see: Quick review tier

@@ -147,12 +147,7 @@ export function LearningPageWrapper({ education, accomplished, planning }: Learn
             collapseLabel="Collapse everything"
           />
         }
-        description={
-          <p>
-            My degrees, certifications, and learning goals for {goalPeriod}. Open a program to see its badges, each linking to the
-            issuer&apos;s verification page.
-          </p>
-        }
+        description={`My degrees, certifications, and learning goals for ${goalPeriod}. Open a program to see its badges, each linking to the issuer's verification page.`}
       />
 
       <JumpBar items={outline} onNavigate={openSection} />
