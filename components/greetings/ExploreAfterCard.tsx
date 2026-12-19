@@ -7,7 +7,7 @@ import { useStarControls } from '@/components/starfield/useStarControls'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { secondaryButtonClass } from '@/components/ui/buttonStyles'
 import { PAGE_TILE_GRID, PageTile } from '@/components/ui/PageTile'
-import { glassFrameClass } from '@/components/ui/cardStyles'
+import { glassStaticFrameClass } from '@/components/ui/cardStyles'
 import { GREETING } from '@/lib/greetingModel'
 import { keepScene } from '@/lib/localStore'
 import { navItemByHref } from '@/lib/nav'
@@ -49,7 +49,7 @@ export function ExploreAfterCard() {
           </li>
         ))}
       </ul>
-      <div className={`${glassFrameClass} mt-4 flex flex-col gap-3 p-4 @xl:flex-row @xl:items-center @xl:justify-between`}>
+      <div className={`${glassStaticFrameClass} mt-4 flex flex-col gap-3 p-4 @xl:flex-row @xl:items-center @xl:justify-between`}>
         <div>
           <p className="font-semibold text-text-primary">{party ? COPY.keepTitle : COPY.darkOnlyTitle}</p>
           <p className="text-sm text-text-secondary">{party ? COPY.keepText : COPY.darkOnlyText}</p>

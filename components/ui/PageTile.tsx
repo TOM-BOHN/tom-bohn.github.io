@@ -19,7 +19,7 @@ export function PageTile({ href, label, hint }: PageTileProps) {
   // A VIP + Beta page is badged, with a note that it may ask the visitor to sign in.
   const vip = isVipHref(href)
   return (
-    <Link href={href} className={`${glassCardLinkClass} flex h-full flex-col gap-1`}>
+    <Link href={href} className={`${glassCardLinkClass} flex p-3 h-full flex-col gap-1`}>
       <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <span className={linkTitleClass}>
           <span className="font-mono text-accent-orange" aria-hidden="true">
