@@ -47,15 +47,18 @@ const PhotoDressContext = createContext<PhotoDressContextValue>({
   cardOverlay: null,
 })
 
+/** The dress-up panel's words: its name and hint, and how each kind of row works (read after a row's name). */
+const DRESS_UP_COPY = {
+  label: 'Dress up the photo',
+  hint: 'Dress me up: pick a quick outfit, or mix your own hat, glasses, beard and shirt. More party lights are on the DJ stand at the bottom of the screen.',
+  outfitsHint: 'Pick one to put on the whole look.',
+  rowHint: 'Pick one; pick it again to take it off.',
+}
+
 /** Read by the framed photo so the hat, shirt and face drawings mount in the right clip contexts. */
 export function usePhotoDressSlot() {
   return useContext(PhotoDressContext)
 }
-
-/** Tiles in a folded row (the last is More): one row under the photo. */
-const ROW_TILES = 4
-/** Quick-outfit tiles while folded, More included: as many as fit beside the photo on desktop. */
-const OUTFIT_TILES = 5
 
 /** Hat overlay on the framed photo (brim-anchored percentages). */
 function HatOverlay({ id }: { id: BrimHatId }) {
@@ -135,7 +138,7 @@ function AccessoryTileArt({ id, className }: { id: AccessoryId; className: strin
 }
 
 /** The quick outfits: each sets the hat and every accessory at once. */
-function QuickOutfitPicker({ foldAt }: { foldAt?: number }) {
+function QuickOutfitPicker() {
   const [hat, setHat] = useWinterHat()
   const { worn, set } = usePhotoAccessories()
   return (
@@ -156,38 +159,34 @@ function QuickOutfitPicker({ foldAt }: { foldAt?: number }) {
           <AccessoryTileArt id={icon} className={className} />
         )
       }}
-      foldAt={foldAt}
-      noun="outfits"
-      hint="Pick one to put on the whole look."
+      hint={DRESS_UP_COPY.outfitsHint}
     />
   )
 }
 
 /** A row per part (Hats, then ACCESSORY_SLOTS), each changing one part on its own. */
-function PartPickers({ foldAt }: { foldAt?: number }) {
+function PartPickers() {
   const [hat, setHat] = useWinterHat()
   const { worn, toggle } = usePhotoAccessories()
   return (
     <>
       <PhotoTilePicker
         label="Hats"
-        noun="hats"
+        hint={DRESS_UP_COPY.rowHint}
         items={WINTER_HATS}
         pressed={(id) => id === hat}
         onPick={(id) => setHat(id === hat ? 'none' : id)}
         art={(id, className) => <HatTileArt id={id} className={className} />}
-        foldAt={foldAt}
       />
       {ACCESSORY_SLOTS.map((slot) => (
         <PhotoTilePicker
           key={slot.id}
           label={slot.label}
-          noun={slot.noun}
+          hint={DRESS_UP_COPY.rowHint}
           items={accessoriesIn(slot.id)}
           pressed={(id) => worn.includes(id)}
           onPick={toggle}
           art={(id, className) => <AccessoryTileArt id={id} className={className} />}
-          foldAt={foldAt}
         />
       ))}
     </>
@@ -202,26 +201,25 @@ function useDressUp() {
 
 /**
  * Every picker of the dress-up in one panel, every tile showing (rows wrap when they run
- * out of room, and swipe on phones), centred on desktop at the width of its longest row.
- * `intro` is its hint, read as the panel's description. Laid out with the photo by
- * ProfilePhotoBeside (components/ProfilePhoto.tsx). Renders nothing while the photo can't be dressed.
+ * out of room, and swipe on phones), centred on desktop at the width of its longest row,
+ * with its hint (DRESS_UP_COPY) read as the panel's description. The pages place it with
+ * the photo (PhotoDressPhoto): right under it on phones, so the two share the screen.
+ * Renders nothing while the photo can't be dressed.
  */
-export function PhotoDressPickers({ intro, className = '' }: { intro?: string; className?: string }) {
+export function PhotoDressPickers({ className = '' }: { className?: string }) {
   const introId = useId()
   if (!useDressUp()) return null
   return (
     <section
-      aria-label="Dress up the photo"
-      aria-describedby={intro ? introId : undefined}
+      aria-label={DRESS_UP_COPY.label}
+      aria-describedby={introId}
       className={`photo-dress-panel ${className}`}
       data-folds-dj-stand
     >
       <div className="photo-dress-panel-body">
-        {intro && (
-          <p id={introId} className="photo-dress-panel-intro text-sm text-text-secondary">
-            {intro}
-          </p>
-        )}
+        <p id={introId} className="photo-dress-panel-intro text-sm text-text-secondary">
+          {DRESS_UP_COPY.hint}
+        </p>
         <QuickOutfitPicker />
         <PartPickers />
       </div>
@@ -259,36 +257,15 @@ function PhotoDressProvider({ children }: { children: ReactNode }) {
 }
 
 /**
- * Dresses the bio picture during Disco in a season with `dressUp`, its pickers around it:
- * quick outfits (QUICK_OUTFITS) beside the photo set every part at once, and under it a
- * row per part (Hats, Eyewear, Beards, Shirts) changes one on its own. The hat and the
- * accessories are saved. Otherwise children render unchanged.
- */
-export function PhotoDressStage({ children }: { children: ReactNode }) {
-  if (!useDressUp()) return children
-  return (
-    <PhotoDressProvider>
-      {/* Only the photo floats (PhotoFrame); the tiles stay still under the pointer. */}
-      <div className="photo-dress-stage" data-folds-dj-stand>
-        <QuickOutfitPicker foldAt={OUTFIT_TILES} />
-        <div className="photo-dress-column">
-          {children}
-          <PartPickers foldAt={ROW_TILES} />
-        </div>
-      </div>
-    </PhotoDressProvider>
-  )
-}
-
-/**
- * The dressed bio picture alone, with room above for the tallest hats; PhotoDressPickers
- * goes elsewhere on the page (ProfilePhotoBeside). Otherwise children render unchanged.
+ * Dresses the bio picture during Disco in a season with `dressUp`, from the saved hat and
+ * accessories, with room above for the tallest hats; its pickers are PhotoDressPickers,
+ * placed by the page. Otherwise children render unchanged.
  */
 export function PhotoDressPhoto({ children }: { children: ReactNode }) {
   if (!useDressUp()) return children
   return (
     <PhotoDressProvider>
-      <div className="photo-dress-stage photo-dress-stage-apart">{children}</div>
+      <div className="photo-dress-stage">{children}</div>
     </PhotoDressProvider>
   )
 }

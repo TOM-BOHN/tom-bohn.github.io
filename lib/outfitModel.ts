@@ -1,7 +1,7 @@
 /**
- * Quick outfits for the Winter Disco bio picture: the row beside the photo
- * that dresses it in one tap (a hat, a beard, eyewear and a shirt). Each part
- * can still be changed on its own in the rows under the photo. Client-safe
+ * Quick outfits for the Winter Disco bio picture: the first row of the dress-up
+ * panel (PhotoDressPickers), which dresses it in one tap (a hat, a beard, eyewear
+ * and a shirt). Each part can still be changed on its own in the rows after it. Client-safe
  * (no React, no DOM). Spec: docs/specs/disco-seasons.md.
  */
 

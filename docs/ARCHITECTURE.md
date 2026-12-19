@@ -88,8 +88,8 @@ storage.
 | `disco-season` | Space or Winter | `useStarControls` | `s` | either reset |
 | `disco-party` | Party lights, Hide text | `lib/useDiscoParty.ts` | `l`, `hide` | Disco ending, either reset |
 | `disco-track` | The track on the DJ stand | `lib/usePlaylist.ts` | `m` | Disco ending, either reset |
-| `winter-bio-hat` | Hat on the profile photo | `PhotoDressStage`, `lib/useWinterHat.ts` | `h` | either reset |
-| `winter-bio-accessories` | Beard, eyewear and shirt on the profile photo (comma list) | `PhotoDressStage`, `lib/usePhotoAccessories.ts` | `a` | either reset |
+| `winter-bio-hat` | Hat on the profile photo | `PhotoDress.tsx`, `lib/useWinterHat.ts` | `h` | either reset |
+| `winter-bio-accessories` | Beard, eyewear and shirt on the profile photo (comma list) | `PhotoDress.tsx`, `lib/usePhotoAccessories.ts` | `a` | either reset |
 | `v2me-plan` | The visitor's V2ME plan | `V2MePageWrapper` | **never** | the page's own controls only |
 
 `site:last-error` (`sessionStorage`) holds the last crash for bug reports.

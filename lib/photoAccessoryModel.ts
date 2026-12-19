@@ -1,9 +1,8 @@
 /**
- * Winter Disco bio-picture accessories: the Beards, Eyewear and Shirts rows
- * under the profile photo (the Hats row is lib/winterHatModel.ts; quick
- * outfits that set all four are lib/outfitModel.ts). Each row is one slot, so
- * the picture wears at most one of each; a row longer than four tiles folds
- * behind a More tile. Client-safe (no React, no DOM). Spec:
+ * Winter Disco bio-picture accessories: the Eyewear, Beards and Shirts rows
+ * of the dress-up panel (PhotoDressPickers; the Hats row is lib/winterHatModel.ts,
+ * quick outfits that set all four are lib/outfitModel.ts). Each row is one slot,
+ * so the picture wears at most one of each. Client-safe (no React, no DOM). Spec:
  * docs/specs/disco-seasons.md.
  */
 
@@ -13,12 +12,12 @@ import type { HatFaceArtId } from '@/lib/winterHatModel'
 
 /**
  * The slots, in row order: top to bottom as they sit on the face, under the
- * Hats row (eyewear, beard, shirt). `label` names each row, `noun` its tiles.
+ * Hats row (eyewear, beard, shirt). `label` names each row.
  */
 export const ACCESSORY_SLOTS = [
-  { id: 'eyewear', label: 'Eyewear', noun: 'glasses' },
-  { id: 'beard', label: 'Beards', noun: 'beards' },
-  { id: 'shirt', label: 'Shirts', noun: 'shirts' },
+  { id: 'eyewear', label: 'Eyewear' },
+  { id: 'beard', label: 'Beards' },
+  { id: 'shirt', label: 'Shirts' },
 ] as const
 export type AccessorySlot = (typeof ACCESSORY_SLOTS)[number]['id']
 

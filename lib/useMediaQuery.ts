@@ -8,10 +8,10 @@ export function matchesMedia(query: string) {
 }
 
 /**
- * Live media query, safe for SSR/static export: the server renders `serverValue`,
- * and React re-renders right after hydration if the visitor's screen differs.
+ * Live media query, safe for SSR/static export: the server renders `false`,
+ * and React re-renders right after hydration if the visitor's screen matches.
  */
-export function useMediaQuery(query: string, serverValue = false) {
+export function useMediaQuery(query: string) {
   return useSyncExternalStore(
     (onChange) => {
       if (typeof window === 'undefined' || !window.matchMedia) return () => {}
@@ -20,6 +20,6 @@ export function useMediaQuery(query: string, serverValue = false) {
       return () => mediaQuery.removeEventListener('change', onChange)
     },
     () => matchesMedia(query),
-    () => serverValue,
+    () => false,
   )
 }

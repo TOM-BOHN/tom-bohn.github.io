@@ -33,7 +33,7 @@ export const DISCO_SEASONS = [
     music: 'music',
     /** The party lights in words, for the Home page's Disco mode card. */
     lightsTour: 'spotlights, lasers, a glowing dance floor, a flying saucer and a crew of dancing aliens',
-    /** Whether the bio picture can be dressed up: hats, eyewear, beards, shirts (PhotoDressStage). */
+    /** Whether the bio picture can be dressed up: hats, eyewear, beards, shirts (PhotoDressPhoto, PhotoDressPickers). */
     dressUp: false,
     /** The party lights on the DJ stand's Lights tray, in order, after Max stars and Hide text. */
     lights: [
