@@ -145,6 +145,7 @@ Front to back. Set a new layer's place here first.
 | z-index | Layer | Set in |
 |---------|-------|--------|
 | top layer | Share, Theme and Stars trays (native popovers) | `HeaderPopover.tsx` |
+| top layer | Dress-up focus mode (native modal dialog; covers everything, the DJ stand included) | `PhotoDressFocus.tsx` |
 | 100 | Skip link, when focused | `app/layout.tsx` |
 | 60 | Blog reading progress | `ReadingProgressBar.tsx` |
 | 55 | Pull-to-refresh badge (home-screen app only) | `PullToRefresh.tsx` |

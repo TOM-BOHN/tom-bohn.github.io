@@ -1,6 +1,6 @@
 # Dress-up pickers on phones: a combination-lock dial
 
-Status: **built** (#380); **focus mode subplan below: proposed, awaiting decisions** (decisions at the end; the curve extra included). Where it differs from the first draft: the tile count is set by a `ResizeObserver` alone (`dialSide`), and the shared pieces live in `components/starfield/pickerParts.tsx`, the dial maths in `lib/pickerModel.ts`. Feature: the bio-picture dress-up
+Status: **built** (#380); **focus mode subplan below: built** (decisions: phones and tablets, Back closes it, names above the dials, opened only by its button) (decisions at the end; the curve extra included). Where it differs from the first draft: the tile count is set by a `ResizeObserver` alone (`dialSide`), and the shared pieces live in `components/starfield/pickerParts.tsx`, the dial maths in `lib/pickerModel.ts`. Feature: the bio-picture dress-up
 (`docs/plans/bio-picture-dress-up.md`, spec `docs/specs/disco-seasons.md` →
 "Dressing the bio picture").
 
@@ -168,7 +168,20 @@ pick on programmatic scroll, and the stand folding. `npm run build`, `lint`,
 - Check: screenshots at 320, 375, 390, 430, 768 and 1024 wide showing the
   per-side count.
 
-## Subplan: focus mode (proposed, 2026-12-19)
+## Subplan: focus mode (built, 2026-12-19)
+
+As built, where it differs from the proposal below:
+
+- **The button** is an expand icon in the photo's bottom-right corner, not
+  a "Full screen" button on the panel: a row for it cost about 2rem that
+  small phones (375×667) don't have (the last dial slid under the folded
+  stand), and a corner expand icon is what image and video viewers use.
+- **Behind it** is the plain page color; no stars showing through.
+- **Names above the dials** on portrait phones only; tablets and a phone
+  on its side keep them beside (there's width to spare, not height).
+- **Back**: opening pushes one history entry (Next's router keeps its own
+  state in it); Back closes the dialog, and closing it any other way (X,
+  Escape, Android's Back closing the dialog itself) takes the entry back off.
 
 ### The ask
 

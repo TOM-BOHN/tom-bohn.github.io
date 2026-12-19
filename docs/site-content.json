@@ -112,7 +112,8 @@
         "components/starfield/announcement.ts",
         "components/starfield/ResetStarsButton.tsx",
         "components/starfield/PhotoTilePicker.tsx",
-        "components/starfield/PhotoDress.tsx"
+        "components/starfield/PhotoDress.tsx",
+        "components/starfield/PhotoDressFocus.tsx"
       ],
       "truth": [
         "docs/specs/star-controls.md",

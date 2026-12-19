@@ -12,6 +12,7 @@
   --hat-hang: -100%;
   /* Room above the photo for the tallest hats (wizard, tree), clear of a sticky bar above (About's "On this page"). */
   --hat-headroom: 3.5rem;
+  position: relative;
   display: flex;
   justify-content: center;
   /* Floppy tips spill above the photo; don't clip the stage. */
@@ -290,16 +291,25 @@
     gap: var(--dress-row-gap);
   }
 
+  /* The hint, after the rows, stands apart from the last dial. */
+  .photo-dress-panel-intro {
+    margin-top: 0.5rem;
+  }
+}
+
+/* Phone-sized tiles and dials: phones, and a phone on its side (in focus mode, five rows
+   of them fit its short screen). */
+@media (max-width: 639px), (orientation: landscape) and (max-height: 500px) {
   .photo-picker {
     --photo-tile-size: 2.5rem;
     gap: 0.5rem;
   }
 
   /* Slots a little narrower than the tile is tall, so two fit either side on most phones;
-     the dial is as tall as the budget's --dress-tile-size. */
+     the dial is as tall as the phone budget's --dress-tile-size (3rem). */
   .photo-dial {
     --dial-step: 2.625rem;
-    --dial-h: var(--dress-tile-size);
+    --dial-h: 3rem;
   }
 
   .photo-picker-caption {
@@ -322,10 +332,155 @@
   .photo-tile-label {
     font-size: 0.55rem;
   }
+}
 
-  /* The hint, after the rows, stands apart from the last dial. */
-  .photo-dress-panel-intro {
-    margin-top: 0.5rem;
+/* The Full screen button (PhotoDressFocus): in the photo's bottom-right corner, like an image
+   or video viewer's, so it costs the phone layout no height. */
+.photo-dress-expand {
+  position: absolute;
+  z-index: 3;
+  right: 0.5rem;
+  bottom: calc(0.375rem + 0.5rem);
+}
+
+/*
+ * Focus mode (PhotoDressFocus): the photo and the dials in a full-screen modal dialog, in the
+ * top layer above the header and the DJ stand. Nothing scrolls: the page behind is locked,
+ * and the dialog is a grid exactly the screen's height (dvh, so the phone's toolbars don't
+ * push the dials off) inside the safe areas: the bar, the photo in whatever room is left,
+ * then the rows (their names above them on portrait phones, so each dial gets the full width).
+ */
+html:has(.dress-focus[open]) {
+  overflow: hidden;
+}
+
+.dress-focus {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  border: 0;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.dress-focus::backdrop {
+  background: var(--bg-primary);
+}
+
+.dress-focus-body {
+  display: grid;
+  grid-template-areas: 'bar' 'photo' 'rows';
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100%;
+  padding: 0.5rem 1rem 1rem;
+  gap: 0.5rem;
+}
+
+.dress-focus-bar {
+  grid-area: bar;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dress-focus-title {
+  color: var(--text-secondary);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* A 44px target. */
+.dress-focus-close {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+/* The photo fills the room between the bar and the rows, keeping its 4:5 and the hat headroom. */
+.dress-focus-photo {
+  grid-area: photo;
+  display: grid;
+  place-items: end center;
+  min-height: 0;
+  container-type: size;
+}
+
+.dress-focus .photo-dress-stage {
+  --hat-headroom-ratio: 0.175;
+  --hat-headroom-fixed: 1rem;
+  /* The frame's bar (h-1.5) sits under the photo. */
+  --photo-h: min(
+    calc((100cqh - var(--hat-headroom-fixed) - 0.375rem) / (1 + var(--hat-headroom-ratio))),
+    calc(100cqw * 5 / 4),
+    28rem
+  );
+  --hat-headroom: calc(var(--photo-h) * var(--hat-headroom-ratio) + var(--hat-headroom-fixed));
+}
+
+.dress-focus .photo-frame {
+  width: calc(var(--photo-h) * 4 / 5);
+}
+
+.dress-focus .photo-frame-box {
+  height: var(--photo-h);
+}
+
+.dress-focus-rows {
+  grid-area: rows;
+  gap: 0.25rem;
+}
+
+/* Portrait phones: each row's name above its dial, so the dial gets the full width. */
+@media (max-width: 639px) {
+  .dress-focus .photo-picker {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .dress-focus .photo-picker-caption {
+    width: auto;
+  }
+}
+
+/* A phone on its side: the photo on the left, the rows on the right. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .dress-focus-body {
+    grid-template-areas: 'bar bar' 'photo rows';
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    padding-bottom: 0.5rem;
+  }
+
+  .dress-focus-photo {
+    place-items: center;
+  }
+
+  .dress-focus-rows {
+    align-self: center;
+    gap: 0.125rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dress-focus[open] {
+    animation: dress-focus-in 0.2s ease-out;
+  }
+}
+
+@keyframes dress-focus-in {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
   }
 }
 

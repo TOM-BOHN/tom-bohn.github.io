@@ -61,9 +61,21 @@ export function SwapIcon({ className = 'w-4 h-4', strokeWidth }: StrokeIconProps
   return <Stroke className={className} strokeWidth={strokeWidth} d="M7 4L3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7" />
 }
 
+const CROSS = 'M6 18L18 6M6 6l12 12'
+
 /** ☰ menu button; `open` swaps it for ✕. */
 export function MenuIcon({ open, className = 'h-5 w-5' }: IconProps & { open: boolean }) {
-  return <Stroke className={className} d={open ? 'M6 18L18 6M6 6l12 12' : 'M4 6h16M4 12h16M4 18h16'} />
+  return <Stroke className={className} d={open ? CROSS : 'M4 6h16M4 12h16M4 18h16'} />
+}
+
+/** ✕ for a close button. */
+export function CloseIcon({ className = 'h-5 w-5' }: IconProps) {
+  return <Stroke className={className} d={CROSS} />
+}
+
+/** Four corners pointing out: open something full screen. */
+export function ExpandIcon({ className = 'h-4 w-4' }: IconProps) {
+  return <Stroke className={className} d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />
 }
 
 export function MailIcon({ className = 'w-5 h-5' }: IconProps) {

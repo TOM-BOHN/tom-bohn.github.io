@@ -158,6 +158,17 @@ shirt.
   hint follows the rows, and the photo shrinks on short screens so it and
   all five rows fit between the header and the folded DJ stand (`--photo-h`
   in `app/winter-hat.css`). Plan: `docs/plans/dress-up-dial-picker.md`.
+- **Focus mode** (phones and tablets, `PhotoDressFocus`): an expand button
+  in the photo's bottom-right corner opens the photo and every dial in a
+  full-screen modal dialog (native `<dialog>`, `showModal`, in the top layer
+  over the header and the DJ stand). Nothing scrolls: the page behind is
+  locked, and the dialog is the screen's height (`dvh`, inside the safe
+  areas): a bar with the title and an X, the photo as big as the room
+  left, then the rows (names above the dials on portrait phones; a phone on
+  its side puts the photo left and the rows right). Picks apply live, so
+  leaving only closes it: the X, Escape, or the phone's Back (opening adds
+  one history entry, and closing any other way takes it back off). Focus
+  goes back to the button, and the page keeps its scroll position.
 - **Tile names** start with the word on the tile, then the full label
   ("Stache: Handlebar mustache"), so voice control finds a tile by what it
   shows. Each row is announced with how it works ("Pick one; None takes it
