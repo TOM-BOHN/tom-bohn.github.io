@@ -152,6 +152,10 @@ git -C "$ARCHIVE" diff --cached --quiet || \
 git -C "$ARCHIVE" push
 ```
 
+- In a cloud session the archive repo isn't attached by default: attach it
+  first (`add_repo` with `TOM-BOHN` / `tom-bohn-site-archive`, push access),
+  then clone or push. If that's refused, say in your report that the
+  captures were not pushed.
 - If `archive/` isn't a clone yet: when the folder doesn't exist, run
   `git clone https://github.com/TOM-BOHN/tom-bohn-site-archive.git "$ARCHIVE"`
   before capturing. When it already holds captures, clone to a temporary

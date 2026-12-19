@@ -46,7 +46,8 @@ user's words pick the tier; say which one ran in the PR body.
    rerun the script and diff its output (generated data should be
    byte-identical unless the fix is meant to change it); for UI, look at the
    page (desktop and ~375px).
-6. **Report** in the PR body: findings fixed, findings deferred (with why),
+6. **Report** in the PR body: findings fixed, findings deferred (with why,
+   each logged as a `parking-lot` issue: `.cursor/skills/parking-lot/SKILL.md`),
    and how behavior was verified.
 
 ## Standards

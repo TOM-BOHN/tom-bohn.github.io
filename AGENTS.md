@@ -22,6 +22,7 @@ Long sessions re-read their whole context on every turn, so cost grows with sess
 
 - **One feature per session.** When a feature is merged, or after any deploy, say so in one line and suggest starting a fresh session for the next feature rather than carrying on here. Don't re-read files or re-run checks already done in this session.
 - **Batch.** When the user lists several fixes ("fix A, B and C, then ship once"), do them on one branch, in one PR, with one review pass and at most one deploy. Don't open a PR or deploy per item.
+- **Parking lot.** Anything left out of scope (a deferred finding, a follow-up, an owner decision) becomes a `parking-lot` GitHub issue, not loose text in a PR body or closing message; at the start of a session, pick up the open ones that touch your area. How: `.cursor/skills/parking-lot/SKILL.md` (also linked at `.claude/skills/`).
 - **Deploy only when asked.** Finishing a change means merged into `sandbox`, not shipped. If the user says the deploy can wait ("hold the deploy", "don't ship yet"), stop at the `sandbox` merge and say what is waiting there (`git log --oneline origin/main..origin/sandbox`). When they ask to deploy, one deploy ships everything piled up on `sandbox`.
 - **Scale reviews to the change.** Pick one tier, say which in the PR body. The user's words win: "skip reviews" → Skip, "quick self-review" → Quick, "full review" → Full. Otherwise pick by the change:
 

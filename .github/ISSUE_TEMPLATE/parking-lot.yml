@@ -1,0 +1,62 @@
+name: Parking lot
+description: A small extra that came up mid-session and was left out of scope, so a later session can fix it or the owner can decide.
+title: "parking: <what>"
+labels: ["parking-lot"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        One item per issue. Close it with `Fixes #N` in the PR that resolves it,
+        or as "not planned" with the reason. Workflow: `.cursor/skills/parking-lot/SKILL.md`
+  - type: textarea
+    id: what
+    attributes:
+      label: What and why
+      description: What is wrong or missing, and why it matters (who notices, what it costs).
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Where it came up
+      placeholder: e.g. PR #368, or the "Docs-refresh phase 5" session
+    validations:
+      required: true
+  - type: textarea
+    id: files
+    attributes:
+      label: Files
+      description: Paths involved, in backticks, so a session can find the issues that touch its area.
+    validations:
+      required: false
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - bug
+        - cleanup
+        - docs
+        - owner decision
+        - owner setting
+        - idea
+    validations:
+      required: true
+  - type: dropdown
+    id: size
+    attributes:
+      label: Size
+      description: "S under ~40 changed lines, M ~40–200, L over 200."
+      options:
+        - S
+        - M
+        - L
+    validations:
+      required: true
+  - type: textarea
+    id: fix
+    attributes:
+      label: Suggested fix
+      description: The recommendation, and for an owner decision the options.
+    validations:
+      required: true

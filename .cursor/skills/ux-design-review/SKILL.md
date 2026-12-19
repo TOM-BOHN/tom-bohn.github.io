@@ -41,7 +41,8 @@ user's words pick the tier; say which one ran in the PR body.
 4. **Record findings** as `page/element — rule — problem — fix`, with a
    screenshot when it helps.
 5. **Fix** in the same PR (shared component or token, not a one-off
-   override), recheck, and report fixed / deferred in the PR body.
+   override), recheck, and report fixed / deferred in the PR body (each
+   deferred finding logged as a `parking-lot` issue: `.cursor/skills/parking-lot/SKILL.md`).
 
 ## Rules
 
