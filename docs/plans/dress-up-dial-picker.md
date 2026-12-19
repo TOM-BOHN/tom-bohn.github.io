@@ -185,6 +185,12 @@ As built, where it differs from the proposal below:
   iPad Pro 13" is 1032px upright, most iPads 1133–1376px sideways).
   Sideways they use the photo-left, rows-right layout, and the focus photo
   goes up to 36rem tall (the 800px source stays sharp enough).
+- **Deep link** (owner, after launch): `?dress=full` (a live key in
+  `lib/urlState.ts`). Focus mode is open exactly while the address has it:
+  the button pushes an entry with it, Back pops it, and a page opened with it
+  moves the key to an entry of its own so Back lands on the page. Desktop
+  scrolls the panel into view and drops the key. For any visitor:
+  `/?d=1&s=winter&dress=full`.
 - **Back**: opening pushes one history entry (Next's router keeps its own
   state in it); Back closes the dialog, and closing it any other way (X,
   Escape, Android's Back closing the dialog itself) takes the entry back off.

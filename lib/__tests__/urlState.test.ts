@@ -97,6 +97,15 @@ describe('parseUrlState allowlists', () => {
     assert.equal(parsed.hasShareOnlyKeys, true)
   })
 
+  it('reads the dress-up focus key as a live key that never sinks a Share link', () => {
+    assert.equal(parseUrlState('?dress=full').dress, 'full')
+    assert.equal(parseUrlState('?dress=full').hasShareOnlyKeys, false)
+    const odd = parseUrlState('?dress=big&d=1&s=winter')
+    assert.equal(odd.dress, null)
+    assert.deepEqual(odd.invalidKeys, ['dress'])
+    assert.equal(validateShareSearch('?dress=big&d=1&s=winter').ok, true)
+  })
+
   it('ignores unknown keys', () => {
     const parsed = parseUrlState('?utm_source=x&ref=y')
     assert.equal(parsed.hasShareOnlyKeys, false)
