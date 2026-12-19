@@ -6,13 +6,13 @@ Orientation for humans (and agents) reading this repository and the live site at
 
 | Path | Purpose | Nav section | Primary data / content |
 |------|---------|-------------|------------------------|
-| `/` | Home — intro + featured Medium articles | Main | `data/medium-homepage.json` |
-| `/about` | Background and narrative | Main | `app/about/page.tsx` |
+| `/` | Home: bio, featured Medium articles and GitHub repos, theme and Disco cards, VIP + Beta pages | Main | `data/medium-homepage.json`, `data/featured-repos.json` |
+| `/about` | Background, how the site is built, VIP + Beta | Main | `app/about/page.tsx` |
 | `/blog` | Post index with topic filter (`?topic=<tag>`) | Main | `content/blog/*.md` via `lib/blog.ts` |
 | `/blog/[slug]` | Article summary + sticky sidebar, link to full post on Medium | Main | same (images in `public/images/blog/<slug>/`) |
-| `/contact` | Email / LinkedIn / Hub | Main | `app/contact/page.tsx` |
-| `/hub` | Linktree-style presence | Explore (open) | `data/hub/hub.json` |
-| `/links` | Tools & docs directory | Explore (open) | `data/links.json` |
+| `/contact` | Email, LinkedIn, Hub | Main | `app/contact/page.tsx`, `SITE` in `lib/site.ts` |
+| `/hub` | Every profile and credential in one place | Explore (open) | `data/hub/hub.json` |
+| `/links` | Tools and docs, grouped by workflow | Explore (open) | `data/links.json` |
 | `/certifications` | Education, credentials, goals | Explore (open) | `data/learning/learning.json` |
 | `/projects` | Theme → artifact portfolio | VIP + Beta | `data/projects.json` |
 | `/projects/[slug]` | Project case study (figures, archive gallery, Sources) | VIP + Beta | `content/projects/*.md` via `lib/projectPages.ts` |
@@ -21,7 +21,7 @@ Orientation for humans (and agents) reading this repository and the live site at
 | `/greetings` | Holiday card: an envelope that opens to the Winter party, a greeting (`?to=Name` personalizes it) and links to the rest of the site; not indexed | Footer only, while `FEATURES.greetingsCard` is on | `data/greetings.json` |
 | `/feed.xml` | RSS feed of blog posts | — | `content/blog/*.md` |
 
-Themes: light, dark, and Xanga (header tray). Xanga mode adds sidebar applets (registry: `components/xanga/applets/registry.tsx`). The dark theme has a random star field with ✨ star controls; turned up far enough they start **Disco mode** (party lights and a DJ stand; spec: `docs/specs/star-controls.md`). Disco has two seasons, **Winter** (the default) and **Space**, switched in the ✨ tray (`docs/specs/disco-seasons.md`). The SoundCloud playlists are in `data/music.json`: `vibe` for Vibe Tunes, `disco` and `winter` for the DJ stand. New visitors start in **dark**; a choice made with the header toggle (or the home page "Try Xanga Mode" card) is stored in `localStorage` and applied before first paint by an inline script in `app/layout.tsx`.
+Themes: light, dark, and Xanga (header tray). Xanga mode adds sidebar applets (registry: `components/xanga/applets/registry.tsx`). The dark theme has a random star field with ✨ star controls; turned up far enough they start **Disco mode** (party lights and a DJ stand; spec: `docs/specs/star-controls.md`). Disco has two seasons, **Winter** (the default) and **Space**, switched in the ✨ tray (`docs/specs/disco-seasons.md`). New visitors start in **dark**; how a chosen theme is saved and applied before first paint is in [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md).
 
 **Share** (header, blog posts, project pages, DJ stand) copies a link to the page, its layout, or everything the visitor sees; opening one applies that look (`docs/specs/url-deep-link-state.md`). V2ME plans are never shared.
 
@@ -33,9 +33,9 @@ The header menu is grouped into the three nav sections above (`NAV_SECTIONS` in 
 
 | Doc | When to use it |
 |-----|----------------|
-| [README.md](./README.md) | Product overview, stack, content table |
-| [QUICKSTART.md](./QUICKSTART.md) | Fastest path to run and edit content |
-| [CONTRIBUTING.md](./CONTRIBUTING.md) | Setup, PR target (`sandbox`), content schemas |
+| [README.md](./README.md) | What the site is, stack, folder layout |
+| [QUICKSTART.md](./QUICKSTART.md) | First run: install, dev server, a first change |
+| [CONTRIBUTING.md](./CONTRIBUTING.md) | Required checks, conventions, branching, where each kind of content lives, page intro rubric |
 | [DEPLOYMENT.md](./DEPLOYMENT.md) | Pages deploy, DNS, HTTPS |
 | [SECURITY.md](./SECURITY.md) | Vulnerability reporting, what the CSP covers, outside services |
 | [AGENTS.md](./AGENTS.md) | Cursor/Cloud agent invariants and footguns |
@@ -52,7 +52,7 @@ The header menu is grouped into the three nav sections above (`NAV_SECTIONS` in 
 
 ## Branching in one line
 
-Work lands on **`sandbox`** → CI gate (build, lint, tests) → human-reviewed **sandbox → main** promotion → GitHub Pages deploy from **`main`** (details: `.cursor/rules/sandbox-to-main-promotion.mdc`).
+Work lands on **`sandbox`** → CI gate (build, lint, tests, docs check) → human-reviewed **sandbox → main** promotion → GitHub Pages deploy from **`main`** (details: `.cursor/rules/sandbox-to-main-promotion.mdc`).
 
 ## Shared building blocks
 
