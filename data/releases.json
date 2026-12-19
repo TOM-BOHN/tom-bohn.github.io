@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-19T14:23:10-06:00",
+  "generatedAt": "2026-12-19T15:38:05-06:00",
   "totals": {
-    "prs": 248,
+    "prs": 251,
     "releases": 26,
     "firstMerge": "2026-01-12",
     "lastMerge": "2026-12-19"
@@ -201,7 +201,7 @@
     },
     {
       "week": "2026-12-14",
-      "prs": 44
+      "prs": 47
     }
   ],
   "eras": [
@@ -238,9 +238,9 @@
       "from": "2026-12-19",
       "to": "2026-12-19",
       "tier": "upkeep",
-      "investment": 0.506,
+      "investment": 0.527,
       "impact": 0,
-      "commit": "eb520bd0dd30df21c8c80009e8b88e8ddc39c423",
+      "commit": "3b79653a9279a6b9d2ca73c6df4d7dfd313ff8d7",
       "visual": {
         "change": 0,
         "pages": [
@@ -336,6 +336,26 @@
               "title": "Release Notes: real PR titles from any session; dress-up summary updated",
               "mergedAt": "2026-12-19T14:23:10-06:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/383"
+            }
+          ]
+        },
+        {
+          "id": "release-notes-384",
+          "title": "Dependency & security upkeep",
+          "tier": "upkeep",
+          "kind": "upkeep",
+          "areas": [
+            "design",
+            "docs"
+          ],
+          "investment": 0.221,
+          "impact": 0,
+          "prs": [
+            {
+              "number": 384,
+              "title": "Release notes refresh",
+              "mergedAt": "2026-12-19T14:41:30-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/384"
             }
           ]
         }
@@ -668,7 +688,7 @@
       "from": "2026-12-18",
       "to": "2026-12-18",
       "tier": "upkeep",
-      "investment": 0.455,
+      "investment": 0.495,
       "impact": 0,
       "commit": "d680b16df1d137fb824afb62a8df0301f4c8028e",
       "visual": {
@@ -708,6 +728,46 @@
         "badges": 41
       },
       "initiatives": [
+        {
+          "id": "release-notes-332",
+          "title": "Dependency & security upkeep",
+          "tier": "upkeep",
+          "kind": "upkeep",
+          "areas": [
+            "design",
+            "docs"
+          ],
+          "investment": 0.224,
+          "impact": 0,
+          "prs": [
+            {
+              "number": 332,
+              "title": "Release notes refresh",
+              "mergedAt": "2026-12-18T10:43:21-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/332"
+            }
+          ]
+        },
+        {
+          "id": "release-notes-335",
+          "title": "Dependency & security upkeep",
+          "tier": "upkeep",
+          "kind": "upkeep",
+          "areas": [
+            "design",
+            "docs"
+          ],
+          "investment": 0.193,
+          "impact": 0,
+          "prs": [
+            {
+              "number": 335,
+              "title": "Release notes refresh for deploy",
+              "mergedAt": "2026-12-18T12:05:34-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/335"
+            }
+          ]
+        },
         {
           "id": "release-notes-337",
           "title": "Dependency & security upkeep",
@@ -818,9 +878,9 @@
       "from": "2026-12-18",
       "to": "2026-12-19",
       "tier": "improvement",
-      "investment": 0.84,
+      "investment": 0.844,
       "impact": 0.351,
-      "commit": "345f26ceadddd14da47716e9844d274325d28a2a",
+      "commit": "cebf43db8253d3eb79657bf719cb25cfd688a6ee",
       "visual": {
         "change": 0,
         "pages": [
@@ -858,7 +918,7 @@
           "kind": "mode",
           "change": 0.198,
           "before": "/images/releases/ea051d6/bio-picture-dress-up.webp",
-          "after": "/images/releases/345f26c/bio-picture-dress-up.webp"
+          "after": "/images/releases/cebf43d/bio-picture-dress-up.webp"
         }
       ],
       "growth": {
@@ -880,7 +940,7 @@
             "home",
             "pipeline"
           ],
-          "investment": 0.805,
+          "investment": 0.824,
           "impact": 0.351,
           "prs": [
             {
@@ -942,6 +1002,18 @@
               "title": "Dress-up focus mode: the photo and dials full screen on phones and tablets",
               "mergedAt": "2026-12-19T14:12:28-06:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/382"
+            },
+            {
+              "number": 388,
+              "title": "Dress-up: fixes from the full code and design reviews",
+              "mergedAt": "2026-12-19T15:23:12-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/388"
+            },
+            {
+              "number": 390,
+              "title": "Dress-up: dials and focus mode on big tablets, both orientations",
+              "mergedAt": "2026-12-19T15:38:05-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/390"
             }
           ]
         },
@@ -1004,46 +1076,6 @@
               "title": "Deploy tooling: ci:wait, and releases:shots rebuilds only what's needed",
               "mergedAt": "2026-12-18T10:40:01-06:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/330"
-            }
-          ]
-        },
-        {
-          "id": "release-notes-332",
-          "title": "Dependency & security upkeep",
-          "tier": "upkeep",
-          "kind": "upkeep",
-          "areas": [
-            "design",
-            "docs"
-          ],
-          "investment": 0.224,
-          "impact": 0,
-          "prs": [
-            {
-              "number": 332,
-              "title": "Release notes refresh",
-              "mergedAt": "2026-12-18T10:43:21-06:00",
-              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/332"
-            }
-          ]
-        },
-        {
-          "id": "release-notes-335",
-          "title": "Dependency & security upkeep",
-          "tier": "upkeep",
-          "kind": "upkeep",
-          "areas": [
-            "design",
-            "docs"
-          ],
-          "investment": 0.193,
-          "impact": 0,
-          "prs": [
-            {
-              "number": 335,
-              "title": "Release notes refresh for deploy",
-              "mergedAt": "2026-12-18T12:05:34-06:00",
-              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/335"
             }
           ]
         }
