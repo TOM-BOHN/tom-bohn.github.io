@@ -26,8 +26,12 @@ export interface PickerProps<T extends string> {
   art: (id: T, className: string) => ReactNode
 }
 
-/** Below this width each row is a dial (PhotoDialPicker), as laid out in app/winter-hat.css. */
-export const DIAL_QUERY = '(max-width: 1023px)'
+/**
+ * Where each row is a dial (PhotoDialPicker) and focus mode is offered: phones and small
+ * tablets by width, and any touch-only screen up to a big tablet's width (an iPad Pro held
+ * either way). app/winter-hat.css repeats this query for the dial layout; keep them in step.
+ */
+export const DIAL_QUERY = '(max-width: 1023px), (hover: none) and (pointer: coarse) and (max-width: 1400px)'
 
 /** Sent (bubbling) from a row when the visitor picks, so the DJ stand can fold out of the way. */
 export const PHOTO_PICK_EVENT = 'photo-pick'

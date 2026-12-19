@@ -179,6 +179,12 @@ As built, where it differs from the proposal below:
 - **Behind it** is the plain page color; no stars showing through.
 - **Names above the dials** on portrait phones only; tablets and a phone
   on its side keep them beside (there's width to spare, not height).
+- **Big tablets** (owner, after launch): touch-only screens up to 1400px
+  wide get the dials and focus mode in both orientations (`DIAL_QUERY`
+  adds `(hover: none) and (pointer: coarse) and (max-width: 1400px)`; an
+  iPad Pro 13" is 1032px upright, most iPads 1133–1376px sideways).
+  Sideways they use the photo-left, rows-right layout, and the focus photo
+  goes up to 36rem tall (the 800px source stays sharp enough).
 - **Back**: opening pushes one history entry (Next's router keeps its own
   state in it); Back closes the dialog, and closing it any other way (X,
   Escape, Android's Back closing the dialog itself) takes the entry back off.
