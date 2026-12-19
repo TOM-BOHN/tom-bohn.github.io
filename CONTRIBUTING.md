@@ -33,6 +33,8 @@ Every PR is reviewed against the code standards (`.cursor/skills/code-standards-
 2. Open PRs targeting **`sandbox`**.
 3. After merge, automation may open a **sandbox → main** promotion PR for human review (how it works: `.cursor/rules/sandbox-to-main-promotion.mdc`). Do not push to `main` or merge the promotion PR unless you own production releases.
 
+Anything a PR leaves out of scope goes in a `parking-lot` issue (form: `.github/ISSUE_TEMPLATE/parking-lot.yml`; workflow: `.cursor/skills/parking-lot/SKILL.md`), so the next session finds it.
+
 Dependabot also targets `sandbox`; when an upgrade breaks, follow "Dependency upgrades" in [AGENTS.md](./AGENTS.md).
 
 ## Adding Content

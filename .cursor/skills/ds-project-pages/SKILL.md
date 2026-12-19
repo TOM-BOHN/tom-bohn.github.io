@@ -218,6 +218,9 @@ After **every** capture run:
 cd "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/archive" && git add -A && git commit -m "capture: MsDS repos <date>" && git push
 ```
 
+In a cloud session, attach the archive repo first (`add_repo` with
+`TOM-BOHN` / `tom-bohn-site-archive`, push access), and clone it to
+`archive/` if it isn't there; if that's refused, say the capture wasn't pushed.
 Never stage `archive/` in the site repo, and never copy `brief.md`,
 `digest.md`, or notebooks into `public/`. Only the figures listed in
 `notebookFigures` are published.

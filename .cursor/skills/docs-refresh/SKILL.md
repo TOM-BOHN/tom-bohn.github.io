@@ -136,7 +136,8 @@ npm run build && npm run lint && npm test   # required gates (docs-only: quick)
 ```
 
 One PR per phase into `sandbox`, titled `Docs refresh: <phase>`; the body
-lists the docs changed and anything deferred. Docs and site content fixed in
+lists the docs changed and anything deferred (each deferred item logged as a
+`parking-lot` issue, `.cursor/skills/parking-lot/SKILL.md`). Docs and site content fixed in
 a Check go in the batch's own PR. Don't deploy for docs alone:
 they ride the next deploy (`AGENTS.md` → "Session economy").
 
