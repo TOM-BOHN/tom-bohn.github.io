@@ -30,6 +30,12 @@ git log --oneline origin/main..origin/sandbox
   merge them first (each one is the user's call). Don't merge them unasked.
 - If `sandbox` has nothing new over `main` and the notes are current, say so
   and stop: there is nothing to deploy.
+- Run `npm run docs:check -- --stale` on `origin/sandbox` and list any
+  `docs/site-content.json` entry whose `truth` changed in this deploy
+  (`git diff --stat origin/main..origin/sandbox`) without its `sources`:
+  that published text may no longer match what ships. Tell the user; fixing
+  it is their call (a quick follow-up PR before promoting, or the next
+  deploy). It doesn't block the deploy.
 - One deploy ships everything on `sandbox`. If the user listed more fixes in
   the same request ("fix A, B and C, then ship"), merge them all into
   `sandbox` first and deploy once at the end, not once per fix. If the user

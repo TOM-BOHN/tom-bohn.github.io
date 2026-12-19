@@ -8,6 +8,9 @@
  *   npm run docs:check -- --json   machine-readable output
  *
  * Docs = tracked .md / .mdc files outside site content (blog posts, project pages, release notes).
+ * Site content that explains the site (About, page intros, control labels…) is listed in
+ * docs/site-content.json: every path there must exist, and `--stale` ranks its `live` entries by how
+ * often their `truth` changed since their `sources` did.
  * A doc that names a path on purpose (a removed file, a capture's output) lists it in a comment:
  *   <!-- docs-check: ignore data/certifications.json brief.md -->
  * and a historical record (a findings register) opts out of path checks with
@@ -89,27 +92,53 @@ function check(doc) {
     const since = git(['log', '-1', '--format=%cI', '--', doc])
     const named = namedPaths(text).filter(exists)
     result.updated = since.slice(0, 10)
-    result.changesSince = named.length
-      ? Number(git(['rev-list', '--count', '--no-merges', `--since=${since}`, 'HEAD', '--', ...named]))
-      : 0
+    result.changesSince = changesSince(since, named)
   }
   return result
 }
 
+/** Commits touching `paths` since `since` (ISO), merges left out. */
+const changesSince = (since, paths) =>
+  paths.length ? Number(git(['rev-list', '--count', '--no-merges', `--since=${since}`, 'HEAD', '--', ...paths])) : 0
+
+const lastChange = (paths) =>
+  paths.map((p) => git(['log', '-1', '--format=%cI', '--', p])).sort().pop() || ''
+
+function checkSiteContent() {
+  const { entries } = require(path.join(ROOT, 'docs/site-content.json'))
+  return entries.map((e) => {
+    const missing = [...e.sources, ...e.truth].filter((p) => !exists(p)).map((p) => `missing path \`${p}\``)
+    const result = { doc: `docs/site-content.json → ${e.id}`, where: e.where, problems: missing }
+    if (flag('--stale') && e.kind === 'live' && !missing.length) {
+      const since = lastChange(e.sources)
+      result.updated = since.slice(0, 10)
+      result.changesSince = changesSince(since, e.truth)
+    }
+    return result
+  })
+}
+
 const results = docs.map(check)
-const broken = results.filter((r) => r.problems.length)
+const site = checkSiteContent()
+const broken = [...results, ...site].filter((r) => r.problems.length)
 
 if (flag('--json')) {
-  console.log(JSON.stringify(results, null, 2))
+  console.log(JSON.stringify({ docs: results, site }, null, 2))
 } else {
   for (const r of broken) console.log(`${r.doc}\n${r.problems.map((p) => `  - ${p}`).join('\n')}`)
   if (flag('--stale')) {
     console.log('\nChanges to named files since each doc was last edited (most first):')
-    for (const r of [...results].sort((a, b) => b.changesSince - a.changesSince).filter((r) => r.changesSince)) {
+    for (const r of [...results].sort((a, b) => (b.changesSince || 0) - (a.changesSince || 0)).filter((r) => r.changesSince)) {
       console.log(`  ${String(r.changesSince).padStart(4)}  ${r.updated}  ${r.doc}`)
     }
   }
+  if (flag('--stale')) {
+    console.log('\nSite content: changes to what it describes since it was last edited (most first):')
+    for (const r of [...site].sort((a, b) => (b.changesSince || 0) - (a.changesSince || 0)).filter((r) => r.changesSince)) {
+      console.log(`  ${String(r.changesSince).padStart(4)}  ${r.updated}  ${r.doc.split('→ ')[1]}  (${r.where})`)
+    }
+  }
   const total = broken.reduce((n, r) => n + r.problems.length, 0)
-  console.log(`\n${docs.length} docs checked, ${total} problem(s) in ${broken.length} doc(s).`)
+  console.log(`\n${docs.length} docs and ${site.length} site-content entries checked, ${total} problem(s) in ${broken.length} doc(s).`)
 }
 process.exitCode = broken.length ? 1 : 0
