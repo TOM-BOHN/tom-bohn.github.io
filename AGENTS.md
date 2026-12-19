@@ -1,5 +1,7 @@
 # Agent instructions — tom-bohn.github.io
 
+<!-- docs-check: ignore data/certifications.json lib/certifications.ts brief.md (removed files named on purpose; a capture output) -->
+
 Personal site: Next.js 16 App Router, React 19, TypeScript, Tailwind CSS **4**, static export to GitHub Pages (`thomaslbohn.com`).
 
 **How the site fits together** (layers, deploy flow, saved state, URL state, stacking order, outside services, how to add a page / theme / season / light / shared setting): [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Update it in the same PR when you add a storage key, a z-index layer, an outside host or a Share key. When site copy starts explaining how the site works (About, an intro, help text, a tour), add it to [`docs/site-content.json`](docs/site-content.json) in the same PR; that manifest is how stale on-site explanations get caught.
@@ -7,7 +9,7 @@ Personal site: Next.js 16 App Router, React 19, TypeScript, Tailwind CSS **4**, 
 ## Hard gates
 
 - PRs target **`sandbox`**, never push straight to `main`.
-- Required checks: `npm run build` (static export → `out/`), `npm run lint` and `npm test`. CI (`.github/workflows/ci.yml`) runs all three on every PR to `sandbox`.
+- Required checks: `npm run build` (static export → `out/`), `npm run lint`, `npm test` and `npm run docs:check` (docs and `docs/site-content.json` name only files that exist). CI (`.github/workflows/ci.yml`) runs all four on every PR to `sandbox`.
 - Project pages: `npm run projects:check` must pass (CI: `.github/workflows/project-pages.yml` on PRs touching `content/projects/`, `public/images/projects/`, `data/projects.json`, or `scripts/projects/`).
 - Promotion: merge to `sandbox` → CI may open **sandbox → main** for human review → merge to `main` deploys. Details: `.cursor/rules/sandbox-to-main-promotion.mdc`.
 - **Deploy** ("deploy", "ship", "push to prod"): follow `.cursor/skills/deploy/SKILL.md` (also linked at `.claude/skills/`): refresh the Release Notes (`npm run releases` → `releases:shots` → `releases`), merge that to `sandbox`, then merge the promotion PR. The user's deploy request is the approval for that one promotion merge.
@@ -51,7 +53,7 @@ Long sessions re-read their whole context on every turn, so cost grows with sess
 | Blog posts | `content/blog/` | `<slug>.md` + frontmatter; sync via `npm run sync:medium` (images → `public/images/blog/<slug>/`; `source: medium` posts are refreshed, `pinned:` keeps hand edits; see `scripts/blog/README.md`) |
 | Project pages | `content/projects/` | Child pages at `/projects/<slug>/`; archived images/screenshots in `public/images/projects/<slug>/` via `npm run projects:archive`; cited sources backed up privately to git-ignored `archive/sources/` via `npm run projects:sources` (never commit that folder here or publish it; `archive/` is a clone of the private repo `TOM-BOHN/tom-bohn-site-archive`; agents **must** commit and push new captures there after every capture run, without asking: see the skill's Step 3b) (see `content/projects/README.md`) |
 | Scripts | `scripts/` | One table of every npm script in `scripts/README.md`. Shared helpers in `scripts/_shared/` (`fs-json`, `cli`, `sh`, `archive.js`, `download-image.js` with `fetchImage`, `badges.js`, and the build/serve/capture/diff set behind `releases:shots` and `refactor:*`); project-page scripts share `scripts/projects/_pages.js`; CI's tracking-issue script and body templates are in `scripts/ci/` |
-| CI | `.github/` | `ci.yml` (PR gate: build, lint, tests), `deploy.yml`, `project-pages.yml`, `promote-sandbox-to-main.yml`; each installs through the composite `.github/actions/setup` (Node from `.nvmrc`, `npm ci`) |
+| CI | `.github/` | `ci.yml` (PR gate: build, lint, tests, docs check), `deploy.yml`, `project-pages.yml`, `promote-sandbox-to-main.yml`; each installs through the composite `.github/actions/setup` (Node from `.nvmrc`, `npm ci`) |
 | Static assets | `public/` | Icons, images, badges, education |
 
 ### Data ownership (don’t invent parallel files)

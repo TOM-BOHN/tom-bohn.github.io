@@ -15,7 +15,7 @@ Source of truth for the Certifications & Learning page (`/certifications`).
 | `data/learning/learning.json` | Education, `accomplished` groups, `planning` goals |
 | `lib/hubModel.ts` | Types (client-safe) |
 | `lib/hub.ts` | `getLearningData()` loader |
-| `components/hub/LearningSection.tsx` | Page section container |
+| `components/hub/LearningPageWrapper.tsx` | Page container: summary, accomplished groups, goals |
 | `components/hub/CertificationGroup.tsx` | Badge group UI |
 | `components/hub/LearningGoals.tsx` | Goals checklist UI |
 | `components/hub/Education.tsx` | Education entries |

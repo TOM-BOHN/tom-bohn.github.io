@@ -47,7 +47,7 @@ PR ──▶ sandbox ──▶ promotion PR ──▶ main ──▶ GitHub Page
  │         │             │            └─ deploy.yml: build and publish
  │         │             └─ a person reviews and merges
  │         └─ promote-sandbox-to-main.yml: build + tests, then opens the PR
- └─ ci.yml: build, lint, tests   (project-pages.yml when a project page changes)
+ └─ ci.yml: build, lint, tests, docs check   (project-pages.yml when a project page changes)
 ```
 
 All four workflows install through `.github/actions/setup` (Node from

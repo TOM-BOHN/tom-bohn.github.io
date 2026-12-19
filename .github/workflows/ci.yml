@@ -40,3 +40,7 @@ jobs:
       - name: Unit tests
         if: ${{ !cancelled() }}
         run: npm test
+
+      - name: Docs check
+        if: ${{ !cancelled() }}
+        run: npm run docs:check

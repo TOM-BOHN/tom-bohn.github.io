@@ -1,5 +1,7 @@
 # Refactoring findings register (R1 scan)
 
+<!-- docs-check: history -->
+
 Written by phase R1 of [`refactoring-plan.md`](refactoring-plan.md), Dec 4, 2026,
 against `origin/sandbox` at `4ba6675`. Twenty read-only reviewers ran in two
 waves: P1–P6, then P7–P12. Each "code + UX" pillar got both reviewers. The R1

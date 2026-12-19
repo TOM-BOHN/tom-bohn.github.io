@@ -1,5 +1,7 @@
 # Refactoring safety net
 
+<!-- docs-check: ignore markup/styles.css (written under the git-ignored .cache/working/) -->
+
 The unit tests (`npm test`) cover logic, not looks, so "this refactor changes
 nothing visitors see" is checked by comparing builds. Plan: [`docs/plans/refactoring-plan.md`](../../docs/plans/refactoring-plan.md)
 (phase R0).

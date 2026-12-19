@@ -10,6 +10,8 @@ description: >-
   or data science project, or asks to refresh the Data Science theme.
 ---
 
+<!-- docs-check: ignore meta.json digest.md brief.md (files in each capture, under the git-ignored archive/) -->
+
 # Data science pages from MsDS repositories
 
 ## Goal
