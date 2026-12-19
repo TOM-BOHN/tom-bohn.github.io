@@ -135,8 +135,9 @@
   height: 1.8rem;
 }
 
-/* Desktop: the panel as wide as its longest row (the intro wraps to it), centred. */
-@media (min-width: 1024px) {
+/* Desktop (not DIAL_QUERY in pickerParts.tsx): the panel as wide as its longest row (the intro
+   wraps to it), centred. */
+@media not ((max-width: 1023px) or ((hover: none) and (pointer: coarse) and (max-width: 1400px))) {
   .photo-dress-panel-body {
     width: fit-content;
     max-width: 100%;
@@ -150,12 +151,13 @@
 }
 
 /*
- * Phones and tablets: each row is a dial (PhotoDialPicker), turned like a combination-lock
+ * Phones and tablets (DIAL_QUERY in pickerParts.tsx: below 1024px, or a touch-only screen up
+ * to 1400px): each row is a dial (PhotoDialPicker), turned like a combination-lock
  * wheel. A fixed window sits in its middle and whatever rests there is picked. The strip is
  * exactly 2 × --dial-side + 1 slots wide (set from the room it has), so whole tiles show
  * either side; it snaps a slot into the window, and tiles shrink and fade away from it.
  */
-@media (max-width: 1023px) {
+@media (max-width: 1023px), (hover: none) and (pointer: coarse) and (max-width: 1400px) {
   .photo-picker {
     /* As wide as the column, without the strip widening it. */
     width: 0;
@@ -433,7 +435,7 @@ html:has(.dress-focus[open]) {
   --photo-h: min(
     calc((100cqh - var(--hat-headroom-fixed) - var(--photo-frame-bar)) / (1 + var(--hat-headroom-ratio))),
     calc(100cqw * 5 / 4),
-    28rem
+    36rem
   );
   --hat-headroom: calc(var(--photo-h) * var(--hat-headroom-ratio) + var(--hat-headroom-fixed));
 }
@@ -466,8 +468,8 @@ html:has(.dress-focus[open]) {
   }
 }
 
-/* A phone on its side: the photo on the left, the rows on the right. */
-@media (orientation: landscape) and (max-height: 500px) {
+/* A phone or tablet on its side: the photo on the left, the rows on the right. */
+@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) {
   .dress-focus-body {
     grid-template-areas: 'bar bar' 'photo rows';
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
