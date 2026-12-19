@@ -1,0 +1,115 @@
+'use strict'
+
+/**
+ * Docs check: finds what in the repo's own docs no longer matches the code.
+ *
+ *   npm run docs:check            broken paths, npm scripts and relative links (exit 1 if any)
+ *   npm run docs:check -- --stale  also: per doc, how often the files it names changed since it did
+ *   npm run docs:check -- --json   machine-readable output
+ *
+ * Docs = tracked .md / .mdc files outside site content (blog posts, project pages, release notes).
+ * A doc that names a path on purpose (a removed file, a capture's output) lists it in a comment:
+ *   <!-- docs-check: ignore data/certifications.json brief.md -->
+ * and a historical record (a findings register) opts out of path checks with
+ *   <!-- docs-check: history -->
+ * Process: .cursor/skills/docs-refresh/SKILL.md
+ */
+
+const fs = require('fs')
+const path = require('path')
+const { flag } = require('../_shared/cli')
+const { git: gitRaw } = require('../_shared/sh')
+
+const ROOT = path.resolve(__dirname, '../..')
+const CONTENT = /^content\/(blog|projects|releases)\//
+const TOP = /^(app|components|lib|data|content|scripts|docs|public|\.cursor|\.claude|\.github)\//
+const ROOT_FILE = /^[A-Za-z_.-]+\.(md|json|mjs|js|ts|yml|yaml)$/
+// Paths that are meant to be missing: git-ignored outputs and placeholders.
+const IGNORED = /(^|\/)(\.cache|archive|out|node_modules)(\/|$)|<|\*|\{|\.\.\.|…/
+
+const git = (args) => gitRaw(...args).trim()
+const exists = (rel) => fs.existsSync(path.join(ROOT, rel))
+
+const docs = git(['ls-files', '*.md', '*.mdc'])
+  .split('\n')
+  .filter((f) => f && !CONTENT.test(f))
+
+const tracked = git(['ls-files']).split('\n')
+const ignored = (rel) => {
+  try {
+    gitRaw('check-ignore', '-q', '--no-index', rel)
+    return true
+  } catch {
+    return false
+  }
+}
+
+/**
+ * A named path is fine when it exists from the root or the doc's folder, is git-ignored on purpose,
+ * or (a bare or partial name written next to its folder, like `cli.js` in a table of `_shared/`)
+ * some tracked file ends with it.
+ */
+const resolves = (p, dir) =>
+  exists(p) || exists(path.join(dir, p)) || ignored(p) || tracked.some((f) => f.endsWith(`/${p.replace(/\/$/, '')}`) || f.startsWith(`${dir}/`) && f.includes(`/${p}`))
+
+const scripts = new Set(Object.keys(require(path.join(ROOT, 'package.json')).scripts))
+
+/** Repo paths a doc names in backticks, with `:line` / `#anchor` / trailing punctuation removed. */
+function namedPaths(text) {
+  const out = new Set()
+  for (const [, raw] of text.matchAll(/`([^`\s]+)`/g)) {
+    const p = raw.replace(/[#:].*$/, '').replace(/[),.;]+$/, '').replace(/^\.\//, '')
+    if (IGNORED.test(p)) continue
+    if (TOP.test(p) || ROOT_FILE.test(p) || /^[\w.-]+\/[\w./-]+\.\w+$/.test(p)) out.add(p)
+  }
+  return [...out]
+}
+
+function check(doc) {
+  const text = fs.readFileSync(path.join(ROOT, doc), 'utf8')
+  const dir = path.dirname(doc)
+  const problems = []
+  const skip = new Set([...text.matchAll(/<!-- docs-check: ignore ([^>]*?) -->/g)].flatMap((m) => m[1].split(/\s+/)))
+  const history = text.includes('<!-- docs-check: history -->')
+
+  for (const p of history ? [] : namedPaths(text)) {
+    if (!skip.has(p) && !resolves(p, dir)) problems.push(`missing path \`${p}\``)
+  }
+  for (const [, name] of text.matchAll(/npm run ([\w:-]*\w)\b(?!:)/g)) {
+    if (!scripts.has(name)) problems.push(`unknown script \`npm run ${name}\``)
+  }
+  for (const [, href] of text.matchAll(/\]\(([^)\s]+)\)/g)) {
+    if (/^(https?:|mailto:|#|\/|\$)/.test(href)) continue
+    const target = path.join(dir, decodeURI(href.replace(/#.*$/, '')))
+    if (!IGNORED.test(target) && !exists(target)) problems.push(`broken link (${href})`)
+  }
+
+  const result = { doc, problems: [...new Set(problems)] }
+  if (flag('--stale')) {
+    const since = git(['log', '-1', '--format=%cI', '--', doc])
+    const named = namedPaths(text).filter(exists)
+    result.updated = since.slice(0, 10)
+    result.changesSince = named.length
+      ? Number(git(['rev-list', '--count', '--no-merges', `--since=${since}`, 'HEAD', '--', ...named]))
+      : 0
+  }
+  return result
+}
+
+const results = docs.map(check)
+const broken = results.filter((r) => r.problems.length)
+
+if (flag('--json')) {
+  console.log(JSON.stringify(results, null, 2))
+} else {
+  for (const r of broken) console.log(`${r.doc}\n${r.problems.map((p) => `  - ${p}`).join('\n')}`)
+  if (flag('--stale')) {
+    console.log('\nChanges to named files since each doc was last edited (most first):')
+    for (const r of [...results].sort((a, b) => b.changesSince - a.changesSince).filter((r) => r.changesSince)) {
+      console.log(`  ${String(r.changesSince).padStart(4)}  ${r.updated}  ${r.doc}`)
+    }
+  }
+  const total = broken.reduce((n, r) => n + r.problems.length, 0)
+  console.log(`\n${docs.length} docs checked, ${total} problem(s) in ${broken.length} doc(s).`)
+}
+process.exitCode = broken.length ? 1 : 0

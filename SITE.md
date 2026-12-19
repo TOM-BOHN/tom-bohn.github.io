@@ -41,7 +41,8 @@ The header menu is grouped into the three nav sections above (`NAV_SECTIONS` in 
 | [AGENTS.md](./AGENTS.md) | Cursor/Cloud agent invariants and footguns |
 | [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) | How the site fits together: layers, deploy flow, saved state, URL state, stacking order, how to add things |
 | [docs/specs/](./docs/specs/) | Feature specs: star controls and Disco, Disco seasons, Share links, the holiday card, Release Notes |
-| [docs/plans/](./docs/plans/) | Refactoring plan and findings, Disco closeout |
+| [docs/plans/](./docs/plans/) | Refactoring plan and findings, Disco closeout, docs refresh plan |
+| [.cursor/skills/docs-refresh/SKILL.md](./.cursor/skills/docs-refresh/SKILL.md) | Keeping these docs current: which doc owns each fact, `npm run docs:check`, the refresh process |
 | [CLOUD.md](./CLOUD.md) | Cloud Agent build / screenshot workflow |
 | [data/README.md](./data/README.md) | JSON layout under `data/` |
 | [data/learning/README.md](./data/learning/README.md) | Certifications & Learning data + badge wiring |

@@ -96,6 +96,7 @@ Current temporary ignores (each must stay linked to an open issue):
 - Project pages from public sources (gather links → `npm run projects:sources` → figures → product-first page): `.cursor/skills/project-page-archive/SKILL.md` (also linked at `.claude/skills/`)
 - Data Science project pages from the public `MsDS-*` repos (`npm run projects:ds` → read `brief.md` → what/why/how/results page → `--publish` figures → push the archive): `.cursor/skills/ds-project-pages/SKILL.md` (also linked at `.claude/skills/`)
 - Hand-drawn illustrations (the "ink" style from the owner's style guide: kit in `components/illustration/ink.tsx`, where to put the wobble filter so animations stay smooth, verifying animation and frame rate, a release of its own): `.cursor/skills/artist-hand-drawn/SKILL.md` (also linked at `.claude/skills/`)
+- Docs refresh (READMEs, developer docs, `docs/ARCHITECTURE.md`, specs, agent docs; quick **Check** after a batch of coding, or a phased **Full refresh**; one home per fact; `npm run docs:check` finds missing paths, unknown scripts and broken links, `-- --stale` ranks docs by drift): `.cursor/skills/docs-refresh/SKILL.md` (also linked at `.claude/skills/`). First full refresh: `docs/plans/docs-refresh-plan.md`
 - Medium blog sync workflow: `.cursor/rules/medium-blog-sync.mdc` + `npm run sync:medium`
 - Badge pipelines: `npm run badges:credly` / `badges:accredible` / `badges:trailhead` (see `scripts/README.md`)
 - Bio-picture dress-up (Winter Disco) status and next steps: `docs/plans/bio-picture-dress-up.md`
