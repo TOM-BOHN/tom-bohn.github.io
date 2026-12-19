@@ -3,7 +3,9 @@
 import {
   createContext,
   useContext,
+  useEffect,
   useId,
+  useRef,
   type CSSProperties,
   type ReactNode,
 } from 'react'
@@ -35,7 +37,10 @@ import {
 } from '@/lib/winterHatModel'
 import { NoneTileArt, CustomOutfitArt } from '@/components/illustration/TileMarks'
 import { noneStop } from '@/lib/pickerModel'
-import { useMediaQuery } from '@/lib/useMediaQuery'
+import { matchesMedia, useMediaQuery } from '@/lib/useMediaQuery'
+import { scrollBehavior } from '@/lib/usePrefersReducedMotion'
+import { replaceUrlParam, useUrlParam } from '@/lib/useUrlParam'
+import { DRESS_UP_FULL, URL_STATE_KEYS } from '@/lib/urlState'
 import { PhotoDialPicker } from './PhotoDialPicker'
 import { PhotoDressFocus } from './PhotoDressFocus'
 import { PhotoTilePicker } from './PhotoTilePicker'
@@ -243,9 +248,19 @@ function DressUpRows() {
  */
 export function PhotoDressPickers({ className = '' }: { className?: string }) {
   const introId = useId()
-  if (!useDressUp()) return null
+  const shown = useDressUp()
+  const panel = useRef<HTMLElement>(null)
+  const linked = useUrlParam(URL_STATE_KEYS.dress) === DRESS_UP_FULL
+  // A focus-mode link (?dress=full) where there's no focus mode (desktop): bring the panel into view instead.
+  useEffect(() => {
+    if (!linked || !shown || matchesMedia(DIAL_QUERY)) return
+    panel.current?.scrollIntoView({ block: 'center', behavior: scrollBehavior() })
+    replaceUrlParam(URL_STATE_KEYS.dress, null)
+  }, [linked, shown])
+  if (!shown) return null
   return (
     <section
+      ref={panel}
       aria-label={DRESS_UP_COPY.label}
       aria-describedby={introId}
       className={`photo-dress-panel ${className}`}

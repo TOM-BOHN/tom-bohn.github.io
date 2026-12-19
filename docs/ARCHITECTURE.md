@@ -113,7 +113,7 @@ a bad value could keep crashing the page after a reset.
 
 | Kind | Keys | Behavior |
 |------|------|----------|
-| Live | `q` `topic` `view` `side` `show` `x` `to` | Change as you browse; stay in the address bar |
+| Live | `q` `topic` `view` `side` `show` `dress` `x` `to` | Change as you browse; stay in the address bar |
 | Share-only | `t` `d` `s` `l` `h` `a` `m` `p` `stars` `hide` | Written by Share, applied once on arrival, then removed |
 
 ```
