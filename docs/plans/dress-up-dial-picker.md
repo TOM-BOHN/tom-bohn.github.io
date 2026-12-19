@@ -1,6 +1,6 @@
 # Dress-up pickers on phones: a combination-lock dial
 
-Status: **built** (decisions at the end; the curve extra included). Where it differs from the first draft: the tile count is set by a `ResizeObserver` alone (`dialSide`), and the shared pieces live in `components/starfield/pickerParts.tsx`, the dial maths in `lib/pickerModel.ts`. Feature: the bio-picture dress-up
+Status: **built** (#380); **focus mode subplan below: built** (decisions: phones and tablets, Back closes it, names above the dials, opened only by its button) (decisions at the end; the curve extra included). Where it differs from the first draft: the tile count is set by a `ResizeObserver` alone (`dialSide`), and the shared pieces live in `components/starfield/pickerParts.tsx`, the dial maths in `lib/pickerModel.ts`. Feature: the bio-picture dress-up
 (`docs/plans/bio-picture-dress-up.md`, spec `docs/specs/disco-seasons.md` →
 "Dressing the bio picture").
 
@@ -167,3 +167,114 @@ pick on programmatic scroll, and the stand folding. `npm run build`, `lint`,
   3–4 on portrait tablets and 4–5 in landscape.
 - Check: screenshots at 320, 375, 390, 430, 768 and 1024 wide showing the
   per-side count.
+
+## Subplan: focus mode (built, 2026-12-19)
+
+As built, where it differs from the proposal below:
+
+- **The button** is an expand icon in the photo's bottom-right corner, not
+  a "Full screen" button on the panel: a row for it cost about 2rem that
+  small phones (375×667) don't have (the last dial slid under the folded
+  stand), and a corner expand icon is what image and video viewers use.
+- **Behind it** is the plain page color; no stars showing through.
+- **Names above the dials** on portrait phones only; tablets and a phone
+  on its side keep them beside (there's width to spare, not height).
+- **Back**: opening pushes one history entry (Next's router keeps its own
+  state in it); Back closes the dialog, and closing it any other way (X,
+  Escape, Android's Back closing the dialog itself) takes the entry back off.
+
+### The ask
+
+On phones, a button opens the dress-up in a **focus mode**: the photo and
+the five dials fill the screen, there's no vertical scrolling, and nothing
+else of the page shows (header, page text, DJ stand, Back to top). The
+visitor leaves with an **X** and lands back on the page where they were.
+
+### Is this a common pattern?
+
+Yes. It's the **full-screen modal** (Material calls it a "full-screen
+dialog", Apple's guidelines a "full-screen modal presentation"): used on
+phones for a focused task that needs the whole screen, with a close (X) at
+the top. The closest relatives:
+
+- Camera filter pickers (Instagram, Snapchat): a carousel turned under a
+  fixed ring in the middle, over a full-screen preview. Our dial is that
+  same control.
+- Avatar editors (Memoji, Bitmoji): a preview on top and rows of parts below,
+  nothing else on screen, and a Done or X to leave.
+- Photo editors (iOS Photos): full screen, changes show live, Done or X to
+  return.
+
+Picks apply live (they already do), so there's nothing to save: the X just
+closes. A stand-alone Done button isn't needed.
+
+### Design
+
+- **Native `<dialog>` opened with `showModal()`**, a new
+  `PhotoDressFocus` in `components/starfield/`. That gives the top layer (above the
+  header and the DJ stand, with no z-index to manage), makes the page behind
+  it inert, traps focus, and returns focus to the button that opened it. It
+  goes in the stacking-order table in `docs/ARCHITECTURE.md` as
+  "top layer: dress-up focus mode".
+- **No scrolling**: the dialog is `100dvh` tall (`dvh`, so the phone's
+  toolbars don't push the dials off-screen), with the safe-area insets for
+  the notch and home bar. While it's open, `html:has(dialog.dress-focus[open])`
+  turns off page scrolling, and `overscroll-behavior: none` stops a swipe
+  from scrolling the page behind it.
+- **Layout** (a CSS grid, no JS sizing):
+  1. a bar at the top: "Dress up" and the X (44px target);
+  2. the photo, as big as the room left allows (keeping 4:5 and the hat
+     headroom; the overlays scale with it because they're placed in %);
+  3. the five dials, full width (more tiles either side than in the page
+     panel, since there's no caption column to share: the caption moves
+     above each dial as a small label, or stays beside it, see decisions).
+  On a phone turned sideways, the photo sits on the left and the dials on
+  the right.
+- **Same pieces, no copies**: the dialog renders `PhotoDressPhoto` and the
+  same `QuickOutfitPicker` / `PartPickers` that the panel uses, so the look
+  stays in step (it's all in the saved hat and accessories).
+- **The button that opens it**: an expand icon button "Full screen" at the
+  top right of the dress-up panel, phones and tablets only (below 1024px,
+  where the dials are). Desktop already shows every tile, so it gets
+  none.
+- **Behind it**: an opaque page-color backdrop with the star field
+  showing faintly (it's still Disco). The music keeps playing; the DJ stand
+  is simply covered.
+- **Leaving**: the X. Escape also closes it (a native dialog does this
+  for free, and keyboard users expect it). The phone's Back gesture: see
+  decisions.
+- **Not saved or shared**: focus mode isn't remembered or put in Share
+  links; reloading shows the page.
+- **Reduced motion**: it opens and closes without the slide-up.
+
+### Files
+
+| File | Change |
+|------|--------|
+| New `PhotoDressFocus` component, in components/starfield | the dialog: top bar, photo, rows |
+| `components/starfield/PhotoDress.tsx` | the Full screen button on the panel; rows exported for the dialog |
+| `components/ui/icons.tsx` | expand and close icons, if not there already |
+| `app/winter-hat.css` | the dialog's grid, `100dvh`, safe areas, scroll lock, landscape |
+| `docs/ARCHITECTURE.md` | top-layer row in the stacking order |
+| `docs/specs/disco-seasons.md` | a focus mode bullet under "Dressing the bio picture" |
+
+### Checks
+
+Quick-to-Full review (a new component, no shared UI changed): screenshots at
+320×568, 375×667, 390×844 and 844×390 (sideways) and 768×1024 with no
+vertical scrollbar and every dial whole; open → drag a dial → X keeps
+the look and the page's scroll position; Escape closes; focus returns to
+the button; the page behind can't be scrolled or tabbed into.
+
+### Decisions for the owner
+
+1. **Where it's offered**: phones only (below 640px), or phones and
+   tablets (below 1024px, recommended, where the dials are)?
+2. **Back gesture**: should the phone's Back close focus mode (recommended:
+   it's what people expect from a full-screen view, and it costs one
+   history entry), or only the X and Escape, as you described?
+3. **Captions in focus mode**: a small label above each dial so it can use
+   the full width (recommended: about one more tile each side), or beside
+   it, as on the page?
+4. **Open by itself?** Only from the button (recommended), or also the first
+   time a visitor touches a dial on a phone?

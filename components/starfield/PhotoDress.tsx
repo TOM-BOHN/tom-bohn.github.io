@@ -37,6 +37,7 @@ import { NoneTileArt, CustomOutfitArt } from '@/components/illustration/TileMark
 import { noneStop } from '@/lib/pickerModel'
 import { useMediaQuery } from '@/lib/useMediaQuery'
 import { PhotoDialPicker } from './PhotoDialPicker'
+import { PhotoDressFocus } from './PhotoDressFocus'
 import { PhotoTilePicker } from './PhotoTilePicker'
 import { DIAL_QUERY, type PickerProps } from './pickerParts'
 import { useStarControls } from './useStarControls'
@@ -220,12 +221,22 @@ function useDressUp() {
   return disco && season.dressUp
 }
 
+/** Every row of the dress-up: Quick outfits, then a row per part. */
+function DressUpRows() {
+  return (
+    <>
+      <QuickOutfitPicker />
+      <PartPickers />
+    </>
+  )
+}
+
 /**
  * Every picker of the dress-up in one panel, every tile showing (rows wrap when they run
- * out of room, and swipe on phones), centred on desktop at the width of its longest row,
- * with its hint (DRESS_UP_COPY) read as the panel's description. The pages place it with
- * the photo (PhotoDressPhoto): right under it on phones, so the two share the screen.
- * Renders nothing while the photo can't be dressed.
+ * out of room, and turn as dials on phones and tablets), centred on desktop at the width of
+ * its longest row, with its hint (DRESS_UP_COPY) read as the panel's description. The pages
+ * place it with the photo (PhotoDressPhoto): right under it on phones, so the two share the
+ * screen. Renders nothing while the photo can't be dressed.
  */
 export function PhotoDressPickers({ className = '' }: { className?: string }) {
   const introId = useId()
@@ -241,8 +252,7 @@ export function PhotoDressPickers({ className = '' }: { className?: string }) {
         <p id={introId} className="photo-dress-panel-intro text-sm text-text-secondary">
           {DRESS_UP_COPY.hint}
         </p>
-        <QuickOutfitPicker />
-        <PartPickers />
+        <DressUpRows />
       </div>
     </section>
   )
@@ -280,13 +290,25 @@ function PhotoDressProvider({ children }: { children: ReactNode }) {
 /**
  * Dresses the bio picture during Disco in a season with `dressUp`, from the saved hat and
  * accessories, with room above for the tallest hats; its pickers are PhotoDressPickers,
- * placed by the page. Otherwise children render unchanged.
+ * placed by the page. Where the rows are dials (phones and tablets), a Full screen button
+ * beside the photo opens it with every row in focus mode (PhotoDressFocus); `expandable`
+ * is off for the photo inside it. Otherwise children render unchanged.
  */
-export function PhotoDressPhoto({ children }: { children: ReactNode }) {
+export function PhotoDressPhoto({ children, expandable = true }: { children: ReactNode; expandable?: boolean }) {
+  const dials = useMediaQuery(DIAL_QUERY)
   if (!useDressUp()) return children
   return (
     <PhotoDressProvider>
-      <div className="photo-dress-stage">{children}</div>
+      <div className="photo-dress-stage">
+        {children}
+        {expandable && dials && (
+          <div className="photo-dress-expand">
+            <PhotoDressFocus title={DRESS_UP_COPY.label} photo={<PhotoDressPhoto expandable={false}>{children}</PhotoDressPhoto>}>
+              <DressUpRows />
+            </PhotoDressFocus>
+          </div>
+        )}
+      </div>
     </PhotoDressProvider>
   )
 }
