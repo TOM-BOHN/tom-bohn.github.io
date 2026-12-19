@@ -1,10 +1,10 @@
 'use client'
 
-import { useEffect, useEffectEvent, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent } from 'react'
+import { useEffect, useEffectEvent, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent } from 'react'
 import { focusRingInsetClass } from '@/components/ui/buttonStyles'
-import { matchesMedia } from '@/lib/useMediaQuery'
+import { prefersReducedMotion } from '@/lib/usePrefersReducedMotion'
 import { DIAL_COPIES, DIAL_HOME_COPY, dialRest, dialSide, keyedStop } from '@/lib/pickerModel'
-import { TileFace, pickStop, stopRadio, type PickerProps } from './pickerParts'
+import { PickerRow, TileFace, pickStop, restIndex, stopRadio, type PickerProps } from './pickerParts'
 
 /** How the dial is laid out: tiles either side of the window, and the width of one tile's slot in px. */
 interface DialSize {
@@ -30,9 +30,7 @@ const SETTLE_MS = 150
  * next stop, wrapping around.
  */
 export function PhotoDialPicker<T extends string>(props: PickerProps<T>) {
-  const { label, hint, stops, value, restOnly, art } = props
-  const captionId = useId()
-  const hintId = useId()
+  const { label, hint, stops, value, art } = props
   const frame = useRef<HTMLDivElement>(null)
   const strip = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState<DialSize | null>(null)
@@ -44,14 +42,14 @@ export function PhotoDialPicker<T extends string>(props: PickerProps<T>) {
   const placedFor = useRef<DialSize | null>(null)
   const count = stops.length
   const at = Math.max(0, stops.findIndex((stop) => stop.id === value))
-  const skip = stops.findIndex((stop) => stop.id === restOnly)
+  const skip = restIndex(props)
 
   const homeSlot = (stop: number) => DIAL_HOME_COPY * count + stop
 
   /** Scroll so a slot of the whole strip sits in the window. */
   const scrollToSlot = (slot: number, smooth: boolean) => {
     if (!strip.current || !size) return
-    const behavior = smooth && !matchesMedia('(prefers-reduced-motion: reduce)') ? 'smooth' : 'instant'
+    const behavior = smooth && !prefersReducedMotion() ? 'smooth' : 'instant'
     strip.current.scrollTo({ left: (slot - size.side) * size.step, behavior })
   }
 
@@ -142,7 +140,7 @@ export function PhotoDialPicker<T extends string>(props: PickerProps<T>) {
     const slot = Number(tile.dataset.slot)
     const stop = slot % count
     if (stop === skip) return
-    if (Math.round(strip.current.scrollLeft / size.step) + size.side === slot) {
+    if (dialRest(strip.current.scrollLeft, size.step, size.side, count).slot === slot) {
       turning.current = false
       pick(stop)
       return
@@ -162,13 +160,7 @@ export function PhotoDialPicker<T extends string>(props: PickerProps<T>) {
   const style = size ? ({ '--dial-side': size.side } as CSSProperties) : undefined
 
   return (
-    <div role="radiogroup" aria-labelledby={captionId} aria-describedby={hintId} className="photo-picker photo-dial">
-      <span id={captionId} className="photo-picker-caption">
-        {label}
-      </span>
-      <span id={hintId} className="sr-only">
-        {hint}
-      </span>
+    <PickerRow label={label} hint={hint} className="photo-dial">
       {/* data-keep-clear: the floating Back to top steps aside rather than cover the dial. */}
       <div ref={frame} className="photo-dial-frame" data-keep-clear>
         {/* Taps and keys come up from the tiles (radios in the home copy); the strip only listens. */}
@@ -203,6 +195,6 @@ export function PhotoDialPicker<T extends string>(props: PickerProps<T>) {
         </div>
         <span className="photo-dial-window" aria-hidden="true" />
       </div>
-    </div>
+    </PickerRow>
   )
 }

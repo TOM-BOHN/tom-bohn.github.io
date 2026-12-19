@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { INK, INK_WOBBLE, InkFlat, InkLine, InkShape, InkStroke, PALETTE, ellipsePath, starPath, type Paint } from '@/components/illustration/ink'
+import { INK, InkFlat, InkLine, InkShape, InkStroke, InkSvg, PALETTE, ellipsePath, starPath, type Paint } from '@/components/illustration/ink'
 import type { BrimHatId } from '@/lib/winterHatModel'
 
 /*
@@ -201,7 +201,7 @@ function TopHatArt() {
   )
 }
 
-/** Picker tile for "None": an uncovered head with a soft clear-mark slash. */
+/** Each brim hat's drawing, by id. */
 const BRIM_HAT_ART: Record<BrimHatId, () => ReactNode> = {
   santa: SantaHatArt,
   elf: ElfHatArt,
@@ -231,12 +231,8 @@ const TILE_VIEW_BOX: Partial<Record<BrimHatId, string>> = {
  * (not the dark-bg sticker rim, which also clipped tips). viewBox is the
  * 100×80 fit band; overflow visible for floppy tips and bells.
  */
-function HatSvg({ className = '', viewBox = HAT_VIEW_BOX, children }: { className?: string; viewBox?: string; children: ReactNode }) {
-  return (
-    <svg viewBox={viewBox} className={className} aria-hidden="true" focusable="false" overflow="visible">
-      <g filter={INK_WOBBLE}>{children}</g>
-    </svg>
-  )
+function HatSvg({ viewBox = HAT_VIEW_BOX, ...rest }: { className?: string; viewBox?: string; children: ReactNode }) {
+  return <InkSvg viewBox={viewBox} overflow="visible" {...rest} />
 }
 
 /** A worn winter hat as an ink SVG (overlay on the photo). */

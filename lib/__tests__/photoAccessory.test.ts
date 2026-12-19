@@ -135,9 +135,9 @@ describe('picker dial', () => {
 
   it('finds the stop in the window, and its copy', () => {
     // Two tiles each side: the window is the third slot from the scroll position.
-    assert.deepEqual(dialRest(0, 42, 2, 12), { copy: 0, stop: 2 })
-    assert.deepEqual(dialRest((DIAL_HOME_COPY * 12 + 5 - 2) * 42 + 10, 42, 2, 12), { copy: DIAL_HOME_COPY, stop: 5 })
-    assert.deepEqual(dialRest(11 * 42, 42, 2, 12), { copy: 1, stop: 1 })
+    assert.deepEqual(dialRest(0, 42, 2, 12), { slot: 2, copy: 0, stop: 2 })
+    assert.deepEqual(dialRest((DIAL_HOME_COPY * 12 + 5 - 2) * 42 + 10, 42, 2, 12), { slot: DIAL_HOME_COPY * 12 + 5, copy: DIAL_HOME_COPY, stop: 5 })
+    assert.deepEqual(dialRest(11 * 42, 42, 2, 12), { slot: 13, copy: 1, stop: 1 })
   })
 
   it('moves with the keys, wrapping round and stepping over a stop that cannot be picked', () => {

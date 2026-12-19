@@ -40,6 +40,9 @@ export const secondaryButtonDetailClass = `${SECONDARY_BASE} min-h-10 flex-wrap 
 /** The quieter detail inside `secondaryButtonDetailClass`: the button's own colour, so it keeps its contrast on filled buttons. */
 export const buttonDetailClass = 'font-normal opacity-90'
 
+/** A square secondary button holding only an icon (with an aria-label), e.g. the dress-up's Full screen. */
+export const secondaryIconButtonClass = `${SECONDARY_BASE} h-9 w-9 justify-center`
+
 /** Compact secondary button for tight spaces such as header trays. */
 export const secondaryButtonSmClass = `${SECONDARY_BASE} h-8 whitespace-nowrap px-3 text-xs`
 
