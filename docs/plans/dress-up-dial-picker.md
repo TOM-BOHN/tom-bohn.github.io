@@ -1,6 +1,6 @@
 # Dress-up pickers on phones: a combination-lock dial
 
-Status: **plan, awaiting go-ahead**. Feature: the bio-picture dress-up
+Status: **plan, decisions taken (see the end); awaiting go-ahead to build**. Feature: the bio-picture dress-up
 (`docs/plans/bio-picture-dress-up.md`, spec `docs/specs/disco-seasons.md` →
 "Dressing the bio picture").
 
@@ -51,11 +51,11 @@ that isn't one of the presets.
   bare-hat `NoHatArt` there; a new `CustomOutfitArt` (a small mannequin/dress
   form with a sparkle) for Custom.
 
-### 2. The dial (phones, below 640px)
+### 2. The dial (phones and tablets, below 1024px)
 
 A new `PhotoDialPicker` view of the same row props, chosen by
-`useMediaQuery('(max-width: 639px)')` inside `PhotoTilePicker` (one component,
-two layouts; tablets keep the wrapped tiles).
+`useMediaQuery("(max-width: 1023px)")` inside `PhotoTilePicker` (one component,
+two layouts).
 
 - **Layout**: the strip keeps its place beside the row caption. A fixed
   outline (`.photo-dial-window`, `pointer-events: none`, theme accent ring) sits
@@ -125,14 +125,29 @@ drag on a phone viewport to confirm settle → pick, outfit ↔ part dial sync, 
 pick on programmatic scroll, and the stand folding. `npm run build`, `lint`,
 `test`, `docs:check`. Release Notes entry joins the `bio-dress-up` initiative.
 
-## Decisions for the owner
+## Decisions (owner, 2026-12-19)
 
-1. **Scope of the dial**: phones only (below 640px, recommended), or tablets too?
-2. **Custom stop**: restores your last own mix (recommended), or is it only a
-   read-out that shows "you've mixed your own" and does nothing when landed on?
-3. **Tap**: keep tap-to-centre as an accessibility fallback (recommended), or
-   ignore taps entirely?
-4. **When it applies**: on settle (recommended; the photo changes once per
-   stop), or live as each tile passes the window (busier, more storage writes)?
-5. **Desktop rows**: drop tap-again-to-remove in favour of None everywhere
-   (recommended, one behaviour), or keep the toggle on desktop?
+1. **Dial on phones and tablets** (below 1024px). Desktop keeps visible tiles.
+2. **Custom does nothing.** It's where the outfit dial rests when the parts
+   don't match a preset. Dragging onto it while wearing a preset changes
+   nothing, and the dial eases back to that preset. On desktop it's a tile you
+   can't click; it lights up only while you're wearing your own mix.
+3. **Tap** picks the tile and turns it into the box; dragging is the main way.
+4. **A pick applies when the dial comes to rest.**
+5. **None everywhere**; no tapping the lit tile again to take it off.
+
+### Infinite dial (proposed, to confirm)
+
+- Each row is drawn about five times end to end with the browser's own
+  scrolling and snap; when it comes to rest in an outer copy, jump the
+  scroll position back to the same tile in the middle copy (it's still, so
+  the jump can't be seen).
+- Only the middle copy is real radio buttons; the copies are drawings
+  (`aria-hidden`), and tapping one works out which item it is.
+- **None sits at the seam** (last item, None, first item), and by default it
+  rests in the box with neighbours on both sides.
+- Optional curve: tiles shrink and fade toward the edges with a
+  scroll-driven animation (off when reduced motion is on, flat where
+  the browser can't do it).
+- The 640–1023px wrap rules in `app/winter-hat.css` go; the strip rules
+  apply below 1024px.
