@@ -4,23 +4,18 @@ This is a personal website, but suggestions and bug reports are welcome via issu
 
 For a page map and doc index, see [SITE.md](./SITE.md) (site reader).
 
-## Development Setup
+## Required checks
 
-1. Use **Node.js 24+** (`.nvmrc` / `engines`)
-2. Clone the repository
-3. Install dependencies: `npm install`
-4. Run the development server: `npm run dev`
-5. Open [http://localhost:3000](http://localhost:3000)
-
-Before opening a PR, run:
+To get a copy running, follow [QUICKSTART.md](./QUICKSTART.md). Before opening a PR, run:
 
 ```bash
-npm run build
+npm run build       # static export → out/
 npm run lint
 npm test
+npm run docs:check  # docs name only files, scripts and links that exist
 ```
 
-CI (`.github/workflows/ci.yml`) runs the same three on every PR to `sandbox`, and promotion runs the build and tests again.
+CI (`.github/workflows/ci.yml`) runs all four on every PR to `sandbox`, and the promotion workflow runs the build, tests and lint again. A PR that touches project pages also runs `npm run projects:check` (`.github/workflows/project-pages.yml`).
 
 The stack is listed in [README.md](./README.md#tech-stack); exact versions are in `package.json`.
 
@@ -40,38 +35,40 @@ Every PR is reviewed against the code standards (`.cursor/skills/code-standards-
 
 Dependabot also targets `sandbox`; when an upgrade breaks, follow "Dependency upgrades" in [AGENTS.md](./AGENTS.md).
 
-## Project Structure
-
-```
-tom-bohn.github.io/
-├── app/                  # App Router pages (page map: SITE.md) and global CSS
-├── components/           # Feature folders, shared chrome, components/ui/ primitives
-├── lib/                  # Build-time loaders, client-safe *Model.ts files, hooks and helpers
-├── data/                 # Site JSON (see data/README.md)
-├── content/              # Markdown: blog/, projects/, releases/
-├── scripts/              # npm scripts (see scripts/README.md) + scripts/_shared helpers
-├── public/               # Static assets (blog/project images under public/images/)
-├── archive/              # Private source backups (git-ignored; never commit)
-└── .github/              # Workflows, shared setup action (.github/actions/setup), dependabot.yml
-```
-
 ## Adding Content
+
+Where each kind of content lives. The folder layout is in [README.md](./README.md#project-structure); the JSON files are described in [`data/README.md`](./data/README.md).
+
+### About / Contact
+
+The copy is in `app/about/page.tsx` and `app/contact/page.tsx`; the email address and profile URLs come from `SITE` in `lib/site.ts`.
 
 ### Blog Posts
 
 - Usually synced from Medium: `npm run sync:medium` (see `scripts/blog/README.md`). Synced posts carry `source: medium` and are refreshed on every run; add a field name to `pinned:` to keep a hand edit (e.g. `pinned: [title, excerpt]`).
 - Hand-written posts: create `content/blog/<slug>.md` (the filename is the URL slug). Frontmatter: `title`, `date` (`YYYY-MM-DD`), `excerpt`; optional `subtitle`, `dek`, `mediumUrl`, `heroImage`, `heroAlt`, `tags`, `readingTime`, `moreSections`. The sync never overwrites a post without `source: medium`.
+
+  ```markdown
+  ---
+  title: "Your Post Title"
+  date: "2024-01-15"
+  excerpt: "A brief description"
+  tags: [Leadership, Frameworks]
+  ---
+
+  Your content here...
+  ```
 - `tags` drive the topic chips and the `/blog?topic=` filter. Put post images in `public/images/blog/<slug>/` (the CSP doesn't allow Medium's image CDN).
 
 ### Projects
 
-Edit `data/projects.json` (theme → artifacts structure). Legacy flat arrays are ignored by the loader.
+Edit `data/projects.json` (themes, each with its artifacts). A theme with `"draft": true` stays hidden from the site until it holds real work.
 
 Case-study pages live in `content/projects/<slug>.md` and render at `/projects/<slug>/`, listed under the theme whose `id` matches their `theme:`. Frontmatter, figures, archiving and source backups are documented in [`content/projects/README.md`](./content/projects/README.md); the end-to-end workflow for building a page from public links is `.cursor/skills/project-page-archive/SKILL.md`.
 
 ### Links
 
-Edit `data/links.json` (category → link arrays).
+Edit `data/links.json` (categories, each with link objects: `id`, `title`, `url`, optional `description`).
 
 ### Certifications & Learning
 
@@ -82,7 +79,7 @@ Badge images live under `public/badges/`; the badge pipelines (`npm run badges:*
 
 Edit `data/hub/hub.json`.
 
-### Xanga mode
+### Xanga mode and playlists
 
 Applets are registered in `components/xanga/applets/registry.tsx`. SoundCloud playlists live in `data/music.json` `playlists`: `vibe` (the Vibe Tunes applet), and `disco` and `winter` (Disco mode's DJ stand, by season); shared code is `lib/playlists.ts`, `lib/usePlaylist.ts` and `components/music/`.
 
@@ -91,9 +88,17 @@ Applets are registered in `components/xanga/applets/registry.tsx`. SoundCloud pl
 `data/v2me.json` is the blank **template** every visitor starts from. Edits made on the page stay in the visitor's browser (localStorage, with JSON download/upload) and never change the repo; edit the JSON only to change the template.  
 `vision` is an object `{ id, title, description }` (legacy string vision is migrated on load).
 
+### Release Notes
+
+`data/releases.json` is generated from git history by `npm run releases`; never edit it by hand. Overrides go in `content/releases/releases.yml` and release summaries in `content/releases/<id>.md` (spec: `docs/specs/release-notes-timeline.md`).
+
+### Holiday card
+
+The card's words, page hints and name rules are in `data/greetings.json` (spec: `docs/specs/greeting-card.md`). It shows while `FEATURES.greetingsCard` in `lib/features.ts` is on.
+
 ### Page intros
 
-Every page that uses `PageHeader` (About, Hub, Links, Learning, Projects, V2ME, Blog, Contact) has a one- or two-sentence intro, passed as a plain string to `description`. Don't wrap it in your own `<p>` or size classes; `PageHeader` handles the styling so every intro looks the same. Home opens with a name and bio instead and doesn't follow this pattern.
+Every page that uses `PageHeader` (About, Hub, Links, Learning, Projects, V2ME, Blog, Contact, Release Notes) has a one- or two-sentence intro, passed as a plain string to `description`. Don't wrap it in your own `<p>` or size classes; `PageHeader` handles the styling so every intro looks the same. Home opens with a name and bio instead and doesn't follow this pattern.
 
 **Template:** *what it is → how it's organized → what you can do.*
 
@@ -117,10 +122,4 @@ When a page's content changes (new sections, new actions), re-check its intro ag
 
 Every `npm run` script is listed in [`scripts/README.md`](./scripts/README.md).
 
-## Building for Production
-
-```bash
-npm run build
-```
-
-Static files land in `out/` for GitHub Pages. See `DEPLOYMENT.md` for domain and HTTPS setup. Security reporting: `SECURITY.md`.
+Domain and HTTPS setup: [DEPLOYMENT.md](./DEPLOYMENT.md). Security reporting: [SECURITY.md](./SECURITY.md).
