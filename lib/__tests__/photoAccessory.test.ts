@@ -6,7 +6,8 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { FACE_FIT, PHOTO_FACE, REFERENCE_FACE, faceFit, fitPoint, type FaceLandmarks } from '../faceModel'
-import { QUICK_OUTFITS, isWearing } from '../outfitModel'
+import { CUSTOM_OUTFIT, OUTFIT_STOPS, QUICK_OUTFITS, currentOutfit, isWearing } from '../outfitModel'
+import { DIAL_HOME_COPY, dialRest, dialSide, keyedStop } from '../pickerModel'
 import { neckFront, shirtGeom, shoulderY } from '../shirtModel'
 import {
   ACCESSORY_IDS,
@@ -16,7 +17,8 @@ import {
   normalizeAccessories,
   parseAccessories,
   serializeAccessories,
-  toggleAccessory,
+  wearInSlot,
+  wornIn,
   wornFaceArt,
   isShirt,
   necklineOf,
@@ -25,15 +27,17 @@ import {
 import { WINTER_HATS } from '../winterHatModel'
 
 describe('photo accessories', () => {
-  it('puts one on and takes it off', () => {
-    assert.deepEqual(toggleAccessory([], 'glasses'), ['glasses'])
-    assert.deepEqual(toggleAccessory(['glasses'], 'glasses'), [])
+  it('puts one on in its slot, and None takes the slot off', () => {
+    assert.deepEqual(wearInSlot([], 'eyewear', 'glasses'), ['glasses'])
+    assert.deepEqual(wearInSlot(['glasses', 'viking'], 'eyewear', null), ['viking'])
+    assert.equal(wornIn(['viking'], 'eyewear'), 'none')
+    assert.equal(wornIn(['viking', 'goggles'], 'eyewear'), 'goggles')
   })
 
   it('swaps within a row and keeps the other rows', () => {
-    assert.deepEqual(toggleAccessory(['glasses', 'santa-beard'], 'monocle'), ['santa-beard', 'monocle'])
-    assert.deepEqual(toggleAccessory(['santa-beard', 'goggles', 'elf-tunic'], 'viking'), ['viking', 'goggles', 'elf-tunic'])
-    assert.deepEqual(toggleAccessory(['elf-tunic'], 'santa-suit'), ['santa-suit'])
+    assert.deepEqual(wearInSlot(['glasses', 'santa-beard'], 'eyewear', 'monocle'), ['santa-beard', 'monocle'])
+    assert.deepEqual(wearInSlot(['santa-beard', 'goggles', 'elf-tunic'], 'beard', 'viking'), ['viking', 'goggles', 'elf-tunic'])
+    assert.deepEqual(wearInSlot(['elf-tunic'], 'shirt', 'santa-suit'), ['santa-suit'])
   })
 
   it('parses saved and linked lists: known ids, one per row, picker order', () => {
@@ -49,7 +53,7 @@ describe('photo accessories', () => {
     assert.equal(serializeAccessories(['monocle', 'santa-beard']), 'santa-beard,monocle')
   })
 
-  it('keeps every row the same length: eleven hats, eyewear, beards and shirts', () => {
+  it('keeps every row the same length: eleven hats, eyewear, beards and shirts (and None)', () => {
     assert.equal(WINTER_HATS.length, 11)
     for (const slot of ACCESSORY_SLOTS) assert.equal(accessoriesIn(slot.id).length, 11, slot.id)
   })
@@ -108,6 +112,41 @@ describe('quick outfits', () => {
     assert.ok(isWearing(santa, 'santa', normalizeAccessories(santa.accessories)))
     assert.ok(!isWearing(santa, 'elf', normalizeAccessories(santa.accessories)))
     assert.ok(!isWearing(santa, 'santa', ['santa-beard']))
+  })
+
+  it('rests on the outfit worn, else Custom, the last stop', () => {
+    const santa = QUICK_OUTFITS.find((o) => o.id === 'santa')!
+    assert.equal(currentOutfit('santa', normalizeAccessories(santa.accessories)), 'santa')
+    assert.equal(currentOutfit('none', []), 'none')
+    assert.equal(currentOutfit('santa', ['glasses']), CUSTOM_OUTFIT.id)
+    assert.equal(OUTFIT_STOPS.at(-1)?.id, CUSTOM_OUTFIT.id)
+  })
+})
+
+describe('picker dial', () => {
+  it('shows whole tiles either side of the window: at least one, never a stop twice', () => {
+    assert.equal(dialSide(200, 42, 12), 1)
+    assert.equal(dialSide(220, 42, 12), 2)
+    assert.equal(dialSide(400, 42, 12), 4)
+    assert.equal(dialSide(2000, 42, 12), 5)
+    assert.equal(dialSide(2000, 42, 10), 4)
+    assert.equal(dialSide(60, 42, 12), 1)
+  })
+
+  it('finds the stop in the window, and its copy', () => {
+    // Two tiles each side: the window is the third slot from the scroll position.
+    assert.deepEqual(dialRest(0, 42, 2, 12), { copy: 0, stop: 2 })
+    assert.deepEqual(dialRest((DIAL_HOME_COPY * 12 + 5 - 2) * 42 + 10, 42, 2, 12), { copy: DIAL_HOME_COPY, stop: 5 })
+    assert.deepEqual(dialRest(11 * 42, 42, 2, 12), { copy: 1, stop: 1 })
+  })
+
+  it('moves with the keys, wrapping round and stepping over a stop that cannot be picked', () => {
+    assert.equal(keyedStop('ArrowRight', 11, 12), 0)
+    assert.equal(keyedStop('ArrowLeft', 0, 12), 11)
+    assert.equal(keyedStop('ArrowLeft', 0, 10, 9), 8)
+    assert.equal(keyedStop('ArrowRight', 8, 10, 9), 0)
+    assert.equal(keyedStop('End', 0, 10, 9), 8)
+    assert.equal(keyedStop('Enter', 0, 10), null)
   })
 })
 

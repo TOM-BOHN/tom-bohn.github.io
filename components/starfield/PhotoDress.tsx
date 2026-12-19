@@ -11,12 +11,13 @@ import { FaceArt } from '@/components/illustration/PhotoAccessories'
 import { WinterHatArt, WinterHatTileArt } from '@/components/illustration/WinterHats'
 import { WinterShirtArt } from '@/components/illustration/WinterShirts'
 import { FACE_FIT, fitPoint } from '@/lib/faceModel'
-import { QUICK_OUTFITS, isWearing, quickOutfit } from '@/lib/outfitModel'
+import { CUSTOM_OUTFIT, OUTFIT_STOPS, currentOutfit, quickOutfit, type OutfitStopId } from '@/lib/outfitModel'
 import {
   ACCESSORY_SLOTS,
   FACE_ART_PLACEMENT,
   accessoriesIn,
   isShirt,
+  wornIn,
   wornFaceArt,
   wornShirt,
   type AccessoryId,
@@ -32,7 +33,13 @@ import {
   type BrimHatId,
   type WinterHatId,
 } from '@/lib/winterHatModel'
+import { NoneTileArt, CustomOutfitArt } from '@/components/illustration/TileMarks'
+import { noneStop } from '@/lib/pickerModel'
+import { useMediaQuery } from '@/lib/useMediaQuery'
+import { PhotoDialPicker } from './PhotoDialPicker'
+import { PhotoDressFocus } from './PhotoDressFocus'
 import { PhotoTilePicker } from './PhotoTilePicker'
+import { DIAL_QUERY, type PickerProps } from './pickerParts'
 import { useStarControls } from './useStarControls'
 
 interface PhotoDressContextValue {
@@ -51,8 +58,8 @@ const PhotoDressContext = createContext<PhotoDressContextValue>({
 const DRESS_UP_COPY = {
   label: 'Dress up the photo',
   hint: 'Dress me up: pick a quick outfit, or mix your own hat, glasses, beard and shirt. More party lights are on the DJ stand at the bottom of the screen.',
-  outfitsHint: 'Pick one to put on the whole look.',
-  rowHint: 'Pick one; pick it again to take it off.',
+  outfitsHint: 'Pick one to put on the whole look. Custom shows when you mix your own.',
+  rowHint: 'Pick one; None takes it off.',
 }
 
 /** Read by the framed photo so the hat, shirt and face drawings mount in the right clip contexts. */
@@ -126,10 +133,10 @@ function FaceOverlays({ ids }: { ids: readonly FaceArtId[] }) {
 }
 
 /** A hat's tile icon: its brim drawing, or its face drawing (earmuffs). */
-function HatTileArt({ id, className }: { id: WinterHatId; className: string }) {
+function HatTileArt({ id, className }: { id: Exclude<WinterHatId, 'none'>; className: string }) {
   const look = hatLook(id)
-  if (look?.face && !look.brim) return <FaceArt id={look.face} className={className} tile />
-  return <WinterHatTileArt id={look?.brim ?? 'none'} className={className} />
+  if (look?.brim) return <WinterHatTileArt id={look.brim} className={className} />
+  return look?.face ? <FaceArt id={look.face} className={className} tile /> : null
 }
 
 /** An accessory's tile icon: a shirt crop or a face drawing. */
@@ -137,56 +144,71 @@ function AccessoryTileArt({ id, className }: { id: AccessoryId; className: strin
   return isShirt(id) ? <WinterShirtArt id={id} className={className} tile /> : <FaceArt id={id} className={className} tile />
 }
 
-/** The quick outfits: each sets the hat and every accessory at once. */
+/** A row's tile art, None's own mark first: every row starts with None. */
+function withNone<T extends string>(art: (id: Exclude<T, 'none'>, className: string) => ReactNode) {
+  return function tileArt(id: T, className: string) {
+    return id === 'none' ? <NoneTileArt className={className} /> : art(id as Exclude<T, 'none'>, className)
+  }
+}
+
+/** Tiles that wrap on desktop, a dial on phones and tablets. */
+function PhotoPicker<T extends string>(props: PickerProps<T>) {
+  const dial = useMediaQuery(DIAL_QUERY)
+  return dial ? <PhotoDialPicker {...props} /> : <PhotoTilePicker {...props} />
+}
+
+/** The quick outfits: each sets the hat and every accessory at once; Custom shows a mix of your own. */
 function QuickOutfitPicker() {
   const [hat, setHat] = useWinterHat()
   const { worn, set } = usePhotoAccessories()
   return (
-    <PhotoTilePicker
+    <PhotoPicker<OutfitStopId>
       label="Quick outfits"
-      items={QUICK_OUTFITS}
-      pressed={(id) => isWearing(quickOutfit(id), hat, worn)}
+      hint={DRESS_UP_COPY.outfitsHint}
+      stops={OUTFIT_STOPS}
+      value={currentOutfit(hat, worn)}
+      restOnly={CUSTOM_OUTFIT.id}
       onPick={(id) => {
+        if (id === CUSTOM_OUTFIT.id) return
         const outfit = quickOutfit(id)
         setHat(outfit.hat)
         set(outfit.accessories)
       }}
-      art={(id, className) => {
+      art={withNone((id, className) => {
+        if (id === CUSTOM_OUTFIT.id) return <CustomOutfitArt className={className} />
         const { icon, hat: outfitHat } = quickOutfit(id)
-        return icon === 'hat' ? (
-          <HatTileArt id={outfitHat} className={className} />
-        ) : (
-          <AccessoryTileArt id={icon} className={className} />
-        )
-      }}
-      hint={DRESS_UP_COPY.outfitsHint}
+        if (icon !== 'hat') return <AccessoryTileArt id={icon} className={className} />
+        return outfitHat === 'none' ? null : <HatTileArt id={outfitHat} className={className} />
+      })}
     />
   )
 }
 
-/** A row per part (Hats, then ACCESSORY_SLOTS), each changing one part on its own. */
+const HAT_STOPS = [noneStop('hat'), ...WINTER_HATS]
+
+/** A row per part (Hats, then ACCESSORY_SLOTS), each changing one part on its own, None first. */
 function PartPickers() {
   const [hat, setHat] = useWinterHat()
-  const { worn, toggle } = usePhotoAccessories()
+  const { worn, wear } = usePhotoAccessories()
   return (
     <>
-      <PhotoTilePicker
+      <PhotoPicker<WinterHatId>
         label="Hats"
         hint={DRESS_UP_COPY.rowHint}
-        items={WINTER_HATS}
-        pressed={(id) => id === hat}
-        onPick={(id) => setHat(id === hat ? 'none' : id)}
-        art={(id, className) => <HatTileArt id={id} className={className} />}
+        stops={HAT_STOPS}
+        value={hat}
+        onPick={setHat}
+        art={withNone((id, className) => <HatTileArt id={id} className={className} />)}
       />
       {ACCESSORY_SLOTS.map((slot) => (
-        <PhotoTilePicker
+        <PhotoPicker<AccessoryId | 'none'>
           key={slot.id}
           label={slot.label}
           hint={DRESS_UP_COPY.rowHint}
-          items={accessoriesIn(slot.id)}
-          pressed={(id) => worn.includes(id)}
-          onPick={toggle}
-          art={(id, className) => <AccessoryTileArt id={id} className={className} />}
+          stops={[noneStop(slot.noun), ...accessoriesIn(slot.id)]}
+          value={wornIn(worn, slot.id)}
+          onPick={(id) => wear(slot.id, id === 'none' ? null : id)}
+          art={withNone((id, className) => <AccessoryTileArt id={id} className={className} />)}
         />
       ))}
     </>
@@ -199,12 +221,22 @@ function useDressUp() {
   return disco && season.dressUp
 }
 
+/** Every row of the dress-up: Quick outfits, then a row per part. */
+function DressUpRows() {
+  return (
+    <>
+      <QuickOutfitPicker />
+      <PartPickers />
+    </>
+  )
+}
+
 /**
  * Every picker of the dress-up in one panel, every tile showing (rows wrap when they run
- * out of room, and swipe on phones), centred on desktop at the width of its longest row,
- * with its hint (DRESS_UP_COPY) read as the panel's description. The pages place it with
- * the photo (PhotoDressPhoto): right under it on phones, so the two share the screen.
- * Renders nothing while the photo can't be dressed.
+ * out of room, and turn as dials on phones and tablets), centred on desktop at the width of
+ * its longest row, with its hint (DRESS_UP_COPY) read as the panel's description. The pages
+ * place it with the photo (PhotoDressPhoto): right under it on phones, so the two share the
+ * screen. Renders nothing while the photo can't be dressed.
  */
 export function PhotoDressPickers({ className = '' }: { className?: string }) {
   const introId = useId()
@@ -220,8 +252,7 @@ export function PhotoDressPickers({ className = '' }: { className?: string }) {
         <p id={introId} className="photo-dress-panel-intro text-sm text-text-secondary">
           {DRESS_UP_COPY.hint}
         </p>
-        <QuickOutfitPicker />
-        <PartPickers />
+        <DressUpRows />
       </div>
     </section>
   )
@@ -259,13 +290,25 @@ function PhotoDressProvider({ children }: { children: ReactNode }) {
 /**
  * Dresses the bio picture during Disco in a season with `dressUp`, from the saved hat and
  * accessories, with room above for the tallest hats; its pickers are PhotoDressPickers,
- * placed by the page. Otherwise children render unchanged.
+ * placed by the page. Where the rows are dials (phones and tablets), a Full screen button
+ * beside the photo opens it with every row in focus mode (PhotoDressFocus); `expandable`
+ * is off for the photo inside it. Otherwise children render unchanged.
  */
-export function PhotoDressPhoto({ children }: { children: ReactNode }) {
+export function PhotoDressPhoto({ children, expandable = true }: { children: ReactNode; expandable?: boolean }) {
+  const dials = useMediaQuery(DIAL_QUERY)
   if (!useDressUp()) return children
   return (
     <PhotoDressProvider>
-      <div className="photo-dress-stage">{children}</div>
+      <div className="photo-dress-stage">
+        {children}
+        {expandable && dials && (
+          <div className="photo-dress-expand">
+            <PhotoDressFocus title={DRESS_UP_COPY.label} photo={<PhotoDressPhoto expandable={false}>{children}</PhotoDressPhoto>}>
+              <DressUpRows />
+            </PhotoDressFocus>
+          </div>
+        )}
+      </div>
     </PhotoDressProvider>
   )
 }

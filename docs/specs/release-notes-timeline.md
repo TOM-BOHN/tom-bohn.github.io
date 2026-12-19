@@ -246,9 +246,11 @@ in `lib/releaseVocab.json`, read by both these scripts and
 1. List first-parent merges into `origin/sandbox` (`git log --merges
    --first-parent`), parse PR numbers.
 2. Read files and line counts from `git diff` of each merge commit, and the
-   PR title from the merge message. Only titles missing there come from one
-   `gh pr list` call, cached in `scripts/releases/.cache/` (git-ignored);
-   without `gh` the branch name is used.
+   PR title from the merge message. Only titles missing there come from
+   GitHub's REST API (`gh api`, the merged PRs a page at a time; not
+   `gh pr list`, whose GraphQL cloud agent sessions refuse), cached in
+   `scripts/releases/.cache/` (git-ignored); without `gh` the branch name
+   is used.
 3. Classify areas and kinds (§4.1), cluster initiatives, segment releases
    (§3), score (§4), apply `releases.yml` overrides.
 4. Compute **growth counters** per release by reading the tree at the

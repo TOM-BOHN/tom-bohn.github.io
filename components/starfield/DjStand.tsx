@@ -13,6 +13,7 @@ import { usePlaylist } from '@/lib/usePlaylist'
 import { ExitPresence, useExitPresence } from '@/lib/usePresence'
 import { usePublishedHeight } from '@/lib/usePublishedHeight'
 import type { LightArt } from './party'
+import { PHOTO_PICK_EVENT } from './pickerParts'
 import { StandAliens } from './Aliens'
 import { StandFriends } from './WinterFriends'
 import { INK, INK_WOBBLE, PALETTE } from '@/components/illustration/ink'
@@ -174,16 +175,16 @@ function Deck({
     if (!playerRef.current?.toggle()) return unfoldFromPlay()
     if (!playing) setAwaitingPlay(true)
   }
-  // A pick (an aria-pressed tile) inside [data-folds-dj-stand] (the bio-picture dress-up) folds
-  // the stand, so the fixed stand stops covering what the picks change; once only, until the
-  // visitor opens it again by hand.
+  // A pick (PHOTO_PICK_EVENT: a tapped tile or a turned dial) inside [data-folds-dj-stand] (the
+  // bio-picture dress-up) folds the stand, so the fixed stand stops covering what the picks
+  // change; once only, until the visitor opens it again by hand.
   useEffect(() => {
     const fold = (event: Event) => {
       if (openedByHand.current || !(event.target instanceof Element)) return
-      if (event.target.closest('[data-folds-dj-stand] [aria-pressed]')) setSlim(true)
+      if (event.target.closest('[data-folds-dj-stand]')) setSlim(true)
     }
-    document.addEventListener('click', fold)
-    return () => document.removeEventListener('click', fold)
+    document.addEventListener(PHOTO_PICK_EVENT, fold)
+    return () => document.removeEventListener(PHOTO_PICK_EVENT, fold)
   }, [])
   // Played at least once, so the folded bar says Paused rather than Not playing.
   const [started, setStarted] = useState(false)
