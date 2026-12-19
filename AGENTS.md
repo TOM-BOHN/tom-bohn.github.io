@@ -2,7 +2,7 @@
 
 Personal site: Next.js 16 App Router, React 19, TypeScript, Tailwind CSS **4**, static export to GitHub Pages (`thomaslbohn.com`).
 
-**How the site fits together** (layers, deploy flow, saved state, URL state, stacking order, outside services, how to add a page / theme / season / light / shared setting): [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Update it in the same PR when you add a storage key, a z-index layer, an outside host or a Share key.
+**How the site fits together** (layers, deploy flow, saved state, URL state, stacking order, outside services, how to add a page / theme / season / light / shared setting): [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Update it in the same PR when you add a storage key, a z-index layer, an outside host or a Share key. When site copy starts explaining how the site works (About, an intro, help text, a tour), add it to [`docs/site-content.json`](docs/site-content.json) in the same PR; that manifest is how stale on-site explanations get caught.
 
 ## Hard gates
 
@@ -96,6 +96,7 @@ Current temporary ignores (each must stay linked to an open issue):
 - Project pages from public sources (gather links → `npm run projects:sources` → figures → product-first page): `.cursor/skills/project-page-archive/SKILL.md` (also linked at `.claude/skills/`)
 - Data Science project pages from the public `MsDS-*` repos (`npm run projects:ds` → read `brief.md` → what/why/how/results page → `--publish` figures → push the archive): `.cursor/skills/ds-project-pages/SKILL.md` (also linked at `.claude/skills/`)
 - Hand-drawn illustrations (the "ink" style from the owner's style guide: kit in `components/illustration/ink.tsx`, where to put the wobble filter so animations stay smooth, verifying animation and frame rate, a release of its own): `.cursor/skills/artist-hand-drawn/SKILL.md` (also linked at `.claude/skills/`)
+- Docs refresh (READMEs, developer docs, `docs/ARCHITECTURE.md`, specs, agent docs; quick **Check** after a batch of coding, or a phased **Full refresh**; one home per fact; `npm run docs:check` finds missing paths, unknown scripts and broken links, `-- --stale` ranks docs, and the on-site explanations in `docs/site-content.json`, by drift): `.cursor/skills/docs-refresh/SKILL.md` (also linked at `.claude/skills/`). First full refresh: `docs/plans/docs-refresh-plan.md`
 - Medium blog sync workflow: `.cursor/rules/medium-blog-sync.mdc` + `npm run sync:medium`
 - Badge pipelines: `npm run badges:credly` / `badges:accredible` / `badges:trailhead` (see `scripts/README.md`)
 - Bio-picture dress-up (Winter Disco) status and next steps: `docs/plans/bio-picture-dress-up.md`

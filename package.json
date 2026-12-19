@@ -28,6 +28,7 @@
     "releases:shots": "node scripts/releases/capture-screenshots.js",
     "greetings:og": "node scripts/greetings/og.js",
     "greetings:backgrounds": "node scripts/greetings/backgrounds.js",
+    "docs:check": "node scripts/docs/check.js",
     "ci:wait": "node scripts/ci/wait.js",
     "refactor:baseline": "node scripts/refactor/baseline.js",
     "refactor:check": "node scripts/refactor/check.js",
