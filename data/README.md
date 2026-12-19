@@ -1,5 +1,7 @@
 # Data Directory
 
+<!-- docs-check: ignore certifications.json (named on purpose: it no longer exists) -->
+
 JSON and related source data for the site, organized by concern.
 
 ## Structure

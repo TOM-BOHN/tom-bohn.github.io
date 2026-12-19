@@ -10,6 +10,8 @@ description: >-
   a page under content/projects/.
 ---
 
+<!-- docs-check: ignore text.md (a file in each capture, under the git-ignored archive/) -->
+
 # Project pages from archived public sources
 
 ## Goal

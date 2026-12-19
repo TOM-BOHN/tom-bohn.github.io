@@ -1,5 +1,7 @@
 # Accredible Credential Extraction Instructions
 
+<!-- docs-check: ignore public/badges/accredible/ (created by the script on its first run) -->
+
 This guide walks you through extracting credential data from your Accredible (credential.net) wallet.
 
 ## Prerequisites

@@ -12,9 +12,10 @@ see root [`AGENTS.md`](./AGENTS.md).
    - `npm install`
 2. Run the production build:
    - `npm run build`
-3. Run lint and the unit tests:
+3. Run lint, the unit tests and the docs check:
    - `npm run lint`
    - `npm test`
+   - `npm run docs:check`
 
 Target PRs at **`sandbox`** (not `main`); promotion: `.cursor/rules/sandbox-to-main-promotion.mdc`.
 
