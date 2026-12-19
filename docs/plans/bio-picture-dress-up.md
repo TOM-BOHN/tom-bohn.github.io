@@ -36,15 +36,12 @@ up. Bottom layer first: shirt, beard, eyewear, hat.
   (none 4.4–6.0 fps, outfit 4.8–5.4 over three runs).
 - Release Notes: initiative `bio-dress-up`, release `2026-12-o`
   ("Dress up the bio picture"), a `shots` entry with the Santa look.
-
-## Do these next
-
-1. Owner merges #324 into `sandbox`; deploy with the deploy skill when asked.
-2. Every review finding is now fixed, the optional ones included: hat and
-   shirt ids derived from their tables (shirts keyed by accessory id, each
-   with its `neckline`), a `Band` helper for shirt trims, the face drawings
-   split into `components/illustration/face/` (beards, eyewear, hat parts),
-   and the stage renamed `PhotoDressStage` with the season flag `dressUp`.
+- Every review finding fixed, the optional ones included: hat and shirt ids
+  derived from their tables (shirts keyed by accessory id, each with its
+  `neckline`), a `Band` helper for shirt trims, the face drawings split into
+  `components/illustration/face/` (beards, eyewear, hat parts), and the
+  season flag `dressUp`. The photo and its pickers are in
+  `components/starfield/PhotoDress.tsx`.
 
 ## Open ideas (not started)
 
