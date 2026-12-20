@@ -410,6 +410,8 @@ const GARLAND_PAINTS = [PALETTE.red, PALETTE.gold, PALETTE.blue, PALETTE.magenta
 /** Bulbs hanging from the garland, left to right. */
 const GARLAND_BULBS = [0.1, 0.23, 0.37, 0.5, 0.63, 0.77, 0.9].map((t, i) => ({ ...garlandAt(t), paint: GARLAND_PAINTS[i % GARLAND_PAINTS.length] }))
 const SWEATER_CHASE_S = 2.1
+/** How far a bulb's glass hangs below its socket on the garland. */
+const BULB_DROP = 2.9
 
 /** Light-up holiday sweater: green knit, red ribs, a gold garland strung with bulbs (they light in turn). */
 function LightUpSweaterFill({ g }: FillProps) {
@@ -421,7 +423,7 @@ function LightUpSweaterFill({ g }: FillProps) {
       {GARLAND_BULBS.map(({ x, y, paint }) => (
         <g key={x}>
           <InkFlat d={`M ${x - 0.9} ${y} H ${x + 0.9} V ${y + 1.2} H ${x - 0.9} Z`} paint={PALETTE.coal} />
-          <InkShape d={ellipsePath(x, y + 2.9, 1.5, 2)} paint={paint} light={[-0.4, -0.4]} weight={INK.detail} />
+          <InkShape d={ellipsePath(x, y + BULB_DROP, 1.5, 2)} paint={paint} light={[-0.4, -0.4]} weight={INK.detail} />
         </g>
       ))}
       {collarTrim(g, PALETTE.red)}
@@ -435,7 +437,7 @@ function LightUpSweaterGlow() {
     <>
       {GARLAND_BULBS.map(({ x, y, paint }, i) => (
         <DressMove key={x} move="twinkle" delay={(i / GARLAND_BULBS.length) * SWEATER_CHASE_S} period={SWEATER_CHASE_S}>
-          <Glow cx={x} cy={y + 2.9} rx={3} ry={3.4} color={paint.base} opacity={0.4} />
+          <Glow cx={x} cy={y + BULB_DROP} rx={3} ry={3.4} color={paint.base} opacity={0.4} />
         </DressMove>
       ))}
     </>

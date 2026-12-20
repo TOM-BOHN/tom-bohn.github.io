@@ -6,22 +6,24 @@ import type { AccessoryIdIn } from '@/lib/photoAccessoryModel'
 /* The Eyewear row, centered on the eye line (FACE_ART_PLACEMENT); the eye patch is traced in card space. */
 
 const GLASSES_LENS = lensPair((cx) => roundRectPath(cx, 18, 32, 24, 8))
+const GLASSES_GLINT = (dx: number) => `M${14 + dx} 13 Q${16 + dx} 9 ${21 + dx} 9`
+
+/** Round-cornered frames over both eyes, with their temples and bridge (`temple` darker where wanted). */
+function GlassesFrames({ color, temple = color }: { color: string; temple?: string }) {
+  return (
+    <>
+      <InkStroke d="M9 13 L1 11 M91 13 L99 11" color={temple} width={2.4} />
+      <InkStroke d="M41 15 Q50 9 59 15" color={temple} width={2.2} />
+      <FramePair lens={GLASSES_LENS} color={color} width={3.2} />
+    </>
+  )
+}
 
 /** Round-cornered red frames over both eyes. */
 const glasses = {
   viewBox: '0 0 100 36',
-  Glass: () => (
-    <>
-      <LensPair lens={GLASSES_LENS} glint={(dx) => `M${14 + dx} 13 Q${16 + dx} 9 ${21 + dx} 9`} />
-    </>
-  ),
-  Ink: () => (
-    <>
-      <InkStroke d="M9 13 L1 11 M91 13 L99 11" color={PALETTE.red.base} width={2.4} />
-      <InkStroke d="M41 15 Q50 9 59 15" color={PALETTE.red.base} width={2.2} />
-      <FramePair lens={GLASSES_LENS} color={PALETTE.red.base} width={3.2} />
-    </>
-  ),
+  Glass: () => <LensPair lens={GLASSES_LENS} glint={GLASSES_GLINT} />,
+  Ink: () => <GlassesFrames color={PALETTE.red.base} />,
 }
 
 const GOGGLE_LENS =
@@ -170,17 +172,18 @@ const peppermintSwirl = (cx: number, cy: number, r: number) =>
 /** Peppermint glasses: each lens a peppermint candy (its swirl turns slowly), in red-and-white frames. */
 const peppermintGlasses = {
   viewBox: '0 0 100 40',
-  // The candy under the frames: white, with the swirl turning (outside the wobble, like glass).
+  // The candy under the frames: white, with the swirl turning under a still shine (outside the wobble, like glass).
   Glass: () => (
     <>
-      {[25, 75].map((cx, side) => (
-        <g key={cx}>
-          <path d={ellipsePath(cx, 20, 13, 13)} fill={PALETTE.white.base} />
-          <DressMove move="spin" pivot={[cx, 20]} delay={side * 4}>
-            <path d={peppermintSwirl(cx, 20, 13)} fill={PALETTE.red.base} />
+      {[CANDY_LENS.left, CANDY_LENS.right].map((d, side) => (
+        <g key={side}>
+          <path d={d} fill={PALETTE.white.base} />
+          <DressMove move="spin" pivot={[25 + side * 50, 20]} delay={side * 4}>
+            <path d={peppermintSwirl(25 + side * 50, 20, 13)} fill={PALETTE.red.base} />
           </DressMove>
         </g>
       ))}
+      <path d="M16 15 Q18 10 23 9 M66 15 Q68 10 73 9" fill="none" stroke={INK.glint} strokeWidth={INK.medium} strokeLinecap="round" strokeOpacity={0.9} />
     </>
   ),
   Ink: () => (
@@ -190,16 +193,12 @@ const peppermintGlasses = {
       <FramePair lens={CANDY_LENS} color={PALETTE.red.base} width={2.6} />
     </>
   ),
-  // A still shine on each candy: the swirl turns under it.
-  Moving: () => (
-    <path d="M16 15 Q18 10 23 9 M66 15 Q68 10 73 9" fill="none" stroke={INK.glint} strokeWidth={INK.medium} strokeLinecap="round" strokeOpacity={0.9} />
-  ),
 }
 
-/** Ornament glasses: each lens a glass bauble (red, green) with a gold cap and hook. */
 const ORNAMENT_LENS = lensPair((cx) => ellipsePath(cx, 21, 12, 12))
 const ORNAMENT_TINTS = [PALETTE.red, PALETTE.green]
 
+/** Ornament glasses: each lens a glass bauble (red, green) with a gold cap and hook. */
 const ornamentGlasses = {
   viewBox: '0 0 100 40',
   Glass: () => (
@@ -247,17 +246,11 @@ const frostedGlasses = {
   viewBox: '0 0 100 36',
   Glass: () => (
     <>
-      <LensPair lens={GLASSES_LENS} glint={(dx) => `M${14 + dx} 13 Q${16 + dx} 9 ${21 + dx} 9`} />
+      <LensPair lens={GLASSES_LENS} glint={GLASSES_GLINT} />
       <path d={`${GLASSES_LENS.left} ${GLASSES_LENS.right}`} fill={PALETTE.white.base} fillOpacity={0.3} />
     </>
   ),
-  Ink: () => (
-    <>
-      <InkStroke d="M9 13 L1 11 M91 13 L99 11" color={PALETTE.sky.shade} width={2.4} />
-      <InkStroke d="M41 15 Q50 9 59 15" color={PALETTE.sky.shade} width={2.2} />
-      <FramePair lens={GLASSES_LENS} color={PALETTE.sky.base} width={3.2} />
-    </>
-  ),
+  Ink: () => <GlassesFrames color={PALETTE.sky.base} temple={PALETTE.sky.shade} />,
   Moving: () => (
     <DressMove move="twinkle" period={5}>
       <path d={`${frostFerns(25)} ${frostFerns(75)}`} fill="none" stroke={PALETTE.white.base} strokeWidth={1.2} strokeLinecap="round" />

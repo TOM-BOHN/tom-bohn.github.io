@@ -30,6 +30,9 @@ function FurBrim() {
   )
 }
 
+/** The band a hat sits on, across the brim (its top edge at y). */
+const brimBand = (y = 64) => `M6 ${y} Q50 ${y - 8} 94 ${y} L94 ${y + 14} Q50 ${y + 6} 6 ${y + 14} Z`
+
 /** Santa's hat: wide white brim, red cone flopping left to a white pom. */
 function SantaHatArt() {
   return (
@@ -133,7 +136,7 @@ function TreeHatArt() {
         <InkShape key={`${x}-${y}`} d={ellipsePath(x, y, 3, 3)} paint={paint} light={[-0.6, -0.6]} weight={INK.detail} />
       ))}
       <InkShape d={starPath(50, 8, 7.5, 3.2)} paint={PALETTE.gold} light={[-0.8, -0.8]} weight={INK.medium} />
-      <InkShape d="M6 64 Q50 56 94 64 L94 78 Q50 70 6 78 Z" paint={PALETTE.red} light={[-1, -0.8]} weight={INK.medium} />
+      <InkShape d={brimBand()} paint={PALETTE.red} light={[-1, -0.8]} weight={INK.medium} />
       <InkStroke d="M7 71 Q50 63 93 71" color={PALETTE.gold.base} width={1.8} />
     </>
   )
@@ -251,36 +254,46 @@ function NutcrackerPlume() {
   )
 }
 
-/** The ice crown's spikes: [x, tip y, base half-width]. */
-const ICE_SPIKES: [number, number, number][] = [
-  [14, 44, 6],
-  [26, 36, 6],
-  [38, 30, 6],
-  [50, 20, 6],
-  [62, 30, 6],
-  [74, 36, 6],
-  [86, 44, 6],
+/** The ice crown's spikes: [x, tip y]; each is 12 wide at its base, on the crown's band. */
+const ICE_SPIKES = [
+  [14, 44],
+  [26, 36],
+  [38, 30],
+  [50, 20],
+  [62, 30],
+  [74, 36],
+  [86, 44],
+]
+const ICE_SPIKE_HALF_W = 6
+/** The band's top edge at x, where a spike stands. */
+const crownBaseY = (x: number) => 62 - Math.abs(x - 50) * 0.08
+/** Glints on the three middle spikes, low where the ice is wide enough to hold them: [x, y, r, delay]. */
+const ICE_GLINTS = [
+  [50, 44, 2.6, 0],
+  [38, 48, 2.2, 1.1],
+  [62, 48, 2.2, 2.2],
 ]
 
 /** Ice crown: icicle spikes rising from a frosted band, a blue gem in front. */
 function IceCrownArt() {
-  const spikes = ICE_SPIKES.map(([x, tip, w], i) => `${i === 0 ? 'M' : 'L'}${x - w} ${62 - Math.abs(x - 50) * 0.08} L${x} ${tip} L${x + w} ${62 - Math.abs(x - 50) * 0.08}`).join(' ')
+  const w = ICE_SPIKE_HALF_W
+  const spikes = ICE_SPIKES.map(([x, tip], i) => `${i === 0 ? 'M' : 'L'}${x - w} ${crownBaseY(x - w)} L${x} ${tip} L${x + w} ${crownBaseY(x + w)}`).join(' ')
   return (
     <>
       <InkShape d={`${spikes} Q50 54 8 62 Z`} paint={PALETTE.sky} light={[-1.5, -1.2]} />
       <InkLine d={ICE_SPIKES.map(([x, tip]) => `M${x} ${tip + 6} L${x} ${tip + 14}`).join(' ')} />
-      <InkShape d="M6 62 Q50 54 94 62 L94 76 Q50 68 6 76 Z" paint={PALETTE.white} light={[-1, -0.8]} weight={INK.medium} />
+      <InkShape d={brimBand(62)} paint={PALETTE.white} light={[-1, -0.8]} weight={INK.medium} />
       <InkFlat d={[[14, 69.5], [26, 66.5], [38, 65], [62, 65], [74, 66.5], [86, 69.5]].map(([cx, cy]) => ellipsePath(cx, cy, 1.3, 1.3)).join(' ')} paint={PALETTE.sky} />
       <InkShape d="M50 60 L55 65 L50 70 L45 65 Z" paint={PALETTE.blue} light={[-0.6, -0.6]} weight={INK.medium} />
     </>
   )
 }
 
-/** Glints on the crown's three middle spikes, low where the ice is wide enough to hold them. */
+/** The ice crown's glints, each on its own clock. */
 function IceCrownGlints() {
   return (
     <>
-      {[[50, 44, 2.6, 0], [38, 48, 2.2, 1.1], [62, 48, 2.2, 2.2]].map(([x, y, r, delay]) => (
+      {ICE_GLINTS.map(([x, y, r, delay]) => (
         <DressMove key={x} move="glint" pivot={[x, y]} delay={delay}>
           <Sparkle cx={x} cy={y} r={r} />
         </DressMove>
@@ -318,7 +331,7 @@ function GingerbreadArt() {
       ))}
       <InkShape d="M43 64 L43 52 Q50 44 57 52 L57 64 Z" paint={PALETTE.red} light={[-0.8, -0.6]} weight={INK.medium} />
       <InkStroke d="M44.5 52.5 Q50 46 55.5 52.5" color={PALETTE.white.base} width={1.4} />
-      <InkShape d="M6 64 Q50 56 94 64 L94 78 Q50 70 6 78 Z" paint={PALETTE.white} light={[-1, -0.8]} weight={INK.medium} />
+      <InkShape d={brimBand()} paint={PALETTE.white} light={[-1, -0.8]} weight={INK.medium} />
       <InkFlat d={[[18, 69], [36, 65.5], [64, 65.5], [82, 69]].map(([cx, cy]) => ellipsePath(cx, cy, 1.8, 1.6)).join(' ')} paint={PALETTE.red} />
     </>
   )

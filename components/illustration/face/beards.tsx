@@ -34,6 +34,13 @@ const fullBeardPath = (jawY: number, bottom: string) =>
 /** The full beards' boxes: the sideburns rise 26 units above the mustache. */
 const fullBeardBox = (height: number) => `0 -26 100 ${height + 26}`
 
+/** A rounded full beard down to the chin: the snowy and tinsel beards. */
+const ROUND_BEARD_PATH = fullBeardPath(36, 'C10 48 18 58 28 64 C36 70 44 72 50 72 C56 72 64 70 72 64 C82 58 90 48 92 36')
+
+/** A falling drop hanging from (x, y), r wide: a point on top, round below. */
+const dropPath = (x: number, y: number, r: number) =>
+  `M${x} ${y} C${x + r * 0.7} ${y + r * 1.2} ${x + r} ${y + r * 1.8} ${x + r} ${y + r * 2.3} A${r} ${r} 0 0 1 ${x - r} ${y + r * 2.3} C${x - r} ${y + r * 1.8} ${x - r * 0.7} ${y + r * 1.2} ${x} ${y} Z`
+
 /** Santa's beard outline: down the jaw to a scalloped point. */
 const FULL_BEARD_PATH = fullBeardPath(
   32,
@@ -125,7 +132,7 @@ const icicleBeard = {
         </DressMove>
       ))}
       <DressMove move="drip" pivot={[41, 66]}>
-        <InkFlat d="M41 66 C42.4 68.4 43 69.6 43 70.6 A2 2 0 0 1 39 70.6 C39 69.6 39.6 68.4 41 66 Z" paint={PALETTE.sky} />
+        <InkFlat d={dropPath(41, 66, 2)} paint={PALETTE.sky} />
       </DressMove>
     </>
   ),
@@ -146,7 +153,7 @@ const cocoaMustache = {
   ),
   Moving: () => (
     <DressMove move="drip" pivot={[44, 18]} period={5.2}>
-      <InkFlat d="M44 18 C45 20 45.6 21 45.6 22 A1.6 1.6 0 0 1 42.4 22 C42.4 21 43 20 44 18 Z" paint={PALETTE.wood} />
+      <InkFlat d={dropPath(44, 18, 1.6)} paint={PALETTE.wood} />
     </DressMove>
   ),
 }
@@ -182,7 +189,7 @@ const tinselBeard = {
   Ink: () => (
     <>
       <InkShape
-        d={fullBeardPath(36, 'C10 48 18 58 28 64 C36 70 44 72 50 72 C56 72 64 70 72 64 C82 58 90 48 92 36')}
+        d={ROUND_BEARD_PATH}
         paint={PALETTE.steel}
         light={[-2, -2]}
       />
@@ -235,7 +242,7 @@ const snowyBeard = {
   Ink: () => (
     <>
       <InkShape
-        d={fullBeardPath(36, 'C10 48 18 58 28 64 C36 70 44 72 50 72 C56 72 64 70 72 64 C82 58 90 48 92 36')}
+        d={ROUND_BEARD_PATH}
         paint={PALETTE.wood}
         light={[-2, -2]}
       />
