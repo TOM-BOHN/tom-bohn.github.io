@@ -32,11 +32,23 @@ function linkedUrl() {
  * key, then the open one, so Back still lands on the page).
  * Plan: docs/plans/dress-up-dial-picker.md → "Subplan: focus mode".
  */
-export function PhotoDressFocus({ title, photo, children }: { title: string; photo: ReactNode; children: ReactNode }) {
+export function PhotoDressFocus({
+  title,
+  hint,
+  photo,
+  children,
+}: {
+  title: string
+  /** How the dials work, shown under the title (and read after it). */
+  hint: string
+  photo: ReactNode
+  children: ReactNode
+}) {
   const dialog = useRef<HTMLDialogElement>(null)
   const closeButton = useRef<HTMLButtonElement>(null)
   const openButton = useRef<HTMLButtonElement>(null)
   const titleId = useId()
+  const hintId = useId()
   // Open while the address says so: the button pushes an entry with the key, Back pops it.
   const open = useUrlParam(LINK_KEY) === LINK_VALUE
 
@@ -89,15 +101,21 @@ export function PhotoDressFocus({ title, photo, children }: { title: string; pho
       <dialog
         ref={dialog}
         aria-labelledby={titleId}
+        aria-describedby={hintId}
         className="dress-focus"
         onClose={closed}
       >
         {open && (
           <div className="dress-focus-body">
             <div className="dress-focus-bar">
-              <h2 id={titleId} className={`${eyebrowClass} font-bold text-text-secondary`}>
-                {title}
-              </h2>
+              <div>
+                <h2 id={titleId} className={`${eyebrowClass} font-bold text-text-secondary`}>
+                  {title}
+                </h2>
+                <p id={hintId} className="text-xs text-text-secondary">
+                  {hint}
+                </p>
+              </div>
               <button ref={closeButton} type="button" aria-label="Close full screen" onClick={() => dialog.current?.close()} className={`${headerIconButtonClass} dress-focus-close`}>
                 <CloseIcon />
               </button>

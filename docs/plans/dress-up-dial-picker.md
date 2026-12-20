@@ -191,6 +191,11 @@ As built, where it differs from the proposal below:
   moves the key to an entry of its own so Back lands on the page. Desktop
   scrolls the panel into view and drops the key. For any visitor:
   `/?d=1&s=winter&dress=full`.
+- **Parking lot** (#385–#387): a one-line hint under the title (it sits
+  beside the X, so the bar is no taller); a balancing column after each
+  dial above 640px so the windows line up under the photo; and a phone on
+  its side gets the compact DJ stand, folded at first, so the open one never
+  covers the screen and its Fold button stays below the header.
 - **Back**: opening pushes one history entry (Next's router keeps its own
   state in it); Back closes the dialog, and closing it any other way (X,
   Escape, Android's Back closing the dialog itself) takes the entry back off.
