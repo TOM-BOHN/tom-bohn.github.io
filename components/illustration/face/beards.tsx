@@ -194,7 +194,7 @@ const tinselBeard = {
         light={[-2, -2]}
       />
       {/* Strands hanging from the cheeks to the hem; a gold and a blue strand on each side. */}
-      <path d={TINSEL_STRANDS.map(([x, top, bottom]) => tinselStrand(x, top, bottom)).join(' ')} fill="none" stroke={PALETTE.steel.shade} strokeWidth={1} />
+      <path d={TINSEL_STRANDS.map(([x, top, bottom]) => tinselStrand(x, top, bottom)).join(' ')} fill="none" stroke={PALETTE.white.base} strokeWidth={1.2} />
       <path d={`${tinselStrand(26, 8, 58)} ${tinselStrand(66, 20, 62)}`} fill="none" stroke={PALETTE.gold.base} strokeWidth={1.5} />
       <path d={`${tinselStrand(36, 22, 64)} ${tinselStrand(78, 6, 52)}`} fill="none" stroke={PALETTE.blue.base} strokeWidth={1.5} />
       <InkShape d={PUFF_MUSTACHE_PATH} paint={PALETTE.steel} light={[-1.5, -1.5]} weight={INK.medium} />
@@ -204,7 +204,7 @@ const tinselBeard = {
     <>
       {TINSEL_GLINTS.map(([x, y], i) => (
         <DressMove key={x} move="twinkle" delay={i * 0.7} period={2.2 + (i % 3) * 0.5}>
-          <Sparkle cx={x} cy={y} r={2.4} />
+          <Sparkle cx={x} cy={y} r={3} />
         </DressMove>
       ))}
     </>

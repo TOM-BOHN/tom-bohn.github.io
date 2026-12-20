@@ -254,22 +254,22 @@ function NutcrackerPlume() {
   )
 }
 
-/** The ice crown's spikes: [x, tip y]; each is 12 wide at its base, on the crown's band. */
+/** The ice crown's spikes: [x, tip y]; each is 15 wide at its base, on the crown's band, so the ice reads past its outline. */
 const ICE_SPIKES = [
   [14, 44],
   [26, 36],
   [38, 30],
-  [50, 20],
+  [50, 24],
   [62, 30],
   [74, 36],
   [86, 44],
 ]
-const ICE_SPIKE_HALF_W = 6
+const ICE_SPIKE_HALF_W = 7.5
 /** The band's top edge at x, where a spike stands. */
 const crownBaseY = (x: number) => 62 - Math.abs(x - 50) * 0.08
 /** Glints on the three middle spikes, low where the ice is wide enough to hold them: [x, y, r, delay]. */
 const ICE_GLINTS = [
-  [50, 44, 2.6, 0],
+  [50, 46, 2.8, 0],
   [38, 48, 2.2, 1.1],
   [62, 48, 2.2, 2.2],
 ]
@@ -337,14 +337,14 @@ function GingerbreadArt() {
   )
 }
 
-/** Two puffs of smoke rising from the gingerbread chimney, one after the other. */
+/** Puffs of smoke rising from the gingerbread chimney, half a loop apart so they never overlap. */
 function GingerbreadSmoke() {
   const { x, top } = CHIMNEY
   return (
     <>
       {[0, 1.2].map((delay) => (
         <DressMove key={delay} move="puff" pivot={[x, top - 4]} delay={delay}>
-          <InkFlat d={`${ellipsePath(x, top - 4, 3.2, 2.6)} ${ellipsePath(x + 2.6, top - 6, 2.4, 2)}`} paint={PALETTE.steel} fillOpacity={0.9} />
+          <InkFlat d={ellipsePath(x, top - 4, 3, 2.5)} paint={PALETTE.white} />
         </DressMove>
       ))}
     </>
