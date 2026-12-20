@@ -12,7 +12,7 @@ import type { CSSProperties, ReactNode } from 'react'
  * re-filters the rest of the drawing (the ink skill, "Animation and
  * performance"). Plan: docs/plans/dress-up-winter-additions.md.
  */
-export type DressMoveKind = 'swing' | 'jingle' | 'twinkle' | 'glint' | 'drip'
+export type DressMoveKind = 'swing' | 'jingle' | 'twinkle' | 'glint' | 'drip' | 'puff' | 'spin' | 'bob'
 
 export function DressMove({
   move,

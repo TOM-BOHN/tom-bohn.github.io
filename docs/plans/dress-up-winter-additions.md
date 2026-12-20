@@ -1,6 +1,11 @@
 # Bio-picture dress-up: winter and holiday additions, and idle animation
 
-Status: **A (★ parts) built; B next.** Decisions: rows grow to **14**; idle loops run always
+Status: **A (★ parts) built (#399); B (★ picks and five outfits) built.** Left: the rest of
+section A's table, and B's alternates, if wanted. As built, B differs from the tables below:
+the puffer has the closed neckline (it zips to the chin), the Nutcracker outfit wears the
+handlebar mustache and no eyewear, the Snowman outfit no eyewear (its face is drawn on), and
+Après-ski the Winter hat (no penguin beanie yet). Three moves joined: puff (chimney smoke),
+spin (peppermint swirls) and bob (the snowman's coal smile). Decisions: rows grow to **14**; idle loops run always
 (not tied to the DJ stand), photo only, stopped under reduced motion. Follows [`bio-picture-dress-up.md`](bio-picture-dress-up.md)
 (what's built). Spec: [`docs/specs/disco-seasons.md`](../specs/disco-seasons.md); fitting:
 [`.cursor/skills/photo-face-fit/SKILL.md`](../../.cursor/skills/photo-face-fit/SKILL.md); drawing

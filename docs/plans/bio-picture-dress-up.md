@@ -11,18 +11,18 @@ up. Bottom layer first: shirt, beard, eyewear, hat.
 
 | Part | Count | Where |
 |------|-------|-------|
-| Hats (brim art + earmuffs) | 11 | `lib/winterHatModel.ts`, `components/illustration/WinterHats.tsx` |
-| Eyewear | 11 | `lib/photoAccessoryModel.ts`, `components/illustration/face/eyewear.tsx` |
-| Beards | 11 | `components/illustration/face/beards.tsx`; the six full beards share the U-shaped `fullBeardPath` |
-| Shirts (open V or closed neckline) | 11 | `lib/shirtModel.ts`, `components/illustration/WinterShirts.tsx` |
-| Quick outfits | 9 (incl. None), then Custom | `lib/outfitModel.ts` |
+| Hats (brim art + earmuffs) | 14 | `lib/winterHatModel.ts`, `components/illustration/WinterHats.tsx` |
+| Eyewear | 14 | `lib/photoAccessoryModel.ts`, `components/illustration/face/eyewear.tsx` |
+| Beards | 14 | `components/illustration/face/beards.tsx`; the seven full beards share the U-shaped `fullBeardPath` |
+| Shirts (open V or closed neckline) | 14 | `lib/shirtModel.ts`, `components/illustration/WinterShirts.tsx` |
+| Quick outfits | 14 (incl. None), then Custom | `lib/outfitModel.ts` |
 
 - Face landmarks and the shirt outline: `data/face.json`, measured with
   `npm run photo:grid`; drawings follow them through `lib/faceModel.ts`.
 - Checking: `npm run photo:sheet` (`--only <Row>`, `--width 375`, `--lines`).
 - Share links carry the look: `h` (hat) and `a` (accessories), spec
   `docs/specs/url-deep-link-state.md`.
-- A test keeps every row at eleven, plus None first.
+- A test keeps every row at fourteen, plus None first.
 - Phones and tablets turn each row like a combination-lock dial (None and
   Custom stops, no ends): `docs/plans/dress-up-dial-picker.md`.
 - One picker panel on every page (#358): Home and About use the holiday card's

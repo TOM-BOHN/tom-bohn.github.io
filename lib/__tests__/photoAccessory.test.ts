@@ -53,9 +53,9 @@ describe('photo accessories', () => {
     assert.equal(serializeAccessories(['monocle', 'santa-beard']), 'santa-beard,monocle')
   })
 
-  it('keeps every row the same length: eleven hats, eyewear, beards and shirts (and None)', () => {
-    assert.equal(WINTER_HATS.length, 11)
-    for (const slot of ACCESSORY_SLOTS) assert.equal(accessoriesIn(slot.id).length, 11, slot.id)
+  it('keeps every row the same length: fourteen hats, eyewear, beards and shirts (and None)', () => {
+    assert.equal(WINTER_HATS.length, 14)
+    for (const slot of ACCESSORY_SLOTS) assert.equal(accessoriesIn(slot.id).length, 14, slot.id)
   })
 
   it('puts every shirt on one of the two necklines', () => {

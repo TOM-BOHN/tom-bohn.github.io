@@ -23,6 +23,9 @@ export const WINTER_HATS = [
   { id: 'wizard', label: 'Wizard hat', short: 'Wizard', brim: true },
   { id: 'top-hat', label: 'Top hat', short: 'Top hat', brim: true },
   { id: 'earmuffs', label: 'Earmuffs', short: 'Muffs', face: 'earmuffs' },
+  { id: 'nutcracker', label: 'Nutcracker shako', short: 'Shako', brim: true },
+  { id: 'ice-crown', label: 'Ice crown', short: 'Crown', brim: true },
+  { id: 'gingerbread', label: 'Gingerbread house hat', short: 'Ginger', brim: true },
 ] as const satisfies readonly { id: string; label: string; short: string; brim?: true; face?: HatFaceArtId }[]
 
 type WinterHat = (typeof WINTER_HATS)[number]
@@ -76,4 +79,7 @@ export const WINTER_HAT_PLACEMENT: Record<BrimHatId, HatFit> = {
   pirate: ELF_FIT,
   wizard: ELF_FIT,
   'top-hat': ELF_FIT,
+  nutcracker: SANTA_FIT,
+  'ice-crown': SANTA_FIT,
+  gingerbread: SANTA_FIT,
 }

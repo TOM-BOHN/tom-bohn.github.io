@@ -660,9 +660,29 @@ html:has(.dress-focus[open]) {
   --dress-default-period: 4.5s;
 }
 
+/* Smoke that rises from a chimney and thins out (like the stand's, app/winter.css). */
+.dress-move-puff {
+  --dress-move: dress-puff;
+  --dress-default-period: 2.4s;
+  --dress-ease: ease-out;
+}
+
+/* A steady turn (a peppermint's swirl). */
+.dress-move-spin {
+  --dress-move: dress-spin;
+  --dress-default-period: 8s;
+  --dress-ease: linear;
+}
+
+/* A small hop up and back, then a pause (a coal smile doing the wave). */
+.dress-move-bob {
+  --dress-move: dress-bob;
+  --dress-default-period: 3s;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   :is(.winter-hat-overlay, .photo-accessory-overlay, .winter-shirt-overlay) .dress-move {
-    animation: var(--dress-move) var(--dress-period, var(--dress-default-period)) ease-in-out var(--dress-delay, 0s) infinite;
+    animation: var(--dress-move) var(--dress-period, var(--dress-default-period)) var(--dress-ease, ease-in-out) var(--dress-delay, 0s) infinite;
   }
 }
 
@@ -738,6 +758,42 @@ html:has(.dress-focus[open]) {
     opacity: 0;
     scale: 0.3;
     rotate: -45deg;
+  }
+}
+
+@keyframes dress-puff {
+  0%,
+  100% {
+    opacity: 1;
+    scale: 1;
+    translate: 0 0;
+  }
+  70% {
+    opacity: 0;
+    scale: 1.4;
+    translate: 3px -8px;
+  }
+  71% {
+    opacity: 0;
+    scale: 0.5;
+    translate: 0 0;
+  }
+}
+
+@keyframes dress-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes dress-bob {
+  0%,
+  20%,
+  100% {
+    translate: 0 0;
+  }
+  10% {
+    translate: 0 -1.5px;
   }
 }
 
