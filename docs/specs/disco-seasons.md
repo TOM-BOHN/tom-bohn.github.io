@@ -165,9 +165,11 @@ shirt.
   full-screen modal dialog (native `<dialog>`, `showModal`, in the top layer
   over the header and the DJ stand). Nothing scrolls: the page behind is
   locked, and the dialog is the screen's height (`dvh`, inside the safe
-  areas): a bar with the title and an X, the photo as big as the room
+  areas): a bar with the title, a one-line hint under it ("Drag a row; what
+  stops in the box is worn.", the dialog's description) and an X, the photo as big as the room
   left (up to 36rem tall), then the rows (names above the dials on portrait
-  phones; a phone or touch tablet on its side puts the photo left and the
+  phones; wider, an empty column as wide as the names after each dial, so
+  its window sits under the middle of the photo; a phone or touch tablet on its side puts the photo left and the
   rows right). Picks apply live, so
   leaving only closes it: the X, Escape, or the phone's Back (opening adds
   one history entry, and closing any other way takes it back off). Focus

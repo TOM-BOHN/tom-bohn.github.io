@@ -225,7 +225,7 @@ html:has(.holiday-lights:not([data-leaving])):has(.jump-bar[data-stuck]) body::b
 }
 
 /* Phones: the folded bar's buttons sit just under the lip, so the bar takes less of the screen. */
-@media (max-width: 639px) {
+@media (max-width: 639px), (orientation: landscape) and (max-height: 500px) {
   .dj-stand[data-season='winter'][data-slim] {
     padding-top: 22px;
   }

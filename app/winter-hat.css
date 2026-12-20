@@ -163,10 +163,12 @@
     width: 0;
     min-width: 100%;
     gap: 0.75rem;
+    /* The names' column (focus mode balances it after each dial). */
+    --picker-caption-w: 5rem;
   }
 
   .photo-picker-caption {
-    width: 5rem;
+    width: var(--picker-caption-w);
   }
 
   /* The hint after the rows, so the photo and every row share the screen. */
@@ -468,7 +470,18 @@ html:has(.dress-focus[open]) {
   }
 }
 
-/* A phone or tablet on its side: the photo on the left, the rows on the right. */
+/* Above the phone widths, the names sit beside the dials: an empty column as wide after each
+   dial puts its window under the middle of the photo. */
+@media (min-width: 640px) {
+  .dress-focus .photo-dial::after {
+    content: '';
+    flex: none;
+    width: var(--picker-caption-w);
+  }
+}
+
+/* A phone or tablet on its side: the photo on the left, the rows on the right (nothing to
+   line up with above, so no balancing column). */
 @media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) {
   .dress-focus-body {
     grid-template-areas: 'bar bar' 'photo rows';
@@ -484,6 +497,10 @@ html:has(.dress-focus[open]) {
   .dress-focus-rows {
     align-self: center;
     gap: 0.125rem;
+  }
+
+  .dress-focus .photo-dial::after {
+    display: none;
   }
 }
 
