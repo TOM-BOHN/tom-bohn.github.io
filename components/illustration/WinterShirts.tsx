@@ -1,8 +1,9 @@
 import { useId, type ReactNode } from 'react'
 import {
+  Glow,
   INK,
-  INK_WOBBLE,
   InkFlat,
+  InkLayers,
   InkLine,
   InkShape,
   PALETTE,
@@ -203,11 +204,12 @@ function UglySweaterFill({ g }: FillProps) {
   )
 }
 
-/** Reindeer sweater: red knit, a green yoke with a white zigzag, a reindeer on each shoulder. */
-/** The two knitted reindeer on the sweater's shoulders, at x; their heads sit below the shoulder line. */
+/** The two knitted reindeer on the sweater's shoulders, at x; their heads sit below the shoulder line, their noses under that. */
 const SWEATER_REINDEER_X = [18, 82]
 const reindeerHeadY = (g: ShirtGeom, x: number) => shoulderY(g, x) + 13
+const reindeerNoseY = (g: ShirtGeom, x: number) => reindeerHeadY(g, x) + 2
 
+/** Reindeer sweater: red knit, a green yoke with a white zigzag, a reindeer on each shoulder. */
 function ReindeerSweaterFill({ g }: FillProps) {
   const zigzag = Array.from({ length: 17 }, (_, i) => `${i === 0 ? 'M' : 'L'} ${i * 6.25} ${shoulderY(g, i * 6.25) + (i % 2 ? 4.5 : 6.5)}`).join(' ')
   return (
@@ -220,7 +222,7 @@ function ReindeerSweaterFill({ g }: FillProps) {
           <g key={x}>
             <InkLine d={`M ${x - 2} ${headY - 2} L ${x - 4} ${headY - 5} M ${x - 3} ${headY - 3.5} L ${x - 5} ${headY - 3} M ${x + 2} ${headY - 2} L ${x + 4} ${headY - 5} M ${x + 3} ${headY - 3.5} L ${x + 5} ${headY - 3}`} width={INK.detail} />
             <InkShape d={ellipsePath(x, headY, 3, 2.6)} paint={PALETTE.wood} light={[-0.6, -0.5]} weight={INK.detail} />
-            <InkFlat d={ellipsePath(x, headY + 2, 1.1, 1)} paint={PALETTE.red} />
+            <InkFlat d={ellipsePath(x, reindeerNoseY(g, x), 1.1, 1)} paint={PALETTE.red} />
           </g>
         )
       })}
@@ -384,15 +386,11 @@ function ScarfFill({ g }: FillProps) {
 function ReindeerNoseGlow({ g }: FillProps) {
   return (
     <>
-      {SWEATER_REINDEER_X.map((x, i) => {
-        const noseY = reindeerHeadY(g, x) + 2
-        return (
-          <DressMove key={x} move="twinkle" delay={i * 1.3} period={2.6}>
-            <ellipse cx={x} cy={noseY} rx={2.6} ry={2.3} fill={PALETTE.red.base} fillOpacity={0.45} />
-            <ellipse cx={x - 0.35} cy={noseY - 0.35} rx={0.45} ry={0.4} fill={PALETTE.white.base} />
-          </DressMove>
-        )
-      })}
+      {SWEATER_REINDEER_X.map((x, i) => (
+        <DressMove key={x} move="twinkle" delay={i * 1.3}>
+          <Glow cx={x} cy={reindeerNoseY(g, x)} rx={2.6} ry={2.3} color={PALETTE.red.base} opacity={0.45} />
+        </DressMove>
+      ))}
     </>
   )
 }
@@ -446,11 +444,10 @@ export function WinterShirtArt({
       </defs>
       {/* Clip outside the wobble filter — clip inside a filtered group is ignored. */}
       <g clipPath={svgUrl(clipId)}>
-        <g filter={INK_WOBBLE}>
+        <InkLayers moving={Moving && <Moving g={g} />}>
           <InkShape d={body} paint={paint} light={BODY_LIGHT} />
           <Details g={g} />
-        </g>
-        {Moving && <Moving g={g} />}
+        </InkLayers>
       </g>
     </svg>
   )

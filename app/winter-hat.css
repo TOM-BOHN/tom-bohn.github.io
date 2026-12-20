@@ -647,12 +647,12 @@ html:has(.dress-focus[open]) {
 
 .dress-move-twinkle {
   --dress-move: dress-twinkle;
-  --dress-default-period: 2s;
+  --dress-default-period: 2.6s;
 }
 
 .dress-move-glint {
   --dress-move: dress-glint;
-  --dress-default-period: 3.5s;
+  --dress-default-period: 3.3s;
 }
 
 .dress-move-drip {
@@ -714,14 +714,14 @@ html:has(.dress-focus[open]) {
   }
 }
 
-/* Opacity only, like the holiday lights (app/winter.css). WCAG 2.3.1: never a flash. */
+/* Opacity only, dimming as far as the holiday lights do (app/winter.css). WCAG 2.3.1: never a flash. */
 @keyframes dress-twinkle {
   0%,
   100% {
     opacity: 1;
   }
   50% {
-    opacity: 0.2;
+    opacity: 0.25;
   }
 }
 
@@ -741,7 +741,7 @@ html:has(.dress-focus[open]) {
   }
 }
 
-/* A drop that swells on a tip, falls and fades, then forms again. */
+/* A drop that swells on a tip, then falls and fades fast (a see-through drop over the shirt reads as a smudge), then forms again. */
 @keyframes dress-drip {
   0%,
   100% {
@@ -754,12 +754,12 @@ html:has(.dress-focus[open]) {
     scale: 1.15;
     translate: 0 0;
   }
-  45% {
+  34% {
     opacity: 0;
     scale: 1;
-    translate: 0 10px;
+    translate: 0 7px;
   }
-  46%,
+  35%,
   60% {
     opacity: 0;
     scale: 0.2;

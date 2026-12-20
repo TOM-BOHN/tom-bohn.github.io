@@ -1,4 +1,4 @@
-import { INK_WOBBLE } from '@/components/illustration/ink'
+import { InkLayers } from '@/components/illustration/ink'
 import { BEARD_ART } from '@/components/illustration/face/beards'
 import { EYEWEAR_ART } from '@/components/illustration/face/eyewear'
 import { HAT_FACE_ART } from '@/components/illustration/face/hatParts'
@@ -45,10 +45,9 @@ export function FaceArt({ id, className = '', tile = false }: { id: FaceArtId; c
     >
       <g transform={onCard ? fitCardTransform() : undefined}>
         <Glass />
-        <g filter={INK_WOBBLE}>
+        <InkLayers moving={Moving && <Moving />}>
           <Ink />
-        </g>
-        {Moving && <Moving />}
+        </InkLayers>
       </g>
     </svg>
   )

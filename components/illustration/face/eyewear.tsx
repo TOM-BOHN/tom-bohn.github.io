@@ -1,4 +1,4 @@
-import { INK, InkFlat, InkLine, InkShape, InkStroke, PALETTE, ellipsePath, roundRectPath, starPath } from '@/components/illustration/ink'
+import { Glow, INK, InkFlat, InkLine, InkShape, InkStroke, PALETTE, ellipsePath, roundRectPath, starPath } from '@/components/illustration/ink'
 import { DressMove } from '@/components/illustration/DressMove'
 import { FramePair, Lens, LensPair, lensPair, snowflakePath, type FaceDrawing } from './shared'
 import type { AccessoryIdIn } from '@/lib/photoAccessoryModel'
@@ -115,7 +115,7 @@ const LIGHT_BULBS = [25, 75].flatMap((cx, side) =>
     [side ? cx + 15 : cx - 15, 20, side ? 90 : -90],
   ].map(([x, y, turn], i) => {
     const around = (Math.atan2(y - 20, x - cx) / (2 * Math.PI) + 1) % 1
-    return { key: `${cx}-${i}`, x, y, turn, paint: BULB_PAINTS[(i + side * 2) % BULB_PAINTS.length], delay: around * BULB_CHASE_S }
+    return { key: `${cx}-${i}`, x, y, transform: `rotate(${turn} ${x} ${y})`, paint: BULB_PAINTS[(i + side * 2) % BULB_PAINTS.length], delay: around * BULB_CHASE_S }
   }),
 )
 
@@ -132,8 +132,8 @@ const lightGlasses = {
       <InkStroke d="M10 17 L1 14 M90 17 L99 14" color={PALETTE.green.shade} width={2.2} />
       <InkStroke d="M40 18 Q50 12 60 18" color={PALETTE.green.shade} width={2} />
       <FramePair lens={LIGHT_LENS} color={PALETTE.green.shade} width={2.6} />
-      {LIGHT_BULBS.map(({ key, x, y, turn, paint }) => (
-        <g key={key} transform={`rotate(${turn} ${x} ${y})`}>
+      {LIGHT_BULBS.map(({ key, x, y, transform, paint }) => (
+        <g key={key} transform={transform}>
           <InkShape d={ellipsePath(x, y - 4.2, 2.4, 3.4)} paint={paint} light={[-0.5, -0.6]} weight={INK.detail} />
           <InkFlat d={`M${x - 1.4} ${y - 1.4} H${x + 1.4} V${y} H${x - 1.4} Z`} paint={PALETTE.coal} />
         </g>
@@ -143,11 +143,10 @@ const lightGlasses = {
   // Each bulb's light: a soft bloom and a bright core, chasing round the lens.
   Moving: () => (
     <>
-      {LIGHT_BULBS.map(({ key, x, y, turn, paint, delay }) => (
-        <g key={key} transform={`rotate(${turn} ${x} ${y})`}>
+      {LIGHT_BULBS.map(({ key, x, y, transform, paint, delay }) => (
+        <g key={key} transform={transform}>
           <DressMove move="twinkle" delay={delay} period={BULB_CHASE_S}>
-            <ellipse cx={x} cy={y - 4.4} rx={4.6} ry={5.4} fill={paint.base} fillOpacity={0.35} />
-            <ellipse cx={x - 0.6} cy={y - 5.2} rx={0.9} ry={1.4} fill={PALETTE.white.base} />
+            <Glow cx={x} cy={y - 4.4} rx={4.6} ry={5.4} color={paint.base} opacity={0.35} />
           </DressMove>
         </g>
       ))}

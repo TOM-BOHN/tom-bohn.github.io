@@ -8,11 +8,11 @@ import type { CSSProperties, ReactNode } from 'react'
  * no-preference`. Every move starts and ends at rest.
  *
  * A moving part is drawn in its drawing's `moving` slot, outside the wobble
- * filter, so its motion never re-filters the rest of the drawing (the ink
- * skill, "Animation and performance"). Plan: docs/plans/dress-up-winter-additions.md.
+ * filter (InkLayers in components/illustration/ink.tsx), so its motion never
+ * re-filters the rest of the drawing (the ink skill, "Animation and
+ * performance"). Plan: docs/plans/dress-up-winter-additions.md.
  */
-export const DRESS_MOVES = ['swing', 'jingle', 'twinkle', 'glint', 'drip'] as const
-export type DressMoveKind = (typeof DRESS_MOVES)[number]
+export type DressMoveKind = 'swing' | 'jingle' | 'twinkle' | 'glint' | 'drip'
 
 export function DressMove({
   move,
@@ -40,10 +40,4 @@ export function DressMove({
       {children}
     </g>
   )
-}
-
-/** A four-point sparkle at (cx, cy): the glint on glass, ice or an ornament. */
-export const sparklePath = (cx: number, cy: number, r: number) => {
-  const k = r * 0.22
-  return `M${cx} ${cy - r} Q${cx + k} ${cy - k} ${cx + r} ${cy} Q${cx + k} ${cy + k} ${cx} ${cy + r} Q${cx - k} ${cy + k} ${cx - r} ${cy} Q${cx - k} ${cy - k} ${cx} ${cy - r} Z`
 }

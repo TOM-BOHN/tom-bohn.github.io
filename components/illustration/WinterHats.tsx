@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
-import { INK, InkFlat, InkLine, InkShape, InkStroke, InkSvg, PALETTE, ellipsePath, starPath, type Paint } from '@/components/illustration/ink'
-import { DressMove, sparklePath } from '@/components/illustration/DressMove'
+import { INK, InkFlat, InkLine, InkShape, InkStroke, InkSvg, PALETTE, Sparkle, ellipsePath, starPath, type Paint } from '@/components/illustration/ink'
+import { DressMove } from '@/components/illustration/DressMove'
 import type { BrimHatId } from '@/lib/winterHatModel'
 
 /*
@@ -228,12 +228,12 @@ function TreeSparkles() {
     <>
       {TREE_ORNAMENTS.map(([x, y], i) => (
         <DressMove key={`${x}-${y}`} move="twinkle" delay={i * 0.55} period={2.2 + (i % 3) * 0.4}>
-          <path d={sparklePath(x - 0.8, y - 0.8, 1.7)} fill={PALETTE.white.base} />
+          <Sparkle cx={x - 0.8} cy={y - 0.8} r={1.7} />
         </DressMove>
       ))}
       {/* On the star's middle, small enough that its points stay inside the star's. */}
-      <DressMove move="glint" pivot={[50, 8]} period={3.2}>
-        <path d={sparklePath(50, 8, 3.1)} fill={PALETTE.white.base} />
+      <DressMove move="glint" pivot={[50, 8]}>
+        <Sparkle cx={50} cy={8} r={3.1} />
       </DressMove>
     </>
   )
