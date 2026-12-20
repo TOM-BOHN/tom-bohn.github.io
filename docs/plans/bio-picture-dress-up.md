@@ -47,6 +47,9 @@ up. Bottom layer first: shirt, beard, eyewear, hat.
 
 ## Open ideas (not started)
 
+- Winter and holiday additions for every row, and idle animation for existing
+  accessories: [`dress-up-winter-additions.md`](dress-up-winter-additions.md).
+
 - Brainstormed but not picked: walrus mustache (replaced by the snowy
   lumberjack beard), more quick outfits beyond Jack Frost.
 - The owner said they marked which shirts could take the closed neckline,
