@@ -240,15 +240,19 @@ export function InkSvg({
   overflow,
   className = '',
   children,
+  moving,
 }: {
   viewBox: string
   overflow?: 'visible'
   className?: string
   children: ReactNode
+  /** Parts that move (components/illustration/DressMove.tsx): drawn on top, outside the wobble, so their motion never re-filters the drawing. */
+  moving?: ReactNode
 }) {
   return (
     <svg viewBox={viewBox} className={className} aria-hidden="true" focusable="false" overflow={overflow}>
       <g filter={INK_WOBBLE}>{children}</g>
+      {moving}
     </svg>
   )
 }

@@ -8,6 +8,8 @@ export interface FaceDrawing {
   tileViewBox?: string
   Glass: () => ReactNode
   Ink: () => ReactNode
+  /** Parts that move (components/illustration/DressMove.tsx), drawn over the ink and outside the wobble. */
+  Moving?: () => ReactNode
 }
 
 /** Flat pale lens tint plus a white glint (upper left, where the light is). */

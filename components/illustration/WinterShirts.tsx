@@ -11,6 +11,7 @@ import {
   svgUrl,
   type Paint,
 } from '@/components/illustration/ink'
+import { DressMove } from '@/components/illustration/DressMove'
 import { necklineOf, type ShirtAccessoryId } from '@/lib/photoAccessoryModel'
 import {
   neckFront,
@@ -203,14 +204,18 @@ function UglySweaterFill({ g }: FillProps) {
 }
 
 /** Reindeer sweater: red knit, a green yoke with a white zigzag, a reindeer on each shoulder. */
+/** The two knitted reindeer on the sweater's shoulders, at x; their heads sit below the shoulder line. */
+const SWEATER_REINDEER_X = [18, 82]
+const reindeerHeadY = (g: ShirtGeom, x: number) => shoulderY(g, x) + 13
+
 function ReindeerSweaterFill({ g }: FillProps) {
   const zigzag = Array.from({ length: 17 }, (_, i) => `${i === 0 ? 'M' : 'L'} ${i * 6.25} ${shoulderY(g, i * 6.25) + (i % 2 ? 4.5 : 6.5)}`).join(' ')
   return (
     <>
       {yokeBand(g, 3, 5, PALETTE.green)}
       <InkLine d={zigzag} width={INK.detail} />
-      {[18, 82].map((x) => {
-        const headY = shoulderY(g, x) + 13
+      {SWEATER_REINDEER_X.map((x) => {
+        const headY = reindeerHeadY(g, x)
         return (
           <g key={x}>
             <InkLine d={`M ${x - 2} ${headY - 2} L ${x - 4} ${headY - 5} M ${x - 3} ${headY - 3.5} L ${x - 5} ${headY - 3} M ${x + 2} ${headY - 2} L ${x + 4} ${headY - 5} M ${x + 3} ${headY - 3.5} L ${x + 5} ${headY - 3}`} width={INK.detail} />
@@ -375,12 +380,29 @@ function ScarfFill({ g }: FillProps) {
   )
 }
 
-/** Each shirt: its body's paint, and the details drawn over it. */
-const SHIRT_FILL: Record<ShirtAccessoryId, { paint: Paint; Details: (props: FillProps) => ReactNode }> = {
+/** Rudolph's nose on each knitted reindeer: a red glow that blinks, one reindeer after the other. */
+function ReindeerNoseGlow({ g }: FillProps) {
+  return (
+    <>
+      {SWEATER_REINDEER_X.map((x, i) => {
+        const noseY = reindeerHeadY(g, x) + 2
+        return (
+          <DressMove key={x} move="twinkle" delay={i * 1.3} period={2.6}>
+            <ellipse cx={x} cy={noseY} rx={2.6} ry={2.3} fill={PALETTE.red.base} fillOpacity={0.45} />
+            <ellipse cx={x - 0.35} cy={noseY - 0.35} rx={0.45} ry={0.4} fill={PALETTE.white.base} />
+          </DressMove>
+        )
+      })}
+    </>
+  )
+}
+
+/** Each shirt: its body's paint, the details drawn over it, and any parts that move (outside the wobble). */
+const SHIRT_FILL: Record<ShirtAccessoryId, { paint: Paint; Details: (props: FillProps) => ReactNode; Moving?: (props: FillProps) => ReactNode }> = {
   'santa-suit': { paint: PALETTE.red, Details: SantaSuitFill },
   'elf-tunic': { paint: PALETTE.green, Details: ElfTunicFill },
   'winter-sweater': { paint: PALETTE.blue, Details: UglySweaterFill },
-  'reindeer-sweater': { paint: PALETTE.red, Details: ReindeerSweaterFill },
+  'reindeer-sweater': { paint: PALETTE.red, Details: ReindeerSweaterFill, Moving: ReindeerNoseGlow },
   tuxedo: { paint: PALETTE.coal, Details: TuxedoFill },
   hawaiian: { paint: PALETTE.sky, Details: HawaiianFill },
   'hockey-jersey': { paint: PALETTE.red, Details: HockeyJerseyFill },
@@ -406,7 +428,7 @@ export function WinterShirtArt({
 }) {
   const g = shirtGeom(necklineOf(id))
   const body = shirtBodyPath(g)
-  const { paint, Details } = SHIRT_FILL[id]
+  const { paint, Details, Moving } = SHIRT_FILL[id]
   // Unique per drawing: a tile and the photo can show the same shirt at once.
   const clipId = `winter-shirt-clip-${useId()}`
   return (
@@ -428,6 +450,7 @@ export function WinterShirtArt({
           <InkShape d={body} paint={paint} light={BODY_LIGHT} />
           <Details g={g} />
         </g>
+        {Moving && <Moving g={g} />}
       </g>
     </svg>
   )

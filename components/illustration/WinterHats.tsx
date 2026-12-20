@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { INK, InkFlat, InkLine, InkShape, InkStroke, InkSvg, PALETTE, ellipsePath, starPath, type Paint } from '@/components/illustration/ink'
+import { DressMove, sparklePath } from '@/components/illustration/DressMove'
 import type { BrimHatId } from '@/lib/winterHatModel'
 
 /*
@@ -7,7 +8,8 @@ import type { BrimHatId } from '@/lib/winterHatModel'
  * headband, trapper hat, Christmas tree, Viking helmet, pirate tricorn,
  * wizard hat and top hat,
  * drawn in the site's ink style (components/illustration/ink.tsx). One wobble
- * filter per drawing. Spec: docs/specs/disco-seasons.md.
+ * filter per drawing; parts that move (Santa's pom, the elf bell, the tree's
+ * sparkles) are drawn over it, outside the filter (BRIM_HAT_MOVING). Spec: docs/specs/disco-seasons.md.
  *
  * viewBox is 100 × 80. The brim / head-fit band spans nearly the full width
  * (so CSS width maps to the head) and sits on the bottom edge (y ≈ 76–80),
@@ -34,8 +36,16 @@ function SantaHatArt() {
     <>
       <InkShape d="M18 70 Q22 36 8 12 Q36 16 52 6 Q78 24 82 70 Z" paint={PALETTE.red} light={[-2.5, -2]} />
       <FurBrim />
-      <InkFlat d={ellipsePath(8, 10, 7.5, 7.5)} paint={PALETTE.white} />
     </>
+  )
+}
+
+/** The pom on the floppy tip, swinging from where the cone folds. */
+function SantaPom() {
+  return (
+    <DressMove move="swing" pivot={[18, 15]}>
+      <InkFlat d={ellipsePath(8, 10, 7.5, 7.5)} paint={PALETTE.white} />
+    </DressMove>
   )
 }
 
@@ -45,8 +55,18 @@ function ElfHatArt() {
     <>
       <InkShape d="M18 70 Q30 32 88 4 Q98 10 84 28 Q70 42 82 70 Z" paint={PALETTE.green} light={[-2, -1.5]} />
       <FurBrim />
-      <InkFlat d={ellipsePath(92, 6, 6, 6)} paint={PALETTE.gold} />
     </>
+  )
+}
+
+/** The bell on the elf hat's tip, with its slot, jingling now and then. */
+function ElfBell() {
+  return (
+    <DressMove move="jingle" pivot={[89, 2]}>
+      <InkFlat d={ellipsePath(92, 6, 6, 6)} paint={PALETTE.gold} />
+      <InkLine d="M88.6 8 H95.4" />
+      <path d={`${ellipsePath(88.6, 8, 0.9, 0.9)} ${ellipsePath(95.4, 8, 0.9, 0.9)}`} fill={INK.color} />
+    </DressMove>
   )
 }
 
@@ -94,21 +114,22 @@ function TrapperHatArt() {
 }
 
 /** Christmas tree hat: three green tiers with ornaments, a gold star on top, a red band. */
+const TREE_ORNAMENTS: [number, number, Paint][] = [
+  [32, 56, PALETTE.red],
+  [52, 60, PALETTE.gold],
+  [70, 55, PALETTE.blue],
+  [40, 40, PALETTE.blue],
+  [60, 40, PALETTE.red],
+  [50, 25, PALETTE.gold],
+]
+
 function TreeHatArt() {
-  const ornaments: [number, number, Paint][] = [
-    [32, 56, PALETTE.red],
-    [52, 60, PALETTE.gold],
-    [70, 55, PALETTE.blue],
-    [40, 40, PALETTE.blue],
-    [60, 40, PALETTE.red],
-    [50, 25, PALETTE.gold],
-  ]
   return (
     <>
       <InkShape d="M12 64 L50 26 L88 64 Q50 70 12 64 Z" paint={PALETTE.green} light={[-2, -1.5]} />
       <InkShape d="M22 46 L50 14 L78 46 Q50 52 22 46 Z" paint={PALETTE.green} light={[-1.8, -1.4]} />
       <InkShape d="M32 30 L50 9 L68 30 Q50 35 32 30 Z" paint={PALETTE.green} light={[-1.5, -1.2]} />
-      {ornaments.map(([x, y, paint]) => (
+      {TREE_ORNAMENTS.map(([x, y, paint]) => (
         <InkShape key={`${x}-${y}`} d={ellipsePath(x, y, 3, 3)} paint={paint} light={[-0.6, -0.6]} weight={INK.detail} />
       ))}
       <InkShape d={starPath(50, 8, 7.5, 3.2)} paint={PALETTE.gold} light={[-0.8, -0.8]} weight={INK.medium} />
@@ -201,6 +222,29 @@ function TopHatArt() {
   )
 }
 
+/** The tree hat's sparkles: a glint on each ornament and one on the star, each on its own clock. */
+function TreeSparkles() {
+  return (
+    <>
+      {TREE_ORNAMENTS.map(([x, y], i) => (
+        <DressMove key={`${x}-${y}`} move="twinkle" delay={i * 0.55} period={2.2 + (i % 3) * 0.4}>
+          <path d={sparklePath(x - 1, y - 1, 2.2)} fill={PALETTE.white.base} />
+        </DressMove>
+      ))}
+      <DressMove move="glint" pivot={[46, 3.5]} period={3.2}>
+        <path d={sparklePath(46, 3.5, 4)} fill={PALETTE.white.base} />
+      </DressMove>
+    </>
+  )
+}
+
+/** The parts of a hat that move, drawn over it outside the wobble (components/illustration/DressMove.tsx). */
+const BRIM_HAT_MOVING: Partial<Record<BrimHatId, () => ReactNode>> = {
+  santa: SantaPom,
+  elf: ElfBell,
+  tree: TreeSparkles,
+}
+
 /** Each brim hat's drawing, by id. */
 const BRIM_HAT_ART: Record<BrimHatId, () => ReactNode> = {
   santa: SantaHatArt,
@@ -231,26 +275,22 @@ const TILE_VIEW_BOX: Partial<Record<BrimHatId, string>> = {
  * (not the dark-bg sticker rim, which also clipped tips). viewBox is the
  * 100×80 fit band; overflow visible for floppy tips and bells.
  */
-function HatSvg({ viewBox = HAT_VIEW_BOX, ...rest }: { className?: string; viewBox?: string; children: ReactNode }) {
-  return <InkSvg viewBox={viewBox} overflow="visible" {...rest} />
+function HatSvg({ id, viewBox = HAT_VIEW_BOX, className }: { id: BrimHatId; className?: string; viewBox?: string }) {
+  const Art = BRIM_HAT_ART[id]
+  const Moving = BRIM_HAT_MOVING[id]
+  return (
+    <InkSvg viewBox={viewBox} overflow="visible" className={className} moving={Moving && <Moving />}>
+      <Art />
+    </InkSvg>
+  )
 }
 
 /** A worn winter hat as an ink SVG (overlay on the photo). */
 export function WinterHatArt({ id, className = '' }: { id: BrimHatId; className?: string }) {
-  const Art = BRIM_HAT_ART[id]
-  return (
-    <HatSvg className={className}>
-      <Art />
-    </HatSvg>
-  )
+  return <HatSvg id={id} className={className} />
 }
 
 /** Ink icon for a picker tile: a brim hat (None is TileMarks' NoneTileArt). */
 export function WinterHatTileArt({ id, className = '' }: { id: BrimHatId; className?: string }) {
-  const Art = BRIM_HAT_ART[id]
-  return (
-    <HatSvg className={className} viewBox={TILE_VIEW_BOX[id]}>
-      <Art />
-    </HatSvg>
-  )
+  return <HatSvg id={id} className={className} viewBox={TILE_VIEW_BOX[id]} />
 }

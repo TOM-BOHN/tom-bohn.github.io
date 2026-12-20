@@ -1,6 +1,7 @@
 # Bio-picture dress-up: winter and holiday additions, and idle animation
 
-Status: **plan, not started.** Follows [`bio-picture-dress-up.md`](bio-picture-dress-up.md)
+Status: **A (★ parts) built; B next.** Decisions: rows grow to **14**; idle loops run always
+(not tied to the DJ stand), photo only, stopped under reduced motion. Follows [`bio-picture-dress-up.md`](bio-picture-dress-up.md)
 (what's built). Spec: [`docs/specs/disco-seasons.md`](../specs/disco-seasons.md); fitting:
 [`.cursor/skills/photo-face-fit/SKILL.md`](../../.cursor/skills/photo-face-fit/SKILL.md); drawing
 and animation rules: [`.cursor/skills/artist-hand-drawn/SKILL.md`](../../.cursor/skills/artist-hand-drawn/SKILL.md)
@@ -14,7 +15,7 @@ Two parts, which can ship separately:
 
 ## Owner decisions first
 
-1. **Row length.** `lib/__tests__/photoAccessory.test.ts` keeps every row at **11**. Options:
+1. **Row length: decided, grow to 14.** `lib/__tests__/photoAccessory.test.ts` keeps every row at **11** today. Options were:
    - **Grow every row to 14** (recommended): add 3 per row, update the test to 14. Old Share
      links keep working because no id goes away. Check the phone dial
      (`docs/plans/dress-up-dial-picker.md`) with 15 stops, and the desktop tile rows still wrap
@@ -24,7 +25,7 @@ Two parts, which can ship separately:
      `normalizeAccessories` drops unknown ids. That is not ideal for a holiday card someone
      already sent.
 2. **Which picks.** Section B lists 3 recommended picks per row, then alternates.
-3. **Animation scope.** Should idle loops run always, or only while Disco's DJ stand plays
+3. **Animation scope: decided, always.** Should idle loops run always, or only while Disco's DJ stand plays
    (`data-playing`)? Recommended: always, gently, and stopped under reduced motion.
 
 ## A. Idle animation for existing accessories
@@ -40,11 +41,12 @@ Two parts, which can ship separately:
   parts never tick together, and a long still pause in most loops so the picture is calm.
 - **Photo only, not the picker tiles.** 44+ looping tiles cost too much. A tile can play its
   loop once on hover or focus, which is optional.
-- One hook-class pattern: a moving part gets `dress-anim dress-anim-<move>` (for example
-  `dress-anim-swing`). The keyframes live in `app/winter-hat.css`, next to the settle
-  animations. Use the same few moves everywhere (swing, bob, twinkle, glint, spin, drip) and
-  give each part its own `--dress-pivot` / `--dress-delay` / `--dress-period`, rather than a
-  keyframe per accessory.
+- **Built:** a moving part is wrapped in `DressMove` (`components/illustration/DressMove.tsx`:
+  `move`, `pivot`, `delay`, `period`) and drawn in its drawing's moving slot: `moving` on
+  `InkSvg` (hats), `Moving` on a `FaceDrawing` (beards, eyewear) and on a `SHIRT_FILL` entry.
+  Moves so far: swing, jingle, twinkle, glint, drip (`.dress-move-*` in `app/winter-hat.css`);
+  add a move there only when none of these fits. Unfiltered moving parts are small flat
+  shapes, so the missing wobble doesn't show.
 
 ### Candidates (★ = do first)
 
@@ -75,7 +77,12 @@ Two parts, which can ship separately:
 Leave still: the big filtered areas (Santa and wizard beards, Viking helmet, hockey jersey,
 flannel), since moving them would mean re-filtering a large drawing every frame.
 
-### Steps
+Frame rate, 6x CPU throttle, three runs, fps (the ★ look: Santa hat, light glasses, icicle
+beard, reindeer sweater): 1280px none 16.2/16.0/19.2, look held still 13.8/16.4/20.4, look
+moving 14.0/13.6/17.2; 375px none 13.2/17.6/17.6, still 11.4/16.8/16.8, moving 11.4/17.0/16.0.
+About 10% at desktop width, within noise on phones, the same cost as the stand crew's dancing.
+
+### Steps (1–4 done for the ★ parts)
 
 1. Shared keyframes and the `dress-anim-*` classes in `app/winter-hat.css`, with the reduce block.
 2. Pull the ★ parts out of their filtered groups in `components/illustration/WinterHats.tsx`,

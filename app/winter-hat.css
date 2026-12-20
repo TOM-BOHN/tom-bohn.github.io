@@ -630,6 +630,143 @@ html:has(.dress-focus[open]) {
   }
 }
 
+/* Idle moves (components/illustration/DressMove.tsx): parts that move on the worn
+   drawings, the photo only (the picker tiles stay still). Each move has a default
+   loop length; a part can set its own (--dress-period) and its place in the loop
+   (--dress-delay, negative, so parts that share a move never tick together). Every
+   move starts and ends at rest, which is also how it looks with reduced motion. */
+.dress-move-swing {
+  --dress-move: dress-swing;
+  --dress-default-period: 5s;
+}
+
+.dress-move-jingle {
+  --dress-move: dress-jingle;
+  --dress-default-period: 3.6s;
+}
+
+.dress-move-twinkle {
+  --dress-move: dress-twinkle;
+  --dress-default-period: 2s;
+}
+
+.dress-move-glint {
+  --dress-move: dress-glint;
+  --dress-default-period: 3.5s;
+}
+
+.dress-move-drip {
+  --dress-move: dress-drip;
+  --dress-default-period: 4.5s;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.winter-hat-overlay, .photo-accessory-overlay, .winter-shirt-overlay) .dress-move {
+    animation: var(--dress-move) var(--dress-period, var(--dress-default-period)) ease-in-out var(--dress-delay, 0s) infinite;
+  }
+}
+
+/* A pendulum that dies down, then a still pause. */
+@keyframes dress-swing {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  15% {
+    rotate: 10deg;
+  }
+  35% {
+    rotate: -8deg;
+  }
+  52% {
+    rotate: 5deg;
+  }
+  66% {
+    rotate: -2deg;
+  }
+  76% {
+    rotate: 0deg;
+  }
+}
+
+/* A long still pause, then a quick shake. */
+@keyframes dress-jingle {
+  0%,
+  60%,
+  86%,
+  100% {
+    rotate: 0deg;
+  }
+  64% {
+    rotate: 14deg;
+  }
+  68% {
+    rotate: -12deg;
+  }
+  72% {
+    rotate: 9deg;
+  }
+  76% {
+    rotate: -6deg;
+  }
+  80% {
+    rotate: 3deg;
+  }
+}
+
+/* Opacity only, like the holiday lights (app/winter.css). WCAG 2.3.1: never a flash. */
+@keyframes dress-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.2;
+  }
+}
+
+/* A sparkle that turns up, turns and fades, then waits. */
+@keyframes dress-glint {
+  0%,
+  100% {
+    opacity: 1;
+    scale: 1;
+    rotate: 0deg;
+  }
+  12%,
+  70% {
+    opacity: 0;
+    scale: 0.3;
+    rotate: -45deg;
+  }
+}
+
+/* A drop that swells on a tip, falls and fades, then forms again. */
+@keyframes dress-drip {
+  0%,
+  100% {
+    opacity: 1;
+    scale: 1;
+    translate: 0 0;
+  }
+  20% {
+    opacity: 1;
+    scale: 1.15;
+    translate: 0 0;
+  }
+  45% {
+    opacity: 0;
+    scale: 1;
+    translate: 0 10px;
+  }
+  46%,
+  60% {
+    opacity: 0;
+    scale: 0.2;
+    translate: 0 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .photo-tile {
     transition: none;
