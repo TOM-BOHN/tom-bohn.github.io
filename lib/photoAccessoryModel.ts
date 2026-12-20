@@ -33,7 +33,7 @@ export const PHOTO_ACCESSORIES = [
   { id: 'wizard', label: 'Wizard beard', short: 'Wizard', slot: 'beard' },
   { id: 'chin-strap', label: 'Chin-strap beard', short: 'Strap', slot: 'beard' },
   { id: 'pirate', label: 'Pirate beard', short: 'Pirate', slot: 'beard' },
-  { id: 'cocoa-mustache', label: 'Hot-cocoa mustache with a marshmallow', short: 'Cocoa', slot: 'beard' },
+  { id: 'rudolph-nose', label: "Rudolph's red nose", short: 'Rudolph', slot: 'beard' },
   { id: 'tinsel-beard', label: 'Tinsel beard', short: 'Tinsel', slot: 'beard' },
   { id: 'snowman-face', label: 'Snowman face: carrot nose and coal smile', short: 'Carrot', slot: 'beard' },
   { id: 'glasses', label: 'Glasses', short: 'Glasses', slot: 'eyewear' },
@@ -185,7 +185,8 @@ export const FACE_ART_PLACEMENT: Record<FaceArtId, FacePlacement> = {
   pirate: underNose(69.5, 60),
   'icicle-beard': underNose(67, 60),
   'snowy-beard': underNose(69.5, 60),
-  'cocoa-mustache': underNose(60.6, 46),
+  // On the tip of his nose, a little above its bottom.
+  'rudolph-nose': { at: { x: REFERENCE_FACE.noseBottom.x, y: REFERENCE_FACE.noseBottom.y - 2.5 }, width: 17 },
   'tinsel-beard': underNose(69.5, 60),
   'snowman-face': underNose(60, 56),
   glasses: onEyes(50),

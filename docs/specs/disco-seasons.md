@@ -140,7 +140,7 @@ shirt.
   glints and drips, and the reindeer sweater's noses blink; the Nutcracker
   shako's plume sways, the ice crown glints, the gingerbread house's
   chimney smokes, peppermint swirls turn, ornament glasses glint, frost
-  creeps over the frosted glasses, a drop falls from the cocoa mustache,
+  creeps over the frosted glasses, Rudolph's nose blinks,
   tinsel twinkles, the snowman's coal smile does the wave, the light-up
   sweater's bulbs chase, a Nutcracker coat button glints and the puffer's
   lift ticket swings. A moving part
@@ -215,7 +215,7 @@ shirt.
 - **Beards, eyewear and shirts** (`PHOTO_ACCESSORIES` in
   `lib/photoAccessoryModel.ts`): fourteen beards (Santa, handlebar mustache,
   Viking, Jack Frost icicle beard, snowy lumberjack beard, goatee, mutton
-  chops, Fu Manchu, wizard, chin-strap, pirate, hot-cocoa mustache, tinsel
+  chops, Fu Manchu, wizard, chin-strap, pirate, Rudolph's red nose, tinsel
   beard, snowman face), fourteen eyewear (glasses, ski goggles, monocle,
   snowflake glasses, Christmas-light glasses, star sunglasses, disguise
   glasses, 3D glasses, heart sunglasses, pirate eye patch, aviators,
