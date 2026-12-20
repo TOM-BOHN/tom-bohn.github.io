@@ -1,4 +1,4 @@
-import { INK, InkFlat, InkLine, InkShape, InkStroke, PALETTE, Sparkle, ellipsePath } from '@/components/illustration/ink'
+import { Glow, INK, InkFlat, InkLine, InkShape, InkStroke, PALETTE, Sparkle, ellipsePath } from '@/components/illustration/ink'
 import { DressMove } from '@/components/illustration/DressMove'
 import { snowflakePath, type FaceDrawing } from './shared'
 import type { AccessoryIdIn } from '@/lib/photoAccessoryModel'
@@ -138,22 +138,14 @@ const icicleBeard = {
   ),
 }
 
-/** Hot-cocoa mustache: a cocoa-brown mustache with two drips, a marshmallow stuck at one corner; a drop now and then. */
-const cocoaMustache = {
-  viewBox: '0 0 100 30',
-  tileViewBox: '16 -6 76 40',
+/** Rudolph's nose: a shiny red ball over his own nose, its glow blinking (slower than three times a second, WCAG 2.3.1). */
+const rudolphNose = {
+  viewBox: '0 0 40 40',
   Glass: () => null,
-  Ink: () => (
-    <>
-      <InkShape d={`${PUFF_MUSTACHE_PATH} M33 21 Q33 27 35 27 Q37 27 37 21 Z M63 21 Q63 25 65 25 Q67 25 67 21 Z`} paint={PALETTE.wood} light={[-1.5, -1.5]} weight={INK.medium} />
-      <g transform="rotate(14 82 12)">
-        <InkShape d="M76 7 Q76 6 77 6 L87 6 Q88 6 88 7 L88 16 Q88 17 87 17 L77 17 Q76 17 76 16 Z" paint={PALETTE.white} light={[-0.8, -0.8]} weight={INK.medium} />
-      </g>
-    </>
-  ),
+  Ink: () => <InkShape d={ellipsePath(20, 20, 13, 12)} paint={PALETTE.red} light={[-1.5, -1.5]} weight={INK.medium} />,
   Moving: () => (
-    <DressMove move="drip" pivot={[44, 18]} period={5.2}>
-      <InkFlat d={dropPath(44, 18, 1.6)} paint={PALETTE.wood} />
+    <DressMove move="twinkle" period={1.4}>
+      <Glow cx={20} cy={20} rx={19} ry={18} color={PALETTE.red.base} opacity={0.35} />
     </DressMove>
   ),
 }
@@ -211,24 +203,35 @@ const tinselBeard = {
   ),
 }
 
-/** The snowman's coal smile: lumps along a curve under the carrot. */
-const COAL_SMILE = [[28, 33], [35.5, 37], [43, 39.4], [50.5, 40], [58, 39.4], [65.5, 37], [73, 33]]
+/** The snowman's coal smile: five big lumps along a curve under the carrot. */
+const COAL_SMILE = [[20, 31], [34, 38.5], [50, 41.5], [66, 38.5], [80, 31]]
 
-/** Snowman face: a carrot nose over his own, and a smile of coal lumps that do the wave. */
+/** A lump of coal at (x, y), about r across: a rounded, uneven pebble (the same shape each time). */
+const coalLump = (x: number, y: number, r: number) => {
+  const points = [1, 0.82, 0.95, 0.78, 1, 0.86].map((k, i) => {
+    const a = (i * Math.PI) / 3 + 0.3
+    return [x + Math.cos(a) * r * k, y + Math.sin(a) * r * k * 0.9]
+  })
+  const mid = (p: number[], q: number[]) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]
+  const start = mid(points[5], points[0])
+  return `M${start[0]} ${start[1]} ` + points.map((p, i) => { const m = mid(p, points[(i + 1) % 6]); return `Q${p[0]} ${p[1]} ${m[0]} ${m[1]}` }).join(' ') + ' Z'
+}
+
+/** Snowman face: a big carrot nose over his own, and a smile of coal lumps that do the wave. */
 const snowmanFace = {
   viewBox: '0 0 100 50',
-  tileViewBox: '22 2 68 44',
+  tileViewBox: '10 -2 88 52',
   Glass: () => null,
   Ink: () => (
-    <InkShape d="M44 9 Q50 5 54 11 L86 22 Q88 24 85 24.5 L50 21 Q42 18 44 9 Z" paint={PALETTE.orange} light={[-1, -1]} weight={INK.medium}>
-      <path d="M58 13 l-1 3 M66 16 l-1 3 M74 19 l-1 3" fill="none" stroke={INK.color} strokeWidth={INK.detail} strokeLinecap="round" />
+    <InkShape d="M38 4 Q49 -3 56 9 L93 25 Q96 28.5 91 29 L47 24 Q34 19 38 4 Z" paint={PALETTE.orange} light={[-1.5, -1.5]} weight={INK.medium}>
+      <path d="M60 13 l-1.4 4 M70 17.5 l-1.2 3.5 M80 21.5 l-1 3" fill="none" stroke={INK.color} strokeWidth={INK.detail} strokeLinecap="round" />
     </InkShape>
   ),
   Moving: () => (
     <>
       {COAL_SMILE.map(([x, y], i) => (
-        <DressMove key={x} move="bob" delay={i * 0.18}>
-          <InkFlat d={ellipsePath(x, y, 2.6, 2.3)} paint={PALETTE.coal} />
+        <DressMove key={x} move="bob" delay={i * 0.22}>
+          <InkShape d={coalLump(x, y, 6.6)} paint={PALETTE.coal} light={[-1, -1]} weight={INK.medium} />
         </DressMove>
       ))}
     </>
@@ -365,7 +368,7 @@ export const BEARD_ART: Record<AccessoryIdIn<'beard'>, FaceDrawing> = {
   pirate,
   'icicle-beard': icicleBeard,
   'snowy-beard': snowyBeard,
-  'cocoa-mustache': cocoaMustache,
+  'rudolph-nose': rudolphNose,
   'tinsel-beard': tinselBeard,
   'snowman-face': snowmanFace,
 }
