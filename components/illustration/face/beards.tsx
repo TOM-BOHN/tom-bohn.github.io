@@ -9,9 +9,10 @@ const MUSTACHE_PATH =
   'M50 10 C42 6 28 6 18 11 C13 13 8 12 6 8 C4 4 7 1 10 2 C8 3 7 6 9 8 C12 13 18 16 26 18 C34 21 44 21 50 17 ' +
   'C56 21 66 21 74 18 C82 16 88 13 91 8 C93 6 92 3 90 2 C93 1 96 4 94 8 C92 12 87 13 82 11 C72 6 58 6 50 10 Z'
 
-/** Handlebar mustache: thick in the middle, waxed tips curling up. */
+/** Handlebar mustache: thick in the middle, waxed tips curling up; it twitches now and then. */
 const mustache = {
   viewBox: '0 0 100 24',
+  move: { move: 'bob', period: 4.2 } as const,
   Glass: () => null,
   Ink: () => (
     <>
@@ -127,11 +128,11 @@ const icicleBeard = {
   Moving: () => (
     <>
       {[[50, 56, 0], [31.5, 50, 1.1], [68.5, 50, 2.2]].map(([x, y, delay]) => (
-        <DressMove key={x} move="glint" pivot={[x, y]} delay={delay}>
+        <DressMove key={x} move="glint" pivot={[x, y]} delay={delay} small>
           <Sparkle cx={x} cy={y} r={2.9} />
         </DressMove>
       ))}
-      <DressMove move="drip" pivot={[41, 66]}>
+      <DressMove move="drip" pivot={[41, 66]} small>
         <InkFlat d={dropPath(41, 66, 2)} paint={PALETTE.sky} />
       </DressMove>
     </>
@@ -195,7 +196,7 @@ const tinselBeard = {
   Moving: () => (
     <>
       {TINSEL_GLINTS.map(([x, y], i) => (
-        <DressMove key={x} move="twinkle" delay={i * 0.7} period={2.2 + (i % 3) * 0.5}>
+        <DressMove key={x} move="twinkle" pivot={[x, y]} delay={i * 0.7} period={2.2 + (i % 3) * 0.5} small>
           <Sparkle cx={x} cy={y} r={3} />
         </DressMove>
       ))}
@@ -238,6 +239,9 @@ const snowmanFace = {
   ),
 }
 
+/** Where snowflakes are caught in the snowy beard. */
+const SNOWY_FLAKES = [[16, 26], [30, 44], [50, 56], [70, 44], [84, 26], [40, 64], [60, 64]]
+
 /** Snowy lumberjack beard: a bushy brown beard dusted with snow, snow resting on the mustache. */
 const snowyBeard = {
   viewBox: fullBeardBox(80),
@@ -251,20 +255,23 @@ const snowyBeard = {
       />
       <InkLine d="M16 30 q3 6 1 12 M28 40 q3 7 0 14 M42 48 q2 7 0 13 M58 48 q-2 7 0 13 M72 40 q-3 7 0 14 M84 30 q-3 6 -1 12" width={INK.detail} />
       <InkShape d={PUFF_MUSTACHE_PATH} paint={PALETTE.wood} light={[-1.5, -1.5]} weight={INK.medium} />
-      {/* Snow piled on the mustache, and flakes caught in the beard. */}
+      {/* Snow piled on the mustache (the flakes caught in the beard move: SNOWY_FLAKES). */}
       <InkShape
         d="M22 13 C26 4 40 0 50 6 C60 0 74 4 78 13 C74 11 70 13 66 11 C62 14 56 12 50 13 C44 12 38 14 34 11 C30 13 26 11 22 13 Z"
         paint={PALETTE.white}
         light={[-0.5, -0.5]}
         weight={INK.medium}
       />
-      <path
-        d={[[16, 26], [30, 44], [50, 56], [70, 44], [84, 26], [40, 64], [60, 64]].map(([x, y]) => snowflakePath(x, y, 3.8)).join(' ')}
-        fill="none"
-        stroke={PALETTE.white.base}
-        strokeWidth={1.2}
-        strokeLinecap="round"
-      />
+    </>
+  ),
+  // Flakes caught in the beard: each settles, slips down and melts, then another lands.
+  Moving: () => (
+    <>
+      {SNOWY_FLAKES.map(([x, y], i) => (
+        <DressMove key={`${x}-${y}`} move="drip" pivot={[x, y]} delay={i * 0.65} period={4.6}>
+          <path d={snowflakePath(x, y, 3.8)} fill="none" stroke={PALETTE.white.base} strokeWidth={1.2} strokeLinecap="round" />
+        </DressMove>
+      ))}
     </>
   ),
 }

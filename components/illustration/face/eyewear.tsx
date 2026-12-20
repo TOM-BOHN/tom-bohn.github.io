@@ -5,6 +5,19 @@ import type { AccessoryIdIn } from '@/lib/photoAccessoryModel'
 
 /* The Eyewear row, centered on the eye line (FACE_ART_PLACEMENT); the eye patch is traced in card space. */
 
+/** A glint that turns up on each lens in turn (x, y of the left lens's; the right is 50 over). */
+function LensGlints({ x, y, r = 2.6 }: { x: number; y: number; r?: number }) {
+  return (
+    <>
+      {[x, x + 50].map((cx, side) => (
+        <DressMove key={cx} move="glint" pivot={[cx, y]} delay={side * 1.6} small>
+          <Sparkle cx={cx} cy={y} r={r} />
+        </DressMove>
+      ))}
+    </>
+  )
+}
+
 const GLASSES_LENS = lensPair((cx) => roundRectPath(cx, 18, 32, 24, 8))
 const GLASSES_GLINT = (dx: number) => `M${14 + dx} 13 Q${16 + dx} 9 ${21 + dx} 9`
 
@@ -45,6 +58,7 @@ const goggles = {
       <InkLine d="M28 20 Q36 15 46 14" width={INK.medium} />
     </>
   ),
+  Moving: () => <LensGlints x={36} y={21} r={3} />,
 }
 
 /** Monocle on the left eye (viewer's side): gold rim, lens, a chain swinging down the cheek. */
@@ -53,9 +67,14 @@ const monocle = {
   Glass: () => <Lens d={ellipsePath(20, 20, 13, 13)} glint="M12 15 Q14 10 19 9" />,
   Ink: () => (
     <>
-      <InkStroke d="M9 29 C1 50 -6 82 -3 114" color={PALETTE.gold.base} width={1.2} />
       <InkStroke d={ellipsePath(20, 20, 13, 13)} color={PALETTE.gold.base} width={2.6} />
     </>
+  ),
+  // The chain swings from the rim (drawn over it: it meets the rim's outside edge).
+  Moving: () => (
+    <DressMove move="swing" pivot={[9, 29]} period={6}>
+      <InkStroke d="M9 29 C1 50 -6 82 -3 114" color={PALETTE.gold.base} width={1.2} />
+    </DressMove>
   ),
 }
 
@@ -74,11 +93,12 @@ const starShades = {
       ))}
     </>
   ),
+  Moving: () => <LensGlints x={28} y={25} r={2.4} />,
 }
 
 const SNOWFLAKE_LENS = lensPair((cx) => ellipsePath(cx, 21, 14, 13))
 
-/** Snowflake glasses: round icy-blue frames, a snowflake on each outer corner. */
+/** Snowflake glasses: round icy-blue frames, a snowflake turning on each outer corner. */
 const snowflakeGlasses = {
   viewBox: '0 0 100 40',
   Glass: () => (
@@ -91,7 +111,16 @@ const snowflakeGlasses = {
       <InkStroke d="M11 18 L1 15 M89 18 L99 15" color={PALETTE.sky.shade} width={2.4} />
       <InkStroke d="M39 19 Q50 13 61 19" color={PALETTE.sky.shade} width={2.2} />
       <FramePair lens={SNOWFLAKE_LENS} color={PALETTE.sky.base} width={3.4} />
-      <InkStroke d={`${snowflakePath(10, 7, 7)} ${snowflakePath(90, 7, 7)}`} color={PALETTE.white.base} width={1.6} />
+    </>
+  ),
+  // A snowflake on each outer corner, turning slowly.
+  Moving: () => (
+    <>
+      {[10, 90].map((x, side) => (
+        <DressMove key={x} move="spin" pivot={[x, 7]} delay={side * 5} period={12}>
+          <InkStroke d={snowflakePath(x, 7, 7)} color={PALETTE.white.base} width={1.6} />
+        </DressMove>
+      ))}
     </>
   ),
 }
@@ -222,15 +251,7 @@ const ornamentGlasses = {
       ))}
     </>
   ),
-  Moving: () => (
-    <>
-      {[25, 75].map((cx, side) => (
-        <DressMove key={cx} move="glint" pivot={[cx - 5, 16]} delay={side * 1.6}>
-          <Sparkle cx={cx - 5} cy={16} r={2.8} />
-        </DressMove>
-      ))}
-    </>
-  ),
+  Moving: () => <LensGlints x={20} y={16} r={2.8} />,
 }
 
 /** Frost ferns growing in from a lens's bottom-left and top-right corners (lens centered at cx, 18). */
@@ -272,11 +293,16 @@ const disguise = {
     <>
       <InkStroke d="M10 15 L2 13 M90 15 L98 13" color={PALETTE.coal.base} width={2.4} />
       <FramePair lens={DISGUISE_LENS} color={PALETTE.coal.base} width={3.2} />
-      <InkShape d="M8 9 C12 0 34 -2 44 5 C36 7 22 6 10 12 Z" paint={PALETTE.coal} light={[-1, -1]} weight={INK.medium} />
-      <InkShape d="M92 9 C88 0 66 -2 56 5 C64 7 78 6 90 12 Z" paint={PALETTE.coal} light={[-1, -1]} weight={INK.medium} />
       <InkShape d="M43 16 C41 32 35 44 37 53 C39 62 61 62 63 53 C65 44 59 32 57 16 Z" paint={PALETTE.pink} light={[-2, -2]} />
       <InkShape d="M30 62 C38 54 46 56 50 58 C54 56 62 54 70 62 C64 70 56 68 50 66 C44 68 36 70 30 62 Z" paint={PALETTE.coal} light={[-1, -1]} weight={INK.medium} />
     </>
+  ),
+  // The bushy brows, raised now and then (the classic waggle).
+  Moving: () => (
+    <DressMove move="bob" period={3.4}>
+      <InkShape d="M8 9 C12 0 34 -2 44 5 C36 7 22 6 10 12 Z" paint={PALETTE.coal} light={[-1, -1]} weight={INK.medium} />
+      <InkShape d="M92 9 C88 0 66 -2 56 5 C64 7 78 6 90 12 Z" paint={PALETTE.coal} light={[-1, -1]} weight={INK.medium} />
+    </DressMove>
   ),
 }
 
@@ -303,9 +329,10 @@ const heartPath = (cx: number, cy: number, s: number) =>
   `M${cx} ${cy + s * 0.9} C${cx - s * 1.4} ${cy} ${cx - s * 0.9} ${cy - s} ${cx} ${cy - s * 0.4} ` +
   `C${cx + s * 0.9} ${cy - s} ${cx + s * 1.4} ${cy} ${cx} ${cy + s * 0.9} Z`
 
-/** Heart sunglasses: red heart frames round dark lenses. */
+/** Heart sunglasses: red heart frames round dark lenses, beating now and then. */
 const heartShades = {
   viewBox: '0 0 100 40',
+  move: { move: 'beat', pivot: [50, 20] } as const,
   Glass: () => null,
   Ink: () => (
     <>
@@ -353,6 +380,7 @@ const aviators = {
       </InkShape>
     </>
   ),
+  Moving: () => <LensGlints x={31} y={21} r={2.4} />,
 }
 
 export const EYEWEAR_ART: Record<AccessoryIdIn<'eyewear'>, FaceDrawing> = {

@@ -1,7 +1,7 @@
 # Bio-picture dress-up: winter and holiday additions, and idle animation
 
-Status: **A (★ parts) built (#399); B (★ picks and five outfits) built.** Left: the rest of
-section A's table, and B's alternates, if wanted. As built, B differs from the tables below:
+Status: **A built (★ parts in #399, the rest of its table in the phone-sizing batch); B (★ picks and
+five outfits) built.** Left: B's alternates, if wanted. As built, B differs from the tables below:
 the puffer has the closed neckline (it zips to the chin), the Nutcracker outfit wears the
 handlebar mustache and no eyewear, the Snowman outfit no eyewear (its face is drawn on), and
 Après-ski the Winter hat (no penguin beanie yet). After a look on the photo, the hot-cocoa mustache was swapped for Rudolph's red nose (its glow blinks); Après-ski wears the handlebar mustache instead, and the snowman face got a bigger carrot and five much bigger coal lumps. Three moves joined: puff (chimney smoke),
@@ -87,9 +87,20 @@ beard, reindeer sweater): 1280px none 16.2/16.0/19.2, look held still 13.8/16.4/
 moving 14.0/13.6/17.2; 375px none 13.2/17.6/17.6, still 11.4/16.8/16.8, moving 11.4/17.0/16.0.
 About 10% at desktop width, within noise on phones, the same cost as the stand crew's dancing.
 
-### Steps (1–4 done for the ★ parts)
+As built, the rest of the table: every row above moves except the trapper's flaps (they tuck
+under the fur front, so swinging them means redrawing that front outside the filter) and the
+striped scarf (it has no tassels; its tails tuck under the knot). The elf tunic got two bells on
+its V trim to jingle, since it had none. The star, aviator and goggle glints are sparkles like
+the ornament glasses' (no clip-path sweep). Two moves joined: beat (the heart glasses, the
+whole drawing) and twirl (the bow tie's full turn now and then); the handlebar mustache twitches
+as a whole too (`move` on a face drawing). Phones: glints, the sweater's noses and the elf's
+bells are `small`, 1.6× on phone-width photos (#398). Frame rate, 6x CPU throttle, the busiest
+new look (reindeer, heart glasses, mustache, tuxedo) against the sandbox build where those were
+still: 1280px 6.2/6.4/7.0 vs 6.6/6.6/6.2, 375px 10.0/9.2/9.2 vs 8.8/9.2/11.8, no change.
 
-1. Shared keyframes and the `dress-anim-*` classes in `app/winter-hat.css`, with the reduce block.
+### Steps (all done)
+
+1. Shared keyframes and the `dress-move-*` classes in `app/winter-hat.css`, with the reduce block.
 2. Pull the ★ parts out of their filtered groups in `components/illustration/WinterHats.tsx`,
    `components/illustration/face/eyewear.tsx`, `components/illustration/face/beards.tsx` and
    `components/illustration/WinterShirts.tsx`, then add the classes.
@@ -98,7 +109,7 @@ About 10% at desktop width, within noise on phones, the same cost as the stand c
 4. Verify as in the ink skill: `getAnimations()` shows each loop `running`, nothing runs under
    reduced motion, and the frame rate at 6x CPU throttle (1280px and 375px), wearing the
    full ★ outfit vs none, against the sandbox build. Also check `npm run photo:sheet` at rest.
-5. Then the rest of the table in a second pass, if the frame rate allows.
+5. Then the rest of the table in a second pass, if the frame rate allows (done).
 
 ## B. New accessories
 

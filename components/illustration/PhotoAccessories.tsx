@@ -32,7 +32,7 @@ const FACE_ART: Record<FaceArtId, FaceDrawing> = { ...BEARD_ART, ...EYEWEAR_ART,
  * moves with the face (FACE_FIT).
  */
 export function FaceArt({ id, className = '', tile = false }: { id: FaceArtId; className?: string; tile?: boolean }) {
-  const { viewBox = CARD_VIEWBOX, tileViewBox, Glass, Ink, Moving } = FACE_ART[id]
+  const { viewBox = CARD_VIEWBOX, tileViewBox, Glass, Ink, Moving, move } = FACE_ART[id]
   const onCard = !tile && 'fill' in FACE_ART_PLACEMENT[id]
   return (
     <svg
@@ -45,7 +45,7 @@ export function FaceArt({ id, className = '', tile = false }: { id: FaceArtId; c
     >
       <g transform={onCard ? fitCardTransform() : undefined}>
         <Glass />
-        <InkLayers moving={Moving && <Moving />}>
+        <InkLayers moving={Moving && <Moving />} move={move}>
           <Ink />
         </InkLayers>
       </g>

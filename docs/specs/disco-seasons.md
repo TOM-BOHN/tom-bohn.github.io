@@ -134,21 +134,33 @@ shirt.
   photo wears exactly (`currentOutfit`), else on **Custom** (`CUSTOM_OUTFIT`,
   a dress-form drawing): a stop that puts nothing on. It can't be picked on
   desktop, and a dial stopped on it turns back to the outfit worn.
-- **Idle moves:** some worn parts move on the photo: Santa's pom-pom
-  swings, the elf bell jingles, the tree hat's ornaments and star glint,
-  the light-up glasses' bulbs chase round each lens, the icicle beard
-  glints and drips, and the reindeer sweater's noses blink; the Nutcracker
-  shako's plume sways, the ice crown glints, the gingerbread house's
-  chimney smokes, peppermint swirls turn, ornament glasses glint, frost
-  creeps over the frosted glasses, Rudolph's nose blinks,
-  tinsel twinkles, the snowman's coal smile does the wave, the light-up
-  sweater's bulbs chase, a Nutcracker coat button glints and the puffer's
-  lift ticket swings. A moving part
-  is drawn in its drawing's `moving` / `Moving` slot, outside the wobble
-  filter, through `DressMove` (`components/illustration/DressMove.tsx`:
-  swing, jingle, twinkle, glint, drip, puff, spin, bob; keyframes in `app/winter-hat.css`).
-  The picker tiles stay still, and nothing moves with reduced motion. Plan
-  and next candidates: `docs/plans/dress-up-winter-additions.md`.
+- **Idle moves:** most worn parts move on the photo. Hats: Santa's pom-pom
+  swings, the elf bell jingles, the beanie's pom bounces, the reindeer's
+  ears flick, the tree hat's ornaments and star glint, the wizard hat's
+  stars twinkle, the Nutcracker shako's plume sways, the ice crown glints
+  and the gingerbread house's chimney smokes. Eyewear: the light-up
+  glasses' bulbs chase round each lens, snowflakes and peppermint swirls
+  turn, star, aviator, ornament and ski-goggle lenses glint, frost creeps
+  over the frosted glasses, the monocle's chain swings, the disguise's brows
+  waggle and the heart glasses beat. Beards: the icicle beard glints and
+  drips, snowflakes settle and melt on the snowy beard, the handlebar
+  mustache twitches, Rudolph's nose blinks, tinsel twinkles and the
+  snowman's coal smile does the wave. Shirts: the reindeer sweater's noses
+  blink, the light-up sweater's bulbs chase, the Santa buckle and a
+  Nutcracker coat button glint, the elf tunic's bells jingle, the tuxedo's
+  bow tie spins now and then and the puffer's lift ticket swings. Still: the
+  big filtered drawings (Santa and wizard beards, Viking helmet, jerseys),
+  and the trapper's flaps and the scarf's tails, which tuck under other
+  parts. A moving part is drawn in its drawing's `moving` / `Moving` slot,
+  outside the wobble filter, through `DressMove`
+  (`components/illustration/DressMove.tsx`: swing, jingle, twinkle, glint,
+  drip, puff, spin, bob, beat, twirl; keyframes in `app/winter-hat.css`).
+  A drawing that moves as a whole (the mustache, the heart glasses) sets
+  `move` instead, for a brief move that then rests. Details only a few
+  pixels across on a phone (glints, the sweater's noses, the elf's bells)
+  are `small`: they grow 1.6× on phone-width photos (not in focus mode).
+  The picker tiles stay still, and nothing moves with reduced motion. Plan:
+  `docs/plans/dress-up-winter-additions.md`.
 - **The DJ stand folds** when a visitor picks in the dress-up (a row sends
   `PHOTO_PICK_EVENT` from inside `[data-folds-dj-stand]`; `DjStand` listens), so
   the fixed stand stops covering the rows. Once the visitor unfolds it by
@@ -156,8 +168,9 @@ shirt.
   (`scroll-padding-bottom: var(--dj-stand-h)`).
 - **Layout:** the photo has room above it for the tallest hats (clear of a
   sticky bar such as About's "On this page"). On desktop (1024px and up
-  with a mouse or trackpad, or wider than 1400px) each caption sits beside its row, every tile showing, and long rows wrap
-  (`PhotoTilePicker`).
+  with a mouse or trackpad, or wider than 1400px) each caption sits beside its row, every tile showing
+  (`PhotoTilePicker`); between about 1024 and 1150px the tiles shrink a little (to 2.9rem at least)
+  so every row of 15 stays on one line.
 - **Phones and tablets turn dials** (`PhotoDialPicker`, where `DIAL_QUERY`
   in `components/starfield/pickerParts.tsx` matches: below 1024px, or a
   touch-only screen up to 1400px, so a big iPad in either orientation): each

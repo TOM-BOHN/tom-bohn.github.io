@@ -157,6 +157,17 @@ function SantaSuitFill({ g }: FillProps) {
   )
 }
 
+/** A glint on the Santa suit's belt buckle. */
+function SantaBuckleGlint({ g }: FillProps) {
+  const x = g.apex.x - 2.6
+  const y = waistY(g) + 1.2
+  return (
+    <DressMove move="glint" pivot={[x, y]} period={4.1} small>
+      <Sparkle cx={x} cy={y} r={1.8} />
+    </DressMove>
+  )
+}
+
 /** Elf tunic: green body, gold V trim, red sash — all inside the body. */
 function ElfTunicFill({ g }: FillProps) {
   const sashY = waistY(g)
@@ -167,6 +178,25 @@ function ElfTunicFill({ g }: FillProps) {
       <InkFlat d={ellipsePath(g.apex.x, sashY + 2, 4.5, 3.5)} paint={PALETTE.gold} />
       <InkLine d={`M 14 ${g.leftNeck.y + 8} Q 28 ${g.leftNeck.y + 11} 36 ${g.vLeft.y + 6}`} width={INK.detail} />
       <InkLine d={`M 86 ${g.rightNeck.y + 8} Q 72 ${g.rightNeck.y + 11} 64 ${g.vRight.y + 6}`} width={INK.detail} />
+    </>
+  )
+}
+
+/** Two little bells hanging from the elf tunic's gold V trim, a third of the way down, each jingling now and then. */
+function ElfTunicBells({ g }: FillProps) {
+  const { leftNeck, rightNeck, apex } = g
+  return (
+    <>
+      {[leftNeck, rightNeck].map((top, side) => {
+        const x = top.x + (apex.x - top.x) / 3 + (side ? 2.4 : -2.4)
+        const y = top.y + (apex.y - top.y) / 3 + 1
+        return (
+          <DressMove key={side} move="jingle" pivot={[x, y]} delay={side * 1.8} small>
+            <InkFlat d={ellipsePath(x, y + 2.6, 2.4, 2.4)} paint={PALETTE.gold} strokeWidth={0.7} />
+            <path d={`M ${x - 1.4} ${y + 3.4} H ${x + 1.4}`} stroke={INK.color} strokeWidth={0.6} strokeLinecap="round" />
+          </DressMove>
+        )
+      })}
     </>
   )
 }
@@ -236,14 +266,36 @@ function ReindeerSweaterFill({ g }: FillProps) {
   )
 }
 
+/** Where the tuxedo's bow tie knots: just under the collar's front. */
+const tuxedoKnot = (g: ShirtGeom) => {
+  const front = neckFront(g)
+  return { x: front.x, y: front.y + 2.6 }
+}
+
+/** The tuxedo's bow tie, turning a full circle now and then (the classic gag). */
+function TuxedoBowTie({ g }: FillProps) {
+  const { x, y } = tuxedoKnot(g)
+  return (
+    <DressMove move="twirl" pivot={[x, y]}>
+      <InkShape
+        d={`M ${x} ${y} L ${x - 5} ${y - 2} L ${x - 5} ${y + 2} Z M ${x} ${y} L ${x + 5} ${y - 2} L ${x + 5} ${y + 2} Z`}
+        paint={PALETTE.coal}
+        light={[-0.4, -0.4]}
+        weight={INK.medium}
+      />
+      <InkFlat d={ellipsePath(x, y, 1.2, 1.2)} paint={PALETTE.coal} />
+    </DressMove>
+  )
+}
+
 /**
  * Tuxedo: black jacket with satin lapels over a white collared shirt, closed
- * at the neck with a bow tie; studs down the front and a pocket square.
+ * at the neck with a bow tie (TuxedoBowTie); studs down the front and a pocket square.
  */
 function TuxedoFill({ g }: FillProps) {
   const { leftNeck, vLeft, apex, vRight, rightNeck } = g
   const front = neckFront(g)
-  const tieY = front.y + 2.6
+  const tieY = tuxedoKnot(g).y
   // The shirt shows between the neckline and the jacket's V.
   const shirt = `${closedNeckPath(g)} L ${vRight.x} ${vRight.y} L ${apex.x} ${apex.y} L ${vLeft.x} ${vLeft.y} Z`
   // Collar points either side of the tie.
@@ -257,13 +309,6 @@ function TuxedoFill({ g }: FillProps) {
       ))}
       {vCollarTrim(g, PALETTE.steel, 1.3)}
       <InkShape d={collar} paint={PALETTE.white} light={[-0.3, -0.3]} weight={INK.detail} />
-      <InkShape
-        d={`M ${front.x} ${tieY} L ${front.x - 5} ${tieY - 2} L ${front.x - 5} ${tieY + 2} Z M ${front.x} ${tieY} L ${front.x + 5} ${tieY - 2} L ${front.x + 5} ${tieY + 2} Z`}
-        paint={PALETTE.coal}
-        light={[-0.4, -0.4]}
-        weight={INK.medium}
-      />
-      <InkFlat d={ellipsePath(front.x, tieY, 1.2, 1.2)} paint={PALETTE.coal} />
       <InkShape d="M 14 90 L 24 90 L 21 86 L 18.5 88 L 16 86 Z" paint={PALETTE.white} light={[-0.4, -0.3]} weight={INK.detail} />
       <InkLine d="M 12 90 H 26" width={INK.medium} />
     </>
@@ -390,7 +435,7 @@ function ReindeerNoseGlow({ g }: FillProps) {
   return (
     <>
       {SWEATER_REINDEER_X.map((x, i) => (
-        <DressMove key={x} move="twinkle" delay={i * 1.3}>
+        <DressMove key={x} move="twinkle" pivot={[x, reindeerNoseY(g, x)]} delay={i * 1.3} small>
           <Glow cx={x} cy={reindeerNoseY(g, x)} rx={2.6} ry={2.3} color={PALETTE.red.base} opacity={0.45} />
         </DressMove>
       ))}
@@ -473,7 +518,7 @@ function NutcrackerCoatFill({ g }: FillProps) {
 function NutcrackerCoatGlint() {
   const [x, y] = COAT_BUTTONS[0]
   return (
-    <DressMove move="glint" pivot={[x, y]}>
+    <DressMove move="glint" pivot={[x, y]} small>
       <Sparkle cx={x - 0.3} cy={y - 0.3} r={2} />
     </DressMove>
   )
@@ -520,11 +565,11 @@ function PufferLiftTicket({ g }: FillProps) {
 
 /** Each shirt: its body's paint, the details drawn over it, and any parts that move (outside the wobble). */
 const SHIRT_FILL: Record<ShirtAccessoryId, { paint: Paint; Details: (props: FillProps) => ReactNode; Moving?: (props: FillProps) => ReactNode }> = {
-  'santa-suit': { paint: PALETTE.red, Details: SantaSuitFill },
-  'elf-tunic': { paint: PALETTE.green, Details: ElfTunicFill },
+  'santa-suit': { paint: PALETTE.red, Details: SantaSuitFill, Moving: SantaBuckleGlint },
+  'elf-tunic': { paint: PALETTE.green, Details: ElfTunicFill, Moving: ElfTunicBells },
   'winter-sweater': { paint: PALETTE.blue, Details: UglySweaterFill },
   'reindeer-sweater': { paint: PALETTE.red, Details: ReindeerSweaterFill, Moving: ReindeerNoseGlow },
-  tuxedo: { paint: PALETTE.coal, Details: TuxedoFill },
+  tuxedo: { paint: PALETTE.coal, Details: TuxedoFill, Moving: TuxedoBowTie },
   hawaiian: { paint: PALETTE.sky, Details: HawaiianFill },
   'hockey-jersey': { paint: PALETTE.red, Details: HockeyJerseyFill },
   flannel: { paint: PALETTE.red, Details: FlannelFill },

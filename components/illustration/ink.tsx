@@ -1,4 +1,5 @@
 import { useId, type ReactNode, type SVGProps } from 'react'
+import { DressMove, type DressMoveProps } from '@/components/illustration/DressMove'
 
 /*
  * The site's hand-drawn illustration style ("ink"), shared by every inline
@@ -255,12 +256,15 @@ export function Glow({ cx, cy, rx, ry, color, opacity }: { cx: number; cy: numbe
 /**
  * A drawing's layers: everything still under the one wobble filter, then the
  * parts that move (components/illustration/DressMove.tsx) on top, outside it,
- * so their motion never re-filters the drawing.
+ * so their motion never re-filters the drawing. `move` moves the whole
+ * drawing instead (a mustache's twitch, heart glasses beating): for a move
+ * that is brief and then rests, since the filter re-runs while it plays.
  */
-export function InkLayers({ children, moving }: { children: ReactNode; moving?: ReactNode }) {
+export function InkLayers({ children, moving, move }: { children: ReactNode; moving?: ReactNode; move?: DressMoveProps }) {
+  const inked = <g filter={INK_WOBBLE}>{children}</g>
   return (
     <>
-      <g filter={INK_WOBBLE}>{children}</g>
+      {move ? <DressMove {...move}>{inked}</DressMove> : inked}
       {moving}
     </>
   )
