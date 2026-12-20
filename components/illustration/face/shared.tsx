@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { INK, InkStroke, PALETTE } from '@/components/illustration/ink'
+import type { DressMoveProps } from '@/components/illustration/DressMove'
 
 /** A drawing traced on the face: glass under the wobble filter, ink inside it. No viewBox: card space (CARD_VIEWBOX). */
 export interface FaceDrawing {
@@ -8,6 +9,10 @@ export interface FaceDrawing {
   tileViewBox?: string
   Glass: () => ReactNode
   Ink: () => ReactNode
+  /** Parts that move (components/illustration/DressMove.tsx), drawn over the ink and outside the wobble. */
+  Moving?: () => ReactNode
+  /** A move for the whole drawing (InkLayers `move`), when the drawing is the part that moves. */
+  move?: DressMoveProps
 }
 
 /** Flat pale lens tint plus a white glint (upper left, where the light is). */

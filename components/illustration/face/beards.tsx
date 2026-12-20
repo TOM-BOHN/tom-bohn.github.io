@@ -1,4 +1,5 @@
-import { INK, InkFlat, InkLine, InkShape, InkStroke, PALETTE, ellipsePath } from '@/components/illustration/ink'
+import { Glow, INK, InkFlat, InkLine, InkShape, InkStroke, PALETTE, Sparkle, ellipsePath } from '@/components/illustration/ink'
+import { DressMove } from '@/components/illustration/DressMove'
 import { snowflakePath, type FaceDrawing } from './shared'
 import type { AccessoryIdIn } from '@/lib/photoAccessoryModel'
 
@@ -8,9 +9,10 @@ const MUSTACHE_PATH =
   'M50 10 C42 6 28 6 18 11 C13 13 8 12 6 8 C4 4 7 1 10 2 C8 3 7 6 9 8 C12 13 18 16 26 18 C34 21 44 21 50 17 ' +
   'C56 21 66 21 74 18 C82 16 88 13 91 8 C93 6 92 3 90 2 C93 1 96 4 94 8 C92 12 87 13 82 11 C72 6 58 6 50 10 Z'
 
-/** Handlebar mustache: thick in the middle, waxed tips curling up. */
+/** Handlebar mustache: thick in the middle, waxed tips curling up; it twitches now and then. */
 const mustache = {
   viewBox: '0 0 100 24',
+  move: { move: 'bob', period: 4.2 } as const,
   Glass: () => null,
   Ink: () => (
     <>
@@ -32,6 +34,13 @@ const fullBeardPath = (jawY: number, bottom: string) =>
 
 /** The full beards' boxes: the sideburns rise 26 units above the mustache. */
 const fullBeardBox = (height: number) => `0 -26 100 ${height + 26}`
+
+/** A rounded full beard down to the chin: the snowy and tinsel beards. */
+const ROUND_BEARD_PATH = fullBeardPath(36, 'C10 48 18 58 28 64 C36 70 44 72 50 72 C56 72 64 70 72 64 C82 58 90 48 92 36')
+
+/** A falling drop hanging from (x, y), r wide: a point on top, round below. */
+const dropPath = (x: number, y: number, r: number) =>
+  `M${x} ${y} C${x + r * 0.7} ${y + r * 1.2} ${x + r} ${y + r * 1.8} ${x + r} ${y + r * 2.3} A${r} ${r} 0 0 1 ${x - r} ${y + r * 2.3} C${x - r} ${y + r * 1.8} ${x - r * 0.7} ${y + r * 1.2} ${x} ${y} Z`
 
 /** Santa's beard outline: down the jaw to a scalloped point. */
 const FULL_BEARD_PATH = fullBeardPath(
@@ -115,7 +124,123 @@ const icicleBeard = {
       <InkShape d={PUFF_MUSTACHE_PATH} paint={PALETTE.white} light={[-1.5, -1.5]} weight={INK.medium} />
     </>
   ),
+  // Glints on three icicles (below the frost streaks, where the ice is still wide enough to hold them), and a drop that forms and falls from a fourth.
+  Moving: () => (
+    <>
+      {[[50, 56, 0], [31.5, 50, 1.1], [68.5, 50, 2.2]].map(([x, y, delay]) => (
+        <DressMove key={x} move="glint" pivot={[x, y]} delay={delay} small>
+          <Sparkle cx={x} cy={y} r={2.9} />
+        </DressMove>
+      ))}
+      <DressMove move="drip" pivot={[41, 66]} small>
+        <InkFlat d={dropPath(41, 66, 2)} paint={PALETTE.sky} />
+      </DressMove>
+    </>
+  ),
 }
+
+/** Rudolph's nose: a shiny red ball over his own nose, its glow blinking (slower than three times a second, WCAG 2.3.1). */
+const rudolphNose = {
+  viewBox: '0 0 40 40',
+  Glass: () => null,
+  Ink: () => <InkShape d={ellipsePath(20, 20, 13, 12)} paint={PALETTE.red} light={[-1.5, -1.5]} weight={INK.medium} />,
+  Moving: () => (
+    <DressMove move="twinkle" period={1.4}>
+      <Glow cx={20} cy={20} rx={19} ry={18} color={PALETTE.red.base} opacity={0.35} />
+    </DressMove>
+  ),
+}
+
+/** A tinsel strand at x, waving gently from top to bottom. */
+const tinselStrand = (x: number, top: number, bottom: number) => {
+  const steps = Math.round((bottom - top) / 4)
+  return `M${x} ${top} ` + Array.from({ length: steps }, (_, i) => `q${i % 2 ? -1.6 : 1.6} 2 0 4`).join(' ')
+}
+
+/** The tinsel beard's silver strands: [x, top, bottom], following the beard's outline (cheeks high, chin low). */
+const TINSEL_STRANDS = [
+  [8, -8, 36],
+  [15, -12, 48],
+  [22, 0, 56],
+  [31, 18, 62],
+  [41, 20, 68],
+  [50, 16, 70],
+  [59, 20, 68],
+  [69, 18, 62],
+  [78, 0, 56],
+  [85, -12, 48],
+  [92, -8, 36],
+]
+
+/** Where the tinsel beard catches the light: on its body, each on its own clock. */
+const TINSEL_GLINTS = [[18, 32], [30, 46], [44, 58], [58, 56], [72, 46], [84, 32]]
+
+/** Tinsel beard: shimmering silver strands, a few gold and blue among them. */
+const tinselBeard = {
+  viewBox: fullBeardBox(80),
+  Glass: () => null,
+  Ink: () => (
+    <>
+      <InkShape
+        d={ROUND_BEARD_PATH}
+        paint={PALETTE.steel}
+        light={[-2, -2]}
+      />
+      {/* Strands hanging from the cheeks to the hem; a gold and a blue strand on each side. */}
+      <path d={TINSEL_STRANDS.map(([x, top, bottom]) => tinselStrand(x, top, bottom)).join(' ')} fill="none" stroke={PALETTE.white.base} strokeWidth={1.2} />
+      <path d={`${tinselStrand(26, 8, 58)} ${tinselStrand(66, 20, 62)}`} fill="none" stroke={PALETTE.gold.base} strokeWidth={1.5} />
+      <path d={`${tinselStrand(36, 22, 64)} ${tinselStrand(78, 6, 52)}`} fill="none" stroke={PALETTE.blue.base} strokeWidth={1.5} />
+      <InkShape d={PUFF_MUSTACHE_PATH} paint={PALETTE.steel} light={[-1.5, -1.5]} weight={INK.medium} />
+    </>
+  ),
+  Moving: () => (
+    <>
+      {TINSEL_GLINTS.map(([x, y], i) => (
+        <DressMove key={x} move="twinkle" pivot={[x, y]} delay={i * 0.7} period={2.2 + (i % 3) * 0.5} small>
+          <Sparkle cx={x} cy={y} r={3} />
+        </DressMove>
+      ))}
+    </>
+  ),
+}
+
+/** The snowman's coal smile: five big lumps along a curve under the carrot. */
+const COAL_SMILE = [[20, 31], [34, 38.5], [50, 41.5], [66, 38.5], [80, 31]]
+
+/** A lump of coal at (x, y), about r across: a rounded, uneven pebble (the same shape each time). */
+const coalLump = (x: number, y: number, r: number) => {
+  const points = [1, 0.82, 0.95, 0.78, 1, 0.86].map((k, i) => {
+    const a = (i * Math.PI) / 3 + 0.3
+    return [x + Math.cos(a) * r * k, y + Math.sin(a) * r * k * 0.9]
+  })
+  const mid = (p: number[], q: number[]) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]
+  const start = mid(points[5], points[0])
+  return `M${start[0]} ${start[1]} ` + points.map((p, i) => { const m = mid(p, points[(i + 1) % 6]); return `Q${p[0]} ${p[1]} ${m[0]} ${m[1]}` }).join(' ') + ' Z'
+}
+
+/** Snowman face: a big carrot nose over his own, and a smile of coal lumps that do the wave. */
+const snowmanFace = {
+  viewBox: '0 0 100 50',
+  tileViewBox: '10 -2 88 52',
+  Glass: () => null,
+  Ink: () => (
+    <InkShape d="M38 4 Q49 -3 56 9 L93 25 Q96 28.5 91 29 L47 24 Q34 19 38 4 Z" paint={PALETTE.orange} light={[-1.5, -1.5]} weight={INK.medium}>
+      <path d="M60 13 l-1.4 4 M70 17.5 l-1.2 3.5 M80 21.5 l-1 3" fill="none" stroke={INK.color} strokeWidth={INK.detail} strokeLinecap="round" />
+    </InkShape>
+  ),
+  Moving: () => (
+    <>
+      {COAL_SMILE.map(([x, y], i) => (
+        <DressMove key={x} move="bob" delay={i * 0.22}>
+          <InkShape d={coalLump(x, y, 6.6)} paint={PALETTE.coal} light={[-1, -1]} weight={INK.medium} />
+        </DressMove>
+      ))}
+    </>
+  ),
+}
+
+/** Where snowflakes are caught in the snowy beard. */
+const SNOWY_FLAKES = [[16, 26], [30, 44], [50, 56], [70, 44], [84, 26], [40, 64], [60, 64]]
 
 /** Snowy lumberjack beard: a bushy brown beard dusted with snow, snow resting on the mustache. */
 const snowyBeard = {
@@ -124,26 +249,29 @@ const snowyBeard = {
   Ink: () => (
     <>
       <InkShape
-        d={fullBeardPath(36, 'C10 48 18 58 28 64 C36 70 44 72 50 72 C56 72 64 70 72 64 C82 58 90 48 92 36')}
+        d={ROUND_BEARD_PATH}
         paint={PALETTE.wood}
         light={[-2, -2]}
       />
       <InkLine d="M16 30 q3 6 1 12 M28 40 q3 7 0 14 M42 48 q2 7 0 13 M58 48 q-2 7 0 13 M72 40 q-3 7 0 14 M84 30 q-3 6 -1 12" width={INK.detail} />
       <InkShape d={PUFF_MUSTACHE_PATH} paint={PALETTE.wood} light={[-1.5, -1.5]} weight={INK.medium} />
-      {/* Snow piled on the mustache, and flakes caught in the beard. */}
+      {/* Snow piled on the mustache (the flakes caught in the beard move: SNOWY_FLAKES). */}
       <InkShape
         d="M22 13 C26 4 40 0 50 6 C60 0 74 4 78 13 C74 11 70 13 66 11 C62 14 56 12 50 13 C44 12 38 14 34 11 C30 13 26 11 22 13 Z"
         paint={PALETTE.white}
         light={[-0.5, -0.5]}
         weight={INK.medium}
       />
-      <path
-        d={[[16, 26], [30, 44], [50, 56], [70, 44], [84, 26], [40, 64], [60, 64]].map(([x, y]) => snowflakePath(x, y, 3.8)).join(' ')}
-        fill="none"
-        stroke={PALETTE.white.base}
-        strokeWidth={1.2}
-        strokeLinecap="round"
-      />
+    </>
+  ),
+  // Flakes caught in the beard: each settles, slips down and melts, then another lands.
+  Moving: () => (
+    <>
+      {SNOWY_FLAKES.map(([x, y], i) => (
+        <DressMove key={`${x}-${y}`} move="drip" pivot={[x, y]} delay={i * 0.65} period={4.6}>
+          <path d={snowflakePath(x, y, 3.8)} fill="none" stroke={PALETTE.white.base} strokeWidth={1.2} strokeLinecap="round" />
+        </DressMove>
+      ))}
     </>
   ),
 }
@@ -247,4 +375,7 @@ export const BEARD_ART: Record<AccessoryIdIn<'beard'>, FaceDrawing> = {
   pirate,
   'icicle-beard': icicleBeard,
   'snowy-beard': snowyBeard,
+  'rudolph-nose': rudolphNose,
+  'tinsel-beard': tinselBeard,
+  'snowman-face': snowmanFace,
 }

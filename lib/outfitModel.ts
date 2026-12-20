@@ -79,6 +79,47 @@ export const QUICK_OUTFITS = [
     accessories: ['mustache', 'monocle', 'tuxedo'],
     icon: 'hat',
   },
+  {
+    id: 'nutcracker',
+    label: 'Nutcracker outfit',
+    short: 'Soldier',
+    hat: 'nutcracker',
+    accessories: ['mustache', 'nutcracker-coat'],
+    icon: 'hat',
+  },
+  // A snowman's face is drawn on: no eyewear.
+  {
+    id: 'snowman',
+    label: 'Snowman outfit',
+    short: 'Snow',
+    hat: 'top-hat',
+    accessories: ['snowman-face', 'scarf'],
+    icon: 'snowman-face',
+  },
+  {
+    id: 'apres-ski',
+    label: 'Après-ski outfit',
+    short: 'Ski',
+    hat: 'winter',
+    accessories: ['mustache', 'goggles', 'puffer-jacket'],
+    icon: 'puffer-jacket',
+  },
+  {
+    id: 'sweater-party',
+    label: 'Ugly-sweater party outfit',
+    short: 'Party',
+    hat: 'tree',
+    accessories: ['light-glasses', 'light-up-sweater'],
+    icon: 'light-up-sweater',
+  },
+  {
+    id: 'snow-king',
+    label: 'Snow King outfit',
+    short: 'King',
+    hat: 'ice-crown',
+    accessories: ['icicle-beard', 'frosted-glasses', 'wizard-robe'],
+    icon: 'hat',
+  },
 ] as const satisfies readonly QuickOutfit[]
 
 export type QuickOutfitId = (typeof QUICK_OUTFITS)[number]['id']

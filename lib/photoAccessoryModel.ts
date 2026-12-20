@@ -33,6 +33,9 @@ export const PHOTO_ACCESSORIES = [
   { id: 'wizard', label: 'Wizard beard', short: 'Wizard', slot: 'beard' },
   { id: 'chin-strap', label: 'Chin-strap beard', short: 'Strap', slot: 'beard' },
   { id: 'pirate', label: 'Pirate beard', short: 'Pirate', slot: 'beard' },
+  { id: 'rudolph-nose', label: "Rudolph's red nose", short: 'Rudolph', slot: 'beard' },
+  { id: 'tinsel-beard', label: 'Tinsel beard', short: 'Tinsel', slot: 'beard' },
+  { id: 'snowman-face', label: 'Snowman face: carrot nose and coal smile', short: 'Carrot', slot: 'beard' },
   { id: 'glasses', label: 'Glasses', short: 'Glasses', slot: 'eyewear' },
   { id: 'goggles', label: 'Ski goggles', short: 'Goggles', slot: 'eyewear' },
   { id: 'monocle', label: 'Monocle', short: 'Monocle', slot: 'eyewear' },
@@ -44,6 +47,9 @@ export const PHOTO_ACCESSORIES = [
   { id: 'heart-shades', label: 'Heart sunglasses', short: 'Hearts', slot: 'eyewear' },
   { id: 'eye-patch', label: 'Pirate eye patch', short: 'Patch', slot: 'eyewear' },
   { id: 'aviators', label: 'Aviator sunglasses', short: 'Aviators', slot: 'eyewear' },
+  { id: 'peppermint-glasses', label: 'Peppermint candy glasses', short: 'Mint', slot: 'eyewear' },
+  { id: 'ornament-glasses', label: 'Ornament glasses', short: 'Bauble', slot: 'eyewear' },
+  { id: 'frosted-glasses', label: 'Frosted glasses', short: 'Frost', slot: 'eyewear' },
   { id: 'santa-suit', label: 'Santa suit', short: 'Santa', slot: 'shirt', neckline: 'v' },
   { id: 'elf-tunic', label: 'Elf tunic', short: 'Elf', slot: 'shirt', neckline: 'v' },
   { id: 'winter-sweater', label: 'Winter sweater', short: 'Sweater', slot: 'shirt', neckline: 'closed' },
@@ -55,6 +61,9 @@ export const PHOTO_ACCESSORIES = [
   { id: 'pirate-coat', label: 'Pirate coat', short: 'Pirate', slot: 'shirt', neckline: 'v' },
   { id: 'wizard-robe', label: 'Wizard robe', short: 'Wizard', slot: 'shirt', neckline: 'v' },
   { id: 'scarf', label: 'Striped scarf', short: 'Scarf', slot: 'shirt', neckline: 'closed' },
+  { id: 'light-up-sweater', label: 'Light-up holiday sweater', short: 'Lights', slot: 'shirt', neckline: 'closed' },
+  { id: 'nutcracker-coat', label: 'Nutcracker coat', short: 'Soldier', slot: 'shirt', neckline: 'closed' },
+  { id: 'puffer-jacket', label: 'Puffer ski jacket', short: 'Puffer', slot: 'shirt', neckline: 'closed' },
 ] as const satisfies readonly {
   id: string
   label: string
@@ -176,6 +185,10 @@ export const FACE_ART_PLACEMENT: Record<FaceArtId, FacePlacement> = {
   pirate: underNose(69.5, 60),
   'icicle-beard': underNose(67, 60),
   'snowy-beard': underNose(69.5, 60),
+  // On the tip of his nose, a little above its bottom.
+  'rudolph-nose': { at: { x: REFERENCE_FACE.noseBottom.x, y: REFERENCE_FACE.noseBottom.y - 2.5 }, width: 17 },
+  'tinsel-beard': underNose(69.5, 60),
+  'snowman-face': underNose(60, 56),
   glasses: onEyes(50),
   goggles: onEyes(62),
   monocle: { at: REFERENCE_FACE.eyes.left, width: 19 },
@@ -187,6 +200,9 @@ export const FACE_ART_PLACEMENT: Record<FaceArtId, FacePlacement> = {
   aviators: onEyes(58, 1),
   'snowflake-glasses': onEyes(54),
   'light-glasses': onEyes(54),
+  'peppermint-glasses': onEyes(52),
+  'ornament-glasses': onEyes(52),
+  'frosted-glasses': onEyes(50),
   'elf-ears': FILL,
   earmuffs: FILL,
 }

@@ -136,8 +136,23 @@
 }
 
 /* Desktop (not DIAL_QUERY in pickerParts.tsx): the panel as wide as its longest row (the intro
-   wraps to it), centred. */
+   wraps to it), centred. Where a full row would not fit (about 1024 to 1150px), the tiles shrink
+   a little so every row stays on one line instead of wrapping 12 + 3. */
 @media not ((max-width: 1023px) or ((hover: none) and (pointer: coarse) and (max-width: 1400px))) {
+  .photo-dress-panel {
+    container-type: inline-size;
+  }
+
+  .photo-picker {
+    /* The longest row's tiles: 14 and None (lib/__tests__/photoAccessory.test.ts holds every row to 14). */
+    --photo-row-tiles: 15;
+    --photo-tile-size: clamp(
+      2.9rem,
+      (100cqi - 7.5rem - (var(--photo-row-tiles) - 1) * var(--photo-tile-gap)) / var(--photo-row-tiles),
+      3.5rem
+    );
+  }
+
   .photo-dress-panel-body {
     width: fit-content;
     max-width: 100%;
@@ -627,6 +642,247 @@ html:has(.dress-focus[open]) {
   to {
     opacity: 1;
     transform: translateY(var(--hat-hang)) scale(1);
+  }
+}
+
+/* Idle moves (components/illustration/DressMove.tsx): parts that move on the worn
+   drawings, the photo only (the picker tiles stay still). Each move has a default
+   loop length; a part can set its own (--dress-period) and its place in the loop
+   (--dress-delay, negative, so parts that share a move never tick together). Every
+   move starts and ends at rest, which is also how it looks with reduced motion. */
+.dress-move-swing {
+  --dress-move: dress-swing;
+  --dress-default-period: 5s;
+}
+
+.dress-move-jingle {
+  --dress-move: dress-jingle;
+  --dress-default-period: 3.6s;
+}
+
+.dress-move-twinkle {
+  --dress-move: dress-twinkle;
+  --dress-default-period: 2.6s;
+}
+
+.dress-move-glint {
+  --dress-move: dress-glint;
+  --dress-default-period: 3.3s;
+}
+
+.dress-move-drip {
+  --dress-move: dress-drip;
+  --dress-default-period: 4.5s;
+}
+
+/* Smoke that rises from a chimney and thins out (like the stand's, app/winter.css). */
+.dress-move-puff {
+  --dress-move: dress-puff;
+  --dress-default-period: 2.4s;
+  --dress-ease: ease-out;
+}
+
+/* A steady turn (a peppermint's swirl). */
+.dress-move-spin {
+  --dress-move: dress-spin;
+  --dress-default-period: 8s;
+  --dress-ease: linear;
+}
+
+/* A small hop up and back, then a pause (a coal smile doing the wave). */
+.dress-move-bob {
+  --dress-move: dress-bob;
+  --dress-default-period: 3s;
+}
+
+/* Two quick beats, then a rest (heart glasses). */
+.dress-move-beat {
+  --dress-move: dress-beat;
+  --dress-default-period: 2.4s;
+}
+
+/* A full turn now and then (the tuxedo's bow tie, the classic gag). */
+.dress-move-twirl {
+  --dress-move: dress-twirl;
+  --dress-default-period: 7s;
+}
+
+/* Phones (DressMove `small`): details only a few pixels across on the photo (a glint, a
+   nose) grow round their middle so their move still shows. The focus mode's photo is big
+   enough without it. */
+@media (prefers-reduced-motion: no-preference) and (max-width: 639px) {
+  :is(.winter-hat-overlay, .photo-accessory-overlay, .winter-shirt-overlay):not(.dress-focus *) .dress-small {
+    scale: 1.6;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.winter-hat-overlay, .photo-accessory-overlay, .winter-shirt-overlay) .dress-move {
+    animation: var(--dress-move) var(--dress-period, var(--dress-default-period)) var(--dress-ease, ease-in-out) var(--dress-delay, 0s) infinite;
+  }
+}
+
+/* A pendulum that dies down, then a still pause. */
+@keyframes dress-swing {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  15% {
+    rotate: 10deg;
+  }
+  35% {
+    rotate: -8deg;
+  }
+  52% {
+    rotate: 5deg;
+  }
+  66% {
+    rotate: -2deg;
+  }
+  76% {
+    rotate: 0deg;
+  }
+}
+
+/* A long still pause, then a quick shake. */
+@keyframes dress-jingle {
+  0%,
+  60%,
+  86%,
+  100% {
+    rotate: 0deg;
+  }
+  64% {
+    rotate: 14deg;
+  }
+  68% {
+    rotate: -12deg;
+  }
+  72% {
+    rotate: 9deg;
+  }
+  76% {
+    rotate: -6deg;
+  }
+  80% {
+    rotate: 3deg;
+  }
+}
+
+/* Opacity only, dimming as far as the holiday lights do (app/winter.css). WCAG 2.3.1: never a flash. */
+@keyframes dress-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* A sparkle that turns up, turns and fades, then waits. */
+@keyframes dress-glint {
+  0%,
+  100% {
+    opacity: 1;
+    scale: 1;
+    rotate: 0deg;
+  }
+  12%,
+  70% {
+    opacity: 0;
+    scale: 0.3;
+    rotate: -45deg;
+  }
+}
+
+@keyframes dress-puff {
+  0%,
+  100% {
+    opacity: 1;
+    scale: 1;
+    translate: 0 0;
+  }
+  70% {
+    opacity: 0;
+    scale: 1.4;
+    translate: 3px -8px;
+  }
+  71% {
+    opacity: 0;
+    scale: 0.5;
+    translate: 0 0;
+  }
+}
+
+@keyframes dress-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes dress-beat {
+  0%,
+  34%,
+  100% {
+    scale: 1;
+  }
+  8% {
+    scale: 1.1;
+  }
+  16% {
+    scale: 1;
+  }
+  24% {
+    scale: 1.07;
+  }
+}
+
+@keyframes dress-twirl {
+  0%,
+  78% {
+    rotate: 0deg;
+  }
+  100% {
+    rotate: 360deg;
+  }
+}
+
+@keyframes dress-bob {
+  0%,
+  20%,
+  100% {
+    translate: 0 0;
+  }
+  10% {
+    translate: 0 -1.5px;
+  }
+}
+
+/* A drop that swells on a tip, then falls and fades fast (a see-through drop over the shirt reads as a smudge), then forms again. */
+@keyframes dress-drip {
+  0%,
+  100% {
+    opacity: 1;
+    scale: 1;
+    translate: 0 0;
+  }
+  20% {
+    opacity: 1;
+    scale: 1.15;
+    translate: 0 0;
+  }
+  34% {
+    opacity: 0;
+    scale: 1;
+    translate: 0 7px;
+  }
+  35%,
+  60% {
+    opacity: 0;
+    scale: 0.2;
+    translate: 0 0;
   }
 }
 

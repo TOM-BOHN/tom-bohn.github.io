@@ -125,7 +125,8 @@ shirt.
   scroll), and across the card under the greeting. Home and About frame it in
   a glass card (`ProfilePhotoPickers`); the card puts it after a rule.
 - **Quick outfits**: None, Santa, Elf, Winter, Jack Frost, Pirate, Wizard,
-  Lumberjack and Fancy, then Custom. One pick sets all four parts
+  Lumberjack, Fancy, Nutcracker, Snowman, Après-ski, Ugly-sweater party and
+  Snow King, then Custom. One pick sets all four parts
   (`QUICK_OUTFITS` in `lib/outfitModel.ts`); every outfit but None wears a
   hat and a shirt (a test checks). `icon` picks the tile's drawing: the
   hat, or one of the outfit's parts when the hat doesn't say it
@@ -133,6 +134,33 @@ shirt.
   photo wears exactly (`currentOutfit`), else on **Custom** (`CUSTOM_OUTFIT`,
   a dress-form drawing): a stop that puts nothing on. It can't be picked on
   desktop, and a dial stopped on it turns back to the outfit worn.
+- **Idle moves:** most worn parts move on the photo. Hats: Santa's pom-pom
+  swings, the elf bell jingles, the beanie's pom bounces, the reindeer's
+  ears flick, the tree hat's ornaments and star glint, the wizard hat's
+  stars twinkle, the Nutcracker shako's plume sways, the ice crown glints
+  and the gingerbread house's chimney smokes. Eyewear: the light-up
+  glasses' bulbs chase round each lens, snowflakes and peppermint swirls
+  turn, star, aviator, ornament and ski-goggle lenses glint, frost creeps
+  over the frosted glasses, the monocle's chain swings, the disguise's brows
+  waggle and the heart glasses beat. Beards: the icicle beard glints and
+  drips, snowflakes settle and melt on the snowy beard, the handlebar
+  mustache twitches, Rudolph's nose blinks, tinsel twinkles and the
+  snowman's coal smile does the wave. Shirts: the reindeer sweater's noses
+  blink, the light-up sweater's bulbs chase, the Santa buckle and a
+  Nutcracker coat button glint, the elf tunic's bells jingle, the tuxedo's
+  bow tie spins now and then and the puffer's lift ticket swings. Still: the
+  big filtered drawings (Santa and wizard beards, Viking helmet, jerseys),
+  and the trapper's flaps and the scarf's tails, which tuck under other
+  parts. A moving part is drawn in its drawing's `moving` / `Moving` slot,
+  outside the wobble filter, through `DressMove`
+  (`components/illustration/DressMove.tsx`: swing, jingle, twinkle, glint,
+  drip, puff, spin, bob, beat, twirl; keyframes in `app/winter-hat.css`).
+  A drawing that moves as a whole (the mustache, the heart glasses) sets
+  `move` instead, for a brief move that then rests. Details only a few
+  pixels across on a phone (glints, the sweater's noses, the elf's bells)
+  are `small`: they grow 1.6× on phone-width photos (not in focus mode).
+  The picker tiles stay still, and nothing moves with reduced motion. Plan:
+  `docs/plans/dress-up-winter-additions.md`.
 - **The DJ stand folds** when a visitor picks in the dress-up (a row sends
   `PHOTO_PICK_EVENT` from inside `[data-folds-dj-stand]`; `DjStand` listens), so
   the fixed stand stops covering the rows. Once the visitor unfolds it by
@@ -140,8 +168,9 @@ shirt.
   (`scroll-padding-bottom: var(--dj-stand-h)`).
 - **Layout:** the photo has room above it for the tallest hats (clear of a
   sticky bar such as About's "On this page"). On desktop (1024px and up
-  with a mouse or trackpad, or wider than 1400px) each caption sits beside its row, every tile showing, and long rows wrap
-  (`PhotoTilePicker`).
+  with a mouse or trackpad, or wider than 1400px) each caption sits beside its row, every tile showing
+  (`PhotoTilePicker`); between about 1024 and 1150px the tiles shrink a little (to 2.9rem at least)
+  so every row of 15 stays on one line.
 - **Phones and tablets turn dials** (`PhotoDialPicker`, where `DIAL_QUERY`
   in `components/starfield/pickerParts.tsx` matches: below 1024px, or a
   touch-only screen up to 1400px, so a big iPad in either orientation): each
@@ -191,32 +220,36 @@ shirt.
 - **Hats** (`WINTER_HATS` in `lib/winterHatModel.ts`): Santa, Elf (the hat
   brings elf ears), Winter beanie, Reindeer antlers and ears, Trapper hat
   (fur ear flaps), Christmas tree, Viking helmet, Pirate tricorn, Wizard
-  hat, Top hat, Earmuffs. A
+  hat, Top hat, Earmuffs, Nutcracker shako, Ice crown, Gingerbread house. A
   hat is a `brim` drawing that may spill past the frame
   (`components/illustration/WinterHats.tsx`, fit by `WINTER_HAT_PLACEMENT`),
   a `face` drawing inside it, or both. Saved as `winter-bio-hat`, shared as
   `h`.
 - **Beards, eyewear and shirts** (`PHOTO_ACCESSORIES` in
-  `lib/photoAccessoryModel.ts`): eleven beards (Santa, handlebar mustache,
+  `lib/photoAccessoryModel.ts`): fourteen beards (Santa, handlebar mustache,
   Viking, Jack Frost icicle beard, snowy lumberjack beard, goatee, mutton
-  chops, Fu Manchu, wizard, chin-strap, pirate), eleven eyewear (glasses,
-  ski goggles, monocle, snowflake glasses, Christmas-light glasses, star
-  sunglasses, disguise glasses, 3D glasses, heart sunglasses, pirate eye
-  patch, aviators) and eleven shirts (Santa suit, elf tunic, winter
-  sweater, reindeer sweater, tuxedo with bow tie, Hawaiian, hockey jersey,
-  lumberjack flannel, pirate coat, wizard robe, striped scarf; each a
+  chops, Fu Manchu, wizard, chin-strap, pirate, Rudolph's red nose, tinsel
+  beard, snowman face), fourteen eyewear (glasses, ski goggles, monocle,
+  snowflake glasses, Christmas-light glasses, star sunglasses, disguise
+  glasses, 3D glasses, heart sunglasses, pirate eye patch, aviators,
+  peppermint candy glasses, ornament glasses, frosted glasses) and fourteen
+  shirts (Santa suit, elf tunic, winter sweater, reindeer sweater, tuxedo
+  with bow tie, Hawaiian, hockey jersey, lumberjack flannel, pirate coat,
+  wizard robe, striped scarf, light-up holiday sweater, Nutcracker coat,
+  puffer ski jacket; each a
   shirt accessory drawn by `WinterShirts.tsx` under its own id inside the shirt outline traced from
   the photo, `shirt` in `data/face.json`, read through `lib/shirtModel.ts`).
   The outline has two templates, its necklines (each shirt's `neckline`): an open
   V that leaves his own collar showing (Santa suit, elf tunic, Hawaiian,
   flannel, pirate coat, wizard robe), or `closed`, a curve just under the
-  chin: the two sweaters and the hockey jersey get a ribbed crew collar, the
+  chin: the sweaters, the hockey jersey and the Nutcracker coat get a crew
+  collar, the puffer a stand-up collar zipped to it, the
   tuxedo a white collared shirt and bow tie inside its lapels, and the
   scarf wraps the neck. `collarTrim`, `chestBand` and `yokeBand` follow the
   shirt's template, so a shirt moves between the two by changing its
   `neckline`. Saved together as
   `winter-bio-accessories`, shared as `a`. A test keeps all four rows, hats
-  included, at eleven.
+  included, at fourteen.
 - **Fitting the face:** the face drawings
   (`components/illustration/face/`, drawn by `PhotoAccessories.tsx`) are placed on a measured
   face, not by eye. `data/face.json` holds the landmarks measured on the

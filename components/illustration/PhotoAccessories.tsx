@@ -1,4 +1,4 @@
-import { INK_WOBBLE } from '@/components/illustration/ink'
+import { InkLayers } from '@/components/illustration/ink'
 import { BEARD_ART } from '@/components/illustration/face/beards'
 import { EYEWEAR_ART } from '@/components/illustration/face/eyewear'
 import { HAT_FACE_ART } from '@/components/illustration/face/hatParts'
@@ -18,7 +18,8 @@ import { FACE_ART_PLACEMENT, type FaceArtId } from '@/lib/photoAccessoryModel'
  * Card-space drawings (`fill` in FACE_ART_PLACEMENT) are traced on the whole
  * card (CARD_VIEWBOX) instead and carry no viewBox of their own.
  * Lens tints and glints are see-through glass: they sit outside the wobble
- * filter, under the inked frames.
+ * filter, under the inked frames. Moving parts (lit bulbs, a falling drop)
+ * sit outside it too, over the ink (components/illustration/DressMove.tsx).
  */
 
 /** Every face drawing, from the beard, eyewear and hat-part files in components/illustration/face/. */
@@ -31,7 +32,7 @@ const FACE_ART: Record<FaceArtId, FaceDrawing> = { ...BEARD_ART, ...EYEWEAR_ART,
  * moves with the face (FACE_FIT).
  */
 export function FaceArt({ id, className = '', tile = false }: { id: FaceArtId; className?: string; tile?: boolean }) {
-  const { viewBox = CARD_VIEWBOX, tileViewBox, Glass, Ink } = FACE_ART[id]
+  const { viewBox = CARD_VIEWBOX, tileViewBox, Glass, Ink, Moving, move } = FACE_ART[id]
   const onCard = !tile && 'fill' in FACE_ART_PLACEMENT[id]
   return (
     <svg
@@ -44,9 +45,9 @@ export function FaceArt({ id, className = '', tile = false }: { id: FaceArtId; c
     >
       <g transform={onCard ? fitCardTransform() : undefined}>
         <Glass />
-        <g filter={INK_WOBBLE}>
+        <InkLayers moving={Moving && <Moving />} move={move}>
           <Ink />
-        </g>
+        </InkLayers>
       </g>
     </svg>
   )

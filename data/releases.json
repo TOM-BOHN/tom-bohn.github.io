@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-19T18:49:00-06:00",
+  "generatedAt": "2026-12-20T04:06:32+00:00",
   "totals": {
-    "prs": 255,
+    "prs": 260,
     "releases": 26,
     "firstMerge": "2026-01-12",
-    "lastMerge": "2026-12-19"
+    "lastMerge": "2026-12-20"
   },
   "activity": [
     {
@@ -201,7 +201,7 @@
     },
     {
       "week": "2026-12-14",
-      "prs": 51
+      "prs": 56
     }
   ],
   "eras": [
@@ -238,9 +238,9 @@
       "from": "2026-12-19",
       "to": "2026-12-19",
       "tier": "upkeep",
-      "investment": 0.56,
+      "investment": 0.573,
       "impact": 0,
-      "commit": "9e93050955b862afd5a15aa053b129206baa3468",
+      "commit": "ef729a3817a50293dc63fc4d0ded1165ff1a5ed2",
       "visual": {
         "change": 0,
         "pages": [
@@ -396,6 +396,26 @@
               "title": "Release notes refresh",
               "mergedAt": "2026-12-19T16:55:59-06:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/394"
+            }
+          ]
+        },
+        {
+          "id": "release-notes-397",
+          "title": "Dependency & security upkeep",
+          "tier": "upkeep",
+          "kind": "upkeep",
+          "areas": [
+            "design",
+            "docs"
+          ],
+          "investment": 0.196,
+          "impact": 0,
+          "prs": [
+            {
+              "number": 397,
+              "title": "Release notes refresh",
+              "mergedAt": "2026-12-19T19:06:57-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/397"
             }
           ]
         }
@@ -728,7 +748,7 @@
       "from": "2026-12-18",
       "to": "2026-12-18",
       "tier": "upkeep",
-      "investment": 0.603,
+      "investment": 0.621,
       "impact": 0,
       "commit": "d680b16df1d137fb824afb62a8df0301f4c8028e",
       "visual": {
@@ -768,6 +788,26 @@
         "badges": 41
       },
       "initiatives": [
+        {
+          "id": "release-notes-326",
+          "title": "Dependency & security upkeep",
+          "tier": "upkeep",
+          "kind": "upkeep",
+          "areas": [
+            "design",
+            "docs"
+          ],
+          "investment": 0.321,
+          "impact": 0,
+          "prs": [
+            {
+              "number": 326,
+              "title": "Release notes refresh",
+              "mergedAt": "2026-12-18T08:15:17-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/326"
+            }
+          ]
+        },
         {
           "id": "release-notes-329",
           "title": "Dependency & security upkeep",
@@ -958,11 +998,11 @@
       "summary": "In Winter Disco, the photo on the Home and About pages and the holiday card becomes a dress-up: eleven hats, eleven pairs of eyewear, eleven beards and eleven shirts, all in the hand-drawn ink style and fitted to the face, plus quick outfits like Santa, Elf, Jack Frost, Pirate and Wizard that put on a whole look at once. Your look is remembered in this browser and travels with a Share link. Every row starts with None to take that part off, and the outfit row ends on Custom when you mix your own. Every page lays the dress-up rows out the same way, in one panel under the photo. On phones and tablets each row turns like a combination-lock dial: drag it, and whatever stops in the box in the middle is worn. A button in the photo's corner opens the photo and the dials full screen, with nothing else on the page. The holiday card opens in the full Santa outfit, and a card you send opens in the outfit you picked. On phones the DJ stand now starts folded to one bar with its own play button, and the dress-up rows sit right under the photo, so the photo and its rows share the screen. With the site saved to a phone's home screen, pulling down from the top of a page refreshes it.",
       "era": "content",
       "from": "2026-12-18",
-      "to": "2026-12-19",
+      "to": "2026-12-20",
       "tier": "improvement",
-      "investment": 0.844,
-      "impact": 0.351,
-      "commit": "06f9da7e78b16f5dccdfc3071297ac42de7d5852",
+      "investment": 0.873,
+      "impact": 0.349,
+      "commit": "13ee2ad8aa14b88b77e2e88263cd9c1a5793efd4",
       "visual": {
         "change": 0,
         "pages": [
@@ -998,9 +1038,9 @@
           "page": "/",
           "label": "Bio-picture dress-up",
           "kind": "mode",
-          "change": 0.198,
+          "change": 0.201,
           "before": "/images/releases/ea051d6/bio-picture-dress-up.webp",
-          "after": "/images/releases/06f9da7/bio-picture-dress-up.webp"
+          "after": "/images/releases/13ee2ad/bio-picture-dress-up.webp"
         }
       ],
       "growth": {
@@ -1022,8 +1062,8 @@
             "home",
             "pipeline"
           ],
-          "investment": 0.84,
-          "impact": 0.351,
+          "investment": 0.875,
+          "impact": 0.349,
           "prs": [
             {
               "number": 324,
@@ -1108,26 +1148,30 @@
               "title": "Dress-up parking lot: focus hint, centred tablet dials, compact stand sideways",
               "mergedAt": "2026-12-19T18:49:00-06:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/395"
-            }
-          ]
-        },
-        {
-          "id": "release-notes-326",
-          "title": "Dependency & security upkeep",
-          "tier": "upkeep",
-          "kind": "upkeep",
-          "areas": [
-            "design",
-            "docs"
-          ],
-          "investment": 0.321,
-          "impact": 0,
-          "prs": [
+            },
             {
-              "number": 326,
-              "title": "Release notes refresh",
-              "mergedAt": "2026-12-18T08:15:17-06:00",
-              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/326"
+              "number": 399,
+              "title": "Dress-up: idle moves for six winter accessories",
+              "mergedAt": "2026-12-20T02:11:55+00:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/399"
+            },
+            {
+              "number": 403,
+              "title": "Dress-up: grow every row to 14 with winter and holiday additions",
+              "mergedAt": "2026-12-20T02:53:54+00:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/403"
+            },
+            {
+              "number": 404,
+              "title": "Dress-up: Rudolph's nose replaces the cocoa mustache; bigger snowman face",
+              "mergedAt": "2026-12-20T02:59:15+00:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/404"
+            },
+            {
+              "number": 406,
+              "title": "Dress-up: remaining idle moves, phone-size details, rows on one line",
+              "mergedAt": "2026-12-20T04:06:32+00:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/406"
             }
           ]
         }
