@@ -6,7 +6,7 @@ import type { BrimHatId } from '@/lib/winterHatModel'
 /*
  * Hats for the bio picture (Winter Disco): Santa, elf, knit beanie, reindeer
  * headband, trapper hat, Christmas tree, Viking helmet, pirate tricorn,
- * wizard hat and top hat,
+ * wizard hat, top hat, Nutcracker shako, ice crown and gingerbread house,
  * drawn in the site's ink style (components/illustration/ink.tsx). One wobble
  * filter per drawing; parts that move (Santa's pom, the elf bell, the tree's
  * sparkles) are drawn over it, outside the filter (BRIM_HAT_MOVING). Spec: docs/specs/disco-seasons.md.
@@ -222,6 +222,122 @@ function TopHatArt() {
   )
 }
 
+/**
+ * Nutcracker shako: a tall red soldier's hat with gold bands, a gold plate
+ * with a star, a black visor, and a white plume (it sways: NutcrackerPlume).
+ */
+function NutcrackerArt() {
+  return (
+    <>
+      <InkShape d="M22 66 L19 22 L81 22 L78 66 Z" paint={PALETTE.red} light={[-2.5, -2]} />
+      <InkShape d={ellipsePath(50, 22, 31, 3.5)} paint={PALETTE.red} light={[-1, -0.6]} weight={INK.medium} />
+      <InkShape d="M19.2 25 L80.8 25 L80.4 31 L19.6 31 Z" paint={PALETTE.gold} light={[-0.8, -0.5]} weight={INK.medium} />
+      <InkShape d="M21.2 52 L78.8 52 L78.3 58 L21.7 58 Z" paint={PALETTE.gold} light={[-0.8, -0.5]} weight={INK.medium} />
+      <InkShape d="M50 33 Q59 35 58 42 Q57 48 50 50 Q43 48 42 42 Q41 35 50 33 Z" paint={PALETTE.gold} light={[-0.8, -0.8]} weight={INK.medium} />
+      <InkFlat d={starPath(50, 41.5, 4.2, 1.8)} paint={PALETTE.white} />
+      <InkShape d="M12 64 Q50 56 88 64 L90 76 Q50 69 10 76 Z" paint={PALETTE.coal} light={[-1, -0.8]} weight={INK.outline} />
+      <InkFlat d={ellipsePath(50, 22, 3.4, 2.4)} paint={PALETTE.gold} />
+    </>
+  )
+}
+
+/** The shako's plume, swaying from the gold cockade it stands in. */
+function NutcrackerPlume() {
+  return (
+    <DressMove move="swing" pivot={[50, 22]}>
+      <InkShape d="M50 21 C42 16 43 7 50 2 C57 7 58 16 50 21 Z" paint={PALETTE.white} light={[-0.8, -0.8]} weight={INK.medium} />
+      <InkLine d="M50 20 Q49 12 50 5" />
+    </DressMove>
+  )
+}
+
+/** The ice crown's spikes: [x, tip y, base half-width]. */
+const ICE_SPIKES: [number, number, number][] = [
+  [14, 44, 6],
+  [26, 36, 6],
+  [38, 30, 6],
+  [50, 20, 6],
+  [62, 30, 6],
+  [74, 36, 6],
+  [86, 44, 6],
+]
+
+/** Ice crown: icicle spikes rising from a frosted band, a blue gem in front. */
+function IceCrownArt() {
+  const spikes = ICE_SPIKES.map(([x, tip, w], i) => `${i === 0 ? 'M' : 'L'}${x - w} ${62 - Math.abs(x - 50) * 0.08} L${x} ${tip} L${x + w} ${62 - Math.abs(x - 50) * 0.08}`).join(' ')
+  return (
+    <>
+      <InkShape d={`${spikes} Q50 54 8 62 Z`} paint={PALETTE.sky} light={[-1.5, -1.2]} />
+      <InkLine d={ICE_SPIKES.map(([x, tip]) => `M${x} ${tip + 6} L${x} ${tip + 14}`).join(' ')} />
+      <InkShape d="M6 62 Q50 54 94 62 L94 76 Q50 68 6 76 Z" paint={PALETTE.white} light={[-1, -0.8]} weight={INK.medium} />
+      <InkFlat d={[[14, 69.5], [26, 66.5], [38, 65], [62, 65], [74, 66.5], [86, 69.5]].map(([cx, cy]) => ellipsePath(cx, cy, 1.3, 1.3)).join(' ')} paint={PALETTE.sky} />
+      <InkShape d="M50 60 L55 65 L50 70 L45 65 Z" paint={PALETTE.blue} light={[-0.6, -0.6]} weight={INK.medium} />
+    </>
+  )
+}
+
+/** Glints on the crown's three middle spikes, low where the ice is wide enough to hold them. */
+function IceCrownGlints() {
+  return (
+    <>
+      {[[50, 44, 2.6, 0], [38, 48, 2.2, 1.1], [62, 48, 2.2, 2.2]].map(([x, y, r, delay]) => (
+        <DressMove key={x} move="glint" pivot={[x, y]} delay={delay}>
+          <Sparkle cx={x} cy={y} r={r} />
+        </DressMove>
+      ))}
+    </>
+  )
+}
+
+/** The gingerbread house's chimney: on the right slope, capped with snow. */
+const CHIMNEY = { x: 70, top: 13 }
+
+/**
+ * Gingerbread house hat: gingerbread walls and roof with white icing on the
+ * eaves, gumdrops, a candy door, iced windows, and a snowy base for a brim.
+ * Smoke puffs from the chimney (GingerbreadSmoke).
+ */
+function GingerbreadArt() {
+  const { x, top } = CHIMNEY
+  return (
+    <>
+      <InkShape d={`M${x - 5} 28 L${x - 5} ${top} L${x + 5} ${top} L${x + 5} 34 Z`} paint={PALETTE.wood} light={[-0.8, -0.6]} weight={INK.medium} />
+      <InkShape d={`M${x - 6.5} ${top + 1} Q${x} ${top - 5} ${x + 6.5} ${top + 1} Z`} paint={PALETTE.white} light={[-0.5, -0.5]} weight={INK.medium} />
+      <InkShape d="M16 66 L16 40 L84 40 L84 66 Z" paint={PALETTE.wood} light={[-2, -1.5]} />
+      <InkShape d="M6 44 L50 8 L94 44 Z" paint={PALETTE.wood} light={[-2, -1.5]} />
+      <InkStroke d="M8 43 L50 10 L92 43" color={PALETTE.white.base} width={3} />
+      <InkFlat d={[[20, 36.5], [40, 20.5], [60, 20.5], [80, 36.5]].map(([cx, cy]) => ellipsePath(cx, cy, 1.4, 1.4)).join(' ')} paint={PALETTE.white} />
+      <InkFlat d={`${ellipsePath(30, 31.5, 2.6, 2.2)} ${ellipsePath(70, 31.5, 2.6, 2.2)}`} paint={PALETTE.red} />
+      <InkFlat d={ellipsePath(50, 10, 3, 2.6)} paint={PALETTE.green} />
+      <InkFlat d={`${ellipsePath(41, 18, 2.4, 2)} ${ellipsePath(59, 18, 2.4, 2)}`} paint={PALETTE.gold} />
+      {[30, 70].map((wx) => (
+        <g key={wx}>
+          <InkFlat d={`M${wx - 6} 46 H${wx + 6} V56 H${wx - 6} Z`} paint={PALETTE.gold} />
+          <InkStroke d={`M${wx} 46 V56 M${wx - 6} 51 H${wx + 6}`} color={PALETTE.white.base} width={1.4} />
+        </g>
+      ))}
+      <InkShape d="M43 64 L43 52 Q50 44 57 52 L57 64 Z" paint={PALETTE.red} light={[-0.8, -0.6]} weight={INK.medium} />
+      <InkStroke d="M44.5 52.5 Q50 46 55.5 52.5" color={PALETTE.white.base} width={1.4} />
+      <InkShape d="M6 64 Q50 56 94 64 L94 78 Q50 70 6 78 Z" paint={PALETTE.white} light={[-1, -0.8]} weight={INK.medium} />
+      <InkFlat d={[[18, 69], [36, 65.5], [64, 65.5], [82, 69]].map(([cx, cy]) => ellipsePath(cx, cy, 1.8, 1.6)).join(' ')} paint={PALETTE.red} />
+    </>
+  )
+}
+
+/** Two puffs of smoke rising from the gingerbread chimney, one after the other. */
+function GingerbreadSmoke() {
+  const { x, top } = CHIMNEY
+  return (
+    <>
+      {[0, 1.2].map((delay) => (
+        <DressMove key={delay} move="puff" pivot={[x, top - 4]} delay={delay}>
+          <InkFlat d={`${ellipsePath(x, top - 4, 3.2, 2.6)} ${ellipsePath(x + 2.6, top - 6, 2.4, 2)}`} paint={PALETTE.steel} fillOpacity={0.9} />
+        </DressMove>
+      ))}
+    </>
+  )
+}
+
 /** The tree hat's sparkles: a glint on each ornament and one on the star, each on its own clock. */
 function TreeSparkles() {
   return (
@@ -244,6 +360,9 @@ const BRIM_HAT_MOVING: Partial<Record<BrimHatId, () => ReactNode>> = {
   santa: SantaPom,
   elf: ElfBell,
   tree: TreeSparkles,
+  nutcracker: NutcrackerPlume,
+  'ice-crown': IceCrownGlints,
+  gingerbread: GingerbreadSmoke,
 }
 
 /** Each brim hat's drawing, by id. */
@@ -258,6 +377,9 @@ const BRIM_HAT_ART: Record<BrimHatId, () => ReactNode> = {
   pirate: PirateHatArt,
   wizard: WizardHatArt,
   'top-hat': TopHatArt,
+  nutcracker: NutcrackerArt,
+  'ice-crown': IceCrownArt,
+  gingerbread: GingerbreadArt,
 }
 
 /** The 100×80 fit band every hat is drawn in. */

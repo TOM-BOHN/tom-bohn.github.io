@@ -131,6 +131,103 @@ const icicleBeard = {
   ),
 }
 
+/** Hot-cocoa mustache: a cocoa-brown mustache with two drips, a marshmallow stuck at one corner; a drop now and then. */
+const cocoaMustache = {
+  viewBox: '0 0 100 30',
+  tileViewBox: '16 -6 76 40',
+  Glass: () => null,
+  Ink: () => (
+    <>
+      <InkShape d={`${PUFF_MUSTACHE_PATH} M33 21 Q33 27 35 27 Q37 27 37 21 Z M63 21 Q63 25 65 25 Q67 25 67 21 Z`} paint={PALETTE.wood} light={[-1.5, -1.5]} weight={INK.medium} />
+      <g transform="rotate(14 82 12)">
+        <InkShape d="M76 7 Q76 6 77 6 L87 6 Q88 6 88 7 L88 16 Q88 17 87 17 L77 17 Q76 17 76 16 Z" paint={PALETTE.white} light={[-0.8, -0.8]} weight={INK.medium} />
+      </g>
+    </>
+  ),
+  Moving: () => (
+    <DressMove move="drip" pivot={[44, 18]} period={5.2}>
+      <InkFlat d="M44 18 C45 20 45.6 21 45.6 22 A1.6 1.6 0 0 1 42.4 22 C42.4 21 43 20 44 18 Z" paint={PALETTE.wood} />
+    </DressMove>
+  ),
+}
+
+/** A tinsel strand at x, waving gently from top to bottom. */
+const tinselStrand = (x: number, top: number, bottom: number) => {
+  const steps = Math.round((bottom - top) / 4)
+  return `M${x} ${top} ` + Array.from({ length: steps }, (_, i) => `q${i % 2 ? -1.6 : 1.6} 2 0 4`).join(' ')
+}
+
+/** The tinsel beard's silver strands: [x, top, bottom], following the beard's outline (cheeks high, chin low). */
+const TINSEL_STRANDS = [
+  [8, -8, 36],
+  [15, -12, 48],
+  [22, 0, 56],
+  [31, 18, 62],
+  [41, 20, 68],
+  [50, 16, 70],
+  [59, 20, 68],
+  [69, 18, 62],
+  [78, 0, 56],
+  [85, -12, 48],
+  [92, -8, 36],
+]
+
+/** Where the tinsel beard catches the light: on its body, each on its own clock. */
+const TINSEL_GLINTS = [[18, 32], [30, 46], [44, 58], [58, 56], [72, 46], [84, 32]]
+
+/** Tinsel beard: shimmering silver strands, a few gold and blue among them. */
+const tinselBeard = {
+  viewBox: fullBeardBox(80),
+  Glass: () => null,
+  Ink: () => (
+    <>
+      <InkShape
+        d={fullBeardPath(36, 'C10 48 18 58 28 64 C36 70 44 72 50 72 C56 72 64 70 72 64 C82 58 90 48 92 36')}
+        paint={PALETTE.steel}
+        light={[-2, -2]}
+      />
+      {/* Strands hanging from the cheeks to the hem; a gold and a blue strand on each side. */}
+      <path d={TINSEL_STRANDS.map(([x, top, bottom]) => tinselStrand(x, top, bottom)).join(' ')} fill="none" stroke={PALETTE.steel.shade} strokeWidth={1} />
+      <path d={`${tinselStrand(26, 8, 58)} ${tinselStrand(66, 20, 62)}`} fill="none" stroke={PALETTE.gold.base} strokeWidth={1.5} />
+      <path d={`${tinselStrand(36, 22, 64)} ${tinselStrand(78, 6, 52)}`} fill="none" stroke={PALETTE.blue.base} strokeWidth={1.5} />
+      <InkShape d={PUFF_MUSTACHE_PATH} paint={PALETTE.steel} light={[-1.5, -1.5]} weight={INK.medium} />
+    </>
+  ),
+  Moving: () => (
+    <>
+      {TINSEL_GLINTS.map(([x, y], i) => (
+        <DressMove key={x} move="twinkle" delay={i * 0.7} period={2.2 + (i % 3) * 0.5}>
+          <Sparkle cx={x} cy={y} r={2.4} />
+        </DressMove>
+      ))}
+    </>
+  ),
+}
+
+/** The snowman's coal smile: lumps along a curve under the carrot. */
+const COAL_SMILE = [[28, 33], [35.5, 37], [43, 39.4], [50.5, 40], [58, 39.4], [65.5, 37], [73, 33]]
+
+/** Snowman face: a carrot nose over his own, and a smile of coal lumps that do the wave. */
+const snowmanFace = {
+  viewBox: '0 0 100 50',
+  tileViewBox: '22 2 68 44',
+  Glass: () => null,
+  Ink: () => (
+    <InkShape d="M44 9 Q50 5 54 11 L86 22 Q88 24 85 24.5 L50 21 Q42 18 44 9 Z" paint={PALETTE.orange} light={[-1, -1]} weight={INK.medium}>
+      <path d="M58 13 l-1 3 M66 16 l-1 3 M74 19 l-1 3" fill="none" stroke={INK.color} strokeWidth={INK.detail} strokeLinecap="round" />
+    </InkShape>
+  ),
+  Moving: () => (
+    <>
+      {COAL_SMILE.map(([x, y], i) => (
+        <DressMove key={x} move="bob" delay={i * 0.18}>
+          <InkFlat d={ellipsePath(x, y, 2.6, 2.3)} paint={PALETTE.coal} />
+        </DressMove>
+      ))}
+    </>
+  ),
+}
+
 /** Snowy lumberjack beard: a bushy brown beard dusted with snow, snow resting on the mustache. */
 const snowyBeard = {
   viewBox: fullBeardBox(80),
@@ -261,4 +358,7 @@ export const BEARD_ART: Record<AccessoryIdIn<'beard'>, FaceDrawing> = {
   pirate,
   'icicle-beard': icicleBeard,
   'snowy-beard': snowyBeard,
+  'cocoa-mustache': cocoaMustache,
+  'tinsel-beard': tinselBeard,
+  'snowman-face': snowmanFace,
 }
