@@ -1780,7 +1780,7 @@
         }
       ]
     },
-    "06f9da7e78b16f5dccdfc3071297ac42de7d5852": {
+    "13ee2ad8aa14b88b77e2e88263cd9c1a5793efd4": {
       "before": "ea051d62dbc21f320614ef2cdfeba76967e5e734",
       "pages": {
         "/": {
@@ -1866,13 +1866,13 @@
           "label": "Bio-picture dress-up",
           "kind": "mode",
           "path": "/",
-          "change": 0.198,
+          "change": 0.201,
           "show": true
         }
       ]
     },
     "d680b16df1d137fb824afb62a8df0301f4c8028e": {
-      "before": "06f9da7e78b16f5dccdfc3071297ac42de7d5852",
+      "before": "13ee2ad8aa14b88b77e2e88263cd9c1a5793efd4",
       "pages": {
         "/": {
           "desktop": 0,
@@ -2203,7 +2203,7 @@
         }
       ]
     },
-    "9e93050955b862afd5a15aa053b129206baa3468": {
+    "ef729a3817a50293dc63fc4d0ded1165ff1a5ed2": {
       "before": "4adfb74931f9720f6f88f95735919e08e1dd6833",
       "pages": {
         "/": {
@@ -2288,8 +2288,8 @@
     }
   },
   "thumbnails": [
-    "06f9da7",
     "130aa77",
+    "13ee2ad",
     "2142e8a",
     "2250038",
     "2f38101",
