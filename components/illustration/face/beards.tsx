@@ -1,4 +1,5 @@
-import { INK, InkFlat, InkLine, InkShape, InkStroke, PALETTE, ellipsePath } from '@/components/illustration/ink'
+import { INK, InkFlat, InkLine, InkShape, InkStroke, PALETTE, Sparkle, ellipsePath } from '@/components/illustration/ink'
+import { DressMove } from '@/components/illustration/DressMove'
 import { snowflakePath, type FaceDrawing } from './shared'
 import type { AccessoryIdIn } from '@/lib/photoAccessoryModel'
 
@@ -113,6 +114,19 @@ const icicleBeard = {
       {/* Frost: thin white streaks down toward the icicles. */}
       <path d="M16 26 L19 36 M30 34 L32 46 M50 38 L50 54 M70 34 L68 46 M84 26 L81 36" fill="none" stroke={PALETTE.white.base} strokeWidth={1.6} strokeLinecap="round" />
       <InkShape d={PUFF_MUSTACHE_PATH} paint={PALETTE.white} light={[-1.5, -1.5]} weight={INK.medium} />
+    </>
+  ),
+  // Glints on three icicles (below the frost streaks, where the ice is still wide enough to hold them), and a drop that forms and falls from a fourth.
+  Moving: () => (
+    <>
+      {[[50, 56, 0], [31.5, 50, 1.1], [68.5, 50, 2.2]].map(([x, y, delay]) => (
+        <DressMove key={x} move="glint" pivot={[x, y]} delay={delay}>
+          <Sparkle cx={x} cy={y} r={2.9} />
+        </DressMove>
+      ))}
+      <DressMove move="drip" pivot={[41, 66]}>
+        <InkFlat d="M41 66 C42.4 68.4 43 69.6 43 70.6 A2 2 0 0 1 39 70.6 C39 69.6 39.6 68.4 41 66 Z" paint={PALETTE.sky} />
+      </DressMove>
     </>
   ),
 }

@@ -133,6 +133,15 @@ shirt.
   photo wears exactly (`currentOutfit`), else on **Custom** (`CUSTOM_OUTFIT`,
   a dress-form drawing): a stop that puts nothing on. It can't be picked on
   desktop, and a dial stopped on it turns back to the outfit worn.
+- **Idle moves:** some worn parts move on the photo: Santa's pom-pom
+  swings, the elf bell jingles, the tree hat's ornaments and star glint,
+  the light-up glasses' bulbs chase round each lens, the icicle beard
+  glints and drips, and the reindeer sweater's noses blink. A moving part
+  is drawn in its drawing's `moving` / `Moving` slot, outside the wobble
+  filter, through `DressMove` (`components/illustration/DressMove.tsx`:
+  swing, jingle, twinkle, glint, drip; keyframes in `app/winter-hat.css`).
+  The picker tiles stay still, and nothing moves with reduced motion. Plan
+  and next candidates: `docs/plans/dress-up-winter-additions.md`.
 - **The DJ stand folds** when a visitor picks in the dress-up (a row sends
   `PHOTO_PICK_EVENT` from inside `[data-folds-dj-stand]`; `DjStand` listens), so
   the fixed stand stops covering the rows. Once the visitor unfolds it by

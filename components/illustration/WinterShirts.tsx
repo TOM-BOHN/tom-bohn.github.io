@@ -1,8 +1,9 @@
 import { useId, type ReactNode } from 'react'
 import {
+  Glow,
   INK,
-  INK_WOBBLE,
   InkFlat,
+  InkLayers,
   InkLine,
   InkShape,
   PALETTE,
@@ -11,6 +12,7 @@ import {
   svgUrl,
   type Paint,
 } from '@/components/illustration/ink'
+import { DressMove } from '@/components/illustration/DressMove'
 import { necklineOf, type ShirtAccessoryId } from '@/lib/photoAccessoryModel'
 import {
   neckFront,
@@ -202,6 +204,11 @@ function UglySweaterFill({ g }: FillProps) {
   )
 }
 
+/** The two knitted reindeer on the sweater's shoulders, at x; their heads sit below the shoulder line, their noses under that. */
+const SWEATER_REINDEER_X = [18, 82]
+const reindeerHeadY = (g: ShirtGeom, x: number) => shoulderY(g, x) + 13
+const reindeerNoseY = (g: ShirtGeom, x: number) => reindeerHeadY(g, x) + 2
+
 /** Reindeer sweater: red knit, a green yoke with a white zigzag, a reindeer on each shoulder. */
 function ReindeerSweaterFill({ g }: FillProps) {
   const zigzag = Array.from({ length: 17 }, (_, i) => `${i === 0 ? 'M' : 'L'} ${i * 6.25} ${shoulderY(g, i * 6.25) + (i % 2 ? 4.5 : 6.5)}`).join(' ')
@@ -209,13 +216,13 @@ function ReindeerSweaterFill({ g }: FillProps) {
     <>
       {yokeBand(g, 3, 5, PALETTE.green)}
       <InkLine d={zigzag} width={INK.detail} />
-      {[18, 82].map((x) => {
-        const headY = shoulderY(g, x) + 13
+      {SWEATER_REINDEER_X.map((x) => {
+        const headY = reindeerHeadY(g, x)
         return (
           <g key={x}>
             <InkLine d={`M ${x - 2} ${headY - 2} L ${x - 4} ${headY - 5} M ${x - 3} ${headY - 3.5} L ${x - 5} ${headY - 3} M ${x + 2} ${headY - 2} L ${x + 4} ${headY - 5} M ${x + 3} ${headY - 3.5} L ${x + 5} ${headY - 3}`} width={INK.detail} />
             <InkShape d={ellipsePath(x, headY, 3, 2.6)} paint={PALETTE.wood} light={[-0.6, -0.5]} weight={INK.detail} />
-            <InkFlat d={ellipsePath(x, headY + 2, 1.1, 1)} paint={PALETTE.red} />
+            <InkFlat d={ellipsePath(x, reindeerNoseY(g, x), 1.1, 1)} paint={PALETTE.red} />
           </g>
         )
       })}
@@ -375,12 +382,25 @@ function ScarfFill({ g }: FillProps) {
   )
 }
 
-/** Each shirt: its body's paint, and the details drawn over it. */
-const SHIRT_FILL: Record<ShirtAccessoryId, { paint: Paint; Details: (props: FillProps) => ReactNode }> = {
+/** Rudolph's nose on each knitted reindeer: a red glow that blinks, one reindeer after the other. */
+function ReindeerNoseGlow({ g }: FillProps) {
+  return (
+    <>
+      {SWEATER_REINDEER_X.map((x, i) => (
+        <DressMove key={x} move="twinkle" delay={i * 1.3}>
+          <Glow cx={x} cy={reindeerNoseY(g, x)} rx={2.6} ry={2.3} color={PALETTE.red.base} opacity={0.45} />
+        </DressMove>
+      ))}
+    </>
+  )
+}
+
+/** Each shirt: its body's paint, the details drawn over it, and any parts that move (outside the wobble). */
+const SHIRT_FILL: Record<ShirtAccessoryId, { paint: Paint; Details: (props: FillProps) => ReactNode; Moving?: (props: FillProps) => ReactNode }> = {
   'santa-suit': { paint: PALETTE.red, Details: SantaSuitFill },
   'elf-tunic': { paint: PALETTE.green, Details: ElfTunicFill },
   'winter-sweater': { paint: PALETTE.blue, Details: UglySweaterFill },
-  'reindeer-sweater': { paint: PALETTE.red, Details: ReindeerSweaterFill },
+  'reindeer-sweater': { paint: PALETTE.red, Details: ReindeerSweaterFill, Moving: ReindeerNoseGlow },
   tuxedo: { paint: PALETTE.coal, Details: TuxedoFill },
   hawaiian: { paint: PALETTE.sky, Details: HawaiianFill },
   'hockey-jersey': { paint: PALETTE.red, Details: HockeyJerseyFill },
@@ -406,7 +426,7 @@ export function WinterShirtArt({
 }) {
   const g = shirtGeom(necklineOf(id))
   const body = shirtBodyPath(g)
-  const { paint, Details } = SHIRT_FILL[id]
+  const { paint, Details, Moving } = SHIRT_FILL[id]
   // Unique per drawing: a tile and the photo can show the same shirt at once.
   const clipId = `winter-shirt-clip-${useId()}`
   return (
@@ -424,10 +444,10 @@ export function WinterShirtArt({
       </defs>
       {/* Clip outside the wobble filter — clip inside a filtered group is ignored. */}
       <g clipPath={svgUrl(clipId)}>
-        <g filter={INK_WOBBLE}>
+        <InkLayers moving={Moving && <Moving g={g} />}>
           <InkShape d={body} paint={paint} light={BODY_LIGHT} />
           <Details g={g} />
-        </g>
+        </InkLayers>
       </g>
     </svg>
   )

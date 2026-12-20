@@ -231,6 +231,41 @@ export function InkLine({ d, width = INK.detail }: { d: string; width?: number }
   return <path d={d} fill="none" stroke={INK.color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" />
 }
 
+/** A four-point sparkle at (cx, cy): the glint on glass, ice or an ornament. */
+export const sparklePath = (cx: number, cy: number, r: number) => {
+  const k = r * 0.22
+  return `M${cx} ${cy - r} Q${cx + k} ${cy - k} ${cx + r} ${cy} Q${cx + k} ${cy + k} ${cx} ${cy + r} Q${cx - k} ${cy + k} ${cx - r} ${cy} Q${cx - k} ${cy - k} ${cx} ${cy - r} Z`
+}
+
+/** A white four-point sparkle: no ink rim, it's light. */
+export function Sparkle({ cx, cy, r }: { cx: number; cy: number; r: number }) {
+  return <path d={sparklePath(cx, cy, r)} fill={PALETTE.white.base} />
+}
+
+/** A lit bulb's or nose's light: a soft bloom in its color, and a bright white core up and left, where the light is. */
+export function Glow({ cx, cy, rx, ry, color, opacity }: { cx: number; cy: number; rx: number; ry: number; color: string; opacity: number }) {
+  return (
+    <>
+      <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill={color} fillOpacity={opacity} />
+      <ellipse cx={cx - rx * 0.13} cy={cy - ry * 0.15} rx={rx * 0.18} ry={ry * 0.22} fill={PALETTE.white.base} />
+    </>
+  )
+}
+
+/**
+ * A drawing's layers: everything still under the one wobble filter, then the
+ * parts that move (components/illustration/DressMove.tsx) on top, outside it,
+ * so their motion never re-filters the drawing.
+ */
+export function InkLayers({ children, moving }: { children: ReactNode; moving?: ReactNode }) {
+  return (
+    <>
+      <g filter={INK_WOBBLE}>{children}</g>
+      {moving}
+    </>
+  )
+}
+
 /**
  * A drawing's SVG shell: decorative (hidden from assistive tech, never focused) with the
  * ink wobble on everything inside. `overflow="visible"` lets parts poke past the viewBox.
@@ -240,15 +275,18 @@ export function InkSvg({
   overflow,
   className = '',
   children,
+  moving,
 }: {
   viewBox: string
   overflow?: 'visible'
   className?: string
   children: ReactNode
+  /** Parts that move: drawn on top, outside the wobble (InkLayers). */
+  moving?: ReactNode
 }) {
   return (
     <svg viewBox={viewBox} className={className} aria-hidden="true" focusable="false" overflow={overflow}>
-      <g filter={INK_WOBBLE}>{children}</g>
+      <InkLayers moving={moving}>{children}</InkLayers>
     </svg>
   )
 }

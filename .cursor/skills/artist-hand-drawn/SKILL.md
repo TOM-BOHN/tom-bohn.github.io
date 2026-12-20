@@ -90,6 +90,9 @@ changes. Plan what moves before choosing where the filter goes:
    the tonearm, the ball's outline) and lay still texture (hatched crescent,
    grain, glint) **over** the moving part. The lighting stays fixed, which
    also makes the motion read as real.
+   Dress-up drawings have a slot for this: `moving` on `InkSvg`, `Moving` on a face
+   drawing or shirt (all through `InkLayers`), each part wrapped in `DressMove`
+   (`components/illustration/DressMove.tsx`).
 3. **Animated lights and glass** sit outside the filtered group, so their
    glow doesn't re-filter the drawing.
 4. **Big static filtered art next to moving parts** gets its own layer

@@ -1,4 +1,5 @@
-import { INK, InkFlat, InkLine, InkShape, InkStroke, PALETTE, ellipsePath, roundRectPath, starPath } from '@/components/illustration/ink'
+import { Glow, INK, InkFlat, InkLine, InkShape, InkStroke, PALETTE, ellipsePath, roundRectPath, starPath } from '@/components/illustration/ink'
+import { DressMove } from '@/components/illustration/DressMove'
 import { FramePair, Lens, LensPair, lensPair, snowflakePath, type FaceDrawing } from './shared'
 import type { AccessoryIdIn } from '@/lib/photoAccessoryModel'
 
@@ -96,6 +97,28 @@ const snowflakeGlasses = {
 const LIGHT_LENS = lensPair((cx) => roundRectPath(cx, 20, 30, 22, 9))
 const BULB_PAINTS = [PALETTE.red, PALETTE.gold, PALETTE.blue, PALETTE.green, PALETTE.magenta]
 
+/** Seconds for the light to run once round a lens. */
+const BULB_CHASE_S = 1.8
+
+/**
+ * The bulbs on the light glasses: on each lens three on top, two below and one
+ * on the outer side, each socket on the frame (x, y) and turned to point out.
+ * `delay` sets the chase: the light runs clockwise round each lens.
+ */
+const LIGHT_BULBS = [25, 75].flatMap((cx, side) =>
+  [
+    [cx - 9, 9, 0],
+    [cx, 9, 0],
+    [cx + 9, 9, 0],
+    [cx - 7, 31, 180],
+    [cx + 7, 31, 180],
+    [side ? cx + 15 : cx - 15, 20, side ? 90 : -90],
+  ].map(([x, y, turn], i) => {
+    const around = (Math.atan2(y - 20, x - cx) / (2 * Math.PI) + 1) % 1
+    return { key: `${cx}-${i}`, x, y, transform: `rotate(${turn} ${x} ${y})`, paint: BULB_PAINTS[(i + side * 2) % BULB_PAINTS.length], delay: around * BULB_CHASE_S }
+  }),
+)
+
 /** Christmas-light glasses: a green wire frame strung with colored bulbs, like the header's lights. */
 const lightGlasses = {
   viewBox: '0 0 100 40',
@@ -109,22 +132,24 @@ const lightGlasses = {
       <InkStroke d="M10 17 L1 14 M90 17 L99 14" color={PALETTE.green.shade} width={2.2} />
       <InkStroke d="M40 18 Q50 12 60 18" color={PALETTE.green.shade} width={2} />
       <FramePair lens={LIGHT_LENS} color={PALETTE.green.shade} width={2.6} />
-      {[25, 75].flatMap((cx, side) =>
-        // Bulbs hang off the frame, pointing out: three on top, two below, one on the outer side.
-        [
-          [cx - 9, 9, 0],
-          [cx, 9, 0],
-          [cx + 9, 9, 0],
-          [cx - 7, 31, 180],
-          [cx + 7, 31, 180],
-          [side ? cx + 15 : cx - 15, 20, side ? 90 : -90],
-        ].map(([x, y, turn], i) => (
-          <g key={`${cx}-${i}`} transform={`rotate(${turn} ${x} ${y})`}>
-            <InkShape d={ellipsePath(x, y - 4.2, 2.4, 3.4)} paint={BULB_PAINTS[(i + side * 2) % BULB_PAINTS.length]} light={[-0.5, -0.6]} weight={INK.detail} />
-            <InkFlat d={`M${x - 1.4} ${y - 1.4} H${x + 1.4} V${y} H${x - 1.4} Z`} paint={PALETTE.coal} />
-          </g>
-        )),
-      )}
+      {LIGHT_BULBS.map(({ key, x, y, transform, paint }) => (
+        <g key={key} transform={transform}>
+          <InkShape d={ellipsePath(x, y - 4.2, 2.4, 3.4)} paint={paint} light={[-0.5, -0.6]} weight={INK.detail} />
+          <InkFlat d={`M${x - 1.4} ${y - 1.4} H${x + 1.4} V${y} H${x - 1.4} Z`} paint={PALETTE.coal} />
+        </g>
+      ))}
+    </>
+  ),
+  // Each bulb's light: a soft bloom and a bright core, chasing round the lens.
+  Moving: () => (
+    <>
+      {LIGHT_BULBS.map(({ key, x, y, transform, paint, delay }) => (
+        <g key={key} transform={transform}>
+          <DressMove move="twinkle" delay={delay} period={BULB_CHASE_S}>
+            <Glow cx={x} cy={y - 4.4} rx={4.6} ry={5.4} color={paint.base} opacity={0.35} />
+          </DressMove>
+        </g>
+      ))}
     </>
   ),
 }
