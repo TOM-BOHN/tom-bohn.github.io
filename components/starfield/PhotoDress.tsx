@@ -68,6 +68,8 @@ const DRESS_UP_COPY = {
   hint: 'Dress me up: pick a quick outfit, or mix your own hat, glasses, beard and shirt. More party lights are on the DJ stand at the bottom of the screen.',
   outfitsHint: 'Pick one to put on the whole look. Custom shows when you mix your own.',
   rowHint: 'Pick one; None takes it off.',
+  /** Under the title in focus mode, where there's no panel hint: the dials are the only controls. */
+  focusHint: 'Drag a row; what stops in the box is worn.',
 }
 
 /** Read by the framed photo so the hat, shirt and face drawings mount in the right clip contexts. */
@@ -318,7 +320,7 @@ export function PhotoDressPhoto({ children, expandable = true }: { children: Rea
   if (!useDressUp()) return children
   const frameControl = expandable && dials && (
     <div className="photo-dress-expand">
-      <PhotoDressFocus title={DRESS_UP_COPY.label} photo={<PhotoDressPhoto expandable={false}>{children}</PhotoDressPhoto>}>
+      <PhotoDressFocus title={DRESS_UP_COPY.label} hint={DRESS_UP_COPY.focusHint} photo={<PhotoDressPhoto expandable={false}>{children}</PhotoDressPhoto>}>
         <DressUpRows />
       </PhotoDressFocus>
     </div>

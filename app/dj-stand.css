@@ -285,11 +285,12 @@ html[data-text-hidden] [data-back-to-top] {
   pointer-events: none;
 }
 
-/* Phones: no turntables, just a bar with the player and controls. Its buttons stay clear of
-   the screen's rounded bottom corners (here and folded, below): with Safari's toolbar collapsed
+/* Phones, and any short screen on its side (a phone turned sideways): no turntables, just a
+   bar with the player and controls, so the open stand never fills the screen. Its buttons
+   stay clear of the screen's rounded bottom corners (here and folded, below): with Safari's toolbar collapsed
    or saved to the home screen the stand reaches the bottom edge, and the safe-area inset reads 0
    there (the site doesn't opt into viewport-fit=cover), so the padding has a floor. */
-@media (max-width: 639px) {
+@media (max-width: 639px), (orientation: landscape) and (max-height: 500px) {
   .dj-stand {
     grid-template-columns: minmax(0, 1fr);
     width: 100vw;
@@ -426,7 +427,7 @@ html[data-text-hidden] [data-back-to-top] {
 }
 
 /* Phones: the title gets two lines, beside the buttons; the bar keeps clear of the corners. */
-@media (max-width: 639px) {
+@media (max-width: 639px), (orientation: landscape) and (max-height: 500px) {
   .dj-stand[data-slim] {
     padding: 8px 18px max(16px, calc(8px + env(safe-area-inset-bottom)));
   }

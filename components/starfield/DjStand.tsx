@@ -31,8 +31,11 @@ const AUTOPLAY_GRACE_MS = 2500
 /** The hint when autoplay was blocked, on the open stand (folded, the bar's own play button and "Not playing" say it). */
 const PLAY_HINT = '▶ Drop the beat: press play on the player'
 
-/** Phones (app/dj-stand.css): the stand starts folded, so it covers one bar of the page, not half. */
-const PHONE_QUERY = '(max-width: 639px)'
+/**
+ * Phones, and a short screen on its side (a phone turned sideways): the compact stand
+ * (app/dj-stand.css), and it starts folded, so it covers one bar of the page, not half.
+ */
+const PHONE_QUERY = '(max-width: 639px), (orientation: landscape) and (max-height: 500px)'
 
 /** The Share button's text, and what screen readers hear once the link is copied (or isn't). */
 const SHARE_LABEL = {
