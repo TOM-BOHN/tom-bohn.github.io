@@ -4,7 +4,7 @@ Status: **A (★ parts) built (#399); B (★ picks and five outfits) built.** Le
 section A's table, and B's alternates, if wanted. As built, B differs from the tables below:
 the puffer has the closed neckline (it zips to the chin), the Nutcracker outfit wears the
 handlebar mustache and no eyewear, the Snowman outfit no eyewear (its face is drawn on), and
-Après-ski the Winter hat (no penguin beanie yet). After a look on the photo, the hot-cocoa mustache was swapped for Rudolph's red nose (its glow blinks), which Après-ski now wears, and the snowman face got a bigger carrot and five much bigger coal lumps. Three moves joined: puff (chimney smoke),
+Après-ski the Winter hat (no penguin beanie yet). After a look on the photo, the hot-cocoa mustache was swapped for Rudolph's red nose (its glow blinks); Après-ski wears the handlebar mustache instead, and the snowman face got a bigger carrot and five much bigger coal lumps. Three moves joined: puff (chimney smoke),
 spin (peppermint swirls) and bob (the snowman's coal smile). Decisions: rows grow to **14**; idle loops run always
 (not tied to the DJ stand), photo only, stopped under reduced motion. Follows [`bio-picture-dress-up.md`](bio-picture-dress-up.md)
 (what's built). Spec: [`docs/specs/disco-seasons.md`](../specs/disco-seasons.md); fitting:

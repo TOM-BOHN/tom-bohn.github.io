@@ -101,7 +101,7 @@ export const QUICK_OUTFITS = [
     label: 'Après-ski outfit',
     short: 'Ski',
     hat: 'winter',
-    accessories: ['rudolph-nose', 'goggles', 'puffer-jacket'],
+    accessories: ['mustache', 'goggles', 'puffer-jacket'],
     icon: 'puffer-jacket',
   },
   {
