@@ -116,12 +116,12 @@ const icicleBeard = {
       <InkShape d={PUFF_MUSTACHE_PATH} paint={PALETTE.white} light={[-1.5, -1.5]} weight={INK.medium} />
     </>
   ),
-  // Glints that catch the light on three icicle tips, and a drop that forms and falls from a fourth.
+  // Glints on three icicles (below the frost streaks, where the ice is still wide enough to hold them), and a drop that forms and falls from a fourth.
   Moving: () => (
     <>
-      {[[50, 66, 0], [31, 55, 1.1], [69, 55, 2.2]].map(([x, y, delay]) => (
+      {[[50, 57, 0], [31.5, 52, 1.1], [68.5, 52, 2.2]].map(([x, y, delay]) => (
         <DressMove key={x} move="glint" pivot={[x, y]} delay={delay} period={3.3}>
-          <path d={sparklePath(x, y, 3.4)} fill={PALETTE.white.base} />
+          <path d={sparklePath(x, y, 2)} fill={PALETTE.white.base} />
         </DressMove>
       ))}
       <DressMove move="drip" pivot={[41, 66]} period={4.6}>

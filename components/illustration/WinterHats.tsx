@@ -228,11 +228,12 @@ function TreeSparkles() {
     <>
       {TREE_ORNAMENTS.map(([x, y], i) => (
         <DressMove key={`${x}-${y}`} move="twinkle" delay={i * 0.55} period={2.2 + (i % 3) * 0.4}>
-          <path d={sparklePath(x - 1, y - 1, 2.2)} fill={PALETTE.white.base} />
+          <path d={sparklePath(x - 0.8, y - 0.8, 1.7)} fill={PALETTE.white.base} />
         </DressMove>
       ))}
-      <DressMove move="glint" pivot={[46, 3.5]} period={3.2}>
-        <path d={sparklePath(46, 3.5, 4)} fill={PALETTE.white.base} />
+      {/* On the star's middle, small enough that its points stay inside the star's. */}
+      <DressMove move="glint" pivot={[50, 8]} period={3.2}>
+        <path d={sparklePath(50, 8, 3.1)} fill={PALETTE.white.base} />
       </DressMove>
     </>
   )
