@@ -92,7 +92,12 @@ changes. Plan what moves before choosing where the filter goes:
    also makes the motion read as real.
    Dress-up drawings have a slot for this: `moving` on `InkSvg`, `Moving` on a face
    drawing or shirt (all through `InkLayers`), each part wrapped in `DressMove`
-   (`components/illustration/DressMove.tsx`).
+   (`components/illustration/DressMove.tsx`). A drawing that moves as a whole (a
+   mustache's twitch) sets `move` on the face drawing (`InkLayers` `move`): it
+   re-filters while it plays, so keep that move brief with a long rest. Mark a
+   detail a few pixels across on a phone (a glint) `small` so it grows there.
+   A part that tucks under another (the trapper's flaps under its fur front)
+   can't move from the `moving` slot without redrawing what covers it.
 3. **Animated lights and glass** sit outside the filtered group, so their
    glow doesn't re-filter the drawing.
 4. **Big static filtered art next to moving parts** gets its own layer

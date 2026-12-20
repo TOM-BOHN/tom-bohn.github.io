@@ -8,8 +8,8 @@ import type { BrimHatId } from '@/lib/winterHatModel'
  * headband, trapper hat, Christmas tree, Viking helmet, pirate tricorn,
  * wizard hat, top hat, Nutcracker shako, ice crown and gingerbread house,
  * drawn in the site's ink style (components/illustration/ink.tsx). One wobble
- * filter per drawing; parts that move (Santa's pom, the elf bell, the tree's
- * sparkles) are drawn over it, outside the filter (BRIM_HAT_MOVING). Spec: docs/specs/disco-seasons.md.
+ * filter per drawing; parts that move (a pom, a bell, sparkles, ears) are
+ * drawn over it, outside the filter (BRIM_HAT_MOVING). Spec: docs/specs/disco-seasons.md.
  *
  * viewBox is 100 × 80. The brim / head-fit band spans nearly the full width
  * (so CSS width maps to the head) and sits on the bottom edge (y ≈ 76–80),
@@ -73,7 +73,7 @@ function ElfBell() {
   )
 }
 
-/** Knit winter beanie: wide blue dome, folded white cuff with rib lines, a soft pom. */
+/** Knit winter beanie: wide blue dome, folded white cuff with rib lines (its pom bounces: BeaniePom). */
 function BeanieHatArt() {
   return (
     <>
@@ -82,21 +82,48 @@ function BeanieHatArt() {
       <InkLine d="M16 46 Q50 38 84 46" width={INK.detail} />
       <InkShape d="M4 58 Q50 48 96 58 L96 78 Q50 70 4 78 Z" paint={PALETTE.white} light={[-1, -0.6]} weight={INK.medium} />
       <InkLine d="M18 56 V76 M32 54 V75 M50 52 V74 M68 54 V75 M82 56 V76" width={INK.detail} />
-      <InkFlat d={ellipsePath(50, 8, 7, 6)} paint={PALETTE.white} />
     </>
   )
 }
 
-/** Reindeer headband: a red band with branching antlers and two furry ears. */
+/** The beanie's pom, bouncing now and then. */
+function BeaniePom() {
+  return (
+    <DressMove move="bob">
+      <InkFlat d={ellipsePath(50, 8, 7, 6)} paint={PALETTE.white} />
+    </DressMove>
+  )
+}
+
+/** Reindeer headband: a red band with branching antlers (its ears flick: ReindeerEars). */
 function ReindeerArt() {
   return (
     <>
       <InkStroke d="M30 68 C28 52 24 38 18 20 M23 42 C16 38 11 31 9 24 M20 30 C25 24 29 19 31 12" color={PALETTE.wood.base} width={4.5} />
       <InkStroke d="M70 68 C72 52 76 38 82 20 M77 42 C84 38 89 31 91 24 M80 30 C75 24 71 19 69 12" color={PALETTE.wood.base} width={4.5} />
-      <InkShape d="M24 70 C15 68 6 62 1 52 C11 51 20 56 28 63 Z" paint={PALETTE.wood} light={[-1, -1]} weight={INK.medium} />
-      <InkShape d="M76 70 C85 68 94 62 99 52 C89 51 80 56 72 63 Z" paint={PALETTE.wood} light={[-1, -1]} weight={INK.medium} />
-      <InkLine d="M8 55 Q16 58 22 64 M92 55 Q84 58 78 64" width={INK.detail} />
       <InkShape d="M6 72 Q50 58 94 72 L94 80 Q50 66 6 80 Z" paint={PALETTE.red} light={[-1, -0.8]} weight={INK.medium} />
+    </>
+  )
+}
+
+/**
+ * The reindeer's furry ears, each flicking now and then from where it meets the band.
+ * They sit on the band's top edge (drawn over it, not tucked under), so they can turn.
+ */
+const REINDEER_EARS = [
+  { d: 'M24 67.6 C15 67 6 62 1 52 C11 51 20 56 28 63 Z', fur: 'M8 55 Q16 58 22 64', pivot: [26, 66] as const },
+  { d: 'M76 67.6 C85 67 94 62 99 52 C89 51 80 56 72 63 Z', fur: 'M92 55 Q84 58 78 64', pivot: [74, 66] as const },
+]
+
+function ReindeerEars() {
+  return (
+    <>
+      {REINDEER_EARS.map(({ d, fur, pivot }, i) => (
+        <DressMove key={d} move="jingle" pivot={pivot} delay={i * 3.1} period={6.2}>
+          <InkShape d={d} paint={PALETTE.wood} light={[-1, -1]} weight={INK.medium} />
+          <InkLine d={fur} width={INK.detail} />
+        </DressMove>
+      ))}
     </>
   )
 }
@@ -178,9 +205,28 @@ function PirateHatArt() {
   )
 }
 
+/** The wizard hat's stars (x, y, size), twinkling on the cone each on its own clock. */
+const WIZARD_STARS = [
+  [38, 46, 4],
+  [60, 30, 3],
+  [70, 48, 3],
+] as const
+
+function WizardStars() {
+  return (
+    <>
+      {WIZARD_STARS.map(([x, y, r], i) => (
+        <DressMove key={x} move="twinkle" delay={i * 0.9} period={2.6 + i * 0.4}>
+          <InkFlat d={starPath(x, y, r, r * 0.43)} paint={PALETTE.gold} />
+        </DressMove>
+      ))}
+    </>
+  )
+}
+
 /**
  * Wizard hat: a cone that rises from a base as wide as his hair, leaning
- * right (over the hair's swoop on that side) and folding over at the tip; a gold band, stars and a moon; a wide, floppy brim that
+ * right (over the hair's swoop on that side) and folding over at the tip; a gold band, a moon and stars (WizardStars); a wide, floppy brim that
  * covers the temples, its ends drooping.
  */
 function WizardHatArt() {
@@ -198,7 +244,6 @@ function WizardHatArt() {
         light={[-1.5, -1]}
         weight={INK.outline}
       />
-      <InkFlat d={`${starPath(38, 46, 4, 1.7)} ${starPath(60, 30, 3, 1.3)} ${starPath(70, 48, 3, 1.3)}`} paint={PALETTE.gold} />
       <InkFlat d={`${ellipsePath(49, 25, 3.6, 3.6)} ${ellipsePath(50.6, 23.8, 3, 3)}`} paint={PALETTE.gold} />
     </>
   )
@@ -294,7 +339,7 @@ function IceCrownGlints() {
   return (
     <>
       {ICE_GLINTS.map(([x, y, r, delay]) => (
-        <DressMove key={x} move="glint" pivot={[x, y]} delay={delay}>
+        <DressMove key={x} move="glint" pivot={[x, y]} delay={delay} small>
           <Sparkle cx={x} cy={y} r={r} />
         </DressMove>
       ))}
@@ -356,7 +401,7 @@ function TreeSparkles() {
   return (
     <>
       {TREE_ORNAMENTS.map(([x, y], i) => (
-        <DressMove key={`${x}-${y}`} move="twinkle" delay={i * 0.55} period={2.2 + (i % 3) * 0.4}>
+        <DressMove key={`${x}-${y}`} move="twinkle" pivot={[x - 0.8, y - 0.8]} delay={i * 0.55} period={2.2 + (i % 3) * 0.4} small>
           <Sparkle cx={x - 0.8} cy={y - 0.8} r={1.7} />
         </DressMove>
       ))}
@@ -372,6 +417,9 @@ function TreeSparkles() {
 const BRIM_HAT_MOVING: Partial<Record<BrimHatId, () => ReactNode>> = {
   santa: SantaPom,
   elf: ElfBell,
+  winter: BeaniePom,
+  reindeer: ReindeerEars,
+  wizard: WizardStars,
   tree: TreeSparkles,
   nutcracker: NutcrackerPlume,
   'ice-crown': IceCrownGlints,
