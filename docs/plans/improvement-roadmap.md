@@ -1,8 +1,8 @@
 # Improvement roadmap
 
-<!-- docs-check: ignore app/sitemap.ts app/robots.ts -->
+<!-- docs-check: ignore public/screenshots/ -->
 
-Status: **proposed**, waiting for the owner's review. From the
+Status: **in progress** (phase 1; see its Status column). From the
 [December 2026 assessment](site-assessment-2026-12.md). Tracking issue with
 checkboxes: [#425](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/425). Each issue holds its own evidence, fix and "done when" list.
 
@@ -67,13 +67,13 @@ per session and pull request unless noted, as `AGENTS.md` asks.
 | Order | Issue | Item | WSJF | Do after | Status |
 |---|---|---|---|---|---|
 | 1 | [#409](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/409) | Enforce the CI checks: the sandbox and main rulesets require none | 20.0 | — | Owner setting |
-| 2 | [#410](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/410) | Add sitemap.xml and robots.txt | 16.0 | — | Built, PR #426 |
-| 3 | [#408](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/408) | Dependency updates (Next.js, sanitize-html and three more) | 11.0 | — | Checked locally, ready to merge |
-| 4 | [#411](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/411) | Year-end rollover: goals, holiday card and Winter season are about to go stale | 10.0 | — | Reminder built, PR #426; goals and end dates need the owner |
-| 5 | [#412](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/412) | V2ME: a malformed plan file crashes the page for good, and the reset button does not fix it | 9.0 | — | Built, PR #426 |
+| 2 | [#410](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/410) | Add sitemap.xml and robots.txt | 16.0 | — | Done, PR #426 |
+| 3 | [#408](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/408) | Dependency updates (Next.js, sanitize-html and three more) | 11.0 | — | Done |
+| 4 | [#411](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/411) | Year-end rollover: goals, holiday card and Winter season are about to go stale | 10.0 | — | Reminder done, PR #426; goals and end dates need the owner |
+| 5 | [#412](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/412) | V2ME: a malformed plan file crashes the page for good, and the reset button does not fix it | 9.0 | — | Done, PR #426 |
 | 6 | [#413](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/413) | Decide how to measure visits: today no change can be shown to work | 9.0 | — | Owner decision |
 | 7 | [#375](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/375) | Turn off connectors and skills not needed for coding | 5.0 | — | Owner setting |
-| 8 | [#372](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/372) | Delete the unused `public/screenshots/` folder (7.6 MB) | 3.0 | — | Owner decision |
+| 8 | [#372](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/372) | Delete the unused `public/screenshots/` folder (7.6 MB) | 3.0 | — | Done |
 
 **Done when:** CI is enforced, the V2ME bug is fixed, search engines have a sitemap, nothing on the site is out of date, and the measurement decision is made.
 
