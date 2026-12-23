@@ -16,7 +16,7 @@ const VARIANTS = {
    */
   header: {
     label: 'End disco and reset stars',
-    className: `${headerIconButtonClass} text-accent-orange ${FEATURES.djStand ? 'max-sm:hidden' : ''}`,
+    className: `${headerIconButtonClass} text-accent-orange-text ${FEATURES.djStand ? 'max-sm:hidden' : ''}`,
     iconOnly: true,
     iconClassName: undefined,
     labelClassName: undefined,

@@ -36,7 +36,7 @@ export function ThemeModeCard() {
         <div>
           <IconHeading
             icon={
-              <span className="scale-150 text-accent-orange">
+              <span className="scale-150 text-accent-orange" aria-hidden="true">
                 <ThemeIcon theme="xanga" />
               </span>
             }

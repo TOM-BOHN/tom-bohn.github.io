@@ -1,7 +1,7 @@
 // Shared text styles for the Xanga sidebar applets.
 
-// Link: theme link color, underline, link-hover color on hover/focus.
-export const APPLET_LINK_CLASS = 'text-link underline underline-offset-2 hover:text-link-hover focus-visible:text-link-hover'
+// Link: theme link color, underline, link-hover color on hover/focus; padded to a 24px tap target.
+export const APPLET_LINK_CLASS = 'inline-block py-1 text-link underline underline-offset-2 hover:text-link-hover focus-visible:text-link-hover'
 
 /** An applet's body text and status lines ("Loading…", plain error messages). */
 export const APPLET_TEXT_CLASS = 'text-sm text-text-secondary'
