@@ -160,7 +160,7 @@ All in [#417](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/417) unless 
 | Primary button on a phone (375×740) | 1031px down | On the first screen | 2 |
 | Accessibility scan, 15 routes × 3 themes | Contrast and target-size failures | 0 WCAG AA violations | 2 |
 | Pages opened in CI | 0 | Every route type | 3 |
-| Mobile Lighthouse performance (lab) | 56–63 | 85 or more | 4 |
+| Mobile Lighthouse performance (lab) | 64 live Home, 72 live Projects | 85 or more | 4 |
 | Style work on Home at 4x slowdown | 2.1–7.2 s | Within 25% of a no-stars build | 4 |
 | Release Notes HTML | 616 KB | Under 250 KB | 5 |
 | Newest blog post | March 1, 2026 | One new post | 5 |

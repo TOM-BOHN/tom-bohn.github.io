@@ -17,7 +17,8 @@ less from it than it should.
    is limited to a VIP list, but all 26 case studies are public. No Salesforce
    case study appears on Home.
 2. **The default theme is slow on phones.** The 840-star sky causes most of the
-   main-thread work. Mobile Lighthouse performance is 56–63.
+   main-thread work. Mobile Lighthouse performance is 64 on the live Home page and
+   72 on Projects (56–63 on the built copy).
 3. **The safety net has gaps.** CI checks are not enforced on `sandbox`, nothing
    opens a browser in CI, and the content code has no tests. One confirmed bug
    got through: a malformed V2ME plan crashes that page for good.
@@ -52,7 +53,7 @@ grades are a judgment; the numbers under each are measured.
 |---|---|---|
 | Slow main thread on phones | Blocking time 1.4–2.9 s, LCP 3.9–4.4 s. Hiding the stars cuts style work on Home from 2.1–7.2 s to 0.3–0.5 s | #420 |
 | Everyone downloads party and Xanga code | No dynamic imports; one shared chunk is 71% unused on Home | #423 |
-| No sitemap or robots file | Missing from the build; 43 indexable routes | #410 |
+| No sitemap or robots file | Both return 404 on the live site; 43 indexable routes | #410 |
 | No measurement | No analytics or search data to judge changes by | #413 |
 | Release Notes is very heavy | 616 KB of HTML, 5,099 elements | #424 |
 
@@ -62,6 +63,11 @@ grades are a judgment; the numbers under each are measured.
 | Projects | 58 | 100 | 4.4 s | 1.6 s | 847 KB |
 | Release Notes | 56 | 93 | 4.3 s | 2.9 s | 652 KB |
 | Salesforce Health Insights | 63 | 100 | 3.9 s | 1.4 s | 478 KB |
+| **Live** Home | 64 | 100 | 3.3 s | 2.2 s | 597 KB |
+| **Live** Projects | 72 | 100 | 3.5 s | 0.8 s | 850 KB |
+
+Unmarked rows are the built copy served locally. The live server answers in
+about 50 ms, so the delay is in the page, not the hosting.
 
 ## Repo and process: B+
 
@@ -166,11 +172,12 @@ grades are a judgment; the numbers under each are measured.
 - **Checks:** `npm run build`, `lint`, `test`, `docs:check`, `projects:check`, `npm audit`, and test coverage from the Node test runner.
 - **Browser sweep:** the built site, 15 routes × 3 themes × 2 widths (90 views) in Chromium with axe (WCAG 2.2 AA and best practices), overflow, target sizes, console errors and screenshots. Reduced motion was on.
 - **Speed:** Lighthouse mobile, one run per page, plus repeated A/B runs of Home at 4x CPU slowdown.
+- **Live site:** `thomaslbohn.com` serves the same Home markup as the build tested here; status codes, headers and two Lighthouse runs were checked. `/projects/` and `/v2me/` open without signing in.
 - **Bug:** V2ME uploads of four malformed plans, then reload and reset.
 
 **Limits**
 
-- This was the built copy, not the live site; this session could not reach `thomaslbohn.com`. Hosting, headers and real-visitor speed are untested.
+- The browser sweep ran on the built copy. Live checks were lighter, with one Lighthouse run per page. The redirect from `http://` to `https://` could not be tested from here, and there is no data on real visitors' speed.
 - Timings come from a shared container without a graphics card and varied by more than 2x between runs. Trust the comparisons more than the absolute numbers.
 - No screen reader, real phone or visitor testing. axe finds only part of all accessibility problems.
 - Disco, dress-up and the opened holiday card were not re-reviewed; their own specs and issues cover them.
