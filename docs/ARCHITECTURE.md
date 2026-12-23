@@ -90,7 +90,7 @@ storage.
 | `disco-track` | The track on the DJ stand | `lib/usePlaylist.ts` | `m` | Disco ending, either reset |
 | `winter-bio-hat` | Hat on the profile photo | `PhotoDress.tsx`, `lib/useWinterHat.ts` | `h` | either reset |
 | `winter-bio-accessories` | Beard, eyewear and shirt on the profile photo (comma list) | `PhotoDress.tsx`, `lib/usePhotoAccessories.ts` | `a` | either reset |
-| `v2me-plan` | The visitor's V2ME plan | `V2MePageWrapper` | **never** | the page's own controls only |
+| `v2me-plan` | The visitor's V2ME plan | `lib/v2meModel.ts`, `V2MePageWrapper` | **never** | the page's own controls only, its crash screen included (`app/v2me/error.tsx`) |
 
 `site:last-error` (`sessionStorage`) holds the last crash for bug reports.
 `greeting-opened` (`sessionStorage`, `lib/useSessionFlag.ts`) remembers that
@@ -186,6 +186,7 @@ A new service needs a line there, or the browser blocks it. Its limits are in
 |-------|-----------|-----------------------|
 | Stars or Disco | `StarfieldErrorBoundary` | The page stays up; party settings reset; a small notice |
 | A page | `app/error.tsx` | Try again, or reset theme and Disco settings |
+| V2ME | `app/v2me/error.tsx` | The same, plus download the saved plan or start over |
 | The whole layout | `app/global-error.tsx` | The same, without site chrome |
 | Unknown address | `app/not-found.tsx` | The 404 page |
 
@@ -193,7 +194,7 @@ A new service needs a line there, or the browser blocks it. Its limits are in
 
 **A page.** Create `app/<route>/page.tsx` with `PageShell`, `PageHeader` and
 `metadata = pageMetadata({ … })`. Add it once to `NAV_SECTIONS` in
-`lib/nav.ts` and to the table in `SITE.md`.
+`lib/nav.ts` (the sitemap follows it) and to the table in `SITE.md`.
 
 **A theme.** Add it to `THEMES` and `THEME_LABEL` (`lib/theme.ts`), give it an
 icon in `ThemeIcon`, and set its tokens in `app/globals.css`.
