@@ -34,7 +34,7 @@ You should receive an acknowledgment within a few days. Please allow reasonable 
 |-------|------------------|
 | Share links (query string) | Every value is checked against a fixed list or a strict parser (`lib/urlState.ts`); one bad value rejects all the settings in the link. Values are never written into HTML. |
 | Saved settings (`localStorage`) | Parsed and validated on every read; bad values fall back to defaults. |
-| V2ME file uploads | Parsed as JSON and checked by `lib/v2meModel.ts`; stays in the browser. |
+| V2ME file uploads | Parsed as JSON and checked down to each item by `lib/v2meModel.ts` (unreadable items are left out); stays in the browser. |
 | Markdown content | Rendered at build time through `sanitize-html` (`lib/markdown.ts`). |
 | Podcast feeds, weather, hit counter | Shown as text, never as HTML; links must be http(s). |
 
