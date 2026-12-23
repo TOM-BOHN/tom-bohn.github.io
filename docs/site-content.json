@@ -1,5 +1,5 @@
 {
-  "$comment": "Places on the live site that describe how the site works. `sources` hold the visitor-facing words; `truth` is the code and docs those words describe. `npm run docs:check` checks every path exists, and `-- --stale` ranks entries by how often their truth changed since their sources did. `live` entries stay current; `history` entries were true when written and are only checked for names and links, never rewritten. Add an entry when a page starts explaining the site. Process: .cursor/skills/docs-refresh/SKILL.md",
+  "$comment": "Places on the live site that describe how the site works. `sources` hold the visitor-facing words; `truth` is the code and docs those words describe. `npm run docs:check` checks every path exists, and `-- --stale` ranks entries by how often their truth changed since their sources did. `live` entries stay current; `history` entries were true when written and are only checked for names and links, never rewritten. Add an entry when a page starts explaining the site. `dated` lists content that goes stale on a date: every run warns once `reviewAfter` has passed, until the content is updated and the date moved. Process: .cursor/skills/docs-refresh/SKILL.md",
   "entries": [
     {
       "id": "about-site-stack",
@@ -175,7 +175,8 @@
       "what": "What lives in the browser and what the reset clears",
       "kind": "live",
       "sources": [
-        "components/ErrorRecovery.tsx"
+        "components/ErrorRecovery.tsx",
+        "app/v2me/error.tsx"
       ],
       "truth": [
         "lib/siteSettings.ts",
@@ -192,6 +193,36 @@
       ],
       "truth": [
         "data/releases.json"
+      ]
+    }
+  ],
+  "dated": [
+    {
+      "id": "learning-goals",
+      "where": "/certifications/ (this year's goals)",
+      "what": "Swap the finished year's goals for the new year's",
+      "reviewAfter": "2026-12-31",
+      "sources": [
+        "data/learning/learning.json"
+      ]
+    },
+    {
+      "id": "holiday-card",
+      "where": "Footer link and /greetings/",
+      "what": "Take the footer link down (FEATURES.greetingsCard), or update the card's year",
+      "reviewAfter": "2027-01-01",
+      "sources": [
+        "lib/features.ts",
+        "data/greetings.json"
+      ]
+    },
+    {
+      "id": "disco-season",
+      "where": "Disco mode's default season",
+      "what": "Decide whether Winter stays the default (FEATURES.discoSeason)",
+      "reviewAfter": "2027-01-01",
+      "sources": [
+        "lib/features.ts"
       ]
     }
   ]

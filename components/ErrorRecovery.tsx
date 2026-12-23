@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { SmartLink } from '@/components/ui/SmartLink'
 import { TerminalStatusCard } from '@/components/ui/TerminalStatusCard'
 import {
@@ -18,6 +18,8 @@ export type ErrorRecoveryProps = {
   error: Error & { digest?: string }
   /** Next.js error boundary retry (re-render the segment). */
   reset?: () => void
+  /** A page's own way back (V2ME's saved plan), under the shared buttons. */
+  children?: ReactNode
 }
 
 /** Log once per mount so digests show up in the console for bug reports. */
@@ -50,7 +52,7 @@ function resetAndReload(scope: SettingsResetScope) {
  * Shared recovery UI for app/error.tsx and app/global-error.tsx: explain,
  * Try again, Reset site settings, Go home / Go back. Styled like the 404 page.
  */
-export function ErrorRecovery({ error, reset }: ErrorRecoveryProps) {
+export function ErrorRecovery({ error, reset, children }: ErrorRecoveryProps) {
   useLogError(error)
   const headingRef = useRef<HTMLHeadingElement>(null)
 
@@ -89,6 +91,8 @@ export function ErrorRecovery({ error, reset }: ErrorRecoveryProps) {
           Go back
         </button>
       </div>
+
+      {children}
 
       <details className="mt-8 rounded-xl border border-border bg-surface p-4 text-sm">
         <summary className={`cursor-pointer font-semibold text-text-primary rounded-sm ${focusRingClass}`}>
