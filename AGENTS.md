@@ -102,6 +102,7 @@ Current temporary ignores (each must stay linked to an open issue):
 - Docs refresh (READMEs, developer docs, `docs/ARCHITECTURE.md`, specs, agent docs; quick **Check** after a batch of coding, or a phased **Full refresh**; one home per fact; `npm run docs:check` finds missing paths, unknown scripts and broken links, `-- --stale` ranks docs, and the on-site explanations in `docs/site-content.json`, by drift): `.cursor/skills/docs-refresh/SKILL.md` (also linked at `.claude/skills/`). First full refresh: `docs/plans/docs-refresh-plan.md`
 - Medium blog sync workflow: `.cursor/rules/medium-blog-sync.mdc` + `npm run sync:medium`
 - Badge pipelines: `npm run badges:credly` / `badges:accredible` / `badges:trailhead` (see `scripts/README.md`)
+- What to work on next (issues ranked by WSJF, in phases, with owner decisions): `docs/plans/improvement-roadmap.md`; tracking issue #425
 - Bio-picture dress-up (Winter Disco) status and next steps: `docs/plans/bio-picture-dress-up.md`
 - Site-wide refactoring (phased, one fresh session per phase; status table, safety net, findings register): `docs/plans/refactoring-plan.md`. Refactor PRs join the `refactoring` initiative in `content/releases/releases.yml`.
 - Page intro copy (`PageHeader` `description`): template + 12-point rubric in `CONTRIBUTING.md` → "Page intros"; ship at 11+/12
