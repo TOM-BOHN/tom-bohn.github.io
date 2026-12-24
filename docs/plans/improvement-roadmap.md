@@ -109,8 +109,8 @@ per session and pull request unless noted, as `AGENTS.md` asks.
 | Order | Issue | Item | WSJF | Do after | Status |
 |---|---|---|---|---|---|
 | 1 | [#420](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/420) | Performance: the star field causes most of the main-thread work in the default theme | 3.8 | [#419](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/419) | Done |
-| 2 | [#405](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/405) | Winter Disco drops to about 6fps with an accessory on | 2.7 | [#420](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/420) | Next |
-| 3 | [#423](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/423) | Load Disco, dress-up and Xanga code only when they are used | 2.4 | [#419](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/419), [#420](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/420) | Not started |
+| 2 | [#405](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/405) | Winter Disco drops to about 6fps with an accessory on | 2.7 | [#420](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/420) | Done |
+| 3 | [#423](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/423) | Load Disco, dress-up and Xanga code only when they are used | 2.4 | [#419](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/419), [#420](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/420) | Next |
 
 **Done when:** Style work on Home is close to a build with no stars. Party and Xanga code loads only when used.
 

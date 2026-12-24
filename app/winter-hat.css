@@ -240,6 +240,9 @@
   border-radius: 0.55rem;
   cursor: pointer;
   scroll-snap-align: center;
+  /* A row holds five copies of its stops (DIAL_COPIES) and shows a few: the browser skips the rest, and
+     their curve animation. Clips the tile to its slot; the window's border covers that edge. */
+  content-visibility: auto;
 }
 
 .photo-dial-slot .photo-tile {
