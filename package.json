@@ -7,7 +7,6 @@
   },
   "scripts": {
     "dev": "next dev",
-    "prebuild": "node scripts/starfield/build-star-layers.js --check",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
@@ -35,7 +34,6 @@
     "ci:wait": "node scripts/ci/wait.js",
     "refactor:baseline": "node scripts/refactor/baseline.js",
     "refactor:check": "node scripts/refactor/check.js",
-    "stars": "node scripts/starfield/build-star-layers.js",
     "test": "node --import tsx --test lib/__tests__/*.test.ts"
   },
   "dependencies": {

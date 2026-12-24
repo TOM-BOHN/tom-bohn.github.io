@@ -35,7 +35,7 @@ lib/use*.ts                     hooks: saved state, URL, effects
 | `components/` never import a loader | lint (`eslint.config.mjs`) |
 | `lib/` never imports a component | lint |
 | `target="_blank"` only in `SmartLink` | lint |
-| Generated files are never hand-edited | `npm run stars -- --check` before each build; in Claude Code, a hook for all of them (`scripts/agent-hooks/`) |
+| Generated files are never hand-edited | in Claude Code, a hook (`scripts/agent-hooks/`) |
 | Nothing is pushed straight to `main` | the same hook |
 
 A hook that needs a component's context (the theme, the Xanga layout) lives in
@@ -68,8 +68,8 @@ PR and a deploy.
 3. React hydrates. Saved settings are read through `lib/localStore.ts`.
 4. `SceneHost` puts on the page's scene, if it has one (see below).
 5. `UrlStateHost` checks the address for a Share link and applies it.
-6. `StarfieldEffects` applies star settings and, past the Disco threshold,
-   starts the party.
+6. `StarField` draws the sky at the saved star settings, and
+   `StarfieldEffects` starts the party past the Disco threshold.
 
 The server can't know what a browser has saved, so every stored value renders
 its default first and the real one just after. Only the theme is worth an

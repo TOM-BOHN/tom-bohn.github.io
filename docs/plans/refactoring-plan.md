@@ -1,5 +1,6 @@
 # Refactoring plan: code standards across the whole site
 
+<!-- docs-check: ignore scripts/starfield/ (the star generator, removed with #420) -->
 Status: **done** (R0–R11 and R3b done; R11's UI nits N1–N19 merged Dec 6, 2026). Deferred rows and owner decisions are listed under Results.
 Owner approves each phase's PR.
 Findings register: [`refactoring-findings.md`](refactoring-findings.md).
