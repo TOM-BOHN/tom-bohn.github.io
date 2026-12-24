@@ -1,6 +1,7 @@
 ---
 title: Customer Health Intelligence and the Success Program Recommendations App
 summary: 'The front end of Salesforce''s first customer health recommendation engine: near real-time trends and recommendations for Customer Success Managers, with plain-language explanations of an XGBoost attrition model that lifted CSAT by 15%.'
+featured: "Put near real-time health trends and plain-language recommendations in front of Customer Success Managers, and lifted CSAT by 15%."
 theme: customer-success-score
 status: shipped
 role: Director, Solution Architecture; led the application design team and wrote the model explanations

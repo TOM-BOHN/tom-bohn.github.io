@@ -85,7 +85,7 @@ per session and pull request unless noted, as `AGENTS.md` asks.
 |---|---|---|---|---|---|
 | 1 | [#414](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/414) | Open Projects to everyone and feature the Salesforce case studies on Home | 7.7 | [#413](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/413) | Done |
 | 2 | [#415](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/415) | Fix the remaining WCAG AA failures: light-theme orange text and small targets | 5.5 | — | Done |
-| 3 | [#416](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/416) | Home hero: put the pitch, proof and call to action on a phone's first screen | 4.7 | [#414](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/414) | Next |
+| 3 | [#416](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/416) | Home hero: put the pitch, proof and call to action on a phone's first screen | 4.7 | [#414](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/414) | Done |
 
 **Done when:** A phone visitor sees the pitch and a button on the first screen and reaches a Salesforce case study in one tap. No accessibility failures in the automated scan.
 

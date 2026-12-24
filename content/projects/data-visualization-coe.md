@@ -1,6 +1,7 @@
 ---
 title: Data Visualization Center of Excellence
 summary: 'Founded a Tableau center of excellence for Salesforce''s Distribution and Customer Success organizations: 6 guidelines and 150+ best practices, coaching for 200+ dashboard creators serving 30,000 users, and up to 4x faster processes.'
+featured: "Coached 200+ dashboard creators serving 30,000 users, with processes up to 4x faster."
 theme: data-management-best-practices
 status: shipped
 role: 'Founder and Director, Program Management: Data Visualization Center of Excellence'
