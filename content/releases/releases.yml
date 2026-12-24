@@ -144,6 +144,16 @@ initiatives:
     title: "Parking lot: out-of-scope items become tracked issues"
     tier: upkeep
 
+  # The December site assessment and what it led to (phases 1-4 of
+  # docs/plans/improvement-roadmap.md). The title came out as a branch name.
+  - pr: 426
+    title: "A clearer Home page and a faster site"
+  # The release notes refresh for the Dec 24 deploy: it shares #426's branch.
+  - id: release-notes-refresh-2026-12-24
+    title: "Release notes refresh"
+    prs: [438]
+    tier: upkeep
+
 releases:
   # The January sandbox merges were one launch, not several releases.
   - merge_prs: [2, 18]

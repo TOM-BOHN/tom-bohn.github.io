@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-20T04:06:32+00:00",
+  "generatedAt": "2026-12-24T07:24:12-06:00",
   "totals": {
-    "prs": 260,
-    "releases": 26,
+    "prs": 271,
+    "releases": 27,
     "firstMerge": "2026-01-12",
-    "lastMerge": "2026-12-20"
+    "lastMerge": "2026-12-24"
   },
   "activity": [
     {
@@ -201,7 +201,11 @@
     },
     {
       "week": "2026-12-14",
-      "prs": 56
+      "prs": 57
+    },
+    {
+      "week": "2026-12-21",
+      "prs": 10
     }
   ],
   "eras": [
@@ -232,15 +236,156 @@
   ],
   "releases": [
     {
+      "id": "2026-12-u",
+      "title": "A clearer Home page and a faster site",
+      "era": "content",
+      "from": "2026-12-23",
+      "to": "2026-12-24",
+      "tier": "improvement",
+      "investment": 0.771,
+      "impact": 0.356,
+      "commit": "a0626c0b56ac61f92ef1b96d886426c0d480f080",
+      "visual": {
+        "change": 0.045,
+        "pages": [
+          {
+            "page": "/",
+            "label": "Home",
+            "change": 0.219
+          },
+          {
+            "page": "/about/",
+            "label": "About",
+            "change": 0.001
+          },
+          {
+            "page": "/blog/",
+            "label": "Blog",
+            "change": 0.001
+          },
+          {
+            "page": "/projects/",
+            "label": "Projects",
+            "change": 0.001
+          },
+          {
+            "page": "/hub/",
+            "label": "Hub",
+            "change": 0.004
+          }
+        ]
+      },
+      "screenshots": [
+        {
+          "page": "/",
+          "label": "Home",
+          "kind": "page",
+          "change": 0.219,
+          "before": "/images/releases/e9fdc7d/home.webp",
+          "after": "/images/releases/a0626c0/home.webp"
+        },
+        {
+          "page": "/",
+          "label": "Home (Xanga mode)",
+          "kind": "mode",
+          "change": 0.216,
+          "before": "/images/releases/e9fdc7d/home-xanga.webp",
+          "after": "/images/releases/a0626c0/home-xanga.webp"
+        }
+      ],
+      "growth": {
+        "routes": 13,
+        "projects": 26,
+        "posts": 7,
+        "badges": 41
+      },
+      "initiatives": [
+        {
+          "id": "sharp-euler-426",
+          "title": "A clearer Home page and a faster site",
+          "tier": "improvement",
+          "kind": "design",
+          "areas": [
+            "deps",
+            "design",
+            "docs",
+            "home",
+            "pipeline",
+            "projects",
+            "v2me",
+            "xanga"
+          ],
+          "investment": 0.772,
+          "impact": 0.356,
+          "prs": [
+            {
+              "number": 426,
+              "title": "Site assessment, improvement roadmap and phase 1",
+              "mergedAt": "2026-12-23T16:11:09-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/426"
+            },
+            {
+              "number": 429,
+              "title": "Delete the unused public/screenshots/ folder",
+              "mergedAt": "2026-12-23T16:23:55-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/429"
+            },
+            {
+              "number": 430,
+              "title": "Fix the remaining WCAG AA failures",
+              "mergedAt": "2026-12-23T20:21:03-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/430"
+            },
+            {
+              "number": 432,
+              "title": "Open Projects to everyone and lead Home with Salesforce case studies",
+              "mergedAt": "2026-12-23T20:29:16-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/432"
+            },
+            {
+              "number": 433,
+              "title": "Home hero: pitch, results and buttons on a phone's first screen",
+              "mergedAt": "2026-12-23T20:43:05-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/433"
+            },
+            {
+              "number": 434,
+              "title": "Phase 3: content tests and a browser check in CI, plus holiday dates and a visit counter",
+              "mergedAt": "2026-12-23T21:57:23-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/434"
+            },
+            {
+              "number": 435,
+              "title": "Agent tooling: hooks for the hard rules, site audit, performance and content review",
+              "mergedAt": "2026-12-24T07:04:56-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/435"
+            },
+            {
+              "number": 436,
+              "title": "Slim AGENTS.md to gates, session economy and pointers",
+              "mergedAt": "2026-12-24T07:10:55-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/436"
+            },
+            {
+              "number": 437,
+              "title": "Draw the star field on a canvas: about 80% less style work on dark pages",
+              "mergedAt": "2026-12-24T07:24:12-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/437"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "2026-12-t",
       "title": "Upkeep",
       "era": "content",
       "from": "2026-12-19",
       "to": "2026-12-19",
       "tier": "upkeep",
-      "investment": 0.573,
+      "investment": 0.585,
       "impact": 0,
-      "commit": "ef729a3817a50293dc63fc4d0ded1165ff1a5ed2",
+      "commit": "e9fdc7dc40d01e33c9cc33bb5ee3b3e7827b43cf",
       "visual": {
         "change": 0,
         "pages": [
@@ -416,6 +561,26 @@
               "title": "Release notes refresh",
               "mergedAt": "2026-12-19T19:06:57-06:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/397"
+            }
+          ]
+        },
+        {
+          "id": "release-notes-407",
+          "title": "Dependency & security upkeep",
+          "tier": "upkeep",
+          "kind": "upkeep",
+          "areas": [
+            "design",
+            "docs"
+          ],
+          "investment": 0.206,
+          "impact": 0,
+          "prs": [
+            {
+              "number": 407,
+              "title": "Release notes refresh",
+              "mergedAt": "2026-12-19T22:12:44-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/407"
             }
           ]
         }
@@ -1038,8 +1203,8 @@
           "page": "/",
           "label": "Bio-picture dress-up",
           "kind": "mode",
-          "change": 0.201,
-          "before": "/images/releases/ea051d6/bio-picture-dress-up.webp",
+          "change": 0,
+          "before": "/images/releases/91268cf/bio-picture-dress-up.webp",
           "after": "/images/releases/13ee2ad/bio-picture-dress-up.webp"
         }
       ],
@@ -1183,11 +1348,11 @@
       "summary": "The site has a holiday card at /greetings/: it opens in the Winter Disco sky with a greeting beside the photo, and you can add a name and copy a link to send it on. At the bottom, the winter sky is offered as a video-call background for Google Meet, Teams or Zoom, as a picture or a 20-second looping video with Santa's sleigh, string lights, parachuting elves and a tree on each side. Shared links to the card now show a fresh preview of it.",
       "era": "content",
       "from": "2026-12-17",
-      "to": "2026-12-18",
+      "to": "2026-12-23",
       "tier": "improvement",
-      "investment": 0.693,
+      "investment": 0.713,
       "impact": 0.561,
-      "commit": "ea051d62dbc21f320614ef2cdfeba76967e5e734",
+      "commit": "91268cf81a01ac2d62f931c66ed254b01b00daf8",
       "visual": {
         "change": 0.042,
         "pages": [
@@ -1226,7 +1391,7 @@
           "change": 1,
           "new": true,
           "before": null,
-          "after": "/images/releases/ea051d6/holiday-card.webp"
+          "after": "/images/releases/91268cf/holiday-card.webp"
         },
         {
           "page": "/blog/",
@@ -1234,7 +1399,7 @@
           "kind": "page",
           "change": 0.103,
           "before": "/images/releases/a651bb9/blog.webp",
-          "after": "/images/releases/ea051d6/blog.webp"
+          "after": "/images/releases/91268cf/blog.webp"
         },
         {
           "page": "/projects/",
@@ -1242,7 +1407,7 @@
           "kind": "page",
           "change": 0.097,
           "before": "/images/releases/a651bb9/projects.webp",
-          "after": "/images/releases/ea051d6/projects.webp"
+          "after": "/images/releases/91268cf/projects.webp"
         }
       ],
       "growth": {
@@ -1318,7 +1483,7 @@
           "areas": [
             "deps"
           ],
-          "investment": 0.271,
+          "investment": 0.335,
           "impact": 0,
           "prs": [
             {
@@ -1332,6 +1497,12 @@
               "title": "Chore(deps)(deps): bump the npm_and_yarn group across 1 directory with 8 updates",
               "mergedAt": "2026-12-17T21:02:47-06:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/321"
+            },
+            {
+              "number": 408,
+              "title": "Chore(deps)(deps): bump the npm_and_yarn group with 5 updates",
+              "mergedAt": "2026-12-23T16:12:26-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/408"
             }
           ]
         },
