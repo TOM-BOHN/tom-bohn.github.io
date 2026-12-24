@@ -25,6 +25,7 @@ You should receive an acknowledgment within a few days. Please allow reasonable 
 
 - This is a **static** Next.js export (`output: 'export'`). There is no server-side application runtime or database in production.
 - Visitors' settings and V2ME plans stay in their own browser. The site has no accounts and collects no personal data.
+- Visit counts use GoatCounter, without cookies or its script (`lib/visitCounter.ts`; off until `GOATCOUNTER_CODE` is set). Each page view sends the page's path and title, the referring site and the screen size.
 - Dependency updates are managed with Dependabot (`.github/dependabot.yml`), targeting `sandbox`. After bumps, run `npm audit` and `npm run build`.
 - Failed upgrades are tracked as migrations, not permanent freezes (`.cursor/skills/dependabot-upgrade/SKILL.md`). Every temporary ignore cites an open issue; the current ones are listed in "Dependency upgrades" in [AGENTS.md](./AGENTS.md).
 

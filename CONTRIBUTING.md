@@ -15,7 +15,7 @@ npm test
 npm run docs:check  # docs name only files, scripts and links that exist
 ```
 
-CI (`.github/workflows/ci.yml`) runs all four on every PR to `sandbox`, and the promotion workflow runs the build, tests and lint again. A PR that touches project pages also runs `npm run projects:check` (`.github/workflows/project-pages.yml`).
+CI (`.github/workflows/ci.yml`) runs all four on every PR to `sandbox`, plus `npm run site:check` (opens the built pages in a browser: crashes, accessibility, key flows, page weight), and the promotion workflow runs the build, tests and lint again. A PR that touches project pages also runs `npm run projects:check` (`.github/workflows/project-pages.yml`).
 
 The stack is listed in [README.md](./README.md#tech-stack); exact versions are in `package.json`.
 

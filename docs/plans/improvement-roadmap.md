@@ -2,7 +2,7 @@
 
 <!-- docs-check: ignore public/screenshots/ -->
 
-Status: **in progress** (see the Status columns in phases 1 and 2). From the
+Status: **in progress** (see the Status columns in phases 1 to 3). From the
 [December 2026 assessment](site-assessment-2026-12.md). Tracking issue with
 checkboxes: [#425](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/425). Each issue holds its own evidence, fix and "done when" list.
 
@@ -10,10 +10,10 @@ checkboxes: [#425](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/425). E
 
 | Decision | Recommendation | Issue |
 |---|---|---|
-| Require CI checks on `sandbox` (repository setting) | Yes: the `Build, lint and test` check | [#409](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/409) |
-| How to measure visits | A cookieless, aggregate-only service plus Search Console | [#413](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/413) |
+| Require CI checks on `sandbox` (repository setting) | **Decided:** yes, the `Build, lint and test` check | [#409](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/409) |
+| How to measure visits | **Decided:** GoatCounter (no cookies, totals only) plus Search Console | [#413](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/413) |
 | Take Projects out of VIP + Beta | Yes: it is already public | [#414](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/414) |
-| 2027 goals; when the holiday card and Winter season end | Swap goals on January 1; card link down in early January | [#411](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/411) |
+| 2027 goals; when the holiday card and Winter season end | Swap goals on January 1. **Decided:** the card and Winter stay through January 31 | [#411](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/411) |
 | Full posts on this site, or summaries | Full posts here, with Medium as the copy | [#422](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/422) |
 
 ## Stack rank
@@ -66,12 +66,12 @@ per session and pull request unless noted, as `AGENTS.md` asks.
 
 | Order | Issue | Item | WSJF | Do after | Status |
 |---|---|---|---|---|---|
-| 1 | [#409](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/409) | Enforce the CI checks: the sandbox and main rulesets require none | 20.0 | — | Owner setting |
+| 1 | [#409](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/409) | Enforce the CI checks: the sandbox and main rulesets require none | 20.0 | — | Approved; the owner turns it on in GitHub settings |
 | 2 | [#410](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/410) | Add sitemap.xml and robots.txt | 16.0 | — | Done, PR #426 |
 | 3 | [#408](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/408) | Dependency updates (Next.js, sanitize-html and three more) | 11.0 | — | Done |
-| 4 | [#411](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/411) | Year-end rollover: goals, holiday card and Winter season are about to go stale | 10.0 | — | Reminder done, PR #426; goals and end dates need the owner |
+| 4 | [#411](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/411) | Year-end rollover: goals, holiday card and Winter season are about to go stale | 10.0 | — | Holidays run through January 31, 2027, with a reminder; 2027 goals need the owner |
 | 5 | [#412](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/412) | V2ME: a malformed plan file crashes the page for good, and the reset button does not fix it | 9.0 | — | Done, PR #426 |
-| 6 | [#413](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/413) | Decide how to measure visits: today no change can be shown to work | 9.0 | — | Owner decision |
+| 6 | [#413](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/413) | Decide how to measure visits: today no change can be shown to work | 9.0 | — | GoatCounter built in; starts once the account code is set |
 | 7 | [#375](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/375) | Turn off connectors and skills not needed for coding | 5.0 | — | Owner setting |
 | 8 | [#372](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/372) | Delete the unused `public/screenshots/` folder (7.6 MB) | 3.0 | — | Done |
 
@@ -93,12 +93,12 @@ per session and pull request unless noted, as `AGENTS.md` asks.
 
 **Goal:** Make quality automatic before changing anything risky.
 
-| Order | Issue | Item | WSJF | Do after |
-|---|---|---|---|---|
-| 1 | [#418](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/418) | Unit-test the content side: models, loaders and the Markdown sanitizer | 4.3 | [#412](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/412) |
-| 2 | [#419](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/419) | CI: browser smoke test, axe scan and page-weight budget | 4.2 | [#409](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/409), [#415](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/415) |
-| 3 | [#417](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/417) | Agent tooling: hooks for the hard rules, a site-audit skill and a content reviewer | 4.3 | [#419](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/419) |
-| 4 | [#373](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/373) | Slim AGENTS.md | 2.7 | [#417](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/417) |
+| Order | Issue | Item | WSJF | Do after | Status |
+|---|---|---|---|---|---|
+| 1 | [#418](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/418) | Unit-test the content side: models, loaders and the Markdown sanitizer | 4.3 | [#412](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/412) | Done |
+| 2 | [#419](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/419) | CI: browser smoke test, axe scan and page-weight budget | 4.2 | [#409](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/409), [#415](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/415) | Done |
+| 3 | [#417](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/417) | Agent tooling: hooks for the hard rules, a site-audit skill and a content reviewer | 4.3 | [#419](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/419) | Next |
+| 4 | [#373](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/373) | Slim AGENTS.md | 2.7 | [#417](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/417) |  |
 
 **Done when:** CI catches a crash, a contrast failure or a page-weight jump. Agents are stopped from breaking the hard rules, not just told about them.
 

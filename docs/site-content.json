@@ -209,8 +209,8 @@
     {
       "id": "holiday-card",
       "where": "Footer link and /greetings/",
-      "what": "Take the footer link down (FEATURES.greetingsCard), or update the card's year",
-      "reviewAfter": "2027-01-01",
+      "what": "The holidays run through January 31: then take the footer link down (FEATURES.greetingsCard)",
+      "reviewAfter": "2027-01-31",
       "sources": [
         "lib/features.ts",
         "data/greetings.json"
@@ -219,8 +219,8 @@
     {
       "id": "disco-season",
       "where": "Disco mode's default season",
-      "what": "Decide whether Winter stays the default (FEATURES.discoSeason)",
-      "reviewAfter": "2027-01-01",
+      "what": "The holidays run through January 31: then set the default back to space (FEATURES.discoSeason)",
+      "reviewAfter": "2027-01-31",
       "sources": [
         "lib/features.ts"
       ]
