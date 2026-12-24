@@ -146,12 +146,13 @@ initiatives:
 
   # The December site assessment and what it led to (phases 1-4 of
   # docs/plans/improvement-roadmap.md). The title came out as a branch name.
-  - pr: 426
+  - id: site-assessment-2026-12
     title: "A clearer Home page and a faster site"
-  # The release notes refresh for the Dec 24 deploy: it shares #426's branch.
+    prs: [426, 429, 430, 432, 433, 434, 435, 436, 437, 439, 441]
+  # The release notes refreshes for the Dec 24 deploys: they share feature branches.
   - id: release-notes-refresh-2026-12-24
     title: "Release notes refresh"
-    prs: [438]
+    prs: [438, 442]
     tier: upkeep
 
 releases:
@@ -213,6 +214,9 @@ releases:
   # The Dec 10 review fixes: a title for visitors, not from the PR names.
   - pr: 307
     title: Share links that always work, and a tidier phone header
+  # Named for the site work, without the release notes refreshes in it.
+  - pr: 426
+    title: "A clearer Home page and a faster site"
 
 # Extra screenshots for `npm run releases:shots`: views a page only shows
 # after a toggle. Each is captured for the release holding the PR and the
