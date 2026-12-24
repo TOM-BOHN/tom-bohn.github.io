@@ -1,7 +1,6 @@
 ---
 title: Technical Health Score
 summary: An explainable 0–100 health score for every Salesforce implementation, built from petabyte-scale platform telemetry. Customers who moved from Fair to Excellent opened nearly 20x fewer support cases.
-featured: "Customers who moved from Fair to Excellent opened nearly 20x fewer support cases."
 theme: customer-success-score
 status: shipped
 role: Product and engineering lead; co-author of the engineering write-up
