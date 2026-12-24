@@ -1,7 +1,7 @@
 name: CI
 
-# Quality gate for pull requests into `sandbox`: build, lint and unit tests,
-# before anything merges. Promotion PRs (sandbox -> main) aren't covered: they
+# Quality gate for pull requests into `sandbox`: build, lint, unit tests and
+# docs, and beside them a browser check of the built pages, before anything merges. Promotion PRs (sandbox -> main) aren't covered: they
 # are opened with the default Actions token, which doesn't start PR workflows,
 # and promote-sandbox-to-main.yml has already validated the same commit.
 on:
@@ -44,3 +44,22 @@ jobs:
       - name: Docs check
         if: ${{ !cancelled() }}
         run: npm run docs:check
+
+  # Its own job, so it runs beside the checks above rather than after them.
+  browser:
+    name: Browser check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup
+        uses: ./.github/actions/setup
+
+      - name: Build
+        run: npm run build
+
+      # The runner's installed Chrome; nothing to download.
+      - name: Pages, accessibility, flows and page weight
+        run: npm run site:check

@@ -9,7 +9,7 @@ Personal site: Next.js 16 App Router, React 19, TypeScript, Tailwind CSS **4**, 
 ## Hard gates
 
 - PRs target **`sandbox`**, never push straight to `main`.
-- Required checks: `npm run build` (static export → `out/`), `npm run lint`, `npm test` and `npm run docs:check` (docs and `docs/site-content.json` name only files that exist). CI (`.github/workflows/ci.yml`) runs all four on every PR to `sandbox`.
+- Required checks: `npm run build` (static export → `out/`), `npm run lint`, `npm test` and `npm run docs:check` (docs and `docs/site-content.json` name only files that exist). CI (`.github/workflows/ci.yml`) runs all four on every PR to `sandbox`, plus `npm run site:check` (the built pages in a browser: crashes, accessibility, key flows, page weight); run it after a change to shared UI, and `-- --update-budget` only when added weight is intended.
 - Project pages: `npm run projects:check` must pass (CI: `.github/workflows/project-pages.yml` on PRs touching `content/projects/`, `public/images/projects/`, `data/projects.json`, or `scripts/projects/`).
 - Promotion: merge to `sandbox` → CI may open **sandbox → main** for human review → merge to `main` deploys. Details: `.cursor/rules/sandbox-to-main-promotion.mdc`.
 - **Deploy** ("deploy", "ship", "push to prod"): follow `.cursor/skills/deploy/SKILL.md` (also linked at `.claude/skills/`): refresh the Release Notes (`npm run releases` → `releases:shots` → `releases`), merge that to `sandbox`, then merge the promotion PR. The user's deploy request is the approval for that one promotion merge.

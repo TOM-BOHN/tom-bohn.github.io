@@ -9,8 +9,9 @@ Build and data scripts, run from the repo root. This is the one list of them; ot
 | **Develop and check** | | |
 | `npm run dev` / `build` / `start` | — | Dev server; static export to `out/` (`prebuild` runs `stars -- --check` first); serve a production build |
 | `npm run lint` | — | ESLint over the repo, including the import boundaries in `eslint.config.mjs`; CI runs it on every PR |
-| `npm test` | `lib/__tests__/` | Unit tests (Node test runner via `tsx`): share links, stars, Disco party, banners, greetings, photo accessories, formatting, pull to refresh; CI runs them on every PR |
+| `npm test` | `lib/__tests__/` | Unit tests (Node test runner via `tsx`): share links, stars, Disco party, greetings, V2ME, the Markdown sanitizer, dates, content models, and every content file through its loader; CI runs them on every PR |
 | `npm run docs:check` | `docs/` | Docs that no longer match the code: missing paths, unknown `npm run` scripts, broken relative links, and paths in `docs/site-content.json` (the on-site text that explains the site) (exit 1 if any); `--stale` ranks docs and that text by how often what they describe changed since they did. Used by the docs-refresh and deploy skills |
+| `npm run site:check` | `site/` | Opens the built `out/` in a browser: each page type in three themes at two widths (script errors, serious axe problems, sideways scroll), three visitor flows, and gzipped page weight against `site/budget.json`; CI runs it on every PR. `--only /about/` checks one page, `--update-budget` accepts today's weights plus 5% |
 | `npm run ci:wait` | `ci/` | Waits for CI through `gh api`: every check run on a PR (`--pr <n>`) or commit (`--sha`), or a workflow run (`--workflow <file> --branch <name> --after <ISO time>`); exits 0 passed, 1 failed, 2 timed out. The deploy skill waits with it |
 | `npm run refactor:baseline` / `refactor:check` | `refactor/` | Refactoring safety net: snapshot a ref's markup and screenshots of every route, then compare the working tree (see `refactor/README.md`) |
 | **Content** | | |
@@ -47,7 +48,7 @@ Not run through npm: `ci/` holds the promotion workflow's tracking-issue script 
 | `archive.js` | `sha256`, `today`, `mainCheckoutRoot` (capture scripts) |
 | `download-image.js` | `downloadImage`, `fetchImage`, `mediaType`, `IMAGE_EXT_BY_TYPE`, `sanitizeFilename` |
 | `badges.js` | Badge pipelines: provider files, category rule tables, `learning.json` updates |
-| `static-export.js`, `static-server.js`, `capture.js`, `pixel-diff.js` | Build a commit in a temp worktree (cached), serve it, screenshot it in each theme, diff pixels; used by `releases:shots`, `refactor:*`, `photo:sheet` and the `greetings:*` captures |
+| `static-export.js`, `static-server.js`, `capture.js`, `pixel-diff.js` | Build a commit in a temp worktree (cached), serve it, screenshot it in each theme, diff pixels; used by `releases:shots`, `refactor:*`, `site:check`, `photo:sheet` and the `greetings:*` captures |
 
 ```js
 const { fromRoot, readJson, writeJson } = require('../_shared/fs-json')
