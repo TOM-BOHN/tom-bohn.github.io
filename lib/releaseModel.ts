@@ -16,13 +16,6 @@ export type ReleaseArea = keyof typeof vocab.areaLabel
 
 export type ReleaseKind = 'feature' | 'fix' | 'content' | 'design' | 'upkeep' | 'docs'
 
-export interface ReleasePR {
-  number: number
-  title: string
-  mergedAt: string
-  url: string
-}
-
 export interface ReleaseInitiative {
   id: string
   title: string
@@ -33,7 +26,8 @@ export interface ReleaseInitiative {
   investment: number
   /** 0–1: how much a visitor's experience changed. */
   impact: number
-  prs: ReleasePR[]
+  /** Its pull requests' numbers; their titles load on demand (PR_TITLES_PATH). */
+  prs: number[]
 }
 
 export interface ReleaseGrowth {
@@ -62,10 +56,6 @@ export interface Release {
   investment: number
   impact: number
   growth: ReleaseGrowth
-  /** The release's last merge commit (on sandbox). */
-  commit: string
-  /** Measured by `npm run releases:shots`: share of pixels changed since the previous release. */
-  visual?: { change: number; pages: { page: string; label: string; change: number }[] }
   /** Before/after desktop thumbnails, biggest change first (milestones and majors only). */
   screenshots?: ReleaseScreenshot[]
   initiatives: ReleaseInitiative[]
@@ -101,6 +91,12 @@ export interface ReleasesData {
   /** Newest first. */
   releases: Release[]
 }
+
+/** Every merged pull request's title by number: a third of the page's data, wanted only by its lists and search. */
+export type PrTitles = Record<number, string>
+
+/** The static file holding PrTitles (app/releases/pull-requests.json/route.ts). */
+export const PR_TITLES_PATH = '/releases/pull-requests.json'
 
 export const RELEASE_TIER_LABEL: Record<ReleaseTier, string> = vocab.tierLabel
 

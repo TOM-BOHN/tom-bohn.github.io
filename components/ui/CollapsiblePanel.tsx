@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useRef, type ReactNode } from 'react'
+import { useId, useRef, useState, type ReactNode } from 'react'
 import { useCollapsibleHeight } from '@/lib/useCollapsibleHeight'
 import { ToggleIcon } from '@/components/ui/icons'
 import { focusRingClass } from './buttonStyles'
@@ -70,6 +70,8 @@ interface CollapsiblePanelProps {
    * that grows while open (V2ME items being dragged and edited) is never cut off.
    */
   bodyOverflow?: 'hidden' | 'visible-when-open'
+  /** Build the body the first time it opens, not before: for long lists most visitors never open. */
+  lazy?: boolean
   /** Added to the variant's classes. */
   className?: string
   headingClassName?: string
@@ -95,6 +97,7 @@ export function CollapsiblePanel({
   leading,
   subtitle,
   bodyOverflow = 'hidden',
+  lazy = false,
   className = '',
   headingClassName = '',
   headerClassName = '',
@@ -103,6 +106,8 @@ export function CollapsiblePanel({
   const look = VARIANTS[variant]
   const placement = ACTIONS_PLACEMENT[actionsPlacement]
   const panelId = useId()
+  const [opened, setOpened] = useState(isExpanded)
+  if (isExpanded && !opened) setOpened(true)
   const contentRef = useRef<HTMLDivElement>(null)
   const height = useCollapsibleHeight(contentRef, isExpanded, 'auto')
   const Heading = `h${headingLevel}` as const
@@ -146,7 +151,7 @@ export function CollapsiblePanel({
         inert={!isExpanded}
       >
         <div ref={contentRef} className={`${look.body} ${bodyClassName}`}>
-          {children}
+          {(!lazy || opened) && children}
         </div>
       </div>
     </div>

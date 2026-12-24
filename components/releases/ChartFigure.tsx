@@ -20,7 +20,7 @@ interface ChartFigureProps {
   /** Reserved caption height, so the chart doesn't jump as the caption changes. */
   captionClassName: string
   children: ReactNode
-  /** The table view: its screen-reader caption, header cells and body rows. */
+  /** The table view, built when it's opened: its screen-reader caption, header cells and body rows. */
   table: { caption: string; head: ReactNode; rows: ReactNode }
 }
 
@@ -46,13 +46,15 @@ export function ChartFigure({ title, caption, captionClassName, children, table 
       </p>
       {children}
       <div id={tableId} hidden={!open} className="mt-4 overflow-x-auto">
-        <table className="w-full text-left text-xs">
-          <caption className="sr-only">{table.caption}</caption>
-          <thead className="text-text-secondary">
-            <tr>{table.head}</tr>
-          </thead>
-          <tbody className="text-text-primary">{table.rows}</tbody>
-        </table>
+        {open && (
+          <table className="w-full text-left text-xs">
+            <caption className="sr-only">{table.caption}</caption>
+            <thead className="text-text-secondary">
+              <tr>{table.head}</tr>
+            </thead>
+            <tbody className="text-text-primary">{table.rows}</tbody>
+          </table>
+        )}
       </div>
     </figure>
   )

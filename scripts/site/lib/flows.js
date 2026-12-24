@@ -58,6 +58,21 @@ module.exports = {
     await settled((count) => count === all, `after clearing, expected ${all}`)
   },
 
+  async 'Release Notes shows older releases, and a link to one opens it'(page, visit) {
+    const cards = page.locator('main li[id^="release-"]')
+    await visit('/releases/')
+    const first = await cards.count()
+    await page.getByRole('button', { name: /^Show \d+ older release/ }).click()
+    assert.ok((await cards.count()) > first, 'no older releases appeared')
+    const oldest = await cards.last().getAttribute('id')
+    await cards.last().getByRole('button', { name: /^Pull requests/ }).click()
+    // The titles come from their own file, after the numbers.
+    await page.locator(`#${oldest} a[href*="/pull/"] + span:not(:empty)`).first().waitFor({ timeout: 5000 })
+    await visit(`/releases/#${oldest}`)
+    await page.reload()
+    await page.locator(`#${oldest}`).waitFor({ timeout: 5000 })
+  },
+
   async 'a V2ME edit is still there after a reload'(page, visit) {
     const title = 'Checked by site:check'
     await visit('/v2me/')

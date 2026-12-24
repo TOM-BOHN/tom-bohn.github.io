@@ -6,7 +6,7 @@ import { dividerClass } from '@/components/ui/cardStyles'
 
 /**
  * A release card's collapsed sub-row ("Before & after", "Pull requests"):
- * every card's rows share this look and start closed.
+ * every card's rows share this look and start closed, their content built on opening.
  */
 export function CardSection({ title, children }: { title: string; children: ReactNode }) {
   const [open, setOpen] = useState(false)
@@ -14,6 +14,7 @@ export function CardSection({ title, children }: { title: string; children: Reac
     <CollapsiblePanel
       title={title}
       variant="plain"
+      lazy
       isExpanded={open}
       onToggle={() => setOpen((v) => !v)}
       headingLevel={5}

@@ -327,6 +327,10 @@ page-intro rubric, 11+/12).
      threshold.
    - **Details** in a `CollapsiblePanel`: initiatives with their tier, then
      PRs (title, number, link to GitHub) inside each.
+   - **Only the latest few** (`LATEST` in `ReleasesPageWrapper.tsx`) show at
+     first, then a "Show N older releases" button. Filters search every
+     release and show all they find. An era button or a link to a release
+     (`/releases/#release-2026-12-b`) widens the view when it has to.
    - Upkeep releases render as a thin, collapsed band ("Upkeep · Aug 3 –
      Oct 8 · 18 PRs") rather than a full card.
 
@@ -347,6 +351,18 @@ page-intro rubric, 11+/12).
 Charts and the heatmap are hand-rolled SVG components (no chart library),
 themed with the site's CSS variables and working in Xanga mode. Every chart
 has a text alternative (a visually hidden table or summary sentence).
+
+### Keeping the page light
+
+The page grows with every deploy, so its first load holds only what shows
+(#424; target: under 250 KB of HTML and 2,500 elements):
+
+- `getReleasesData` leaves out the fields the page doesn't use, and pull
+  request titles, which are in `/releases/pull-requests.json`. That loads when
+  a list opens or a search starts; until then, or if it fails, lists show
+  linked numbers and search matches everything but those titles.
+- Closed rows (`CollapsiblePanel` with `lazy`) and chart tables are built when
+  they first open.
 
 ### Navigation
 
