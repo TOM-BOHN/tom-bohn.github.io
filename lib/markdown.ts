@@ -1,8 +1,8 @@
 /**
  * The one Markdown → HTML pipeline for content pages (blog posts, project
  * pages): GitHub-flavored Markdown, then an allowlist sanitizer. remark-html
- * does not sanitize, so raw HTML in a Markdown file (<script>, event handlers,
- * <iframe>) would otherwise reach the page through dangerouslySetInnerHTML.
+ * drops raw HTML by default; the sanitizer is the site's own guard for what
+ * reaches the page through dangerouslySetInnerHTML, whatever that default does.
  */
 import { remark } from 'remark'
 import html from 'remark-html'
@@ -10,7 +10,7 @@ import gfm from 'remark-gfm'
 import sanitizeHtml from 'sanitize-html'
 
 const SANITIZE_OPTIONS: sanitizeHtml.IOptions = {
-  allowedTags: sanitizeHtml.defaults.allowedTags.concat(['img', 'h1', 'h2']),
+  allowedTags: sanitizeHtml.defaults.allowedTags.concat(['img', 'h1', 'h2', 'del']),
   allowedAttributes: {
     ...sanitizeHtml.defaults.allowedAttributes,
     a: ['href', 'name', 'target', 'rel'],
@@ -25,6 +25,9 @@ const SANITIZE_OPTIONS: sanitizeHtml.IOptions = {
 
 const processor = remark().use(gfm).use(html)
 
+/** Only the tags, attributes and address schemes content may use. */
+export const sanitizeContentHtml = (markup: string): string => sanitizeHtml(markup, SANITIZE_OPTIONS)
+
 export function renderMarkdown(markdown: string): string {
-  return sanitizeHtml(processor.processSync(markdown).toString(), SANITIZE_OPTIONS)
+  return sanitizeContentHtml(processor.processSync(markdown).toString())
 }
