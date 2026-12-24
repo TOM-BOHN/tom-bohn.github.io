@@ -1,0 +1,16 @@
+/*
+  Everything Disco mode shows, in cascade order. Imported by
+  components/starfield/DiscoParty.tsx, not globals.css, so it's downloaded
+  with the party's code. The dress-up's styles (app/winter-hat.css) travel
+  with components/starfield/PhotoDress.tsx the same way.
+*/
+@import './disco.css';
+@import './dj-stand.css';
+@import './party-lights.css';
+@import './stand-crew.css';
+@import './aliens.css';
+@import './winter.css';
+@import './snow.css';
+@import './santa.css';
+@import './elves.css';
+@import './trees.css';

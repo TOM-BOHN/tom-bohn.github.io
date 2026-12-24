@@ -85,7 +85,7 @@ export function BackToTop() {
       data-back-to-top
       // Faded out near the top of the page: out of the tab order and hidden
       // from screen readers too. Not `inert`: Disco's Hide text owns that
-      // attribute here (components/starfield/StarfieldEffects.tsx).
+      // attribute here (components/starfield/DiscoParty.tsx).
       tabIndex={visible ? undefined : -1}
       aria-hidden={!visible || undefined}
       // `right` comes from [data-back-to-top] in app/globals.css: hug the

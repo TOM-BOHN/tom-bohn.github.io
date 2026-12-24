@@ -1,72 +1,72 @@
 {
   "/": {
     "html": 26,
-    "js": 241,
-    "css": 29
+    "js": 199,
+    "css": 19
   },
   "/about/": {
     "html": 28,
-    "js": 241,
-    "css": 29
+    "js": 198,
+    "css": 19
   },
   "/blog/": {
     "html": 23,
-    "js": 227,
-    "css": 29
+    "js": 196,
+    "css": 19
   },
   "/blog/the-enabling-team-framework/": {
-    "html": 25,
-    "js": 222,
-    "css": 29
+    "html": 24,
+    "js": 190,
+    "css": 19
   },
   "/certifications/": {
-    "html": 32,
-    "js": 230,
-    "css": 29
+    "html": 31,
+    "js": 204,
+    "css": 19
   },
   "/contact/": {
     "html": 19,
-    "js": 222,
-    "css": 29
+    "js": 190,
+    "css": 19
   },
   "/greetings/": {
-    "html": 16,
-    "js": 262,
-    "css": 29
+    "html": 15,
+    "js": 221,
+    "css": 19
   },
   "/hub/": {
     "html": 30,
-    "js": 222,
-    "css": 29
+    "js": 190,
+    "css": 19
   },
   "/links/": {
-    "html": 62,
-    "js": 260,
-    "css": 29
+    "html": 61,
+    "js": 228,
+    "css": 19
   },
   "/projects/": {
     "html": 31,
-    "js": 233,
-    "css": 29
+    "js": 202,
+    "css": 19
   },
   "/projects/salesforce-health-insights/": {
-    "html": 31,
-    "js": 222,
-    "css": 29
+    "html": 30,
+    "js": 190,
+    "css": 19
   },
   "/releases/": {
-    "html": 66,
-    "js": 238,
-    "css": 29
+    "html": 68,
+    "js": 207,
+    "css": 19
   },
   "/v2me/": {
     "html": 20,
-    "js": 288,
-    "css": 29
+    "js": 257,
+    "css": 19
   },
   "/404.html": {
     "html": 16,
-    "js": 221,
-    "css": 29
+    "js": 190,
+    "css": 19
   }
 }

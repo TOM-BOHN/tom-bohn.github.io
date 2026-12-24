@@ -1,19 +1,8 @@
 @import 'tailwindcss';
 @import './starfield.css';
-@import './disco.css';
-@import './dj-stand.css';
-@import './party-lights.css';
-@import './stand-crew.css';
-@import './aliens.css';
-@import './winter.css';
-@import './snow.css';
-@import './santa.css';
-@import './elves.css';
-@import './trees.css';
-@import './winter-hat.css';
-@import './greetings.css';
 @import './xanga.css';
 @import './prose.css';
+/* Disco, the dress-up and the holiday card bring their own: app/party.css, winter-hat.css, greetings.css. */
 
 /*
   Theme colors are plain CSS custom properties (e.g. `var(--accent)`) whose

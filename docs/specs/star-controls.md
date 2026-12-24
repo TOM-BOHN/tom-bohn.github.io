@@ -211,7 +211,9 @@ lib/useStoredJson.ts       generic localStorage JSON hook (new, shared)
 lib/useStarfield.ts        { settings, setSetting, setAll, reset } for key 'starfield'
 components/starfield/
   StarField.tsx            draws the sky on a canvas, in PageShell
-  StarfieldEffects.tsx     runs Disco mode: mounts DiscoBall, PartyLights and DjStand
+  StarfieldEffects.tsx     runs Disco mode: the party state, and DiscoParty when a party starts
+  DiscoParty.tsx           what Disco shows: DiscoBall, PartyLights, DjStand, Hide text (downloaded on first use)
+  parts.ts                 the parts downloaded on first use: DiscoParty and the photo dress-up
   StarControls.tsx         ✨ header button + popover: presets, then sliders
   ResetStarsButton.tsx     header power button (Disco only); the DJ stand will reuse it
   DiscoBall.tsx            presentational: ball, string, beams
@@ -270,7 +272,7 @@ filtered, so the turning facets never re-filter the drawing.
 
 - **Trigger:** `isDisco(settings)` (the sliders together at 80% or more of
   their range), exposed as
-  `disco` by `useStarControls`. `StarfieldEffects` mounts
+  `disco` by `useStarControls`. `DiscoParty` mounts
   `<DiscoBall show={disco} />` (dark theme only). A visually hidden
   `role="status"` region beside ✨ (always mounted, so the change is
   announced even with the popover closed) says "Disco mode on." (no emoji, which
@@ -463,7 +465,7 @@ screen (pinned, centered) and slides away when Disco ends. It holds:
 - With no text to keep clear of, the disco ball stays on screen: its stage
   switches from scrolling with the page to fixed under the header
   (`html[data-text-hidden] .disco` in `app/disco.css`).
-- When on, `StarfieldEffects` sets `html[data-text-hidden]` and makes the
+- When on, `DiscoParty` sets `html[data-text-hidden]` and makes the
   page content and footer `inert`. CSS fades out the content column
   (`[data-page-content]`, a new hook attribute on `PageShell`'s content
   wrapper), the footer and Back to top. The stars and nebula live in
