@@ -5,7 +5,7 @@ import { useCallback, useState } from 'react'
 /**
  * A page-level "expand all / collapse all" signal for nested lists: the page
  * bumps a counter in React state, and each list reacts once per bump. (Not
- * window events: see the V2ME rules in AGENTS.md.)
+ * window events: see the V2ME rules in docs/SHARED-PARTS.md.)
  */
 export interface ExpandCollapseTokens {
   expand: number

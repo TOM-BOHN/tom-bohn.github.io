@@ -98,7 +98,7 @@ per session and pull request unless noted, as `AGENTS.md` asks.
 | 1 | [#418](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/418) | Unit-test the content side: models, loaders and the Markdown sanitizer | 4.3 | [#412](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/412) | Done |
 | 2 | [#419](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/419) | CI: browser smoke test, axe scan and page-weight budget | 4.2 | [#409](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/409), [#415](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/415) | Done |
 | 3 | [#417](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/417) | Agent tooling: hooks for the hard rules, a site-audit skill and a content reviewer | 4.3 | [#419](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/419) | Done |
-| 4 | [#373](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/373) | Slim AGENTS.md | 2.7 | [#417](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/417) | Next |
+| 4 | [#373](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/373) | Slim AGENTS.md | 2.7 | [#417](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/417) | Done |
 
 **Done when:** CI catches a crash, a contrast failure or a page-weight jump. Agents are stopped from breaking the hard rules, not just told about them.
 

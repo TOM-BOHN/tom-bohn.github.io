@@ -16,6 +16,7 @@
  *   <!-- docs-check: ignore data/certifications.json brief.md -->
  * and a historical record (a findings register) opts out of path checks with
  *   <!-- docs-check: history -->
+ * AGENTS.md loads in every agent session, so it also has a size limit (SIZE_LIMITS).
  * Process: .cursor/skills/docs-refresh/SKILL.md
  */
 
@@ -30,6 +31,9 @@ const TOP = /^(app|components|lib|data|content|scripts|docs|public|\.cursor|\.cl
 const ROOT_FILE = /^[A-Za-z_.-]+\.(md|json|mjs|js|ts|yml|yaml)$/
 // Paths that are meant to be missing: git-ignored outputs and placeholders.
 const IGNORED = /(^|\/)(\.cache|archive|out|node_modules)(\/|$)|<|\*|\{|\.\.\.|…/
+
+/** Docs every agent session loads whole, with their size limit in bytes: detail belongs in a doc they point to. */
+const SIZE_LIMITS = { 'AGENTS.md': 9 * 1024 }
 
 const git = (args) => gitRaw(...args).trim()
 const exists = (rel) => fs.existsSync(path.join(ROOT, rel))
@@ -87,6 +91,9 @@ function check(doc) {
     const target = path.join(dir, decodeURI(href.replace(/#.*$/, '')))
     if (!IGNORED.test(target) && !exists(target)) problems.push(`broken link (${href})`)
   }
+
+  const size = Buffer.byteLength(text)
+  if (size > SIZE_LIMITS[doc]) problems.push(`${size} bytes, over its ${SIZE_LIMITS[doc]} limit: move detail to its home doc and link to it`)
 
   const result = { doc, problems: [...new Set(problems)] }
   if (flag('--stale')) {
