@@ -1,25 +1,31 @@
 name: Link check
 
 # Once a week, asks every outside link and publisher figure on the site
-# whether it still works. Links that fail twice, ten minutes apart, go into
-# one tracking issue, which closes itself when they all work again. Runs on
-# the default branch (sandbox).
+# whether it still works. Links that fail twice, ten minutes apart, and links
+# only a person can check go into one tracking issue, which closes itself when
+# none are left. Run by hand on another branch, it only checks: that is how
+# to try a replacement link before merging it.
 on:
   schedule:
     - cron: '23 13 * * 1'
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      only:
+        description: Check only addresses containing this text (leaves the tracking issue alone)
+        default: ''
 
 permissions:
   contents: read
   issues: write
 
 concurrency:
-  group: link-check
+  group: link-check-${{ github.ref }}
   cancel-in-progress: false
 
 env:
   GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-  ISSUE_TITLE: "Link check: outside links or figures are broken"
+  ISSUE_TITLE: "Link check: outside links need a look"
+  ONLY: ${{ inputs.only }}
   RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
 
 jobs:
@@ -34,15 +40,21 @@ jobs:
       - name: Setup
         uses: ./.github/actions/setup
 
-      # Writes the report only when something is broken. A crash fails the job
+      - name: Check some links
+        if: inputs.only != ''
+        run: npm run links:check -- --retry-after 60 --only "$ONLY"
+
+      # Writes the report only when something needs a look. A crash fails the job
       # here, so the issue is never closed by a check that didn't finish.
       - name: Check links
+        if: inputs.only == ''
         run: npm run links:check -- --retry-after 600 --report links.md
 
       - name: Update the tracking issue
+        if: inputs.only == '' && github.ref_name == github.event.repository.default_branch
         run: |
           if [ -f links.md ]; then
             scripts/ci/tracking-issue.sh open "$ISSUE_TITLE" links.md
           else
-            scripts/ci/tracking-issue.sh close "$ISSUE_TITLE" "Every link that could be checked works again ([run]($RUN_URL)). Closing."
+            scripts/ci/tracking-issue.sh close "$ISSUE_TITLE" "Every link works, or was opened by hand in the last 90 days ([run]($RUN_URL)). Closing."
           fi
