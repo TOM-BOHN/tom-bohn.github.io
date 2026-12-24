@@ -6,7 +6,7 @@ Orientation for humans (and agents) reading this repository and the live site at
 
 | Path | Purpose | Nav section | Primary data / content |
 |------|---------|-------------|------------------------|
-| `/` | Home: bio, featured case studies, Medium articles and GitHub repos, theme and Disco cards, VIP + Beta pages | Main | `featured:` in `content/projects/*.md`, `data/medium-homepage.json`, `data/featured-repos.json` |
+| `/` | Home: bio, featured case studies, Medium articles and GitHub repos, theme and Disco cards, VIP + Beta pages | Main | `lib/heroProof.ts` (hero results), `featured:` in `content/projects/*.md`, `data/medium-homepage.json`, `data/featured-repos.json` |
 | `/about` | Background, how the site is built, VIP + Beta | Main | `app/about/page.tsx` |
 | `/blog` | Post index with topic filter (`?topic=<tag>`) | Main | `content/blog/*.md` via `lib/blog.ts` |
 | `/blog/[slug]` | Article summary + sticky sidebar, link to full post on Medium | Main | same (images in `public/images/blog/<slug>/`) |
