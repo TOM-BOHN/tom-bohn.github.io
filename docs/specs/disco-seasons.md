@@ -50,7 +50,7 @@ so a new season is data and drawings.
 2. Add its entry to `EFFECTS`: the sky art, or `null` if it only dances on the
    stand. TypeScript fails until you do.
 3. If it dances, add its crew to `STAND_DANCERS`.
-4. Put its CSS in its own `app/<light>.css`, imported by `globals.css`, with a
+4. Put its CSS in its own `app/<light>.css`, imported by `app/party.css`, with a
    reduced-motion rule.
 
 Share links, saving and the Lights tray pick it up from the row.
@@ -114,7 +114,7 @@ holiday card) can be dressed up in four parts: a hat, a beard, eyewear and a
 shirt.
 
 - **One panel, every page:** Home, About and the holiday card place the
-  same picker panel (`PhotoDressPickers`, in `components/starfield/PhotoDress.tsx`)
+  same picker panel (`PhotoDressPickers`, in `components/starfield/PhotoDressSlot.tsx`)
   with the photo (`PhotoDressPhoto`, through `ProfilePhoto`), so a layout change
   lands everywhere at once. The panel is a row per picker, every tile
   showing, with its hint (`DRESS_UP_COPY` in `PhotoDress.tsx`, with the panel's other words): Quick
@@ -269,7 +269,8 @@ shirt.
 - Look in `app/winter-hat.css`; the pickers are `PhotoTilePicker.tsx`
   (desktop) and `PhotoDialPicker.tsx` (phones and tablets), sharing
   `pickerParts.tsx`, and the photo and panel `PhotoDress.tsx`, all in
-  `components/starfield/`.
+  `components/starfield/`. Pages use them through `PhotoDressSlot.tsx`, which
+  downloads the rest when the photo can first be dressed.
 
 ### Reduced motion
 
@@ -290,6 +291,17 @@ between runs). Not remeasured since the elves and the ink snow were added.
 At 375px everything stayed at 54 or above. Winter's lower base comes from the
 header lights and the moon together. Hiding either one brings it back to 55–58.
 **Open:** this needs a profiling pass of its own.
+
+**The dress-up** (#405, December 2026, same throttle, headless, so compare the
+numbers with each other, not with the table above):
+
+- Wearing something costs little or nothing measurable. The drop from 40 to 6fps
+  logged in #405 could not be reproduced, on this build or reliably on the one
+  before the star canvas (#420), so its cause is unknown.
+- On phones the dials were the largest cost: all 375 drawn slots were kept
+  rendered, and most were animated, to show a few per row. The slots now set
+  `content-visibility: auto`, so the browser skips those far out of view: Home at
+  375px in the Santa outfit went from about 8 to 18fps.
 
 ## 5. Decisions (owner, Dec 2026)
 

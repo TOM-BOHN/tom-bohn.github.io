@@ -1,15 +1,21 @@
 'use client'
 
 import { useTheme } from '@/components/ThemeProvider'
-import { XangaSidebar } from '@/components/xanga/XangaSidebar'
 import { XangaSidebarRail } from '@/components/xanga/XangaSidebarRail'
+import { onDemand, useOnDemand } from '@/lib/onDemand'
 import { oppositeSide, sidebarState, useXangaLayoutOptional } from '@/components/xanga/XangaLayoutContext'
 
 const SIDEBAR_PANEL_ID = 'xanga-sidebar-panel'
 
+/** The sidebar's applets, downloaded when Xanga is on. */
+const xangaSidebar = onDemand(() => import('@/components/xanga/XangaSidebar'))
+// The first paint is already Xanga (THEME_INIT_SCRIPT): don't wait for React to ask.
+if (typeof document !== 'undefined' && document.documentElement.dataset.theme === 'xanga') xangaSidebar.load()
+
 export function XangaShell({ children }: { children: React.ReactNode }) {
   const { theme } = useTheme()
   const layout = useXangaLayoutOptional()
+  const sidebar = useOnDemand(xangaSidebar, theme === 'xanga')
 
   if (theme !== 'xanga' || !layout) return <>{children}</>
 
@@ -42,7 +48,7 @@ export function XangaShell({ children }: { children: React.ReactNode }) {
             aria-label="Sidebar"
             className={`xanga-sidebar w-full min-w-0 lg:shrink-0 ${collapsed ? 'lg:hidden' : ''}`}
           >
-            <XangaSidebar />
+            {sidebar && <sidebar.XangaSidebar />}
           </aside>
         </div>
       </div>

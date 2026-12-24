@@ -240,6 +240,9 @@
   border-radius: 0.55rem;
   cursor: pointer;
   scroll-snap-align: center;
+  /* A row holds five copies of its stops (DIAL_COPIES) and shows a few: the browser skips the rest, and
+     their curve animation. Clips the tile to its slot; the window's border covers that edge. */
+  content-visibility: auto;
 }
 
 .photo-dial-slot .photo-tile {
@@ -312,7 +315,7 @@
     --photo-h: clamp(
       10rem,
       calc(
-        (100svh - var(--site-header-h, 69px) - var(--dj-stand-folded-h) - var(--hat-headroom-fixed) - var(--photo-below)) /
+        (100svh - var(--site-header-h, 69px) - var(--dj-stand-folded-h, 72px) - var(--hat-headroom-fixed) - var(--photo-below)) /
           (1 + var(--hat-headroom-ratio))
       ),
       20rem

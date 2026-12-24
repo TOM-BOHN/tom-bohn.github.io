@@ -71,6 +71,21 @@ PR and a deploy.
 6. `StarField` draws the sky at the saved star settings, and
    `StarfieldEffects` starts the party past the Disco threshold.
 
+### Code downloaded on first use
+
+Three parts, with their CSS, aren't in the first download. `onDemand`
+(`lib/onDemand.ts`) wraps each `import()`, and `useOnDemand` fetches it when wanted:
+
+| Part | Wrapped in | Downloaded when |
+|------|------------|-----------------|
+| Disco's visuals (`DiscoParty`, `app/party.css`) | `components/starfield/parts.ts` | a party starts, or the holiday card is waiting to be opened |
+| The dress-up (`PhotoDress`, `app/winter-hat.css`) | same, shown through `PhotoDressSlot` | the photo can be dressed, or the card is waiting |
+| Xanga's sidebar applets | `components/XangaShell.tsx` | the theme is Xanga (before hydration when it's saved) |
+
+Import these files only there: one ordinary import anywhere puts them back in
+every page. A failed download shows nothing and is tried again on the next use.
+The page weight limits (`scripts/site/budget.json`) hold the saving.
+
 The server can't know what a browser has saved, so every stored value renders
 its default first and the real one just after. Only the theme is worth an
 inline script, because the wrong theme flashes.
@@ -138,7 +153,10 @@ what the validator accepts, and tests hold the two together. Keys and rules:
 - Xanga is the theme that also changes layout: `XangaShell` adds the page box
   and sidebar, and `app/xanga.css` restyles shared parts through the `theme-*`
   hook classes listed at its top.
-- Each visual feature has its own file in `app/`, imported by `globals.css`.
+- Each visual feature has its own file in `app/`, imported by `globals.css`, or
+  by the component that needs it when only some visitors do (`app/party.css`,
+  `app/winter-hat.css`, `app/greetings.css`). `app/xanga.css` stays global: the
+  saved theme paints before any script runs.
 
 ### Stacking order
 
