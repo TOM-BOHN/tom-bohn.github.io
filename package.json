@@ -30,6 +30,8 @@
     "greetings:backgrounds": "node scripts/greetings/backgrounds.js",
     "docs:check": "node scripts/docs/check.js",
     "site:check": "node scripts/site/check.js",
+    "site:audit": "node scripts/site/audit.js",
+    "site:perf": "node scripts/site/perf.js",
     "ci:wait": "node scripts/ci/wait.js",
     "refactor:baseline": "node scripts/refactor/baseline.js",
     "refactor:check": "node scripts/refactor/check.js",

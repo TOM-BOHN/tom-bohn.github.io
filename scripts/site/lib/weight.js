@@ -4,6 +4,7 @@ const fs = require('fs')
 const path = require('path')
 const { gzipSync } = require('zlib')
 
+const kb = (bytes) => `${(bytes / 1024).toFixed(1)} KB`
 const gzipped = (file) => gzipSync(fs.readFileSync(file)).length
 
 /**
@@ -24,4 +25,4 @@ function pageWeight(root, url) {
   }
 }
 
-module.exports = { pageWeight }
+module.exports = { kb, pageWeight }

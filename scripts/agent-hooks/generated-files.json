@@ -1,0 +1,6 @@
+{
+  "data/releases.json": "Run `npm run releases`; change titles, tiers and grouping in content/releases/releases.yml.",
+  "app/starfield-layers.css": "Edit data/starfield.json, then run `npm run stars`.",
+  "components/starfield/starCount.ts": "Edit data/starfield.json, then run `npm run stars`.",
+  "scripts/site/budget.json": "Run `npm run site:check -- --update-budget`, only when the added weight is intended."
+}
