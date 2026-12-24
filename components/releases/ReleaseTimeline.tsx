@@ -14,6 +14,8 @@ import {
   tierRank,
 } from '@/lib/releaseModel'
 import { formatDateRange } from '@/lib/dates'
+import { useOnDemand } from '@/lib/onDemand'
+import { SITE } from '@/lib/site'
 import { plural } from '@/lib/format'
 import { CollapsiblePanel } from '@/components/ui/CollapsiblePanel'
 import { SmartLink } from '@/components/ui/SmartLink'
@@ -23,6 +25,7 @@ import { groupBy } from '@/lib/collections'
 import { TagChip } from '@/components/ui/TagChip'
 import { BeforeAfter } from './BeforeAfter'
 import { CardSection } from './CardSection'
+import { prTitles } from './prTitles'
 import { listLinkClass } from '@/components/ui/buttonStyles'
 import { eyebrowClass } from '@/components/ui/textStyles'
 import { dashedFrameClass, panelFrameClass } from '@/components/ui/cardStyles'
@@ -112,19 +115,18 @@ function InitiativeList({ initiatives }: { initiatives: ReleaseInitiative[] }) {
   )
 }
 
-/** A release's PRs, in number order. */
-const releasePRs = (release: Release) =>
-  release.initiatives.flatMap((it) => it.prs).sort((a, b) => a.number - b.number)
-
+/** A release's PRs, in number order; the titles join the numbers once they arrive. */
 function PRList({ release }: { release: Release }) {
+  const titles = useOnDemand(prTitles, true)
+  const numbers = release.initiatives.flatMap((it) => it.prs).sort((a, b) => a - b)
   return (
     <ul className="space-y-1 pl-9 text-sm">
-      {releasePRs(release).map((pr) => (
-        <li key={pr.number} className="flex gap-2">
-          <SmartLink href={pr.url} className={`shrink-0 font-mono ${listLinkClass}`}>
-            #{pr.number}
+      {numbers.map((number) => (
+        <li key={number} className="flex gap-2">
+          <SmartLink href={`${SITE.repoUrl}/pull/${number}`} className={`shrink-0 font-mono ${listLinkClass}`}>
+            #{number}
           </SmartLink>
-          <span className="min-w-0 text-text-secondary">{pr.title}</span>
+          <span className="min-w-0 text-text-secondary">{titles?.[number]}</span>
         </li>
       ))}
     </ul>
@@ -153,7 +155,7 @@ function ReleaseCard({ item, index, onArea, activeArea }: ReleaseItemProps) {
     .slice(0, 4)
     .map(([label]) => label)
   return (
-    <li id={releaseAnchor(release.id)} className={`relative ${GUTTER} ${SCROLL_MT}`}>
+    <li id={releaseAnchor(release.id)} tabIndex={-1} className={`relative ${GUTTER} ${SCROLL_MT} focus:outline-hidden`}>
       <ReleaseNode release={release} />
       <ScrollReveal staggerIndex={index}>
         <article className={`${panelFrameClass} p-3 sm:p-4 ${TIER_STYLE[release.tier].border}`}>
@@ -195,7 +197,7 @@ function UpkeepBand({ item }: { item: VisibleRelease }) {
   const { release, initiatives } = item
   const prs = prCount(release.initiatives)
   return (
-    <li id={releaseAnchor(release.id)} className={`relative ${GUTTER} ${SCROLL_MT}`}>
+    <li id={releaseAnchor(release.id)} tabIndex={-1} className={`relative ${GUTTER} ${SCROLL_MT} focus:outline-hidden`}>
       <span aria-hidden="true" className="absolute left-[5px] top-2 bottom-2 w-2 rounded-full bg-border" />
       <CollapsiblePanel
         title={
@@ -214,6 +216,7 @@ function UpkeepBand({ item }: { item: VisibleRelease }) {
           </span>
         }
         variant="plain"
+        lazy
         isExpanded={open}
         onToggle={() => setOpen((v) => !v)}
         headingLevel={4}

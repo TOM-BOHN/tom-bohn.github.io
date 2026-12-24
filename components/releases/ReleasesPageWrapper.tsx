@@ -1,9 +1,11 @@
 'use client'
 
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { RELEASE_GROWTH_LABEL, areaLabels, tierRank, type Release, type ReleasesData, type ReleaseTier } from '@/lib/releaseModel'
 import { matchesSearch, useKeywordCounts, useListFilter } from '@/lib/useListFilter'
 import { useUrlState } from '@/lib/useUrlParam'
+import { useOnDemand } from '@/lib/onDemand'
+import { plural } from '@/lib/format'
 import { scrollBehavior } from '@/lib/usePrefersReducedMotion'
 import { ListFilter } from '@/components/ui/ListFilter'
 import { EmptyState } from '@/components/ui/EmptyState'
@@ -18,6 +20,8 @@ import { JumpBar } from '@/components/ui/JumpBar'
 import { JUMP_BAR_SCROLL_MT } from '@/components/ui/scrollOffsets'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
+import { secondaryButtonClass } from '@/components/ui/buttonStyles'
+import { prTitles } from './prTitles'
 import { ReleaseTimeline, releaseAnchor, type VisibleRelease } from './ReleaseTimeline'
 import { panelFrameClass } from '@/components/ui/cardStyles'
 
@@ -37,6 +41,9 @@ const SHOWS: { id: Show; label: string; min: ReleaseTier }[] = [
 ]
 
 const SHOW_IDS = SHOWS.map((s) => s.id)
+
+/** How many releases show before "Show older"; the page grows with every deploy, its first view doesn't. */
+const LATEST = 6
 
 /** Growth counts shown as stats (badges belong to the Hub). */
 const LATEST_STATS = ['routes', 'projects', 'posts'] as const
@@ -65,6 +72,8 @@ export function ReleasesPageWrapper({ data }: { data: ReleasesData }) {
   const keywords = useKeywordCounts(shownByTier, areaLabels)
   const filter = useListFilter(useMemo(() => keywords.map(([k]) => k), [keywords]))
 
+  const titles = useOnDemand(prTitles, filter.search !== '')
+
   const visible = useMemo<VisibleRelease[]>(
     () =>
       releases
@@ -76,36 +85,61 @@ export function ReleasesPageWrapper({ data }: { data: ReleasesData }) {
               (!filter.keyword || areaLabels(it).includes(filter.keyword)) &&
               matchesSearch(
                 `${release.title} ${release.summary ?? ''} ${it.title} ${areaLabels(it).join(' ')} ${it.prs
-                  .map((pr) => `#${pr.number} ${pr.title}`)
+                  .map((number) => `#${number} ${titles?.[number] ?? ''}`)
                   .join(' ')}`,
                 filter.search,
               ),
           ),
         }))
         .filter(({ initiatives }) => initiatives.length > 0),
-    [releases, minRank, filter.keyword, filter.search],
+    [releases, minRank, filter.keyword, filter.search, titles],
   )
 
-  // Jumping from the heatmap to a release the current view hides widens the
-  // view first, then scrolls once the release has rendered.
-  const pending = useRef<string | null>(null)
-  const scrollTo = (id: string) =>
-    document.getElementById(releaseAnchor(id))?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })
+  // The latest few first; a filter searches them all, so it shows all it finds.
+  const [older, setOlder] = useState(false)
+  const shown = older || filter.active ? visible : visible.slice(0, LATEST)
+  const olderCount = visible.length - shown.length
+
+  // Going to a release the current view hides widens the view first, then
+  // scrolls (and moves focus) once the release has rendered.
+  const pending = useRef<{ id: string; scroll: boolean } | null>(null)
+  const goTo = ({ id, scroll }: { id: string; scroll: boolean }) => {
+    const card = document.getElementById(releaseAnchor(id))
+    if (scroll) card?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })
+    card?.focus({ preventScroll: true })
+    return Boolean(card)
+  }
   useEffect(() => {
-    if (pending.current && document.getElementById(releaseAnchor(pending.current))) {
-      scrollTo(pending.current)
-      pending.current = null
-    }
-  }, [visible])
+    if (pending.current && goTo(pending.current)) pending.current = null
+  }, [shown])
   const jumpTo = (release: Release) => {
-    if (visible.some((v) => v.release.id === release.id)) {
-      scrollTo(release.id)
-      return
-    }
-    pending.current = release.id
+    if (goTo({ id: release.id, scroll: true })) return
+    pending.current = { id: release.id, scroll: true }
+    setOlder(true)
+    if (visible.some((v) => v.release.id === release.id)) return
     filter.clear()
     setShow('all')
   }
+  // The button goes away once pressed, so focus moves to the first release it reveals.
+  const showOlder = () => {
+    pending.current = { id: visible[LATEST].release.id, scroll: false }
+    setOlder(true)
+  }
+
+  // A link to one release (#release-2026-12-b) opens it even when the first view leaves it out.
+  const openLinked = useEffectEvent(() => {
+    const linked = releases.find((release) => `#${releaseAnchor(release.id)}` === window.location.hash)
+    if (linked) jumpTo(linked)
+  })
+  useEffect(() => {
+    // A frame later: the page's first view is drawn, then widened if the link needs it.
+    const frame = requestAnimationFrame(openLinked)
+    window.addEventListener('hashchange', openLinked)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('hashchange', openLinked)
+    }
+  }, [])
 
   const latest = releases[0]
   const activeMonths = new Set(activity.filter((w) => w.prs > 0).map((w) => w.week.slice(0, 7))).size
@@ -143,7 +177,14 @@ export function ReleasesPageWrapper({ data }: { data: ReleasesData }) {
             {visible.length === 0 ? (
               <NoMatches noun="releases" onClear={filter.clear} />
             ) : (
-              <ReleaseTimeline items={visible} eras={eras} onArea={filter.toggleKeyword} activeArea={filter.keyword} />
+              <ReleaseTimeline items={shown} eras={eras} onArea={filter.toggleKeyword} activeArea={filter.keyword} />
+            )}
+            {olderCount > 0 && (
+              <div className="mt-4 text-center">
+                <button type="button" onClick={showOlder} className={secondaryButtonClass}>
+                  Show {plural(olderCount, 'older release')}
+                </button>
+              </div>
             )}
           </section>
 

@@ -123,7 +123,7 @@ per session and pull request unless noted, as `AGENTS.md` asks.
 |---|---|---|---|---|
 | 1 | [#421](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/421) | Scheduled check for dead links and missing publisher figures (built: `link-check.yml`) | 3.3 | [#417](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/417) |
 | 2 | [#422](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/422) | Restart the writing: nine months without a new post | 2.8 | [#413](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/413) |
-| 3 | [#424](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/424) | Release Notes: make the heaviest page lighter | 2.3 | [#420](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/420) |
+| 3 | [#424](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/424) | Release Notes: make the heaviest page lighter (done: 613 to 227 KB) | 2.3 | [#420](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/420) |
 | 4 | [#109](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/109) | TypeScript 6 → 7 (blocked upstream) | 1.7 | — |
 | 5 | [#401](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/401) | Share one Bulb drawing | 1.5 | — |
 
@@ -189,7 +189,7 @@ Checked again on December 24: [results](site-assessment-2026-12-24.md#targets).
 | Pages opened in CI | 0 | Every route type | 3 |
 | Mobile Lighthouse performance (lab) | 64 live Home, 72 live Projects | 85 or more | 4 |
 | Style work on Home at 4x slowdown | 2.1–7.2 s (level with a no-stars build since [#420](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/420)) | Within 25% of a no-stars build | 4 |
-| Release Notes HTML | 616 KB | Under 250 KB | 5 |
+| Release Notes HTML | 616 KB (227 KB since #424) | Under 250 KB | 5 |
 | Newest blog post | March 1, 2026 | One new post | 5 |
 
 ## Considered and left out
