@@ -2,11 +2,14 @@
 
 const assert = require('node:assert/strict')
 
-/** What a visitor does, step by step. Each gets a fresh page in the dark theme and throws when a step fails. */
+/**
+ * What a visitor does, step by step. Each gets a fresh page in the dark theme and
+ * `visit(url)`, which opens a page and waits until it responds; it throws when a step fails.
+ */
 module.exports = {
-  async 'the theme menu switches and remembers the theme'(page, origin) {
+  async 'the theme menu switches and remembers the theme'(page, visit) {
     const theme = () => page.evaluate(() => document.documentElement.dataset.theme)
-    await page.goto(`${origin}/`)
+    await visit('/')
     await page.locator('[data-theme-toggle]:visible').click()
     await page.getByRole('group', { name: 'Choose theme' }).getByRole('button', { name: 'Light' }).click()
     assert.equal(await theme(), 'light')
@@ -14,7 +17,7 @@ module.exports = {
     assert.equal(await theme(), 'light', 'the theme was not kept after a reload')
   },
 
-  async 'the project filter narrows the list and clears'(page, origin) {
+  async 'the project filter narrows the list and clears'(page, visit) {
     const cards = page.locator('main a[href^="/projects/"]:visible')
     /** The number of cards once it satisfies `wanted`: the list updates just after the box. */
     const settled = async (wanted, step) => {
@@ -25,7 +28,7 @@ module.exports = {
       }
       throw new Error(`${step}: ${await cards.count()} project links showing`)
     }
-    await page.goto(`${origin}/projects/`)
+    await visit('/projects/')
     const all = await settled((count) => count > 1, 'before filtering')
     const box = page.getByRole('searchbox', { name: 'Filter projects' })
     await box.fill('attrition')
@@ -34,9 +37,9 @@ module.exports = {
     await settled((count) => count === all, `after clearing, expected ${all}`)
   },
 
-  async 'a V2ME edit is still there after a reload'(page, origin) {
+  async 'a V2ME edit is still there after a reload'(page, visit) {
     const title = 'Checked by site:check'
-    await page.goto(`${origin}/v2me/`)
+    await visit('/v2me/')
     await page.getByRole('button', { name: /^Edit/ }).first().click()
     await page.getByRole('textbox').first().fill(title)
     await page.getByRole('button', { name: 'Apply' }).click()

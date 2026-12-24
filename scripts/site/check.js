@@ -39,6 +39,8 @@ const THEMES = ['dark', 'light', 'xanga']
 const SCENE_THEME = { '/greetings/': 'dark' }
 const VIEWPORTS = [{ width: 1280, height: 800 }, { width: 375, height: 740 }]
 const WORKERS = 6
+/** Longest wait for a page to start (ms): slow machines need far more than fast ones. */
+const START_TIMEOUT = 15000
 /** Room above today's weight before a page fails, so small changes don't. */
 const HEADROOM = 1.05
 const BLOCKING = ['serious', 'critical']
@@ -66,22 +68,25 @@ async function openPage(browser, origin, { theme, viewport = VIEWPORTS[0] }) {
   return { page, errors, close: () => context.close() }
 }
 
+/** Runs in the page: its title is there and React has taken it over (the holiday card draws its title only then). */
+function hasStarted() {
+  const title = document.querySelector('main h1')
+  return Boolean(title) && Object.keys(title).some((key) => key.startsWith('__react'))
+}
+
 /** The problems on one page, in one theme, at one width. */
 async function checkView(browser, origin, { url, theme, viewport }) {
   const { page, errors, close } = await openPage(browser, origin, { theme, viewport })
   try {
     await page.goto(origin + url, { waitUntil: 'load' })
     await page.waitForFunction((t) => document.documentElement.dataset.theme === t, theme, { timeout: 5000 })
+    const started = await page.waitForFunction(hasStarted, null, { timeout: START_TIMEOUT }).then(() => true, () => false)
     // Half-faded text would fail the contrast check at random, so nothing moves.
     await page.addStyleTag({ content: FREEZE_CSS })
     await page.waitForTimeout(300)
-    const problems = await page.evaluate(() => {
-      const found = []
-      if (!document.querySelector('main h1')) found.push('no page title: the page may have crashed')
-      const extra = document.documentElement.scrollWidth - document.documentElement.clientWidth
-      if (extra > 0) found.push(`scrolls sideways by ${extra}px`)
-      return found
-    })
+    const problems = started ? [] : [`no working page title after ${START_TIMEOUT / 1000}s: the page may have crashed`]
+    const extra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+    if (extra > 0) problems.push(`scrolls sideways by ${extra}px`)
     await page.evaluate(AXE)
     const violations = await page.evaluate(async (impacts) => {
       const { violations } = await window.axe.run(document, { resultTypes: ['violations'] })
@@ -100,7 +105,10 @@ async function checkView(browser, origin, { url, theme, viewport }) {
 async function runFlow(browser, origin, flow) {
   const { page, errors, close } = await openPage(browser, origin, { theme: 'dark' })
   try {
-    await flow(page, origin)
+    await flow(page, async (url) => {
+      await page.goto(origin + url)
+      await page.waitForFunction(hasStarted, null, { timeout: START_TIMEOUT })
+    })
     return errors.map((message) => `script error: ${message}`)
   } catch (error) {
     return [error.message.split('\n')[0], ...errors.map((message) => `script error: ${message}`)]
