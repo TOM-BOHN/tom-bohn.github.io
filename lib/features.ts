@@ -20,7 +20,8 @@ export const FEATURES = {
   /**
    * The Disco season visitors get (DISCO_SEASONS in lib/discoSeasonModel.ts):
    * `space` (mirror ball, aliens) or `winter` (moon, holiday party). Flip it
-   * with a PR and a deploy. Spec: docs/specs/disco-seasons.md.
+   * with a PR and a deploy. Winter runs through January 31, 2027 (owner's call).
+   * Spec: docs/specs/disco-seasons.md.
    */
   discoSeason: 'winter' as DiscoSeasonId,
   /**
@@ -32,7 +33,7 @@ export const FEATURES = {
   /**
    * The holiday card (/greetings/) in the footer's page list. Off: the
    * footer link goes, but the page stays up so links already sent still
-   * work. Spec: docs/specs/greeting-card.md.
+   * work. On through January 31, 2027 (owner's call). Spec: docs/specs/greeting-card.md.
    */
   greetingsCard: true,
 } as const

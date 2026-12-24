@@ -174,6 +174,7 @@ site, though each sees the visitor's IP address, as any web request does.
 | Open-Meteo | Chicago weather applet | Xanga | The applet says so |
 | iTunes Lookup, AllOrigins | Now Listening podcasts | Xanga | The applet says so |
 | Abacus | Hit counter | Xanga | The applet says so |
+| GoatCounter (`lib/visitCounter.ts`) | Visit counts: path, title, referring site, screen size | Every page view on the live site, once `GOATCOUNTER_CODE` is set | Nothing shows; the view isn't counted |
 | Credly, publishers' image hosts | Badge art, project figures | Pages that show them | The page still reads: alt text, caption and source link stay |
 
 The **Content Security Policy** in `app/layout.tsx` lists every allowed host.
