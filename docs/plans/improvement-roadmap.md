@@ -121,7 +121,7 @@ per session and pull request unless noted, as `AGENTS.md` asks.
 
 | Order | Issue | Item | WSJF | Do after |
 |---|---|---|---|---|
-| 1 | [#421](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/421) | Scheduled check for dead links and missing publisher figures | 3.3 | [#417](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/417) |
+| 1 | [#421](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/421) | Scheduled check for dead links and missing publisher figures (built: `link-check.yml`) | 3.3 | [#417](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/417) |
 | 2 | [#422](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/422) | Restart the writing: nine months without a new post | 2.8 | [#413](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/413) |
 | 3 | [#424](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/424) | Release Notes: make the heaviest page lighter | 2.3 | [#420](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/420) |
 | 4 | [#109](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/109) | TypeScript 6 → 7 (blocked upstream) | 1.7 | — |
@@ -132,8 +132,8 @@ per session and pull request unless noted, as `AGENTS.md` asks.
 | Issue | Item | Value | Urgency | Risk | Size | WSJF |
 |---|---|---|---|---|---|---|
 | [#443](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/443) | Require the browser check (owner setting) | 1 | 3 | 8 | 1 | 12.0 |
-| [#431](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/431) | Update `domutils` and `semver` | 1 | 3 | 3 | 1 | 7.0 |
-| [#445](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/445) | Small copy mismatches on About and in the Xanga profile | 3 | 2 | 1 | 1 | 6.0 |
+| [#431](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/431) | Update `domutils` and `semver` (done) | 1 | 3 | 3 | 1 | 7.0 |
+| [#445](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/445) | Small copy mismatches on About and in the Xanga profile (done) | 3 | 2 | 1 | 1 | 6.0 |
 | [#444](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/444) | V2ME's padlock on an open page (owner decision) | 3 | 1 | 1 | 1 | 5.0 |
 
 **Done when:** Dead links are reported by themselves, new writing is live, and Release Notes stays light as it grows.
@@ -148,7 +148,7 @@ per session and pull request unless noted, as `AGENTS.md` asks.
 
 ## New automation
 
-All in [#417](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/417) unless noted. All of it is built except the scheduled link and figure check, #421.
+All in [#417](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/417) unless noted. All of it is built.
 
 | Kind | Name | What it does | Why |
 |---|---|---|---|

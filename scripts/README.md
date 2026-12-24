@@ -14,6 +14,7 @@ Build and data scripts, run from the repo root. This is the one list of them; ot
 | `npm run site:check` | `site/` | Opens the built `out/` in a browser: each page type in three themes at two widths (script errors, serious axe problems, sideways scroll), five visitor flows, and gzipped page weight against `site/budget.json`; CI runs it on every PR. `--only /about/` checks one page, `--update-budget` accepts today's weights plus 5% |
 | `npm run site:audit` | `site/` | The same sweep as `site:check`, reported in full instead of failing: accessibility and weight tables and first-screen screenshots in `site/.cache/audit/`; used by the site-audit skill |
 | `npm run site:perf` | `site/` | Is out/ faster than another commit? Repeated runs that take turns on a slowed-down phone (`--before origin/sandbox`, `--path`, `--theme`, `--runs`); builds the other commit once and caches it. How to read it: the perf-review skill |
+| `npm run links:check` | `links/` | Do the outside links and publisher figures in the content still work? Lists the ones that fail twice (exit 1) and the ones that refuse scripts; `--only <text>`, `--retry-after <seconds>`, `--report <file>`. `link-check.yml` runs it weekly and keeps one tracking issue |
 | `npm run ci:wait` | `ci/` | Waits for CI through `gh api`: every check run on a PR (`--pr <n>`) or commit (`--sha`), or a workflow run (`--workflow <file> --branch <name> --after <ISO time>`); exits 0 passed, 1 failed, 2 timed out. The deploy skill waits with it |
 | `npm run refactor:baseline` / `refactor:check` | `refactor/` | Refactoring safety net: snapshot a ref's markup and screenshots of every route, then compare the working tree (see `refactor/README.md`) |
 | **Content** | | |
@@ -37,7 +38,7 @@ Build and data scripts, run from the repo root. This is the one list of them; ot
 | `npm run badges:accredible` | `accredible-badge/` | Accredible (credential.net) process step |
 | `npm run badges:trailhead` | `trailhead-badge/` | Trailhead metadata process step |
 
-Not run through npm: `agent-hooks/` is what `.claude/settings.json` runs around an agent's edits and commands (rules in `scripts/agent-hooks/rules.js`, the generated files in `scripts/agent-hooks/generated-files.json`). `ci/` holds the promotion workflow's tracking-issue script and issue/PR body templates (`.github/workflows/promote-sandbox-to-main.yml`).
+Not run through npm: `agent-hooks/` is what `.claude/settings.json` runs around an agent's edits and commands (rules in `scripts/agent-hooks/rules.js`, the generated files in `scripts/agent-hooks/generated-files.json`). `ci/` holds the tracking-issue script (used by `promote-sandbox-to-main.yml` and `link-check.yml` in `.github/workflows/`) and the promotion workflow's issue/PR body templates.
 
 ## Shared helpers (`_shared/`)
 
