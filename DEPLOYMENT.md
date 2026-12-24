@@ -13,7 +13,7 @@ A push to `main` runs `.github/workflows/deploy.yml`: the shared setup action (`
 | `.github/workflows/ci.yml` | Every PR to `sandbox` | Build, lint, tests, `docs:check`; in a second job, `site:check` in a browser (the required checks: [CONTRIBUTING.md](./CONTRIBUTING.md#required-checks)) |
 | `.github/workflows/project-pages.yml` | PRs touching project pages | `npm run projects:check` |
 | `.github/workflows/promote-sandbox-to-main.yml` | Pushes to `sandbox` | Builds, tests and lints `sandbox` again, then opens or updates the **sandbox → main** PR; opens a tracking issue when that fails (templates in `scripts/ci/`) |
-| `.github/workflows/link-check.yml` | Mondays, or by hand | `npm run links:check`; keeps one tracking issue for links and figures that fail twice |
+| `.github/workflows/link-check.yml` | Mondays, or by hand | `npm run links:check`; keeps one tracking issue for links that fail twice or are due to be opened by hand |
 | `.github/workflows/deploy.yml` | Pushes to `main` | Build and deploy to GitHub Pages |
 
 ## Manual Deployment

@@ -3,6 +3,7 @@ import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { test } from 'node:test'
 import { collectLinks, linksIn, linksInMarkdown } from '../../scripts/links/collect.js'
+import { confirm, isConfirmed } from '../../scripts/links/confirmed.js'
 import { askAll, judge } from '../../scripts/links/request.js'
 import { reportFor } from '../../scripts/links/report.js'
 
@@ -59,6 +60,19 @@ test('a dead link reaches the report with where it is and its saved copy', async
   server.close()
   const broken = results.filter(({ state }) => state === 'broken')
   assert.deepEqual(broken.map(({ label }) => label), ['Gone'])
-  const report = reportFor(broken)
-  for (const text of ['HTTP 404', `${origin}/gone`, '`page.md`', 'https://web.archive.org/x']) assert.ok(report.includes(text))
+  const report = reportFor(broken, [{ url: 'https://walled.test/', label: 'Walled', reason: 'HTTP 403', files: ['page.md'] }])
+  for (const text of ['HTTP 404', `${origin}/gone`, '`page.md`', 'https://web.archive.org/x', '### Open these by hand\n\n- [ ] **Walled**']) assert.ok(report.includes(text))
+})
+
+test('a link opened by hand is due again after 90 days', () => {
+  const confirmed = { 'https://a.test/': '2026-01-01' }
+  assert.equal(isConfirmed('https://a.test/', confirmed, Date.parse('2026-03-01')), true)
+  assert.equal(isConfirmed('https://a.test/', confirmed, Date.parse('2026-05-01')), false)
+  assert.equal(isConfirmed('https://b.test/', confirmed, Date.parse('2026-03-01')), false)
+})
+
+test('confirming dates the links named and drops ones the site no longer uses', () => {
+  const before = { 'https://a.test/': '2026-01-01', 'https://gone.test/': '2026-01-01' }
+  const after = confirm(before, ['https://a.test/', 'https://b.test/x', 'https://c.test/'], ['b.test'], '2026-02-02')
+  assert.deepEqual(after, { 'https://a.test/': '2026-01-01', 'https://b.test/x': '2026-02-02' })
 })

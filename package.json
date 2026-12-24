@@ -29,6 +29,7 @@
     "greetings:backgrounds": "node scripts/greetings/backgrounds.js",
     "docs:check": "node scripts/docs/check.js",
     "links:check": "node scripts/links/check.js",
+    "links:confirm": "node scripts/links/confirm.js",
     "site:check": "node scripts/site/check.js",
     "site:audit": "node scripts/site/audit.js",
     "site:perf": "node scripts/site/perf.js",
