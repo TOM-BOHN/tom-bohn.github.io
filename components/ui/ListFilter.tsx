@@ -102,7 +102,7 @@ function KeywordSelect({ chips, keyword, onKeyword, keywordNoun }: KeywordProps)
         value={keyword ?? ''}
         onChange={(event) => onKeyword(event.target.value || null)}
         className={`w-full appearance-none rounded-md border bg-bg-secondary py-2 pl-3 pr-9 text-sm ${fieldFocusClass} ${
-          keyword ? 'border-accent-orange text-accent-orange' : 'border-border text-text-secondary'
+          keyword ? 'border-accent-orange text-accent-orange-text' : 'border-border text-text-secondary'
         }`}
       >
         <option value="">All {keywordNoun}</option>

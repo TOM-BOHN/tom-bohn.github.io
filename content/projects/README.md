@@ -11,6 +11,7 @@ from the site, along with its artifacts.
 |-------|-------|
 | `title`, `summary` | Required. `summary` shows on the theme card. |
 | `theme` | Theme id from `data/projects.json`. |
+| `featured` | Optional. One line on the result: puts the page in Home's "Case studies" card with this text, newest first. Keep it to about three pages, and to claims the page itself sources. |
 | `status` | `active` (still going) or `shipped` (done, including coursework and finished side projects). `projects:check` rejects anything else. |
 | `role`, `start`, `end` | `start`/`end` as `'YYYY'`, `'YYYY-MM'`, or `'YYYY-MM-DD'` (quote them). Work projects use year precision (`'2024'` to `'2026'`, shown as "2024 – 2026"; `'2025'` to `'2025'` as "2025"); side projects keep months. Omit `end` while active ("2026 – Present"); set `end` equal to `start` for a one-month project (shown as a single month). |
 | `timeline` | `major` or `minor`: the page's weight on the `/projects/?view=timeline` view. Major pages (work) anchor the axis with a thumbnail, summary, and a bar for multi-year spans; minor pages (data science, side projects) are compact rows beside them. Defaults to the theme's `"timeline"` in `data/projects.json` (`minor` when unset); set it only for exceptions. |

@@ -1,8 +1,9 @@
 # Architecture
 
 How the site is put together, and where a change belongs. For what each page
-shows, see [SITE.md](../SITE.md). For the list of shared parts to reuse and
-the repo's rules, see [AGENTS.md](../AGENTS.md).
+shows, see [SITE.md](../SITE.md). The shared parts to reuse are in
+[SHARED-PARTS.md](./SHARED-PARTS.md), and the repo's rules in
+[AGENTS.md](../AGENTS.md).
 
 ## The short version
 
@@ -34,7 +35,8 @@ lib/use*.ts                     hooks: saved state, URL, effects
 | `components/` never import a loader | lint (`eslint.config.mjs`) |
 | `lib/` never imports a component | lint |
 | `target="_blank"` only in `SmartLink` | lint |
-| Generated files are never hand-edited | `npm run stars -- --check` before each build; review for the rest |
+| Generated files are never hand-edited | in Claude Code, a hook (`scripts/agent-hooks/`) |
+| Nothing is pushed straight to `main` | the same hook |
 
 A hook that needs a component's context (the theme, the Xanga layout) lives in
 that feature's folder, not in `lib/`. `components/share/useShareLink.ts` is one.
@@ -66,8 +68,8 @@ PR and a deploy.
 3. React hydrates. Saved settings are read through `lib/localStore.ts`.
 4. `SceneHost` puts on the page's scene, if it has one (see below).
 5. `UrlStateHost` checks the address for a Share link and applies it.
-6. `StarfieldEffects` applies star settings and, past the Disco threshold,
-   starts the party.
+6. `StarField` draws the sky at the saved star settings, and
+   `StarfieldEffects` starts the party past the Disco threshold.
 
 The server can't know what a browser has saved, so every stored value renders
 its default first and the real one just after. Only the theme is worth an
@@ -90,7 +92,7 @@ storage.
 | `disco-track` | The track on the DJ stand | `lib/usePlaylist.ts` | `m` | Disco ending, either reset |
 | `winter-bio-hat` | Hat on the profile photo | `PhotoDress.tsx`, `lib/useWinterHat.ts` | `h` | either reset |
 | `winter-bio-accessories` | Beard, eyewear and shirt on the profile photo (comma list) | `PhotoDress.tsx`, `lib/usePhotoAccessories.ts` | `a` | either reset |
-| `v2me-plan` | The visitor's V2ME plan | `V2MePageWrapper` | **never** | the page's own controls only |
+| `v2me-plan` | The visitor's V2ME plan | `lib/v2meModel.ts`, `V2MePageWrapper` | **never** | the page's own controls only, its crash screen included (`app/v2me/error.tsx`) |
 
 `site:last-error` (`sessionStorage`) holds the last crash for bug reports.
 `greeting-opened` (`sessionStorage`, `lib/useSessionFlag.ts`) remembers that
@@ -174,6 +176,7 @@ site, though each sees the visitor's IP address, as any web request does.
 | Open-Meteo | Chicago weather applet | Xanga | The applet says so |
 | iTunes Lookup, AllOrigins | Now Listening podcasts | Xanga | The applet says so |
 | Abacus | Hit counter | Xanga | The applet says so |
+| GoatCounter (`lib/visitCounter.ts`) | Visit counts: path, title, referring site, screen size | Every page view on the live site, once `GOATCOUNTER_CODE` is set | Nothing shows; the view isn't counted |
 | Credly, publishers' image hosts | Badge art, project figures | Pages that show them | The page still reads: alt text, caption and source link stay |
 
 The **Content Security Policy** in `app/layout.tsx` lists every allowed host.
@@ -186,6 +189,7 @@ A new service needs a line there, or the browser blocks it. Its limits are in
 |-------|-----------|-----------------------|
 | Stars or Disco | `StarfieldErrorBoundary` | The page stays up; party settings reset; a small notice |
 | A page | `app/error.tsx` | Try again, or reset theme and Disco settings |
+| V2ME | `app/v2me/error.tsx` | The same, plus download the saved plan or start over |
 | The whole layout | `app/global-error.tsx` | The same, without site chrome |
 | Unknown address | `app/not-found.tsx` | The 404 page |
 
@@ -193,7 +197,7 @@ A new service needs a line there, or the browser blocks it. Its limits are in
 
 **A page.** Create `app/<route>/page.tsx` with `PageShell`, `PageHeader` and
 `metadata = pageMetadata({ … })`. Add it once to `NAV_SECTIONS` in
-`lib/nav.ts` and to the table in `SITE.md`.
+`lib/nav.ts` (the sitemap follows it) and to the table in `SITE.md`.
 
 **A theme.** Add it to `THEMES` and `THEME_LABEL` (`lib/theme.ts`), give it an
 icon in `ThemeIcon`, and set its tokens in `app/globals.css`.

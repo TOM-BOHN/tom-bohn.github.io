@@ -177,7 +177,7 @@ function MinorItem({ entry }: { entry: TimelineEntry }) {
       >
         {page.hero && <ProjectThumbnail src={page.hero} className="h-8 w-12" />}
         <span className="min-w-0 flex-1">
-          <span className="block text-sm font-medium leading-snug text-link-title group-hover:text-accent-orange transition-colors">
+          <span className="block text-sm font-medium leading-snug text-link-title group-hover:text-accent-orange-text transition-colors">
             {page.title}
           </span>
           <span className="block text-xs text-text-secondary">

@@ -11,10 +11,12 @@
  * Site content that explains the site (About, page intros, control labels…) is listed in
  * docs/site-content.json: every path there must exist, and `--stale` ranks its `live` entries by how
  * often their `truth` changed since their `sources` did.
+ * Its `dated` list holds content that expires: once an entry's `reviewAfter` has passed, every run warns (it never fails).
  * A doc that names a path on purpose (a removed file, a capture's output) lists it in a comment:
  *   <!-- docs-check: ignore data/certifications.json brief.md -->
  * and a historical record (a findings register) opts out of path checks with
  *   <!-- docs-check: history -->
+ * AGENTS.md loads in every agent session, so it also has a size limit (SIZE_LIMITS).
  * Process: .cursor/skills/docs-refresh/SKILL.md
  */
 
@@ -29,6 +31,9 @@ const TOP = /^(app|components|lib|data|content|scripts|docs|public|\.cursor|\.cl
 const ROOT_FILE = /^[A-Za-z_.-]+\.(md|json|mjs|js|ts|yml|yaml)$/
 // Paths that are meant to be missing: git-ignored outputs and placeholders.
 const IGNORED = /(^|\/)(\.cache|archive|out|node_modules)(\/|$)|<|\*|\{|\.\.\.|…/
+
+/** Docs every agent session loads whole, with their size limit in bytes: detail belongs in a doc they point to. */
+const SIZE_LIMITS = { 'AGENTS.md': 9 * 1024 }
 
 const git = (args) => gitRaw(...args).trim()
 const exists = (rel) => fs.existsSync(path.join(ROOT, rel))
@@ -87,6 +92,9 @@ function check(doc) {
     if (!IGNORED.test(target) && !exists(target)) problems.push(`broken link (${href})`)
   }
 
+  const size = Buffer.byteLength(text)
+  if (size > SIZE_LIMITS[doc]) problems.push(`${size} bytes, over its ${SIZE_LIMITS[doc]} limit: move detail to its home doc and link to it`)
+
   const result = { doc, problems: [...new Set(problems)] }
   if (flag('--stale')) {
     const since = git(['log', '-1', '--format=%cI', '--', doc])
@@ -105,9 +113,9 @@ const lastChange = (paths) =>
   paths.map((p) => git(['log', '-1', '--format=%cI', '--', p])).sort().pop() || ''
 
 function checkSiteContent() {
-  const { entries } = require(path.join(ROOT, 'docs/site-content.json'))
-  return entries.map((e) => {
-    const missing = [...e.sources, ...e.truth].filter((p) => !exists(p)).map((p) => `missing path \`${p}\``)
+  const { entries, dated } = require(path.join(ROOT, 'docs/site-content.json'))
+  return [...entries, ...dated].map((e) => {
+    const missing = [...e.sources, ...(e.truth || [])].filter((p) => !exists(p)).map((p) => `missing path \`${p}\``)
     const result = { doc: `docs/site-content.json → ${e.id}`, where: e.where, problems: missing }
     if (flag('--stale') && e.kind === 'live' && !missing.length) {
       const since = lastChange(e.sources)
@@ -118,12 +126,20 @@ function checkSiteContent() {
   })
 }
 
+/** Dated site content whose review date has passed. */
+function overdue() {
+  const { dated } = require(path.join(ROOT, 'docs/site-content.json'))
+  const today = new Date().toISOString().slice(0, 10)
+  return dated.filter((e) => e.reviewAfter < today)
+}
+
 const results = docs.map(check)
 const site = checkSiteContent()
 const broken = [...results, ...site].filter((r) => r.problems.length)
+const due = overdue()
 
 if (flag('--json')) {
-  console.log(JSON.stringify({ docs: results, site }, null, 2))
+  console.log(JSON.stringify({ docs: results, site, due }, null, 2))
 } else {
   for (const r of broken) console.log(`${r.doc}\n${r.problems.map((p) => `  - ${p}`).join('\n')}`)
   if (flag('--stale')) {
@@ -138,6 +154,9 @@ if (flag('--json')) {
       console.log(`  ${String(r.changesSince).padStart(4)}  ${r.updated}  ${r.doc.split('→ ')[1]}  (${r.where})`)
     }
   }
+  // In CI the prefix shows the line as a warning on the pull request.
+  const warn = process.env.GITHUB_ACTIONS ? '::warning file=docs/site-content.json::' : ''
+  for (const e of due) console.log(`${warn}Review ${e.id} (${e.where}), due after ${e.reviewAfter}: ${e.what}`)
   const total = broken.reduce((n, r) => n + r.problems.length, 0)
   console.log(`\n${docs.length} docs and ${site.length} site-content entries checked, ${total} problem(s) in ${broken.length} doc(s).`)
 }

@@ -23,8 +23,8 @@ export function mailto(subject?: string): string {
   return subject ? `mailto:${SITE.email}?subject=${encodeURIComponent(subject)}` : `mailto:${SITE.email}`
 }
 
-/** Pre-filled request for the VIP + Beta program (Home and About CTAs). */
-export const VIP_MAILTO = mailto('VIP + Beta access')
+/** Pre-filled request to join the VIP + Beta list (Home and About CTAs). */
+export const VIP_MAILTO = mailto('Join the VIP + Beta list')
 
 export const RSS_PATH = '/feed.xml'
 

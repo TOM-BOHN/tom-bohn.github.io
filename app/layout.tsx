@@ -14,8 +14,10 @@ import { PERSON_JSON_LD, SITE, pageMetadata } from '@/lib/site'
 import { DEFAULT_THEME } from '@/lib/theme'
 import { THEME_INIT_SCRIPT } from '@/lib/sceneModel'
 import { SceneHost } from '@/components/scene/SceneHost'
+import { VisitCounter } from '@/components/VisitCounter'
 import { PullToRefresh } from '@/components/PullToRefresh'
 import { FIGURE_HOSTS } from '@/lib/projectModel'
+import { visitCounterOrigin } from '@/lib/visitCounter'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { InkDefs } from '@/components/illustration/ink'
 
@@ -73,8 +75,8 @@ const CONTENT_SECURITY_POLICY = [
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''} https://itunes.apple.com https://w.soundcloud.com`,
   "style-src 'self' 'unsafe-inline'",
   // images.credly.com: badge art; the rest are the hosts project pages embed
-  // publisher figures from (FIGURE_HOSTS).
-  `img-src 'self' data: https://images.credly.com ${FIGURE_HOSTS.map((host) => `https://${host}`).join(' ')}`,
+  // publisher figures from (FIGURE_HOSTS), and the visit counter once it has an account.
+  ["img-src 'self' data: https://images.credly.com", ...FIGURE_HOSTS.map((host) => `https://${host}`), visitCounterOrigin() ?? []].flat().join(' '),
   "font-src 'self' data:",
   "connect-src 'self' https://api.allorigins.win https://api.open-meteo.com https://abacus.jasoncameron.dev",
   "frame-src https://w.soundcloud.com",
@@ -118,6 +120,7 @@ export default function RootLayout({
             author: PERSON_JSON_LD,
           }}
         />
+        <VisitCounter />
         <ThemeProvider>
           {/* Outside the layout wrapper, so a theme change that swaps layouts can't end a page's scene. */}
           <SceneHost />

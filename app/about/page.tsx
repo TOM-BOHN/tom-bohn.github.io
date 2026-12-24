@@ -15,13 +15,12 @@ import {
   HISTORY,
   INTEGRATIONS,
   STACK,
-  VIP_ACCESS_STEPS,
   VIP_PAGES,
 } from '@/components/about/aboutContent'
 import { LabeledList } from '@/components/ui/LabeledList'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { SmartLink } from '@/components/ui/SmartLink'
-import { GetInTouchButton, RequestVipButton } from '@/components/ui/ctaButtons'
+import { GetInTouchButton, JoinVipButton } from '@/components/ui/ctaButtons'
 import { SITE, pageMetadata } from '@/lib/site'
 import { inlineLinkClass } from '@/components/ui/buttonStyles'
 import { glassPanelClass } from '@/components/ui/TitledCard'
@@ -33,7 +32,7 @@ export const metadata: Metadata = pageMetadata({
     'About Thomas Bohn, Senior Manager of AI Products at Salesforce: background, what drives him, technical expertise, and how this site is built with Next.js and AI coding agents.',
 })
 
-/** Shared width for the page's two calls to action (Request VIP access and
+/** Shared width for the page's two calls to action (Join the VIP list and
  *  Get in touch), which sit close together, so they read as a matched pair. */
 const ABOUT_CTA_CLASS = 'w-full justify-center sm:w-60'
 
@@ -98,7 +97,7 @@ export default function About() {
       <PageHeader
         title="ABOUT"
         spacing="compact"
-        description="My background in product, data, and AI, and how I built this site. It runs from my bio, highlights, and expertise to the site's stack, the VIP + Beta program, and how to request access or get in touch."
+        description="My background in product, data, and AI, and how I built this site. It runs from my bio, highlights, and expertise to the site's stack, the VIP + Beta program, and how to join it or get in touch."
       />
 
       <JumpBar items={OUTLINE} />
@@ -226,8 +225,8 @@ export default function About() {
         <AboutSection id="vip-beta" title="VIP + BETA PROGRAM">
           <div className="text-text-secondary leading-loose space-y-8">
             <p>
-              New pages start in a small VIP + Beta group before they open to everyone, so I can try ideas with a few
-              people and shape them with their feedback.
+              New pages start in the VIP + Beta program, where I shape them with feedback from a small group. The label
+              means a page is still changing; anyone can open it.
             </p>
 
             <AboutSubsection id="vip-whats-in-it" title="What's in it">
@@ -237,26 +236,17 @@ export default function About() {
             <AboutSubsection id="vip-what-i-do" title="What I do">
               <p>
                 I share pages while they&apos;re still taking shape, ask what&apos;s useful and what&apos;s missing, and
-                keep iterating until a page is ready to open to everyone. The Hub, Links, and Learning pages went
-                through the program this way before opening in December 2026.
+                keep iterating until a page is ready to drop the label. The Hub, Links, Learning, and Projects pages
+                went through the program this way before graduating in December 2026.
               </p>
             </AboutSubsection>
 
-            <AboutSubsection id="vip-access" title="How access works">
-              <p className="mb-4">
-                VIP pages are moving behind <strong className="text-text-primary">Cloudflare Access</strong>, with
-                Cloudflare sitting in front of the site to check who&apos;s asking before a VIP page loads. Once it&apos;s
-                switched on:
-              </p>
-              <LabeledList items={VIP_ACCESS_STEPS} />
-            </AboutSubsection>
-
-            <AboutSubsection id="vip-get-added" title="How to get added">
+            <AboutSubsection id="vip-get-added" title="How to join">
               <p className="mb-6">
                 Send me a short email with who you are, how we know each other, and what you&apos;d like to see.
-                Include the Google or GitHub email you&apos;ll sign in with, and I&apos;ll add it to the permitted list.
+                I&apos;ll let you know when there&apos;s something new to try.
               </p>
-              <RequestVipButton className={ABOUT_CTA_CLASS} />
+              <JoinVipButton className={ABOUT_CTA_CLASS} />
             </AboutSubsection>
           </div>
         </AboutSection>

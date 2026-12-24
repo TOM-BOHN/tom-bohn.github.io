@@ -39,7 +39,7 @@ To run it locally, follow [QUICKSTART.md](./QUICKSTART.md). Conventions, the req
 └── .github/              # Workflows, the shared setup action, Dependabot config
 ```
 
-The shared components, hooks and loaders to reuse are mapped in [AGENTS.md](./AGENTS.md). How it all fits together is in [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md).
+The shared components, hooks and loaders to reuse are mapped in [docs/SHARED-PARTS.md](./docs/SHARED-PARTS.md). How it all fits together is in [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md).
 
 ## Branching & Deployment
 
@@ -51,7 +51,7 @@ Custom Tailwind theme with a Tableau color-blind–friendly blue–orange palett
 
 ## Dependency & Security Maintenance
 
-- Dependabot (`.github/dependabot.yml`) opens grouped updates against `sandbox`. When an upgrade breaks, follow "Dependency upgrades" in [AGENTS.md](./AGENTS.md), which also lists the current temporary ignores.
+- Dependabot (`.github/dependabot.yml`) opens grouped updates against `sandbox`. When an upgrade breaks, follow the [dependabot-upgrade skill](./.cursor/skills/dependabot-upgrade/SKILL.md), which also lists the current temporary ignores.
 - Vulnerability reporting: [SECURITY.md](./SECURITY.md).
 
 ## Docs

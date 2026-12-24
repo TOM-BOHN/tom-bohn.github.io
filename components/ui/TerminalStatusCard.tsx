@@ -37,7 +37,7 @@ export function TerminalStatusCard({
       </div>
       <div className="p-6 sm:p-8 font-mono">
         <p className="text-sm text-text-secondary">
-          <span className="text-accent-orange">$</span> {command}
+          <span className="text-accent-orange-text">$</span> {command}
         </p>
         <p className="mt-1 text-sm text-text-secondary">{result}</p>
         <h1

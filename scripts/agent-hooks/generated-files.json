@@ -1,0 +1,4 @@
+{
+  "data/releases.json": "Run `npm run releases`; change titles, tiers and grouping in content/releases/releases.yml.",
+  "scripts/site/budget.json": "Run `npm run site:check -- --update-budget`, only when the added weight is intended."
+}

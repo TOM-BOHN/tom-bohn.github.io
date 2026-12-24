@@ -15,7 +15,7 @@ npm test
 npm run docs:check  # docs name only files, scripts and links that exist
 ```
 
-CI (`.github/workflows/ci.yml`) runs all four on every PR to `sandbox`, and the promotion workflow runs the build, tests and lint again. A PR that touches project pages also runs `npm run projects:check` (`.github/workflows/project-pages.yml`).
+CI (`.github/workflows/ci.yml`) runs all four on every PR to `sandbox`, plus `npm run site:check` (opens the built pages in a browser: crashes, accessibility, key flows, page weight), and the promotion workflow runs the build, tests and lint again. A PR that touches project pages also runs `npm run projects:check` (`.github/workflows/project-pages.yml`).
 
 The stack is listed in [README.md](./README.md#tech-stack); exact versions are in `package.json`.
 
@@ -23,7 +23,7 @@ The stack is listed in [README.md](./README.md#tech-stack); exact versions are i
 
 Every PR is reviewed against the code standards (`.cursor/skills/code-standards-review/SKILL.md`) and, when it changes what visitors see, the UX rules (`.cursor/skills/ux-design-review/SKILL.md`). The short version:
 
-- Reuse the shared parts before writing new ones: the list is "Architecture map" and "Prefer when editing UI" in [AGENTS.md](./AGENTS.md). How the parts fit, and where a new page, theme, setting or light goes: [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md).
+- Reuse the shared parts before writing new ones: the list is [docs/SHARED-PARTS.md](./docs/SHARED-PARTS.md). How the parts fit, and where a new page, theme, setting or light goes: [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md).
 - Components import types and helpers from the client-safe `lib/*Model.ts` files, never from the loaders that read files (lint enforces this), and open new-tab links only through `SmartLink`.
 - Repo style: single quotes, no semicolons; don't run Prettier over a file.
 
@@ -35,7 +35,7 @@ Every PR is reviewed against the code standards (`.cursor/skills/code-standards-
 
 Anything a PR leaves out of scope goes in a `parking-lot` issue (form: `.github/ISSUE_TEMPLATE/parking-lot.yml`; workflow: `.cursor/skills/parking-lot/SKILL.md`), so the next session finds it.
 
-Dependabot also targets `sandbox`; when an upgrade breaks, follow "Dependency upgrades" in [AGENTS.md](./AGENTS.md).
+Dependabot also targets `sandbox`; when an upgrade breaks, follow the [dependabot-upgrade skill](./.cursor/skills/dependabot-upgrade/SKILL.md).
 
 ## Adding Content
 

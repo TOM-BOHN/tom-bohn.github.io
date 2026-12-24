@@ -65,8 +65,8 @@ Turning it off: `FEATURES.starControls` / `FEATURES.djStand` in
 
 - Settings model and Disco threshold: `lib/starfieldModel.ts`
   (`STAR_SETTINGS`, `STAR_PRESETS`, `MAX_STARS`, `DISCO_THRESHOLD`).
-- Star field CSS: `app/starfield.css`, generated `app/starfield-layers.css`
-  (`npm run stars`, from `data/starfield.json`; never hand-edit).
+- Star field: `components/starfield/StarField.tsx` (canvas), `lib/starSky.ts`,
+  `data/starfield.json`
 - Disco ball: `components/starfield/DiscoBall.tsx`, `app/disco.css` (pinned
   while text is hidden).
 - DJ stand: `components/starfield/DjStand.tsx`, `app/dj-stand.css`; party

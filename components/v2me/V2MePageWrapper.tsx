@@ -1,8 +1,9 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { LIST_SECTIONS, normalizeV2Me, progressOf, type V2MeData } from '@/lib/v2meModel'
-import { downloadV2Me, readV2MeFile } from '@/lib/v2meFile'
+import { plural } from '@/lib/format'
+import { LIST_SECTIONS, V2ME_STORAGE_KEY, normalizeV2Me, progressOf, type V2MeData } from '@/lib/v2meModel'
+import { confirmStartOver, downloadV2Me, readV2MeFile } from '@/lib/v2meFile'
 import { useStoredJson } from '@/lib/useStoredJson'
 import { useExpandedSet } from '@/lib/useExpandedSet'
 import { useExpandCollapseSignal } from '@/lib/useExpandCollapseTokens'
@@ -22,8 +23,6 @@ interface V2MePageWrapperProps {
 }
 
 const SECTIONS = ['vision', ...LIST_SECTIONS.map((section) => section.key)]
-/** Where edits are kept, so a reload doesn't throw the plan away. */
-const STORAGE_KEY = 'v2me-plan'
 /** How long a confirmation ("Loaded plan.json") stays on screen. */
 const INFO_NOTICE_MS = 6000
 
@@ -31,7 +30,7 @@ type Notice = { tone: 'info' | 'error'; text: string } | null
 
 export function V2MePageWrapper({ initialData }: V2MePageWrapperProps) {
   // The plan is the copy saved in this browser, or the template from data/v2me.json.
-  const stored = useStoredJson(STORAGE_KEY, normalizeV2Me)
+  const stored = useStoredJson(V2ME_STORAGE_KEY, normalizeV2Me)
   const data = stored.value ?? initialData
 
   const sections = useExpandedSet(SECTIONS, true)
@@ -76,11 +75,15 @@ export function V2MePageWrapper({ initialData }: V2MePageWrapperProps) {
     }
     save(result.data)
     expandAll()
-    setNotice({ tone: 'info', text: `Loaded ${file.name}.` })
+    setNotice(
+      result.skipped > 0
+        ? { tone: 'error', text: `Loaded ${file.name}, but left out ${plural(result.skipped, 'item')} that couldn't be read.` }
+        : { tone: 'info', text: `Loaded ${file.name}.` },
+    )
   }
 
   const startOver = () => {
-    if (window.confirm('Clear your edits and start from the blank template? Download first if you want a copy.')) {
+    if (confirmStartOver()) {
       stored.clear()
       setNotice({ tone: 'info', text: 'Started over from the template.' })
     }

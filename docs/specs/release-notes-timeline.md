@@ -308,9 +308,10 @@ page-intro rubric, 11+/12).
 **Releases**
 
 1. **Activity strip** (`ActivityStrip.tsx`): a full-width calendar heatmap of
-   PRs per week, first merge to today. Era bands sit underneath as labeled
-   spans. Clicking a week or era scrolls to that release, widening the view
-   first when the filters hide it. Quiet stretches (Feb–Jun 2026) show as
+   PRs per week, first merge to today. Era bands sit underneath, named
+   in a row of buttons. Clicking an era scrolls to its newest release, widening
+   the view first when the filters hide it. The weeks are a chart, not controls:
+   a year of them is too narrow to tap (#415). Quiet stretches (Feb–Jun 2026) show as
    empty, which is part of the story.
 2. **Filters**: the shared `ListFilter` bar with `useListFilter` (`?q=` for
    text, `?topic=` for an area chip), plus a `SegmentedControl` for

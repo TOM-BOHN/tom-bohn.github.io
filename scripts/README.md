@@ -7,10 +7,13 @@ Build and data scripts, run from the repo root. This is the one list of them; ot
 | Script | Folder | Purpose |
 |--------|--------|---------|
 | **Develop and check** | | |
-| `npm run dev` / `build` / `start` | — | Dev server; static export to `out/` (`prebuild` runs `stars -- --check` first); serve a production build |
+| `npm run dev` / `build` / `start` | — | Dev server; static export to `out/`; serve a production build |
 | `npm run lint` | — | ESLint over the repo, including the import boundaries in `eslint.config.mjs`; CI runs it on every PR |
-| `npm test` | `lib/__tests__/` | Unit tests (Node test runner via `tsx`): share links, stars, Disco party, banners, greetings, photo accessories, formatting, pull to refresh; CI runs them on every PR |
+| `npm test` | `lib/__tests__/` | Unit tests (Node test runner via `tsx`): share links, stars, Disco party, greetings, V2ME, the Markdown sanitizer, dates, content models, and every content file through its loader; CI runs them on every PR |
 | `npm run docs:check` | `docs/` | Docs that no longer match the code: missing paths, unknown `npm run` scripts, broken relative links, and paths in `docs/site-content.json` (the on-site text that explains the site) (exit 1 if any); `--stale` ranks docs and that text by how often what they describe changed since they did. Used by the docs-refresh and deploy skills |
+| `npm run site:check` | `site/` | Opens the built `out/` in a browser: each page type in three themes at two widths (script errors, serious axe problems, sideways scroll), three visitor flows, and gzipped page weight against `site/budget.json`; CI runs it on every PR. `--only /about/` checks one page, `--update-budget` accepts today's weights plus 5% |
+| `npm run site:audit` | `site/` | The same sweep as `site:check`, reported in full instead of failing: accessibility and weight tables and first-screen screenshots in `site/.cache/audit/`; used by the site-audit skill |
+| `npm run site:perf` | `site/` | Is out/ faster than another commit? Repeated runs that take turns on a slowed-down phone (`--before origin/sandbox`, `--path`, `--theme`, `--runs`); builds the other commit once and caches it. How to read it: the perf-review skill |
 | `npm run ci:wait` | `ci/` | Waits for CI through `gh api`: every check run on a PR (`--pr <n>`) or commit (`--sha`), or a workflow run (`--workflow <file> --branch <name> --after <ISO time>`); exits 0 passed, 1 failed, 2 timed out. The deploy skill waits with it |
 | `npm run refactor:baseline` / `refactor:check` | `refactor/` | Refactoring safety net: snapshot a ref's markup and screenshots of every route, then compare the working tree (see `refactor/README.md`) |
 | **Content** | | |
@@ -23,7 +26,6 @@ Build and data scripts, run from the repo root. This is the one list of them; ot
 | `npm run releases` | `releases/` | Git history → `data/releases.json` for the Release Notes page, with overrides from `content/releases/releases.yml` (see `releases/README.md`) |
 | `npm run releases:shots` | `releases/` | Before/after screenshots for the releases whose comparison is new or stale (others are kept as committed): warns which commits the cache lacks, builds only those in a temporary worktree, captures and compares (`--plan` to only report, `--release <id>`, `--all`) |
 | **Images and generated files** | | |
-| `npm run stars` | `starfield/` | `data/starfield.json` → `app/starfield-layers.css` and `components/starfield/starCount.ts` (`--check` runs before every build) |
 | `npm run generate:icons` | `icons/` | Favicon / PWA PNGs from `public/icons/icon.svg` |
 | `npm run generate:og-image` | `og-image/` | Open Graph image |
 | `npm run greetings:og` | `greetings/` | The holiday card's link preview, `public/images/greetings/og.png`, captured from the built `/greetings/` (run `npm run build` first) |
@@ -35,7 +37,7 @@ Build and data scripts, run from the repo root. This is the one list of them; ot
 | `npm run badges:accredible` | `accredible-badge/` | Accredible (credential.net) process step |
 | `npm run badges:trailhead` | `trailhead-badge/` | Trailhead metadata process step |
 
-Not run through npm: `ci/` holds the promotion workflow's tracking-issue script and issue/PR body templates (`.github/workflows/promote-sandbox-to-main.yml`).
+Not run through npm: `agent-hooks/` is what `.claude/settings.json` runs around an agent's edits and commands (rules in `scripts/agent-hooks/rules.js`, the generated files in `scripts/agent-hooks/generated-files.json`). `ci/` holds the promotion workflow's tracking-issue script and issue/PR body templates (`.github/workflows/promote-sandbox-to-main.yml`).
 
 ## Shared helpers (`_shared/`)
 
@@ -47,7 +49,7 @@ Not run through npm: `ci/` holds the promotion workflow's tracking-issue script 
 | `archive.js` | `sha256`, `today`, `mainCheckoutRoot` (capture scripts) |
 | `download-image.js` | `downloadImage`, `fetchImage`, `mediaType`, `IMAGE_EXT_BY_TYPE`, `sanitizeFilename` |
 | `badges.js` | Badge pipelines: provider files, category rule tables, `learning.json` updates |
-| `static-export.js`, `static-server.js`, `capture.js`, `pixel-diff.js` | Build a commit in a temp worktree (cached), serve it, screenshot it in each theme, diff pixels; used by `releases:shots`, `refactor:*`, `photo:sheet` and the `greetings:*` captures |
+| `static-export.js`, `static-server.js`, `capture.js`, `pixel-diff.js` | Build a commit in a temp worktree (cached), serve it, screenshot it in each theme, diff pixels; used by `releases:shots`, `refactor:*`, `site:*`, `photo:sheet` and the `greetings:*` captures |
 
 ```js
 const { fromRoot, readJson, writeJson } = require('../_shared/fs-json')

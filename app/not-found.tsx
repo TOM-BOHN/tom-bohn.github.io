@@ -26,7 +26,7 @@ export default function NotFound() {
         <TerminalStatusCard
           command="cd ./this-page"
           result="cd: no such file or directory"
-          title={<span className="text-accent-orange">404</span>}
+          title={<span className="text-accent-orange-text">404</span>}
           titleClassName="text-5xl sm:text-6xl"
         >
           <p className="mt-3 font-sans text-lg text-text-secondary">

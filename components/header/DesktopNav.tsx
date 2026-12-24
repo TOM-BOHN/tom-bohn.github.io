@@ -24,7 +24,7 @@ function DesktopNavLink({
     <Link
       href={href}
       className={`group relative flex items-center gap-1.5 pb-1 rounded transition-colors ${focusRingClass} ${
-        isActive ? 'text-accent font-semibold' : 'text-text-secondary hover:text-accent-orange'
+        isActive ? 'text-accent font-semibold' : 'text-text-secondary hover:text-accent-orange-text'
       }`}
       title={vip ? VIP_TITLE : undefined}
       aria-current={isActive ? 'page' : undefined}
@@ -35,7 +35,7 @@ function DesktopNavLink({
       <span>{label}</span>
       {vip && <VipSrLabel />}
       {vip && (
-        <span aria-hidden="true" className="absolute -top-1 -right-1 text-[9px] font-bold text-accent-orange opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity motion-reduce:transition-none">
+        <span aria-hidden="true" className="absolute -top-1 -right-1 text-[9px] font-bold text-accent-orange-text opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity motion-reduce:transition-none">
           VIP
         </span>
       )}
