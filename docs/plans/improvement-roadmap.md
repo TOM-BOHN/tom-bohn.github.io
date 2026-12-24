@@ -2,8 +2,9 @@
 
 <!-- docs-check: ignore public/screenshots/ -->
 
-Status: **in progress** (see the Status columns in phases 1 to 4). From the
-[December 2026 assessment](site-assessment-2026-12.md). Tracking issue with
+Status: **in progress**: phases 2 to 4 are done, phase 1 waits on the owner,
+phase 5 is next. From the [December 2026 assessment](site-assessment-2026-12.md);
+[repeated on December 24](site-assessment-2026-12-24.md) (B+ to A-). Tracking issue with
 checkboxes: [#425](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/425). Each issue holds its own evidence, fix and "done when" list.
 
 ## Decisions needed first
@@ -126,6 +127,15 @@ per session and pull request unless noted, as `AGENTS.md` asks.
 | 4 | [#109](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/109) | TypeScript 6 → 7 (blocked upstream) | 1.7 | — |
 | 5 | [#401](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/401) | Share one Bulb drawing | 1.5 | — |
 
+**Added by the December 24 assessment:**
+
+| Issue | Item | Value | Urgency | Risk | Size | WSJF |
+|---|---|---|---|---|---|---|
+| [#443](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/443) | Require the browser check (owner setting) | 1 | 3 | 8 | 1 | 12.0 |
+| [#431](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/431) | Update `domutils` and `semver` | 1 | 3 | 3 | 1 | 7.0 |
+| [#445](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/445) | Small copy mismatches on About and in the Xanga profile | 3 | 2 | 1 | 1 | 6.0 |
+| [#444](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/444) | V2ME's padlock on an open page (owner decision) | 3 | 1 | 1 | 1 | 5.0 |
+
 **Done when:** Dead links are reported by themselves, new writing is live, and Release Notes stays light as it grows.
 
 ### Why the order differs from the ranking
@@ -156,7 +166,9 @@ All in [#417](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/417) unless 
 
 ## Targets
 
-| Measure | Now | Target | Phase |
+Checked again on December 24: [results](site-assessment-2026-12-24.md#targets).
+
+| Measure | At the start | Target | Phase |
 |---|---|---|---|
 | Taps from Home to a Salesforce case study | No link from the page itself | 1 | 2 |
 | Primary button on a phone (375×740) | 1031px down | On the first screen | 2 |
