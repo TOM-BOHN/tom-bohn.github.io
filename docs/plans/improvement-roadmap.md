@@ -3,7 +3,7 @@
 <!-- docs-check: ignore public/screenshots/ -->
 
 Status: **in progress**: phases 2 to 4 are done, phase 1 waits on the owner,
-phase 5 is next. From the [December 2026 assessment](site-assessment-2026-12.md);
+phase 5 is next, phase 6 is last. From the [December 2026 assessment](site-assessment-2026-12.md);
 [repeated on December 24](site-assessment-2026-12-24.md) (B+ to A-). Tracking issue with
 checkboxes: [#425](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/425). Each issue holds its own evidence, fix and "done when" list.
 
@@ -137,6 +137,19 @@ per session and pull request unless noted, as `AGENTS.md` asks.
 | [#444](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/444) | V2ME's padlock on an open page (owner decision) | 3 | 1 | 1 | 1 | 5.0 |
 
 **Done when:** Dead links are reported by themselves, new writing is live, and Release Notes stays light as it grows.
+
+### Phase 6: Link review by hand
+
+**Goal:** Settle the links only a person can check. Last on purpose (owner's call, December 24).
+
+| Order | Issue | Item | Do after |
+|---|---|---|---|
+| 1 | [#450](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/450) | Open the 18 links whose sites refuse scripts, with the `link-review` skill | Phase 5 |
+| 2 | [#449](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/449) | Run the link check again and close its issue | [#450](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/450) |
+
+Until then the weekly check keeps listing these links as due; that is expected.
+
+**Done when:** Every link works or was confirmed by hand, and the link check has no open issue.
 
 ### Why the order differs from the ranking
 
