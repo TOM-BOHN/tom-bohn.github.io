@@ -196,6 +196,8 @@ export interface ProjectPage {
   title: string
   summary: string
   theme: string
+  /** One line on the result. Set, it features the page on Home. */
+  featured?: string
   status: ProjectStatus
   role?: string
   /** Course the project was built for, e.g. "DTSA 5510 Unsupervised Algorithms in Machine Learning". */

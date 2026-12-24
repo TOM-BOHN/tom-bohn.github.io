@@ -125,21 +125,9 @@ export const HISTORY: LabeledItem[] = [
   { label: 'November 2026', body: 'moved to Tailwind CSS 4 and TypeScript 6 as part of keeping the stack current' },
   {
     label: 'December 2026',
-    body: 'Claude Code joined the workflow: a reworked Xanga layout, Hub, Links, and Learning opened to everyone, dark mode as the default, this expanded write-up, and a Data Science group of project pages generated from my MS repositories by a rerunnable capture script',
+    body: 'Claude Code joined the workflow: a reworked Xanga layout, Hub, Links, Learning, and Projects opened to everyone, dark mode as the default, this expanded write-up, and a Data Science group of project pages generated from my MS repositories by a rerunnable capture script',
   },
 ]
 
 /** The VIP + Beta pages, named and described as in the site nav. */
 export const VIP_PAGES: LabeledItem[] = navItems('vip').map(({ label, blurb }) => ({ label, body: blurb }))
-
-/** The VIP + Beta page names as a phrase ("V2ME or Projects"), so the steps follow the nav. */
-const vipPageNames = new Intl.ListFormat('en', { type: 'disjunction' }).format(VIP_PAGES.map(({ label }) => label))
-
-export const VIP_ACCESS_STEPS: LabeledItem[] = [
-  { label: 'Sign in', body: `opening ${vipPageNames} sends you to a Cloudflare sign-in page instead of the page itself` },
-  { label: 'Verify', body: 'you confirm your identity with your Google or GitHub account' },
-  {
-    label: 'Allow list',
-    body: "if that account's email is on the permitted list, you're let through; otherwise access is denied",
-  },
-]

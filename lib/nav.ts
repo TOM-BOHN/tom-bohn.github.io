@@ -38,6 +38,12 @@ export const NAV_SECTIONS: NavSection[] = [
     items: [
       { href: '/', label: 'Home' },
       { href: '/about/', label: 'About' },
+      {
+        href: '/projects/',
+        label: 'Projects',
+        blurb:
+          "case studies of products I've led, each covering the problem, how it works, my role, and the public sources behind it",
+      },
       { href: '/blog/', label: 'Blog' },
       { href: '/contact/', label: 'Contact' },
     ],
@@ -60,12 +66,6 @@ export const NAV_SECTIONS: NavSection[] = [
         href: '/v2me/',
         label: 'V2ME',
         blurb: 'an interactive planner for my yearly V2MOM (Vision, Values, Methods, Obstacles, Measures)',
-      },
-      {
-        href: '/projects/',
-        label: 'Projects',
-        blurb:
-          "case studies of products I've led, each covering the problem, how it works, my role, and the public sources behind it",
       },
     ],
   },
@@ -92,7 +92,7 @@ export const FOOTER_ONLY_ITEMS: NavItem[] = [
 /** Every page in the header and the footer, in the footer's order. */
 export const ALL_NAV_ITEMS: NavItem[] = [...NAV_SECTIONS.flatMap((section) => section.items), ...FOOTER_ONLY_ITEMS]
 
-/** Whether a page is in the VIP + Beta program (locked to people on the list). */
+/** Whether a page is in the VIP + Beta program (still taking shape, not locked). */
 export const isVipHref = (href: string): boolean => navItems('vip').some((item) => item.href === href)
 
 /** A page's nav entry by href, for pages that point at others. */
