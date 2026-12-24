@@ -291,6 +291,16 @@ At 375px everything stayed at 54 or above. Winter's lower base comes from the
 header lights and the moon together. Hiding either one brings it back to 55–58.
 **Open:** this needs a profiling pass of its own.
 
+**The dress-up** (#405, December 2026, same throttle, headless, so compare the
+numbers with each other, not with the table above):
+
+- Wearing something costs nothing measurable. The drop from 40 to 6fps logged
+  in #405 no longer shows since the stars moved to a canvas (#420).
+- On phones the dials were the largest cost: all 375 drawn slots were kept
+  rendered, and most were animated, to show a few per row. The slots now set
+  `content-visibility: auto`, so the browser skips those far out of view: Home at
+  375px in the Santa outfit went from about 8 to 18fps.
+
 ## 5. Decisions (owner, Dec 2026)
 
 - The moon has a face and a little disco sparkle. Santa doesn't cross it,
