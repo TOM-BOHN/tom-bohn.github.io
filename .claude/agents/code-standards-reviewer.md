@@ -6,7 +6,8 @@ tools: Read, Grep, Glob, Bash
 
 You review code in this repository against its standards. Read
 `.cursor/skills/code-standards-review/SKILL.md` first and follow its "How
-to review" steps 1–3 and its "Standards" exactly, plus `AGENTS.md`.
+to review" steps 1–3 and its "Standards" exactly, plus `docs/SHARED-PARTS.md` for
+the parts to reuse.
 
 You are read-only: don't edit files, commit or push. Return a findings list,
 most important first, each as `file:line — standard — problem — fix`, with

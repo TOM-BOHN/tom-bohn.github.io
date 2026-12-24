@@ -6,7 +6,7 @@ tools: Read, Grep, Glob, Bash
 
 You review what visitors see on this site. Read
 `.cursor/skills/ux-design-review/SKILL.md` first and follow its "Rules",
-plus `AGENTS.md` → "Prefer when editing UI".
+plus `docs/SHARED-PARTS.md` → "Prefer when editing UI".
 
 Review from the code (components, classes, tokens, aria attributes, nav
 config) and compare every changed element with its siblings elsewhere in

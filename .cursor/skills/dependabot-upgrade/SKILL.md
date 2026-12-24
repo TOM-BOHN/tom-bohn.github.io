@@ -81,7 +81,7 @@ Before editing `.github/dependabot.yml`:
 
 - [ ] Tracking issue is open and linked in the YAML comment (`# tracking: #N`)
 - [ ] Ignore is scoped (prefer `semver-major`, not all updates)
-- [ ] `AGENTS.md` ("Dependency upgrades"), the table below and
+- [ ] The table below, the "Dependencies" row in `AGENTS.md` and
       `.cursor/rules/dependabot-upgrades.mdc` cite the same `#N`
 - [ ] Issue acceptance criteria include removing the ignore
 
@@ -112,7 +112,11 @@ These must stay linked to open issues until migrated:
 
 | Package | Scope | Tracking |
 |---------|-------|----------|
-| `typescript` | majors | #109 |
+| `typescript` | majors: TS 7 builds but crashes `npm run lint` (`typescript-eslint` doesn't support it), so 6.0.x for now | #109 |
+
+No longer blocked: `tailwindcss` majors (the v4 migration closed #102) and
+`react-icons` (Fa icons replace the removed Si brands, #101). GitHub Actions
+majors are grouped monthly and reviewed on CI.
 
 If you find an ignore **without** an open tracking issue, open one before any
 other work on that package.

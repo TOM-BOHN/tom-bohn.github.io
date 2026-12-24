@@ -37,9 +37,10 @@ it. Every fact has one home doc; other docs link to it rather than copy it
 | Conventions, branching, how to add each kind of content, page intro rubric | `CONTRIBUTING.md` | QUICKSTART, README |
 | Live pages, doc map for readers | `SITE.md` | README |
 | Layers, deploy flow, saved state, URL state, stacking order, outside hosts, "how to add…" | `docs/ARCHITECTURE.md` | AGENTS.md (links only) |
-| Reusable components, hooks, loaders; data ownership; agent rules | `AGENTS.md` | ARCHITECTURE, CONTRIBUTING |
+| Reusable components, hooks, loaders, style constants; UI and V2ME conventions | `docs/SHARED-PARTS.md` | AGENTS.md, ARCHITECTURE, CONTRIBUTING |
+| Agent gates, session economy, "read before you change" table | `AGENTS.md` (loads every session: keep it under 9 KB) | |
 | Every npm script | `scripts/README.md` | everywhere else links to it |
-| Data files | `data/README.md` + per-folder READMEs | |
+| Data files, and which one owns which fact | `data/README.md` + per-folder READMEs | AGENTS.md, SHARED-PARTS |
 | Domain, DNS, Pages settings | `DEPLOYMENT.md` | |
 | Cloud-agent checks and screenshots | `CLOUD.md` | AGENTS.md (gates only) |
 | How a feature behaves | its spec in `docs/specs/` | ARCHITECTURE (one line + link) |
@@ -93,15 +94,15 @@ what each one added, moved or removed, then the home doc each change
 belongs in (map above). Check the inventories against the code, not memory:
 
 - **Routes**: `ls app/` and `lib/nav.ts` vs `SITE.md` live pages and the
-  `AGENTS.md` routes row.
-- **Components, hooks, loaders**: `ls components/ui lib` vs the `AGENTS.md`
-  architecture map (every name listed exists, every shared one is listed).
+  `docs/SHARED-PARTS.md` routes row.
+- **Components, hooks, loaders**: `ls components/ui lib` vs the
+  `docs/SHARED-PARTS.md` table (every name listed exists, every shared one is listed).
 - **Scripts**: `package.json` scripts vs the `scripts/README.md` table.
 - **Saved state, Share keys, z-index layers, outside hosts**: grep the code
   (`lib/localStore.ts` callers, `lib/urlState.ts`, `z-` classes in
   `app/*.css` and `components/`, `fetch(` / `src=` hosts) vs the tables in
   `docs/ARCHITECTURE.md` and `SECURITY.md` → "Outside services".
-- **Workflows**: `ls .github/workflows` vs `AGENTS.md` CI row, `DEPLOYMENT.md`
+- **Workflows**: `ls .github/workflows` vs the `docs/SHARED-PARTS.md` CI row, `DEPLOYMENT.md`
   and `.cursor/rules/sandbox-to-main-promotion.mdc`.
 - **Skills**: `ls .cursor/skills .claude/skills` (every skill linked at
   `.claude/skills/`, pointed to from `AGENTS.md`).
@@ -160,7 +161,7 @@ commit.
 5. **Site content**: every `live` entry in `docs/site-content.json`
    against its `truth`, in the browser (Quick tier); names and links in
    `history` entries.
-6. **Agent docs**: `AGENTS.md` architecture map, every skill in
+6. **Agent docs**: `AGENTS.md`, `docs/SHARED-PARTS.md`, every skill in
    `.cursor/skills/`, `.cursor/rules/`, `.claude/agents/`.
 
 A Check runs the same steps, limited to the docs its batch touched.

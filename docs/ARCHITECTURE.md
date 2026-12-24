@@ -1,8 +1,9 @@
 # Architecture
 
 How the site is put together, and where a change belongs. For what each page
-shows, see [SITE.md](../SITE.md). For the list of shared parts to reuse and
-the repo's rules, see [AGENTS.md](../AGENTS.md).
+shows, see [SITE.md](../SITE.md). The shared parts to reuse are in
+[SHARED-PARTS.md](./SHARED-PARTS.md), and the repo's rules in
+[AGENTS.md](../AGENTS.md).
 
 ## The short version
 

@@ -39,7 +39,8 @@ The header menu is grouped into the three nav sections above (`NAV_SECTIONS` in 
 | [CONTRIBUTING.md](./CONTRIBUTING.md) | Required checks, conventions, branching, where each kind of content lives, page intro rubric |
 | [DEPLOYMENT.md](./DEPLOYMENT.md) | Pages deploy, DNS, HTTPS |
 | [SECURITY.md](./SECURITY.md) | Vulnerability reporting, what the CSP covers, outside services |
-| [AGENTS.md](./AGENTS.md) | Cursor/Cloud agent invariants and footguns |
+| [AGENTS.md](./AGENTS.md) | Agent rules: gates, session economy, what to read for each kind of change |
+| [docs/SHARED-PARTS.md](./docs/SHARED-PARTS.md) | Components, hooks, helpers and style constants to reuse, and the UI conventions |
 | [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) | How the site fits together: layers, deploy flow, saved state, URL state, stacking order, how to add things |
 | [docs/specs/](./docs/specs/) | Feature specs: star controls and Disco, Disco seasons, Share links, the holiday card, Release Notes |
 | [docs/plans/](./docs/plans/) | [Improvement roadmap](./docs/plans/improvement-roadmap.md) and the [December 2026 assessment](./docs/plans/site-assessment-2026-12.md) behind it; refactoring plan and findings, Disco closeout, docs refresh plan |
@@ -57,4 +58,4 @@ Work lands on **`sandbox`** → CI gate (build, lint, tests, docs check) → hum
 
 ## Shared building blocks
 
-The shared components, hooks, loaders and models to reuse before writing new ones are mapped in [AGENTS.md](./AGENTS.md) ("Architecture map" and "Prefer when editing UI").
+The shared components, hooks, loaders and models to reuse before writing new ones are mapped in [docs/SHARED-PARTS.md](./docs/SHARED-PARTS.md).
