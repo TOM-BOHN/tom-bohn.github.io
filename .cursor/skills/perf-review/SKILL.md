@@ -26,7 +26,8 @@ apart between runs. Compare medians of repeated runs that take turns.
    busy to measure.
 4. **Compare**: `npm run build`, then
    `npm run site:perf -- --before origin/sandbox`. Use `--path` and `--theme`
-   for the page the change touches. Nothing else heavy may run meanwhile:
+   for the page the change touches. `--before` also takes a folder: a copy of
+   `out/` with the feature taken out shows the most a change could save. Nothing else heavy may run meanwhile:
    no build, tests or second browser.
 5. **Read it honestly.** "faster" and "slower" appear only when the two sets
    of runs don't overlap. For "no clear difference", try `--runs 9` once;

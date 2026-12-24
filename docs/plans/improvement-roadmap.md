@@ -2,7 +2,7 @@
 
 <!-- docs-check: ignore public/screenshots/ -->
 
-Status: **in progress** (see the Status columns in phases 1 to 3). From the
+Status: **in progress** (see the Status columns in phases 1 to 4). From the
 [December 2026 assessment](site-assessment-2026-12.md). Tracking issue with
 checkboxes: [#425](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/425). Each issue holds its own evidence, fix and "done when" list.
 
@@ -106,11 +106,11 @@ per session and pull request unless noted, as `AGENTS.md` asks.
 
 **Goal:** Make the default theme fast, with the phase 3 budget holding the gains.
 
-| Order | Issue | Item | WSJF | Do after |
-|---|---|---|---|---|
-| 1 | [#420](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/420) | Performance: the star field causes most of the main-thread work in the default theme | 3.8 | [#419](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/419) |
-| 2 | [#405](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/405) | Winter Disco drops to about 6fps with an accessory on | 2.7 | [#420](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/420) |
-| 3 | [#423](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/423) | Load Disco, dress-up and Xanga code only when they are used | 2.4 | [#419](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/419), [#420](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/420) |
+| Order | Issue | Item | WSJF | Do after | Status |
+|---|---|---|---|---|---|
+| 1 | [#420](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/420) | Performance: the star field causes most of the main-thread work in the default theme | 3.8 | [#419](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/419) | Done |
+| 2 | [#405](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/405) | Winter Disco drops to about 6fps with an accessory on | 2.7 | [#420](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/420) | Next |
+| 3 | [#423](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/423) | Load Disco, dress-up and Xanga code only when they are used | 2.4 | [#419](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/419), [#420](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/420) | Not started |
 
 **Done when:** Style work on Home is close to a build with no stars. Party and Xanga code loads only when used.
 
@@ -163,7 +163,7 @@ All in [#417](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/417) unless 
 | Accessibility scan, 15 routes × 3 themes | Contrast and target-size failures | 0 WCAG AA violations | 2 |
 | Pages opened in CI | 0 | Every route type | 3 |
 | Mobile Lighthouse performance (lab) | 64 live Home, 72 live Projects | 85 or more | 4 |
-| Style work on Home at 4x slowdown | 2.1–7.2 s | Within 25% of a no-stars build | 4 |
+| Style work on Home at 4x slowdown | 2.1–7.2 s (level with a no-stars build since [#420](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/420)) | Within 25% of a no-stars build | 4 |
 | Release Notes HTML | 616 KB | Under 250 KB | 5 |
 | Newest blog post | March 1, 2026 | One new post | 5 |
 

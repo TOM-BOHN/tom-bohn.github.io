@@ -9,9 +9,11 @@
  *
  *   npm run site:perf -- --before origin/sandbox
  *   npm run site:perf -- --before out                      out/ against itself: how noisy is this machine?
+ *   npm run site:perf -- --before <folder>                 against a copy of out/, e.g. one with a feature taken out
  *   options: --path /projects/   --theme light   --runs 7
  */
 
+const fs = require('fs')
 const path = require('path')
 const { option } = require('../_shared/cli')
 const { launchBrowser } = require('../_shared/capture')
@@ -71,9 +73,10 @@ function verdict(a, b) {
 
 async function main() {
   if (!before) throw new Error('Name what to compare with: --before origin/sandbox')
-  const sha = before === 'out' ? null : git('rev-parse', before).trim()
+  const folder = fs.existsSync(path.join(before, 'index.html'))
+  const sha = folder ? null : git('rev-parse', before).trim()
   const sides = [
-    { name: before, root: sha ? exportFor(sha, { dest: path.join(__dirname, '.cache/builds', sha) }) : OUT, results: [] },
+    { name: before, root: folder ? path.resolve(before) : exportFor(sha, { dest: path.join(__dirname, '.cache/builds', sha) }), results: [] },
     { name: 'out/', root: OUT, results: [] },
   ]
   for (const side of sides) side.server = await serve(side.root)
