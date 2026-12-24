@@ -37,7 +37,7 @@
     {
       "id": "about-vip-beta",
       "where": "/about/#vip-beta",
-      "what": "Which pages are VIP + Beta and how access works (Cloudflare Access)",
+      "what": "Which pages are VIP + Beta, what the label means (not a gate) and how to join the list",
       "kind": "live",
       "sources": [
         "app/about/page.tsx",

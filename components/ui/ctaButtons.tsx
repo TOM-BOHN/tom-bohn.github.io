@@ -13,11 +13,11 @@ export function GetInTouchButton({ className = '' }: { className?: string }) {
   )
 }
 
-export function RequestVipButton({ className = '' }: { className?: string }) {
+export function JoinVipButton({ className = '' }: { className?: string }) {
   return (
     <a href={VIP_MAILTO} className={`${ctaButtonClass} ${className}`.trim()}>
       <KeyIcon />
-      Request VIP access
+      Join the VIP list
     </a>
   )
 }

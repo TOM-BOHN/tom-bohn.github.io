@@ -113,6 +113,7 @@ function checkPage(page, { themes, slugs }) {
   // Compare at the coarser precision, so '2025' to '2025' or '2025-03' to '2025' is fine.
   const precision = Math.min(start.length, end.length)
   if (data.start && data.end && end.slice(0, precision) < start.slice(0, precision)) error(`end ${end} is before start ${start}`)
+  if (data.featured !== undefined && (typeof data.featured !== 'string' || !data.featured.trim())) error('featured must be one line of text (the result shown on Home)')
   if (data.timeline !== undefined && !['major', 'minor'].includes(data.timeline)) error(`timeline "${data.timeline}" is not major or minor`)
   if (data.end && data.status === 'active') warn('status is active but the page has an end date')
 

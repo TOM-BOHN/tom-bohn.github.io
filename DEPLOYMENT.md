@@ -90,7 +90,7 @@ npm run build
 ### Cloudflare Access and VIP pages
 
 - Cloudflare Access (Zero Trust) only gates requests that go **through Cloudflare's proxy** (orange cloud). With the recommended "DNS only" setup above, requests go straight to GitHub Pages (`server: GitHub.com`), so **no Access policy applies to any path**.
-- The "VIP + Beta" pages (`/v2me`, `/projects`, and the `/projects/<slug>/` case studies) are therefore labeled in the UI but publicly reachable. Their data is also in this public repo (`data/v2me.json`, `data/projects.json`, `content/projects/*.md`). Private source backups from `npm run projects:sources` stay in the git-ignored `archive/` folder and are never deployed.
+- The "VIP + Beta" page (`/v2me`) is therefore labeled in the UI but publicly reachable, and Home and About say so. Its template is also in this public repo (`data/v2me.json`). Private source backups from `npm run projects:sources` stay in the git-ignored `archive/` folder and are never deployed.
 - To truly restrict them you'd need to proxy the domain (or a subdomain) through Cloudflare with an Access application for those paths, and keep their data out of the public repo. That's a separate decision from the static site code.
 - If you have Access applications for `/hub`, `/links`, or `/certifications`, you can delete them: those pages are intentionally open.
 

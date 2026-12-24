@@ -100,6 +100,7 @@ function parseProject(slug: string, file: string): ProjectPage | null {
     title,
     summary: String(data.summary || ''),
     theme: String(data.theme || ''),
+    featured: data.featured ? String(data.featured) : undefined,
     status: isProjectStatus(data.status) ? data.status : 'active',
     role: data.role ? String(data.role) : undefined,
     course: data.course ? String(data.course) : undefined,

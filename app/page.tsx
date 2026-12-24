@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import { FaGithub, FaMedium } from 'react-icons/fa'
+import { FaChartLine, FaGithub, FaMedium } from 'react-icons/fa'
 import mediumHomepage from '@/data/medium-homepage.json'
 import featuredRepos from '@/data/featured-repos.json'
 import { getBlogPosts } from '@/lib/blog'
@@ -20,7 +20,7 @@ import { LabeledList, type LabeledItem } from '@/components/ui/LabeledList'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { IconHeading } from '@/components/ui/IconBadge'
 import { textLinkClass } from '@/components/ui/buttonStyles'
-import { RequestVipButton } from '@/components/ui/ctaButtons'
+import { JoinVipButton } from '@/components/ui/ctaButtons'
 import { ArrowRightIcon, CodeIcon, LockIcon, LockOpenIcon } from '@/components/ui/icons'
 
 export const metadata: Metadata = pageMetadata({ description: SITE.description, path: '/' })
@@ -37,8 +37,9 @@ export default function Home() {
   })
   const mediumProfileUrl = mediumHomepage.profileUrl || SITE.mediumUrl
   // Featured repos link to their project write-up when one exists, the same way.
+  const projectPages = getProjectPages()
   const pageByRepo = new Map(
-    getProjectPages().flatMap((page) => (page.repo ? [[repoKey(page.repo), projectPath(page.slug)] as const] : [])),
+    projectPages.flatMap((page) => (page.repo ? [[repoKey(page.repo), projectPath(page.slug)] as const] : [])),
   )
   const repos: LabeledItem[] = featuredRepos.repos.map((repo) => {
     const slug = repoSlugFromUrl(repo.url)
@@ -48,7 +49,10 @@ export default function Home() {
       body: repo.description,
     }
   })
-  const vipPages = navItems('vip')
+  // Case studies with a `featured` result line in their frontmatter, newest first.
+  const caseStudies: LabeledItem[] = projectPages.flatMap((page) =>
+    page.featured ? [{ href: projectPath(page.slug), label: splitTitle(page.title).title, body: page.featured }] : [],
+  )
 
   return (
     <PageShell>
@@ -60,6 +64,17 @@ export default function Home() {
         <SectionHeading className="mb-10">MY WORK</SectionHeading>
 
         <div className="grid md:grid-cols-2 gap-8">
+          <WorkCard
+            wide
+            icon={<FaChartLine className="w-8 h-8 text-btn-primary-text" aria-hidden="true" />}
+            iconTone="primary"
+            title="Case studies"
+            blurb="Products I’ve led at Salesforce, and the data science projects from my MS. Each page covers the problem, how it works, my role, and the public sources behind it."
+            listLabel="Featured work"
+            items={caseStudies}
+            emptyItem={{ href: '/projects/', label: 'Browse all projects' }}
+            ctas={[{ href: '/projects/', label: 'All projects' }]}
+          />
           <WorkCard
             icon={<FaMedium className="w-8 h-8 text-btn-primary-text" aria-hidden="true" />}
             iconTone="primary"
@@ -108,26 +123,22 @@ export default function Home() {
             />
           </AccentCard>
 
-          {/* VIP + Beta: the pages still in limited release */}
+          {/* VIP + Beta: what's still taking shape. A label, not a gate. */}
           <AccentCard tone="orange" className="flex flex-col">
             <IconHeading tone="orange" icon={<LockIcon className="w-7 h-7 text-accent-orange" />}>
               VIP + Beta program
             </IconHeading>
-            <p className="text-text-secondary mb-4 leading-relaxed">
-              {vipPages.map((page, index) => (
-                <span key={page.href}>
-                  {index > 0 && ' and '}
-                  <span className="font-semibold text-text-primary">{page.label}</span>
-                </span>
-              ))}{' '}
-              remain in the <span className="font-semibold text-accent-orange-text">VIP + Beta program</span>, shared with a
-              limited set of people.
+            <p className="text-text-secondary mb-5 leading-relaxed">
+              Pages that are still taking shape. Try them now, or join the VIP list to hear about new ones first and
+              help shape them.
             </p>
-            <p className="text-text-secondary leading-relaxed mb-6">
-              Interested in early access? Email me with the Google or GitHub address you&apos;ll sign in with.
-            </p>
+            <LabeledList
+              items={navItems('vip').map(({ href, label, blurb }) => ({ href, label, body: blurb }))}
+              className="mb-6 space-y-3 text-text-secondary"
+              markerClassName="mt-0.5"
+            />
             <div className="mt-auto flex flex-wrap items-center gap-4">
-              <RequestVipButton />
+              <JoinVipButton />
               <Link href="/about/#vip-beta" className={textLinkClass}>
                 How it works
                 <ArrowRightIcon />

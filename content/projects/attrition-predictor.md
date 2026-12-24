@@ -1,6 +1,7 @@
 ---
 title: 'Attrition Predictor: Forecasting Renewal Risk with Machine Learning'
 summary: 'An XGBoost model that forecast which Salesforce renewals were at risk, months ahead and in dollars, inside a dashboard Renewal Managers used every week. In the pilot it caught 67% of full-attrition cases; the managers'' own forecasts caught 7%.'
+featured: "Caught 67% of full-attrition cases in its pilot; managers' own forecasts caught 7%."
 theme: customer-success-score
 status: shipped
 role: Led the front-end workstream that put the predictions in front of Renewal Managers
