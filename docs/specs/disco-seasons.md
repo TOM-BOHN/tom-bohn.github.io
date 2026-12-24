@@ -294,8 +294,9 @@ header lights and the moon together. Hiding either one brings it back to 55–58
 **The dress-up** (#405, December 2026, same throttle, headless, so compare the
 numbers with each other, not with the table above):
 
-- Wearing something costs nothing measurable. The drop from 40 to 6fps logged
-  in #405 no longer shows since the stars moved to a canvas (#420).
+- Wearing something costs little or nothing measurable. The drop from 40 to 6fps
+  logged in #405 could not be reproduced, on this build or reliably on the one
+  before the star canvas (#420), so its cause is unknown.
 - On phones the dials were the largest cost: all 375 drawn slots were kept
   rendered, and most were animated, to show a few per row. The slots now set
   `content-visibility: auto`, so the browser skips those far out of view: Home at
