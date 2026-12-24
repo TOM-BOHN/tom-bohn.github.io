@@ -34,7 +34,8 @@ lib/use*.ts                     hooks: saved state, URL, effects
 | `components/` never import a loader | lint (`eslint.config.mjs`) |
 | `lib/` never imports a component | lint |
 | `target="_blank"` only in `SmartLink` | lint |
-| Generated files are never hand-edited | `npm run stars -- --check` before each build; review for the rest |
+| Generated files are never hand-edited | `npm run stars -- --check` before each build; in Claude Code, a hook for all of them (`scripts/agent-hooks/`) |
+| Nothing is pushed straight to `main` | the same hook |
 
 A hook that needs a component's context (the theme, the Xanga layout) lives in
 that feature's folder, not in `lib/`. `components/share/useShareLink.ts` is one.

@@ -66,7 +66,7 @@ per session and pull request unless noted, as `AGENTS.md` asks.
 
 | Order | Issue | Item | WSJF | Do after | Status |
 |---|---|---|---|---|---|
-| 1 | [#409](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/409) | Enforce the CI checks: the sandbox and main rulesets require none | 20.0 | — | Approved; the owner turns it on in GitHub settings |
+| 1 | [#409](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/409) | Enforce the CI checks: the sandbox and main rulesets require none | 20.0 | — | Done |
 | 2 | [#410](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/410) | Add sitemap.xml and robots.txt | 16.0 | — | Done, PR #426 |
 | 3 | [#408](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/408) | Dependency updates (Next.js, sanitize-html and three more) | 11.0 | — | Done |
 | 4 | [#411](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/411) | Year-end rollover: goals, holiday card and Winter season are about to go stale | 10.0 | — | Holidays run through January 31, 2027, with a reminder; 2027 goals need the owner |
@@ -97,8 +97,8 @@ per session and pull request unless noted, as `AGENTS.md` asks.
 |---|---|---|---|---|---|
 | 1 | [#418](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/418) | Unit-test the content side: models, loaders and the Markdown sanitizer | 4.3 | [#412](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/412) | Done |
 | 2 | [#419](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/419) | CI: browser smoke test, axe scan and page-weight budget | 4.2 | [#409](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/409), [#415](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/415) | Done |
-| 3 | [#417](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/417) | Agent tooling: hooks for the hard rules, a site-audit skill and a content reviewer | 4.3 | [#419](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/419) | Next |
-| 4 | [#373](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/373) | Slim AGENTS.md | 2.7 | [#417](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/417) |  |
+| 3 | [#417](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/417) | Agent tooling: hooks for the hard rules, a site-audit skill and a content reviewer | 4.3 | [#419](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/419) | Done |
+| 4 | [#373](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/373) | Slim AGENTS.md | 2.7 | [#417](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/417) | Next |
 
 **Done when:** CI catches a crash, a contrast failure or a page-weight jump. Agents are stopped from breaking the hard rules, not just told about them.
 
@@ -138,15 +138,17 @@ per session and pull request unless noted, as `AGENTS.md` asks.
 
 ## New automation
 
-All in [#417](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/417) unless noted. None of it is built yet.
+All in [#417](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/417) unless noted. All of it is built except the scheduled link and figure check, #421.
 
 | Kind | Name | What it does | Why |
 |---|---|---|---|
 | Hook | Generated-file guard | Refuses hand edits to generated files and names the right command | The rule exists only as prose |
+| Hook | Push guard | Refuses a push straight to `main` | Stops the mistake before it leaves the machine |
 | Hook | Lint on edit | Lints each file as an agent saves it | Finds problems before CI |
 | Script | `site:audit` | Repeats this assessment's browser sweep | It took one-off scripts this time |
 | Skill | `site-audit` | Runs the script, grades the site, logs issues | Makes the next assessment comparable |
 | Skill | `perf-review` | How to compare speed fairly | Two early theories about the stars were wrong until tested |
+| Script | `site:perf` | Compares two builds with repeated, alternating runs | Single timings vary more than 2x |
 | Agent | `content-reviewer` | Checks claims, dates and stale copy; read-only | Code and UX have reviewers, content has none |
 | CI job | Browser smoke, axe, page weight ([#419](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/419)) | Opens real pages on every pull request | CI never opens a page today |
 | Scheduled | Link and figure check ([#421](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/421)) | Weekly, reports to one issue | Outside links fail silently |

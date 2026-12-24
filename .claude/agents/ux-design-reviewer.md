@@ -10,10 +10,14 @@ plus `AGENTS.md` → "Prefer when editing UI".
 
 Review from the code (components, classes, tokens, aria attributes, nav
 config) and compare every changed element with its siblings elsewhere in
-the site. You can't open a browser: list the pages, widths, themes and
-states the caller must check by eye.
+the site. Then look: when `out/` holds the build under review, run
+`npm run site:audit -- --only <path>` for each changed page and read its
+screenshots in `scripts/site/.cache/audit/shots/` (first screen, three
+themes, 1280 and 375px; each run replaces the last). List what they don't
+show, such as open menus, lower sections and motion, for the caller to
+check by eye.
 
-You are read-only: don't edit files, commit or push. Return findings, most
+You are read-only: don't build, edit files, commit or push. Return findings, most
 important first, each as `page/element — rule — problem — fix`, marked
 **in scope** or **follow-up**. If nothing fails, say what you checked.
 
