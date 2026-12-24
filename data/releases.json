@@ -243,8 +243,56 @@
       "to": "2026-12-24",
       "tier": "improvement",
       "investment": 0.771,
-      "impact": 0.432,
+      "impact": 0.356,
       "commit": "a0626c0b56ac61f92ef1b96d886426c0d480f080",
+      "visual": {
+        "change": 0.045,
+        "pages": [
+          {
+            "page": "/",
+            "label": "Home",
+            "change": 0.219
+          },
+          {
+            "page": "/about/",
+            "label": "About",
+            "change": 0.001
+          },
+          {
+            "page": "/blog/",
+            "label": "Blog",
+            "change": 0.001
+          },
+          {
+            "page": "/projects/",
+            "label": "Projects",
+            "change": 0.001
+          },
+          {
+            "page": "/hub/",
+            "label": "Hub",
+            "change": 0.004
+          }
+        ]
+      },
+      "screenshots": [
+        {
+          "page": "/",
+          "label": "Home",
+          "kind": "page",
+          "change": 0.219,
+          "before": "/images/releases/e9fdc7d/home.webp",
+          "after": "/images/releases/a0626c0/home.webp"
+        },
+        {
+          "page": "/",
+          "label": "Home (Xanga mode)",
+          "kind": "mode",
+          "change": 0.216,
+          "before": "/images/releases/e9fdc7d/home-xanga.webp",
+          "after": "/images/releases/a0626c0/home-xanga.webp"
+        }
+      ],
       "growth": {
         "routes": 13,
         "projects": 26,
@@ -268,7 +316,7 @@
             "xanga"
           ],
           "investment": 0.772,
-          "impact": 0.432,
+          "impact": 0.356,
           "prs": [
             {
               "number": 426,
@@ -338,6 +386,36 @@
       "investment": 0.585,
       "impact": 0,
       "commit": "e9fdc7dc40d01e33c9cc33bb5ee3b3e7827b43cf",
+      "visual": {
+        "change": 0,
+        "pages": [
+          {
+            "page": "/",
+            "label": "Home",
+            "change": 0
+          },
+          {
+            "page": "/about/",
+            "label": "About",
+            "change": 0
+          },
+          {
+            "page": "/blog/",
+            "label": "Blog",
+            "change": 0
+          },
+          {
+            "page": "/projects/",
+            "label": "Projects",
+            "change": 0
+          },
+          {
+            "page": "/hub/",
+            "label": "Hub",
+            "change": 0
+          }
+        ]
+      },
       "growth": {
         "routes": 13,
         "projects": 26,
@@ -1088,8 +1166,48 @@
       "to": "2026-12-20",
       "tier": "improvement",
       "investment": 0.873,
-      "impact": 0.465,
+      "impact": 0.349,
       "commit": "13ee2ad8aa14b88b77e2e88263cd9c1a5793efd4",
+      "visual": {
+        "change": 0,
+        "pages": [
+          {
+            "page": "/",
+            "label": "Home",
+            "change": 0
+          },
+          {
+            "page": "/about/",
+            "label": "About",
+            "change": 0
+          },
+          {
+            "page": "/blog/",
+            "label": "Blog",
+            "change": 0
+          },
+          {
+            "page": "/projects/",
+            "label": "Projects",
+            "change": 0
+          },
+          {
+            "page": "/hub/",
+            "label": "Hub",
+            "change": 0
+          }
+        ]
+      },
+      "screenshots": [
+        {
+          "page": "/",
+          "label": "Bio-picture dress-up",
+          "kind": "mode",
+          "change": 0,
+          "before": "/images/releases/91268cf/bio-picture-dress-up.webp",
+          "after": "/images/releases/13ee2ad/bio-picture-dress-up.webp"
+        }
+      ],
       "growth": {
         "routes": 13,
         "projects": 26,
@@ -1110,7 +1228,7 @@
             "pipeline"
           ],
           "investment": 0.875,
-          "impact": 0.465,
+          "impact": 0.349,
           "prs": [
             {
               "number": 324,
@@ -1233,8 +1351,65 @@
       "to": "2026-12-23",
       "tier": "improvement",
       "investment": 0.713,
-      "impact": 0.708,
+      "impact": 0.561,
       "commit": "91268cf81a01ac2d62f931c66ed254b01b00daf8",
+      "visual": {
+        "change": 0.042,
+        "pages": [
+          {
+            "page": "/",
+            "label": "Home",
+            "change": 0
+          },
+          {
+            "page": "/about/",
+            "label": "About",
+            "change": 0
+          },
+          {
+            "page": "/blog/",
+            "label": "Blog",
+            "change": 0.103
+          },
+          {
+            "page": "/projects/",
+            "label": "Projects",
+            "change": 0.097
+          },
+          {
+            "page": "/hub/",
+            "label": "Hub",
+            "change": 0.01
+          }
+        ]
+      },
+      "screenshots": [
+        {
+          "page": "/greetings/",
+          "label": "Holiday card",
+          "kind": "mode",
+          "change": 1,
+          "new": true,
+          "before": null,
+          "after": "/images/releases/91268cf/holiday-card.webp"
+        },
+        {
+          "page": "/blog/",
+          "label": "Blog",
+          "kind": "page",
+          "change": 0.103,
+          "before": "/images/releases/a651bb9/blog.webp",
+          "after": "/images/releases/91268cf/blog.webp"
+        },
+        {
+          "page": "/projects/",
+          "label": "Projects",
+          "kind": "page",
+          "change": 0.097,
+          "before": "/images/releases/a651bb9/projects.webp",
+          "after": "/images/releases/91268cf/projects.webp"
+        }
+      ],
       "growth": {
         "routes": 13,
         "projects": 26,
@@ -1258,7 +1433,7 @@
             "xanga"
           ],
           "investment": 0.626,
-          "impact": 0.708,
+          "impact": 0.561,
           "prs": [
             {
               "number": 318,
