@@ -120,7 +120,7 @@ export default function Home() {
                   <span className="font-semibold text-text-primary">{page.label}</span>
                 </span>
               ))}{' '}
-              remain in the <span className="font-semibold text-accent-orange">VIP + Beta program</span>, shared with a
+              remain in the <span className="font-semibold text-accent-orange-text">VIP + Beta program</span>, shared with a
               limited set of people.
             </p>
             <p className="text-text-secondary leading-relaxed mb-6">

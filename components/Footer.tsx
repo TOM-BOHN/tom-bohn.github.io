@@ -6,7 +6,7 @@ import { ALL_NAV_ITEMS } from '@/lib/nav'
 import { SmartLink } from '@/components/ui/SmartLink'
 import { focusRingClass } from '@/components/ui/buttonStyles'
 
-const LINK_COLOR = 'text-link-muted hover:text-accent-orange transition-colors'
+const LINK_COLOR = 'text-link-muted hover:text-accent-orange-text transition-colors'
 /** 32px square tap target around each 20px icon. */
 const ICON_LINK = `inline-flex h-8 w-8 items-center justify-center rounded-sm ${LINK_COLOR} ${focusRingClass}`
 

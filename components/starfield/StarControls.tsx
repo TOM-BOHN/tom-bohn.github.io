@@ -93,7 +93,7 @@ export function StarControls() {
             <div className={`flex items-baseline justify-between ${LABEL_CLASS}`}>
               <p className="text-accent">Stars</p>
               {disco && (
-                <p className="inline-flex items-center gap-1.5 text-accent-orange">
+                <p className="inline-flex items-center gap-1.5 text-accent-orange-text">
                   <span aria-hidden="true">{season.emoji}</span>
                   Disco mode
                 </p>

@@ -16,7 +16,7 @@ export function V2MeProgress({ progress }: V2MeProgressProps) {
         <span id={labelId} className="text-sm font-medium text-text-primary">
           Overall progress
         </span>
-        <span className="text-sm font-semibold text-accent-orange" aria-hidden="true">
+        <span className="text-sm font-semibold text-accent-orange-text" aria-hidden="true">
           {progress}%
         </span>
       </div>

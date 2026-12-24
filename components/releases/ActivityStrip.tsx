@@ -4,6 +4,7 @@ import { useMemo } from 'react'
 import type { Release, ReleaseEra, ReleasesData } from '@/lib/releaseModel'
 import { DAY_MS, addDaysIso, formatContentDate } from '@/lib/dates'
 import { plural } from '@/lib/format'
+import { focusRingClass } from '@/components/ui/buttonStyles'
 import { eyebrowClass } from '@/components/ui/textStyles'
 
 /** Index of the week (Monday start) a YYYY-MM-DD date falls in, relative to the first week. */
@@ -31,33 +32,27 @@ const LEVEL_CLASS = [
 
 /** Eras alternate colors; order on the axis tells neighbors apart. */
 const ERA_COLOR = [
-  { bar: 'bg-accent-orange', text: 'text-accent-orange' },
+  { bar: 'bg-accent-orange', text: 'text-accent-orange-text' },
   { bar: 'bg-accent', text: 'text-accent' },
 ]
+
+const ERA_NAME_CLASS = 'flex min-h-8 items-center gap-1.5'
 
 interface ActivityStripProps {
   activity: ReleasesData['activity']
   eras: ReleaseEra[]
   releases: Release[]
-  /** Jump to the release covering a week. */
+  /** Jump to an era's newest release. */
   onPick: (release: Release) => void
 }
 
 /**
  * One cell per week from the first merge to the last, shaded by how many
  * pull requests merged that week, with month labels above and era bands
- * below. Weeks with activity are buttons that jump to their release.
+ * below. The weeks are a chart, not controls (a year of them is too narrow to
+ * tap); the eras named under it are the buttons that jump into the list.
  */
 export function ActivityStrip({ activity, eras, releases, onPick }: ActivityStripProps) {
-  const cells = useMemo(
-    () =>
-      activity.map(({ week, prs }) => {
-        const end = addDaysIso(week, 6)
-        const release = releases.find((r) => r.from <= end && r.to >= week)
-        return { week, prs, release }
-      }),
-    [activity, releases],
-  )
   const months = useMemo(() => {
     const out: { index: number; label: string }[] = []
     let last = ''
@@ -77,10 +72,12 @@ export function ActivityStrip({ activity, eras, releases, onPick }: ActivityStri
         .map((era) => {
           const start = Math.max(0, weekIndex(activity, era.from))
           const end = Math.min(activity.length - 1, weekIndex(activity, era.to || activity[activity.length - 1].week))
-          return end >= start ? { ...era, start, end } : null
+          // Releases are newest first.
+          const newest = releases.find((release) => release.era === era.id)
+          return end >= start ? { ...era, start, end, newest } : null
         })
-        .filter((band): band is ReleaseEra & { start: number; end: number } => band !== null),
-    [eras, activity],
+        .filter((band) => band !== null),
+    [eras, activity, releases],
   )
 
   if (activity.length === 0) return null
@@ -121,23 +118,14 @@ export function ActivityStrip({ activity, eras, releases, onPick }: ActivityStri
       </div>
 
       {/* Week cells. */}
-      <div className="mt-1 grid gap-px sm:gap-0.5" style={columns}>
-        {cells.map(({ week, prs, release }) => {
-          const label = `Week of ${formatContentDate(week, 'short')}: ${plural(prs, 'pull request')}`
-          const cls = `h-6 rounded-[2px] sm:h-8 ${LEVEL_CLASS[level(prs)]}`
-          return prs > 0 && release ? (
-            <button
-              key={week}
-              type="button"
-              title={`${label} · ${release.title}`}
-              aria-label={`${label}. Jump to ${release.title}.`}
-              onClick={() => onPick(release)}
-              className={`${cls} transition-transform motion-reduce:transition-none hover:scale-y-110 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent`}
-            />
-          ) : (
-            <span key={week} title={label} aria-hidden="true" className={cls} />
-          )
-        })}
+      <div className="mt-1 grid gap-px sm:gap-0.5" style={columns} aria-hidden="true">
+        {activity.map(({ week, prs }) => (
+          <span
+            key={week}
+            title={`Week of ${formatContentDate(week, 'short')}: ${plural(prs, 'pull request')}`}
+            className={`h-6 rounded-[2px] sm:h-8 ${LEVEL_CLASS[level(prs)]}`}
+          />
+        ))}
       </div>
 
       {/* Era bands. */}
@@ -154,13 +142,32 @@ export function ActivityStrip({ activity, eras, releases, onPick }: ActivityStri
               />
             ))}
           </div>
-          <ul className={`mt-2 flex flex-wrap gap-x-4 gap-y-1 ${eyebrowClass}`} aria-label="Eras">
-            {bands.map((band, i) => (
-              <li key={band.id} className={`flex items-center gap-1.5 ${ERA_COLOR[i % ERA_COLOR.length].text}`}>
-                <span aria-hidden="true" className={`h-1 w-4 rounded-full ${ERA_COLOR[i % ERA_COLOR.length].bar}`} />
-                {band.title}
-              </li>
-            ))}
+          <ul className={`mt-1 flex flex-wrap gap-x-4 ${eyebrowClass}`} aria-label="Eras">
+            {bands.map(({ id, title, newest }, i) => {
+              const { bar, text } = ERA_COLOR[i % ERA_COLOR.length]
+              const name = (
+                <>
+                  <span aria-hidden="true" className={`h-1 w-4 rounded-full ${bar}`} />
+                  {title}
+                </>
+              )
+              return (
+                <li key={id} className={text}>
+                  {newest ? (
+                    <button
+                      type="button"
+                      onClick={() => onPick(newest)}
+                      title={`Jump to ${newest.title}`}
+                      className={`${ERA_NAME_CLASS} rounded-sm [font:inherit] tracking-[inherit] uppercase underline-offset-4 hover:underline ${focusRingClass}`}
+                    >
+                      {name}
+                    </button>
+                  ) : (
+                    <span className={ERA_NAME_CLASS}>{name}</span>
+                  )}
+                </li>
+              )
+            })}
           </ul>
         </>
       )}

@@ -58,7 +58,7 @@ export function Header() {
           <nav className="flex items-center space-x-6">
             <Link
               href="/"
-              className={`rounded-sm text-xs min-[360px]:text-sm min-[400px]:text-lg sm:text-xl font-bold text-accent hover:text-accent-orange transition-colors font-mono tracking-wide sm:tracking-wider ${focusRingClass}`}
+              className={`rounded-sm text-xs min-[360px]:text-sm min-[400px]:text-lg sm:text-xl font-bold text-accent hover:text-accent-orange-text transition-colors font-mono tracking-wide sm:tracking-wider ${focusRingClass}`}
             >
               {SITE.domain.toUpperCase()}
             </Link>

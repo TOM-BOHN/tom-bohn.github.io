@@ -1,5 +1,17 @@
 import nextCoreWebVitals from 'eslint-config-next/core-web-vitals'
 
+// Orange that carries words is text-accent-orange-text: the plain accent is a
+// fill color, too light to read in the light theme (app/globals.css). Icons and
+// marks (aria-hidden) may use it.
+const PLAIN_ORANGE = '/text-accent-orange(?![\\w-])/'
+const ORANGE_WORDS = [
+  `:matches(Property, VariableDeclarator) > :matches(Literal[value=${PLAIN_ORANGE}], TemplateLiteral:has(TemplateElement[value.raw=${PLAIN_ORANGE}]))`,
+  ...[`Literal[value=${PLAIN_ORANGE}]`, `TemplateElement[value.raw=${PLAIN_ORANGE}]`].map(
+    (text) =>
+      `JSXOpeningElement:not(:has(JSXAttribute[name.name='aria-hidden'])):not([name.name=/Icon$/]) > JSXAttribute[name.name='className'] ${text}`,
+  ),
+]
+
 const config = [
   ...nextCoreWebVitals,
   // Cached historical builds from `npm run releases:shots` (git-ignored).
@@ -18,6 +30,10 @@ const config = [
         ].map((selector) => ({
           selector,
           message: 'Use SmartLink (components/ui/SmartLink.tsx) for links that open a new tab.',
+        })),
+        ...ORANGE_WORDS.map((selector) => ({
+          selector,
+          message: 'Orange words use text-accent-orange-text; text-accent-orange is for icons and aria-hidden marks.',
         })),
       ],
     },

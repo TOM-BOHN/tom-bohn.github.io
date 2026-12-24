@@ -47,8 +47,8 @@ const AXIS_CENTER = 9
  * card's border.
  */
 const TIER_STYLE: Record<ReleaseTier, { text: string; node: string; glyph: string; border: string }> = {
-  milestone: { text: 'text-accent-orange', node: 'bg-accent-orange text-on-accent-orange', glyph: '★', border: 'border-accent-orange/70' },
-  major: { text: 'text-accent-orange', node: 'border-[3px] border-accent-orange bg-bg-primary', glyph: '◆', border: 'border-accent-orange/40' },
+  milestone: { text: 'text-accent-orange-text', node: 'bg-accent-orange text-on-accent-orange', glyph: '★', border: 'border-accent-orange/70' },
+  major: { text: 'text-accent-orange-text', node: 'border-[3px] border-accent-orange bg-bg-primary', glyph: '◆', border: 'border-accent-orange/40' },
   improvement: { text: 'text-accent', node: 'border-2 border-accent bg-bg-primary', glyph: '•', border: 'border-accent/40' },
   polish: { text: 'text-text-secondary', node: 'border-2 border-border bg-bg-primary', glyph: '•', border: 'border-border' },
   upkeep: { text: 'text-text-secondary', node: 'border-2 border-border bg-bg-primary', glyph: '•', border: 'border-border' },
