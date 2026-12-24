@@ -7,7 +7,8 @@
  *
  *   Pages   each page type, in every theme, at desktop and phone widths: script
  *           errors, serious accessibility problems (axe), sideways scrolling.
- *   Flows   the theme menu, the project filter, and a V2ME edit kept after a reload.
+ *   Flows   the theme menu, a Disco party, the Xanga sidebar, the project filter, and a
+ *           V2ME edit kept after a reload.
  *   Weight  each page's HTML, JS and CSS (gzipped) against budget.json.
  *
  *   npm run site:check

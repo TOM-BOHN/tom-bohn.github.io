@@ -315,7 +315,7 @@
     --photo-h: clamp(
       10rem,
       calc(
-        (100svh - var(--site-header-h, 69px) - var(--dj-stand-folded-h) - var(--hat-headroom-fixed) - var(--photo-below)) /
+        (100svh - var(--site-header-h, 69px) - var(--dj-stand-folded-h, 72px) - var(--hat-headroom-fixed) - var(--photo-below)) /
           (1 + var(--hat-headroom-ratio))
       ),
       20rem

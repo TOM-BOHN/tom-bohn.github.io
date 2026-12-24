@@ -1,8 +1,7 @@
 'use client'
 
+import '@/app/winter-hat.css'
 import {
-  createContext,
-  useContext,
   useEffect,
   useId,
   useRef,
@@ -45,22 +44,7 @@ import { PhotoDialPicker } from './PhotoDialPicker'
 import { PhotoDressFocus } from './PhotoDressFocus'
 import { PhotoTilePicker } from './PhotoTilePicker'
 import { DIAL_QUERY, type PickerProps } from './pickerParts'
-import { useStarControls } from './useStarControls'
-
-interface PhotoDressContextValue {
-  /** Hat spills past the frame (sibling of the clipped card). */
-  hatOverlay: ReactNode
-  /** Shirt and face drawings stay inside the overflow-hidden photo card. */
-  cardOverlay: ReactNode
-  /** A control in the photo's corner (Full screen), inside the frame so it floats with the photo. */
-  frameControl: ReactNode
-}
-
-const PhotoDressContext = createContext<PhotoDressContextValue>({
-  hatOverlay: null,
-  cardOverlay: null,
-  frameControl: null,
-})
+import { PhotoDressContext } from './PhotoDressSlot'
 
 /** The dress-up panel's words: its name and hint, and how each kind of row works (read after a row's name). */
 const DRESS_UP_COPY = {
@@ -70,11 +54,6 @@ const DRESS_UP_COPY = {
   rowHint: 'Pick one; None takes it off.',
   /** Under the title in focus mode, where there's no panel hint: the dials are the only controls. */
   focusHint: 'Drag a row; what stops in the box is worn.',
-}
-
-/** Read by the framed photo so the hat, shirt and face drawings mount in the right clip contexts. */
-export function usePhotoDressSlot() {
-  return useContext(PhotoDressContext)
 }
 
 /** Hat overlay on the framed photo (brim-anchored percentages). */
@@ -225,12 +204,6 @@ function PartPickers() {
   )
 }
 
-/** Whether the bio picture can be dressed now: Disco, in a season with `dressUp`. */
-function useDressUp() {
-  const { disco, season } = useStarControls()
-  return disco && season.dressUp
-}
-
 /** Every row of the dress-up: Quick outfits, then a row per part. */
 function DressUpRows() {
   return (
@@ -246,20 +219,18 @@ function DressUpRows() {
  * out of room, and turn as dials on phones and tablets), centred on desktop at the width of
  * its longest row, with its hint (DRESS_UP_COPY) read as the panel's description. The pages
  * place it with the photo (PhotoDressPhoto): right under it on phones, so the two share the
- * screen. Renders nothing while the photo can't be dressed.
+ * screen. Shown through PhotoDressSlot.
  */
-export function PhotoDressPickers({ className = '' }: { className?: string }) {
+export function DressPickers({ className = '' }: { className?: string }) {
   const introId = useId()
-  const shown = useDressUp()
   const panel = useRef<HTMLElement>(null)
   const linked = useUrlParam(URL_STATE_KEYS.dress) === DRESS_UP_FULL
   // A focus-mode link (?dress=full) where there's no focus mode (desktop): bring the panel into view instead.
   useEffect(() => {
-    if (!linked || !shown || matchesMedia(DIAL_QUERY)) return
+    if (!linked || matchesMedia(DIAL_QUERY)) return
     panel.current?.scrollIntoView({ block: 'center', behavior: scrollBehavior() })
     replaceUrlParam(URL_STATE_KEYS.dress, null)
-  }, [linked, shown])
-  if (!shown) return null
+  }, [linked])
   return (
     <section
       ref={panel}
@@ -309,18 +280,17 @@ function PhotoDressProvider({ frameControl, children }: { frameControl: ReactNod
 }
 
 /**
- * Dresses the bio picture during Disco in a season with `dressUp`, from the saved hat and
- * accessories, with room above for the tallest hats; its pickers are PhotoDressPickers,
- * placed by the page. Where the rows are dials (phones and tablets), a Full screen button
- * beside the photo opens it with every row in focus mode (PhotoDressFocus); `expandable`
- * is off for the photo inside it. Otherwise children render unchanged.
+ * The bio picture dressed from the saved hat and accessories, with room above for the
+ * tallest hats; its pickers are DressPickers, placed by the page. Where the rows are dials
+ * (phones and tablets), a Full screen button beside the photo opens it with every row in
+ * focus mode (PhotoDressFocus); `expandable` is off for the photo inside it. Shown through
+ * PhotoDressSlot, which downloads this file when the photo can first be dressed.
  */
-export function PhotoDressPhoto({ children, expandable = true }: { children: ReactNode; expandable?: boolean }) {
+export function DressedPhoto({ children, expandable = true }: { children: ReactNode; expandable?: boolean }) {
   const dials = useMediaQuery(DIAL_QUERY)
-  if (!useDressUp()) return children
   const frameControl = expandable && dials && (
     <div className="photo-dress-expand">
-      <PhotoDressFocus title={DRESS_UP_COPY.label} hint={DRESS_UP_COPY.focusHint} photo={<PhotoDressPhoto expandable={false}>{children}</PhotoDressPhoto>}>
+      <PhotoDressFocus title={DRESS_UP_COPY.label} hint={DRESS_UP_COPY.focusHint} photo={<DressedPhoto expandable={false}>{children}</DressedPhoto>}>
         <DressUpRows />
       </PhotoDressFocus>
     </div>

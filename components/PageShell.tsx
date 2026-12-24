@@ -15,7 +15,7 @@ export function PageShell({ children }: PageShellProps) {
       <div className="nebula-bg" aria-hidden="true" />
 
       {/* pb keeps the last card or line of text clear of the footer on every page.
-          data-page-content: what the DJ stand's Hide text light hides (StarfieldEffects),
+          data-page-content: what the DJ stand's Hide text light hides (DiscoParty),
           leaving the stars and nebula above. */}
       <div className="page-shell container mx-auto pt-8 pb-20 relative z-10" data-page-content>
         <div className="page-box max-w-6xl mx-auto">{children}</div>

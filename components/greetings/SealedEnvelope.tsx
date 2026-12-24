@@ -1,5 +1,8 @@
 'use client'
 
+import '@/app/greetings.css'
+import { useEffect } from 'react'
+import { discoParty, photoDress } from '@/components/starfield/parts'
 import { useStarControls } from '@/components/starfield/useStarControls'
 import { EnvelopeArt } from '@/components/illustration/Envelope'
 import { focusRingClass } from '@/components/ui/buttonStyles'
@@ -11,6 +14,11 @@ const COPY = GREETING.copy.envelope
 /** The sealed card: who it's for, and one big button that opens it. */
 export function SealedEnvelope({ name, onOpen }: { name: string | null; onOpen: () => void }) {
   const { enabled } = useStarControls()
+  // Opening it starts the party and shows the dressed photo: have both ready.
+  useEffect(() => {
+    discoParty.load()
+    photoDress.load()
+  }, [])
   return (
     <div className="fade-in-up flex flex-col items-center gap-6 py-10 text-center">
       <GreetingEyebrow />
