@@ -24,7 +24,8 @@ You should receive an acknowledgment within a few days. Please allow reasonable 
 ## Scope notes
 
 - This is a **static** Next.js export (`output: 'export'`). There is no server-side application runtime or database in production.
-- Visitors' settings and V2ME plans stay in their own browser. The site has no accounts and collects no personal data.
+- Visitors' settings and V2ME plans stay in their own browser. The site's own code has no accounts and collects no personal data.
+- The site is served through Cloudflare, which sees each visitor's IP address. VIP + Beta pages (`/v2me`) need a Cloudflare Access sign-in, so Cloudflare also records the email of anyone who signs in. The lock covers the page, not its code, which is in this public repo ([DEPLOYMENT.md](./DEPLOYMENT.md)).
 - Visit counts use GoatCounter, without cookies or its script (`lib/visitCounter.ts`; off until `GOATCOUNTER_CODE` is set). Each page view sends the page's path and title, the referring site and the screen size.
 - Dependency updates are managed with Dependabot (`.github/dependabot.yml`), targeting `sandbox`. After bumps, run `npm audit` and `npm run build`.
 - Failed upgrades are tracked as migrations, not permanent freezes (`.cursor/skills/dependabot-upgrade/SKILL.md`). Every temporary ignore cites an open issue; the current ones are listed in that skill.
@@ -48,9 +49,9 @@ GitHub Pages can't send custom response headers, so the policy is a `<meta>` tag
 What it can't do here:
 
 - **Inline scripts are allowed** (`'unsafe-inline'`), because the static export embeds page data in them. The policy won't stop injected inline script, so sanitizing input is the real protection.
-- **No `frame-ancestors`, HSTS or `Permissions-Policy`.** Those need real headers, so other sites can put this one in a frame. There's nothing to steal by doing so: no login, no forms that act on an account.
+- **No `frame-ancestors`, HSTS or `Permissions-Policy`.** Those need real headers, so other sites can put this one in a frame. There's nothing to steal by doing so: the only sign-in is Cloudflare's own page, and no form here acts on an account.
 
-Closing these gaps takes a host or proxy that can send headers (see [DEPLOYMENT.md](./DEPLOYMENT.md)).
+Cloudflare, now in front of the site, could send these headers; none are set up yet.
 
 ## Outside services
 

@@ -1,7 +1,7 @@
 'use client'
 
 import { Fragment, type Ref } from 'react'
-import Link from 'next/link'
+import { PageLink } from '@/components/ui/PageLink'
 import { NAV_SECTIONS, VIP_TITLE, isActivePath } from '@/lib/nav'
 import { VipSrLabel } from './VipSrLabel'
 import { focusRingClass, headerIconButtonClass } from '@/components/ui/buttonStyles'
@@ -62,7 +62,7 @@ export function MobileNav({ open, pathname, ref }: { open: boolean; pathname: st
                 {section.items.map((item) => {
                   const isActive = isActivePath(pathname, item.href)
                   return (
-                    <Link
+                    <PageLink
                       key={item.href}
                       href={item.href}
                       className={`px-3 py-1.5 rounded text-sm transition-colors flex items-center justify-center gap-1.5 flex-1 min-w-[70px] ${focusRingClass} ${
@@ -76,7 +76,7 @@ export function MobileNav({ open, pathname, ref }: { open: boolean; pathname: st
                       {section.vip && <LockFilledIcon className={isActive ? 'opacity-100' : 'opacity-60'} />}
                       <span>{item.label}</span>
                       {section.vip && <VipSrLabel />}
-                    </Link>
+                    </PageLink>
                   )
                 })}
               </div>
