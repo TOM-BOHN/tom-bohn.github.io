@@ -5,9 +5,10 @@ import { useCallback, useState } from 'react'
 /**
  * Which items of a list are expanded, by id. Replaces the toggle / expand-all
  * / collapse-all boilerplate repeated in every accordion-style page.
+ * Opens with everything closed, everything open (true), or just the ids given.
  */
-export function useExpandedSet(allIds: readonly string[], initiallyExpanded = false) {
-  const [expanded, setExpanded] = useState<Set<string>>(() => new Set(initiallyExpanded ? allIds : []))
+export function useExpandedSet(allIds: readonly string[], initiallyExpanded: boolean | readonly string[] = false) {
+  const [expanded, setExpanded] = useState<Set<string>>(() => new Set(initiallyExpanded === true ? allIds : initiallyExpanded || []))
 
   const toggle = useCallback((id: string) => {
     setExpanded((prev) => {
@@ -22,11 +23,15 @@ export function useExpandedSet(allIds: readonly string[], initiallyExpanded = fa
     setExpanded((prev) => (prev.has(id) ? prev : new Set(prev).add(id)))
   }, [])
 
+  const collapse = useCallback((id: string) => {
+    setExpanded((prev) => (prev.has(id) ? new Set([...prev].filter((other) => other !== id)) : prev))
+  }, [])
+
   const expandAll = useCallback(() => setExpanded(new Set(allIds)), [allIds])
   const collapseAll = useCallback(() => setExpanded(new Set()), [])
   const isExpanded = useCallback((id: string) => expanded.has(id), [expanded])
 
-  return { isExpanded, toggle, expand, expandAll, collapseAll }
+  return { isExpanded, toggle, expand, collapse, expandAll, collapseAll }
 }
 
 /**

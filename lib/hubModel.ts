@@ -24,8 +24,10 @@ export interface LearningGoal {
   title: string
   description?: string
   completed: boolean
-  /** Percent complete (0-100) for goals still in progress. */
+  /** Percent complete (0-100) once a goal is under way; without it the goal shows as Planned. */
   progress?: number
+  /** The year an unfinished goal moved to; that year's list holds its live copy. */
+  carriedTo?: string
   targetDate?: string
   notes?: string
 }
@@ -62,30 +64,37 @@ export interface LearningData {
   planning: LearningGoal[]
 }
 
-export interface LearningSummary {
-  badgeCount: number
-  programCount: number
-  goalsDone: number
-  goalCount: number
-  /** The one year every dated goal targets ("2026-Q3" → "2026"), if they share one. */
-  goalYear?: string
-  /** "2026", or "this year" when goals span years or carry no date. */
-  goalPeriod: string
-  /** The goals section's title: "2026 goals" or "This year’s goals". */
-  goalsTitle: string
+/** One year's goals, shown as its own section of the Learning page. */
+export interface GoalYear {
+  /** "2027"; missing when the goals carry no date. */
+  year?: string
+  /** "2027 goals" or "Undated goals". */
+  title: string
+  goals: LearningGoal[]
+  doneCount: number
 }
 
-/** Counts and the goal year shown in the Learning page's titles, jump bar and intro. */
-export function summarizeLearning({ accomplished, planning }: Pick<LearningData, 'accomplished' | 'planning'>): LearningSummary {
-  const goalYears = [...new Set(planning.flatMap((goal) => (goal.targetDate ? [goal.targetDate.slice(0, 4)] : [])))]
-  const goalYear = goalYears.length === 1 ? goalYears[0] : undefined
+/** Goals grouped by the year they target ("2027-Q3" → 2027), newest year first and undated goals last. */
+export function goalsByYear(planning: LearningGoal[]): GoalYear[] {
+  const years = new Map<string, LearningGoal[]>()
+  for (const goal of planning) {
+    const year = goal.targetDate?.slice(0, 4) ?? ''
+    years.set(year, [...(years.get(year) ?? []), goal])
+  }
+  return [...years]
+    .sort(([a], [b]) => b.localeCompare(a))
+    .map(([year, goals]) => ({
+      year: year || undefined,
+      title: year ? `${year} goals` : 'Undated goals',
+      goals,
+      doneCount: goals.filter((goal) => goal.completed).length,
+    }))
+}
+
+/** The counts in the Learning page's Certifications title. */
+export function countCertifications(accomplished: CertificationGroupData[]): { badgeCount: number; programCount: number } {
   return {
     badgeCount: accomplished.reduce((sum, group) => sum + group.badgeImages.length, 0),
     programCount: accomplished.length,
-    goalsDone: planning.filter((goal) => goal.completed).length,
-    goalCount: planning.length,
-    goalYear,
-    goalPeriod: goalYear ?? 'this year',
-    goalsTitle: goalYear ? `${goalYear} goals` : 'This year’s goals',
   }
 }

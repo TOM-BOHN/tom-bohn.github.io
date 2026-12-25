@@ -6,7 +6,7 @@ Source of truth for the Certifications & Learning page (`/certifications`).
 
 - **Education** — schools and degrees
 - **What I've Accomplished** — certification groups with badge images and metadata
-- **What I'm Planning** — this year's learning goals with a progress bar
+- **2027 goals**, **2026 goals**, … — one section per year, newest first, each with a progress bar; earlier years start closed
 
 ## Files
 
@@ -28,5 +28,5 @@ Source of truth for the Certifications & Learning page (`/certifications`).
 
 ## Notes
 
-- Goal status (`completed`) comes from `learning.json` and is read-only on the page; edit the JSON to mark a goal done.
+- Goal status (`completed`) comes from `learning.json` and is read-only on the page; edit the JSON to mark a goal done. A goal shows as Planned until it has a `progress` percent. Goals are grouped by the year in `targetDate`: add a new year's goals above the old ones and keep both. For an unfinished goal, set `carriedTo` on the old entry and add a new one under a new `id`.
 - Types for certification groups and goals are defined once in `lib/hubModel.ts` and imported by the components that consume them.
