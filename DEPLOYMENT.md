@@ -14,6 +14,7 @@ A push to `main` runs `.github/workflows/deploy.yml`: the shared setup action (`
 | `.github/workflows/project-pages.yml` | PRs touching project pages | `npm run projects:check` |
 | `.github/workflows/promote-sandbox-to-main.yml` | Pushes to `sandbox` | Builds, tests and lints `sandbox` again, then opens or updates the **sandbox → main** PR; opens a tracking issue when that fails (templates in `scripts/ci/`) |
 | `.github/workflows/link-check.yml` | Mondays, or by hand | `npm run links:check`; keeps one tracking issue for links that fail twice or are due to be opened by hand |
+| `.github/workflows/live-check.yml` | Daily, or by hand | `npm run live:check`: the site is up, its certificates are good, V2ME is locked; keeps one tracking issue ([below](#daily-live-check)) |
 | `.github/workflows/deploy.yml` | Pushes to `main` | Build and deploy to GitHub Pages |
 
 ## Manual Deployment
@@ -104,6 +105,19 @@ The VIP + Beta pages (the `vip` section of `lib/nav.ts`, today only `/v2me`) are
 
 - **What it doesn't protect:** the page's code and blank template (`data/v2me.json`) are in this public repo, and its scripts under `/_next/` are public. Never rely on the lock for a secret. Visitors' plans stay in their own browser.
 - Private source backups from `npm run projects:sources` stay in the git-ignored `archive/` folder and are never deployed.
+
+### Daily live check
+
+`npm run live:check` runs every morning on GitHub (`.github/workflows/live-check.yml`). A problem that shows twice, five minutes apart, opens the issue "Live check: the site needs a look", which GitHub emails to the owner. It closes itself once all is well.
+
+| It says | Do this |
+|---------|---------|
+| A page gives no answer or an HTTP error | Look at [GitHub's status](https://www.githubstatus.com/) and [Cloudflare's](https://www.cloudflarestatus.com/), then the last deploy. If only Cloudflare is failing, set the apex records to "DNS only"; V2ME is public until they're back. |
+| V2ME is open to anyone | The apex records must be **Proxied** and the "VIP" application must cover `/v2me` (above). |
+| GitHub's certificate expires soon or has expired | The site still works, because Cloudflare's mode is Full. Set the apex records to "DNS only", wait for the new certificate in Settings > Pages, then set them back to **Proxied**. |
+| Cloudflare's certificate expires soon | Cloudflare renews it: look under SSL/TLS > Edge Certificates. |
+
+It is a daily look, not live monitoring: an outage between checks can go unseen. GitHub also pauses scheduled workflows after 60 days without activity in the repo, and emails first.
 
 ## HTTPS Configuration
 
