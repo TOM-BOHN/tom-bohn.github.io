@@ -253,6 +253,37 @@ export function Glow({ cx, cy, rx, ry, color, opacity }: { cx: number; cy: numbe
   )
 }
 
+/** A small string-light bulb: its socket at (x, y), the glass hanging below it, or standing above it (`up`). */
+interface BulbProps {
+  x: number
+  y: number
+  paint: Paint
+  up?: boolean
+  /** Size against the full bulb (glass 4.8 by 6.8); the ink line keeps its weight. */
+  scale?: number
+}
+
+/** The bulb itself; its light is BulbGlow, in the drawing's moving layer. */
+export function Bulb({ x, y, paint, up = false, scale = 1 }: BulbProps) {
+  const hang = up ? -scale : scale
+  const half = 1.4 * scale
+  return (
+    <>
+      <InkShape d={ellipsePath(x, y + 4.2 * hang, 2.4 * scale, 3.4 * scale)} paint={paint} light={[-0.5, -0.6]} weight={INK.detail} />
+      <InkFlat d={`M${x - half} ${y + 1.4 * hang} H${x + half} V${y} H${x - half} Z`} paint={PALETTE.coal} />
+    </>
+  )
+}
+
+/** A Bulb's light, twinkling: `delay` and `period` (seconds) set its place in a chase along the string. */
+export function BulbGlow({ x, y, paint, up = false, scale = 1, delay, period }: BulbProps & { delay: number; period: number }) {
+  return (
+    <DressMove move="twinkle" delay={delay} period={period}>
+      <Glow cx={x} cy={y + 4.4 * (up ? -scale : scale)} rx={4.6 * scale} ry={5.4 * scale} color={paint.base} opacity={0.35} />
+    </DressMove>
+  )
+}
+
 /**
  * A drawing's layers: everything still under the one wobble filter, then the
  * parts that move (components/illustration/DressMove.tsx) on top, outside it,

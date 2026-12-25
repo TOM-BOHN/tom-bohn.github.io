@@ -1,4 +1,4 @@
-import { Glow, INK, InkFlat, InkLine, InkShape, InkStroke, PALETTE, Sparkle, ellipsePath, roundRectPath, starPath } from '@/components/illustration/ink'
+import { Bulb, BulbGlow, INK, InkFlat, InkLine, InkShape, InkStroke, PALETTE, Sparkle, ellipsePath, roundRectPath, starPath } from '@/components/illustration/ink'
 import { DressMove } from '@/components/illustration/DressMove'
 import { FramePair, Lens, LensPair, lensPair, snowflakePath, type FaceDrawing } from './shared'
 import type { AccessoryIdIn } from '@/lib/photoAccessoryModel'
@@ -165,8 +165,7 @@ const lightGlasses = {
       <FramePair lens={LIGHT_LENS} color={PALETTE.green.shade} width={2.6} />
       {LIGHT_BULBS.map(({ key, x, y, transform, paint }) => (
         <g key={key} transform={transform}>
-          <InkShape d={ellipsePath(x, y - 4.2, 2.4, 3.4)} paint={paint} light={[-0.5, -0.6]} weight={INK.detail} />
-          <InkFlat d={`M${x - 1.4} ${y - 1.4} H${x + 1.4} V${y} H${x - 1.4} Z`} paint={PALETTE.coal} />
+          <Bulb x={x} y={y} paint={paint} up />
         </g>
       ))}
     </>
@@ -176,9 +175,7 @@ const lightGlasses = {
     <>
       {LIGHT_BULBS.map(({ key, x, y, transform, paint, delay }) => (
         <g key={key} transform={transform}>
-          <DressMove move="twinkle" delay={delay} period={BULB_CHASE_S}>
-            <Glow cx={x} cy={y - 4.4} rx={4.6} ry={5.4} color={paint.base} opacity={0.35} />
-          </DressMove>
+          <BulbGlow x={x} y={y} paint={paint} up delay={delay} period={BULB_CHASE_S} />
         </g>
       ))}
     </>
