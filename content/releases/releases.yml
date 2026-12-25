@@ -154,10 +154,18 @@ initiatives:
     title: "Release notes refresh"
     prs: [438, 442]
     tier: upkeep
+  # Its own entry: joining the one above would move that release's last commit.
+  - id: release-notes-refresh-2026-12-25
+    title: "Release notes refresh"
+    prs: [454]
+    tier: upkeep
   # Repeat assessment and phases 4-5 of the roadmap; the title came out as a branch name.
   - id: roadmap-phases-4-5-2026-12
     title: "Lighter release notes and working links"
     prs: [446, 448, 451, 452, 453]
+  - id: v2me-sign-in-2026-12
+    title: "A sign-in for the V2ME planner"
+    prs: [455]
 
 releases:
   # The January sandbox merges were one launch, not several releases.
