@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tracking issues for the promotion and link-check workflows (.github/workflows/).
+# Tracking issues for the promotion, link-check and live-check workflows (.github/workflows/).
 #
 #   tracking-issue.sh open  "<title>" <body-file>  comment on the open issue with this title, or create it
 #   tracking-issue.sh close "<title>" "<comment>"  comment on it and close it, if one is open
