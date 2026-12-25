@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-24T18:33:01-06:00",
+  "generatedAt": "2026-12-24T21:14:43-06:00",
   "totals": {
-    "prs": 280,
-    "releases": 28,
+    "prs": 282,
+    "releases": 29,
     "firstMerge": "2026-01-12",
     "lastMerge": "2026-12-24"
   },
@@ -205,7 +205,7 @@
     },
     {
       "week": "2026-12-21",
-      "prs": 19
+      "prs": 21
     }
   ],
   "eras": [
@@ -236,15 +236,85 @@
   ],
   "releases": [
     {
+      "id": "2026-12-w",
+      "title": "A sign-in for the V2ME planner",
+      "era": "content",
+      "from": "2026-12-24",
+      "to": "2026-12-24",
+      "tier": "improvement",
+      "investment": 0.403,
+      "impact": 0.295,
+      "commit": "b4a5a7bd6d46802f52cfac0a5a2a62eb69564f42",
+      "visual": {
+        "change": 0.001,
+        "pages": [
+          {
+            "page": "/",
+            "label": "Home",
+            "change": 0.005
+          },
+          {
+            "page": "/about/",
+            "label": "About",
+            "change": 0
+          },
+          {
+            "page": "/blog/",
+            "label": "Blog",
+            "change": 0
+          },
+          {
+            "page": "/projects/",
+            "label": "Projects",
+            "change": 0
+          },
+          {
+            "page": "/hub/",
+            "label": "Hub",
+            "change": 0
+          }
+        ]
+      },
+      "growth": {
+        "routes": 13,
+        "projects": 26,
+        "posts": 7,
+        "badges": 41
+      },
+      "initiatives": [
+        {
+          "id": "v2me-sign-in-2026-12",
+          "title": "A sign-in for the V2ME planner",
+          "tier": "improvement",
+          "kind": "design",
+          "areas": [
+            "design",
+            "docs",
+            "home"
+          ],
+          "investment": 0.404,
+          "impact": 0.295,
+          "prs": [
+            {
+              "number": 455,
+              "title": "V2ME is locked: say so, document it, and link to it safely",
+              "mergedAt": "2026-12-24T21:14:43-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/455"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "2026-12-v",
       "title": "Lighter release notes and working links",
       "era": "content",
       "from": "2026-12-24",
       "to": "2026-12-24",
       "tier": "polish",
-      "investment": 0.623,
+      "investment": 0.641,
       "impact": 0.144,
-      "commit": "0190e94b8f7ec1127924e339a244a26f68f0ce04",
+      "commit": "ab24076cc51067d7a10d823a14d347c9bae2bf7f",
       "visual": {
         "change": 0.004,
         "pages": [
@@ -329,6 +399,26 @@
               "title": "Share one string-light bulb between the light glasses and sweater",
               "mergedAt": "2026-12-24T18:33:01-06:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/453"
+            }
+          ]
+        },
+        {
+          "id": "release-notes-refresh-2026-12-25",
+          "title": "Release notes refresh",
+          "tier": "upkeep",
+          "kind": "feature",
+          "areas": [
+            "design",
+            "docs"
+          ],
+          "investment": 0.328,
+          "impact": 0,
+          "prs": [
+            {
+              "number": 454,
+              "title": "Release notes refresh",
+              "mergedAt": "2026-12-24T18:37:56-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/454"
             }
           ]
         }
