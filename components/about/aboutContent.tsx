@@ -110,7 +110,7 @@ export const INTEGRATIONS: LabeledItem[] = [
   },
   {
     label: 'Domain',
-    body: 'Cloudflare DNS for thomaslbohn.com, with a Content Security Policy that limits scripts and connections to the services above',
+    body: 'Cloudflare serves thomaslbohn.com in front of GitHub Pages and handles the sign-in for VIP + Beta pages, with a Content Security Policy that limits scripts and connections to the services above',
   },
 ]
 

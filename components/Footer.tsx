@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { PageLink } from '@/components/ui/PageLink'
 import { FaGithub, FaLinkedin, FaEnvelope, FaRss } from 'react-icons/fa'
 import { SiMedium } from 'react-icons/si'
 import { RSS_PATH, SITE } from '@/lib/site'
@@ -28,9 +29,9 @@ export function Footer() {
             <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1">
               {ALL_NAV_ITEMS.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href} className={`inline-flex min-h-6 items-center rounded-sm ${LINK_COLOR} ${focusRingClass}`}>
+                  <PageLink href={item.href} className={`inline-flex min-h-6 items-center rounded-sm ${LINK_COLOR} ${focusRingClass}`}>
                     {item.label}
-                  </Link>
+                  </PageLink>
                 </li>
               ))}
             </ul>

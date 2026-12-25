@@ -185,11 +185,12 @@ bar leaves room for the holiday lights instead of covering them.
 
 ## Outside services
 
-All are called from the visitor's browser. None gets personal data from the
-site, though each sees the visitor's IP address, as any web request does.
+All but Cloudflare are called from the visitor's browser. None gets personal
+data from the site, though each sees the visitor's IP address, as any web request does.
 
 | Service | Used for | When | If it fails |
 |---------|----------|------|-------------|
+| Cloudflare (in front of GitHub Pages) | Serves the domain; signs in VIP + Beta visitors by email ([DEPLOYMENT.md](../DEPLOYMENT.md)) | Every page; the sign-in on `/v2me` | The site is down until DNS goes back to GitHub |
 | SoundCloud (`w.soundcloud.com`) | DJ stand and Vibe Tunes players | Disco mode, Xanga | The stand stays; no music |
 | Open-Meteo | Chicago weather applet | Xanga | The applet says so |
 | iTunes Lookup, AllOrigins | Now Listening podcasts | Xanga | The applet says so |

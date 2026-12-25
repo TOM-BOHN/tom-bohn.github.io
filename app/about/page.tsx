@@ -225,8 +225,8 @@ export default function About() {
         <AboutSection id="vip-beta" title="VIP + BETA PROGRAM">
           <div className="text-text-secondary leading-loose space-y-8">
             <p>
-              New pages start in the VIP + Beta program, where I shape them with feedback from a small group. The label
-              means a page is still changing; anyone can open it.
+              New pages start in the VIP + Beta program, where I shape them with feedback from a small group. They&apos;re
+              marked with a padlock, and opening one takes a sign-in with an email on the VIP list.
             </p>
 
             <AboutSubsection id="vip-whats-in-it" title="What's in it">
@@ -244,7 +244,7 @@ export default function About() {
             <AboutSubsection id="vip-get-added" title="How to join">
               <p className="mb-6">
                 Send me a short email with who you are, how we know each other, and what you&apos;d like to see.
-                I&apos;ll let you know when there&apos;s something new to try.
+                Once I add your address to the list, you can sign in with Google, GitHub, or a one-time code sent to it.
               </p>
               <JoinVipButton className={ABOUT_CTA_CLASS} />
             </AboutSubsection>
