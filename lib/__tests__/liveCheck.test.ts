@@ -28,8 +28,8 @@ it('a Cloudflare bot check is named, not mistaken for an outage or an open page'
 it('a certificate is a problem once it expires, is invalid, or misses its renewal', () => {
   assert.equal(certificateProblem({ expires: inDays(60) }, NOW), null)
   assert.match(certificateProblem({ expires: inDays(10) }, NOW)!, /in 10 days/)
-  assert.match(certificateProblem({ expires: inDays(-2), error: 'CERT_HAS_EXPIRED' }, NOW)!, /^expired/)
-  assert.match(certificateProblem({ expires: inDays(60), error: 'ERR_TLS_CERT_ALTNAME_INVALID' }, NOW)!, /not valid/)
+  assert.match(certificateProblem({ code: 'CERT_HAS_EXPIRED' }, NOW)!, /^has expired/)
+  assert.match(certificateProblem({ code: 'ERR_TLS_CERT_ALTNAME_INVALID' }, NOW)!, /isn't valid/)
   assert.match(certificateProblem({ code: 'ECONNREFUSED' }, NOW)!, /ECONNREFUSED/)
   assert.ok(certificateProblem({}, NOW))
 })

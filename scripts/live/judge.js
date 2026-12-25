@@ -26,12 +26,11 @@ function lockProblem({ status, location = '', code, challenged }) {
   return toSignIn ? null : `answered HTTP ${status} instead of the sign-in`
 }
 
-/** @param {{ expires?: string, error?: string, code?: string }} certificate */
-function certificateProblem({ expires, error, code }, now = Date.now()) {
-  if (code) return `couldn't be read (${code})`
+/** @param {{ expires?: string, code?: string }} certificate */
+function certificateProblem({ expires, code }, now = Date.now()) {
+  if (code === 'CERT_HAS_EXPIRED') return 'has expired'
+  if (code) return `couldn't be read, or isn't valid (${code})`
   const days = Math.floor((Date.parse(expires) - now) / DAY_MS)
-  if (days < 0) return `expired on ${expires}`
-  if (error) return `is not valid (${error})`
   if (!(days >= RENEW_DAYS)) return `expires in ${days} days (${expires}) and should have renewed by now`
   return null
 }

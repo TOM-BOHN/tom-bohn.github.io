@@ -38,17 +38,15 @@ async function ask(pathname) {
   }
 }
 
-/** The certificate `host` shows for the domain, even one a browser would refuse. */
+/** When the certificate `host` shows for the domain runs out, or why it was refused. */
 const certificateFrom = (host) =>
   new Promise((resolve) => {
-    const socket = tls.connect({ host, port: 443, servername: DOMAIN, rejectUnauthorized: false, timeout: TIMEOUT_MS })
+    const socket = tls.connect({ host, port: 443, servername: DOMAIN, timeout: TIMEOUT_MS })
     const done = (answer) => {
       socket.destroy()
       resolve(answer)
     }
-    socket.once('secureConnect', () =>
-      done({ expires: socket.getPeerCertificate().valid_to, error: socket.authorized ? undefined : String(socket.authorizationError) }),
-    )
+    socket.once('secureConnect', () => done({ expires: socket.getPeerCertificate().valid_to }))
     socket.once('timeout', () => done({ code: 'timeout' }))
     socket.once('error', (error) => done({ code: error.code || error.message }))
   })
