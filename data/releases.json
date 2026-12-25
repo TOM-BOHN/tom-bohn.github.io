@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-24T09:55:50-06:00",
+  "generatedAt": "2026-12-24T18:33:01-06:00",
   "totals": {
-    "prs": 274,
-    "releases": 27,
+    "prs": 280,
+    "releases": 28,
     "firstMerge": "2026-01-12",
     "lastMerge": "2026-12-24"
   },
@@ -205,7 +205,7 @@
     },
     {
       "week": "2026-12-21",
-      "prs": 13
+      "prs": 19
     }
   ],
   "eras": [
@@ -236,63 +236,84 @@
   ],
   "releases": [
     {
+      "id": "2026-12-v",
+      "title": "Lighter release notes and working links",
+      "era": "content",
+      "from": "2026-12-24",
+      "to": "2026-12-24",
+      "tier": "polish",
+      "investment": 0.623,
+      "impact": 0.189,
+      "commit": "0190e94b8f7ec1127924e339a244a26f68f0ce04",
+      "growth": {
+        "routes": 13,
+        "projects": 26,
+        "posts": 7,
+        "badges": 41
+      },
+      "initiatives": [
+        {
+          "id": "roadmap-phases-4-5-2026-12",
+          "title": "Lighter release notes and working links",
+          "tier": "polish",
+          "kind": "design",
+          "areas": [
+            "deps",
+            "design",
+            "docs",
+            "home",
+            "hub",
+            "pipeline",
+            "projects",
+            "xanga"
+          ],
+          "investment": 0.624,
+          "impact": 0.189,
+          "prs": [
+            {
+              "number": 446,
+              "title": "Repeat the site assessment after phases 1 to 4",
+              "mergedAt": "2026-12-24T10:43:29-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/446"
+            },
+            {
+              "number": 448,
+              "title": "Check outside links every week; clear npm advisories and copy mismatches",
+              "mergedAt": "2026-12-24T10:53:02-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/448"
+            },
+            {
+              "number": 451,
+              "title": "Link review: replace two dead links and guide the ones a script can't check",
+              "mergedAt": "2026-12-24T13:43:47-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/451"
+            },
+            {
+              "number": 452,
+              "title": "Release Notes: send only what shows at first",
+              "mergedAt": "2026-12-24T16:06:04-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/452"
+            },
+            {
+              "number": 453,
+              "title": "Share one string-light bulb between the light glasses and sweater",
+              "mergedAt": "2026-12-24T18:33:01-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/453"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "2026-12-u",
       "title": "A clearer Home page and a faster site",
       "era": "content",
       "from": "2026-12-23",
       "to": "2026-12-24",
       "tier": "improvement",
-      "investment": 0.803,
-      "impact": 0.359,
-      "commit": "9a3d30f8ec0228eca47295d23a3d14145708e5d0",
-      "visual": {
-        "change": 0.045,
-        "pages": [
-          {
-            "page": "/",
-            "label": "Home",
-            "change": 0.219
-          },
-          {
-            "page": "/about/",
-            "label": "About",
-            "change": 0.001
-          },
-          {
-            "page": "/blog/",
-            "label": "Blog",
-            "change": 0.001
-          },
-          {
-            "page": "/projects/",
-            "label": "Projects",
-            "change": 0.001
-          },
-          {
-            "page": "/hub/",
-            "label": "Hub",
-            "change": 0.004
-          }
-        ]
-      },
-      "screenshots": [
-        {
-          "page": "/",
-          "label": "Home",
-          "kind": "page",
-          "change": 0.219,
-          "before": "/images/releases/e9fdc7d/home.webp",
-          "after": "/images/releases/9a3d30f/home.webp"
-        },
-        {
-          "page": "/",
-          "label": "Home (Xanga mode)",
-          "kind": "mode",
-          "change": 0.216,
-          "before": "/images/releases/e9fdc7d/home-xanga.webp",
-          "after": "/images/releases/9a3d30f/home-xanga.webp"
-        }
-      ],
+      "investment": 0.809,
+      "impact": 0.436,
+      "commit": "f7ada3de0eb31c5ae7b4ea7f670e891b1d9ed409",
       "growth": {
         "routes": 13,
         "projects": 26,
@@ -316,7 +337,7 @@
             "xanga"
           ],
           "investment": 0.797,
-          "impact": 0.359,
+          "impact": 0.436,
           "prs": [
             {
               "number": 426,
@@ -395,7 +416,7 @@
             "design",
             "docs"
           ],
-          "investment": 0.332,
+          "investment": 0.385,
           "impact": 0,
           "prs": [
             {
@@ -403,6 +424,12 @@
               "title": "Release notes refresh",
               "mergedAt": "2026-12-24T07:33:53-06:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/438"
+            },
+            {
+              "number": 442,
+              "title": "Release notes refresh",
+              "mergedAt": "2026-12-24T10:20:29-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/442"
             }
           ]
         }
