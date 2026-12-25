@@ -38,6 +38,15 @@ jobs:
       - name: Setup
         uses: ./.github/actions/setup
 
+      - name: Diagnose refusals (temporary)
+        if: github.event_name == 'push'
+        run: |
+          for ua in "Mozilla/5.0 (compatible; live-check/1.0)" "live-check/1.0" "curl/8.5.0" "Feedly/1.0 (+http://www.feedly.com/fetcher.html)" "LinkedInBot/1.0 (compatible; Mozilla/5.0)" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"; do
+            for p in / /feed.xml /robots.txt; do
+              echo "$(curl -s -D h -o b -A "$ua" -w '%{http_code}' https://thomaslbohn.com$p) $(grep -i '^cf-mitigated' h | tr -d '\r') $(grep -oiE '<title>[^<]*|error code: *[0-9]+' b | head -1) | $p | $ua"
+            done
+          done
+
       - name: Check after a change to this check
         if: github.event_name == 'push'
         run: npm run live:check -- --retry-after 30
