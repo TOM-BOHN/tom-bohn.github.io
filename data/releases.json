@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-24T21:14:43-06:00",
+  "generatedAt": "2026-12-24T23:02:52-06:00",
   "totals": {
-    "prs": 282,
+    "prs": 285,
     "releases": 29,
     "firstMerge": "2026-01-12",
     "lastMerge": "2026-12-24"
@@ -205,7 +205,7 @@
     },
     {
       "week": "2026-12-21",
-      "prs": 21
+      "prs": 24
     }
   ],
   "eras": [
@@ -237,14 +237,14 @@
   "releases": [
     {
       "id": "2026-12-w",
-      "title": "A sign-in for the V2ME planner",
+      "title": "A sign-in for the V2ME planner · 2027 learning goals",
       "era": "content",
       "from": "2026-12-24",
       "to": "2026-12-24",
       "tier": "improvement",
-      "investment": 0.403,
+      "investment": 0.582,
       "impact": 0.295,
-      "commit": "b4a5a7bd6d46802f52cfac0a5a2a62eb69564f42",
+      "commit": "09eeffffe34b627e7bb9d916ba312323299ced4a",
       "visual": {
         "change": 0.001,
         "pages": [
@@ -300,6 +300,69 @@
               "title": "V2ME is locked: say so, document it, and link to it safely",
               "mergedAt": "2026-12-24T21:14:43-06:00",
               "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/455"
+            }
+          ]
+        },
+        {
+          "id": "release-notes-refresh-2026-12-25-b",
+          "title": "Release notes refresh",
+          "tier": "upkeep",
+          "kind": "feature",
+          "areas": [
+            "design",
+            "docs"
+          ],
+          "investment": 0.323,
+          "impact": 0,
+          "prs": [
+            {
+              "number": 457,
+              "title": "Release notes refresh",
+              "mergedAt": "2026-12-24T21:19:11-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/457"
+            }
+          ]
+        },
+        {
+          "id": "live-check-2026-12",
+          "title": "A daily check that the site is up and its certificates are good",
+          "tier": "upkeep",
+          "kind": "design",
+          "areas": [
+            "deps",
+            "design",
+            "docs",
+            "pipeline"
+          ],
+          "investment": 0.416,
+          "impact": 0.138,
+          "prs": [
+            {
+              "number": 458,
+              "title": "Check the live site daily: up, certificates good, V2ME locked",
+              "mergedAt": "2026-12-24T22:06:07-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/458"
+            }
+          ]
+        },
+        {
+          "id": "learning-goals-2027",
+          "title": "2027 learning goals",
+          "tier": "polish",
+          "kind": "feature",
+          "areas": [
+            "design",
+            "docs",
+            "hub"
+          ],
+          "investment": 0.396,
+          "impact": 0.193,
+          "prs": [
+            {
+              "number": 460,
+              "title": "Learning: 2027 goals above the 2026 ones",
+              "mergedAt": "2026-12-24T23:02:52-06:00",
+              "url": "https://github.com/TOM-BOHN/tom-bohn.github.io/pull/460"
             }
           ]
         }
