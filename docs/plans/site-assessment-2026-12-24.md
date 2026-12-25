@@ -57,7 +57,7 @@ that did much of the work, so weigh the numbers more.
 | Outside links and figures unwatched | No scheduled check | #421 |
 | Writing has stalled | Seven posts, the newest March 1; "Ten Years" still opens with "15 years" | #422 |
 | Release Notes is heavy | 613 KB of HTML, 4,498 elements, a 16,633px phone page | #424 |
-| A padlock on an open page | V2ME in the header, phone menu and tiles; About says anyone can open it | #444 |
+| A padlock on an open page | V2ME in the header, phone menu and tiles; About says anyone can open it. **Fixed December 25:** the sign-in rule existed but the domain bypassed Cloudflare; it's now on | #444 |
 | Small copy mismatches | Job title in the Xanga sidebar, "200 engineers" and the CI/CD line on About | #445 |
 
 ## How this was measured

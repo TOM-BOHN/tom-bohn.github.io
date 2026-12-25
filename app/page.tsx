@@ -123,14 +123,14 @@ export default function Home() {
             />
           </AccentCard>
 
-          {/* VIP + Beta: what's still taking shape. A label, not a gate. */}
+          {/* VIP + Beta: what's still taking shape, behind a sign-in. */}
           <AccentCard tone="orange" className="flex flex-col">
             <IconHeading tone="orange" icon={<LockIcon className="w-7 h-7 text-accent-orange" />}>
               VIP + Beta program
             </IconHeading>
             <p className="text-text-secondary mb-5 leading-relaxed">
-              Pages that are still taking shape. Try them now, or join the VIP list to hear about new ones first and
-              help shape them.
+              Pages that are still taking shape, shared with a small group. Join the VIP list, then sign in with
+              your email to try them and help shape them.
             </p>
             <LabeledList
               items={navItems('vip').map(({ href, label, blurb }) => ({ href, label, body: blurb }))}

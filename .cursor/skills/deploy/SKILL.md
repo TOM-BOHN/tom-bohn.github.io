@@ -143,7 +143,8 @@ Merging into `main` runs `.github/workflows/deploy.yml` (GitHub Pages).
 npm run ci:wait -- --workflow deploy.yml --branch main --after <promotion merge time, ISO>
 ```
 
-When it succeeds, report: what shipped (PR list), the release-notes changes
+When it succeeds, check that V2ME is still locked (`DEPLOYMENT.md` → "Cloudflare
+Access and VIP pages": the command there prints `302`). Then report: what shipped (PR list), the release-notes changes
 (new releases, tiers, new stub notes awaiting summaries), anything skipped,
 and the live URL (https://thomaslbohn.com/releases/). If it fails, report the
 failed step and don't retry blindly.

@@ -42,7 +42,7 @@ npm run build
    - Add a **CNAME** record (Cloudflare supports CNAME flattening for apex domains):
      - **Name**: `@` or `thomaslbohn.com`
      - **Target**: `tom-bohn.github.io`
-     - **Proxy status**: DNS only (gray cloud) - **Important**: Disable proxy for GitHub Pages
+     - **Proxy status**: Proxied (orange cloud): the VIP sign-in depends on it (below)
      - **TTL**: Auto
    
    **For www Subdomain (www.thomaslbohn.com):**
@@ -58,7 +58,7 @@ npm run build
      - `185.199.109.153`
      - `185.199.110.153`
      - `185.199.111.153`
-   - **Proxy status**: DNS only (gray cloud)
+   - **Proxy status**: Proxied (orange cloud). These four are what the live site uses.
    
    **For IPv6 Support (optional but recommended):**
    - Add **AAAA** records pointing to GitHub's IPv6 IPs:
@@ -66,7 +66,7 @@ npm run build
      - `2606:50c0:8001::153`
      - `2606:50c0:8002::153`
      - `2606:50c0:8003::153`
-   - **Proxy status**: DNS only (gray cloud)
+   - **Proxy status**: Proxied (orange cloud)
 
 3. Enable custom domain in GitHub repository settings:
    - Go to Settings > Pages (under "Code and automation" section)
@@ -84,16 +84,26 @@ npm run build
    - If certificate doesn't provision, see troubleshooting in HTTPS Configuration section
 
 ### Important Cloudflare Notes:
-- **Always use "DNS only" (gray cloud)** for GitHub Pages - proxying through Cloudflare can cause issues
-- Cloudflare's CNAME flattening allows apex domains to use CNAME records
-- If you want to use Cloudflare's CDN/proxy features, consider using a subdomain instead
+- The apex records are **Proxied** (orange cloud), so the whole site goes through Cloudflare. That is what makes the VIP sign-in work: on "DNS only", visitors go straight to GitHub Pages and every page is public.
+- **SSL/TLS mode is Full, not Full (strict).** GitHub may be unable to renew its certificate for a proxied domain. Full keeps working with an expired one; strict would take the site down. If GitHub needs to issue a new certificate, set the records to "DNS only" until it has, then back: VIP pages are public in between.
+- **Email Address Obfuscation is off**: it rewrites the site's `mailto:` links.
+- Browsers keep images, scripts and styles for up to 4 hours (Browser Cache TTL), so an image replaced under the same name can look old for that long.
+- Cloudflare's CNAME flattening allows apex domains to use CNAME records.
 
 ### Cloudflare Access and VIP pages
 
-- Cloudflare Access (Zero Trust) only gates requests that go **through Cloudflare's proxy** (orange cloud). With the recommended "DNS only" setup above, requests go straight to GitHub Pages (`server: GitHub.com`), so **no Access policy applies to any path**.
-- The "VIP + Beta" page (`/v2me`) is therefore labeled in the UI but publicly reachable, and Home and About say so. Its template is also in this public repo (`data/v2me.json`). Private source backups from `npm run projects:sources` stay in the git-ignored `archive/` folder and are never deployed.
-- To truly restrict them you'd need to proxy the domain (or a subdomain) through Cloudflare with an Access application for those paths, and keep their data out of the public repo. That's a separate decision from the static site code.
-- If you have Access applications for `/hub`, `/links`, or `/certifications`, you can delete them: those pages are intentionally open.
+The VIP + Beta pages (the `vip` section of `lib/nav.ts`, today only `/v2me`) are **locked**. Cloudflare Access asks for a sign-in (Google, GitHub or an emailed one-time code) and lets in only the emails on its list. On since December 25, 2026.
+
+- **The list** is the "Allow Admin" policy of the "VIP" application, in Cloudflare Zero Trust → Access → Applications. Someone who asks to join gets in once their email is added there.
+- **A new VIP page** needs its path added to that application as well as to `lib/nav.ts`; the padlock alone locks nothing. A page that leaves the program has to be removed from both.
+- **Check the lock** after any DNS or Access change. It should print `302` (to the sign-in); `200` means the page is public:
+
+  ```bash
+  curl -s -o /dev/null -w '%{http_code}\n' https://thomaslbohn.com/v2me/
+  ```
+
+- **What it doesn't protect:** the page's code and blank template (`data/v2me.json`) are in this public repo, and its scripts under `/_next/` are public. Never rely on the lock for a secret. Visitors' plans stay in their own browser.
+- Private source backups from `npm run projects:sources` stay in the git-ignored `archive/` folder and are never deployed.
 
 ## HTTPS Configuration
 
@@ -148,6 +158,6 @@ To ensure HTTPS certificates generate correctly:
 
 ## Security Notes
 
-GitHub Pages sites are public. Nothing secret goes in this repo or its build; the "VIP + Beta" pages are a label, not access control (above). Reporting and the outside services the site uses: [SECURITY.md](./SECURITY.md).
+This repo and its GitHub Pages build are public. Nothing secret goes in this repo or its build; the sign-in on "VIP + Beta" pages limits who opens the page, not who can read its code (above). Reporting and the outside services the site uses: [SECURITY.md](./SECURITY.md).
 
 For more information, see [GitHub's HTTPS documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/securing-your-github-pages-site-with-https).

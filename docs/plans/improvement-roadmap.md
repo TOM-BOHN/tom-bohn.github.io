@@ -134,7 +134,7 @@ per session and pull request unless noted, as `AGENTS.md` asks.
 | [#443](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/443) | Require the browser check (owner setting) | 1 | 3 | 8 | 1 | 12.0 |
 | [#431](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/431) | Update `domutils` and `semver` (done) | 1 | 3 | 3 | 1 | 7.0 |
 | [#445](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/445) | Small copy mismatches on About and in the Xanga profile (done) | 3 | 2 | 1 | 1 | 6.0 |
-| [#444](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/444) | V2ME's padlock on an open page (owner decision) | 3 | 1 | 1 | 1 | 5.0 |
+| [#444](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/444) | V2ME's padlock on an open page (done: the page is now locked) | 3 | 1 | 1 | 1 | 5.0 |
 
 **Done when:** Dead links are reported by themselves, new writing is live, and Release Notes stays light as it grows.
 

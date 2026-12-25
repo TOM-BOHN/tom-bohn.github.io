@@ -1,7 +1,7 @@
 'use client'
 
 import { Fragment } from 'react'
-import Link from 'next/link'
+import { PageLink } from '@/components/ui/PageLink'
 import { NAV_SECTIONS, VIP_TITLE, isActivePath } from '@/lib/nav'
 import { VipSrLabel } from './VipSrLabel'
 import { focusRingClass } from '@/components/ui/buttonStyles'
@@ -21,7 +21,7 @@ function DesktopNavLink({
   vip?: boolean
 }) {
   return (
-    <Link
+    <PageLink
       href={href}
       className={`group relative flex items-center gap-1.5 pb-1 rounded transition-colors ${focusRingClass} ${
         isActive ? 'text-accent font-semibold' : 'text-text-secondary hover:text-accent-orange-text'
@@ -45,7 +45,7 @@ function DesktopNavLink({
           isActive ? 'scale-x-100 bg-accent' : ''
         }`}
       />
-    </Link>
+    </PageLink>
   )
 }
 

@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { PageLink } from './PageLink'
 import { VIP_BADGE_LABEL, VIP_TILE_NOTE, isVipHref } from '@/lib/nav'
 import { glassCardLinkClass, linkTitleClass } from './cardStyles'
 import { LockFilledIcon } from './icons'
@@ -19,7 +19,7 @@ export function PageTile({ href, label, hint }: PageTileProps) {
   // A VIP + Beta page is badged, with a note on what the program is.
   const vip = isVipHref(href)
   return (
-    <Link href={href} className={`${glassCardLinkClass} flex p-3 h-full flex-col gap-1`}>
+    <PageLink href={href} className={`${glassCardLinkClass} flex p-3 h-full flex-col gap-1`}>
       <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <span className={linkTitleClass}>
           <span className="font-mono text-accent-orange" aria-hidden="true">
@@ -36,6 +36,6 @@ export function PageTile({ href, label, hint }: PageTileProps) {
       </span>
       {hint && <span className="text-sm text-text-secondary">{hint}</span>}
       {vip && <span className="text-xs text-text-secondary">{VIP_TILE_NOTE}</span>}
-    </Link>
+    </PageLink>
   )
 }

@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { PageLink } from '@/components/ui/PageLink'
 import type { ReactNode } from 'react'
 import { NewTabHint } from '@/components/ui/icons'
 import { NEW_TAB_LABEL } from '@/lib/format'
@@ -16,7 +16,7 @@ interface SmartLinkProps {
 
 /**
  * The site's one way to write a link. Internal paths ("/blog/") use
- * next/link; mailto: and other non-web links are plain anchors; http(s) URLs
+ * PageLink; mailto: and other non-web links are plain anchors; http(s) URLs
  * (and `newTab` links) open in a new tab with rel=noopener and a
  * screen-reader hint saying so. A lint rule keeps target="_blank" in here.
  */
@@ -33,9 +33,9 @@ export function SmartLink({ href, className, children, newTab, 'aria-label': ari
   }
   if (!newTab && href.startsWith('/')) {
     return (
-      <Link href={href} className={className} aria-label={ariaLabel} title={title}>
+      <PageLink href={href} className={className} aria-label={ariaLabel} title={title}>
         {children}
-      </Link>
+      </PageLink>
     )
   }
   if (!newTab && !/^https?:/.test(href)) {
