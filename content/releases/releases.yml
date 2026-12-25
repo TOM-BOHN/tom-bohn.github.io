@@ -154,6 +154,10 @@ initiatives:
     title: "Release notes refresh"
     prs: [438, 442]
     tier: upkeep
+  # Repeat assessment and phases 4-5 of the roadmap; the title came out as a branch name.
+  - id: roadmap-phases-4-5-2026-12
+    title: "Lighter release notes and working links"
+    prs: [446, 448, 451, 452, 453]
 
 releases:
   # The January sandbox merges were one launch, not several releases.
@@ -217,6 +221,8 @@ releases:
   # Named for the site work, without the release notes refreshes in it.
   - pr: 426
     title: "A clearer Home page and a faster site"
+  - pr: 446
+    title: "Lighter release notes and working links"
 
 # Extra screenshots for `npm run releases:shots`: views a page only shows
 # after a toggle. Each is captured for the release holding the PR and the

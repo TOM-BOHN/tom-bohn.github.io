@@ -2,8 +2,9 @@
 
 <!-- docs-check: ignore public/screenshots/ -->
 
-Status: **in progress** (see the Status columns in phases 1 to 4). From the
-[December 2026 assessment](site-assessment-2026-12.md). Tracking issue with
+Status: **in progress**: phases 2 to 4 are done, phase 1 waits on the owner,
+phase 5 is next, phase 6 is last. From the [December 2026 assessment](site-assessment-2026-12.md);
+[repeated on December 24](site-assessment-2026-12-24.md) (B+ to A-). Tracking issue with
 checkboxes: [#425](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/425). Each issue holds its own evidence, fix and "done when" list.
 
 ## Decisions needed first
@@ -120,13 +121,35 @@ per session and pull request unless noted, as `AGENTS.md` asks.
 
 | Order | Issue | Item | WSJF | Do after |
 |---|---|---|---|---|
-| 1 | [#421](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/421) | Scheduled check for dead links and missing publisher figures | 3.3 | [#417](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/417) |
+| 1 | [#421](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/421) | Scheduled check for dead links and missing publisher figures (built: `link-check.yml`) | 3.3 | [#417](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/417) |
 | 2 | [#422](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/422) | Restart the writing: nine months without a new post | 2.8 | [#413](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/413) |
-| 3 | [#424](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/424) | Release Notes: make the heaviest page lighter | 2.3 | [#420](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/420) |
+| 3 | [#424](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/424) | Release Notes: make the heaviest page lighter (done: 613 to 227 KB) | 2.3 | [#420](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/420) |
 | 4 | [#109](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/109) | TypeScript 6 → 7 (blocked upstream) | 1.7 | — |
-| 5 | [#401](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/401) | Share one Bulb drawing | 1.5 | — |
+| 5 | [#401](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/401) | Share one Bulb drawing (done) | 1.5 | — |
+
+**Added by the December 24 assessment:**
+
+| Issue | Item | Value | Urgency | Risk | Size | WSJF |
+|---|---|---|---|---|---|---|
+| [#443](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/443) | Require the browser check (owner setting) | 1 | 3 | 8 | 1 | 12.0 |
+| [#431](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/431) | Update `domutils` and `semver` (done) | 1 | 3 | 3 | 1 | 7.0 |
+| [#445](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/445) | Small copy mismatches on About and in the Xanga profile (done) | 3 | 2 | 1 | 1 | 6.0 |
+| [#444](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/444) | V2ME's padlock on an open page (owner decision) | 3 | 1 | 1 | 1 | 5.0 |
 
 **Done when:** Dead links are reported by themselves, new writing is live, and Release Notes stays light as it grows.
+
+### Phase 6: Link review by hand
+
+**Goal:** Settle the links only a person can check. Last on purpose (owner's call, December 24).
+
+| Order | Issue | Item | Do after |
+|---|---|---|---|
+| 1 | [#450](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/450) | Open the 18 links whose sites refuse scripts, with the `link-review` skill | Phase 5 |
+| 2 | [#449](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/449) | Run the link check again and close its issue | [#450](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/450) |
+
+Until then the weekly check keeps listing these links as due; that is expected.
+
+**Done when:** Every link works or was confirmed by hand, and the link check has no open issue.
 
 ### Why the order differs from the ranking
 
@@ -138,7 +161,7 @@ per session and pull request unless noted, as `AGENTS.md` asks.
 
 ## New automation
 
-All in [#417](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/417) unless noted. All of it is built except the scheduled link and figure check, #421.
+All in [#417](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/417) unless noted. All of it is built.
 
 | Kind | Name | What it does | Why |
 |---|---|---|---|
@@ -156,7 +179,9 @@ All in [#417](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/417) unless 
 
 ## Targets
 
-| Measure | Now | Target | Phase |
+Checked again on December 24: [results](site-assessment-2026-12-24.md#targets).
+
+| Measure | At the start | Target | Phase |
 |---|---|---|---|
 | Taps from Home to a Salesforce case study | No link from the page itself | 1 | 2 |
 | Primary button on a phone (375×740) | 1031px down | On the first screen | 2 |
@@ -164,7 +189,7 @@ All in [#417](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/417) unless 
 | Pages opened in CI | 0 | Every route type | 3 |
 | Mobile Lighthouse performance (lab) | 64 live Home, 72 live Projects | 85 or more | 4 |
 | Style work on Home at 4x slowdown | 2.1–7.2 s (level with a no-stars build since [#420](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/420)) | Within 25% of a no-stars build | 4 |
-| Release Notes HTML | 616 KB | Under 250 KB | 5 |
+| Release Notes HTML | 616 KB (227 KB since #424) | Under 250 KB | 5 |
 | Newest blog post | March 1, 2026 | One new post | 5 |
 
 ## Considered and left out

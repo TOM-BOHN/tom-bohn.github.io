@@ -133,7 +133,7 @@ export default function About() {
                   Throughout my career, I&apos;ve architected enterprise data solutions, led organizational transformation
                   programs, and built products that drive measurable business impact. I founded the Data Visualization
                   Center of Excellence, managed enterprise DMM programs that improved scores by 20% year-over-year, and
-                  mentored over 200 data visualization engineers supporting 30,000+ users.
+                  coached over 200 dashboard creators and data visualization engineers serving 30,000 users.
                 </p>
                 <p>
                   I&apos;m passionate about data products that power AI, metadata management, and building context-rich

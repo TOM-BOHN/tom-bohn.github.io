@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { it } from 'node:test'
 import { areaLabels, isHeadline, prCount, RELEASE_KIND_LABEL, RELEASE_TIER_LABEL, tierRank, type ReleaseInitiative, type ReleaseTier } from '../releaseModel'
-import { getReleasesData } from '../releases'
+import { getPrTitles, getReleasesData } from '../releases'
 
 const initiatives = getReleasesData().releases.flatMap((release) => release.initiatives)
 
@@ -14,8 +14,7 @@ it('ranks every tier, headline tiers highest', () => {
 })
 
 it('counts pull requests across initiatives', () => {
-  const pr = { number: 1, title: '', mergedAt: '', url: '' }
-  assert.equal(prCount([{ prs: [pr, pr] }, { prs: [] }, { prs: [pr] }] as unknown as ReleaseInitiative[]), 3)
+  assert.equal(prCount([{ prs: [1, 2] }, { prs: [] }, { prs: [3] }] as unknown as ReleaseInitiative[]), 3)
 })
 
 it('the generated data uses only known tiers, kinds and areas', () => {
@@ -24,4 +23,9 @@ it('the generated data uses only known tiers, kinds and areas', () => {
     assert.ok(tierRank(it.tier) >= 0 && it.kind in RELEASE_KIND_LABEL, it.id)
     assert.ok(areaLabels(it).every(Boolean), it.id)
   }
+})
+
+it('every pull request has a title in the file the lists load', () => {
+  const titles = getPrTitles()
+  for (const number of initiatives.flatMap((it) => it.prs)) assert.ok(titles[number], `#${number}`)
 })

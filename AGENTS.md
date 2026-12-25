@@ -48,6 +48,7 @@ Cost grows with session length, because every turn re-reads the whole context.
 | Scripts, badge pipelines | [`scripts/README.md`](scripts/README.md): every npm script and shared helper |
 | Docs | `.cursor/skills/docs-refresh/SKILL.md` |
 | Speed; a whole-site audit | `.cursor/skills/perf-review/SKILL.md`; `.cursor/skills/site-audit/SKILL.md` |
+| Outside links: the link check's tracking issue, a dead link | `.cursor/skills/link-review/SKILL.md` |
 | Cloud build and screenshots | `CLOUD.md` |
 | What to work on next | `docs/plans/improvement-roadmap.md` (tracking issue #425); refactoring, `docs/plans/refactoring-plan.md` |
 

@@ -73,7 +73,8 @@ export const CICD: LabeledItem[] = [
     body: (
       <>
         every change lands on a {code('sandbox')} branch through a pull request, which must pass the build, lint, unit
-        tests, and a docs check, with GitHub CodeQL scanning each one
+        tests, and a docs check; each one also gets a browser check for errors, accessibility, and page weight, and a
+        GitHub CodeQL scan
       </>
     ),
   },

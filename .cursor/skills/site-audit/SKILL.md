@@ -11,7 +11,7 @@ description: >-
 
 # Site audit
 
-The first audit is `docs/plans/site-assessment-2026-12.md`. A new one keeps
+The audits are `docs/plans/site-assessment-*.md`; compare with the newest. A new one keeps
 its categories, scale and tables, so grades can be compared.
 
 ## How to audit
@@ -30,7 +30,7 @@ its categories, scale and tables, so grades can be compared.
    `.cursor/skills/perf-review/SKILL.md`.
 5. **Grade** each category A to D on the assessment's scale, beside its last
    grade. Every gap needs evidence: a number, a file or a screenshot.
-6. **Write it up** as `docs/plans/site-assessment-<year>-<month>.md`. State
+6. **Write it up** as `docs/plans/site-assessment-<year>-<month>-<day>.md`. State
    what was not checked.
 7. **Log and rank.** Search open issues first, then one issue per major gap
    with What, Evidence, Suggested fix and Done when. Score them as

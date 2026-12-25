@@ -118,9 +118,14 @@ export function InvestmentImpactChart({ releases }: { releases: Release[] }) {
         <text x={PAD.left + 4} y={PAD.top + 8} className="fill-text-secondary text-[8px] italic">
           small change, big visible effect
         </text>
-        {dots.map((d) => (
-          <g key={d.id}>
-            <circle cx={d.cx} cy={d.cy} r={hover === d.id ? DOT_R_HOVER : DOT_R} className={GROUP_DOT[d.group]} strokeWidth={dotStroke(d.group)} />
+        {/* What dots share sits on their group: this markup grows with every release. */}
+        {DOT_GROUPS.map((group) => (
+          <g key={group} className={GROUP_DOT[group]} strokeWidth={dotStroke(group)}>
+            {dots
+              .filter((d) => d.group === group)
+              .map((d) => (
+                <circle key={d.id} cx={d.cx} cy={d.cy} r={hover === d.id ? DOT_R_HOVER : DOT_R} />
+              ))}
           </g>
         ))}
         {/* Labels after every dot, so no dot paints over a label. */}
@@ -144,17 +149,18 @@ export function InvestmentImpactChart({ releases }: { releases: Release[] }) {
             )
           })}
         {/* Hit targets larger than the dots. */}
-        {dots.map((d) => (
-          <circle
-            key={`hit-${d.id}`}
-            cx={d.cx}
-            cy={d.cy}
-            r={HIT_R}
-            fill="transparent"
-            onPointerEnter={() => setHover(d.id)}
-            onPointerLeave={() => setHover(null)}
-          />
-        ))}
+        <g fill="transparent">
+          {dots.map((d) => (
+            <circle
+              key={d.id}
+              cx={d.cx}
+              cy={d.cy}
+              r={HIT_R}
+              onPointerEnter={() => setHover(d.id)}
+              onPointerLeave={() => setHover(null)}
+            />
+          ))}
+        </g>
       </svg>
     </ChartFigure>
   )

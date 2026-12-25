@@ -29,8 +29,8 @@ links:
   - label: Presentation slides
     url: 'https://docs.google.com/presentation/d/1BZGyeEuisYugheSnQGIpPwpbeDQ205HmnHk6fI6f2y8/edit?usp=sharing'
     archived: 'https://web.archive.org/web/20261203162755/https://docs.google.com/presentation/d/1BZGyeEuisYugheSnQGIpPwpbeDQ205HmnHk6fI6f2y8/edit?usp=sharing#slide=id.g21eab610398_0_761'
-  - label: 'News Category Dataset (HuffPost headlines, 2012 to 2018)'
-    url: 'https://drive.google.com/file/d/1jnucfZWLPmxG4UzPtgd-dRe_Z9tPo60V/view?usp=sharing'
+  - label: 'News Category Dataset on Kaggle (HuffPost headlines; since extended to 2022)'
+    url: 'https://www.kaggle.com/datasets/rmisra/news-category-dataset'
   - label: ktrain
     url: 'https://github.com/amaiya/ktrain'
     archived: 'https://web.archive.org/web/20260626060637/https://github.com/amaiya/ktrain'

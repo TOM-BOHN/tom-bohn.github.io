@@ -29,7 +29,7 @@ export function ProfileApplet() {
       <div className="space-y-1">
         <p className={APPLET_LABEL_CLASS}>About</p>
         <p className="text-sm">
-          Software engineer. Data + cloud + Salesforce. Nostalgia enthusiast.
+          Product manager + software designer. Data + AI + Salesforce. Nostalgia enthusiast.
         </p>
       </div>
 
