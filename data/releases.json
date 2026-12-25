@@ -243,8 +243,38 @@
       "to": "2026-12-24",
       "tier": "polish",
       "investment": 0.623,
-      "impact": 0.189,
+      "impact": 0.144,
       "commit": "0190e94b8f7ec1127924e339a244a26f68f0ce04",
+      "visual": {
+        "change": 0.004,
+        "pages": [
+          {
+            "page": "/",
+            "label": "Home",
+            "change": 0
+          },
+          {
+            "page": "/about/",
+            "label": "About",
+            "change": 0.019
+          },
+          {
+            "page": "/blog/",
+            "label": "Blog",
+            "change": 0
+          },
+          {
+            "page": "/projects/",
+            "label": "Projects",
+            "change": 0
+          },
+          {
+            "page": "/hub/",
+            "label": "Hub",
+            "change": 0
+          }
+        ]
+      },
       "growth": {
         "routes": 13,
         "projects": 26,
@@ -268,7 +298,7 @@
             "xanga"
           ],
           "investment": 0.624,
-          "impact": 0.189,
+          "impact": 0.144,
           "prs": [
             {
               "number": 446,
@@ -312,8 +342,56 @@
       "to": "2026-12-24",
       "tier": "improvement",
       "investment": 0.809,
-      "impact": 0.436,
+      "impact": 0.359,
       "commit": "f7ada3de0eb31c5ae7b4ea7f670e891b1d9ed409",
+      "visual": {
+        "change": 0.045,
+        "pages": [
+          {
+            "page": "/",
+            "label": "Home",
+            "change": 0.219
+          },
+          {
+            "page": "/about/",
+            "label": "About",
+            "change": 0.001
+          },
+          {
+            "page": "/blog/",
+            "label": "Blog",
+            "change": 0.001
+          },
+          {
+            "page": "/projects/",
+            "label": "Projects",
+            "change": 0.001
+          },
+          {
+            "page": "/hub/",
+            "label": "Hub",
+            "change": 0.004
+          }
+        ]
+      },
+      "screenshots": [
+        {
+          "page": "/",
+          "label": "Home",
+          "kind": "page",
+          "change": 0.219,
+          "before": "/images/releases/e9fdc7d/home.webp",
+          "after": "/images/releases/f7ada3d/home.webp"
+        },
+        {
+          "page": "/",
+          "label": "Home (Xanga mode)",
+          "kind": "mode",
+          "change": 0.216,
+          "before": "/images/releases/e9fdc7d/home-xanga.webp",
+          "after": "/images/releases/f7ada3d/home-xanga.webp"
+        }
+      ],
       "growth": {
         "routes": 13,
         "projects": 26,
@@ -337,7 +415,7 @@
             "xanga"
           ],
           "investment": 0.797,
-          "impact": 0.436,
+          "impact": 0.359,
           "prs": [
             {
               "number": 426,

@@ -2286,7 +2286,7 @@
         }
       ]
     },
-    "9a3d30f8ec0228eca47295d23a3d14145708e5d0": {
+    "f7ada3de0eb31c5ae7b4ea7f670e891b1d9ed409": {
       "before": "e9fdc7dc40d01e33c9cc33bb5ee3b3e7827b43cf",
       "pages": {
         "/": {
@@ -2376,6 +2376,97 @@
           "show": true
         }
       ]
+    },
+    "0190e94b8f7ec1127924e339a244a26f68f0ce04": {
+      "before": "f7ada3de0eb31c5ae7b4ea7f670e891b1d9ed409",
+      "pages": {
+        "/": {
+          "desktop": 0,
+          "mobile": 0
+        },
+        "/about/": {
+          "desktop": 0.001,
+          "mobile": 0.037
+        },
+        "/blog/": {
+          "desktop": 0,
+          "mobile": 0
+        },
+        "/projects/": {
+          "desktop": 0,
+          "mobile": 0
+        },
+        "/hub/": {
+          "desktop": 0,
+          "mobile": 0
+        }
+      },
+      "shots": [
+        {
+          "id": "home",
+          "label": "Home",
+          "kind": "page",
+          "path": "/",
+          "change": 0,
+          "show": false
+        },
+        {
+          "id": "about",
+          "label": "About",
+          "kind": "page",
+          "path": "/about/",
+          "change": 0.019,
+          "show": false
+        },
+        {
+          "id": "blog",
+          "label": "Blog",
+          "kind": "page",
+          "path": "/blog/",
+          "change": 0,
+          "show": false
+        },
+        {
+          "id": "projects",
+          "label": "Projects",
+          "kind": "page",
+          "path": "/projects/",
+          "change": 0,
+          "show": false
+        },
+        {
+          "id": "hub",
+          "label": "Hub",
+          "kind": "page",
+          "path": "/hub/",
+          "change": 0,
+          "show": false
+        },
+        {
+          "id": "blog-post",
+          "label": "Blog post",
+          "kind": "detail",
+          "path": "/blog/the-4-cs-of-data-governance-measurement/",
+          "change": 0,
+          "show": false
+        },
+        {
+          "id": "project-page",
+          "label": "Project page",
+          "kind": "detail",
+          "path": "/projects/customer-success-score/",
+          "change": 0,
+          "show": false
+        },
+        {
+          "id": "home-xanga",
+          "label": "Home (Xanga mode)",
+          "kind": "mode",
+          "path": "/",
+          "change": 0.009,
+          "show": false
+        }
+      ]
     }
   },
   "thumbnails": [
@@ -2391,7 +2482,6 @@
     "5706801",
     "7a6fa21",
     "91268cf",
-    "9a3d30f",
     "a651bb9",
     "ada9d96",
     "b3a9a82",
@@ -2401,6 +2491,7 @@
     "db961ef",
     "e9fdc7d",
     "ed183c6",
-    "f2643ac"
+    "f2643ac",
+    "f7ada3d"
   ]
 }
