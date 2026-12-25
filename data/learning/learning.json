@@ -624,11 +624,11 @@
     {
       "id": "trailhead-1000-badges-2027",
       "title": "Reach 1,000 Trailhead Badges",
-      "description": "Finish the last Trailhead modules needed to cross 1,000 badges, with a focus on AI and automation.",
+      "description": "Earn the last 27 Trailhead badges needed to reach 1,000, with a focus on AI and automation.",
       "completed": false,
-      "progress": 75,
+      "progress": 46,
       "targetDate": "2027-Q1",
-      "notes": "Carried over from 2026. Progress tracks the final 50 modules."
+      "notes": "Carried over from 2026, at 973 badges in December. Progress tracks the final 50."
     },
     {
       "id": "claude-builder-courses",
@@ -691,9 +691,9 @@
       "title": "Reach 1,000 Trailhead Badges",
       "description": "Complete 50 more Trailhead modules to cross 1,000 badges, with a focus on AI and automation.",
       "completed": false,
-      "progress": 75,
+      "progress": 46,
       "targetDate": "2026-Q4",
-      "notes": "Progress tracks the final 50 modules; builds on All Star Ranger rank.",
+      "notes": "Reached 973 by December. Progress tracks the final 50 modules; builds on All Star Ranger rank.",
       "carriedTo": "2027"
     }
   ]
