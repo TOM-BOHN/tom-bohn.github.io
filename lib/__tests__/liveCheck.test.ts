@@ -10,7 +10,7 @@ it('a public page must open and be this site', () => {
   assert.equal(pageProblem({ status: 200, body: '<title>Thomas Bohn' }, 'Thomas Bohn'), null)
   assert.match(pageProblem({ status: 526 }, 'Thomas Bohn')!, /526/)
   assert.match(pageProblem({ status: 200, body: 'Parked domain' }, 'Thomas Bohn')!, /without/)
-  assert.match(pageProblem({ code: 'CERT_HAS_EXPIRED' }, 'Thomas Bohn')!, /CERT_HAS_EXPIRED/)
+  assert.match(pageProblem({ code: 'curl: (28) timed out' }, 'Thomas Bohn')!, /timed out/)
 })
 
 it('V2ME must lead to the Cloudflare sign-in', () => {
@@ -18,6 +18,11 @@ it('V2ME must lead to the Cloudflare sign-in', () => {
   assert.match(lockProblem({ status: 200 })!, /open to anyone/)
   assert.match(lockProblem({ status: 302, location: 'https://example.com/?x=.cloudflareaccess.com' })!, /instead of the sign-in/)
   assert.match(lockProblem({ status: 404 })!, /404/)
+})
+
+it('a Cloudflare bot check is named, not mistaken for an outage or an open page', () => {
+  assert.match(pageProblem({ status: 403, challenged: true }, 'Thomas Bohn')!, /bot protection/)
+  assert.match(lockProblem({ status: 403, challenged: true })!, /bot protection/)
 })
 
 it('a certificate is a problem once it expires, is invalid, or misses its renewal', () => {

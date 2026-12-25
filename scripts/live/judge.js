@@ -6,16 +6,21 @@
 const RENEW_DAYS = 21
 const DAY_MS = 86_400_000
 
-/** A public page must answer 200 and be this site's. @param {{ status?: number, body?: string, code?: string }} answer */
-function pageProblem({ status, body = '', code }, expected) {
+/** Cloudflare is up, but took the check for a bot: the page itself wasn't seen. */
+const CHALLENGED = "couldn't be seen: Cloudflare's bot protection stopped this check"
+
+/** A public page must answer 200 and be this site's. @param {{ status?: number, body?: string, code?: string, challenged?: boolean }} answer */
+function pageProblem({ status, body = '', code, challenged }, expected) {
   if (code) return `no answer (${code})`
+  if (challenged) return CHALLENGED
   if (status !== 200) return `answered HTTP ${status}`
   return body.includes(expected) ? null : `opened, but without "${expected}" on it`
 }
 
-/** A VIP page must send visitors to the Cloudflare sign-in. @param {{ status?: number, location?: string, code?: string }} answer */
-function lockProblem({ status, location = '', code }) {
+/** A VIP page must send visitors to the Cloudflare sign-in. @param {{ status?: number, location?: string, code?: string, challenged?: boolean }} answer */
+function lockProblem({ status, location = '', code, challenged }) {
   if (code) return `no answer (${code})`
+  if (challenged) return CHALLENGED
   if (status === 200) return 'is open to anyone: the Cloudflare sign-in is off'
   const toSignIn = URL.canParse(location) && new URL(location).hostname.endsWith('.cloudflareaccess.com')
   return toSignIn ? null : `answered HTTP ${status} instead of the sign-in`

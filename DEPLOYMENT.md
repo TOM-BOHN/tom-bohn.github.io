@@ -89,6 +89,7 @@ npm run build
 - **SSL/TLS mode is Full, not Full (strict).** GitHub may be unable to renew its certificate for a proxied domain. Full keeps working with an expired one; strict would take the site down. If GitHub needs to issue a new certificate, set the records to "DNS only" until it has, then back: VIP pages are public in between.
 - **Email Address Obfuscation is off**: it rewrites the site's `mailto:` links.
 - Browsers keep images, scripts and styles for up to 4 hours (Browser Cache TTL), so an image replaced under the same name can look old for that long.
+- Cloudflare's bot protection shows scripts a "Just a moment..." page (HTTP 403), so a plain `curl` or Node request can fail while the site is fine.
 - Cloudflare's CNAME flattening allows apex domains to use CNAME records.
 
 ### Cloudflare Access and VIP pages
@@ -97,10 +98,10 @@ The VIP + Beta pages (the `vip` section of `lib/nav.ts`, today only `/v2me`) are
 
 - **The list** is the "Allow Admin" policy of the "VIP" application, in Cloudflare Zero Trust → Access → Applications. Someone who asks to join gets in once their email is added there.
 - **A new VIP page** needs its path added to that application as well as to `lib/nav.ts`; the padlock alone locks nothing. A page that leaves the program has to be removed from both.
-- **Check the lock** after any DNS or Access change. It should print `302` (to the sign-in); `200` means the page is public:
+- **Check the lock** after any DNS or Access change. It should print `302` (to the sign-in); `200` means the page is public (`npm run live:check` looks at this and more):
 
   ```bash
-  curl -s -o /dev/null -w '%{http_code}\n' https://thomaslbohn.com/v2me/
+  curl -s -o /dev/null -A live-check/1.0 -w '%{http_code}\n' https://thomaslbohn.com/v2me/
   ```
 
 - **What it doesn't protect:** the page's code and blank template (`data/v2me.json`) are in this public repo, and its scripts under `/_next/` are public. Never rely on the lock for a secret. Visitors' plans stay in their own browser.
@@ -114,6 +115,7 @@ The VIP + Beta pages (the `vip` section of `lib/nav.ts`, today only `/v2me`) are
 |---------|---------|
 | A page gives no answer or an HTTP error | Look at [GitHub's status](https://www.githubstatus.com/) and [Cloudflare's](https://www.cloudflarestatus.com/), then the last deploy. If only Cloudflare is failing, set the apex records to "DNS only"; V2ME is public until they're back. |
 | V2ME is open to anyone | The apex records must be **Proxied** and the "VIP" application must cover `/v2me` (above). |
+| Cloudflare's bot protection stopped this check | The site is probably fine: open it yourself. If it keeps happening, look at Security > Bots in Cloudflare. |
 | GitHub's certificate expires soon or has expired | The site still works, because Cloudflare's mode is Full. Set the apex records to "DNS only", wait for the new certificate in Settings > Pages, then set them back to **Proxied**. |
 | Cloudflare's certificate expires soon | Cloudflare renews it: look under SSL/TLS > Edge Certificates. |
 

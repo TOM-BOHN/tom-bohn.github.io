@@ -10,29 +10,31 @@
  * runs this daily and keeps one tracking issue. What to do about each problem
  * is in DEPLOYMENT.md, "Daily live check".
  */
+const { execFile } = require('child_process')
 const fs = require('fs')
 const path = require('path')
 const tls = require('tls')
 const { setTimeout: sleep } = require('timers/promises')
+const { promisify } = require('util')
 const { option } = require('../_shared/cli')
 const { certificateProblem, lockProblem, pageProblem } = require('./judge')
 
+const run = promisify(execFile)
 const DOMAIN = fs.readFileSync(path.join(__dirname, '../../public/CNAME'), 'utf8').trim()
 /** A GitHub Pages address: Cloudflare stands in front, so only asking GitHub itself shows its certificate. */
 const GITHUB_PAGES = '185.199.108.153'
 const TIMEOUT_MS = 20_000
-const HEADERS = { 'user-agent': 'Mozilla/5.0 (compatible; live-check/1.0)' }
 
+/** Asks through curl, by name: Cloudflare's bot protection stops Node's own requests with a "Just a moment..." page. */
 async function ask(pathname) {
+  const args = ['-sS', '-A', 'live-check/1.0', '--max-time', `${TIMEOUT_MS / 1000}`, '-w', '\n%{http_code} %header{cf-mitigated} %{redirect_url}']
   try {
-    const response = await fetch(`https://${DOMAIN}${pathname}`, {
-      headers: HEADERS,
-      redirect: 'manual',
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    })
-    return { status: response.status, location: response.headers.get('location') ?? '', body: await response.text() }
+    const { stdout } = await run('curl', [...args, `https://${DOMAIN}${pathname}`], { maxBuffer: 20_000_000 })
+    const end = stdout.lastIndexOf('\n')
+    const [status, mitigated, location] = stdout.slice(end + 1).split(' ')
+    return { status: Number(status), challenged: mitigated === 'challenge', location, body: stdout.slice(0, end) }
   } catch (error) {
-    return { code: error.cause?.code || error.name }
+    return { code: error.stderr?.trim() || error.message }
   }
 }
 
