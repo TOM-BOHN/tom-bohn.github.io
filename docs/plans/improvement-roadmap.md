@@ -125,7 +125,7 @@ per session and pull request unless noted, as `AGENTS.md` asks.
 | 2 | [#422](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/422) | Restart the writing: nine months without a new post | 2.8 | [#413](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/413) |
 | 3 | [#424](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/424) | Release Notes: make the heaviest page lighter (done: 613 to 227 KB) | 2.3 | [#420](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/420) |
 | 4 | [#109](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/109) | TypeScript 6 → 7 (blocked upstream) | 1.7 | — |
-| 5 | [#401](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/401) | Share one Bulb drawing | 1.5 | — |
+| 5 | [#401](https://github.com/TOM-BOHN/tom-bohn.github.io/issues/401) | Share one Bulb drawing (done) | 1.5 | — |
 
 **Added by the December 24 assessment:**
 

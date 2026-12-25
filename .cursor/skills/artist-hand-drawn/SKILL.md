@@ -40,6 +40,7 @@ change in one place. A drawing fitted to the profile photo also follows
 | `InkStroke` | A colored stroke with ink edges on both sides (arms, stalks, a tonearm). |
 | `InkLine` | A plain ink line (mouths, lids, knuckles, glints' outlines). |
 | `InkFlat` | A part too small to show hatching (a bell, a button nose, a bulb): a flat fill with a thin ink rim. |
+| `Bulb`, `BulbGlow` | A string-light bulb (socket at a point, glass hanging or `up`, any `scale`) and its twinkling light for the moving layer. |
 | `InkStillShade` | A still shadow crescent over a moving or unfiltered surface (mirror-ball facets, a spinning platter, the moon): shade at partial opacity, then the same path hatched. |
 | `ellipsePath`, `roundRectPath`, `starPath` | Circles and ellipses, rounded rectangles and stars as paths, for `InkShape` and for crescents (`fillRule="evenodd"` of two offset shapes). |
 | `INK_WOBBLE` | The hand-drawn wobble filter, on a light background. |
