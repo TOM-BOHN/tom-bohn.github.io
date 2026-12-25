@@ -200,8 +200,8 @@
     {
       "id": "learning-goals",
       "where": "/certifications/ (this year's goals)",
-      "what": "Swap the finished year's goals for the new year's",
-      "reviewAfter": "2026-12-31",
+      "what": "Add the new year's goals above the finished year's, and keep both",
+      "reviewAfter": "2027-12-31",
       "sources": [
         "data/learning/learning.json"
       ]

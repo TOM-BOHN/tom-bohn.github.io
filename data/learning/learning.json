@@ -614,6 +614,47 @@
   ],
   "planning": [
     {
+      "id": "aiforce-foundations",
+      "title": "Earn Salesforce Certified AIforce Foundations",
+      "description": "Pass Salesforce's newest certification, covering AIforce, the Headless Toolkit, and Slack AI.",
+      "completed": false,
+      "targetDate": "2027-Q1",
+      "notes": "Builds on the Agentforce Specialist certification."
+    },
+    {
+      "id": "trailhead-1000-badges-2027",
+      "title": "Reach 1,000 Trailhead Badges",
+      "description": "Finish the last Trailhead modules needed to cross 1,000 badges, with a focus on AI and automation.",
+      "completed": false,
+      "progress": 75,
+      "targetDate": "2027-Q1",
+      "notes": "Carried over from 2026. Progress tracks the final 50 modules."
+    },
+    {
+      "id": "claude-builder-courses",
+      "title": "Complete the Claude Builder Courses",
+      "description": "Work through Claude Academy's courses on the Claude API, Claude Code, the Model Context Protocol (MCP), and evals.",
+      "completed": false,
+      "targetDate": "2027-Q2",
+      "notes": "Groundwork for the Claude Certified Architect exams."
+    },
+    {
+      "id": "claude-certified-architect",
+      "title": "Become a Claude Certified Architect",
+      "description": "Pass Anthropic's Claude Certified Architect exams: Foundations first, then Professional.",
+      "completed": false,
+      "targetDate": "2027-Q4",
+      "notes": "Exams are open to people at Claude Partner Network organizations."
+    },
+    {
+      "id": "agentblazer-legend-2027",
+      "title": "Re-earn Agentblazer Legend Status",
+      "description": "Reach Legend, the top tier of Salesforce's Agentblazer program for building with Agentforce, for the 2027 season.",
+      "completed": false,
+      "targetDate": "2027-Q4",
+      "notes": "Would be the third year at Legend, after 2025 and 2026."
+    },
+    {
       "id": "graduate-certificate-data-science",
       "title": "Earn the Graduate Certificate in Data Science",
       "description": "Complete CU Boulder's 12-credit graduate certificate in data science alongside the MS.",
@@ -652,7 +693,8 @@
       "completed": false,
       "progress": 75,
       "targetDate": "2026-Q4",
-      "notes": "Progress tracks the final 50 modules; builds on All Star Ranger rank."
+      "notes": "Progress tracks the final 50 modules; builds on All Star Ranger rank.",
+      "carriedTo": "2027"
     }
   ]
 }

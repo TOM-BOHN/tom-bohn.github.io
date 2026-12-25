@@ -5,29 +5,33 @@ import { StatusBadge } from '@/components/ui/StatusBadge'
 import { cardFrameClass } from '@/components/ui/cardStyles'
 
 function GoalStatus({ goal }: { goal: LearningGoal }) {
-  return goal.completed ? (
-    <StatusBadge tone="accent">
-      <span aria-hidden="true">✓</span> Done
-    </StatusBadge>
-  ) : (
-    <StatusBadge tone="orange">In progress</StatusBadge>
-  )
+  if (goal.completed) {
+    return (
+      <StatusBadge tone="accent">
+        <span aria-hidden="true">✓</span> Done
+      </StatusBadge>
+    )
+  }
+  if (goal.carriedTo) return <StatusBadge tone="neutral">Carried to {goal.carriedTo}</StatusBadge>
+  return goal.progress ? <StatusBadge tone="orange">In progress</StatusBadge> : <StatusBadge tone="neutral">Planned</StatusBadge>
 }
 
 interface LearningGoalsProps {
+  /** Names the overall progress bar: "2027 goals". */
+  title: string
   goals: LearningGoal[]
+  doneCount: number
   isExpanded: (id: string) => boolean
   onToggle: (id: string) => void
 }
 
 /**
- * This year's goals with an overall progress bar. Goal status comes from
+ * One year's goals with an overall progress bar. Goal status comes from
  * data/learning/learning.json and is read-only here: visitors see where each
  * goal stands, they don't tick boxes that reset on reload.
  */
-export function LearningGoals({ goals, isExpanded, onToggle }: LearningGoalsProps) {
-  const completedCount = goals.filter((goal) => goal.completed).length
-  const percent = goals.length > 0 ? (completedCount / goals.length) * 100 : 0
+export function LearningGoals({ title, goals, doneCount, isExpanded, onToggle }: LearningGoalsProps) {
+  const percent = goals.length > 0 ? (doneCount / goals.length) * 100 : 0
 
   return (
     <div className={`${cardFrameClass} p-4`}>
@@ -35,10 +39,10 @@ export function LearningGoals({ goals, isExpanded, onToggle }: LearningGoalsProp
         <div className="flex items-center justify-between mb-2">
           <h3 className="text-xl font-semibold text-accent-heading">Progress</h3>
           <span className="text-text-secondary">
-            {completedCount} of {goals.length} done
+            {doneCount} of {goals.length} done
           </span>
         </div>
-        <ProgressBar value={percent} label="Learning goals completed" className="h-3 w-full" />
+        <ProgressBar value={percent} label={`${title} completed`} className="h-3 w-full" />
       </div>
 
       <div className="space-y-3">
