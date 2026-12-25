@@ -166,6 +166,17 @@ initiatives:
   - id: v2me-sign-in-2026-12
     title: "A sign-in for the V2ME planner"
     prs: [455]
+  - id: release-notes-refresh-2026-12-25-b
+    title: "Release notes refresh"
+    prs: [457]
+    tier: upkeep
+  - id: live-check-2026-12
+    title: "A daily check that the site is up and its certificates are good"
+    prs: [458]
+    tier: upkeep
+  - id: learning-goals-2027
+    title: "2027 learning goals"
+    prs: [460]
 
 releases:
   # The January sandbox merges were one launch, not several releases.

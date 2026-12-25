@@ -1,0 +1,58 @@
+name: Live check
+
+# Once a day, asks the live site whether it's up, its certificates are good and
+# V2ME is still locked. A problem that shows twice, five minutes apart, opens
+# one tracking issue, which GitHub emails to the owner; it closes itself once
+# all is well. A push that changes this check runs it too, without the issue.
+on:
+  schedule:
+    - cron: '41 13 * * *'
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/live-check.yml
+      - scripts/live/**
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: live-check-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  ISSUE_TITLE: "Live check: the site needs a look"
+  RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+jobs:
+  live:
+    name: Site, certificates and lock
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup
+        uses: ./.github/actions/setup
+
+      - name: Check after a change to this check
+        if: github.event_name == 'push'
+        run: npm run live:check -- --retry-after 30
+
+      # Writes the report only when something is wrong. A crash fails the job
+      # here, so the issue is never closed by a check that didn't finish.
+      - name: Check the live site
+        if: github.event_name != 'push'
+        run: npm run live:check -- --retry-after 300 --report live.md
+
+      - name: Update the tracking issue
+        if: github.event_name != 'push' && github.ref_name == github.event.repository.default_branch
+        run: |
+          if [ -f live.md ]; then
+            scripts/ci/tracking-issue.sh open "$ISSUE_TITLE" live.md
+          else
+            scripts/ci/tracking-issue.sh close "$ISSUE_TITLE" "The site is up, its certificates are good and V2ME is locked ([run]($RUN_URL)). Closing."
+          fi

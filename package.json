@@ -28,6 +28,7 @@
     "greetings:og": "node scripts/greetings/og.js",
     "greetings:backgrounds": "node scripts/greetings/backgrounds.js",
     "docs:check": "node scripts/docs/check.js",
+    "live:check": "node scripts/live/check.js",
     "links:check": "node scripts/links/check.js",
     "links:confirm": "node scripts/links/confirm.js",
     "site:check": "node scripts/site/check.js",

@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, type ReactNode } from 'react'
-import { summarizeLearning, type CertificationGroupData, type EducationEntry, type LearningGoal } from '@/lib/hubModel'
+import { countCertifications, goalsByYear, type CertificationGroupData, type EducationEntry, type LearningGoal } from '@/lib/hubModel'
 import { useExpandedSet } from '@/lib/useExpandedSet'
 import { plural } from '@/lib/format'
 import { EducationCard } from './Education'
@@ -22,8 +22,6 @@ interface LearningPageWrapperProps {
   planning: LearningGoal[]
 }
 
-const PANELS = ['education', 'accomplished', 'planning'] as const
-type PanelId = (typeof PANELS)[number]
 const ids = (items: { id: string }[]) => items.map((item) => item.id)
 
 interface LearningPanelProps {
@@ -56,7 +54,7 @@ function LearningPanel({ id, title, count, isExpanded, onToggle, items, itemLabe
             expandLabel={`Expand all ${itemLabel}`}
             collapseLabel={`Collapse all ${itemLabel}`}
             disabled={!isExpanded}
-            disabledReason={`Open ${title} to expand or collapse its ${itemLabel}`}
+            disabledReason={`Open this section to expand or collapse its ${itemLabel}`}
           />
         }
       >
@@ -72,7 +70,10 @@ function LearningPanel({ id, title, count, isExpanded, onToggle, items, itemLabe
  * child components are presentational.
  */
 export function LearningPageWrapper({ education, accomplished, planning }: LearningPageWrapperProps) {
-  const panels = useExpandedSet(PANELS, true)
+  const years = useMemo(() => goalsByYear(planning).map((entry) => ({ ...entry, id: `goals-${entry.year ?? 'undated'}` })), [planning])
+  const panelIds = useMemo(() => ['education', 'accomplished', ...ids(years)], [years])
+  // Earlier years' goals start closed: on the page, but out of the way.
+  const panels = useExpandedSet(panelIds, panelIds.slice(0, 3))
   const educationIds = useMemo(() => ids(education), [education])
   const groupIds = useMemo(() => ids(accomplished), [accomplished])
   const goalIds = useMemo(() => ids(planning), [planning])
@@ -83,9 +84,9 @@ export function LearningPageWrapper({ education, accomplished, planning }: Learn
   const expandEverything = () => [panels, entries, groups, goals].forEach((set) => set.expandAll())
   const collapseEverything = () => [panels, entries, groups, goals].forEach((set) => set.collapseAll())
 
-  const { badgeCount, programCount, goalsDone, goalCount, goalPeriod, goalsTitle } = summarizeLearning({ accomplished, planning })
+  const { badgeCount, programCount } = countCertifications(accomplished)
   // One entry per section: its title names both the panel and its jump link.
-  const sections: (Omit<LearningPanelProps, 'isExpanded' | 'onToggle'> & { id: PanelId; hidden?: boolean })[] = [
+  const sections: (Omit<LearningPanelProps, 'isExpanded' | 'onToggle'> & { hidden?: boolean })[] = [
     {
       id: 'education',
       hidden: education.length === 0,
@@ -112,26 +113,23 @@ export function LearningPageWrapper({ education, accomplished, planning }: Learn
           <EmptyState variant="inline" title="No certifications to show yet." />
         ),
     },
-    {
-      id: 'planning',
-      title: goalsTitle,
-      count: `${goalsDone}/${goalCount} done`,
-      items: goals,
-      itemLabel: 'learning goals',
-      children:
-        planning.length > 0 ? (
-          <LearningGoals goals={planning} isExpanded={goals.isExpanded} onToggle={goals.toggle} />
-        ) : (
-          <EmptyState variant="inline" title="No learning goals set yet." />
-        ),
-    },
+    ...years.map(({ id, title, goals: yearGoals, doneCount }) => ({
+      id,
+      title,
+      count: `${doneCount}/${yearGoals.length} done`,
+      items: {
+        expandAll: () => yearGoals.forEach((goal) => goals.expand(goal.id)),
+        collapseAll: () => yearGoals.forEach((goal) => goals.collapse(goal.id)),
+      },
+      itemLabel: title,
+      children: <LearningGoals title={title} goals={yearGoals} doneCount={doneCount} isExpanded={goals.isExpanded} onToggle={goals.toggle} />,
+    })),
   ]
   const shown = sections.filter((section) => !section.hidden)
   const outline: JumpItem[] = shown.map(({ id, title }) => ({ href: `#${id}`, label: title }))
   /** Jump links open their section if it was collapsed, so they never land on a closed panel. */
   const openSection = (href: string) => {
-    const id = PANELS.find((panel) => `#${panel}` === href)
-    if (id) panels.expand(id)
+    panels.expand(href.slice(1))
   }
 
   return (
@@ -147,7 +145,7 @@ export function LearningPageWrapper({ education, accomplished, planning }: Learn
             collapseLabel="Collapse everything"
           />
         }
-        description={`My degrees, certifications, and learning goals for ${goalPeriod}. Open a program to see its badges, each linking to the issuer's verification page.`}
+        description={`My degrees, certifications, and learning goals for ${years[0]?.year ?? 'this year'}. Open a program to see its badges, each linking to the issuer's verification page.`}
       />
 
       <JumpBar items={outline} onNavigate={openSection} />
